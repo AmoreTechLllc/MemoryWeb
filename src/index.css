@@ -1,0 +1,163 @@
+/* Framework7's CSS goes in the lowest layer, so our Tailwind classes always win over it */
+@layer framework7, theme, base, components, utilities;
+@import "framework7/css/bundle" layer(framework7);
+@import "tailwindcss";
+
+@layer base {
+  /* Framework7 makes every button 100% wide. Ours size themselves. */
+  button {
+    width: auto;
+  }
+
+  .onboarding-date-input::-webkit-datetime-edit-fields-wrapper {
+    justify-content: flex-end;
+  }
+
+  .onboarding-date-input::-webkit-datetime-edit {
+    text-align: right;
+  }
+
+  .onboarding-date-input::-webkit-date-and-time-value {
+    text-align: right;
+    margin-left: auto;
+  }
+
+  /* Framework7 paints its own page colours. Use ours instead. */
+  .page,
+  .page-content {
+    background: var(--bg);
+  }
+
+  /* The home hero sits behind the system status bar; its own header observes the safe area. */
+  .edge-to-edge-screen > .page-content {
+    padding-top: 0;
+  }
+}
+
+:root {
+  --font-interface: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
+}
+
+:root[data-interface-font="inter"] {
+  --font-interface: "Inter", sans-serif;
+}
+
+:root[data-interface-font="hanken"] {
+  --font-interface: "Hanken Grotesk", sans-serif;
+}
+
+:root[data-interface-font="instrument"] {
+  --font-interface: "Instrument Sans", sans-serif;
+}
+
+/* Light theme (default) */
+:root {
+  --bg: #f2f0ea;
+  --surface: #fffefb;
+  --ink: #16150f;
+  --ink2: #807a6f;
+  --rule: #ddd8ce;
+  --hair: #ece8e0;
+  --chip: #e9e5dc;
+  --tint: #f7f3e9;
+  --bar: #eae5d9;
+  --bar-ios: rgba(252, 251, 247, 0.84);
+  --accent: #6364ff;
+  --accent-ico: var(--accent);
+
+  --glass-bg: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --pill-ios: rgba(22, 21, 15, 0.07);
+  --pill-md: #e6e1d5;
+
+  --follow: oklch(0.505 0.132 150);
+  --pending: oklch(0.55 0.135 72);
+  --follow-bg: color-mix(in oklab, var(--follow) 13%, transparent);
+  --pending-bg: color-mix(in oklab, var(--pending) 13%, transparent);
+}
+
+/* Dark theme (Velvet Black) */
+.dark {
+  --bg: #101114;
+  --surface: #131418;
+  --ink: #f2efe9;
+  --ink2: #a4a6ad;
+  --rule: #2e3038;
+  --hair: #212329;
+  --chip: #1f2126;
+  --tint: #17181c;
+  --bar: #121317;
+  --bar-ios: rgba(16, 17, 20, 0.86);
+  --accent-ico: color-mix(in oklab, var(--accent) 55%, var(--ink));
+
+  --glass-bg: rgba(28, 29, 34, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --pill-ios: rgba(255, 255, 255, 0.13);
+  --pill-md: rgba(241, 237, 230, 0.13);
+
+  --follow: oklch(0.78 0.132 150);
+  --pending: oklch(0.82 0.135 72);
+  --follow-bg: color-mix(in oklab, var(--follow) 24%, transparent);
+  --pending-bg: color-mix(in oklab, var(--pending) 24%, transparent);
+}
+
+/* Lets you write classes like bg-bg, text-ink, border-rule */
+@theme inline {
+  --font-sans: var(--font-interface);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-rule: var(--rule);
+  --color-hair: var(--hair);
+  --color-chip: var(--chip);
+  --color-tint: var(--tint);
+  --color-bar: var(--bar);
+  --color-bar-ios: var(--bar-ios);
+  --color-accent: var(--accent);
+  --color-accent-ico: var(--accent-ico);
+  --color-glass-bg: var(--glass-bg);
+  --color-glass-border: var(--glass-border);
+  --color-pill-ios: var(--pill-ios);
+  --color-pill-md: var(--pill-md);
+  --color-follow: var(--follow);
+  --color-pending: var(--pending);
+  --color-follow-bg: var(--follow-bg);
+  --color-pending-bg: var(--pending-bg);
+
+  --font-serif: 'Newsreader Variable', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+/* Hides the scrollbar on sideways-scrolling rows */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Framework7 needs the app container to fill the screen */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-interface);
+}
+
+.framework7-root {
+  --f7-font-family: var(--font-interface);
+  font-family: var(--font-interface);
+}
+
+/* Phone-width column, centred on desktop */
+#root {
+  max-width: 480px;
+  margin-inline: auto;
+}

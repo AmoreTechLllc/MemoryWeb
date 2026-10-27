@@ -1,0 +1,116 @@
+import { useEffect } from "react";
+import { f7 } from "framework7-react";
+import Avatar from "./ui/Avatar";
+import Icon from "./ui/Icon";
+import { showBars, useBarsHidden } from "../lib/barScroll";
+import { designAvatar } from "../lib/designAssets";
+import type { Platform } from "../lib/platform";
+
+export type TabId =
+  | "home"
+  | "groups"
+  | "clips"
+  | "feeds"
+  | "messages"
+  | "profile";
+
+type Tab = {
+  id: TabId;
+  label: string;
+  icon?: string;
+  badge?: string;
+  avatar?: boolean;
+};
+
+const tabs: Tab[] = [
+  { id: "home", label: "Home", icon: "house" },
+  { id: "groups", label: "Groups", icon: "users-three" },
+  { id: "clips", label: "Clips", icon: "play-circle" },
+  { id: "feeds", label: "Feeds", icon: "squares-four" },
+  { id: "messages", label: "Chat", icon: "chat-teardrop-dots", badge: "9+" },
+  { id: "profile", label: "Profile", avatar: true },
+];
+
+const profileAvatar = designAvatar("@mara@coast.social", 180);
+
+export default function TabBar({
+  platform,
+  active,
+}: {
+  platform: Platform;
+  active: TabId;
+}) {
+  const ios = platform === "ios";
+  const hidden = useBarsHidden();
+
+  // Switching tabs always brings the bar back
+  useEffect(() => {
+    showBars();
+  }, [active]);
+
+  const wrap = ios
+    ? "bottom-[calc(22px+env(safe-area-inset-bottom))] h-[62px] w-[calc(100%-28px)] max-w-[452px] rounded-[31px] border border-glass-border bg-glass-bg p-1 backdrop-blur-[9px] backdrop-saturate-[1.9] shadow-[0_8px_28px_rgba(20,16,12,.12),inset_0_1px_0_rgba(255,255,255,.5)]"
+    : "bottom-0 h-[calc(66px+env(safe-area-inset-bottom))] w-full max-w-[480px] items-start bg-bar px-1 pt-[9px]";
+
+  // The highlight behind the active tab
+  const pill = (isActive: boolean, avatar?: boolean) =>
+    ios
+      ? `h-[54px] w-full rounded-[27px] ${isActive ? "bg-pill-ios" : ""}`
+      : `h-[34px] rounded-full ${isActive && !avatar ? "w-16 bg-pill-md" : "w-[54px]"}`;
+
+  return (
+    <nav
+      className={`fixed left-1/2 z-5100 flex ${wrap}`}
+      style={{
+        transform: `translateX(-50%) translateY(${hidden ? "calc(100% + 40px)" : "0px"})`,
+        transition: "transform .4s cubic-bezier(.32,.72,0,1)",
+      }}
+    >
+      {tabs.map((t) => {
+        const isActive = active === t.id;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            aria-label={t.label}
+            aria-current={isActive ? "page" : undefined}
+            onClick={() => f7.tab.show(`#view-${t.id}`)}
+            className={`flex min-w-0 flex-1 items-center justify-center ${
+              ios ? "h-full" : "h-10.5"
+            } ${isActive ? (ios ? "text-accent-ico" : "text-ink") : "text-ink2"}`}
+          >
+            <span
+              className={`relative flex items-center justify-center transition-[background-color,width] duration-450 ${pill(isActive, t.avatar)}`}
+            >
+              {t.avatar ? (
+                <span className="relative block h-6.75 w-6.75">
+                  <Avatar name="Mara Okonjo" src={profileAvatar} size={27} />
+                  <span
+                    className="absolute inset-0 rounded-full"
+                    style={{
+                      boxShadow: isActive
+                        ? `inset 0 0 0 2px ${ios ? "var(--accent)" : "var(--ink)"}`
+                        : "inset 0 0 0 1px var(--rule)",
+                    }}
+                  />
+                </span>
+              ) : (
+                <Icon
+                  name={t.icon ?? "user"}
+                  filled={isActive}
+                  size={ios ? 24 : 23}
+                />
+              )}
+              {t.badge && (
+                <span className="absolute right-2 top-px grid h-4 min-w-4 place-items-center rounded-full border-[1.5px] border-surface bg-[#c8412a] px-1 font-mono text-[11px] font-semibold leading-none text-white">
+                  {t.badge}
+                </span>
+              )}
+            </span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+

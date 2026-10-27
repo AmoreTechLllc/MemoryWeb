@@ -1,0 +1,34 @@
+import type { Router } from "framework7/types";
+import HomePage from "./features/feed/HomePage";
+import ThreadPage from "./features/feed/ThreadPage";
+import GroupsPage from "./features/groups/GroupsPage";
+import ClipsPage from "./features/clips/ClipsPage";
+import FeedsPage from "./features/feeds/FeedsPage";
+import ActivityPage from "./features/activity/ActivityPage";
+import MessagesPage from "./features/messages/MessagesPage";
+import ComposePage from "./features/composer/ComposePage";
+import ProfilePage from "./features/profile/ProfilePage";
+import { LabelersPage, ListsPage, PacksPage, SettingsPage } from "./features/more/MorePages";
+
+// Framework7 paths end with a slash. Each tab is a <View> in App.tsx that
+// starts at its own root path and keeps its own back-stack.
+const routes: Router.RouteParameters[] = [
+  { path: "/", component: HomePage },
+  { path: "/groups/", component: GroupsPage },
+  { path: "/clips/", component: ClipsPage },
+  { path: "/feeds/", component: FeedsPage },
+  { path: "/messages/", component: MessagesPage },
+  { path: "/profile/", component: ProfilePage },
+  { path: "/activity/profile/", component: ProfilePage },
+  { path: "/activity/post/:id/", component: ThreadPage },
+  { path: "/post/:id/", component: ThreadPage },
+  { path: "/activity/", component: ActivityPage },
+  { path: "/compose/", component: ComposePage },
+  { path: "/saved/", component: ProfilePage },
+  { path: "/lists/", component: ListsPage },
+  { path: "/starter-packs/", component: PacksPage },
+  { path: "/labelers/", component: LabelersPage },
+  { path: "/settings/", component: SettingsPage },
+];
+
+export default routes;
