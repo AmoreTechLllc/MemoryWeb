@@ -62,6 +62,9 @@
   --tint: #f7f3e9;
   --bar: #eae5d9;
   --bar-ios: rgba(252, 251, 247, 0.84);
+  --kbplate: #d5d0c6;
+  --key: #fffefb;
+  --keyalt: #bdb7ac;
   --accent: #6364ff;
   --accent-ico: var(--accent);
 
@@ -88,6 +91,9 @@
   --tint: #17181c;
   --bar: #121317;
   --bar-ios: rgba(16, 17, 20, 0.86);
+  --kbplate: #1b1a18;
+  --key: #2c2e35;
+  --keyalt: #1c1e23;
   --accent-ico: color-mix(in oklab, var(--accent) 55%, var(--ink));
 
   --glass-bg: rgba(28, 29, 34, 0.5);
@@ -114,6 +120,7 @@
   --color-tint: var(--tint);
   --color-bar: var(--bar);
   --color-bar-ios: var(--bar-ios);
+  --color-kbplate: var(--kbplate);
   --color-accent: var(--accent);
   --color-accent-ico: var(--accent-ico);
   --color-glass-bg: var(--glass-bg);

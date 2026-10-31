@@ -2,7 +2,6 @@ import { useState } from 'react'
 import type { MouseEvent } from 'react'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
-import RepostButton from '../../components/ui/RepostButton'
 import type { Post } from '../../lib/api/types'
 import { useSavedPost } from '../../lib/savedPosts'
 
@@ -31,6 +30,7 @@ export default function TodayDeck({ posts, onOpen }: TodayDeckProps)  {
 
 function TodayCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
   const [liked, setLiked] = useState(false)
+  const [reposted, setReposted] = useState(false)
   const { saved, toggleSaved } = useSavedPost(post.id)
   const img = post.images?.[0]
   const reactions = post.reactions.reduce((n, [, count]) => n + count, 0)
@@ -69,7 +69,15 @@ function TodayCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
           <Icon name="chat-teardrop-text" size={17} />
           <span className="font-mono text-[11px] tabular-nums">{post.replies}</span>
         </button>
-        <RepostButton size={17} className="text-ink2" />
+        <button
+          type="button"
+          aria-label={reposted ? 'Undo repost' : 'Repost'}
+          aria-pressed={reposted}
+          onClick={(event) => action(event, () => setReposted((value) => !value))}
+          className={reposted ? 'text-accent' : 'text-ink2'}
+        >
+          <Icon name="repeat" size={17} />
+        </button>
         <button aria-label="Like" aria-pressed={liked} onClick={(e) => action(e, () => setLiked(!liked))} className={`flex items-center gap-1 ${liked ? "text-[#d74355]" : ""}`}>
           <Icon name="hand-heart" size={17} filled={liked} />
           <span className="font-mono text-[11px] tabular-nums">{compact.format(reactions + (liked ? 1 : 0))}</span>

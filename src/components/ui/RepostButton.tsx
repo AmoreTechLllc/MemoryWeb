@@ -1,19 +1,22 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import Icon from "./Icon";
 
 type RepostButtonProps = {
   size?: number;
   className?: string;
+  onQuote?: () => void;
 };
 
 export default function RepostButton({
   size = 20,
   className = "",
+  onQuote,
 }: RepostButtonProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <span className="relative inline-flex">
+    <span className="inline-flex">
       <button
         type="button"
         aria-label="Repost options"
@@ -28,34 +31,49 @@ export default function RepostButton({
         <Icon name="repeat" size={size} />
       </button>
       {open && (
-        <span
-          role="menu"
-          aria-label="Choose repost type"
-          className="absolute bottom-full left-1/2 z-20 mb-2 flex min-w-[130px] -translate-x-1/2 flex-col rounded-xl border border-rule bg-surface p-1 text-ink shadow-lg"
-        >
-          <button
-            type="button"
-            role="menuitem"
+        createPortal(
+          <div
+            className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/30 md:items-center md:px-4 md:bg-black/40"
             onClick={(event) => {
               event.stopPropagation();
               setOpen(false);
             }}
-            className="rounded-lg px-3 py-2 text-left text-[13px] font-medium hover:bg-chip"
           >
-            Repost
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            onClick={(event) => {
-              event.stopPropagation();
-              setOpen(false);
-            }}
-            className="rounded-lg px-3 py-2 text-left text-[13px] font-medium hover:bg-chip"
-          >
-            Quote
-          </button>
-        </span>
+            <div
+              role="menu"
+              aria-label="Choose repost type"
+              onClick={(event) => event.stopPropagation()}
+              className="absolute bottom-[calc(env(safe-area-inset-bottom)+10px)] left-[10px] right-[10px] flex flex-col overflow-hidden rounded-2xl border border-rule bg-surface p-1 text-ink shadow-[0_20px_44px_rgba(20,16,12,.26)] md:static md:mx-auto md:w-[360px] md:max-w-[calc(100vw-32px)]"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setOpen(false);
+                }}
+                className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip"
+              >
+                <Icon name="repeat" size={17} />
+                Repost
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setOpen(false);
+                  onQuote?.();
+                }}
+                className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip"
+              >
+                <Icon name="quotes" size={17} />
+                Quote
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )
       )}
     </span>
   );

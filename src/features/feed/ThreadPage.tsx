@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
 import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
@@ -8,7 +7,7 @@ import RepostButton from "../../components/ui/RepostButton";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
 import type { Post } from "../../lib/api/types";
-import { goBack } from "../../lib/nav";
+import { go, goBack } from "../../lib/nav";
 import { useSavedPost } from "../../lib/savedPosts";
 import { isSettingEnabled } from "../../lib/settings";
 
@@ -176,8 +175,9 @@ function ThreadBody({ post }: { post: Post }) {
             icon="chat-teardrop-text"
             label="Reply"
             count={post.replies}
+            onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)}
           />
-          <RepostButton className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
+          <RepostButton onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
           <ActionButton
             icon="hand-heart"
             label="React"
@@ -237,7 +237,7 @@ function ThreadBody({ post }: { post: Post }) {
           <p className="px-5 pb-2 text-sm text-ink2">No replies yet.</p>
         )}
 
-        <button className="mx-5 mt-4 flex w-[calc(100%-40px)] items-center gap-3 rounded-full border border-rule bg-surface px-4 py-3 text-left">
+        <button type="button" onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)} className="mx-5 mt-4 flex w-[calc(100%-40px)] items-center gap-3 rounded-full border border-rule bg-surface px-4 py-3 text-left">
           <Avatar name="You" size={28} />
           <span className="flex-1 font-serif text-[15.5px] text-ink2">
             Reply in this thread
@@ -266,18 +266,16 @@ export default function ThreadPage({ f7route }: ThreadPageProps) {
 
   return (
     <Screen ownHeader>
-      {createPortal(
-        <div className="pointer-events-none fixed inset-x-0 top-0 z-[9999] mx-auto h-0 max-w-[480px]">
-          <button
-            onClick={close}
-            aria-label="Close post"
-            className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"
-          >
-            <Icon name="x" size={14} />
-          </button>
-        </div>,
-        document.body,
-      )}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto h-0 max-w-[480px]">
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close post"
+          className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"
+        >
+          <Icon name="x" size={14} />
+        </button>
+      </div>
 
       {post ? (
         <ThreadBody key={post.id} post={post} />

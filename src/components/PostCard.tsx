@@ -6,6 +6,7 @@ import RepostButton from "./ui/RepostButton";
 import type { Post } from "../lib/api/types";
 import { useSavedPost } from "../lib/savedPosts";
 import { isSettingEnabled } from "../lib/settings";
+import { go } from "../lib/nav";
 
 export default function PostCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
   
@@ -185,8 +186,9 @@ export default function PostCard({ post, onOpen }: { post: Post; onOpen: () => v
             icon="chat-teardrop-text"
             label="Reply"
             count={post.replies}
+            onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)}
           />
-          <RepostButton className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
+          <RepostButton onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
           <ActionButton
             icon="hand-heart"
             label="Like"
