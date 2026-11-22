@@ -1,0 +1,14 @@
+{
+ "https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css": "assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css",
+ "https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css": "assets/icons/_phosphor-icons_web_2.1.1_src_fill/style.css",
+ "https://cdn.jsdelivr.net/npm/framework7-icons@5.0.5/css/framework7-icons.css": "assets/icons/framework7-icons_5.0.5_css/framework7-icons.css",
+ "https://unpkg.com/lucide-static@0.544.0/font/lucide.css": "assets/icons/lucide-static_0.544.0_font/lucide.css",
+ "https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css": "assets/icons/_phosphor-icons_web_2.1.1_src_bold/style.css",
+ "https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css": "assets/icons/remixicon_4.5.0_fonts/remixicon.css",
+ "https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css": "assets/icons/_tabler_icons-webfont_3.19.0_dist/tabler-icons.min.css",
+ "https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css": "assets/icons/_tabler_icons-webfont_3.31.0_dist/tabler-icons.min.css",
+ "https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css": "assets/icons/remixicon_4.6.0_fonts/remixicon.css",
+ "https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/font/lucide.css": "assets/icons/lucide-static_0.460.0_font/lucide.css",
+ "https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css": "assets/icons/iconoir-icons_iconoir_main_css/iconoir.css",
+ "https://cdn.jsdelivr.net/npm/iconoir@7.10.1/css/iconoir.css": "assets/icons/iconoir_7.10.1_css/iconoir.css"
+}
