@@ -1,5 +1,4 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { f7 } from "framework7-react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
@@ -56,7 +55,10 @@ export default function MessagesPage() {
     setNewMessage(false);
     setDraft("");
   };
-  const backToHome = () => f7.tab.show("#view-home");
+  const openConversation = (id: string) => {
+    setSelectedId(id);
+    setConversations((current) => current.map((item) => item.id === id ? { ...item, unread: 0 } : item));
+  };
   const startConversation = (contact: (typeof initialRequests)[number]) => {
     const id = `contact-${contact.id}`;
     setConversations((current) => current.some((item) => item.id === id) ? current : [{ id, name: contact.name, when: "now", snippet: "Start a conversation", unread: 0, online: false, avatar: contact.avatar, messages: [] }, ...current]);
@@ -88,10 +90,8 @@ export default function MessagesPage() {
 
   return (
     <Screen ownHeader>
-      <MessageHeader title={newMessage ? "New message" : "Chat."} onBack={backToHome} action={() => { setNewMessage(true); setSearch(""); }} />
-      <div className="border-b border-rule bg-surface px-[18px] pb-3 pt-[11px]">
-        <label className="flex min-h-[36px] items-center gap-2 rounded-full border border-rule px-[13px] py-2 text-ink2"><Icon name="magnifying-glass" size={14}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={newMessage ? "Search people" : "Search messages"} className="min-w-0 flex-1 bg-transparent text-[12.5px] text-ink outline-none placeholder:text-ink2"/><button type="button" onClick={() => { setNewMessage(false); setSearch(""); }} className={newMessage ? "text-xs" : "hidden"}>Cancel</button></label>
-      </div>
+      {newMessage ? <MessageHeader title="New message" onBack={() => { setNewMessage(false); setSearch(""); }} /> : <header className="flex items-center justify-between px-5 pb-3 pt-[calc(env(safe-area-inset-top)+10px)]"><h1 className="font-serif text-[30px] font-semibold tracking-[-0.02em]">Chat.</h1><button type="button" onClick={() => { setNewMessage(true); setSearch(""); }} aria-label="New message" className="grid h-10 w-10 place-items-center rounded-full bg-chip"><Icon name="pencil-simple-line" size={18}/></button></header>}
+      <div className="px-4 pb-4 pt-1"><label className="flex h-10 items-center gap-2 rounded-xl bg-chip px-2.5 text-ink2"><Icon name="magnifying-glass" size={17}/><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={newMessage ? "Search people" : "Search messages"} className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2"/>{search && <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="grid h-8 w-8 place-items-center"><Icon name="x" size={17}/></button>}{newMessage && <button type="button" onClick={() => { setNewMessage(false); setSearch(""); }} className="text-xs text-ink2">Cancel</button>}</label></div>
       {newMessage ? (
         <div className="bg-surface">
           <h2 className="px-5 py-3 font-mono text-[10px] uppercase tracking-wider text-ink2">Suggested people</h2>
@@ -99,12 +99,12 @@ export default function MessagesPage() {
           {!contactResults.length && <p className="px-5 py-8 text-center text-sm text-ink2">No people found.</p>}
         </div>
       ) : <>
-        <button type="button" onClick={() => setShowRequests(true)} className="flex w-full items-center gap-3 border-b border-rule bg-surface px-5 py-[13px] text-left"><span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full border border-rule text-ink2"><Icon name="user-plus" size={16}/></span><span className="flex-1 text-[13.5px] font-medium">Message requests</span><span className="font-mono text-[11px] tracking-[0.036em] text-ink2">{requests.length} WAITING</span></button>
-        <div className="bg-surface">
-          {visibleConversations.map((conversation) => <div key={conversation.id} className="flex w-full items-center gap-[13px] border-b border-hair px-5 py-[13px]"><span className="relative shrink-0"><Avatar name={conversation.name} src={designAvatar(conversation.name)} size={46}/>{conversation.online && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-surface bg-[#4c9a6a]"/>}</span><span className="min-w-0 flex-1"><span className="flex items-baseline gap-2"><span className="truncate font-serif text-[16px] font-semibold tracking-[-0.01em]">{conversation.name}</span><time className="ml-auto shrink-0 font-mono text-[11px] tracking-[0.027em] text-ink2">{conversation.when}</time></span><span className={`mt-[2px] block truncate text-[12.5px] leading-[1.35] ${conversation.unread ? "font-medium text-ink" : "text-ink2"}`}>{conversation.snippet}</span></span>{conversation.unread > 0 && <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#c8412a] px-[5px] font-mono text-[11px] text-white">{conversation.unread}</span>}</div>)}
+        <button type="button" onClick={() => setShowRequests(true)} className="mx-4 mb-3 flex min-h-[68px] w-[calc(100%-2rem)] items-center gap-3 rounded-[14px] border border-rule bg-surface px-3.5 text-left"><span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-chip text-accent"><Icon name="user-plus" size={16}/></span><span className="flex-1 text-[15px] font-semibold">Message requests</span><span className="font-mono text-[11px] tracking-[0.036em] text-ink2">{requests.length} waiting</span><Icon name="caret-right" size={16} className="text-ink2"/></button>
+        <div className="mx-4 overflow-hidden rounded-[14px] border border-rule bg-surface">
+          {visibleConversations.map((conversation) => <div key={conversation.id} role="button" tabIndex={0} aria-label={`Open conversation with ${conversation.name}`} onClick={() => openConversation(conversation.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") openConversation(conversation.id); }} className="flex min-h-[68px] w-full cursor-pointer items-center gap-3 border-b border-hair px-3.5 py-2.5"><span className="relative shrink-0"><Avatar name={conversation.name} src={designAvatar(conversation.name)} size={46}/>{conversation.online && <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-surface bg-[#4c9a6a]"/>}</span><span className="min-w-0 flex-1"><span className="flex items-baseline gap-2"><span className="truncate font-serif text-[16px] font-semibold tracking-[-0.01em]">{conversation.name}</span><time className="ml-auto shrink-0 font-mono text-[11px] tracking-[0.027em] text-ink2">{conversation.when}</time></span><span className={`mt-[2px] block truncate text-[12.5px] leading-[1.35] ${conversation.unread ? "font-medium text-ink" : "text-ink2"}`}>{conversation.snippet}</span></span>{conversation.unread > 0 && <span className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#c8412a] px-[5px] font-mono text-[11px] text-white">{conversation.unread}</span>}</div>)}
           {!visibleConversations.length && <p className="px-5 py-8 text-center text-sm text-ink2">No messages match that search.</p>}
         </div>
-        <div className="px-5 pb-10 pt-[22px] font-mono text-[11px] tracking-[0.041em] text-ink2">End-to-end encrypted</div>
+        <div className="flex items-center justify-center gap-1.5 px-5 pb-10 pt-[22px] text-[13px] text-ink2"><Icon name="lock-key" size={13}/>End-to-end encrypted</div>
       </>}
     </Screen>
   );

@@ -3,7 +3,7 @@ import Icon from "../../components/ui/Icon";
 import RepostButton from "../../components/ui/RepostButton";
 import Screen from "../../components/Screen";
 import { getPlatform } from "../../lib/platform";
-import { isSettingEnabled } from "../../lib/settings";
+import { useSettingEnabled } from "../../lib/settings";
 
 const clips = [
   { file: "Cat Plays.webm", handle: "@bex@parents.town", name: "Bex Halloran", when: "4m", caption: "Eight seconds of commitment to a bottle cap. He has been at this since Tuesday.", track: "Kitchen Floor", artist: "Ana Roux", likes: 38200, replies: 2400, boosts: 329, shares: "5.2k", seed: "clip-cat-cap", postId: "p6" },
@@ -22,8 +22,16 @@ const clipFeeds = [
   { id: "harbour", name: "Harbour Watch", note: "custom feed · clips" },
 ];
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-const commonsVideoUrl = (filename: string) => `https://commons.wikimedia.org/wiki/Special:Redirect/file/${filename.replaceAll(" ", "_")}`;
-const commonsFilePage = (filename: string) => `https://commons.wikimedia.org/wiki/File:${filename.replaceAll(" ", "_")}`;
+const localVideoFiles: Record<string, string> = {
+  "Cat Plays.webm": "Cat_Plays.webm",
+  "Cat discovers it was being spied on.webm": "Cat_discovers_it_was_being_spied_on.webm",
+  "We're all out of chicken, go get the cat.webm": "Cat_Plays.webm",
+  "Spitting Cat Chases Shadow.webm": "Spitting_Cat_Chases_Shadow.webm",
+  "Two cats holding each other and hugging.webm": "Two_cats_holding_each_other_and_hugging.webm",
+  "Sophy the Cat is Really High On A Ledge.webm": "Sophy_the_Cat_is_Really_High_On_A_Ledge.webm",
+  "The Boxing Cats (Prof. Welton's) (1894) Best Picture Quality Available.webm": "Cat_Plays.webm",
+  "Waves of the sea (Video).webm": "Waves_of_the_sea_Video_.webm",
+};
 
 export default function ClipsPage() {
   const ios = getPlatform() === "ios";
@@ -41,7 +49,7 @@ export default function ClipsPage() {
   const touchStart = useRef<number | null>(null);
   const clip = clips[index];
   const videoFailed = failedClip === clip.file;
-  const autoplay = isSettingEnabled("autoplay-video", true);
+  const autoplay = useSettingEnabled("autoplay-video", true);
   const isLiked = liked.includes(clip.seed);
   const isSaved = saved.includes(clip.seed);
   const changeClip = (amount: number) => setIndex((current) => Math.max(0, Math.min(clips.length - 1, current + amount)));
@@ -52,8 +60,8 @@ export default function ClipsPage() {
 
   return (
     <Screen ownHeader edgeToEdge contentClassName="p-0">
-      <div className="fixed inset-y-0 left-1/2 z-[5000] isolate w-full max-w-[480px] -translate-x-1/2 overflow-hidden bg-[#0b0b0a] text-white" onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const diff = touchStart.current - (event.changedTouches[0]?.clientY ?? touchStart.current); if (Math.abs(diff) > 40) changeClip(diff > 0 ? 1 : -1); touchStart.current = null; }} onWheel={(event) => { if (Math.abs(event.deltaY) > 20) changeClip(event.deltaY > 0 ? 1 : -1); }}>
-        {!videoFailed ? <video key={clip.file} src={commonsVideoUrl(clip.file)} autoPlay={autoplay} controls={!autoplay} loop muted={muted} playsInline preload="metadata" onError={() => setFailedClip(clip.file)} aria-label={`Video clip: ${clip.caption}`} className="absolute inset-0 h-full w-full object-cover"/> : <div role="img" aria-label={`Clip preview unavailable: ${clip.caption}`} className="absolute inset-0 grid place-items-center bg-[#100f0d] text-white/70"><div className="flex flex-col items-center gap-2"><Icon name="play" size={38}/><span className="font-mono text-[10px] uppercase tracking-wider">Clip preview unavailable</span></div></div>}
+      <div className="app-fullscreen-media fixed inset-y-0 left-1/2 z-[5000] isolate w-full max-w-[480px] -translate-x-1/2 overflow-hidden bg-[#0b0b0a] text-white" onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const diff = touchStart.current - (event.changedTouches[0]?.clientY ?? touchStart.current); if (Math.abs(diff) > 40) changeClip(diff > 0 ? 1 : -1); touchStart.current = null; }} onWheel={(event) => { if (Math.abs(event.deltaY) > 20) changeClip(event.deltaY > 0 ? 1 : -1); }}>
+        {!videoFailed ? <video key={clip.file} src={`${import.meta.env.BASE_URL}assets/media/${localVideoFiles[clip.file]}`} autoPlay={autoplay} controls={!autoplay} loop muted={muted} playsInline preload="metadata" onError={() => setFailedClip(clip.file)} aria-label={`Video clip: ${clip.caption}`} className="absolute inset-0 h-full w-full object-cover"/> : <div role="img" aria-label={`Clip preview unavailable: ${clip.caption}`} className="absolute inset-0 grid place-items-center bg-[#100f0d] text-white/70"><div className="flex flex-col items-center gap-2"><Icon name="play" size={38}/><span className="font-mono text-[10px] uppercase tracking-wider">Clip preview unavailable</span></div></div>}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-transparent via-[26%] to-black/80" />
 
         <div className={`absolute left-[14px] right-[14px] z-[2] flex items-start justify-center`} style={{ top: ios ? 56 : 40 }}>
@@ -75,7 +83,7 @@ export default function ClipsPage() {
           <button type="button" aria-label="Reply" className="flex flex-col items-center gap-[3px] text-[11px] font-bold"><Icon name="chat-teardrop-text" size={26}/><span>{compact.format(clip.replies)}</span></button>
           <button type="button" aria-label="Share" onClick={() => toast("Clip link copied")} className="flex flex-col items-center gap-[3px] text-[11px] font-bold"><Icon name="paper-plane-right" size={26}/><span>{clip.shares}</span></button>
           <button type="button" aria-label={isSaved ? "Remove saved clip" : "Save clip"} aria-pressed={isSaved} onClick={() => setSaved((current) => isSaved ? current.filter((id) => id !== clip.seed) : [...current, clip.seed])} className="flex flex-col items-center gap-[3px] text-[11px] font-bold"><Icon name="bookmark-simple" size={26} filled={isSaved}/></button>
-          <button type="button" aria-label="Clip source and license" onClick={() => window.open(commonsFilePage(clip.file), "_blank", "noopener,noreferrer")} className="flex flex-col items-center gap-[3px] text-[11px] font-bold"><Icon name="dots-three" size={26} filled/></button>
+          <button type="button" aria-label="Clip source and license" onClick={() => toast(`Local design asset · ${clip.file}`)} className="flex flex-col items-center gap-[3px] text-[11px] font-bold"><Icon name="dots-three" size={26} filled/></button>
         </div>
 
         <div className="absolute z-[2] flex flex-col gap-[7px] text-white" style={{ left: 16, right: 68, bottom: ios ? 84 : 82 }}>

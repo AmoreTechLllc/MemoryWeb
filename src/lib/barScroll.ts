@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { useSettingEnabled } from "./settings";
 
 // The tab bar and the compose button slide away when you scroll down and come
 // back when you scroll up. They share this one switch so they always move together.
@@ -9,7 +10,7 @@ const listeners = new Set<() => void>();
 function setHidden(value: boolean) {
   if (hidden === value) return;
   hidden = value;
-  listeners.forEach((l) => l());
+  listeners.forEach((listener) => listener());
 }
 
 export function showBars() {
@@ -48,7 +49,7 @@ function startWatching() {
 
 export function useBarsHidden() {
   useEffect(startWatching, []);
-  return useSyncExternalStore(
+  const hiddenByScroll = useSyncExternalStore(
     (cb) => {
       listeners.add(cb);
       return () => {
@@ -57,4 +58,5 @@ export function useBarsHidden() {
     },
     () => hidden,
   );
+  return useSettingEnabled("hide-tab-bar", true) && hiddenByScroll;
 }

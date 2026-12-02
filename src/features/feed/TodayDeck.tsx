@@ -43,7 +43,7 @@ function TodayCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
   return (
     <div
       onClick={onOpen}
-      className="flex h-[250px] w-[290px] cursor-pointer flex-none snap-start flex-col gap-2.5 rounded-[22px] border border-rule bg-chip p-4"
+      className="flex h-[250px] w-[228px] cursor-pointer flex-none snap-start flex-col gap-2.5 rounded-[22px] border border-rule bg-chip p-[15px]"
     >
       <div className="flex items-center gap-[9px]">
         <Avatar name={post.author.name} src={post.author.avatar} size={26} />

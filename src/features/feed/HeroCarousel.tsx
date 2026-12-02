@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import Avatar from "../../components/ui/Avatar";
 import type { HeroStory } from "../../lib/api/types";
+import { designAvatar } from "../../lib/designAssets";
 
 type GlassButtonProps = {
   icon: string;
@@ -16,7 +17,7 @@ function GlassButton({ icon, label, badge, onClick }: GlassButtonProps) {
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="pointer-events-auto relative grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-white/20 text-[#fffefb] backdrop-blur-md transition-opacity active:opacity-70"
+      className="pointer-events-auto relative grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full bg-white/20 text-[#fffefb] transition-opacity active:opacity-70"
     >
       <Icon name={icon} size={18} />
       {badge && (
@@ -59,7 +60,7 @@ export default function HeroCarousel({
 
   return (
     <div
-      className="relative isolate z-[2] h-[500px] shrink-0 overflow-hidden bg-[#57655d] shadow-[0_12px_30px_rgba(12,10,8,.22)]"
+      className="home-hero relative isolate z-[2] h-[500px] shrink-0 overflow-hidden bg-[#57655d] shadow-[0_12px_30px_rgba(12,10,8,.22)]"
       style={{ borderRadius: `0 0 ${radius}px ${radius}px` }}
     >
       {/* Slides */}
@@ -113,40 +114,50 @@ export default function HeroCarousel({
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(to bottom, rgba(0,0,0,.42) 0%, rgba(0,0,0,0) 28%), linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.3) 42%, rgba(0,0,0,0) 68%)",
+                  "linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.3) 42%, rgba(0,0,0,0) 68%)",
               }}
             />
-
             <div className="relative flex flex-col gap-2.5 px-[22px] pb-[46px]">
-              {(h.badge || h.why) && (
+              {(h.publisher || h.badge || h.why) && (
                 <div className="flex items-center gap-2">
+                  {h.publisher && (
+                    <span className="inline-flex items-center gap-[5px] rounded-[6px] bg-white/[.94] px-[9px] py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[#14120f]">
+                      <Icon name="book-open-text" size={11} />
+                      {h.publisher}
+                    </span>
+                  )}
                   {h.badge && (
                     <span
-                      className={`rounded-[5px] px-2 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.06em] ${
+                      className={`rounded-[6px] px-[9px] py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.09em] ${
                         h.hot
                           ? "bg-accent text-white"
-                          : "bg-white/90 text-black"
+                          : "bg-white/[.92] text-[#14120f]"
                       }`}
                     >
                       {h.badge}
                     </span>
                   )}
                   {h.why && (
-                    <span className="font-mono text-[10.5px] uppercase tracking-[0.06em] text-white/70">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-white/70">
                       {h.why}
                     </span>
                   )}
                 </div>
               )}
-              <h2 className="font-serif text-[27px] font-semibold leading-[1.12] tracking-[-0.015em] text-white [text-shadow:0_1px_14px_rgba(0,0,0,.45)] [text-wrap:balance]">
+              <h2 className="font-serif text-[26px] font-semibold leading-[1.17] tracking-[-0.022em] text-white [text-shadow:0_1px_16px_rgba(0,0,0,.5)] [text-wrap:pretty]">
                 {h.title}
               </h2>
               <div className="flex items-center gap-2.5">
-                <Avatar name={h.who} size={26} />
+                <Avatar
+                  name={h.who}
+                  src={designAvatar(h.who)}
+                  size={22}
+                  className="border-[1.5px] border-white/[.85]"
+                />
                 <span className="text-xs font-semibold text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,.5)]">
                   {h.who}
                 </span>
-                <span className="font-mono text-[11px] uppercase tracking-[0.03em] text-white/70">
+                <span className="font-mono text-[9px] uppercase tracking-[0.07em] text-white/70">
                   {h.meta}
                 </span>
               </div>

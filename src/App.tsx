@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { App as F7App, Views, View } from "framework7-react";
 import ThemeProvider from "./theme/ThemeProvider";
 import TabBar, { type TabId } from "./components/TabBar";
@@ -12,13 +12,20 @@ const platform = getPlatform();
 
 const f7params = {
   name: "Paper",
-  
   theme: platform === "ios" ? ("ios" as const) : ("md" as const),
   routes,
 };
 
 export default function App() {
   const [drawer, setDrawer] = useState(false);
+  const [bookLayout, setBookLayout] = useState(
+    () => window.matchMedia("(horizontal-viewport-segments: 2)").matches,
+  );
+  const [wideLayout, setWideLayout] = useState(
+    () => window.matchMedia("(min-width: 760px)").matches
+      && !window.matchMedia("(horizontal-viewport-segments: 2)").matches
+      && !window.matchMedia("(vertical-viewport-segments: 2)").matches,
+  );
   const [tab, setTab] = useState<TabId>("home");
   const [onboarded, setOnboarded] = useState(
     () => localStorage.getItem("paper-onboarding-complete") === "yes",
@@ -28,13 +35,60 @@ export default function App() {
     [],
   );
 
+  useEffect(() => {
+    const settingsKey = "paper-settings-toggles";
+    const migrationKey = "paper-alt-always-default-off-v2";
+    const profileAltMigrationKey = "paper-profile-alt-default-off-v1";
+    try {
+      if (localStorage.getItem(migrationKey) !== "yes") {
+        const stored: unknown = JSON.parse(localStorage.getItem(settingsKey) ?? "null");
+        const previousDefaults = ["hide-tab-bar", "show-notes", "alt-profile", "story-home", "story-feeds", "autoplay-video", "clip-pip", "alerts-opt-in", "alt-nag", "alt-always", "thread-summaries", "reader-mark-read", "reader-images", "approve-followers", "live-event-banners"];
+        if (Array.isArray(stored) && stored.length === previousDefaults.length && previousDefaults.every((item) => stored.includes(item))) {
+          localStorage.setItem(settingsKey, JSON.stringify(stored.filter((item) => item !== "alt-always")));
+          window.dispatchEvent(new Event("paper-settings-change"));
+        }
+        localStorage.setItem(migrationKey, "yes");
+      }
+      if (localStorage.getItem(profileAltMigrationKey) !== "yes") {
+        const stored: unknown = JSON.parse(localStorage.getItem(settingsKey) ?? "null");
+        if (Array.isArray(stored) && stored.includes("alt-profile")) {
+          localStorage.setItem(settingsKey, JSON.stringify(stored.filter((item) => item !== "alt-profile")));
+          window.dispatchEvent(new Event("paper-settings-change"));
+        }
+        localStorage.setItem(profileAltMigrationKey, "yes");
+      }
+    } catch {
+      // Leave the existing preference in place if browser storage is unavailable.
+    }
+    const root = document.documentElement;
+    root.dataset.typeSize = localStorage.getItem("paper-type-size") ?? "default";
+    root.dataset.labelFloor = localStorage.getItem("paper-type-label-floor") === "off" ? "off" : "on";
+  }, []);
+
+  useEffect(() => {
+    const bookQuery = window.matchMedia("(horizontal-viewport-segments: 2)");
+    const wideQuery = window.matchMedia("(min-width: 760px)");
+    const tabletopQuery = window.matchMedia("(vertical-viewport-segments: 2)");
+    const updateLayouts = () => {
+      setBookLayout(bookQuery.matches);
+      setWideLayout(wideQuery.matches && !bookQuery.matches && !tabletopQuery.matches);
+    };
+    bookQuery.addEventListener("change", updateLayouts);
+    wideQuery.addEventListener("change", updateLayouts);
+    tabletopQuery.addEventListener("change", updateLayouts);
+    return () => {
+      bookQuery.removeEventListener("change", updateLayouts);
+      wideQuery.removeEventListener("change", updateLayouts);
+      tabletopQuery.removeEventListener("change", updateLayouts);
+    };
+  }, []);
+
   return (
     <ThemeProvider>
       <ShellProvider value={shell}>
         <F7App {...f7params}>
-          {!onboarded ? (
-            <OnboardingPage onComplete={() => setOnboarded(true)} />
-          ) : <Views tabs>
+          <div className={`app-shell ${bookLayout ? "app-shell-book" : ""} ${wideLayout ? "app-shell-wide" : ""}`}>
+            <Views tabs>
             <View
               id="view-home"
               main
@@ -74,8 +128,10 @@ export default function App() {
               onTabShow={() => setTab("profile")}
             />
             <TabBar platform={platform} active={tab} />
-          </Views>}
-          {onboarded && <Drawer open={drawer} onClose={() => setDrawer(false)} activeTab={tab} />}
+            </Views>
+            <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} activeTab={tab} />
+          </div>
+          {!onboarded && <OnboardingPage onComplete={() => setOnboarded(true)} />}
         </F7App>
       </ShellProvider>
     </ThemeProvider>

@@ -3,7 +3,7 @@ import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
 import { useTheme } from "../../theme/themeContext";
 
-type Step = "welcome" | "type" | "home" | "signin" | "id" | "password" | "rules" | "account" | "handle" | "verify" | "profile" | "interests" | "feed" | "people" | "topics" | "safety" | "notify" | "touches" | "accounts" | "done";
+type Step = "cover" | "welcome" | "type" | "home" | "signin" | "id" | "password" | "rules" | "account" | "handle" | "verify" | "profile" | "interests" | "feed" | "people" | "topics" | "safety" | "notify" | "touches" | "accounts" | "done";
 type Network = "paper" | "atmo" | "fedi";
 type FediverseServer = { domain: string; language: string; region: string; categories: string[]; users: number };
 
@@ -100,7 +100,13 @@ function readCachedFediverseServers() {
   return fediverseFallback;
 }
 
-const helloWords = ["Hello", "Hola", "Bonjour", "Ciao", "Hej"];
+const helloWords = ["hello.", "bonjour.", "hola.", "ciao.", "olá.", "hallo.", "merhaba.", "hej.", "こんにちは。", "привет."];
+const coverSlides = [
+  { publisher: "Harbour Review", title: "The last ferry: a year on the night crossing", image: "/assets/photos/unsplash-1506905925346-21bda4d32df4.avif" },
+  { publisher: "The Longshore", title: "Why the town kept its tide clock", image: "/assets/banners/paper-tideclock.avif" },
+  { publisher: "Photo", title: "First frost on the allotment this morning", image: "/assets/banners/paper-frost.avif" },
+  { publisher: "Field Notes", title: "Forty bus shelters, one zine", image: "/assets/banners/paper-shelters.avif" },
+];
 const communityRules = [
   "Treat people as people. No harassment, threats or hate.",
   "Add a content warning to sensitive media and spoilers.",
@@ -122,7 +128,8 @@ const signupHosts: Record<Network, Array<[string, string, string]>> = {
 export default function OnboardingPage({ onComplete }: { onComplete: () => void }) {
   const ios = getPlatform() === "ios";
   const { pick: themePick, setPick: setThemePick } = useTheme();
-  const [step, setStep] = useState<Step>("welcome");
+  const [step, setStep] = useState<Step>("cover");
+  const [coverIndex, setCoverIndex] = useState(0);
   const [network, setNetwork] = useState<Network>("paper");
   const [oauthPrompt, setOauthPrompt] = useState<"confirm" | "browser" | null>(null);
   const [notificationPrompt, setNotificationPrompt] = useState(false);
@@ -156,18 +163,9 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [keywordFilters, setKeywordFilters] = useState<string[]>([]);
   const [keywordDraft, setKeywordDraft] = useState("");
   const [safetyPrefs, setSafetyPrefs] = useState({ approveFollowers: false, followBack: true, quiet: false, directMessages: false, quotePosts: true });
-  const [firstWeek, setFirstWeek] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem("paper-first-week-checklist");
-      return saved ? JSON.parse(saved) as string[] : [];
-    } catch {
-      return [];
-    }
-  });
   const [usernameEdited, setUsernameEdited] = useState(false);
   const [hello, setHello] = useState(0);
   const fediverseHost = handle.match(/@([^@.]+(?:\.[^@.]+)+)$/)?.[1] ?? "coast.social";
-  const accountCount = connectedAccounts.length || 1;
   const normalizedHandle = handle.trim().replace(/^@/, "").toLowerCase();
   const detectedIdentity = detectIdentity(handle);
   const currentAccountHandle = mode === "new" && username
@@ -194,6 +192,11 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     if (network === "fedi") return collection ? [collection] : [];
     return [...packs, ...(collection ? [collection] : [])];
   }))].slice(0, network === "paper" ? 4 : 3);
+  const feedFollowCount = selectedPeople.length + selectedFeeds.length;
+  const feedLevel = feedFollowCount >= 10 ? 3 : feedFollowCount >= 4 ? 2 : feedFollowCount > 0 ? 1 : 0;
+  const feedMeterLabel = ["Empty for now", "Quiet", "Lively", "Busy"][feedLevel];
+  const feedMeterSub = feedFollowCount ? `About ${feedFollowCount * 4} posts a day in your timeline.` : "Follow 10 or more to start with a lively timeline.";
+  const canFollowAllSuggested = suggestedPeople.some((person) => !selectedPeople.includes(person)) || suggestedFeeds.some((feed) => !selectedFeeds.includes(feed));
   const recommendedHosts = network === "fedi"
     ? [...fediverseServers].sort((a, b) => {
       const score = (server: FediverseServer) => {
@@ -215,10 +218,16 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   ].join(" · ");
 
   useEffect(() => {
-    if (step !== "welcome") return;
-    const timer = window.setInterval(() => setHello((value) => (value + 1) % helloWords.length), 1800);
+    if (step !== "cover") return;
+    const timer = window.setInterval(() => setHello((value) => (value + 1) % helloWords.length), 1900);
     return () => window.clearInterval(timer);
   }, [step]);
+
+  useEffect(() => {
+    if (step !== "verify" || code.length !== 6) return;
+    const timer = window.setTimeout(() => setStep("feed"), 650);
+    return () => window.clearTimeout(timer);
+  }, [step, code]);
 
   useEffect(() => {
     const cacheKey = "paper-guided-instances-v2";
@@ -252,18 +261,11 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     if (profileHeader) URL.revokeObjectURL(profileHeader);
   }, [profilePhoto, profileHeader]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem("paper-first-week-checklist", JSON.stringify(firstWeek));
-    } catch {
-      // The checklist remains usable during this session when storage is unavailable.
-    }
-  }, [firstWeek]);
-
   const finish = () => {
     localStorage.setItem("paper-onboarding-complete", "yes");
     onComplete();
   };
+  const turnNotificationsOff = () => setNotificationPrefs({ replies: false, followers: false, requests: false, likes: false });
   const startCreate = () => {
     setMode("new"); setNetwork("paper"); setHost("papersns.social"); setHostPicked(false); setHostPickerOpen(false); setLearnHomeOpen(false);
     setHandle(""); setPassword(""); setEmail(""); setNewPassword(""); setUsername(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setCode("");
@@ -334,7 +336,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     profile: "Your photo, header, name and bio make up your profile. Your name and handle appear next to everything you post.",
     interests: "Paper uses your topics, language and region to suggest a home server and people to follow.", feed: selectedInterests.length ? "People, starter packs and collections based on your interests." : "Pick a few topics. Suggestions update as you go.", people: "Based on what you picked. You can unfollow anyone later.",
     topics: "Based on your interests. Follow a few to fill your home timeline.", safety: "Decide what reaches you and who can reach you. These apply across networks.", notify: "Choose what Paper may tell you about. Your phone asks for permission next.", touches: "Pick how Paper looks. You can change it later in Settings.",
-    done: mode === "new" ? `Your account is ready. ${network === "paper" ? "Your posts reach the ATmosphere and the fediverse." : network === "atmo" ? "Your posts reach the ATmosphere." : "Your posts reach the fediverse."}` : `Your timeline is ready, built from ${accountCount} ${accountCount === 1 ? "account" : "accounts"}.`,
+    done: mode === "new" ? `Your account is ready. ${network === "paper" ? "Your posts reach the ATmosphere and the fediverse." : network === "atmo" ? "Your posts reach the ATmosphere." : "Your posts reach the fediverse."}` : `Signed in as ${handle.startsWith("@") ? handle : `@${handle}`}. Your timeline is ready.`,
   };
 
   const canContinue = () => {
@@ -349,6 +351,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   };
   const next = () => {
     switch (step) {
+      case "cover": setStep("welcome"); break;
       case "welcome": startCreate(); break;
       case "home": if (mode === "new") setStep("profile"); else startSignIn(network); break;
       case "type": setStep("interests"); break;
@@ -373,30 +376,35 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       case "verify": setStep("feed"); break;
       case "feed": setStep("safety"); break;
       case "safety": setStep("notify"); break;
-      case "notify": setNotificationPrompt(true); break;
+      case "notify":
+        if (Object.values(notificationPrefs).some(Boolean)) setNotificationPrompt(true);
+        else setStep("touches");
+        break;
       case "touches": setStep("done"); break;
       case "done": finish(); break;
     }
   };
   const back = () => {
-    const prior: Partial<Record<Step, Step>> = { type: "welcome", home: mode === "new" ? "interests" : "welcome", signin: "welcome", id: "home", password: signInEntry ? "signin" : "id", accounts: "id", rules: "home", interests: "type", profile: "home", account: "profile", handle: "profile", verify: "account", feed: "verify", people: "feed", topics: "people", safety: "feed", notify: mode === "in" ? "accounts" : "safety", touches: "notify" };
+    const prior: Partial<Record<Step, Step>> = { welcome: "cover", type: "welcome", home: mode === "new" ? "interests" : "welcome", signin: "welcome", id: "home", password: signInEntry ? "signin" : "id", accounts: "id", rules: "home", interests: "type", profile: "home", account: "profile", handle: "profile", verify: "account", feed: "verify", people: "feed", topics: "people", safety: "feed", notify: mode === "in" ? "accounts" : "safety", touches: "notify" };
     if (prior[step]) setStep(prior[step]!);
     else if (step === "done") setStep(mode === "new" ? "notify" : "password");
   };
 
   const fieldClass = `h-[54px] w-full px-4 text-ink outline-none placeholder:text-ink2 focus:border-accent ${ios ? "rounded-[12px] border-0 bg-surface text-[17px]" : "rounded-[4px] border border-ink2 bg-transparent text-[16px]"}`;
   const choiceClass = "flex min-h-[62px] w-full items-center gap-3 rounded-[14px] border border-rule bg-surface px-4 text-left text-ink transition-colors active:bg-chip";
-  const primaryLabel = step === "password" ? "Sign in" : step === "home" && mode === "new" ? "Agree and continue" : step === "rules" ? "I agree" : step === "verify" ? "Verify" : step === "notify" ? "Allow notifications" : step === "done" ? "Start reading" : "Continue";
+  const primaryLabel = step === "password" ? "Sign in" : step === "home" && mode === "new" ? "Agree and continue" : step === "rules" ? "I agree" : step === "verify" ? "Verify" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
   const systemFont = ios ? "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif" : "Roboto, system-ui, sans-serif";
   const titleStyle = { fontFamily: systemFont, fontSize: 32, lineHeight: 1.15, fontWeight: ios ? 700 : 400, letterSpacing: ios ? "0.01em" : "0", textAlign: ios ? "center" as const : "left" as const };
   const bodyStyle = { fontFamily: systemFont, fontSize: ios ? 17 : 16, lineHeight: 1.35, textAlign: ios ? "center" as const : "left" as const };
-  const headingIcons: Partial<Record<Step, string>> = { password: "lock-key", rules: "shield-check", account: "user", accounts: "users", handle: "at", verify: "envelope-simple", interests: "sparkle", feed: "users", people: "user-plus", topics: "list-bullets", safety: "shield-check", notify: "bell", touches: "sparkle", done: "check-circle" };
+  const headingIcons: Partial<Record<Step, string>> = { password: "lock-key", rules: "shield-check", account: "user", accounts: "users", handle: "at", verify: "envelope-simple", interests: "sparkle", feed: "users", people: "user-plus", topics: "list-bullets", safety: "shield-check", notify: "bell", touches: "sparkle" };
   const onboardingChapter = ["type", "interests", "home"].includes(step) ? 0 : ["profile", "account", "handle", "verify"].includes(step) ? 1 : ["feed", "people", "topics", "safety"].includes(step) ? 2 : 3;
   const chapterNames = ["Home", "You", "Feed", "Ready"];
+  const chapterProgress: Partial<Record<Step, number>> = { type: 1 / 3, interests: 2 / 3, home: 1, profile: 1 / 3, account: 2 / 3, verify: 1, feed: 1 / 2, safety: 1, notify: 1 / 3, touches: 2 / 3, done: 1 };
+  const effectiveTheme: "light" | "dim" | "dark" = themePick === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dim" : "light") : themePick;
 
   return (
     <main className="fixed inset-0 z-[10000] flex flex-col bg-bg text-ink" style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)", fontFamily: systemFont }}>
-      {step !== "welcome" && step !== "done" && <header className={`flex shrink-0 items-center ${ios ? "h-[44px] px-2" : "h-[56px] px-1"}`}>
+      {step !== "cover" && step !== "welcome" && step !== "done" && <header className={`flex shrink-0 items-center ${ios ? "h-[44px] px-2" : "h-[56px] px-1"}`}>
         <button type="button" onClick={back} aria-label="Back" className={`flex items-center gap-1 text-accent ${ios ? "min-h-[44px] px-2 text-[17px]" : "h-12 w-12 justify-center rounded-full text-ink"}`}>
           <Icon name="arrow-left" size={ios ? 22 : 24}/>{ios && "Back"}
         </button>
@@ -404,20 +412,84 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         <span className="w-12" />
       </header>}
 
-      {mode === "new" && step !== "welcome" && step !== "done" && <div className="mx-auto w-full max-w-[560px] shrink-0 px-6 pb-2 pt-1" aria-label={`Chapter ${onboardingChapter + 1} of 4: ${chapterNames[onboardingChapter]}`}>
-        <div className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-ink2"><span>{chapterNames[onboardingChapter]}</span><span>{onboardingChapter + 1} of 4</span></div>
-        <div className="grid grid-cols-4 gap-1" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={onboardingChapter + 1}>{chapterNames.map((chapter, index) => <span key={chapter} className={`h-[3px] rounded-full ${index <= onboardingChapter ? "bg-accent" : "bg-rule"}`} />)}</div>
+      {mode === "new" && step !== "cover" && step !== "welcome" && step !== "done" && <div className="mx-auto w-full max-w-[560px] shrink-0 px-6 pb-2 pt-1" aria-label={`Chapter ${onboardingChapter + 1} of 4: ${chapterNames[onboardingChapter]}`}>
+        <div className="grid grid-cols-4 gap-1" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={onboardingChapter + 1}>{chapterNames.map((chapter, index) => <span key={chapter} className="h-[3px] overflow-hidden rounded-full bg-rule"><span className="block h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: index < onboardingChapter ? "100%" : index === onboardingChapter ? `${(chapterProgress[step] ?? 0) * 100}%` : "0%" }} /></span>)}</div>
       </div>}
 
-      {step === "welcome" ? <section className="flex flex-1 flex-col items-center justify-between px-7 pb-3 pt-[120px] text-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="min-h-[84px] font-serif text-[78px] italic leading-[1.05] tracking-[-0.03em] text-ink">{helloWords[hello]}</div>
-          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink2">Paper.</span>
+      {step === "cover" ? <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <button type="button" onClick={() => setCoverIndex((index) => (index + 1) % coverSlides.length)} aria-label="Next story" className="relative flex min-h-0 flex-1 w-full shrink items-center justify-center border-0 bg-transparent p-0" style={{ marginTop: ios ? 50 : 34 }}>
+          {coverSlides.map((slide, index) => {
+            const position = (index - coverIndex + coverSlides.length) % coverSlides.length;
+            const cardPositions = [
+              { offset: "-50%", rotation: -2, scale: 1, zIndex: 3 },
+              { offset: "-12%", rotation: 8, scale: 0.86, zIndex: 2 },
+              { offset: "-88%", rotation: -9, scale: 0.86, zIndex: 1 },
+              { offset: "-50%", rotation: 0, scale: 0.8, zIndex: 0 },
+            ] as const;
+            const { offset, rotation, scale, zIndex } = cardPositions[position] ?? cardPositions[3];
+            return <span key={slide.title} aria-hidden="true" className="absolute left-1/2 top-1/2 block overflow-hidden rounded-[18px] bg-chip shadow-[0_18px_40px_-14px_rgba(20,16,10,.5)] transition-[transform,opacity] duration-500" style={{ width: "56%", maxWidth: 260, maxHeight: "76%", aspectRatio: "3 / 4", transform: `translate(${offset}, -50%) rotate(${rotation}deg) scale(${scale})`, zIndex, opacity: position < 3 ? 1 : 0, backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(0,0,0,.74) 100%), url("${slide.image}")`, backgroundPosition: "center", backgroundSize: "cover" }}>
+              {position === 0 && <span className="absolute inset-x-[14px] bottom-[14px] flex flex-col items-start gap-2 text-left">
+                <span className="inline-flex max-w-full items-center rounded-[6px] bg-surface/95 px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.05em] text-[#14120f]">{slide.publisher}</span>
+                <span className="font-serif text-[21px] font-semibold leading-[1.15] tracking-[-0.015em] text-white">{slide.title}</span>
+              </span>}
+            </span>;
+          })}
+        </button>
+        <div className="flex-none px-6 pb-4 text-center font-mono text-[11px] uppercase tracking-[0.08em] text-ink2">Paper.</div>
+        <div className="flex-none items-center justify-between gap-4 px-6 pb-7 flex">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <span key={helloWords[hello]} aria-live="polite" className="min-h-[52px] whitespace-nowrap font-serif text-[52px] italic leading-none tracking-[-0.03em]">{helloWords[hello]}</span>
+            <span className="text-[14px] leading-[1.4] text-ink2">Stories people are reading today.</span>
+          </div>
+          <button type="button" onClick={() => setStep("welcome")} aria-label="Get started" className="grid h-[60px] w-[60px] flex-none place-items-center rounded-full border-0 bg-accent text-white shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--accent)_70%,transparent)] active:scale-[0.96]"><Icon name="arrow-right" size={24}/></button>
         </div>
-        <div className="flex w-full max-w-[360px] flex-col items-center gap-2">
-          <button type="button" onClick={startCreate} className="h-12 w-full rounded-full bg-accent px-6 text-[15px] font-semibold text-white">Create account</button>
-          <button type="button" onClick={startSignInEntry} className="min-h-11 px-4 text-[14px] font-medium text-accent">I already have an account</button>
+      </section> : step === "welcome" ? <>
+        <section className="flex min-h-0 flex-1 flex-col overflow-y-auto px-7 pb-2 pt-[84px]">
+          <div className="flex flex-col items-start">
+            <div className="mb-[30px] flex items-center">
+              <span className="relative z-[3] grid h-[52px] w-[52px] place-items-center rounded-full border-[3px] border-bg bg-accent font-serif text-[26px] font-semibold text-white">P</span>
+              <span className="relative z-[2] -ml-[14px] grid h-[52px] w-[52px] place-items-center rounded-full border-[3px] border-bg bg-[#0a7aff]"><img src="/brand/bluesky-white.svg" alt="" className="h-7 w-7 object-contain"/></span>
+              <span className="relative z-[1] -ml-[14px] grid h-[52px] w-[52px] place-items-center rounded-full border-[3px] border-bg bg-[#6364ff]"><img src="/brand/mastodon-white.svg" alt="" className="h-7 w-7 object-contain"/></span>
+            </div>
+            <h1 className="font-serif text-[80px] font-semibold leading-[0.92] tracking-[-0.045em]">Paper.</h1>
+            <p className="mt-[18px] max-w-[320px] font-serif text-[27px] italic leading-[1.2] tracking-[-0.01em] text-ink2">Bluesky and the fediverse, read together in one quiet timeline.</p>
+          </div>
+          <div className="mt-auto flex items-center gap-[10px] pb-2 pt-10 font-mono text-[11px] uppercase tracking-[0.05em] text-ink2"><span className="h-px flex-1 bg-rule"/>About three minutes<span className="h-px flex-1 bg-rule"/></div>
+        </section>
+        <footer className="mx-auto flex w-full max-w-[560px] shrink-0 flex-col items-center gap-0 px-6 pb-2 pt-1">
+          <button type="button" onClick={startCreate} className="h-[50px] min-w-[210px] rounded-full bg-accent px-8 text-[17px] font-semibold text-white">Create account</button>
+          <button type="button" onClick={startSignInEntry} className="min-h-11 px-4 text-[17px] text-accent">I already have an account</button>
+        </footer>
+      </> : step === "done" ? <section className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pb-6 pt-7">
+        <div className="flex flex-col items-center gap-2 px-1 text-center">
+          <h1 className="font-serif text-[34px] font-medium leading-[1.06] tracking-[-0.022em]">{title.done}</h1>
+          <p className="max-w-[320px] text-[15px] leading-[1.45] text-ink2">{description.done}</p>
         </div>
+        {mode === "new" && <article className="mx-auto mt-6 w-full max-w-[400px] overflow-hidden rounded-[20px] bg-surface shadow-[0_1px_0_var(--rule),0_18px_40px_-22px_rgba(20,16,10,.35)]">
+          <div className="relative aspect-[3/1] bg-chip" style={{ background: profileHeader ? `center / cover no-repeat url("${profileHeader}")` : "color-mix(in oklab, var(--accent) 22%, var(--surface))" }}>
+            {profileHeader && <img src={profileHeader} alt="" className="absolute inset-0 h-full w-full object-cover"/>}
+            <span className="absolute right-3 top-3 flex h-7 items-center gap-1.5 rounded-full bg-surface/90 py-0.5 pl-1 pr-2.5 text-[12px] font-semibold text-ink">
+              <span className={`grid h-5 w-5 place-items-center overflow-hidden rounded-full text-[11px] text-white ${network === "paper" ? "bg-accent font-serif" : network === "atmo" ? "bg-[#0a7aff]" : "bg-[#6364ff]"}`}>{network === "paper" ? "P" : <img src={networkInfo[network].logo} alt="" className="h-3.5 w-3.5 object-contain"/>}</span>{host}
+            </span>
+          </div>
+          <div className="flex flex-col gap-3 px-[18px] pb-4">
+            <span className="relative z-[1] -mt-10 grid h-20 w-20 place-items-center self-start overflow-hidden rounded-full bg-accent font-serif text-[28px] font-semibold text-white shadow-[0_0_0_4px_var(--surface)]">{profilePhoto ? <img src={profilePhoto} alt="" className="h-full w-full object-cover"/> : name.trim().charAt(0).toUpperCase() || "?"}</span>
+            <div className="flex flex-col gap-[3px]">
+              <span className="font-serif text-[24px] font-semibold leading-[1.15] tracking-[-0.015em]">{name.trim() || "Your name"}</span>
+              <span className="break-all font-mono text-[12px] text-ink2">{currentAccountHandle}</span>
+            </div>
+            {bio.trim() && <p className="whitespace-pre-wrap text-[15px] leading-[1.45]">{bio}</p>}
+            <div className="grid grid-cols-3 gap-[10px] border-t border-rule pt-3">
+              {[[selectedPeople.length, "Following"], [selectedFeeds.length, network === "fedi" ? "Collections" : network === "atmo" ? "Starter packs" : "Packs & collections"], [selectedInterests.length, "Interests"]].map(([count, label]) => <div key={label} className="flex min-w-0 flex-col gap-0.5"><span className="text-[20px] font-semibold tabular-nums">{count}</span><span className="text-[12px] leading-[1.3] text-ink2">{label}</span></div>)}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-rule bg-ink/[0.04] px-[18px] py-[10px] text-[13px] text-ink2">
+            <span className="flex items-center gap-1.5"><Icon name={Object.values(notificationPrefs).some(Boolean) ? "bell" : "bell-slash"} size={15}/>{Object.values(notificationPrefs).some(Boolean) ? "Notifications on" : "Notifications off"}</span>
+            <span className="flex items-center gap-1.5"><Icon name="circle-half" size={15}/>{effectiveTheme.charAt(0).toUpperCase() + effectiveTheme.slice(1)} appearance</span>
+          </div>
+        </article>}
+        <div className="flex-1" />
+        <button type="button" onClick={finish} aria-label="Go to your timeline" className="mx-auto mt-6 grid h-[52px] w-[52px] flex-none place-items-center rounded-full border-0 bg-accent text-white shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--accent)_70%,transparent)] active:scale-[0.96]"><Icon name="arrow-right" size={21}/></button>
       </section> : <>
         <section className="flex-1 overflow-y-auto px-0 pb-5 pt-0">
           {(step === "type" || step === "home" || step === "signin" || step === "id" || step === "password" || step === "rules" || step === "account" || step === "accounts" || step === "handle" || step === "verify" || step === "profile" || step === "interests" || step === "feed" || step === "people" || step === "topics" || step === "safety" || step === "notify" || step === "touches" || step === "done") && <div className={`mx-auto flex w-full max-w-[560px] flex-col px-6 ${ios ? "items-center pt-2 text-center" : "items-start pt-3 text-left"}`}>
@@ -425,6 +497,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
             {step === "id" && <span className={`mb-[10px] grid h-[72px] w-[72px] place-items-center rounded-full text-white ${network === "paper" ? "bg-accent font-serif text-[42px] font-semibold" : network === "atmo" ? "bg-[#0a7aff]" : "bg-[#6364ff]"}`}>{network === "paper" ? "P" : <img src={networkInfo[network].logo} alt="" className="h-10 w-10 object-contain"/>}</span>}
             {step === "signin" && detectedIdentity && <span className={`mb-[10px] grid h-[58px] w-[58px] place-items-center rounded-full text-white ${detectedIdentity.network === "paper" ? "bg-accent font-serif text-[31px] font-semibold" : detectedIdentity.network === "atmo" ? "bg-[#0a7aff]" : "bg-[#6364ff]"}`}>{detectedIdentity.network === "paper" ? "P" : <img src={networkInfo[detectedIdentity.network].logo} alt="" className="h-8 w-8 object-contain"/>}</span>}
             {headingIcons[step] && <Icon name={headingIcons[step]!} size={ios ? 58 : 34} filled={step === "done"} className="mb-[10px] text-accent"/>}
+            {mode === "new" && <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">{chapterNames[onboardingChapter]} · {onboardingChapter + 1} of 4</span>}
             <h1 style={titleStyle}>{title[step]}</h1>
             <p className="mt-2 max-w-[320px] text-ink2" style={bodyStyle}>{description[step]}</p>
           </div>}
@@ -566,6 +639,13 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               </div>
             </>}
             {step === "feed" && <>
+              <section className="mb-5 flex flex-col gap-3 rounded-[14px] bg-surface p-4">
+                <div className="flex items-center gap-3">
+                  <div className="min-w-0 flex-1"><p className="font-serif text-[20px] font-medium tracking-[-0.01em]">{feedMeterLabel}{feedFollowCount > 0 && ` · ${feedFollowCount} following`}</p><p className="mt-0.5 text-[13px] leading-[1.4] text-ink2">{feedMeterSub}</p></div>
+                  {canFollowAllSuggested && selectedInterests.length > 0 && <button type="button" onClick={() => { setSelectedPeople(suggestedPeople); setSelectedFeeds(suggestedFeeds); }} className="shrink-0 rounded-full border border-accent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-accent">Follow all</button>}
+                </div>
+                <div className="flex gap-1" role="progressbar" aria-label="Timeline activity" aria-valuemin={0} aria-valuemax={3} aria-valuenow={feedLevel}>{[0, 1, 2].map((level) => <span key={level} className={`h-1 flex-1 rounded-full ${level < feedLevel ? "bg-accent" : "bg-rule"}`} />)}</div>
+              </section>
               {selectedInterests.length === 0 ? <><p className="mb-3 text-[13px] text-ink2">Pick a few topics to see people and collections suggested for you.</p><div className="flex flex-wrap gap-[7px]">{interests.map((item) => { const selected = selectedInterests.includes(item); return <button key={item} type="button" onClick={() => toggle(item, selectedInterests, setSelectedInterests)} className={`min-h-[36px] rounded-full border px-3 text-[13px] ${selected ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{item}</button>; })}</div></> : <>
                 <div className="mb-3 flex items-center justify-between"><p className="text-[11px] font-mono uppercase tracking-[0.08em] text-ink2">People</p>{suggestedPeople.length > 0 && <button type="button" onClick={() => setSelectedPeople(suggestedPeople)} className="text-[12px] font-semibold text-accent">Follow all</button>}</div>
                 {suggestedPeople.map((item) => <button key={item} type="button" onClick={() => toggle(item, selectedPeople, setSelectedPeople)} className={`${choiceClass} min-h-[54px] ${selectedPeople.includes(item) ? "border-accent" : ""}`}><span className="grid h-9 w-9 place-items-center rounded-full bg-chip font-serif font-semibold">{item.split(" ").map((part) => part[0]).join("")}</span><span className="flex-1 text-[14px] font-semibold">{item}</span><span className="text-[12px] font-semibold text-accent">{selectedPeople.includes(item) ? "Following" : "Follow"}</span></button>)}
@@ -600,7 +680,9 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
                 {([["quiet", "Filter notifications from accounts newer than 30 days"], ["directMessages", "Only people you follow can message you"], ["quotePosts", "Let people quote your posts"]] as const).map(([key, label]) => <label key={key} className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs[key]} onChange={(event) => setSafetyPrefs((current) => ({ ...current, [key]: event.target.checked }))} className="accent-accent"/><span>{label}</span></label>)}
               </section>
             </div>}
-            {step === "notify" && <div className="overflow-hidden bg-surface" style={{ borderRadius: ios ? 12 : 16 }}>
+            {step === "notify" && <div className="flex flex-col gap-2">
+              <p className="px-4 text-[13px] font-medium text-ink2">Notify me about</p>
+              <div className="overflow-hidden bg-surface" style={{ borderRadius: ios ? 12 : 16 }}>
               {([
                 ["replies", "Replies and mentions"],
                 ["followers", "New followers"],
@@ -616,28 +698,11 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
                 </div>;
               })}
               <p className="px-4 py-3 text-[12px] leading-[1.4] text-ink2">{Object.values(notificationPrefs).some(Boolean) ? "Paper only sends what you switch on here. You can fine-tune each account later." : "Everything is off. You can turn notifications on later in Settings."}</p>
+              </div>
             </div>}
             {step === "touches" && <div className="w-full">
               <p className="mb-2 px-1 text-[13px] font-medium text-ink2">Appearance</p>
-              <div className="grid grid-cols-3 gap-2">{([ ["light", "Light", "#f2f0ea", "#fffefb", "#16150f"], ["dim", "Dim", "#191c22", "#242830", "#f3f1ed"], ["dark", "Dark", "#101114", "#131418", "#f2efe9"] ] as const).map(([value, label, bg, surface, ink]) => <button key={value} type="button" aria-pressed={themePick === value} onClick={() => setThemePick(value)} className={`flex flex-col items-center gap-2 rounded-[14px] border-2 p-2 ${themePick === value ? "border-accent" : "border-transparent"}`}><span className="flex h-[54px] w-full flex-col gap-1.5 rounded-[8px] border border-rule p-2" style={{ backgroundColor: bg }}><span className="h-3 rounded-[4px]" style={{ backgroundColor: surface }}/><span className="h-1 w-3/4 rounded-full" style={{ backgroundColor: ink }}/><span className="h-1 w-1/2 rounded-full" style={{ backgroundColor: ink, opacity: 0.55 }}/></span><span className="text-[13px] font-semibold">{label}</span></button>)}</div>
-            </div>}
-            {step === "done" && <div className="mt-[22px] overflow-hidden rounded-[14px] border border-rule bg-surface">
-              {mode === "new" && <div className="border-b border-rule text-left"><div className="relative aspect-[3/1] bg-chip">{profileHeader && <img src={profileHeader} alt="" className="h-full w-full object-cover"/>}<span className="absolute -bottom-7 left-4 grid h-[68px] w-[68px] place-items-center overflow-hidden rounded-full border-[3px] border-surface bg-accent font-serif text-[24px] font-semibold text-white">{profilePhoto ? <img src={profilePhoto} alt="" className="h-full w-full object-cover"/> : name.trim().charAt(0).toUpperCase() || "?"}</span></div><div className="px-4 pb-4 pt-9"><p className="text-[17px] font-semibold">{name || "Your name"}</p><p className="text-[13px] text-ink2">@{currentAccountHandle.replace(/^@/, "")}</p>{bio && <p className="mt-2 whitespace-pre-wrap text-[14px]">{bio}</p>}<p className="mt-3 flex items-center gap-2 border-t border-rule pt-3 text-[12px] text-ink2"><span className="grid h-6 w-6 place-items-center rounded-full bg-accent font-serif font-semibold text-white">P</span>Hosted on <span className="font-semibold text-ink">{host}</span></p></div></div>}
-              {mode === "new" && <div className="border-b border-rule p-3">
-                <p className="mb-2 text-[11px] font-mono uppercase tracking-[0.08em] text-ink2">Your first week</p>
-                {["Follow a few people", "Choose your home feeds", "Add a profile photo", "Write your first post"].map((item) => { const checked = firstWeek.includes(item); return <button key={item} type="button" onClick={() => toggle(item, firstWeek, setFirstWeek)} className="flex min-h-[44px] w-full items-center gap-3 text-left"><span className={`grid h-5 w-5 place-items-center rounded-full border ${checked ? "border-accent bg-accent text-white" : "border-ink2 text-transparent"}`}><Icon name="check" size={13}/></span><span className={`flex-1 text-[13px] ${checked ? "text-ink2 line-through" : "text-ink"}`}>{item}</span></button>; })}
-                <p className="mt-1 text-[12px] text-ink2">This list stays until you finish it.</p>
-              </div>}
-              {(connectedAccounts.length ? connectedAccounts : [{ network, handle: currentAccountHandle }]).map((account) => {
-                const local = account.handle.replace(/^@/, "").split(/[.@]/)[0];
-                const accountName = account.network === "fedi" && local === "mara" ? "Mara Okonjo" : local.charAt(0).toUpperCase() + local.slice(1);
-                const networkLabel = account.network === "paper" ? "Paper" : account.network === "atmo" ? "ATmosphere" : "Fediverse";
-                return <div key={`${account.network}:${account.handle}`} className="flex min-h-[62px] items-center gap-3 border-b border-rule px-4 py-[10px] last:border-0">
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-semibold text-white ${account.network === "paper" ? "bg-accent font-serif" : account.network === "atmo" ? "bg-[#0a7aff]" : "bg-[#2f6f8f]"}`}>{accountName.split(" ").map((part) => part[0]).join("")}</span>
-                  <span className="min-w-0 flex-1 text-left"><span className="block text-[15px] font-semibold">{accountName}</span><span className="block truncate text-[13px] text-ink2">{account.handle.startsWith("@") ? account.handle : `@${account.handle}`}</span></span>
-                  <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.04em] text-ink2">{networkLabel}</span>
-                </div>;
-              })}
+              <div className="grid grid-cols-3 gap-2">{([ ["light", "Light", "#f2f0ea", "#fffefb", "#16150f"], ["dim", "Dim", "#191c22", "#242830", "#f3f1ed"], ["dark", "Dark", "#101114", "#131418", "#f2efe9"] ] as const).map(([value, label, bg, surface, ink]) => <button key={value} type="button" aria-pressed={effectiveTheme === value} onClick={() => setThemePick(value)} className={`flex flex-col items-center gap-2 rounded-[14px] border-2 p-2 ${effectiveTheme === value ? "border-accent" : "border-transparent"}`}><span className="flex h-[54px] w-full flex-col gap-1.5 rounded-[8px] border border-rule p-2" style={{ backgroundColor: bg }}><span className="h-3 rounded-[4px]" style={{ backgroundColor: surface }}/><span className="h-1 w-3/4 rounded-full" style={{ backgroundColor: ink }}/><span className="h-1 w-1/2 rounded-full" style={{ backgroundColor: ink, opacity: 0.55 }}/></span><span className="text-[13px] font-semibold">{label}</span></button>)}</div>
             </div>}
           </div>
         </section>
@@ -649,7 +714,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
           {step === "signin" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Create an account instead</button>}
           {step === "id" && network === "paper" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Create a Paper account</button>}
           {["interests", "feed", "people", "topics"].includes(step) && <button type="button" onClick={next} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Skip</button>}
-          {step === "notify" && <button type="button" onClick={() => setStep("touches")} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Not now</button>}
+          {step === "notify" && <button type="button" onClick={() => { turnNotificationsOff(); setStep("touches"); }} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Not now</button>}
         </footer>
       </>}
       {oauthPrompt && <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/45 px-6" onClick={() => setOauthPrompt(null)}>
@@ -687,10 +752,10 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       {notificationPrompt && <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/45 px-6" onClick={() => setNotificationPrompt(false)}>
         {ios ? <section role="dialog" aria-modal="true" aria-labelledby="notification-prompt-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[270px] overflow-hidden rounded-[14px] bg-surface text-center text-ink shadow-2xl">
           <div className="flex flex-col gap-1 px-4 pb-4 pt-[19px]"><h2 id="notification-prompt-title" className="text-[17px] font-semibold leading-[1.3]">“Paper” Would Like to Send You Notifications</h2><p className="text-[13px] leading-[1.4]">Notifications may include alerts, sounds and icon badges. You can change this in Settings.</p></div>
-          <div className="flex border-t border-rule"><button type="button" onClick={() => { setNotificationPrompt(false); setStep("touches"); }} className="h-11 flex-1 border-r border-rule text-[17px] text-accent">Don’t Allow</button><button type="button" onClick={() => { setNotificationPrompt(false); setStep("touches"); }} className="h-11 flex-1 text-[17px] font-semibold text-accent">Allow</button></div>
+          <div className="flex border-t border-rule"><button type="button" onClick={() => { setNotificationPrompt(false); turnNotificationsOff(); setStep("touches"); }} className="h-11 flex-1 border-r border-rule text-[17px] text-accent">Don’t Allow</button><button type="button" onClick={() => { setNotificationPrompt(false); setStep("touches"); }} className="h-11 flex-1 text-[17px] font-semibold text-accent">Allow</button></div>
         </section> : <section role="dialog" aria-modal="true" aria-labelledby="notification-prompt-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[360px] rounded-[28px] bg-surface px-6 py-6 text-center text-ink shadow-2xl">
           <Icon name="bell" size={24} className="mx-auto text-accent"/><h2 id="notification-prompt-title" className="mt-4 text-[22px] leading-[1.3]">Allow Paper to send you notifications?</h2>
-          <div className="mt-5 flex flex-col gap-2"><button type="button" onClick={() => { setNotificationPrompt(false); setStep("touches"); }} className="h-11 rounded-full bg-accent text-[14px] font-medium text-white">Allow</button><button type="button" onClick={() => { setNotificationPrompt(false); setStep("touches"); }} className="h-11 rounded-full bg-chip text-[14px] font-medium text-ink">Don’t allow</button></div>
+          <div className="mt-5 flex flex-col gap-2"><button type="button" onClick={() => { setNotificationPrompt(false); setStep("touches"); }} className="h-11 rounded-full bg-accent text-[14px] font-medium text-white">Allow</button><button type="button" onClick={() => { setNotificationPrompt(false); turnNotificationsOff(); setStep("touches"); }} className="h-11 rounded-full bg-chip text-[14px] font-medium text-ink">Don’t allow</button></div>
         </section>}
       </div>}
       {hostPickerOpen && <div className="fixed inset-0 z-[10001] flex items-end bg-black/45" onClick={() => setHostPickerOpen(false)}>

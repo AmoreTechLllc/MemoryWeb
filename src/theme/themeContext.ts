@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 
-export type ThemePick = 'light' | 'dark'
+export type ThemePick = 'system' | 'light' | 'dim' | 'dark'
 
 export type ThemeValue = {
   pick: ThemePick
@@ -8,7 +8,7 @@ export type ThemeValue = {
 }
 
 export const ThemeContext = createContext<ThemeValue>({
-  pick: 'light',
+  pick: 'system',
   setPick: () => {},
 })
 

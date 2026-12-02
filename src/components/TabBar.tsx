@@ -1,9 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { f7 } from "framework7-react";
 import Avatar from "./ui/Avatar";
 import Icon from "./ui/Icon";
 import { showBars, useBarsHidden } from "../lib/barScroll";
 import { designAvatar } from "../lib/designAssets";
+import { useSettingEnabled } from "../lib/settings";
+import { prepareClipTabChange } from "../lib/clipPlayback";
 import type { Platform } from "../lib/platform";
 
 export type TabId =
@@ -31,7 +33,7 @@ const tabs: Tab[] = [
   { id: "profile", label: "Profile", avatar: true },
 ];
 
-const profileAvatar = designAvatar("@mara@coast.social", 180);
+const profileAvatar = designAvatar("Damon Outlaw", 180);
 
 export default function TabBar({
   platform,
@@ -42,6 +44,27 @@ export default function TabBar({
 }) {
   const ios = platform === "ios";
   const hidden = useBarsHidden();
+  const keepClipsPlaying = useSettingEnabled("clip-pip", true);
+  const [settingsRoute, setSettingsRoute] = useState(() =>
+    f7.views.main?.router?.currentRoute?.path?.startsWith("/settings/") ?? false,
+  );
+
+  useEffect(() => {
+    const router = f7.views.main?.router;
+    if (!router) return;
+
+    const syncRoute = () => setSettingsRoute(router.currentRoute?.path?.startsWith("/settings/") ?? false);
+    router.on("routeChange", syncRoute);
+    syncRoute();
+    return () => router.off("routeChange", syncRoute);
+  }, []);
+
+  const selectTab = (next: TabId) => {
+    if (active === "clips" && next !== "clips")
+      prepareClipTabChange(false, keepClipsPlaying);
+    if (next === "clips") prepareClipTabChange(true, keepClipsPlaying);
+    f7.tab.show(`#view-${next}`);
+  };
 
   // Switching tabs always brings the bar back
   useEffect(() => {
@@ -49,8 +72,8 @@ export default function TabBar({
   }, [active]);
 
   const wrap = ios
-    ? "bottom-[calc(22px+env(safe-area-inset-bottom))] h-[62px] w-[calc(100%-28px)] max-w-[452px] rounded-[31px] border border-glass-border bg-glass-bg p-1 backdrop-blur-[9px] backdrop-saturate-[1.9] shadow-[0_8px_28px_rgba(20,16,12,.12),inset_0_1px_0_rgba(255,255,255,.5)]"
-    : "bottom-0 h-[calc(66px+env(safe-area-inset-bottom))] w-full max-w-[480px] items-start bg-bar px-1 pt-[9px]";
+    ? "h-[62px] w-[calc(100%-28px)] max-w-[452px] rounded-[31px] border border-glass-border bg-glass-bg p-1 backdrop-blur-[9px] backdrop-saturate-[1.9] shadow-[0_8px_28px_rgba(20,16,12,.12),inset_0_1px_0_rgba(255,255,255,.5)]"
+    : "bottom-0 h-[66px] w-full max-w-[480px] items-start bg-bar px-1 pt-[9px]";
 
   // The highlight behind the active tab
   const pill = (isActive: boolean, avatar?: boolean) =>
@@ -60,9 +83,11 @@ export default function TabBar({
 
   return (
     <nav
-      className={`fixed left-1/2 z-5100 flex ${wrap}`}
+      className={`app-tabbar fixed left-1/2 z-5100 flex ${wrap} ${settingsRoute ? "pointer-events-none" : ""}`}
+      aria-hidden={settingsRoute}
       style={{
-        transform: `translateX(-50%) translateY(${hidden ? "calc(100% + 40px)" : "0px"})`,
+        bottom: ios ? "22px" : undefined,
+        transform: `translateX(-50%) translateY(${hidden || settingsRoute ? "calc(100% + 40px)" : "0px"})`,
         transition: "transform .4s cubic-bezier(.32,.72,0,1)",
       }}
     >
@@ -74,7 +99,7 @@ export default function TabBar({
             type="button"
             aria-label={t.label}
             aria-current={isActive ? "page" : undefined}
-            onClick={() => f7.tab.show(`#view-${t.id}`)}
+            onClick={() => selectTab(t.id)}
             className={`flex min-w-0 flex-1 items-center justify-center ${
               ios ? "h-full" : "h-10.5"
             } ${isActive ? (ios ? "text-accent-ico" : "text-ink") : "text-ink2"}`}
@@ -84,7 +109,7 @@ export default function TabBar({
             >
               {t.avatar ? (
                 <span className="relative block h-6.75 w-6.75">
-                  <Avatar name="Mara Okonjo" src={profileAvatar} size={27} />
+                  <Avatar name="Damon Outlaw" src={profileAvatar} size={27} />
                   <span
                     className="absolute inset-0 rounded-full"
                     style={{
@@ -113,4 +138,3 @@ export default function TabBar({
     </nav>
   );
 }
-

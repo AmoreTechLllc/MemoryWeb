@@ -2,6 +2,7 @@
 @layer framework7, theme, base, components, utilities;
 @import "framework7/css/bundle" layer(framework7);
 @import "tailwindcss";
+@import "./typeScale.css";
 
 @layer base {
   /* Framework7 makes every button 100% wide. Ours size themselves. */
@@ -9,22 +10,11 @@
     width: auto;
   }
 
-  .onboarding-date-input::-webkit-datetime-edit-fields-wrapper {
-    justify-content: flex-end;
-  }
-
-  .onboarding-date-input::-webkit-datetime-edit {
-    text-align: right;
-  }
-
-  .onboarding-date-input::-webkit-date-and-time-value {
-    text-align: right;
-    margin-left: auto;
-  }
-
   /* Framework7 paints its own page colours. Use ours instead. */
   .page,
-  .page-content {
+  .page-content,
+  .views,
+  .view {
     background: var(--bg);
   }
 
@@ -32,10 +22,49 @@
   .edge-to-edge-screen > .page-content {
     padding-top: 0;
   }
+
+  /* Keep the Home screen canvas continuous with its paper surface. */
+  .edge-to-edge-screen,
+  .edge-to-edge-screen > .page-content {
+    background-color: var(--surface);
+  }
 }
+
+html[data-type-size="small"] { --paper-type-scale: .92; }
+html[data-type-size="default"] { --paper-type-scale: 1; }
+html[data-type-size="large"] { --paper-type-scale: 1.12; }
+html[data-type-size="xlarge"] { --paper-type-scale: 1.25; }
+
+html[data-type-size="small"] [class*="text-[12px]"], html[data-type-size="small"] [class*="text-[13px]"], html[data-type-size="small"] [class*="text-[14px]"], html[data-type-size="small"] [class*="text-[15px]"], html[data-type-size="small"] [class*="text-[16px]"], html[data-type-size="small"] [class*="text-[17px]"], html[data-type-size="small"] [class*="text-[18px]"], html[data-type-size="small"] [class*="text-[19px]"], html[data-type-size="small"] [class*="text-[20px]"], html[data-type-size="small"] [class*="text-[21px]"], html[data-type-size="small"] [class*="text-[22px]"], html[data-type-size="small"] [class*="text-[24px]"], html[data-type-size="small"] [class*="text-[26px]"], html[data-type-size="small"] [class*="text-[28px]"], html[data-type-size="small"] [class*="text-[30px]"] { font-size: calc(1em * var(--paper-type-scale)) !important; }
+html[data-type-size="large"] [class*="text-[12px]"], html[data-type-size="large"] [class*="text-[13px]"], html[data-type-size="large"] [class*="text-[14px]"], html[data-type-size="large"] [class*="text-[15px]"], html[data-type-size="large"] [class*="text-[16px]"], html[data-type-size="large"] [class*="text-[17px]"], html[data-type-size="large"] [class*="text-[18px]"], html[data-type-size="large"] [class*="text-[19px]"], html[data-type-size="large"] [class*="text-[20px]"], html[data-type-size="large"] [class*="text-[21px]"], html[data-type-size="large"] [class*="text-[22px]"], html[data-type-size="large"] [class*="text-[24px]"], html[data-type-size="large"] [class*="text-[26px]"], html[data-type-size="large"] [class*="text-[28px]"], html[data-type-size="large"] [class*="text-[30px]"], html[data-type-size="xlarge"] [class*="text-[12px]"], html[data-type-size="xlarge"] [class*="text-[13px]"], html[data-type-size="xlarge"] [class*="text-[14px]"], html[data-type-size="xlarge"] [class*="text-[15px]"], html[data-type-size="xlarge"] [class*="text-[16px]"], html[data-type-size="xlarge"] [class*="text-[17px]"], html[data-type-size="xlarge"] [class*="text-[18px]"], html[data-type-size="xlarge"] [class*="text-[19px]"], html[data-type-size="xlarge"] [class*="text-[20px]"], html[data-type-size="xlarge"] [class*="text-[21px]"], html[data-type-size="xlarge"] [class*="text-[22px]"], html[data-type-size="xlarge"] [class*="text-[24px]"], html[data-type-size="xlarge"] [class*="text-[26px]"], html[data-type-size="xlarge"] [class*="text-[28px]"], html[data-type-size="xlarge"] [class*="text-[30px]"] { font-size: calc(1em * var(--paper-type-scale)) !important; }
+html[data-label-floor="on"] [class*="text-[8px]"], html[data-label-floor="on"] [class*="text-[9px]"], html[data-label-floor="on"] [class*="text-[9.5px]"], html[data-label-floor="on"] [class*="text-[10px]"], html[data-label-floor="on"] [class*="text-[10.5px]"] { font-size: max(11px, calc(1em * var(--paper-type-scale, 1))) !important; }
 
 :root {
   --font-interface: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/assets/fonts/files/inter_v20_UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/assets/fonts/files/hankengrotesk_v12_ieVn2YZDLWuGJpnzaiwFXS9tYtpd59CxCis4.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/assets/fonts/files/instrumentsans_v4_pxiTypc9vsFDm051Uf6KVwgkfoSxQ0GsQv8ToedPibnr0SZe1ZuWi3g.woff2") format("woff2");
 }
 
 :root[data-interface-font="inter"] {
@@ -80,6 +109,29 @@
 }
 
 /* Dark theme (Velvet Black) */
+.dim {
+  --bg: #191c22;
+  --surface: #242830;
+  --ink: #f3f1ed;
+  --ink2: #b3b4ba;
+  --rule: #3b414c;
+  --hair: #2e333c;
+  --chip: #30353f;
+  --tint: #20242c;
+  --bar: #20242b;
+  --bar-ios: rgba(25, 28, 34, 0.88);
+  --kbplate: #292d36;
+  --key: #343943;
+  --keyalt: #252932;
+  --accent-ico: color-mix(in oklab, var(--accent) 55%, var(--ink));
+  --glass-bg: rgba(36, 40, 48, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --pill-ios: rgba(255, 255, 255, 0.12);
+  --pill-md: rgba(241, 237, 230, 0.12);
+  --follow: oklch(0.78 0.132 150);
+  --pending: oklch(0.82 0.135 72);
+}
+
 .dark {
   --bg: #101114;
   --surface: #131418;
@@ -149,6 +201,8 @@ html,
 body,
 #root {
   height: 100%;
+  min-height: 100dvh;
+  background-color: var(--bg);
 }
 
 body {
@@ -161,10 +215,225 @@ body {
 .framework7-root {
   --f7-font-family: var(--font-interface);
   font-family: var(--font-interface);
+  background-color: var(--bg);
 }
 
 /* Phone-width column, centred on desktop */
 #root {
   max-width: 480px;
   margin-inline: auto;
+}
+
+.app-shell {
+  position: relative;
+  height: 100dvh;
+  min-height: 100dvh;
+  background-color: var(--bg);
+}
+
+/* Book posture: keep each app surface within one physical screen and leave the hinge empty. */
+@media (horizontal-viewport-segments: 2) {
+  #root {
+    width: 100vw;
+    max-width: none;
+    margin: 0;
+  }
+
+  .app-shell-book {
+    display: grid;
+    grid-template-columns:
+      env(viewport-segment-width 0 0)
+      max(0px, calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)))
+      env(viewport-segment-width 1 0);
+    grid-template-rows: 100dvh;
+    min-height: 100dvh;
+  }
+
+  .app-shell-book > .views {
+    grid-column: 3;
+    grid-row: 1;
+    width: env(viewport-segment-width 1 0);
+    height: 100dvh;
+    min-width: 0;
+  }
+
+  .app-shell-book > .app-drawer {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    width: env(viewport-segment-width 0 0);
+    height: 100dvh;
+    pointer-events: auto;
+  }
+
+  .app-shell-book .app-drawer-panel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    transform: none;
+    transition: none;
+    box-shadow: none;
+  }
+
+  .app-shell-book .app-drawer-backdrop {
+    display: none;
+  }
+
+  .app-shell-book .app-tabbar {
+    left: calc((env(viewport-segment-left 1 0) + env(viewport-segment-right 1 0)) / 2);
+    width: min(calc(env(viewport-segment-width 1 0) - 28px), 452px);
+  }
+
+  .app-shell-book .app-compose-fab-anchor {
+    left: env(viewport-segment-left 1 0);
+    right: auto;
+    width: env(viewport-segment-width 1 0);
+    max-width: none;
+  }
+
+  body:has(.app-shell-book) .app-main-pane-anchor,
+  .app-shell-book .app-compose-fab-anchor {
+    left: env(viewport-segment-left 1 0);
+    right: auto;
+    width: env(viewport-segment-width 1 0);
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .app-fullscreen-media {
+    left: env(viewport-segment-left 1 0);
+    width: env(viewport-segment-width 1 0);
+    max-width: none;
+    transform: none;
+  }
+
+  body:has(.app-shell-book) .app-story-frame {
+    width: env(viewport-segment-width 1 0);
+    max-width: none;
+    margin-left: env(viewport-segment-left 1 0);
+  }
+}
+
+/* A continuous tablet or desktop gets the same persistent navigation, without hinge spacing. */
+@media (min-width: 760px) {
+  #root {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .app-shell-wide {
+    display: grid;
+    grid-template-columns: minmax(240px, 280px) minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+
+  .app-shell-wide > .views {
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .app-shell-wide > .app-drawer {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 100dvh;
+    pointer-events: auto;
+  }
+
+  .app-shell-wide .app-drawer-panel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    transform: none;
+    transition: none;
+    box-shadow: none;
+  }
+
+  .app-shell-wide .app-drawer-backdrop {
+    display: none;
+  }
+
+  .app-shell-wide .app-tabbar {
+    left: calc(280px + (100vw - 280px) / 2);
+  }
+
+  .app-shell-wide .app-compose-fab-anchor {
+    left: 280px;
+    right: auto;
+    width: calc(100vw - 280px);
+    max-width: none;
+  }
+
+  body:has(.app-shell-wide) .app-main-pane-anchor,
+  .app-shell-wide .app-compose-fab-anchor {
+    left: 280px;
+    right: auto;
+    width: calc(100vw - 280px);
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  body:has(.app-shell-wide) .app-story-frame {
+    width: min(calc(100vw - 280px), 480px);
+    max-width: none;
+    margin-left: calc(280px + (100vw - 280px - min(calc(100vw - 280px), 480px)) / 2);
+  }
+}
+
+/* Tabletop posture: content ends at the hinge; navigation remains on the lower screen. */
+@media (vertical-viewport-segments: 2) {
+  #root {
+    width: 100vw;
+    max-width: none;
+    margin: 0;
+  }
+
+  .app-shell {
+    min-height: 100dvh;
+  }
+
+  .app-shell > .views {
+    height: env(viewport-segment-height 0 0);
+    min-height: 0;
+  }
+
+  .app-fullscreen-media {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    width: 100vw;
+    max-width: none;
+    height: env(viewport-segment-height 0 0);
+    transform: none;
+  }
+
+  body:has(.app-shell) .app-story-frame {
+    height: env(viewport-segment-height 0 0);
+    max-height: env(viewport-segment-height 0 0);
+  }
+}
+
+/* Keep the Home story labels clear of the floating compose button on short phones. */
+@media (max-width: 600px) and (max-height: 760px) {
+  .home-hero {
+    height: min(500px, max(360px, calc(100dvh - 280px - env(safe-area-inset-bottom))));
+  }
+}
+
+/* iOS installed app: always fill the full screen */
+@media (display-mode: standalone) {
+  html,
+  body,
+  #root,
+  .app-shell {
+    height: 100lvh;
+    min-height: 100lvh;
+  }
 }

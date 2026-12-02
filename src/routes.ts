@@ -5,10 +5,13 @@ import GroupsPage from "./features/groups/GroupsPage";
 import ClipsPage from "./features/clips/ClipsPage";
 import FeedsPage from "./features/feeds/FeedsPage";
 import ActivityPage from "./features/activity/ActivityPage";
+import RequestsPage from "./features/activity/RequestsPage";
 import MessagesPage from "./features/messages/MessagesPage";
 import ComposePage from "./features/composer/ComposePage";
 import ProfilePage from "./features/profile/ProfilePage";
-import { LabelersPage, ListsPage, PacksPage, SettingsPage } from "./features/more/MorePages";
+import { ConnectionsPage, LabelersPage, ListsPage, PacksPage, SettingsPage } from "./features/more/MorePages";
+import KeywordFiltersPage from "./features/more/KeywordFiltersPage";
+import SearchPage from "./features/search/SearchPage";
 
 // Framework7 paths end with a slash. Each tab is a <View> in App.tsx that
 // starts at its own root path and keeps its own back-stack.
@@ -17,18 +20,22 @@ const routes: Router.RouteParameters[] = [
   { path: "/groups/", component: GroupsPage },
   { path: "/clips/", component: ClipsPage },
   { path: "/feeds/", component: FeedsPage },
+  { path: "/search/", component: SearchPage },
   { path: "/messages/", component: MessagesPage },
   { path: "/profile/", component: ProfilePage },
   { path: "/activity/profile/", component: ProfilePage },
   { path: "/activity/post/:id/", component: ThreadPage },
   { path: "/post/:id/", component: ThreadPage },
   { path: "/activity/", component: ActivityPage },
+  { path: "/requests/", component: RequestsPage },
   { path: "/compose/", component: ComposePage },
   { path: "/saved/", component: ProfilePage },
   { path: "/lists/", component: ListsPage },
   { path: "/starter-packs/", component: PacksPage },
   { path: "/labelers/", component: LabelersPage },
   { path: "/settings/", component: SettingsPage },
+  { path: "/settings/keyword-filters/", component: KeywordFiltersPage },
+  { path: "/settings/connections/", component: ConnectionsPage },
 ];
 
 export default routes;

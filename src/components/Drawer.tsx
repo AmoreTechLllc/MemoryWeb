@@ -3,6 +3,9 @@ import Avatar from "./ui/Avatar";
 import Icon from "./ui/Icon";
 import type { TabId } from "./TabBar";
 import { designAvatar } from "../lib/designAssets";
+import { getPlatform } from "../lib/platform";
+import { useSettingEnabled } from "../lib/settings";
+import { prepareClipTabChange } from "../lib/clipPlayback";
 
 const primaryLinks = [
   { to: "/", icon: "house", label: "Home", end: true },
@@ -28,20 +31,27 @@ const tabForPath: Partial<Record<string, TabId>> = {
   "/profile/": "profile",
 };
 
-const profileAvatar = designAvatar("@mara@coast.social", 180);
+const profileAvatar = designAvatar("@dame.papersns.social", 180);
 
 type DrawerProps = {
   open: boolean;
+  persistent?: boolean;
   onClose: () => void;
   activeTab: TabId;
 };
 
-export default function Drawer({ open, onClose, activeTab }: DrawerProps) {
+export default function Drawer({ open, persistent = false, onClose, activeTab }: DrawerProps) {
+  const ios = getPlatform() === "ios";
+  const standalone = window.matchMedia("(display-mode: standalone)").matches
+    || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const compactBrowser = !standalone && window.innerHeight < 780;
+  const keepClipsPlaying = useSettingEnabled("clip-pip", true);
   const currentPath = f7.views.main?.router?.currentRoute?.path ?? "/";
   const normalizedCurrent = currentPath === "/" ? "/" : currentPath.replace(/\/+$/, "");
 
   const navigate = (to: string) => {
     onClose();
+    if (activeTab === "clips" && to !== "/clips/") prepareClipTabChange(false, keepClipsPlaying);
     if (to === "/saved/") {
       f7.tab.show("#view-profile");
       f7.views.current.router.navigate(to);
@@ -49,6 +59,7 @@ export default function Drawer({ open, onClose, activeTab }: DrawerProps) {
     }
     const tab = tabForPath[to];
     if (tab) {
+      if (tab === "clips") prepareClipTabChange(true, keepClipsPlaying);
       if (tab === "home" && currentPath !== "/") {
         f7.views.main.router.navigate("/");
       }
@@ -62,7 +73,7 @@ export default function Drawer({ open, onClose, activeTab }: DrawerProps) {
   };
 
   const linkClass = (active: boolean) =>
-    `flex h-[42px] w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium transition-colors ${
+    `flex ${compactBrowser ? "h-[38px]" : "h-[42px]"} w-full items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium transition-colors ${
       active ? "bg-chip text-ink" : "text-ink2 hover:bg-chip/70 hover:text-ink"
     }`;
 
@@ -86,43 +97,45 @@ export default function Drawer({ open, onClose, activeTab }: DrawerProps) {
   };
 
   return (
-    <div className={`fixed inset-0 z-6000 h-dvh ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
+    <div className={`app-drawer fixed inset-0 z-6000 h-dvh ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
       <div
         onClick={onClose}
-        className={`absolute inset-0 bg-black/55 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+        className={`app-drawer-backdrop absolute inset-0 bg-black/55 transition-opacity duration-300 ${open && !persistent ? "opacity-100" : "opacity-0"}`}
       />
 
       <aside
-        className={`absolute left-0 top-0 flex h-full min-h-0 w-75 max-w-[85%] flex-col border-r border-rule bg-surface shadow-2xl transition-transform duration-300 ${
+        className={`app-drawer-panel absolute left-0 top-0 flex h-full min-h-0 w-75 max-w-[85%] flex-col border-r border-rule bg-surface shadow-2xl transition-transform duration-300 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center gap-3 px-5 pb-4 pt-[calc(env(safe-area-inset-top)+20px)]">
-          <Avatar name="Mara Okonjo" src={profileAvatar} size={54} />
-          <button type="button" onClick={() => navigate("/profile/")} className="min-w-0 flex-1 text-left">
-            <span className="block truncate font-serif text-[20px] font-semibold leading-tight">Mara Okonjo</span>
-            <span className="mt-1 block truncate font-mono text-[10px] text-ink2">@mara@coast.social</span>
-          </button>
-          <button
-            onClick={onClose}
-            aria-label="Close panel"
-            className="grid h-8.5 w-8.5 shrink-0 place-items-center rounded-full border border-rule text-ink2"
-          >
-            <Icon name="x" size={17} />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-4 px-5 pb-4 font-mono text-[11px] text-ink2">
-          <span><strong className="font-semibold text-ink">1,208</strong> followers</span>
-          <span><strong className="font-semibold text-ink">412</strong> following</span>
+        <div aria-hidden="true" className="shrink-0" style={{ height: standalone ? (ios ? 50 : 34) : 0 }} />
+        <div className={`shrink-0 px-[18px] ${compactBrowser ? "pb-[10px] pt-[2px]" : "pb-[15px] pt-[6px]"}`}>
+          <div className="flex items-start justify-between">
+            <Avatar name="Damon Outlaw" src={profileAvatar} size={54} />
+            <button
+              onClick={onClose}
+              aria-label="Close panel"
+              className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border border-rule bg-transparent text-ink2"
+            >
+              <Icon name="x" size={13} />
+            </button>
+          </div>
+          <div className={`${compactBrowser ? "mt-2" : "mt-3"} max-w-full truncate font-serif text-[21px] font-semibold leading-tight tracking-[-0.02em]`}>
+            Damon Outlaw
+          </div>
+          <div className="mt-1 truncate font-mono text-[11px] tracking-[0.023em] text-ink2">@dame.papersns.social</div>
+          <div className={`${compactBrowser ? "mt-[9px]" : "mt-[13px]"} flex items-baseline gap-4 font-mono text-[11px] text-ink2`}>
+            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">1,208</strong>followers</span>
+            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">412</strong>following</span>
+          </div>
         </div>
 
         <nav aria-label="Main menu" className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-3">
-          <div className="flex flex-col gap-1">{primaryLinks.map(renderLink)}</div>
+          <div className={`flex flex-col ${compactBrowser ? "gap-0" : "gap-1"}`}>{primaryLinks.map(renderLink)}</div>
 
-          <div className="my-3 border-t border-hair" />
+          <div className={`${compactBrowser ? "my-2" : "my-3"} border-t border-hair`} />
 
-          <div className="flex flex-col gap-1">
+          <div className={`flex flex-col ${compactBrowser ? "gap-0" : "gap-1"}`}>
             {libraryLinks.map((link) => {
               const to = link.to;
               const badge = "badge" in link ? link.badge : undefined;
@@ -145,7 +158,7 @@ export default function Drawer({ open, onClose, activeTab }: DrawerProps) {
             })}
           </div>
 
-          <div className="my-3 border-t border-hair" />
+          <div className={`${compactBrowser ? "my-2" : "my-3"} border-t border-hair`} />
 
           <button type="button" onClick={() => navigate("/settings/")} className={linkClass(normalizedCurrent === "/settings")}>
             <Icon name="settings" size={20} />
@@ -153,12 +166,12 @@ export default function Drawer({ open, onClose, activeTab }: DrawerProps) {
           </button>
         </nav>
 
-        <div className="sticky bottom-0 z-10 flex shrink-0 items-center border-t border-hair bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2">
-          <button type="button" onClick={onClose} className="flex min-h-11 flex-1 items-center gap-2.5 px-1 text-left text-[12px] text-ink2">
+        <div className="flex flex-none items-center justify-between border-t border-rule bg-surface px-[18px] pb-[calc(env(safe-area-inset-bottom)+18px)] pt-[13px]">
+          <button type="button" onClick={onClose} className="flex items-center gap-2 text-left text-[13px] font-medium text-ink2">
             <Icon name="sign-out" size={17} />
             Sign out
           </button>
-          <span className="font-mono text-[9px] text-ink2">v1.4</span>
+          <span className="font-mono text-[11px] tracking-[0.041em] text-ink2">v1.4</span>
         </div>
       </aside>
     </div>

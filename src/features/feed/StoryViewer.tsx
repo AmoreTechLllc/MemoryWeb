@@ -87,11 +87,11 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[6000] bg-black"
+      className="app-story-overlay fixed inset-0 z-[6000] bg-black"
       role="dialog"
       aria-label={`${mate.name}'s story`}
     >
-      <div className="relative mx-auto h-full max-w-[480px] overflow-hidden bg-[#1c1a22] text-white">
+      <div className="app-story-frame relative mx-auto h-full max-w-[480px] overflow-hidden bg-[#1c1a22] text-white">
         {/* Background */}
         {frame.image ? (
           <img

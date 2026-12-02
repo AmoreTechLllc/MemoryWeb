@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Router } from "framework7/types";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
@@ -7,9 +7,10 @@ import { designAvatar, designPhoto } from "../../lib/designAssets";
 import { goBack } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { posts } from "../../mocks/posts";
+import { setSettingEnabled, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 
 const audiences = [
-  { label: "Public", icon: "globe-simple" },
+  { label: "Public", icon: "globe" },
   { label: "Followers", icon: "users-three" },
   { label: "Mentioned", icon: "at" },
 ] as const;
@@ -21,11 +22,8 @@ const musicServiceColors: Record<string, string> = {
 };
 
 function MusicServiceIcon({ service, size = 13, color = "currentColor" }: { service: string; size?: number; color?: string }) {
-  if (service === "All") return <span style={{ color }}><Icon name="waves" size={size}/></span>;
-  if (service === "Spotify") return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ color }}><circle cx="12" cy="12" r="11"/><path d="M5.5 9c4.4-1.2 9.7-.6 13.1 1.4M6.4 12.2c3.8-1 8-.5 10.9 1.2m-9.8 1.8c3-.7 6.3-.3 8.7 1" fill="none" stroke="var(--surface)" strokeWidth="1.7" strokeLinecap="round"/></svg>;
-  if (service === "Apple Music") return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ color }}><path d="M16.7 1.8c-.1 1.5-.6 2.6-1.5 3.6-.9 1-2 1.5-3.4 1.4-.1-1.3.4-2.5 1.3-3.5 1-.9 2.1-1.4 3.6-1.5ZM20.8 17.2c-.4.9-.9 1.8-1.5 2.6-.8 1.1-1.7 2.5-3.1 2.5-1.2 0-1.6-.8-3.3-.8s-2.2.8-3.4.8c-1.3 0-2.3-1.3-3.1-2.4C4.2 16.9 4 12.4 5.5 10.1c1.1-1.7 2.8-2.7 4.6-2.7 1.4 0 2.4.8 3.5.8 1.1 0 2.3-.9 3.9-.8 1.6.1 3 .9 4 2.2-3.5 1.9-3 6.6-.7 7.6Z"/></svg>;
-  if (service === "SoundCloud") return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ color }}><path d="M3 13v5M6 10v8M9 8v10M12 7v11h8.1a3.9 3.9 0 0 0 .3-7.8A6.5 6.5 0 0 0 12 7Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>;
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ color }}><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.6 3.6 12 3.6 12 3.6s-7.6 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.8.5 9.4.5 9.4.5s7.6 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.7V8.3l6.3 3.7-6.3 3.7Z"/></svg>;
+  const serviceIcon = service === "All" ? "waveform" : service === "Spotify" ? "spotify-logo" : service === "Apple Music" ? "apple-logo" : service === "SoundCloud" ? "soundcloud-logo" : "youtube-logo";
+  return <span style={{ color }}><Icon name={serviceIcon} size={size} filled={service !== "All"} phosphor /></span>;
 }
 const trackArtHues: Record<string, number> = {
   "Sea Change": 208,
@@ -46,6 +44,12 @@ const emojiCategories = [
 
 type FormatMark = "B" | "I" | "U" | "Spoiler" | "Link";
 type FormatRange = { start: number; end: number; mark: FormatMark };
+type VoiceClip = { url: string; duration: number; mimeType: string };
+
+function formatDuration(seconds: number) {
+  const wholeSeconds = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(wholeSeconds / 60)}:${String(wholeSeconds % 60).padStart(2, "0")}`;
+}
 
 function renderFormattedText(value: string, ranges: FormatRange[]) {
   const segments: Array<{ text: string; mark: FormatMark | "" }> = [];
@@ -69,6 +73,47 @@ function renderFormattedText(value: string, ranges: FormatRange[]) {
     const style = mark === "B" ? { fontWeight: 700 } : mark === "I" ? { fontStyle: "italic" } : mark === "U" ? { textDecoration: "underline", textUnderlineOffset: "2px" } : mark === "Spoiler" ? { background: "var(--chip)", boxShadow: "inset 0 -1px 0 var(--ink2)" } : undefined;
     return <span key={index} className={className} style={style}>{segment}</span>;
   });
+}
+
+function renderFormattedHtml(value: string, ranges: FormatRange[]) {
+  const escapeHtml = (text: string) => text.replace(/[&<>]/g, (character) => {
+    if (character === "&") return "&amp;";
+    if (character === "<") return "&lt;";
+    return "&gt;";
+  });
+  const span = (text: string, style: string) => `<span style="${style}">${escapeHtml(text)}</span>`;
+  let html = "";
+
+  for (let index = 0; index < value.length;) {
+    const mark = ranges.find((range) => index >= range.start && index < range.end)?.mark ?? "";
+    let end = index + 1;
+    while (end < value.length && (ranges.find((range) => end >= range.start && end < range.end)?.mark ?? "") === mark) end++;
+    const segment = value.slice(index, end);
+
+    if (mark) {
+      const styles: Record<FormatMark, string> = {
+        B: "font-weight:700",
+        I: "font-style:italic",
+        U: "text-decoration:underline;text-underline-offset:2px",
+        Spoiler: "border-radius:3px;background:var(--chip);box-shadow:inset 0 -1px 0 var(--ink2)",
+        Link: "color:var(--accent);text-decoration:underline;text-underline-offset:2px",
+      };
+      html += span(segment, styles[mark]);
+    } else {
+      const parts = segment.split(/(https?:\/\/[^\s]+|(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?|#[A-Za-z0-9_]+|@[A-Za-z0-9_.-]+)/gi);
+      html += parts.map((part) => {
+        const isUrl = /^https?:\/\//i.test(part) || /^(?:[a-z0-9-]+\.)+[a-z]{2,}/i.test(part);
+        const isTag = /^[#@]/.test(part);
+        if (isUrl) return span(part, "color:var(--accent);text-decoration:underline;text-underline-offset:2px");
+        if (isTag) return span(part, "color:var(--accent)");
+        return escapeHtml(part);
+      }).join("");
+    }
+
+    index = end;
+  }
+
+  return html;
 }
 
 function readCaretOffset(root: HTMLElement) {
@@ -111,17 +156,19 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [warningText, setWarningText] = useState("");
   const [warningKind, setWarningKind] = useState<"cw" | "spoiler" | "inline" | "">("");
   const [sensitive, setSensitive] = useState(false);
+  const [mediaPreviewRevealed, setMediaPreviewRevealed] = useState(false);
   const [activePanel, setActivePanel] = useState<"" | "gif" | "music" | "voice" | "warn" | "emoji">("");
   const [gateOpen, setGateOpen] = useState(false);
-  const [gifSearch, setGifSearch] = useState("");
   const [emojiSearch, setEmojiSearch] = useState("");
   const [emojiCategory, setEmojiCategory] = useState("recent");
-  const [gifTab, setGifTab] = useState("Trending");
   const [musicSearch, setMusicSearch] = useState("");
   const [musicService, setMusicService] = useState("All");
   const [selectedTrack, setSelectedTrack] = useState<{ title: string; sub: string; service: string } | null>(null);
   const [recordingVoice, setRecordingVoice] = useState(false);
-  const [voiceAttached, setVoiceAttached] = useState(false);
+  const [pausedVoice, setPausedVoice] = useState(false);
+  const [voiceClip, setVoiceClip] = useState<VoiceClip | null>(null);
+  const [voiceDuration, setVoiceDuration] = useState(0);
+  const [recordingError, setRecordingError] = useState("");
   const [formatOpen, setFormatOpen] = useState(false);
   const [activeFormat, setActiveFormat] = useState<FormatMark | "">("");
   const [keyboardLayer, setKeyboardLayer] = useState<"abc" | "123" | "sym">("abc");
@@ -132,15 +179,49 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [altEditingIndex, setAltEditingIndex] = useState<number | null>(null);
   const [toast, setToast] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const gifInput = useRef<HTMLInputElement>(null);
+  const voiceFileInput = useRef<HTMLInputElement>(null);
   const textInput = useRef<HTMLDivElement>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const voiceStreamRef = useRef<MediaStream | null>(null);
+  const voiceChunksRef = useRef<Blob[]>([]);
+  const voiceTimerRef = useRef<number | null>(null);
+  const voiceStartedAtRef = useRef(0);
+  const voiceElapsedRef = useRef(0);
+  const attachRecordingRef = useRef(false);
+  const voiceUrlRef = useRef<string | null>(null);
+  const renderedFormatRanges = useRef<string | null>(null);
   const [caretOffset, setCaretOffset] = useState(0);
   const isAndroid = getPlatform() === "android";
+  const useNativeKeyboard = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const [keyboardInset, setKeyboardInset] = useState(0);
   const firstAltInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!useNativeKeyboard || !window.visualViewport) return;
+
+    const viewport = window.visualViewport;
+    const updateKeyboardInset = () => {
+      const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+      setKeyboardInset(inset > 40 ? inset : 0);
+    };
+
+    updateKeyboardInset();
+    viewport.addEventListener("resize", updateKeyboardInset);
+    viewport.addEventListener("scroll", updateKeyboardInset);
+    window.addEventListener("resize", updateKeyboardInset);
+    return () => {
+      viewport.removeEventListener("resize", updateKeyboardInset);
+      viewport.removeEventListener("scroll", updateKeyboardInset);
+      window.removeEventListener("resize", updateKeyboardInset);
+    };
+  }, [useNativeKeyboard]);
   const returnToKeyboard = () => {
     setActivePanel("");
     textInput.current?.focus();
   };
   const openAccessoryPanel = (panel: "gif" | "music" | "voice" | "warn" | "emoji") => {
+    setFormatOpen(false);
     setActivePanel(panel);
     textInput.current?.blur();
   };
@@ -150,24 +231,30 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       setWarningOpen(false);
       setWarningText("");
       setSensitive(false);
+      setMediaPreviewRevealed(false);
       if (kind === "inline") setActiveFormat("");
       return;
     }
     setWarningKind(kind);
     setWarningOpen(true);
     setGateOpen(false);
-    setWarningText(kind === "cw" ? "Long thread about a funeral" : kind === "spoiler" ? "Darlington, final ten laps" : "Selected words hide behind ||pipes||");
+    setWarningText("");
     setSensitive(kind === "spoiler");
+    setMediaPreviewRevealed(false);
     if (kind === "inline") setActiveFormat("Spoiler");
   };
   const [audienceIndex, setAudienceIndex] = useState(0);
   const [previewOpened, setPreviewOpened] = useState(false);
   const [dismissedLink, setDismissedLink] = useState("");
-  const [canReply, setCanReply] = useState("Everyone");
+  const [linkAuthors, setLinkAuthors] = useState<{ name: string; handle: string }[]>([]);
+  const [authorEditorOpen, setAuthorEditorOpen] = useState(false);
+  const replyDefault = useStoredSetting("paper-reply-default", "Anyone");
+  const [canReply, setCanReply] = useState(replyDefault);
+  useEffect(() => setCanReply(replyDefault), [replyDefault]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [livePreview, setLivePreview] = useState(true);
   const [keepUnsent, setKeepUnsent] = useState(true);
-  const [altNag, setAltNag] = useState(true);
+  const altNag = useSettingEnabled("alt-nag", true);
   const [hashtagInsights, setHashtagInsights] = useState(true);
   const [suggestionStyle, setSuggestionStyle] = useState<"Strip" | "List">("Strip");
   const [multipleChoices, setMultipleChoices] = useState(false);
@@ -187,6 +274,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const linkHost = visibleLink ? visibleLink.replace(/^https?:\/\//, "").split(/[/?#]/)[0] : "";
   const audience = audiences[audienceIndex];
   const cycleAudience = () => setAudienceIndex((current) => (current + 1) % audiences.length);
+  const replyOptions = ["Anyone", "People you follow", "Mentioned only", "Nobody"];
+  const cycleReplyScope = () => setCanReply((current) => replyOptions[(replyOptions.indexOf(current) + 1) % replyOptions.length]);
   const missingAltCount = media.filter((item) => !item.alt.trim()).length;
   const hashtagDraft = hashtagInsights ? text.match(/#[\w]*$/)?.[0] : undefined;
   const hashtagOptions = hashtagDraft ? ["#filmphotography", "#dungeness", "#35mm"].filter((tag) => tag.toLowerCase().startsWith(hashtagDraft.toLowerCase()) && tag.toLowerCase() !== hashtagDraft.toLowerCase()) : [];
@@ -199,7 +288,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     { title: "Dungeness", sub: "Hannah Peel — Fir Wave", service: "Spotify" },
   ].filter((track) => (musicService === "All" || track.service === musicService) && `${track.title} ${track.sub}`.toLowerCase().includes(musicSearch.toLowerCase()));
   const closeComposer = () => {
-    if (text.trim() || media.length || pollOpen || warningOpen || selectedTrack || voiceAttached) {
+    if (text.trim() || media.length || pollOpen || warningOpen || selectedTrack || voiceClip) {
       setLeavePrompt(true);
       return;
     }
@@ -208,7 +297,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const saveDraft = () => {
     try {
       const drafts = JSON.parse(localStorage.getItem("paper:composer-drafts") || "[]") as Array<Record<string, unknown>>;
-      drafts.unshift({ text, media, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceAttached, warningText, warningKind, sensitive, audienceIndex, canReply, activeFormat, formatRanges, savedAt: new Date().toISOString() });
+      drafts.unshift({ text, media, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, audienceIndex, canReply, activeFormat, formatRanges, savedAt: new Date().toISOString() });
       localStorage.setItem("paper:composer-drafts", JSON.stringify(drafts.slice(0, 20)));
       setLeavePrompt(false);
       goBack("/");
@@ -220,6 +309,155 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     setToast(message);
     window.setTimeout(() => setToast(""), 2200);
   };
+  const clearVoiceTimer = () => {
+    if (voiceTimerRef.current !== null) window.clearInterval(voiceTimerRef.current);
+    voiceTimerRef.current = null;
+  };
+  const startVoiceTimer = () => {
+    voiceStartedAtRef.current = Date.now();
+    clearVoiceTimer();
+    voiceTimerRef.current = window.setInterval(() => {
+      const elapsed = voiceElapsedRef.current + Date.now() - voiceStartedAtRef.current;
+      setVoiceDuration(Math.floor(elapsed / 1000));
+      if (elapsed >= 120_000 && recorderRef.current?.state === "recording") {
+        voiceElapsedRef.current = 120_000;
+        attachRecordingRef.current = true;
+        recorderRef.current.stop();
+      }
+    }, 250);
+  };
+  const handleVoiceFile = (file: File | undefined) => {
+    if (!file) return;
+    if (voiceUrlRef.current) URL.revokeObjectURL(voiceUrlRef.current);
+    const url = URL.createObjectURL(file);
+    voiceUrlRef.current = url;
+    const clip = { url, duration: 0, mimeType: file.type || "audio/*" };
+    setVoiceClip(clip);
+    setVoiceDuration(0);
+    const audio = new Audio();
+    audio.preload = "metadata";
+    audio.onloadedmetadata = () => {
+      const duration = Number.isFinite(audio.duration) ? Math.round(audio.duration) : 0;
+      setVoiceClip((current) => current?.url === url ? { ...current, duration } : current);
+      setVoiceDuration(duration);
+    };
+    audio.src = url;
+    setRecordingError("");
+  };
+  const startVoiceRecording = async () => {
+    const recorder = recorderRef.current;
+    if (recorder?.state === "paused") {
+      recorder.resume();
+      setPausedVoice(false);
+      startVoiceTimer();
+      return;
+    }
+    if (recorder?.state === "recording") {
+      voiceElapsedRef.current += Date.now() - voiceStartedAtRef.current;
+      clearVoiceTimer();
+      recorder.pause();
+      setVoiceDuration(Math.floor(voiceElapsedRef.current / 1000));
+      setPausedVoice(true);
+      return;
+    }
+
+    setRecordingError("");
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setRecordingError("Opening your device recorder because live microphone access is unavailable here.");
+      voiceFileInput.current?.click();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]
+        .find((type) => MediaRecorder.isTypeSupported(type));
+      const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      if (voiceUrlRef.current) URL.revokeObjectURL(voiceUrlRef.current);
+      voiceUrlRef.current = null;
+      setVoiceClip(null);
+      setVoiceDuration(0);
+      voiceElapsedRef.current = 0;
+      voiceChunksRef.current = [];
+      attachRecordingRef.current = false;
+      voiceStreamRef.current = stream;
+      recorderRef.current = mediaRecorder;
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) voiceChunksRef.current.push(event.data);
+      };
+      mediaRecorder.onstop = () => {
+        clearVoiceTimer();
+        stream.getTracks().forEach((track) => track.stop());
+        voiceStreamRef.current = null;
+        const blob = new Blob(voiceChunksRef.current, { type: mediaRecorder.mimeType || "audio/webm" });
+        const url = URL.createObjectURL(blob);
+        if (attachRecordingRef.current && blob.size > 0) {
+          voiceUrlRef.current = url;
+          const duration = Math.floor(voiceElapsedRef.current / 1000);
+          setVoiceClip({ url, duration, mimeType: blob.type });
+          setVoiceDuration(duration);
+          setActivePanel("");
+        } else {
+          URL.revokeObjectURL(url);
+        }
+        voiceChunksRef.current = [];
+        recorderRef.current = null;
+        setRecordingVoice(false);
+        setPausedVoice(false);
+      };
+      mediaRecorder.onerror = () => {
+        setRecordingError("The microphone recording stopped unexpectedly.");
+        attachRecordingRef.current = false;
+      };
+      mediaRecorder.start(250);
+      setRecordingVoice(true);
+      setPausedVoice(false);
+      startVoiceTimer();
+    } catch (error) {
+      const denied = error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "SecurityError");
+      setRecordingError(denied
+        ? "Microphone access was blocked. On a phone, live recording may require HTTPS."
+        : "Could not start microphone recording. Use your device recorder below.");
+    }
+  };
+  const attachVoiceNote = () => {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      if (recorder.state === "recording") voiceElapsedRef.current += Date.now() - voiceStartedAtRef.current;
+      clearVoiceTimer();
+      attachRecordingRef.current = true;
+      recorder.stop();
+      return;
+    }
+    if (voiceClip) {
+      setActivePanel("");
+      return;
+    }
+    setRecordingError("Record a voice note before attaching it.");
+  };
+  const cancelVoiceNote = () => {
+    attachRecordingRef.current = false;
+    clearVoiceTimer();
+    if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
+    voiceStreamRef.current?.getTracks().forEach((track) => track.stop());
+    voiceStreamRef.current = null;
+    recorderRef.current = null;
+    if (voiceUrlRef.current) URL.revokeObjectURL(voiceUrlRef.current);
+    voiceUrlRef.current = null;
+    setVoiceClip(null);
+    setVoiceDuration(0);
+    voiceElapsedRef.current = 0;
+    setRecordingVoice(false);
+    setPausedVoice(false);
+    setActivePanel("");
+    textInput.current?.focus();
+  };
+  useEffect(() => () => {
+    if (voiceTimerRef.current !== null) window.clearInterval(voiceTimerRef.current);
+    recorderRef.current?.stop();
+    voiceStreamRef.current?.getTracks().forEach((track) => track.stop());
+    if (voiceUrlRef.current) URL.revokeObjectURL(voiceUrlRef.current);
+  }, []);
   const addFiles = (files: FileList | null) => {
     if (!files) return;
     const images = Array.from(files).filter((file) => file.type.startsWith("image/"));
@@ -281,10 +519,26 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   };
   useLayoutEffect(() => {
     const editor = textInput.current;
-    if (editor && document.activeElement === editor) restoreCaretOffset(editor, caretOffset);
+    if (!editor) return;
+
+    const rangeSignature = formatRanges.map(({ start, end, mark }) => `${start}:${end}:${mark}`).join("|");
+    const formatChanged = renderedFormatRanges.current !== rangeSignature;
+    renderedFormatRanges.current = rangeSignature;
+    const editorText = editor.innerText.replace(/\r\n/g, "\n");
+    if (formatChanged || editorText !== text) {
+      const offset = readCaretOffset(editor) ?? caretOffset;
+      editor.innerHTML = renderFormattedHtml(text, formatRanges);
+      restoreCaretOffset(editor, offset);
+    } else if (document.activeElement === editor) {
+      restoreCaretOffset(editor, caretOffset);
+    }
   }, [text, formatRanges, caretOffset, activeFormat]);
   const handlePost = () => {
-    if (!text.trim() && !media.length && !pollOpen && !selectedTrack && !voiceAttached) return;
+    if (!text.trim() && !media.length && !pollOpen && !selectedTrack && !voiceClip) return;
+    if (warningOpen && warningKind !== "inline" && !warningText.trim()) {
+      showToast("Add a short warning so readers know what to expect");
+      return;
+    }
     if (characterCount > 500) {
       showToast("Posts can be up to 500 characters");
       return;
@@ -298,6 +552,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
 
   return (
     <Screen ownHeader contentClassName="flex h-full min-h-0 flex-col px-3 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-[calc(env(safe-area-inset-top)+12px)]">
+      <div className="flex min-h-0 flex-col" style={keyboardInset ? { height: `calc(100% - ${keyboardInset}px)` } : { height: "100%" }}>
       <header className="flex shrink-0 items-center gap-3 px-1 pb-3">
         <button type="button" onClick={closeComposer} aria-label="Back" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-chip">
           <Icon name="caret-left" size={17} />
@@ -335,11 +590,11 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
 
         <section className="flex min-h-[220px] flex-col rounded-[20px] border border-rule bg-surface p-3.5">
           <div className="mb-3 flex items-center gap-2.5">
-            <Avatar name="Mara Okonjo" src={designAvatar("Mara Okonjo")} size={34} />
-            <span className="min-w-0 truncate text-[14px] font-bold">Mara Okonjo</span>
+            <Avatar name="Damon Outlaw" src={designAvatar("Damon Outlaw")} size={34} />
+            <span className="min-w-0 truncate text-[14px] font-bold">Damon Outlaw</span>
             <Icon name="seal-check" size={14} filled className="shrink-0 text-accent" />
             <button type="button" onClick={cycleAudience} aria-label={`Audience: ${audience.label}. Change audience`} className="ml-auto flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">
-              <Icon name={audience.icon} size={13} />
+              <Icon name={audience.icon} size={13} phosphor />
               {audience.label}
             </button>
           </div>
@@ -348,7 +603,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             contentEditable
             autoFocus
             suppressContentEditableWarning
-            inputMode="none"
+            inputMode={useNativeKeyboard ? "text" : "none"}
             role="textbox"
             aria-multiline="true"
             aria-label={isReply ? "Write your reply" : isQuote ? "Write your quote" : "Write your post"}
@@ -363,7 +618,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             onKeyUp={(event) => setCaretOffset(readCaretOffset(event.currentTarget) ?? caretOffset)}
             onMouseUp={(event) => setCaretOffset(readCaretOffset(event.currentTarget) ?? caretOffset)}
             className="min-h-[150px] w-full flex-1 whitespace-pre-wrap break-words border-0 bg-transparent p-0 font-serif text-[17px] leading-[1.42] text-ink outline-none empty:before:pointer-events-none empty:before:content-[attr(data-placeholder)] empty:before:text-ink2 focus:ring-0"
-          >{renderFormattedText(text, formatRanges)}</div>
+          />
           {visibleLink && <div className="mt-2 flex min-h-[64px] overflow-hidden rounded-[12px] border border-rule bg-tint">
             <span aria-hidden="true" className="w-16 shrink-0 bg-cover bg-center" style={{ backgroundImage: `url("${designPhoto("paper-hero-1", 220)}")` }} />
             <span className="min-w-0 flex-1 self-center px-3 py-2"><span className="block truncate font-mono text-[8px] uppercase tracking-[0.08em] text-ink2">{linkHost}</span><span className="mt-0.5 block text-[12px] font-semibold leading-tight">{linkHost}</span></span>
@@ -372,7 +627,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           {pollOpen && <div className="mt-3 rounded-[14px] border border-rule bg-tint p-3"><div className="mb-2 flex items-center justify-between"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2">Poll</span><button type="button" onClick={() => setPollOpen(false)} aria-label="Remove poll"><Icon name="x" size={15}/></button></div><input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value)} placeholder="Add poll question…" className="w-full border-0 bg-transparent text-sm outline-none placeholder:text-ink2"/><div className="mt-2 space-y-2">{pollOptions.map((option, index) => <div key={index} className="flex items-center gap-2 rounded-lg border border-rule bg-surface px-3 py-2"><input value={option} onChange={(event) => setPollOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Option ${index + 1}`} className="min-w-0 flex-1 bg-transparent text-xs outline-none"/>{pollOptions.length > 2 && <button type="button" onClick={() => setPollOptions((items) => items.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove option ${index + 1}`}><Icon name="x" size={13}/></button>}</div>)}</div>{pollOptions.length < 4 && <button type="button" onClick={() => setPollOptions((items) => [...items, ""])} className="mt-2 text-xs font-semibold text-accent">+ Add option</button>}<div className="mt-3 flex items-center justify-between border-t border-hair pt-2 text-[11px] text-ink2"><button type="button" role="switch" aria-checked={multipleChoices} onClick={() => setMultipleChoices((value) => !value)} className="flex items-center gap-1.5"><span className={`grid h-4 w-4 place-items-center rounded-full border ${multipleChoices ? "border-accent bg-accent text-white" : "border-ink2"}`}>{multipleChoices && <Icon name="check" size={10}/>}</span>Allow multiple choices</button><select aria-label="Poll duration" value={pollDuration} onChange={(event) => setPollDuration(event.target.value)} className="bg-transparent text-[11px] text-ink2 outline-none"><option>1 day</option><option>1 hour</option><option>6 hours</option><option>3 days</option><option>7 days</option></select></div></div>}
           {media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-2">{media.map((item, index) => <div key={item.url} className="relative overflow-hidden rounded-xl border border-rule bg-tint"><div className="relative aspect-square"><img src={item.url} alt={item.alt} className="h-full w-full object-cover"/><button type="button" onClick={() => { setAltEditingIndex(index); requestAnimationFrame(() => firstAltInput.current?.focus()); }} aria-label={item.alt ? `Edit alt text for ${item.name}` : `Add alt text for ${item.name}`} className={`absolute bottom-1.5 left-1.5 rounded-[5px] border border-white/30 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white ${item.alt ? "bg-accent" : "bg-black/65"}`}>{item.alt ? "ALT" : "+ ALT"}</button><button type="button" onClick={() => { URL.revokeObjectURL(item.url); setMedia((items) => items.filter((_, itemIndex) => itemIndex !== index)); setAltEditingIndex(null); }} aria-label={`Remove ${item.name}`} className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white"><Icon name="x" size={13}/></button></div>{altEditingIndex === index && <input autoFocus ref={firstAltInput} aria-label={`Alt text for ${item.name}`} value={item.alt} onChange={(event) => setMedia((items) => items.map((entry, itemIndex) => itemIndex === index ? { ...entry, alt: event.target.value } : entry))} onBlur={() => setAltEditingIndex(null)} placeholder="Describe this image…" className="w-full bg-surface px-2.5 py-2 text-xs outline-none"/>}</div>)}</div>}
           {selectedTrack && <div className="mt-3 flex items-center gap-2.5 rounded-[14px] border border-rule bg-tint p-2.5"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[selectedTrack.title] ?? 208} 28% 46%), hsl(${((trackArtHues[selectedTrack.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[selectedTrack.service] }}><MusicServiceIcon service={selectedTrack.service} size={11}/></span></span><span className="min-w-0 flex-1"><b className="block truncate text-xs">{selectedTrack.title}</b><span className="block truncate text-[10px] text-ink2">{selectedTrack.sub}</span></span><button type="button" onClick={() => setSelectedTrack(null)} aria-label="Remove song"><Icon name="x" size={14}/></button></div>}
-          {voiceAttached && <div className="mt-3 flex items-center gap-2 rounded-xl border border-rule bg-tint px-3 py-2 text-xs"><Icon name="microphone" size={16} className="text-accent"/><span className="flex-1">Voice note · 0:08</span><button type="button" onClick={() => setVoiceAttached(false)} aria-label="Remove voice note"><Icon name="x" size={14}/></button></div>}
+          {voiceClip && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rule bg-tint px-3 py-2 text-xs"><Icon name="microphone" size={16} className="text-accent"/><span className="font-semibold">Voice note - {formatDuration(voiceClip.duration)}</span><audio controls src={voiceClip.url} aria-label="Play attached voice note" className="h-8 min-w-0 flex-1"/><button type="button" onClick={() => { URL.revokeObjectURL(voiceClip.url); voiceUrlRef.current = null; setVoiceClip(null); setVoiceDuration(0); }} aria-label="Remove voice note"><Icon name="x" size={14}/></button></div>}
           <div className="mt-3 flex items-center justify-between border-t border-hair pt-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{media.length ? (missingAltCount ? "Alt text missing" : "All media described") : "Draft"}</span>
             <span className={`text-[11.5px] ${characterCount > 500 ? "font-semibold text-[#c8412a]" : "text-ink2"}`}>
@@ -380,36 +635,46 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             </span>
           </div>
         </section>
-        {livePreview && (text.trim() || media.length > 0 || selectedTrack || voiceAttached) && <section className="mt-3"><div className="mb-2 flex items-center gap-2"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2">Live preview</span><span className="h-px flex-1 bg-rule"/><div className="flex rounded-full bg-chip p-0.5 font-mono text-[8px] uppercase tracking-[0.04em]"><button type="button" onClick={() => setPreviewOpened(false)} className={`rounded-full px-2 py-1 ${!previewOpened ? "bg-surface text-ink" : "text-ink2"}`}>In timeline</button><button type="button" onClick={() => setPreviewOpened(true)} className={`rounded-full px-2 py-1 ${previewOpened ? "bg-surface text-ink" : "text-ink2"}`}>Opened</button></div></div><article className={`border border-rule bg-surface ${previewOpened ? "rounded-[20px] p-4" : "rounded-[16px] p-3.5"}`}><div className="mb-2 flex items-center gap-2"><Avatar name="Mara Okonjo" src={designAvatar("Mara Okonjo")} size={30}/><div className="min-w-0 flex-1"><div className="flex items-center gap-1 text-[13px] font-bold">Mara Okonjo <Icon name="seal-check" size={13} filled className="text-accent"/></div><p className="font-mono text-[10px] text-ink2">@mara.paper · now</p></div><Icon name="dots-three" size={15} className="text-ink2"/></div>{warningOpen && <span className="mb-2 inline-flex rounded-full border border-[#c88a4a]/40 bg-[#c88a4a]/15 px-2.5 py-1 font-mono text-[10px] uppercase text-[#b0712e]">{warningBadge}</span>}{text.trim() && !previewBodyGated && <p className={`whitespace-pre-wrap font-serif leading-[1.42] ${previewOpened ? "text-[17.5px]" : "text-[16px]"} ${previewBodyClipped ? "line-clamp-6" : ""}`}>{renderFormattedText(text, formatRanges)}</p>}{!previewOpened && text.trim() && (warningOpen && warningKind !== "inline" || characterCount > 210) && <button type="button" onClick={() => setGateOpen((value) => !value)} className="mt-2 self-start rounded-[7px] border border-rule bg-transparent px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.05em]">{gateOpen ? "Show less" : "Show more"}</button>}{visibleLink && <div className="mt-3 overflow-hidden rounded-xl border border-rule bg-tint px-3 py-2"><p className="font-mono text-[8px] uppercase tracking-wide text-ink2">{linkHost}</p><p className="text-xs font-semibold">{linkHost}</p></div>}{media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-1 overflow-hidden rounded-xl">{media.map((item) => <div key={item.url} className="relative"><img src={item.url} alt={item.alt} className={`w-full object-cover ${previewOpened ? "aspect-square" : "aspect-[4/3]"} ${sensitive ? "blur-[22px] saturate-[.7]" : ""}`} />{item.alt.trim() && !sensitive && <span className="absolute bottom-[7px] left-[7px] rounded-[5px] border border-white/30 bg-black/65 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white">ALT</span>}{sensitive && <span className="absolute inset-0 grid place-items-center bg-black/45 font-mono text-[9px] uppercase tracking-wide text-white">Tap to reveal</span>}</div>)}</div>}{selectedTrack && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="music-note" size={15} className="text-accent"/><span className="font-semibold">{selectedTrack.title}</span><span className="text-ink2">· {selectedTrack.sub}</span></div>}{voiceAttached && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="microphone" size={15} className="text-accent"/>Voice note · 0:08</div>}{pollOpen && <div className="mt-3 rounded-xl border border-rule bg-tint p-3"><p className="text-sm font-semibold">{pollQuestion || "Poll question"}</p>{pollOptions.map((option, index) => <div key={index} className="mt-2 rounded-lg border border-rule bg-surface px-3 py-2 text-xs">{option || `Option ${index + 1}`}</div>)}</div>}</article></section>}
+        {livePreview && (text.trim() || media.length > 0 || selectedTrack || voiceClip) && <section className="mt-3"><div className="mb-2 flex items-center gap-2"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2">Live preview</span><span className="h-px flex-1 bg-rule"/><div className="flex rounded-full bg-chip p-0.5 font-mono text-[8px] uppercase tracking-[0.04em]"><button type="button" onClick={() => setPreviewOpened(false)} className={`rounded-full px-2 py-1 ${!previewOpened ? "bg-surface text-ink" : "text-ink2"}`}>In timeline</button><button type="button" onClick={() => setPreviewOpened(true)} className={`rounded-full px-2 py-1 ${previewOpened ? "bg-surface text-ink" : "text-ink2"}`}>Opened</button></div></div><article className={`border border-rule bg-surface ${previewOpened ? "rounded-[20px] p-4" : "rounded-[16px] p-3.5"}`}><div className="mb-2 flex items-center gap-2"><Avatar name="Damon Outlaw" src={designAvatar("Damon Outlaw")} size={30}/><div className="min-w-0 flex-1"><div className="flex items-center gap-1 text-[13px] font-bold">Damon Outlaw <Icon name="seal-check" size={13} filled className="text-accent"/></div><p className="font-mono text-[10px] text-ink2">@mara.paper · now</p></div><Icon name="dots-three" size={15} className="text-ink2"/></div>{warningOpen && <span className="mb-2 inline-flex rounded-full border border-[#c88a4a]/40 bg-[#c88a4a]/15 px-2.5 py-1 font-mono text-[10px] uppercase text-[#b0712e]">{warningBadge}{warningText.trim() ? ` · ${warningText.trim()}` : ""}</span>}{text.trim() && !previewBodyGated && <p className={`whitespace-pre-wrap font-serif leading-[1.42] ${previewOpened ? "text-[17.5px]" : "text-[16px]"} ${previewBodyClipped ? "line-clamp-6" : ""}`}>{renderFormattedText(text, formatRanges)}</p>}{!previewOpened && text.trim() && (warningOpen && warningKind !== "inline" || characterCount > 210) && <button type="button" onClick={() => setGateOpen((value) => !value)} className="mt-2 self-start rounded-[7px] border border-rule bg-transparent px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.05em]">{gateOpen ? "Show less" : "Show more"}</button>}{visibleLink && <div className="mt-3 overflow-hidden rounded-xl border border-rule bg-tint px-3 py-2"><p className="font-mono text-[8px] uppercase tracking-wide text-ink2">{linkHost}</p><p className="text-xs font-semibold">{linkHost}</p><button type="button" onClick={() => setAuthorEditorOpen(true)} className="mt-2 flex items-center gap-1.5 text-left text-[11px] text-ink2">{linkAuthors.length ? <><span className="font-semibold text-ink">{linkAuthors[0].name || "Author"}</span><span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[8px] uppercase text-white">Author</span><span>{linkAuthors[0].handle}</span></> : <><Icon name="plus" size={12}/>Add author · up to 3</>}</button></div>}{media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-1 overflow-hidden rounded-xl">{media.map((item) => <div key={item.url} className="relative"><img src={item.url} alt={item.alt} className={`w-full object-cover ${previewOpened ? "aspect-square" : "aspect-[4/3]"} ${sensitive && !mediaPreviewRevealed ? "blur-[22px] saturate-[.7]" : ""}`} />{item.alt.trim() && !sensitive && <span className="absolute bottom-[7px] left-[7px] rounded-[5px] border border-white/30 bg-black/65 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white">ALT</span>}{sensitive && <button type="button" onClick={() => setMediaPreviewRevealed((value) => !value)} aria-label={mediaPreviewRevealed ? "Hide sensitive media preview" : "Reveal sensitive media preview"} className="absolute inset-0 grid place-items-center bg-black/45 font-mono text-[9px] uppercase tracking-wide text-white">{mediaPreviewRevealed ? "Tap to hide" : "Tap to reveal"}</button>}</div>)}</div>}{selectedTrack && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="music-note" size={15} className="text-accent"/><span className="font-semibold">{selectedTrack.title}</span><span className="text-ink2">· {selectedTrack.sub}</span></div>}{voiceClip && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="microphone" size={15} className="text-accent"/><span>Voice note - {formatDuration(voiceClip.duration)}</span><audio controls src={voiceClip.url} aria-label="Play voice note preview" className="h-8 min-w-0 flex-1"/></div>}{pollOpen && <div className="mt-3 rounded-xl border border-rule bg-tint p-3"><p className="text-sm font-semibold">{pollQuestion || "Poll question"}</p>{pollOptions.map((option, index) => <div key={index} className="mt-2 rounded-lg border border-rule bg-surface px-3 py-2 text-xs">{option || `Option ${index + 1}`}</div>)}</div>}</article></section>}
       </div>
 
       <div className="shrink-0 border-t border-rule bg-kbplate px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2">
         {formatOpen && <div className="mb-2 flex gap-1.5 overflow-x-auto">{["B", "I", "U", "Spoiler", "Link"].map((mark) => <button key={mark} type="button" onClick={() => applyFormat(mark)} aria-pressed={activeFormat === mark} className={`flex shrink-0 items-center justify-center rounded-full border px-[13px] py-[7px] text-[11.5px] font-semibold ${activeFormat === mark ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"} ${mark === "B" ? "min-w-10 font-serif font-bold" : mark === "I" ? "min-w-10 font-serif italic" : mark === "U" ? "min-w-10 font-serif underline underline-offset-2" : ""}`}>{mark}</button>)}</div>}
-        {activePanel === "emoji" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-kbplate px-2 py-2"><div className="flex shrink-0 items-center gap-2 rounded-lg bg-chip px-2.5 py-2 text-xs text-ink2"><Icon name="magnifying-glass" size={14}/><input value={emojiSearch} onChange={(event) => setEmojiSearch(event.target.value)} placeholder="Search Emoji" className="min-w-0 flex-1 bg-transparent outline-none"/></div>{isAndroid && <div className="flex shrink-0 justify-around border-b border-hair px-1 py-2">{emojiCategories.map((category) => <button key={category.id} type="button" onClick={() => setEmojiCategory(category.id)} aria-label={category.id} className={`grid h-8 w-9 place-items-center rounded-lg ${emojiCategory === category.id ? "bg-keyalt text-ink" : "text-ink2"}`}><Icon name={category.icon} size={17}/></button>)}</div>}<div className="min-h-0 flex-1 overflow-y-auto pt-2"><p className="mb-1 text-[12px] font-semibold text-ink2">{emojiCategory === "recent" ? "Frequently used" : emojiCategory}</p><div className="grid grid-cols-8 gap-y-1">{Array.from(emojiCategories.find((category) => category.id === emojiCategory)?.items ?? emojiCategories[1].items).filter((emoji) => !emojiSearch || emoji.includes(emojiSearch)).map((emoji, index) => <button key={`${emoji}-${index}`} type="button" onClick={() => typeKeyboardText(emoji)} className="grid h-9 place-items-center text-[22px]">{emoji}</button>)}</div></div><button type="button" onClick={returnToKeyboard} className="h-[34px] shrink-0 rounded-lg bg-keyalt px-4 text-[12px] font-semibold">ABC</button></div>}
-        {activePanel === "gif" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-bg px-3 py-2.5"><div className="mb-2 flex items-center gap-2"><Icon name="magnifying-glass" size={15} className="text-ink2"/><input value={gifSearch} onChange={(event) => setGifSearch(event.target.value)} placeholder="Search GIFs" className="min-w-0 flex-1 bg-transparent text-xs outline-none"/><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="mb-2 flex gap-1 overflow-x-auto">{["Trending", "Reactions", "Sea", "Film", "Slow"].map((tab) => <button key={tab} type="button" onClick={() => setGifTab(tab)} className={`rounded-full px-2.5 py-1 font-mono text-[9px] uppercase ${gifTab === tab ? "bg-accent text-white" : "bg-chip text-ink2"}`}>{tab}</button>)}</div><div className="grid min-h-0 flex-1 grid-cols-3 gap-1 overflow-y-auto">{["Tide coming in", "Shutter click", "Slow clap", "Rain on glass", "Lighthouse sweep", "Wave break"].filter((label) => label.toLowerCase().includes(gifSearch.toLowerCase())).map((label, index) => { const url = designPhoto(["paper-hero-1", "paper-hero-2", "paper-hero-3", "paper-hero-4", "paper-hero-5", "paper-bench"][index], 320); return <button key={label} type="button" onClick={() => { setMedia((items) => [...items, { url, dataUrl: url, name: `${label}.gif`, alt: label }].slice(0, 4)); returnToKeyboard(); }} className="relative aspect-[4/3] overflow-hidden rounded-lg bg-cover bg-center text-left" style={{ backgroundImage: `url("${url}")` }}><span className="absolute bottom-1 left-1 rounded bg-black/65 px-1.5 py-1 text-[9px] text-white">{label}</span></button>; })}</div><div className="mt-2 border-t border-hair pt-2 font-mono text-[9px] uppercase tracking-wide text-ink2">GIFs by Klipy</div></div>}
-        {activePanel === "music" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col overflow-y-auto bg-bg px-3 py-2.5"><div className="mb-2 flex items-center gap-2 rounded-full bg-chip px-3 py-2"><Icon name="magnifying-glass" size={14} className="text-ink2"/><input value={musicSearch} onChange={(event) => setMusicSearch(event.target.value)} placeholder="Search a song" className="min-w-0 flex-1 bg-transparent text-xs outline-none"/><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="mb-2 flex gap-1 overflow-x-auto">{["All", "Spotify", "Apple Music", "SoundCloud", "YouTube Music"].map((service) => <button key={service} type="button" onClick={() => setMusicService(service)} className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[9px] ${musicService === service ? "bg-accent text-white" : "bg-chip text-ink2"}`}><MusicServiceIcon service={service} size={12} color={service === musicService ? "currentColor" : musicServiceColors[service]}/>{service}</button>)}</div><p className="mb-1 px-1 font-mono text-[9px] uppercase tracking-wide text-ink2">{musicService === "All" ? "What people are listening to" : musicService}</p>{tracks.map((track) => <button key={track.title} type="button" onClick={() => { setSelectedTrack(track); returnToKeyboard(); }} className="flex w-full items-center gap-2.5 border-t border-hair py-2 text-left"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[track.title] ?? 208} 28% 46%), hsl(${((trackArtHues[track.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[track.service] }}><MusicServiceIcon service={track.service} size={11}/></span></span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{track.title}</span><span className="block truncate text-[10px] text-ink2">{track.sub}</span></span><Icon name="plus" size={14} className="text-ink2"/></button>)}</div>}
-        {activePanel === "voice" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col items-center justify-center gap-4 bg-bg px-5"><span className="font-mono text-[9px] uppercase tracking-wide text-ink2">Voice note · max 2:00</span><div className="flex h-[62px] w-full items-center justify-center gap-[3px]">{Array.from({ length: 42 }, (_, index) => <span key={index} className={`w-[3px] rounded-full ${index < 24 ? "bg-accent" : "bg-rule"}`} style={{ height: `${8 + Math.abs(Math.sin(index * 0.7)) * 34 + (index % 5) * 2}px` }}/>)}</div><span className="font-mono text-[15px] tracking-[0.04em]">{recordingVoice ? "0:08" : "0:07"}</span><div className="flex items-center gap-[22px]"><button type="button" onClick={() => { setRecordingVoice(false); returnToKeyboard(); }} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Cancel</button><button type="button" onClick={() => setRecordingVoice((value) => !value)} className="grid h-[58px] w-[58px] place-items-center rounded-full bg-accent text-white"><Icon name={recordingVoice ? "pause" : "microphone"} size={22}/></button><button type="button" onClick={() => { setVoiceAttached(true); setRecordingVoice(false); returnToKeyboard(); }} className="font-mono text-[9px] uppercase tracking-[0.05em] font-medium text-accent">Attach</button></div></div>}
-        {activePanel === "warn" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col gap-[11px] overflow-y-auto bg-bg px-[14px] pt-[13px]"><div className="flex items-center justify-between"><span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink2">Warn before this opens</span><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Keyboard</button></div><div className="flex gap-1.5 overflow-x-auto">{[{ id: "cw" as const, label: "Content warning", icon: "warning" }, { id: "spoiler" as const, label: "Spoiler", icon: "warning" }, { id: "inline" as const, label: "Inline", icon: "eye-slash" }].map((kind) => <button key={kind.id} type="button" onClick={() => chooseWarning(kind.id)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[11px] font-semibold ${warningKind === kind.id ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"}`}><Icon name={kind.icon} size={13}/>{kind.label}</button>)}</div>{warningKind ? <><div className="flex flex-col gap-1 rounded-[10px] border border-[#c88a4a]/40 bg-[#c88a4a]/10 px-[11px] py-[9px]"><span className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#b0712e]">{warningKind === "spoiler" ? "Spoiler for" : warningKind === "inline" ? "Hidden inline" : "Warning"}</span><input aria-label="Warning text" value={warningText} onChange={(event) => setWarningText(event.target.value)} className="w-full bg-transparent font-serif text-[15px] leading-tight text-ink outline-none" /></div><p className="text-[10px] leading-[1.4] text-ink2">{warningKind === "spoiler" ? "Spoiler writes the warning line and marks attached media sensitive in one go, and badges both with the diamond." : warningKind === "inline" ? "Inline hides only the words you mark, so the rest of the post reads normally." : "The body stays gated until the reader taps Show more. A caution chip rides above it in the timeline."}</p><button type="button" role="switch" aria-checked={sensitive} onClick={() => setSensitive((value) => !value)} className="flex items-center gap-[11px] border-t border-hair pt-[11px] text-left"><span className="flex-1"><b className="block text-[12px]">Mark media as sensitive</b><span className="block text-[10px] leading-[1.4] text-ink2">Attachments go out veiled behind a tap.</span></span><span className={`relative h-6 w-10 shrink-0 rounded-full p-[3px] transition-colors ${sensitive ? "bg-accent" : "bg-rule"}`}><span className={`block h-[18px] w-[18px] rounded-full bg-surface shadow transition-transform ${sensitive ? "translate-x-4" : "translate-x-0"}`} /></span></button></> : <p className="text-[11px] leading-[1.4] text-ink2">Pick a kind. Nothing is added to the post until you do.</p>}</div>}
         {hashtagOptions.length > 0 && <div className={`mb-2 ${suggestionStyle === "List" ? "flex flex-col" : "flex overflow-x-auto"}`}>{hashtagOptions.map((tag, index) => <button key={tag} type="button" onClick={() => applyHashtagSuggestion(tag)} className={`flex items-center justify-between gap-3 ${suggestionStyle === "List" ? "border-b border-hair px-3 py-2.5 text-left" : "mr-1 rounded-full bg-tint px-3 py-2"}`}><span className="text-xs font-semibold">{tag}</span><span className="font-mono text-[10px] text-ink2">{["18.4k", "6.2k", "2.1k"][index]}</span></button>)}</div>}
         <div className="flex gap-1.5 overflow-x-auto">{[
-          { label: "Format", icon: "text-aa", action: () => { setFormatOpen((value) => !value); setActivePanel(""); } },
-          { label: "Media", icon: "image", filled: true, action: () => fileInput.current?.click() },
-          { label: "GIF", icon: "gif", action: () => openAccessoryPanel("gif") },
-          { label: "Music", icon: "headphones", action: () => openAccessoryPanel("music") },
-          { label: "Poll", icon: "chart-bar", action: () => setPollOpen((value) => !value) },
-          { label: "Voice", icon: "microphone", filled: true, action: () => openAccessoryPanel("voice") },
-          { label: "Warn", icon: "eye-slash", action: () => activePanel === "warn" ? returnToKeyboard() : openAccessoryPanel("warn") },
+          { id: "format", label: "Format", icon: "text-aa", phosphor: true },
+          { id: "media", label: "Media", icon: "image", filled: true, phosphor: true },
+          { id: "gif", label: "GIF", icon: "gif", phosphor: true },
+          { id: "music", label: "Music", icon: "headphones", phosphor: true },
+          { id: "poll", label: "Poll", icon: "chart-bar-horizontal", phosphor: true },
+          { id: "voice", label: "Voice", icon: "microphone", filled: true, phosphor: true },
+          { id: "warn", label: "Warn", icon: "eye-slash", phosphor: true },
         ].map((tool) => {
           const active = (tool.label === "Format" && formatOpen)
             || (tool.label === "Media" && media.length > 0)
             || (tool.label === "GIF" && activePanel === "gif")
             || (tool.label === "Music" && (activePanel === "music" || !!selectedTrack))
             || (tool.label === "Poll" && pollOpen)
-            || (tool.label === "Voice" && activePanel === "voice")
+            || (tool.label === "Voice" && (activePanel === "voice" || !!voiceClip))
             || (tool.label === "Warn" && (warningOpen || activePanel === "warn"));
-          return <button key={tool.label} type="button" onClick={tool.action} aria-label={tool.label} title={tool.label} className={`grid h-11 min-w-[46px] flex-1 place-items-center rounded-full border ${active ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink2"}`}><Icon name={tool.icon} size={17} filled={!!tool.filled}/></button>;
-        })}<input ref={fileInput} type="file" accept="image/*" multiple className="hidden" onChange={(event) => addFiles(event.target.files)}/></div>
-        {!activePanel && <div className={`mt-2 flex flex-col ${isAndroid ? "gap-[7px]" : "gap-[9px]"}`}>
+          return <button key={tool.label} type="button" onClick={() => {
+            switch (tool.id) {
+              case "format": setFormatOpen((value) => !value); setActivePanel(""); textInput.current?.focus({ preventScroll: true }); break;
+              case "media": setFormatOpen(false); setActivePanel(""); document.getElementById("compose-media-input")?.click(); break;
+              case "gif": case "music": case "voice": case "warn":
+                if (activePanel === tool.id) returnToKeyboard();
+                else openAccessoryPanel(tool.id);
+                break;
+              case "poll": setFormatOpen(false); setActivePanel(""); setPollOpen((value) => !value); break;
+            }
+          }} aria-label={tool.label} title={tool.label} className={`grid h-11 min-w-[46px] flex-1 place-items-center rounded-full border ${active ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink2"}`}><Icon name={tool.icon} size={17} filled={!!tool.filled} phosphor={tool.phosphor}/></button>;
+        })}<input id="compose-media-input" ref={fileInput} type="file" accept="image/*" multiple className="hidden" onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }}/><input ref={gifInput} type="file" accept="image/gif,.gif" className="hidden" aria-label="Choose an animated GIF" onChange={(event) => { if (event.target.files?.length) { addFiles(event.target.files); returnToKeyboard(); } event.target.value = ""; }}/><input ref={voiceFileInput} type="file" accept="audio/*" capture className="hidden" aria-label="Record or choose a voice note" onChange={(event) => { handleVoiceFile(event.target.files?.[0]); event.target.value = ""; }}/></div>
+        {activePanel === "emoji" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-kbplate px-2 py-2"><div className="flex shrink-0 items-center gap-2 rounded-lg bg-chip px-2.5 py-2 text-xs text-ink2"><Icon name="magnifying-glass" size={14}/><input value={emojiSearch} onChange={(event) => setEmojiSearch(event.target.value)} placeholder="Search Emoji" className="min-w-0 flex-1 bg-transparent outline-none"/></div>{isAndroid && <div className="flex shrink-0 justify-around border-b border-hair px-1 py-2">{emojiCategories.map((category) => <button key={category.id} type="button" onClick={() => setEmojiCategory(category.id)} aria-label={category.id} className={`grid h-8 w-9 place-items-center rounded-lg ${emojiCategory === category.id ? "bg-keyalt text-ink" : "text-ink2"}`}><Icon name={category.icon} size={17}/></button>)}</div>}<div className="min-h-0 flex-1 overflow-y-auto pt-2"><p className="mb-1 text-[12px] font-semibold text-ink2">{emojiCategory === "recent" ? "Frequently used" : emojiCategory}</p><div className="grid grid-cols-8 gap-y-1">{Array.from(emojiCategories.find((category) => category.id === emojiCategory)?.items ?? emojiCategories[1].items).filter((emoji) => !emojiSearch || emoji.includes(emojiSearch)).map((emoji, index) => <button key={`${emoji}-${index}`} type="button" onClick={() => typeKeyboardText(emoji)} className="grid h-9 place-items-center text-[22px]">{emoji}</button>)}</div></div><button type="button" onClick={returnToKeyboard} className="h-[34px] shrink-0 rounded-lg bg-keyalt px-4 text-[12px] font-semibold">ABC</button></div>}
+        {activePanel === "gif" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-bg px-4 py-3"><div className="flex items-center justify-between"><div className="flex items-center gap-2"><Icon name="gif" size={18} className="text-accent"/><span className="text-sm font-semibold">Add a GIF</span></div><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="flex flex-1 flex-col items-center justify-center text-center"><p className="max-w-[250px] text-xs leading-relaxed text-ink2">Choose an animated GIF from your device. It will stay animated in the post.</p><button type="button" onClick={() => gifInput.current?.click()} className="mt-3 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white">Choose GIF</button><p className="mt-2 font-mono text-[9px] uppercase tracking-wide text-ink2">GIF search needs a connected provider</p></div></div>}
+        {activePanel === "music" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col overflow-y-auto bg-bg px-3 py-2.5"><div className="mb-2 flex items-center gap-2 rounded-full bg-chip px-3 py-2"><Icon name="magnifying-glass" size={14} className="text-ink2"/><input value={musicSearch} onChange={(event) => setMusicSearch(event.target.value)} placeholder="Search a song" className="min-w-0 flex-1 bg-transparent text-xs outline-none"/><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="mb-2 flex gap-1.5 overflow-x-auto">{["All", "Spotify", "Apple Music", "SoundCloud", "YouTube Music"].map((service) => <button key={service} type="button" onClick={() => setMusicService(service)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-[11px] py-1.5 text-[11px] font-semibold ${musicService === service ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"}`}><MusicServiceIcon service={service} size={12} color={service === musicService ? "currentColor" : musicServiceColors[service]}/>{service}</button>)}</div><p className="mb-1 px-1 font-mono text-[9px] uppercase tracking-wide text-ink2">{musicService === "All" ? "What people are listening to" : musicService}</p>{tracks.map((track) => <button key={track.title} type="button" onClick={() => { setSelectedTrack(track); returnToKeyboard(); }} className="flex w-full items-center gap-2.5 border-t border-hair py-2 text-left"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[track.title] ?? 208} 28% 46%), hsl(${((trackArtHues[track.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[track.service] }}><MusicServiceIcon service={track.service} size={11}/></span></span><span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-semibold">{track.title}</span><span className="block truncate text-[11.5px] text-ink2">{track.sub}</span></span><Icon name="plus" size={14} className="text-ink2"/></button>)}</div>}
+        {activePanel === "voice" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col items-center justify-center gap-3 overflow-y-auto bg-bg px-5 py-3"><span className="font-mono text-[9px] uppercase tracking-wide text-ink2">Voice note · max 2:00</span><div className="flex h-[62px] w-full items-center justify-center gap-[3px]">{Array.from({ length: 42 }, (_, index) => <span key={index} className={`w-[3px] rounded-full transition-colors ${recordingVoice && !pausedVoice ? "bg-accent animate-pulse" : voiceDuration > index ? "bg-accent" : "bg-rule"}`} style={{ height: `${8 + Math.abs(Math.sin(index * 0.7)) * 34 + (index % 5) * 2}px`, animationDelay: `${index * 18}ms` }}/>)}</div><span className="font-mono text-[15px] tabular-nums tracking-[0.04em]">{formatDuration(voiceDuration)}</span><span className="min-h-4 text-center text-[10px] text-[#b0712e]">{recordingError || (recordingVoice ? pausedVoice ? "Recording paused" : "Recording from your microphone" : voiceClip ? "Voice note ready" : "Nothing has been recorded yet")}</span><div className="flex items-center gap-[22px]"><button type="button" onClick={cancelVoiceNote} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Cancel</button><button type="button" onClick={startVoiceRecording} aria-label={recordingVoice ? pausedVoice ? "Resume recording" : "Pause recording" : "Start recording"} className="grid h-[58px] w-[58px] place-items-center rounded-full bg-accent text-white"><Icon name={recordingVoice && !pausedVoice ? "pause" : pausedVoice ? "play" : "microphone"} size={22}/></button><button type="button" onClick={attachVoiceNote} disabled={!recordingVoice && !voiceClip} className="font-mono text-[9px] font-medium uppercase tracking-[0.05em] text-accent disabled:opacity-40">Attach</button></div><button type="button" onClick={() => voiceFileInput.current?.click()} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Use device recorder or choose audio</button></div>}
+        {activePanel === "warn" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col gap-[11px] overflow-y-auto bg-bg px-[14px] pt-[13px]"><div className="flex items-center justify-between"><span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink2">Add a content warning</span><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Keyboard</button></div><div className="flex gap-1.5 overflow-x-auto">{[{ id: "cw" as const, label: "Content warning", icon: "warning" }, { id: "spoiler" as const, label: "Spoiler", icon: "warning" }, { id: "inline" as const, label: "Inline", icon: "eye-slash" }].map((kind) => <button key={kind.id} type="button" onClick={() => chooseWarning(kind.id)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[11px] font-semibold ${warningKind === kind.id ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"}`}><Icon name={kind.icon} size={13}/>{kind.label}</button>)}</div>{warningKind ? <><div className="flex flex-col gap-1 rounded-[10px] border border-[#c88a4a]/40 bg-[#c88a4a]/10 px-[11px] py-[9px]"><span className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#b0712e]">{warningKind === "spoiler" ? "Spoiler for" : warningKind === "inline" ? "Hidden inline" : "Warning label"}</span><input aria-label="Warning text" value={warningText} onChange={(event) => setWarningText(event.target.value)} placeholder={warningKind === "spoiler" ? "What does this spoil?" : warningKind === "inline" ? "Describe the words to hide" : "What should readers know?"} className="w-full bg-transparent font-serif text-[15px] leading-tight text-ink outline-none" /></div><p className="text-[10px] leading-[1.4] text-ink2">{warningKind === "spoiler" ? "Readers see the spoiler label and your note before they open the post." : warningKind === "inline" ? "Inline spoiler formatting hides only the marked words in the post." : "Readers see this warning and your note before the post text, then choose whether to open it."}</p><button type="button" role="switch" aria-checked={sensitive} onClick={() => { setSensitive((value) => !value); setMediaPreviewRevealed(false); }} className="flex items-center gap-[11px] border-t border-hair pt-[11px] text-left"><span className="flex-1"><b className="block text-[12px]">Mark media as sensitive</b><span className="block text-[10px] leading-[1.4] text-ink2">Attached media stays veiled until a reader reveals it.</span></span><span className={`relative h-6 w-10 shrink-0 rounded-full p-[3px] transition-colors ${sensitive ? "bg-accent" : "bg-rule"}`}><span className={`block h-[18px] w-[18px] rounded-full bg-surface shadow transition-transform ${sensitive ? "translate-x-4" : "translate-x-0"}`} /></span></button></> : <p className="text-[11px] leading-[1.4] text-ink2">Choose a warning type, then describe what the reader should know.</p>}</div>}
+        {!useNativeKeyboard && !activePanel && <div className={`mt-2 flex flex-col ${isAndroid ? "gap-[7px]" : "gap-[9px]"}`}>
           <div className="flex h-[30px] items-center justify-around gap-1 px-1">
             {isAndroid && <button type="button" aria-label="Emoji" className="px-1 text-ink2" onClick={() => openAccessoryPanel("emoji")}>☺</button>}
             {(isAndroid ? ["Portra", "portrait", "Porta"] : ['"Portra"', "Portra", "Porto"]).map((word, index) => <button key={word} type="button" onClick={() => typeKeyboardText(word.replace(/"/g, "") + " ")} className={`min-w-0 flex-1 truncate px-2 text-[13px] ${isAndroid ? `rounded-full ${index === 0 ? "bg-black/5 font-semibold text-ink" : "text-ink2"}` : `text-ink ${index ? "border-l border-black/15" : ""} ${index === 1 ? "font-semibold" : ""}`}`}>{word}</button>)}
@@ -441,53 +706,55 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             <div className="mx-auto mb-3 h-1 w-[38px] rounded-full bg-rule" />
             <h2 className="px-[18px] pb-2 font-serif text-[19px] font-semibold tracking-[-0.015em]">Post settings</h2>
             <button type="button" onClick={cycleAudience} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
-              <Icon name={audience.icon} size={17} className="text-ink2" />
+              <Icon name="globe" phosphor size={17} className="text-ink2" />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">Audience</span><span className="text-[11.5px] text-ink2">Who this post reaches</span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{audience.label}</span>
             </button>
-            <button type="button" onClick={() => setCanReply((current) => current === "Everyone" ? "People you follow" : "Everyone")} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
-              <Icon name="chat-teardrop-text" size={17} className="text-ink2" />
-              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">Who can reply</span><span className="text-[11.5px] text-ink2">Everyone, or people you follow</span></span>
+            <button type="button" onClick={cycleReplyScope} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
+              <Icon name="chat-teardrop-text" phosphor size={17} className="text-ink2" />
+              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">Who can reply</span><span className="text-[11.5px] text-ink2">Cycle through the reply permissions for this post</span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{canReply}</span>
             </button>
             <div className="flex items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
-              <Icon name="globe-simple" size={17} className="text-ink2" />
+              <Icon name="translate" phosphor size={17} className="text-ink2" />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">Language</span><span className="text-[11.5px] text-ink2">Helps filters and translation</span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">English</span>
             </div>
             <div className="flex items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
-              <Icon name="house" size={17} className="text-ink2" />
+              <Icon name="house-line" phosphor size={17} className="text-ink2" />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">Local only</span><span className="text-[11.5px] text-ink2">Stays on your server, never federates</span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">Off</span>
             </div>
             <div className="flex items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
-              <Icon name="clock-countdown" size={17} className="text-ink2" />
+              <Icon name="clock-countdown" phosphor size={17} className="text-ink2" />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">Schedule</span><span className="text-[11.5px] text-ink2">Send later instead of now</span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">Now</span>
             </div>
             <div className="px-[18px] pb-2 pt-4 font-mono text-[10px] uppercase tracking-[0.06em] text-ink2">Composer</div>
             {[
-              { label: "Live preview", detail: "Show how the post lands as you write it", icon: "squares-four", value: livePreview, toggle: () => setLivePreview((value) => !value) },
-              { label: "Keep unsent posts", detail: "Offer to save a draft when you leave the composer", icon: "floppy-disk", value: keepUnsent, toggle: () => setKeepUnsent((value) => !value) },
-              { label: "Warn me if I post without alt text", detail: "Asks once before an undescribed image goes out", icon: "text-aa", value: altNag, toggle: () => setAltNag((value) => !value) },
-              { label: "Hashtag insights", detail: "Suggest tags as you type, with how widely each is used", icon: "hash", value: hashtagInsights, toggle: () => setHashtagInsights((value) => !value) },
+              { label: "Live preview", detail: "Show how the post lands as you write it", icon: "layout", phosphor: true, value: livePreview, toggle: () => setLivePreview((value) => !value) },
+              { label: "Keep unsent posts", detail: "Offer to save a draft when you leave the composer", icon: "floppy-disk", phosphor: true, value: keepUnsent, toggle: () => setKeepUnsent((value) => !value) },
+              { label: "Warn me if I post without alt text", detail: "Asks once before an undescribed image goes out", icon: "text-aa", phosphor: true, value: altNag, toggle: () => setSettingEnabled("alt-nag", !altNag) },
+              { label: "Hashtag insights", detail: "Suggest tags as you type, with how widely each is used", icon: "hash", phosphor: true, value: hashtagInsights, toggle: () => setHashtagInsights((value) => !value) },
             ].map((item) => (
               <button key={item.label} type="button" role="switch" aria-checked={item.value} onClick={item.toggle} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
-                <Icon name={item.icon} size={17} className="text-ink2" />
+                <Icon name={item.icon} size={17} phosphor={item.phosphor} className="text-ink2" />
                 <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">{item.label}</span><span className="text-[11.5px] text-ink2">{item.detail}</span></span>
                 <span className={`relative h-[22px] w-[38px] shrink-0 rounded-full transition-colors ${item.value ? "bg-accent" : "bg-chip"}`}><span className={`absolute top-[3px] h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${item.value ? "translate-x-[19px]" : "translate-x-[3px]"}`} /></span>
               </button>
             ))}
             <div className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
-              <Icon name="list-bullets" size={17} className="text-ink2" />
+              <Icon name="rows" phosphor size={17} className="text-ink2" />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">Suggestion style</span><span className="text-[11.5px] text-ink2">Strip keeps the draft visible. List shows more tags at once.</span></span>
               <button type="button" onClick={() => setSuggestionStyle((value) => value === "Strip" ? "List" : "Strip")} aria-label={`Suggestion style: ${suggestionStyle}. Change style`} className="shrink-0 border-0 bg-transparent p-0 font-mono text-[11px] uppercase tracking-[0.036em] text-accent active:opacity-70">{suggestionStyle}</button>
             </div>
           </section>
         </div>
       )}
+      {authorEditorOpen && <div className="fixed inset-0 z-[10500] flex items-end bg-black/45" onClick={() => setAuthorEditorOpen(false)}><section role="dialog" aria-modal="true" aria-label="Link authors" onClick={(event) => event.stopPropagation()} className="max-h-[80dvh] w-full overflow-y-auto rounded-t-[24px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-3 text-ink"><div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-rule"/><div className="flex items-center justify-between"><button type="button" onClick={() => setAuthorEditorOpen(false)} className="text-[13px] text-accent">Cancel</button><h2 className="font-serif text-[21px] font-semibold">Link authors</h2><button type="button" onClick={() => setAuthorEditorOpen(false)} className="text-[13px] font-semibold text-accent">Done</button></div><p className="mt-1 text-[12px] leading-[1.45] text-ink2">Add up to three authors shown by the link. Anyone not listed on the page is marked as added by you.</p>{linkAuthors.map((author, index) => <div key={index} className="mt-3 rounded-xl border border-rule bg-bg p-3"><div className="flex items-center"><span className="flex-1 font-mono text-[9px] uppercase tracking-wider text-ink2">Author {index + 1}</span><button type="button" aria-label={`Remove author ${index + 1}`} onClick={() => setLinkAuthors((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="text-[11px] text-ink2">Remove</button></div><input value={author.name} onChange={(event) => setLinkAuthors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item))} placeholder="Name" className="mt-2 h-10 w-full rounded-lg border border-rule bg-surface px-3 text-[13px] outline-none"/><input value={author.handle} onChange={(event) => setLinkAuthors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, handle: event.target.value } : item))} placeholder="@handle (optional)" className="mt-2 h-10 w-full rounded-lg border border-rule bg-surface px-3 font-mono text-[11px] outline-none"/></div>)}{linkAuthors.length < 3 && <button type="button" onClick={() => setLinkAuthors((current) => [...current, { name: "", handle: "" }])} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-rule text-[13px] font-semibold text-accent"><Icon name="plus" size={15}/>Add author</button>}</section></div>}
       {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? "Save this as a draft?" : "Missing alt text"}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? keepUnsent ? "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it." : "Auto-save is off in Composer settings, so leaving without saving loses this post." : `${missingAltCount} ${missingAltCount === 1 ? "attachment has" : "attachments have"} no description. Screen readers will skip it.`}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2"><button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? "Save draft" : "Add alt text"}</button><button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); showToast("Posting will be available when the backend is connected"); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? "Keep writing" : "Post anyway"}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBack("/"); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">Discard post</button>}</div></section></div>}
       {toast && <div role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+72px)] left-1/2 z-[12000] -translate-x-1/2 rounded-full bg-ink px-4 py-2.5 text-center text-xs text-bg shadow-xl">{toast}</div>}
+      </div>
     </Screen>
   );
 }

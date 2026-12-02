@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { go } from "../../lib/nav";
 import PostCard from "../../components/PostCard";
@@ -18,17 +18,22 @@ import StoryRings from "./StoryRings";
 import StoryViewer from "./StoryViewer";
 import TodayDeck from "./TodayDeck";
 import ComposeFab from "../../components/ComposeFab";
-import { isSettingEnabled } from "../../lib/settings";
+import { useSettingEnabled } from "../../lib/settings";
+import { matchedKeywordFilter } from "../../lib/keywordFilters";
 
 export default function HomePage() {
+  const showStoryPreviews = useSettingEnabled("story-home", true);
   const { platform, openDrawer } = useShell();
   const [feed, setFeed] = useState("friends");
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
   const [viewer, setViewer] = useState<number | null>(null);
+  const [, setFilterRevision] = useState(0);
+  useEffect(() => { const refresh = () => setFilterRevision((value) => value + 1); window.addEventListener("paper-keyword-filters-change", refresh); return () => window.removeEventListener("paper-keyword-filters-change", refresh); }, []);
 
   const radius = platform === "ios" ? 34 : 32;
   const tab = feedTabs.find((t) => t.id === feed) ?? feedTabs[0];
-  const list = postsForFeed(feed);
+  const filterContext = feed === "friends" ? "Home feed" : feed === "discover" ? "Discover" : "Subscribed feeds";
+  const list = postsForFeed(feed).map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
 
   const markSeen = useCallback((id: string) => {
     setSeen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
@@ -42,7 +47,7 @@ export default function HomePage() {
         radius={radius}
         onMenu={openDrawer}
         onBell={() => go("/activity/")}
-        onSearch={() => go("/feeds/")}
+        onSearch={() => go("/search/")}
         onOpen={(h) => go(`/post/${h.postId ?? "p1"}/`)}
       />
 
@@ -51,7 +56,7 @@ export default function HomePage() {
         className="relative z-[1] bg-surface"
         style={{ marginTop: -radius, paddingTop: radius }}
       >
-        {isSettingEnabled("story-home", true) && <StoryRings mates={mates} seen={seen} onOpen={setViewer} />}
+        {showStoryPreviews && <StoryRings mates={mates} seen={seen} onOpen={setViewer} />}
         <TodayDeck
           posts={posts.slice(0, 5)}
           onOpen={(post) => go(`/post/${post.id}/`)}
@@ -70,10 +75,11 @@ export default function HomePage() {
       </div>
 
       <div className="flex flex-col gap-px border-y border-rule bg-rule">
-        {list.map((p) => (
+          {list.map(({ post: p, filter }) => (
           <PostCard
             key={p.id}
             post={p}
+              keywordFilter={filter}
             onOpen={() => go(`/post/${p.id}/`)}
           />
         ))}

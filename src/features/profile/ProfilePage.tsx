@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
@@ -8,17 +8,23 @@ import { go } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { getPlatform } from "../../lib/platform";
-import { designAvatar, designPhoto } from "../../lib/designAssets";
+import { designAvatar } from "../../lib/designAssets";
 import type { Router } from "framework7/types";
 import { goBack } from "../../lib/nav";
+import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource } from "../../lib/livePulse";
+import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 
 const profileTabs = ["Posts", "Media", "Bookmarks", "Feeds", "Starter Packs", "Lists"] as const;
 type ProfileTab = (typeof profileTabs)[number];
+const livePulseSamples: Record<string, { verb: string; title: string; meta: string }> = {
+  Spotify: { verb: "Listening to Spotify", title: "An Ending (Ascent) — Brian Eno", meta: "1:12 / 4:21" },
+  Steam: { verb: "Playing Outer Wilds", title: "Giant’s Deep", meta: "Since 18:04 — 2h 14m" },
+};
 
-const profileHandle = "@mara@coast.social";
-const profileAvatar = designAvatar("@mara@coast.social", 180);
-const profileBanner = designPhoto("Denge Beach from Dungness Old Lighthouse.jpg", 1200);
-const profileBio = "Salt-water photographer. Cold swims, expired film, and the slow news of one shoreline. Currently making a book about #dungeness — outtakes go to #coldwater and #expiredfilm.";
+const profileHandle = "@dame.papersns.social";
+const profileAvatar = designAvatar("Damon Outlaw", 180);
+const profileBanner = "/assets/banners/paper-studio.avif";
+const profileBio = "Founder of Paper. Daddy. Husband. Lover of sports. #Apple #CFB #NBA #NFL #Portugal";
 
 const profileFeeds = [
   { name: "Harbour Watch", meta: "Feed by you · liked by 412", description: "Seawall, planning committee, tide gauge and the people who read the council papers so you do not have to.", icon: "waves" },
@@ -43,9 +49,20 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const [activeTab, setActiveTab] = useState<ProfileTab>(() => f7route.url.includes("/saved/") ? "Bookmarks" : "Posts");
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [displayName, setDisplayName] = useState("Mara Okonjo");
+  const [displayName, setDisplayName] = useState("Damon Outlaw");
   const [bio, setBio] = useState(profileBio);
   const [notice, setNotice] = useState("");
+  const [noteEditorOpen, setNoteEditorOpen] = useState(false);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [altDescriptionTarget, setAltDescriptionTarget] = useState<"avatar" | "banner" | null>(null);
+  const showProfileAlt = useSettingEnabled("alt-profile", false);
+  const profileNote = useStoredSetting("paper-profile-private-note", "");
+  const [presenceOpen, setPresenceOpen] = useState(false);
+  const [connectedSources, setConnectedSources] = useState<string[]>(getLivePulseSources);
+  const [hiddenPulseSources, setHiddenPulseSources] = useState<string[]>(getLivePulseHiddenSources);
+  const [pulseEnabled, setPulseEnabled] = useState(() => localStorage.getItem("paper-livepulse-enabled") !== "off");
+  const [pulseLayout, setPulseLayout] = useState(() => localStorage.getItem("paper-livepulse-layout") ?? "card");
+  const [pulseSlide, setPulseSlide] = useState(0);
   const { savedIds, toggleSaved } = useSavedPosts();
   const ownPosts = useMemo(() => posts.filter((post) => post.author.handle === profileHandle), []);
   const mediaPosts = ownPosts.filter((post) => post.images?.length);
@@ -71,6 +88,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 1800);
   };
+  useEffect(() => subscribeLivePulse(() => { setConnectedSources(getLivePulseSources()); setHiddenPulseSources(getLivePulseHiddenSources()); setPulseEnabled(localStorage.getItem("paper-livepulse-enabled") !== "off"); setPulseLayout(localStorage.getItem("paper-livepulse-layout") ?? "card"); }), []);
   const shareProfile = async () => {
     const url = window.location.href;
     if (navigator.share) {
@@ -83,20 +101,29 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
 
   const renderPosts = (items: typeof posts) => items.length ? (
     <div className="flex flex-col gap-px border-y border-rule bg-rule">
-      {items.map((post) => <PostCard key={post.id} post={post} onOpen={() => go(`/post/${post.id}/`)} />)}
+      {items.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => go(`/post/${post.id}/`)} />)}
     </div>
   ) : <div className="px-5 py-8 text-center text-[13.5px] text-ink2">{activeTab === "Bookmarks" ? "No saved posts yet." : "No posts yet."}</div>;
+  const sourceCategory: Record<string, string> = {
+    Spotify: "Music", "Apple Music": "Music", SoundCloud: "Music", "YouTube Music": "Music", "Last.fm": "Music",
+    Steam: "Gaming", Xbox: "Gaming", "PlayStation Network": "Gaming", "Nintendo Switch": "Gaming", Twitch: "Gaming",
+    Plex: "Film & TV", Jellyfin: "Film & TV", Trakt: "Film & TV", Letterboxd: "Film & TV", YouTube: "Film & TV", Netflix: "Film & TV",
+    "Pocket Casts": "Podcasts and books", Overcast: "Podcasts and books", Audible: "Podcasts and books", StoryGraph: "Podcasts and books",
+  };
+  const pulseRows = connectedSources.filter((source) => !hiddenPulseSources.includes(source) && livePulseSamples[source]).map((source) => ({ source, ...livePulseSamples[source] }));
+  const visiblePulseRows = pulseLayout === "card" && pulseRows.length > 0 ? [pulseRows[pulseSlide % pulseRows.length]] : pulseRows;
 
   return (
     <Screen ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]">
       {openedFromActivity && createPortal(
-        <div className="pointer-events-none fixed inset-x-0 top-0 z-[9999] mx-auto h-0 max-w-[480px]">
+        <div className="app-main-pane-anchor pointer-events-none fixed inset-x-0 top-0 z-[9999] mx-auto h-0 max-w-[480px]">
           <button type="button" aria-label="Close notification" onClick={() => goBack("/activity/")} className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"><Icon name="x" size={14} /></button>
         </div>,
         document.body,
       )}
       <div className="relative h-[186px] bg-cover bg-center" style={{ backgroundImage: `url("${profileBanner}")` }}>
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />
+        {showProfileAlt && <><button type="button" aria-label="Read banner description" aria-expanded={altDescriptionTarget === "banner"} onClick={() => setAltDescriptionTarget((target) => target === "banner" ? null : "banner")} className="absolute bottom-2 left-3 rounded-[5px] bg-black/65 px-1.5 py-[3px] font-mono text-[9px] font-semibold tracking-[0.05em] text-white">ALT</button>{altDescriptionTarget === "banner" && <span role="status" className="absolute bottom-9 left-3 max-w-[230px] rounded-lg bg-black/80 px-3 py-2 text-[12px] leading-[1.4] text-white">Paper studio artwork.</span>}</>}
         {!openedFromActivity && <div className="absolute right-4 flex items-center gap-4 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
           <button type="button" aria-label="Share profile" onClick={shareProfile} className="grid h-9 w-9 place-items-center rounded-full bg-black/25"><Icon name="share-network" size={17} /></button>
           <button type="button" aria-label="Settings" onClick={() => go("/settings/")} className="grid h-9 w-9 place-items-center rounded-full bg-black/25"><Icon name="settings" size={17} /></button>
@@ -105,12 +132,16 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
 
       <section className="relative px-5">
         <div className="-mt-[42px] flex items-end justify-between">
-          <Avatar name={displayName} src={profileAvatar} size={88} />
+          <span className="relative block">
+            <Avatar name={displayName} src={profileAvatar} size={88} />
+            {showProfileAlt && <><button type="button" aria-label="Read profile photo description" aria-expanded={altDescriptionTarget === "avatar"} onClick={() => setAltDescriptionTarget((target) => target === "avatar" ? null : "avatar")} className="absolute bottom-1 left-0 rounded-[5px] bg-black/65 px-1.5 py-[3px] font-mono text-[9px] font-semibold tracking-[0.05em] text-white">ALT</button>{altDescriptionTarget === "avatar" && <span role="status" className="absolute bottom-full left-0 z-20 mb-2 w-[230px] rounded-lg bg-black/80 px-3 py-2 text-[12px] leading-[1.4] text-white">Profile portrait illustration.</span>}</>}
+          </span>
           <button type="button" aria-label="Profile menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="mb-1 grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink"><Icon name="dots-three" size={18} /></button>
         </div>
         {menuOpen && <div role="menu" className={`absolute right-5 top-[48px] z-30 w-[220px] overflow-hidden border border-rule bg-surface shadow-xl ${ios ? "rounded-[16px]" : "rounded-[18px]"}`}>
           {[
             ["Edit profile", "pencil-simple-line", () => { setMenuOpen(false); setEditOpen(true); }],
+            ["Private note", "pencil-simple-line", () => { setMenuOpen(false); setNoteDraft(profileNote); setNoteEditorOpen(true); }],
             ["Share profile", "share-network", () => { setMenuOpen(false); void shareProfile(); }],
             ["Saved posts", "bookmark-simple", () => { setMenuOpen(false); go("/saved/"); }],
             ["Your activity", "chart-bar", () => { setMenuOpen(false); go("/activity/"); }],
@@ -121,20 +152,28 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           <h1 className="font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em]">{displayName}</h1>
           <button type="button" aria-label="Verified account" className="text-accent"><Icon name="seal-check" size={19} filled /></button>
         </div>
-        <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profileHandle}<span> · Dungeness, Kent</span></div>
-        <p className="mt-3 font-serif text-[16.5px] leading-[1.52] text-ink/90">{bio}</p>
-
+        <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profileHandle}</div>
         <div className="mt-[14px] flex gap-[22px]">
           {[{ value: "148", label: "posts" }, { value: "2,910", label: "followers" }, { value: "312", label: "following" }].map((item) => <button key={item.label} type="button" className="text-left">
-            <span className="text-[15px] font-bold tabular-nums">{item.value}</span><span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">{item.label}</span>
+            <span className="text-[15px] font-bold tabular-nums text-accent">{item.value}</span><span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.041em] text-ink">{item.label}</span>
           </button>)}
         </div>
 
-        <div className="mt-[15px] flex flex-wrap gap-x-5 gap-y-3 border-t border-hair pt-[14px]">
-          {[{ label: "Darkroom", value: "maraokonjo.com", verified: true }, { label: "Prints", value: "shop.maraokonjo.com", verified: false }, { label: "Joined", value: "March 2019", verified: false }].map((field) => <div key={field.label} className="min-w-[104px]">
-            <div className="font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">{field.label}</div>
-            <div className={`mt-1 flex items-center text-[13.5px] font-semibold ${field.verified ? "text-[#2f7d4f]" : "text-ink"}`}>{field.value}{field.verified && <span className="ml-1 grid h-[15px] w-[15px] place-items-center rounded-full bg-[#2f7d4f] text-white"><Icon name="check" size={10} /></span>}</div>
-          </div>)}
+        <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">Joined April 2023</p>
+
+        <p className="mt-3 font-serif text-[16.5px] leading-[1.52] text-ink/90">{bio}</p>
+
+      </section>
+
+      <section className="mx-5 mt-4 overflow-hidden rounded-[14px] border border-rule bg-surface" aria-label="LivePulse">
+        <div className="flex items-start gap-3 px-4 py-3.5">
+          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-chip text-ink2"><Icon name={connectedSources.length ? "broadcast" : "eye-slash"} size={16} /></span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5"><h2 className="text-[13.5px] font-semibold">{connectedSources.length && pulseEnabled ? "LivePulse" : "Only you see this"}</h2>{connectedSources.length > 0 && pulseEnabled && <span className="h-1.5 w-1.5 rounded-full bg-follow" />}</div>
+            <p className="mt-1 text-[12px] leading-[1.45] text-ink2">{connectedSources.length && pulseEnabled ? `Connected to ${connectedSources.join(", ")}. Live activity appears on your profile while you listen, play or watch.` : connectedSources.length ? "LivePulse is paused. Your connected sources stay saved and activity is hidden from your profile." : "Show what you’re up to. Rich presence shares what you’re listening to, playing or watching, and lets friends join in. It stays hidden until you connect a source."}</p>
+            {pulseEnabled && visiblePulseRows.length > 0 && <div className="mt-3 overflow-hidden rounded-xl border border-hair bg-chip/40">{visiblePulseRows.map((row, index) => <div key={row.source} className={`flex items-center gap-3 px-3 py-3 ${index ? "border-t border-hair" : ""}`}><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-[linear-gradient(145deg,#62796d,#303d38)] text-white"><Icon name={sourceCategory[row.source] === "Gaming" ? "game-controller" : sourceCategory[row.source] === "Film & TV" ? "tv" : sourceCategory[row.source] === "Podcasts and books" ? "microphone" : "music-note"} size={18}/></span><span className="min-w-0 flex-1"><span className="block font-mono text-[9px] uppercase tracking-wider text-ink2">{row.verb} · {row.source}</span><span className="mt-0.5 block truncate text-[13px] font-semibold">{row.title}</span><span className="mt-0.5 block truncate font-mono text-[9px] text-ink2">{row.meta}</span></span><span className="flex gap-0.5" aria-label="Live activity"><i className="h-2 w-0.5 animate-pulse rounded bg-follow"/><i className="h-3 w-0.5 animate-pulse rounded bg-follow [animation-delay:120ms]"/><i className="h-1.5 w-0.5 animate-pulse rounded bg-follow [animation-delay:240ms]"/></span></div>)}{pulseLayout === "card" && pulseRows.length > 1 && <div className="flex justify-end border-t border-hair px-3 py-1.5"><button type="button" onClick={() => setPulseSlide((index) => (index + 1) % pulseRows.length)} className="text-[11px] font-semibold text-accent">Next activity →</button></div>}</div>}
+            <button type="button" onClick={() => setPresenceOpen(true)} className="mt-2.5 inline-flex min-h-8 items-center gap-1.5 rounded-full border border-rule px-3 text-[12px] font-semibold text-ink"><Icon name="plus" size={13} />{connectedSources.length ? "Manage sources" : "Connect a source"}</button>
+          </div>
         </div>
       </section>
 
@@ -210,7 +249,9 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         </div>)}
       </div>}
 
+      {noteEditorOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setNoteEditorOpen(false)}><form onSubmit={(event) => { event.preventDefault(); localStorage.setItem("paper-profile-private-note", noteDraft.trim()); notifySettingsChanged(); setNoteEditorOpen(false); showNotice("Private note saved"); }} onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}><div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-rule"/><div className="mb-3 flex items-center justify-between"><button type="button" onClick={() => setNoteEditorOpen(false)} className="text-[14px] text-accent">Cancel</button><h2 className="font-serif text-[20px] font-semibold">Private note</h2><button type="submit" className="text-[14px] font-semibold text-accent">Save</button></div><p className="mb-3 text-[12px] text-ink2">Only you can see this note.</p><textarea autoFocus value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} maxLength={500} rows={4} placeholder="Add a private note about this account" className="w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-[14px] leading-[1.45] outline-none"/></form></div>}
       {notice && <div role="status" className="fixed bottom-[calc(82px+env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-xs font-medium text-bg shadow-lg">{notice}</div>}
+      {presenceOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setPresenceOpen(false)}><section role="dialog" aria-modal="true" aria-label="LivePulse sources" onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}><div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-rule"/><div className="flex items-center justify-between"><h2 className="font-serif text-[22px] font-semibold">LivePulse sources</h2><button type="button" aria-label="Close" onClick={() => setPresenceOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={16}/></button></div><p className="mt-1 text-[12.5px] leading-[1.45] text-ink2">Choose what can share your current listening, gaming or viewing activity. Activity stays private until a source is connected.</p><div className="mt-3 max-h-[48dvh] divide-y divide-hair overflow-y-auto">{["Spotify", "Apple Music", "SoundCloud", "YouTube Music", "Last.fm", "Steam", "Xbox", "PlayStation Network", "Nintendo Switch", "Twitch", "Plex", "Jellyfin", "Trakt", "Letterboxd", "YouTube", "Netflix", "Pocket Casts", "Overcast", "Audible", "StoryGraph"].map((source) => { const connected = connectedSources.includes(source); const manual = source === "Nintendo Switch" || source === "Netflix"; const note = source === "Nintendo Switch" ? "No public presence API — add manually" : "No public API — log through Trakt"; return <button key={source} type="button" disabled={manual} aria-pressed={connected} onClick={() => setConnectedSources(toggleLivePulseSource(source))} className="flex min-h-[48px] w-full items-center gap-3 text-left disabled:cursor-default"><span className="min-w-0 flex-1"><span className="block text-[14px] font-medium">{source}</span>{manual && <span className="block text-[11px] text-ink2">{note}</span>}</span><span className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${connected || manual ? "bg-chip text-ink2" : "bg-ink text-bg"}`}>{manual ? "Manual" : connected ? "Connected" : "Connect"}</span></button>; })}</div><p className="mt-3 font-mono text-[10px] leading-[1.5] text-ink2">Disconnecting a source removes its activity from your profile.</p></section></div>}
       {editOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setEditOpen(false)}>
         <form onSubmit={(event) => { event.preventDefault(); setEditOpen(false); showNotice("Profile updated"); }} onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-3 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}>
           <span className="mx-auto mb-4 block h-[5px] w-9 rounded-full bg-rule" />

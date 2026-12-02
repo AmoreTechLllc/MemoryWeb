@@ -5,7 +5,28 @@ export type Author = {
   verified?: boolean
 }
 
-export type PostKind = 'text' | 'photo' | 'carousel' | 'video' | 'gif' | 'link' | 'poll' | 'embed'
+export type PostKind = 'text' | 'photo' | 'carousel' | 'video' | 'gif' | 'link' | 'audio' | 'poll' | 'embed'
+
+export type LinkCard = {
+  url: string;
+  domain: string;
+  title: string;
+  description?: string;
+  image?: string;
+  authorName?: string;
+  authorHandle?: string;
+  authorConfirmed?: boolean;
+  addedBy?: string;
+}
+
+export type AudioEmbed = {
+  source: "apple" | "generic" | "spotify";
+  title: string;
+  artist: string;
+  album: string;
+  duration: string;
+  art?: string;
+}
 
 export type PostImage = {
   src: string
@@ -23,6 +44,7 @@ export type Post = {
   id: string
   kind: PostKind
   author: Author
+  repostBy?: Author & { you?: boolean }
   when: string
   text: string
   cw?: string
@@ -35,6 +57,8 @@ export type Post = {
   alt?: string
   duration?: string
   gifLabel?: string
+  linkCard?: LinkCard
+  audioEmbed?: AudioEmbed
   summary?: string
   thread: Reply[]
   reactions: [string, number][]
@@ -46,6 +70,7 @@ export type Post = {
 export type HeroStory = {
   id: string;
   badge?: string;
+  publisher?: string;
   postId?: string;
   hot?: boolean;
   why?: string;

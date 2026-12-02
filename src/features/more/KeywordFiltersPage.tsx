@@ -1,0 +1,95 @@
+import { useEffect, useState } from "react";
+import Icon from "../../components/ui/Icon";
+import PageHeader from "../../components/Pageheader";
+import Screen from "../../components/Screen";
+import { broaderKeywordTerms, relatedKeywordTerms } from "../../lib/keywordFilters";
+
+type FilterAction = "drop" | "warn" | "dim" | "blur" | "tag";
+type KeywordFilter = { id: string; word: string; group: string; action: FilterAction; reach: number; terms: string[]; scope: "Text and tags" | "Tags only"; expires: string; paused: boolean; whole: boolean; contexts: string[]; createdAt?: number };
+const CONTEXTS = ["Home feed", "Discover", "Subscribed feeds", "Replies and threads", "Profiles", "Search results", "Messages"];
+const REACH_NAMES = ["Exact wording", "Related wording", "Broader meaning"];
+const initialSuggestions = [
+  ["#S4Finale", "Close to your Spoilers filter, and rising in feeds you follow"],
+  ["pump and dump", "Used by 4 accounts you muted"],
+  ["the yard sale", "Means the same as takeover bid, which you already filter"],
+  ["claw machine", "Used by 2 accounts you blocked"],
+];
+const suggestedTerms = (word: string) => {
+  const key = word.toLowerCase();
+  if (key.includes("spoiler") || key.includes("season") || key.includes("finale")) return ["ending", "plot reveal", "finale"];
+  if (key.includes("gore") || key.includes("injury")) return ["graphic injury", "blood", "graphic violence"];
+  if (key.includes("crypto")) return ["cryptocurrency", "bitcoin", "blockchain", "token"];
+  if (key.includes("takeover")) return ["acquisition offer", "buyout bid"];
+  return [];
+};
+const ACTIONS: { id: FilterAction; label: string; detail: string }[] = [
+  { id: "drop", label: "Hide completely", detail: "The post is removed before the feed is drawn." },
+  { id: "warn", label: "Show a warning", detail: "The post stays behind a warning you can open." },
+  { id: "dim", label: "Dim the post", detail: "The post remains visible with less emphasis." },
+  { id: "blur", label: "Blur media", detail: "Text stays visible; attached media is blurred." },
+  { id: "tag", label: "Mark the post", detail: "Add a filter label without hiding anything." },
+];
+const seedFilters: KeywordFilter[] = [
+  { id: "kw1", word: "finale twist", group: "Spoilers", action: "drop", reach: 2, terms: ["ending", "plot reveal", "finale"], scope: "Text and tags", expires: "7 days", paused: false, whole: true, contexts: ["Home feed", "Discover", "Subscribed feeds", "Replies and threads", "Search results"] },
+  { id: "kw2", word: "season 4", group: "Spoilers", action: "drop", reach: 2, terms: ["ending", "plot reveal", "finale"], scope: "Text and tags", expires: "7 days", paused: false, whole: true, contexts: ["Home feed", "Discover", "Subscribed feeds", "Replies and threads", "Search results"] },
+  { id: "kw3", word: "#StopDropAndRoll", group: "", action: "warn", reach: 0, terms: [], scope: "Tags only", expires: "Never", paused: false, whole: true, contexts: ["Home feed", "Discover", "Subscribed feeds", "Replies and threads"] },
+  { id: "kw4", word: "takeover bid", group: "Harbour", action: "dim", reach: 1, terms: ["acquisition offer", "buyout bid"], scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: ["Home feed", "Discover", "Subscribed feeds"] },
+  { id: "kw5", word: "gore", group: "", action: "blur", reach: 1, terms: ["graphic injury", "blood", "graphic violence"], scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: ["Home feed", "Discover", "Subscribed feeds", "Replies and threads"] },
+  { id: "kw6", word: "crypto", group: "", action: "tag", reach: 2, terms: ["cryptocurrency", "bitcoin", "blockchain", "token"], scope: "Text and tags", expires: "30 days", paused: false, whole: true, contexts: ["Home feed", "Discover", "Subscribed feeds", "Search results"] },
+];
+
+function loadFilters(): KeywordFilter[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem("paper-keyword-filters") ?? "null");
+    if (Array.isArray(parsed)) return parsed.filter((item): item is KeywordFilter => !!item && typeof item === "object" && typeof item.word === "string" && typeof item.id === "string").map((item) => ({ ...item, terms: Array.isArray(item.terms) ? item.terms : [] }));
+  } catch { /* Use design reference defaults when storage cannot be read. */ }
+  return seedFilters.map((filter) => ({ ...filter, createdAt: Date.now() }));
+}
+
+function actionLabel(action: FilterAction) { return ACTIONS.find((item) => item.id === action)?.label ?? "Hide completely"; }
+
+export default function KeywordFiltersPage() {
+  const [filters, setFilters] = useState(loadFilters);
+  const [editing, setEditing] = useState<KeywordFilter | null>(null);
+  const [draftWords, setDraftWords] = useState("");
+  const [undo, setUndo] = useState<KeywordFilter[] | null>(null);
+  const [suggestions, setSuggestions] = useState(initialSuggestions);
+  const [addedSuggestions, setAddedSuggestions] = useState<string[]>([]);
+  useEffect(() => { try { localStorage.setItem("paper-keyword-filters", JSON.stringify(filters)); } catch { /* Filters remain available for this session. */ } window.dispatchEvent(new Event("paper-keyword-filters-change")); }, [filters]);
+  const beginCreate = () => { setEditing({ id: crypto.randomUUID(), word: "", group: "", action: "drop", reach: 1, terms: [], scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: ["Home feed", "Discover", "Subscribed feeds", "Replies and threads", "Search results"] }); setDraftWords(""); };
+  const saveFilter = () => {
+    if (!editing) return;
+    const words = draftWords.split(",").map((word) => word.trim()).filter(Boolean);
+    if (!words.length || !editing.contexts.length) return;
+    const next = words.map((word, index) => ({ ...editing, id: index === 0 ? editing.id : crypto.randomUUID(), word, terms: editing.terms.length ? editing.terms : suggestedTerms(word), createdAt: editing.createdAt ?? Date.now() }));
+    setFilters((current) => current.some((filter) => filter.id === editing.id) ? current.flatMap((filter) => filter.id === editing.id ? next : [filter]) : [...next, ...current]);
+    setEditing(null);
+  };
+  const patchDraft = (patch: Partial<KeywordFilter>) => setEditing((current) => current ? { ...current, ...patch } : current);
+  const removeFilter = (id: string) => { const item = filters.find((filter) => filter.id === id); if (!item) return; setUndo(filters); setFilters((current) => current.filter((filter) => filter.id !== id)); window.setTimeout(() => setUndo(null), 5000); };
+  const addSuggestion = (term: string) => {
+    if (addedSuggestions.includes(term)) return;
+    setFilters((current) => [...current, { id: crypto.randomUUID(), word: term, group: "", action: "warn", reach: 1, terms: relatedKeywordTerms(term), scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: ["Home feed", "Discover", "Subscribed feeds"], createdAt: Date.now() }]);
+    setAddedSuggestions((current) => [...current, term]);
+  };
+
+  return <Screen ownHeader contentClassName="p-0 pb-[calc(84px+env(safe-area-inset-bottom))]">
+    <PageHeader title="Keyword filters" />
+    <div className="px-5 pb-4 pt-2"><div className="flex items-center justify-between gap-3"><h1 className="font-serif text-[30px] font-semibold tracking-[-0.025em]">Keyword filters</h1><button type="button" onClick={beginCreate} className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[12px] font-semibold text-bg"><Icon name="plus" size={14}/>New</button></div><p className="mt-2 text-[13px] leading-[1.5] text-ink2">A filter matches what you typed and what it means, so wording you did not think of can still be caught. Filters stay on this device and are never sent anywhere.</p></div>
+    <div className="flex items-center justify-between border-y border-rule px-5 py-2.5"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{filters.length} {filters.length === 1 ? "filter" : "filters"} · {new Set(filters.map((filter) => filter.group).filter(Boolean)).size} groups</span><span className="font-mono text-[10px] text-ink2">{filters.filter((filter) => !filter.paused).length} active · {filters.filter((filter) => filter.paused).length} paused</span></div>
+    <div className="divide-y divide-hair">{filters.map((filter) => <article key={filter.id} className="bg-surface px-5 py-3.5"><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className={`font-serif text-[18px] font-semibold ${filter.paused ? "text-ink2 line-through" : ""}`}>{filter.word}</h3>{filter.group && <span className="rounded-full bg-chip px-2.5 py-1 text-[10px] font-medium text-ink2">{filter.group}</span>}{filter.paused && <span className="rounded-full bg-chip px-2 py-0.5 font-mono text-[9px] uppercase text-ink2">Paused</span>}</div><p className="mt-1 font-mono text-[10px] uppercase tracking-wide text-ink2">{actionLabel(filter.action)} · {filter.scope} · {REACH_NAMES[filter.reach]} · {filter.expires}</p><p className="mt-1.5 line-clamp-1 text-[11px] text-ink2">{filter.contexts.join(" · ")}</p></div><div className="flex shrink-0 gap-1"><button type="button" aria-label={filter.paused ? `Resume ${filter.word}` : `Pause ${filter.word}`} onClick={() => setFilters((current) => current.map((item) => item.id === filter.id ? { ...item, paused: !item.paused } : item))} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name={filter.paused ? "play" : "pause"} size={15}/></button><button type="button" aria-label={`Edit ${filter.word}`} onClick={() => { setEditing(filter); setDraftWords(filter.word); }} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="pencil-simple-line" size={15}/></button><button type="button" aria-label={`Delete ${filter.word}`} onClick={() => removeFilter(filter.id)} className="grid h-9 w-9 place-items-center rounded-full bg-chip text-ink2"><Icon name="trash" size={15}/></button></div></div></article>)}</div>
+    {filters.length === 0 && <p className="px-5 py-8 text-center text-[13px] text-ink2">No filters yet. Add a word or phrase to get started.</p>}
+    {suggestions.length > 0 && <section className="mx-4 mt-4 overflow-hidden rounded-[18px] border border-rule bg-surface"><div className="px-4 pb-3 pt-4"><h2 className="font-mono text-[10px] uppercase tracking-wider text-ink2">Worth filtering too</h2></div><div className="divide-y divide-hair">{suggestions.map(([term, reason]) => <div key={term} className="flex items-center gap-2.5 px-4 py-2.5"><span className="min-w-0 flex-1"><span className="block text-[14px] font-medium">{term}</span><span className="mt-0.5 block text-[11px] leading-[1.4] text-ink2">{reason}</span></span><button type="button" aria-pressed={addedSuggestions.includes(term)} onClick={() => addSuggestion(term)} className={`min-h-[38px] rounded-full border px-4 text-[12px] font-semibold ${addedSuggestions.includes(term) ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>{addedSuggestions.includes(term) ? "Added" : "Add"}</button><button type="button" aria-label={`Dismiss suggestion ${term}`} onClick={() => setSuggestions((current) => current.filter(([item]) => item !== term))} className="grid h-10 w-8 place-items-center text-ink2"><Icon name="x" size={14}/></button></div>)}</div><p className="px-4 pb-4 pt-3 text-[11px] leading-[1.5] text-ink2">Worked out on this device from filters you keep and the accounts you mute or block. Nothing about this leaves your device.</p></section>}
+    {undo && <div role="status" className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 flex items-center justify-between rounded-xl bg-ink px-4 py-3 text-[12px] text-bg shadow-xl"><span>Filter deleted. Posts may come through again.</span><button type="button" onClick={() => { setFilters(undo); setUndo(null); }} className="font-semibold text-white">Undo</button></div>}
+    {editing && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setEditing(null)}><section role="dialog" aria-modal="true" aria-label="Edit keyword filter" onClick={(event) => event.stopPropagation()} className="max-h-[92dvh] w-full overflow-y-auto rounded-t-[24px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-3 text-ink"><div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-rule"/><div className="flex items-center justify-between"><button type="button" onClick={() => setEditing(null)} className="text-[13px] text-accent">Cancel</button><h2 className="font-serif text-[21px] font-semibold">{filters.some((filter) => filter.id === editing.id) ? "Edit filter" : "New filter"}</h2><button type="button" onClick={saveFilter} disabled={!draftWords.trim() || editing.contexts.length === 0} className="text-[13px] font-semibold text-accent disabled:opacity-40">Save</button></div>
+      <label className="mt-4 block text-[13px] font-semibold">Word or phrase<input autoFocus value={draftWords} onChange={(event) => { setDraftWords(event.target.value); patchDraft({ word: event.target.value }); }} placeholder="Add words, separated by commas" className="mt-2 h-11 w-full rounded-xl border border-rule bg-bg px-3 text-[14px] outline-none" /></label>
+      <label className="mt-3 flex items-center gap-3 border-b border-hair py-3 text-[13px]"><input type="checkbox" checked={editing.whole} onChange={(event) => patchDraft({ whole: event.target.checked })} className="accent-accent"/><span><b>Whole word only</b><small className="mt-0.5 block text-[11px] text-ink2">On, “cat” won’t catch “category”. Matching ignores case and accents.</small></span></label>
+      <div className="mt-3"><h3 className="text-[13px] font-semibold">How far it reaches</h3><p className="mt-0.5 text-[11px] text-ink2">Choose related wording to include alongside the phrase.</p><div className="mt-2 flex gap-1 rounded-xl bg-chip p-1">{REACH_NAMES.map((name, index) => <button key={name} type="button" aria-pressed={editing.reach === index} onClick={() => patchDraft({ reach: index, terms: index === 0 ? [] : [...new Set([...editing.terms, ...relatedKeywordTerms(editing.word), ...(index > 1 ? broaderKeywordTerms(editing.word) : [])])] })} className={`flex-1 rounded-lg px-1 py-2 text-[10px] font-medium ${editing.reach === index ? "bg-surface text-ink shadow-sm" : "text-ink2"}`}>{name}</button>)}</div>{editing.reach > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{editing.terms.map((term) => <button key={term} type="button" aria-label={`Remove ${term} from related wording`} onClick={() => patchDraft({ terms: editing.terms.filter((item) => item !== term) })} className="rounded-full bg-chip px-2.5 py-1 font-mono text-[10px] text-ink2">{term} ×</button>)}{editing.terms.length === 0 && <p className="text-[10px] text-ink2">No related wording selected.</p>}</div>}</div>
+      <label className="mt-4 block text-[13px] font-semibold">Group<input value={editing.group} onChange={(event) => patchDraft({ group: event.target.value })} placeholder="Optional group name" className="mt-2 h-10 w-full rounded-xl border border-rule bg-bg px-3 text-[13px] outline-none" /></label>
+      <fieldset className="mt-4"><legend className="text-[13px] font-semibold">What happens to a match?</legend><div className="mt-1 divide-y divide-hair">{ACTIONS.map((action) => <label key={action.id} className="flex items-center gap-3 py-2.5 text-[12px]"><input type="radio" name="filter-action" checked={editing.action === action.id} onChange={() => patchDraft({ action: action.id })} className="accent-accent"/><span><b>{action.label}</b><small className="mt-0.5 block text-[10px] text-ink2">{action.detail}</small></span></label>)}</div></fieldset>
+      <fieldset className="mt-4"><legend className="text-[13px] font-semibold">Where does it apply?</legend><p className="mt-0.5 text-[11px] text-ink2">Pick at least one place.</p><div className="mt-2 grid grid-cols-2 gap-y-2">{CONTEXTS.map((context) => <label key={context} className="flex items-center gap-2 text-[11px]"><input type="checkbox" checked={editing.contexts.includes(context)} onChange={() => patchDraft({ contexts: editing.contexts.includes(context) ? editing.contexts.filter((item) => item !== context) : [...editing.contexts, context] })} className="accent-accent"/>{context}</label>)}</div></fieldset>
+      <div className="mt-4 flex items-center justify-between"><label className="text-[13px] font-semibold">Expires</label><select value={editing.expires} onChange={(event) => patchDraft({ expires: event.target.value })} className="rounded-lg border border-rule bg-bg px-3 py-2 text-[12px]">{["Never", "1 day", "7 days", "30 days"].map((value) => <option key={value}>{value}</option>)}</select></div>
+      <label className="mt-3 block text-[13px] font-semibold">Match on<select value={editing.scope} onChange={(event) => patchDraft({ scope: event.target.value as KeywordFilter["scope"] })} className="mt-2 block h-10 w-full rounded-xl border border-rule bg-bg px-3 text-[12px]"><option>Text and tags</option><option>Tags only</option></select></label>
+    </section></div>}
+  </Screen>;
+}

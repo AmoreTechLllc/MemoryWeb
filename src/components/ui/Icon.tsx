@@ -2,10 +2,10 @@ import { ICON_MAP } from "../../lib/iconMap";
 import { getPlatform } from "../../lib/platform";
 
 type IconProps = {
-  /** An icon name from iconMap.ts (like "house"). A plain Material name also still works. */
   name: string;
   size?: number;
   filled?: boolean;
+  phosphor?: boolean;
   className?: string;
 };
 
@@ -14,8 +14,19 @@ export default function Icon({
   name,
   size = 20,
   filled = false,
+  phosphor = false,
   className = "",
 }: IconProps) {
+  if (phosphor) {
+    return (
+      <i
+        className={`${filled ? "ph-fill" : "ph"} ph-${name} select-none ${className}`}
+        style={{ fontSize: size, lineHeight: 1 }}
+        aria-hidden="true"
+      />
+    );
+  }
+
   const entry = ICON_MAP[name];
 
   if (entry && getPlatform() === "ios") {

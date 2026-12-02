@@ -13,7 +13,7 @@ export default function ComposeFab({ platform }: { platform: Platform }) {
     : "right-4 bottom-[calc(80px+env(safe-area-inset-bottom))] h-14 w-14 rounded-2xl bg-accent shadow-[0_3px_8px_rgba(20,16,12,.2),0_1px_3px_rgba(0,0,0,.14)]";
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto h-0 max-w-[480px]">
+    <div className="app-compose-fab-anchor pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto h-0 max-w-[480px]">
       <button
         onClick={() => f7.views.main.router.navigate("/compose/")}
         aria-label="New post"

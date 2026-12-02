@@ -1,22 +1,44 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Router } from "framework7/types";
 import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import RepostButton from "../../components/ui/RepostButton";
+import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
 import type { Post } from "../../lib/api/types";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPost } from "../../lib/savedPosts";
-import { isSettingEnabled } from "../../lib/settings";
+import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
+
+const REPLY_RELATIONSHIPS: Record<string, "mutual" | "following"> = {
+  "Priya Raman": "mutual", "Leticia Gonzales": "mutual", "Wayne Tsai": "following", "Sam Idris": "following", "Kenji Alvarez": "following", "Theo Ruiz": "following",
+};
 
 function ThreadBody({ post }: { post: Post }) {
-  const [revealed, setRevealed] = useState(!post.cw || isSettingEnabled("expand-cw") || (post.cwKind === "spoiler" && isSettingEnabled("reveal-spoilers")));
-  const [mediaShown, setMediaShown] = useState(!post.sensitive || isSettingEnabled("reveal-media"));
+  const expandWarnings = useSettingEnabled("expand-cw");
+  const revealSpoilers = useSettingEnabled("reveal-spoilers");
+  const revealSensitiveMedia = useSettingEnabled("reveal-media");
+  const altAlways = useSettingEnabled("alt-always", false);
+  const summariesEnabled = useSettingEnabled("thread-summaries", true);
+  const relationshipHighlight = useStoredSetting("paper-relationship-highlight", "border");
+  const readerLinks = useSettingEnabled("reader-links");
+  const [readerOpen, setReaderOpen] = useState(false);
+  const [revealed, setRevealed] = useState(!post.cw || expandWarnings || (post.cwKind === "spoiler" && revealSpoilers));
+  const [mediaShown, setMediaShown] = useState(!post.sensitive || revealSensitiveMedia);
   const { saved, toggleSaved } = useSavedPost(post.id);
   const [liked, setLiked] = useState(false);
   const [mine, setMine] = useState<string | null>(null);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [replyRelationships, setReplyRelationships] = useState<Record<string, "mutual" | "following" | "none">>(() => Object.fromEntries(Object.entries(REPLY_RELATIONSHIPS)));
+
+  useEffect(() => {
+    if (post.cw && (expandWarnings || (post.cwKind === "spoiler" && revealSpoilers))) setRevealed(true);
+  }, [expandWarnings, post.cw, post.cwKind, revealSpoilers]);
+  useEffect(() => {
+    if (post.sensitive && revealSensitiveMedia) setMediaShown(true);
+  }, [post.sensitive, revealSensitiveMedia]);
 
   const totalReactions =
     post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0) + (liked ? 1 : 0);
@@ -117,7 +139,7 @@ function ThreadBody({ post }: { post: Post }) {
                     </span>
                   </span>
                 )}
-                {mediaShown && post.alt && !isSettingEnabled("alt-always") && (
+                {mediaShown && post.alt && !altAlways && (
                   <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white">
                     ALT
                   </span>
@@ -125,8 +147,12 @@ function ThreadBody({ post }: { post: Post }) {
               </div>
             )}
 
+            {post.linkCard && <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block px-4 py-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</a>{post.linkCard.authorName && <div className="px-4 pb-3"><span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 py-1.5 text-[12px]"><span className="font-semibold">{post.linkCard.authorName}</span>{post.linkCard.authorConfirmed && <><span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[9px] uppercase text-white">Author</span><span className="font-mono text-[10px] text-ink2">{post.linkCard.authorHandle}</span></>}</span></div>}</div>}
+
+            {post.audioEmbed && <div className={`mt-4 overflow-hidden rounded-2xl ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}><div className="flex items-center gap-3 p-3.5"><span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-accent/20"><Icon name="music-note" size={25}/></span><span className="min-w-0 flex-1"><span className="font-mono text-[10px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? "Spotify · Preview" : "Audio"}</span><span className="mt-1 block truncate font-serif text-[19px] font-semibold">{post.audioEmbed.title}</span><span className="block truncate text-[13px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</span><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></span><button type="button" aria-label={audioPlaying ? "Pause audio preview" : "Play audio preview"} onClick={() => setAudioPlaying((value) => !value)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-bg"><Icon name={audioPlaying ? "pause" : "play"} size={20} filled/></button></div><div className="mx-4 mb-3 h-1 rounded-full bg-rule"><span className={`block h-full rounded-full bg-accent ${audioPlaying ? "w-1/3" : "w-0"}`}/></div></div>}
+
             {/* Alt text, written out */}
-            {post.alt && (mediaShown || isSettingEnabled("alt-always")) && (
+            {post.alt && (mediaShown || altAlways) && (
               <p className="mt-2 text-[13px] leading-[1.45] text-ink2">
                 <span className="mr-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-ink">
                   Alt
@@ -202,7 +228,7 @@ function ThreadBody({ post }: { post: Post }) {
           <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
             Replies · {post.replies}
           </span>
-          {post.summary && (
+          {summariesEnabled && post.summary && (
             <p className="text-[13px] leading-[1.55] opacity-85 [text-wrap:pretty]">
               {post.summary}
             </p>
@@ -212,12 +238,14 @@ function ThreadBody({ post }: { post: Post }) {
         {post.thread.length > 0 ? (
           <div className="flex flex-col gap-px border-y border-rule bg-rule">
             {post.thread.map((r, i) => (
-              <div key={i} className="bg-surface px-5 py-3.5">
+              (() => { const relationship = replyRelationships[r.who] ?? "none"; const followed = relationship !== "none"; const mutual = relationship === "mutual"; const highlightStyle = relationshipHighlight === "glow" && followed ? { filter: `drop-shadow(0 0 5px ${mutual ? "#4d79d8" : "var(--follow)"})` } : undefined; const highlightClass = relationshipHighlight === "border" ? (mutual ? "ring-[2px] ring-offset-2 ring-offset-surface ring-[#4d79d8]" : followed ? "ring-[2px] ring-offset-2 ring-offset-surface ring-follow" : "") : ""; return <div key={i} className="bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-[9px]">
-                  <Avatar name={r.who} size={30} />
-                  <span className="flex-1 truncate text-[12.5px] font-bold">
-                    {r.who}
+                  <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] font-bold">{r.who}</span>
+                    {followed && <span className="block text-[11px] leading-[1.35] text-ink2">{mutual ? "Friends" : "Following"}</span>}
                   </span>
+                  <button type="button" aria-label={followed ? `Unfollow ${r.who}` : `Follow ${r.who}`} aria-pressed={followed} onClick={() => setReplyRelationships((current) => ({ ...current, [r.who]: current[r.who] === "none" || !current[r.who] ? (REPLY_RELATIONSHIPS[r.who] === "mutual" ? "mutual" : "following") : "none" }))} className={`grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full border ${followed ? "border-follow bg-follow/10 text-follow" : "border-rule bg-surface text-ink"}`}><Icon name={followed ? (mutual ? "users" : "user-check") : "user-plus"} size={16} /></button>
                   {r.best && (
                     <span className="rounded-[5px] border border-accent px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-accent">
                       Best reply
@@ -230,7 +258,7 @@ function ThreadBody({ post }: { post: Post }) {
                 <p className="mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]">
                   {r.text}
                 </p>
-              </div>
+              </div>; })()
             ))}
           </div>
         ) : (
@@ -249,6 +277,7 @@ function ThreadBody({ post }: { post: Post }) {
           Showing {post.thread.length} of {post.replies} replies
         </p>
       </section>
+      {readerOpen && post.linkCard && <LinkReaderSheet link={post.linkCard} onClose={() => setReaderOpen(false)} />}
     </>
   );
 }
@@ -266,7 +295,7 @@ export default function ThreadPage({ f7route }: ThreadPageProps) {
 
   return (
     <Screen ownHeader>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto h-0 max-w-[480px]">
+      <div className="app-main-pane-anchor pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto h-0 max-w-[480px]">
         <button
           type="button"
           onClick={close}
