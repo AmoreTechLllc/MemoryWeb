@@ -127,7 +127,7 @@ export default function App() {
               url="/profile/"
               onTabShow={() => setTab("profile")}
             />
-            <TabBar platform={platform} active={tab} />
+            {!wideLayout && <TabBar platform={platform} active={tab} />}
             </Views>
             <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} activeTab={tab} />
           </div>
