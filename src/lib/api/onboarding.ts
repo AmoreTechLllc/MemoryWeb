@@ -11,6 +11,8 @@ export type EmailVerification = {
 
 export type OnboardingPreferences = {
   interests: string[];
+  /** Follow the hashtags of newly picked interests on the Pod; send true only after the person said yes. */
+  followInterestHashtags?: boolean;
   language: string;
   regions: string[];
   notifications: { replies: boolean; followers: boolean; requests: boolean; likes: boolean };

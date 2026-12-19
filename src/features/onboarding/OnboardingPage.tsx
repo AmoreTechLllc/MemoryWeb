@@ -80,6 +80,9 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [interestOptions, setInterestOptions] = useState<Interest[] | null>(null);
   const [interestsFailed, setInterestsFailed] = useState(false);
   const [interestsAttempt, setInterestsAttempt] = useState(0);
+  // The person's answer to following their interests' hashtags, for the interests they saw when asked.
+  const [tagConsent, setTagConsent] = useState<{ key: string; follow: boolean } | null>(null);
+  const [tagConsentOpen, setTagConsentOpen] = useState(false);
   const [language, setLanguage] = useState("English");
   const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
   const [suggestionResult, setSuggestionResult] = useState<{ key: string; accounts: FollowableSuggestion[]; failed: boolean } | null>(null);
@@ -111,6 +114,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const currentResult = suggestionResult?.key === suggestionKey ? suggestionResult : null;
   const suggestions = currentResult?.accounts ?? [];
   const suggestionsState = !suggestionKey ? "ready" : !currentResult ? "loading" : currentResult.failed ? "failed" : "ready";
+  const interestTags = [...new Set(selectedInterests.flatMap((id) => interestOptions?.find((item) => item.id === id)?.tags ?? []))];
+  const answerTagConsent = (follow: boolean) => { setTagConsent({ key: suggestionKey, follow }); setTagConsentOpen(false); setStep("home"); };
   const canFollowAllSuggested = suggestions.some((person) => !selectedPeople.includes(person.actorUri));
 
   useEffect(() => {
@@ -148,6 +153,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
 
   const preferencesPayload = (): OnboardingPreferences => ({
     interests: selectedInterests,
+    // Only with a yes to the hashtags shown for exactly these interests.
+    followInterestHashtags: tagConsent?.key === suggestionKey && tagConsent.follow,
     language: languageCodes[language] ?? "en",
     regions: selectedRegions.map((region) => regionCodes[region]).filter(Boolean),
     notifications: notificationPrefs,
@@ -352,7 +359,10 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       case "welcome": startCreate(); break;
       case "signin": continueSignIn(); break;
       case "password": void submitSignIn(); break;
-      case "interests": setStep("home"); break;
+      case "interests":
+        if (selectedInterests.length && interestTags.length && tagConsent?.key !== suggestionKey) setTagConsentOpen(true);
+        else setStep("home");
+        break;
       case "home": setStep("profile"); break;
       case "profile": setStep("account"); break;
       case "account": void submitSignUp(); break;
@@ -666,6 +676,13 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
           <div className="mt-5 flex flex-col gap-2"><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(false); }} className="h-11 rounded-full bg-accent text-[14px] font-medium text-white">Allow</button><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(true); }} className="h-11 rounded-full bg-chip text-[14px] font-medium text-ink">Don’t allow</button></div>
         </section>}
       </div>}
+      {tagConsentOpen && <div className="fixed inset-0 z-[10001] flex items-end bg-black/45" onClick={() => setTagConsentOpen(false)}><section role="dialog" aria-modal="true" aria-labelledby="tag-consent-title" onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-5 text-ink ${ios ? "rounded-t-[14px]" : "rounded-t-[28px]"}`}>
+        <h2 id="tag-consent-title" className="font-serif text-[22px] font-semibold">Follow these hashtags?</h2>
+        <p className="mt-2 text-[14px] leading-[1.5] text-ink2">Posts with them will show up in your timeline. Paper follows them once your account is made, and you can unfollow any of them in Settings.</p>
+        <div className="mt-4 flex max-h-[30dvh] flex-wrap gap-1.5 overflow-y-auto">{interestTags.map((tag) => <span key={tag} className="rounded-full bg-chip px-2.5 py-1 text-[13px]">#{tag}</span>)}</div>
+        <button type="button" onClick={() => answerTagConsent(true)} className="mt-5 h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white">Follow {interestTags.length} hashtags</button>
+        <button type="button" onClick={() => answerTagConsent(false)} className="mt-2 h-11 w-full rounded-full text-[14px] font-semibold text-accent">Not now</button>
+      </section></div>}
       {learnHomeOpen && <div className="fixed inset-0 z-[10001] flex items-end bg-black/45" onClick={() => setLearnHomeOpen(false)}><section role="dialog" aria-modal="true" aria-labelledby="home-server-title" onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-5 text-ink ${ios ? "rounded-t-[14px]" : "rounded-t-[28px]"}`}><h2 id="home-server-title" className="font-serif text-[22px] font-semibold">What’s a home server?</h2><p className="mt-3 text-[14px] leading-[1.5]">The server that keeps your account, stores your posts and sets the rules you sign up to. Whichever you pick, you can follow and reply to people on any other server.</p><h3 className="mt-5 text-[14px] font-semibold">Can I change it later?</h3><p className="mt-1 text-[14px] leading-[1.5] text-ink2">Yes. You can move your account to another home in Settings and bring your followers with you.</p><button type="button" onClick={() => setLearnHomeOpen(false)} className="mt-5 h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white">Got it</button></section></div>}
     </main>
   );
