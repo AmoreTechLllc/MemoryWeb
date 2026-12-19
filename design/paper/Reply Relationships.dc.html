@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-21.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<style>
+body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased;font-family:'Inter Tight',system-ui,sans-serif}
+a{color:#9a4a2c}a:hover{color:#7a3820}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</helmet>
+<section style="padding:48px;display:flex;flex-direction:column;gap:22px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:760px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f">Turn 1 · Reply relationships</div>
+    <div style="font-family:Newsreader,serif;font-size:30px;font-weight:600;color:#16150f;letter-spacing:-0.02em">Who's a friend and who you follow, in replies</div>
+    <div style="font-size:13.5px;line-height:1.5;color:#807a6f;text-wrap:pretty">Same five replies in each option. Priya and Leticia are mutuals, Wayne and Sam are people you follow, Michael has no relationship. Green is Paper's following tone from the follow button.</div>
+  </div>
+  <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start">
+
+    <div id="1a" style="display:flex;flex-direction:column;gap:12px;width:390px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:5px;background:#16150f;color:#fffefb">1a</span>
+        <span style="font-size:14px;font-weight:600;color:#16150f">Status line</span>
+      </div>
+      <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty">The profile card's status line from Post, placed under the name. Plain ink2 text, no colour.</div>
+      <div style="{{ frameStyle }}">
+        <sc-for list="{{ a }}" as="r" hint-placeholder-count="5">
+          <div style="{{ r.wrapStyle }}">
+            <div style="display:flex;align-items:center;gap:9px">
+              <div style="{{ r.avatarStyle }}"></div>
+              <div style="display:flex;flex-direction:column;gap:1px;min-width:0">
+                <div style="{{ r.nameStyle }}">{{ r.who }}</div>
+                <sc-if value="{{ r.hasRel }}" hint-placeholder-val="{{ false }}"><span style="{{ r.statusStyle }}">{{ r.status }}</span></sc-if>
+              </div>
+              <span style="{{ r.whenStyle }}">{{ r.when }}</span>
+            </div>
+            <div style="{{ r.textStyle }}">{{ r.text }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div id="1b" style="display:flex;flex-direction:column;gap:12px;width:390px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:5px;background:#16150f;color:#fffefb">1b</span>
+        <span style="font-size:14px;font-weight:600;color:#16150f">Avatar rings</span>
+      </div>
+      <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty">One ring: blue for friends (mutuals), green for following, nothing for everyone else.</div>
+      <div style="{{ frameStyle }}">
+        <sc-for list="{{ b }}" as="r" hint-placeholder-count="5">
+          <div style="{{ r.wrapStyle }}">
+            <div style="display:flex;align-items:center;gap:11px">
+              <div style="{{ r.ringAvatarStyle }}"></div>
+              <div style="{{ r.nameStyle }}">{{ r.who }}</div>
+              <span style="{{ r.whenStyle }}">{{ r.when }}</span>
+            </div>
+            <div style="{{ r.textStyle }}">{{ r.text }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div id="1c" style="display:flex;flex-direction:column;gap:12px;width:390px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:5px;background:#16150f;color:#fffefb">1c</span>
+        <span style="font-size:14px;font-weight:600;color:#16150f">Follow button state</span>
+      </div>
+      <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty">Paper's 38px follow button on each reply, in its real state. Tap to cycle it.</div>
+      <div style="{{ frameStyle }}">
+        <sc-for list="{{ c }}" as="r" hint-placeholder-count="5">
+          <div style="{{ r.wrapStyle }}">
+            <div style="display:flex;align-items:center;gap:9px">
+              <div style="{{ r.avatarStyle }}"></div>
+              <div style="display:flex;flex-direction:column;gap:1px;min-width:0;flex:1">
+                <div style="{{ r.nameStyle }}">{{ r.who }}</div>
+                <span style="{{ r.whenInlineStyle }}">{{ r.when }}</span>
+              </div>
+              <button aria-label="{{ r.btnLabel }}" onClick="{{ r.tap }}" style="{{ r.btnStyle }}"><i class="{{ r.icon.cls }}" style="font-size:16px">{{ r.icon.lig }}</i></button>
+            </div>
+            <div style="{{ r.textStyle }}">{{ r.text }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div id="1d" style="display:flex;flex-direction:column;gap:12px;width:390px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:5px;background:#16150f;color:#fffefb">1d</span>
+        <span style="font-size:14px;font-weight:600;color:#16150f">Gradient names</span>
+      </div>
+      <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty">Names and handles in a gradient: blue to violet for friends, green to teal for following, plain ink for everyone else.</div>
+      <div style="{{ frameStyle }}">
+        <sc-for list="{{ d }}" as="r" hint-placeholder-count="5">
+          <div style="{{ r.wrapStyle }}">
+            <div style="display:flex;align-items:center;gap:9px">
+              <div style="{{ r.avatarStyle }}"></div>
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                <div style="{{ r.gradNameStyle }}">{{ r.who }}</div>
+                <span style="{{ r.gradHandleStyle }}">{{ r.handle }}</span>
+              </div>
+              <span style="{{ r.whenStyle }}">{{ r.when }}</span>
+            </div>
+            <div style="{{ r.textStyle }}">{{ r.text }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;os&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ios&quot;,&quot;android&quot;],&quot;default&quot;:&quot;ios&quot;,&quot;tsType&quot;:&quot;'ios'|'android'&quot;},&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = { rel: {} };
+  ICONS = { 'user-plus': ['person_badge_plus', 'person_badge_plus_fill', 'person_add'], 'user-check': ['person_crop_circle_badge_checkmark', 'person_crop_circle_badge_checkmark', 'how_to_reg'], 'users': ['person_2', 'person_2_fill', 'group'] };
+  ico(os, n, fill) { const e = this.ICONS[n]; return os === 'ios' ? { cls: 'f7-icons', lig: (fill && e[1]) || e[0] } : { cls: 'material-symbols-rounded' + (fill ? ' msf' : ''), lig: e[2] }; }
+  REPLIES = [
+    { who: 'Priya Raman', handle: '@priyaraman.photo', when: '22m', rel: 'mutual', av: ['#b39a86', '#9f8673'], text: 'The 30k wall is real and everyone pretends it is a training problem.' },
+    { who: 'Michael O\u2019Neal', handle: '@moneal.bsky.social', when: '40m', rel: 'none', av: ['#a9a096', '#948b81'], text: 'Which plan did you follow? I have started three and finished none.' },
+    { who: 'Wayne Tsai', handle: '@waynetsai@thelongshore.org', when: '1h', rel: 'following', av: ['#8f9aa3', '#7b868f'], text: 'Same with the harbour filings. Everyone hits a wall around page forty.' },
+    { who: 'Leticia Gonzales', handle: '@leticia.bsky.social', when: '2h', rel: 'mutual', av: ['#9aa38c', '#868f78'], text: 'Eighteen weeks, four runs a week, and I skipped about a third of them.' },
+    { who: 'Sam Idris', handle: '@sam.harbourreview.org', when: '3h', rel: 'following', av: ['#a8968f', '#94827b'], text: 'Saving this for when I inevitably sign up for one in January.' }
+  ];
+  renderVals() {
+    const dark = !!this.props.dark, os = this.props.os || 'ios';
+    const pal = dark
+      ? { bg: '#100f0e', surface: '#191817', ink: '#f1ede6', ink2: '#918b81', rule: '#2c2a27' }
+      : { bg: '#f2f0ea', surface: '#fffefb', ink: '#16150f', ink2: '#807a6f', rule: '#ddd8ce' };
+    const green = 'oklch(' + (dark ? 0.78 : 0.505) + ' 0.132 150)';
+    const tint = 'color-mix(in oklab, ' + green + ' ' + (dark ? '24%' : '13%') + ', transparent)';
+    const base = (r) => ({
+      who: r.who, handle: r.handle, when: r.when, text: r.text,
+      wrapStyle: { background: pal.surface, padding: '14px 15px 15px' },
+      avatarStyle: { width: '26px', height: '26px', borderRadius: '50%', flex: 'none', background: 'repeating-linear-gradient(45deg,' + r.av[0] + ' 0 4px,' + r.av[1] + ' 4px 8px)' },
+      nameStyle: { fontSize: '12.5px', fontWeight: 700, color: pal.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+      whenStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', color: pal.ink2, marginLeft: 'auto', flex: 'none' },
+      whenInlineStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', color: pal.ink2 },
+      textStyle: { marginTop: '8px', fontSize: '14px', lineHeight: 1.5, color: pal.ink, opacity: 0.92, textWrap: 'pretty' }
+    });
+    const relOf = (r, i) => this.state.rel[i] || r.rel;
+    const a = this.REPLIES.map((r, i) => ({ ...base(r), hasRel: r.rel !== 'none', status: r.rel === 'mutual' ? 'Friends' : 'Following',
+      statusStyle: { fontSize: '11px', lineHeight: 1.35, color: pal.ink2 } }));
+    const b = this.REPLIES.map(r => {
+      const bs = base(r);
+      const blue = 'oklch(' + (dark ? 0.76 : 0.52) + ' 0.14 255)';
+      const ring = r.rel === 'none' ? 'none' : '0 0 0 1.5px ' + pal.surface + ', 0 0 0 3px ' + (r.rel === 'mutual' ? blue : green);
+      return { ...bs, ringAvatarStyle: { ...bs.avatarStyle, boxShadow: ring, margin: '0 3px' } };
+    });
+    const c = this.REPLIES.map((r, i) => {
+      const rel = relOf(r, i), on = rel !== 'none';
+      return { ...base(r),
+        icon: this.ico(os, rel === 'mutual' ? 'users' : rel === 'following' ? 'user-check' : 'user-plus', on),
+        btnLabel: on ? 'Unfollow' : 'Follow',
+        btnStyle: { flex: 'none', width: '38px', height: '38px', padding: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '1px solid ' + (on ? green : pal.rule), background: on ? tint : pal.surface, color: on ? green : pal.ink, transition: 'background .18s ease, color .18s ease, border-color .18s ease' },
+        tap: () => this.setState(s => ({ rel: { ...s.rel, [i]: on ? 'none' : (r.rel === 'mutual' ? 'mutual' : 'following') } }))
+      };
+    });
+    const grad = dark
+      ? { mutual: 'linear-gradient(90deg, #7fb0ff, #b79bff)', following: 'linear-gradient(90deg, #6fd29a, #5ccfcf)' }
+      : { mutual: 'linear-gradient(90deg, #2f63c9, #7a45d6)', following: 'linear-gradient(90deg, #22804a, #13807f)' };
+    const d = this.REPLIES.map(r => {
+      const bs = base(r);
+      const g = (s) => r.rel === 'none' ? s : { ...s, display: 'inline-block', maxWidth: '100%', backgroundImage: grad[r.rel], WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', WebkitTextFillColor: 'transparent' };
+      const hs = { fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', letterSpacing: '0.03em', color: pal.ink2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+      return { ...bs, gradNameStyle: g(bs.nameStyle), gradHandleStyle: g(hs) };
+    });
+    return { a, b, c, d,
+      frameStyle: { display: 'flex', flexDirection: 'column', gap: '1px', background: pal.rule, border: '1px solid ' + pal.rule, borderRadius: '14px', overflow: 'hidden' } };
+  }
+}
+</script>
+</body>
+</html>

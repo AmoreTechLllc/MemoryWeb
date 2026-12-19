@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link href="assets/fonts/gf-24.css" rel="stylesheet">
+<link href="assets/fonts/gf-25.css" rel="stylesheet">
+<style>
+body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased}
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#dedad2;padding:44px 34px 80px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#16150f">
+  <div style="max-width:1420px;margin:0 auto">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;color:#6f6a5e">Paper · type audit</div>
+    <div style="margin-top:9px;font-family:Newsreader,serif;font-size:38px;font-weight:600;letter-spacing:-0.02em">The serif shortlist, at real sizes</div>
+    <div style="margin-top:10px;max-width:640px;font-size:14px;line-height:1.55;color:#57534a;text-wrap:pretty">Four columns at 330px — close to the content width inside a phone frame — so headline line breaks are honest. Same hero, same card, same paragraph, same mono metadata. Only the serif changes.</div>
+
+    <div style="margin-top:26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2">
+        <button onClick="{{ m.pick }}" style="{{ m.style }}">{{ m.label }}</button>
+      </sc-for>
+      <div style="width:1px;height:22px;background:rgba(22,21,15,.16);margin:0 4px"></div>
+      <sc-for list="{{ optToggles }}" as="m" hint-placeholder-count="2">
+        <button onClick="{{ m.pick }}" style="{{ m.style }}">{{ m.label }}</button>
+      </sc-for>
+    </div>
+
+    <div style="margin-top:28px;display:grid;grid-template-columns:repeat(4,330px);gap:20px;justify-content:start;overflow-x:auto;padding-bottom:6px">
+      <sc-for list="{{ serifs }}" as="s" hint-placeholder-count="4">
+        <div style="{{ s.colStyle }}">
+          <div style="padding:17px 18px 14px;border-bottom:1px solid rgba(22,21,15,.09)">
+            <div style="display:flex;align-items:baseline;gap:9px">
+              <div style="{{ s.nameStyle }}">{{ s.name }}</div>
+              <sc-if value="{{ s.tag }}" hint-placeholder-val="{{ false }}">
+                <span style="{{ s.tagStyle }}">{{ s.tag }}</span>
+              </sc-if>
+            </div>
+            <div style="margin-top:6px;font-size:11.5px;line-height:1.5;color:#57534a;text-wrap:pretty">{{ s.note }}</div>
+          </div>
+
+          <div style="{{ s.heroStyle }}">
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,8,.15) 22%,rgba(10,9,8,.86))"></div>
+            <div style="position:relative;padding:14px 16px 15px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;box-sizing:border-box">
+              <div style="{{ s.heroKickerStyle }}">Longer read · Dungeness</div>
+              <div style="{{ s.heroTitleStyle }}">Low tide at Dungeness, and the shingle keeps moving</div>
+              <div style="{{ s.heroMetaStyle }}">14 MIN · 2,910 READS</div>
+            </div>
+          </div>
+
+          <div style="padding:15px 18px 4px">
+            <div style="{{ s.kickerStyle }}">Quiet Posters</div>
+            <div style="{{ s.cardTitleStyle }}">Two stalls, four years: a timeline of the harbour redevelopment</div>
+            <div style="{{ s.bodyStyle }}">Every council filing, hearing and revised cost estimate between 2018 and today, in order.</div>
+            <div style="display:flex;align-items:center;gap:13px;margin-top:11px;padding-bottom:14px;border-bottom:1px solid rgba(22,21,15,.09)">
+              <span style="{{ s.metaStyle }}">4H</span>
+              <span style="{{ s.countStyle }}">1,249 reactions</span>
+              <span style="{{ s.countStyle }}">18 replies</span>
+            </div>
+          </div>
+
+          <div style="padding:14px 18px 18px">
+            <div style="{{ s.kickerStyle }}">Post body · reading size</div>
+            <div style="{{ s.paraStyle }}">The lighthouse stopped working as a lighthouse in 1960, which is the sort of fact that sounds like an ending. It is not. The building stayed, the beach kept advancing, and the people who came to look at one thing stayed to look at another. Nobody planned the second act.</div>
+            <div style="{{ s.bioStyle }}">Writes about coastlines, slowly. Formerly at the harbour desk.</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="margin-top:56px;border-top:1px solid rgba(22,21,15,.14);padding-top:34px">
+      <div style="font-family:Newsreader,serif;font-size:30px;font-weight:600;letter-spacing:-0.02em">The mono layer</div>
+      <div style="margin-top:9px;max-width:660px;font-size:14px;line-height:1.55;color:#57534a;text-wrap:pretty">Paper renders mono at 8.5–9.5px for kickers and 12px for counts. The left column is those exact sizes; the right is the same strings enlarged so you can see what you are actually choosing between. Martian Mono needs about a quarter more width than the others at the same size.</div>
+
+      <div style="margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px">
+        <sc-for list="{{ monos }}" as="m" hint-placeholder-count="4">
+          <div style="{{ m.cardStyle }}">
+            <div style="padding:16px 20px 13px;border-bottom:1px solid rgba(22,21,15,.09);display:flex;align-items:baseline;gap:9px">
+              <div style="{{ m.nameStyle }}">{{ m.name }}</div>
+              <sc-if value="{{ m.tag }}" hint-placeholder-val="{{ false }}">
+                <span style="{{ m.tagStyle }}">{{ m.tag }}</span>
+              </sc-if>
+              <span style="flex:1"></span>
+              <span style="font-size:11.5px;color:#57534a">{{ m.note }}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr">
+              <div style="padding:16px 20px;border-right:1px solid rgba(22,21,15,.09)">
+                <div style="{{ m.kicker85 }}">BLUESKY · DISCOVER</div>
+                <div style="{{ m.kicker95 }}">FOLLOWING · SKYFEED</div>
+                <div style="{{ m.count12 }}">1,249 · 9 · 4h · 99+</div>
+              </div>
+              <div style="padding:16px 20px;overflow:hidden">
+                <div style="{{ m.big }}">1,249 · 4h</div>
+                <div style="{{ m.bigKicker }}">DISCOVER</div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="margin-top:44px;padding:22px 24px;border:1px solid rgba(22,21,15,.14);border-radius:16px;background:rgba(252,251,247,.6)">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#6f6a5e">Paid, not renderable here</div>
+      <div style="margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+        <sc-for list="{{ paid }}" as="p" hint-placeholder-count="4">
+          <div>
+            <div style="font-family:Newsreader,serif;font-size:17px;font-weight:600">{{ p.name }}</div>
+            <div style="margin-top:4px;font-size:12.5px;line-height:1.5;color:#57534a;text-wrap:pretty">{{ p.note }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;options&quot;:[&quot;#9a4a2c&quot;,&quot;#2f5d50&quot;,&quot;#3d4a7a&quot;,&quot;#6364ff&quot;,&quot;#1da1f2&quot;],&quot;default&quot;:&quot;#6364ff&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { dark: false, opsz: true };
+
+  renderVals() {
+    const dark = this.state.dark;
+    const opsz = this.state.opsz;
+    const accent = this.props.accent || '#6364ff';
+    const ink = dark ? '#f1ede6' : '#16150f';
+    const ink2 = dark ? '#8f887c' : '#6f6a5e';
+    const surface = dark ? '#1b1a17' : '#fcfbf7';
+    const rule = dark ? 'rgba(241,237,230,.13)' : 'rgba(22,21,15,.1)';
+    const hair = dark ? 'rgba(241,237,230,.08)' : 'rgba(22,21,15,.07)';
+
+    const photo = (f, w) => "center/cover no-repeat url('assets/media/" + String(f).replace(/[^\w.-]+/g, '_').replace(/\.(jpe?g|png)$/i, '.avif').replace(/^(Muybridge|Newtons_cradle|Rotating_earth|Lighthouse|Beach_sea_wave)(.*)\.gif$/i, '$1$2.webp').replace(/^(Waves-1013354.*)\.webm$/i, '$1.mp4').replace(/\.webm$/i, (globalThis.__vext = globalThis.__vext || (typeof document !== 'undefined' && document.createElement('video').canPlayType('video/webm; codecs="vp9, opus"') === 'probably' ? '.webm' : '.mp4'))) + "?width=" + w + "')";
+
+    const btn = (label, on, pick) => ({
+      label, pick,
+      style: { border: '1px solid ' + (on ? '#16150f' : 'rgba(22,21,15,.18)'), background: on ? '#16150f' : 'transparent', color: on ? '#f3efe6' : '#57534a', borderRadius: '999px', padding: '7px 17px', fontSize: '12.5px', fontWeight: 500, cursor: 'pointer' }
+    });
+
+    const serifDefs = [
+      { name: 'Newsreader', stack: 'Newsreader, Georgia, serif', tag: 'current', opsz: true,
+        note: 'Production Type. Variable optical size 6–72. Open apertures, slightly quirky italic, drawn for continuous screen reading.',
+        titleW: 600, bodyW: 400, track: '-0.018em', lh: 1.14, bodyLh: 1.45, bodySize: 15 },
+      { name: 'Spectral', stack: 'Spectral, Georgia, serif', tag: 'same foundry', opsz: false,
+        note: 'Also Production Type. Narrower set width and crisper serifs than Newsreader — more headline economy, slightly cooler in body.',
+        titleW: 600, bodyW: 400, track: '-0.012em', lh: 1.16, bodyLh: 1.5, bodySize: 14.5 },
+      { name: 'Source Serif 4', stack: "'Source Serif 4', Georgia, serif", opsz: true,
+        note: 'Adobe. Variable optical size 8–60. The calmest of the four — less personality in headlines, very steady in long text.',
+        titleW: 600, bodyW: 400, track: '-0.015em', lh: 1.15, bodyLh: 1.48, bodySize: 15 },
+      { name: 'Literata', stack: 'Literata, Georgia, serif', opsz: true,
+        note: 'TypeTogether for Google Books. Sturdier, wider, slab-ish serifs. Warmest at body size, but eats horizontal room in titles.',
+        titleW: 600, bodyW: 400, track: '-0.016em', lh: 1.14, bodyLh: 1.46, bodySize: 15 }
+    ];
+
+    const monoDefs = [
+      { name: 'IBM Plex Mono', stack: "'IBM Plex Mono', monospace", tag: 'current', note: 'Engineered, slightly institutional' },
+      { name: 'DM Mono', stack: "'DM Mono', monospace", note: 'Warmer, more authored' },
+      { name: 'Geist Mono', stack: "'Geist Mono', monospace", note: 'Neutral, contemporary' },
+      { name: 'Martian Mono', stack: "'Martian Mono', monospace", note: 'Wide, deliberate, high presence' }
+    ];
+
+    const cardBase = { background: surface, border: '1px solid ' + rule, borderRadius: '16px', overflow: 'hidden', boxShadow: '0 1px 2px rgba(0,0,0,.04)' };
+    const nameStyle = { fontFamily: 'Newsreader, serif', fontSize: '19px', fontWeight: 600, letterSpacing: '-0.01em', color: ink };
+    const tagStyle = { fontFamily: "'IBM Plex Mono',monospace", fontSize: '8px', letterSpacing: '0.1em', textTransform: 'uppercase', color: accent, border: '1px solid ' + accent, borderRadius: '999px', padding: '2px 6px' };
+    const mono = (size, weight, track, color) => ({ fontFamily: "'IBM Plex Mono',monospace", fontSize: size + 'px', fontWeight: weight, letterSpacing: track, textTransform: 'uppercase', color });
+
+    return {
+      modes: [btn('Light', !dark, () => this.setState({ dark: false })), btn('Dark', dark, () => this.setState({ dark: true }))],
+      optToggles: [btn(opsz ? 'Optical sizing on' : 'Optical sizing off', opsz, () => this.setState({ opsz: !opsz }))],
+
+      serifs: serifDefs.map(d => ({
+        name: d.name, note: d.note, tag: d.tag || '',
+        colStyle: cardBase,
+        nameStyle, tagStyle,
+        heroStyle: { position: 'relative', height: '208px', background: photo('Dungeness Old Lighthouse and power station.jpg', 700) },
+        heroKickerStyle: { ...mono(8.5, 500, '0.14em', 'rgba(255,254,251,.82)'), marginBottom: '7px' },
+        heroTitleStyle: { fontFamily: d.stack, fontSize: '27px', fontWeight: d.titleW, lineHeight: d.lh, letterSpacing: d.track, color: '#fffefb', textWrap: 'pretty', fontOpticalSizing: d.opsz && opsz ? 'auto' : 'none' },
+        heroMetaStyle: { ...mono(9, 400, '0.11em', 'rgba(255,254,251,.7)'), marginTop: '9px', fontVariantNumeric: 'tabular-nums' },
+
+        kickerStyle: { ...mono(8.5, 500, '0.14em', accent), marginBottom: '7px' },
+        cardTitleStyle: { fontFamily: d.stack, fontSize: '21px', fontWeight: d.titleW, lineHeight: d.lh, letterSpacing: d.track, color: ink, textWrap: 'pretty', fontOpticalSizing: d.opsz && opsz ? 'auto' : 'none' },
+        bodyStyle: { marginTop: '7px', fontFamily: d.stack, fontSize: d.bodySize + 'px', fontWeight: d.bodyW, lineHeight: d.bodyLh, color: ink2, textWrap: 'pretty', fontOpticalSizing: d.opsz && opsz ? 'auto' : 'none' },
+        metaStyle: { ...mono(9.5, 400, '0.11em', ink2), fontVariantNumeric: 'tabular-nums' },
+        countStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '10px', letterSpacing: '0.04em', color: ink2, fontVariantNumeric: 'tabular-nums' },
+
+        paraStyle: { fontFamily: d.stack, fontSize: (d.bodySize + 1) + 'px', fontWeight: 400, lineHeight: d.bodyLh + 0.06, letterSpacing: '0', color: ink, textWrap: 'pretty', fontOpticalSizing: d.opsz && opsz ? 'auto' : 'none' },
+        bioStyle: { marginTop: '13px', paddingTop: '13px', borderTop: '1px solid ' + hair, fontFamily: d.stack, fontSize: '13.5px', fontStyle: 'italic', lineHeight: 1.45, color: ink2, fontOpticalSizing: d.opsz && opsz ? 'auto' : 'none' }
+      })),
+
+      monos: monoDefs.map(d => ({
+        name: d.name, note: d.note, tag: d.tag || '',
+        cardStyle: cardBase, nameStyle, tagStyle,
+        kicker85: { fontFamily: d.stack, fontSize: '8.5px', fontWeight: 500, letterSpacing: '0.14em', color: ink },
+        kicker95: { marginTop: '9px', fontFamily: d.stack, fontSize: '9.5px', fontWeight: 500, letterSpacing: '0.11em', color: ink2 },
+        count12: { marginTop: '11px', fontFamily: d.stack, fontSize: '12px', color: ink, fontVariantNumeric: 'tabular-nums' },
+        big: { fontFamily: d.stack, fontSize: '22px', color: ink, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+        bigKicker: { marginTop: '8px', fontFamily: d.stack, fontSize: '15px', fontWeight: 500, letterSpacing: '0.1em', color: ink2, whiteSpace: 'nowrap' }
+      })),
+
+      paid: [
+        { name: 'Tiempos Text + Tiempos Headline — Klim', note: 'The genuine system replacement. Text is economical enough for card body; Headline gives the display layer contrast without a second family fighting it.' },
+        { name: 'Lyon Text + Lyon Display — Commercial Type', note: 'More restrained and more expensive-looking than Tiempos. Better if Paper drifts denser and more product-like.' },
+        { name: 'Söhne Mono — Klim', note: 'The mono I would pair with Tiempos over Input: same foundry, drawn to sit beside their text faces, one licence covering both.' },
+        { name: 'ABC Diatype Mono — Dinamo', note: 'Charm without novelty. Reads authored rather than technical, which suits kickers better than a code font does.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

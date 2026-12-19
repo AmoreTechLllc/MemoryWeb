@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-04.css" rel="stylesheet">
+<style>body{margin:0;background:#dedad2;font-family:'Hanken Grotesk',sans-serif;-webkit-font-smoothing:antialiased}a{color:#16150f}a:hover{color:#807a6f}</style>
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css">
+<link href="assets/fonts/gf-05.css" rel="stylesheet">
+<link href="assets/fonts/gf-06.css" rel="stylesheet">
+</helmet>
+<section style="padding:48px 48px 0;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:820px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f">Standard · link card byline and reply tag</div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">The agreed treatment, in Paper's styling. The handle sits under the name so readers can see which network the account is on. The card keeps the filled "Author" pill, the same one used in replies. In the composer, tapping the byline opens the author editor (up to 3 authors).</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+<div id="5a" style="display:flex;flex-direction:column;gap:10px;width:320px">
+  <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">5a</span><span style="font-size:14px;font-weight:600;color:#16150f">Linked account</span></div>
+  <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty;min-height:54px">Page metadata lists an ATmosphere or Fediverse account. If it lists both, show the one the reader follows, otherwise the first found. Tapping the byline opens the profile.</div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#fffefb;border:1px solid #ddd8ce;padding:14px"><div style="display:flex;flex-direction:column;border:1px solid #ddd8ce;border-radius:12px;overflow:hidden;background:#f7f3e9">
+  <div style="display:flex;gap:10px"><div style="width:64px;flex:none;background:#e9e5dc"></div><div style="flex:1;min-width:0;padding:9px 12px 9px 0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#807a6f">fieldnotes.science</span><span style="font-size:12.5px;font-weight:600;color:#16150f;line-height:1.3">One winter, forty metres: measuring shingle transport</span></div></div>
+  <div style="border-top:1px solid #ddd8ce;padding:8px 12px;display:flex;align-items:center;gap:8px;min-height:28px"><span style="width:22px;height:22px;border-radius:50%;background:#8a9a8a;flex:none"></span><div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;font-weight:600;color:#16150f">Nnamdi Eze</span><span style="flex:none;padding:1px 6px;border-radius:999px;border:1px solid #6364ff;background:#e9e5dc;color:#5f5a50;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase">Author</span></span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#807a6f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@nnamdi@fieldnotes.science</span></div></div></div></div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#191817;border:1px solid #2c2a27;padding:14px"><div style="display:flex;flex-direction:column;border:1px solid #2c2a27;border-radius:12px;overflow:hidden;background:#1f1d1a">
+  <div style="display:flex;gap:10px"><div style="width:64px;flex:none;background:#252320"></div><div style="flex:1;min-width:0;padding:9px 12px 9px 0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#918b81">fieldnotes.science</span><span style="font-size:12.5px;font-weight:600;color:#f1ede6;line-height:1.3">One winter, forty metres: measuring shingle transport</span></div></div>
+  <div style="border-top:1px solid #2c2a27;padding:8px 12px;display:flex;align-items:center;gap:8px;min-height:28px"><span style="width:22px;height:22px;border-radius:50%;background:#8a9a8a;flex:none"></span><div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;font-weight:600;color:#f1ede6">Nnamdi Eze</span><span style="flex:none;padding:1px 6px;border-radius:999px;border:1px solid #6364ff;background:#252320;color:#c9c2b6;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase">Author</span></span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#918b81;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@nnamdi@fieldnotes.science</span></div></div></div></div></div>
+<div id="5b" style="display:flex;flex-direction:column;gap:10px;width:320px">
+  <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">5b</span><span style="font-size:14px;font-weight:600;color:#16150f">Added by the sharer</span></div>
+  <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty;min-height:54px">The sharer credited an account by hand. It stays marked until the author confirms or the page lists them.</div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#fffefb;border:1px solid #ddd8ce;padding:14px"><div style="display:flex;flex-direction:column;border:1px solid #ddd8ce;border-radius:12px;overflow:hidden;background:#f7f3e9">
+  <div style="display:flex;gap:10px"><div style="width:64px;flex:none;background:#e9e5dc"></div><div style="flex:1;min-width:0;padding:9px 12px 9px 0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#807a6f">fieldnotes.science</span><span style="font-size:12.5px;font-weight:600;color:#16150f;line-height:1.3">One winter, forty metres: measuring shingle transport</span></div></div>
+  <div style="border-top:1px solid #ddd8ce;padding:8px 12px;display:flex;align-items:center;gap:8px;min-height:28px"><span style="width:22px;height:22px;border-radius:50%;background:#8a9a8a;flex:none"></span><div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;font-weight:600;color:#16150f">Nnamdi Eze</span><span style="flex:none;padding:1px 6px;border-radius:999px;border:1px solid #6364ff;background:#e9e5dc;color:#5f5a50;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase">Author</span></span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#807a6f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@nnamdi.bsky.social</span></div><span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.04em;color:#807a6f">Added by Jo</span></div></div></div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#191817;border:1px solid #2c2a27;padding:14px"><div style="display:flex;flex-direction:column;border:1px solid #2c2a27;border-radius:12px;overflow:hidden;background:#1f1d1a">
+  <div style="display:flex;gap:10px"><div style="width:64px;flex:none;background:#252320"></div><div style="flex:1;min-width:0;padding:9px 12px 9px 0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#918b81">fieldnotes.science</span><span style="font-size:12.5px;font-weight:600;color:#f1ede6;line-height:1.3">One winter, forty metres: measuring shingle transport</span></div></div>
+  <div style="border-top:1px solid #2c2a27;padding:8px 12px;display:flex;align-items:center;gap:8px;min-height:28px"><span style="width:22px;height:22px;border-radius:50%;background:#8a9a8a;flex:none"></span><div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="display:flex;align-items:center;gap:6px"><span style="font-size:12px;font-weight:600;color:#f1ede6">Nnamdi Eze</span><span style="flex:none;padding:1px 6px;border-radius:999px;border:1px solid #6364ff;background:#252320;color:#c9c2b6;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase">Author</span></span><span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#918b81;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@nnamdi.bsky.social</span></div><span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.04em;color:#918b81">Added by Jo</span></div></div></div></div>
+<div id="5c" style="display:flex;flex-direction:column;gap:10px;width:320px">
+  <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">5c</span><span style="font-size:14px;font-weight:600;color:#16150f">Name only</span></div>
+  <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty;min-height:54px">The page names an author but links no account. Plain text, not tappable.</div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#fffefb;border:1px solid #ddd8ce;padding:14px"><div style="display:flex;flex-direction:column;border:1px solid #ddd8ce;border-radius:12px;overflow:hidden;background:#f7f3e9">
+  <div style="display:flex;gap:10px"><div style="width:64px;flex:none;background:#e9e5dc"></div><div style="flex:1;min-width:0;padding:9px 12px 9px 0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#807a6f">fieldnotes.science</span><span style="font-size:12.5px;font-weight:600;color:#16150f;line-height:1.3">One winter, forty metres: measuring shingle transport</span></div></div>
+  <div style="border-top:1px solid #ddd8ce;padding:8px 12px;display:flex;align-items:center;gap:8px;min-height:28px"><span style="font-size:12px;color:#807a6f">By <span style="font-weight:600;color:#16150f">Nnamdi Eze</span></span></div></div></div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#191817;border:1px solid #2c2a27;padding:14px"><div style="display:flex;flex-direction:column;border:1px solid #2c2a27;border-radius:12px;overflow:hidden;background:#1f1d1a">
+  <div style="display:flex;gap:10px"><div style="width:64px;flex:none;background:#252320"></div><div style="flex:1;min-width:0;padding:9px 12px 9px 0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#918b81">fieldnotes.science</span><span style="font-size:12.5px;font-weight:600;color:#f1ede6;line-height:1.3">One winter, forty metres: measuring shingle transport</span></div></div>
+  <div style="border-top:1px solid #2c2a27;padding:8px 12px;display:flex;align-items:center;gap:8px;min-height:28px"><span style="font-size:12px;color:#918b81">By <span style="font-weight:600;color:#f1ede6">Nnamdi Eze</span></span></div></div></div></div>
+<div id="5d" style="display:flex;flex-direction:column;gap:10px;width:320px">
+  <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">5d</span><span style="font-size:14px;font-weight:600;color:#16150f">No author</span></div>
+  <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty;min-height:54px">No author metadata and nobody credited. The card shows the page description.</div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#fffefb;border:1px solid #ddd8ce;padding:14px"><div style="display:flex;flex-direction:column;border:1px solid #ddd8ce;border-radius:12px;overflow:hidden;background:#f7f3e9">
+  <div style="display:flex;gap:10px"><div style="width:64px;flex:none;background:#e9e5dc"></div><div style="flex:1;min-width:0;padding:9px 12px 9px 0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#807a6f">fieldnotes.science</span><span style="font-size:12.5px;font-weight:600;color:#16150f;line-height:1.3">One winter, forty metres: measuring shingle transport</span></div></div>
+  <div style="border-top:1px solid #ddd8ce;padding:8px 12px;display:flex;align-items:center;gap:8px;min-height:28px"><span style="font-size:12px;color:#807a6f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Twelve survey lines across Dungeness, winter 2025.</span></div></div></div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#191817;border:1px solid #2c2a27;padding:14px"><div style="display:flex;flex-direction:column;border:1px solid #2c2a27;border-radius:12px;overflow:hidden;background:#1f1d1a">
+  <div style="display:flex;gap:10px"><div style="width:64px;flex:none;background:#252320"></div><div style="flex:1;min-width:0;padding:9px 12px 9px 0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#918b81">fieldnotes.science</span><span style="font-size:12.5px;font-weight:600;color:#f1ede6;line-height:1.3">One winter, forty metres: measuring shingle transport</span></div></div>
+  <div style="border-top:1px solid #2c2a27;padding:8px 12px;display:flex;align-items:center;gap:8px;min-height:28px"><span style="font-size:12px;color:#918b81;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Twelve survey lines across Dungeness, winter 2025.</span></div></div></div></div>
+<div id="5e" style="display:flex;flex-direction:column;gap:10px;width:320px">
+  <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">5e</span><span style="font-size:14px;font-weight:600;color:#16150f">Reply tag</span></div>
+  <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty;min-height:54px">Filled pill with an outline in the user's accent colour, now 10px. Light text darkened to 5.5:1. Shown for linked accounts and confirmed authors, never for "Added by".</div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#fffefb;border:1px solid #ddd8ce;padding:14px;display:flex;gap:10px"><div style="width:30px;height:30px;border-radius:50%;background:#8a9a8a;flex:none"></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:12.5px;font-weight:700;color:#16150f">Nnamdi Eze</span><span style="flex:none;padding:1px 6px;border-radius:999px;border:1px solid #6364ff;background:#e9e5dc;color:#5f5a50;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase">Author</span></div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">@nnamdi@fieldnotes.science · 6m</div><div style="font-size:14px;line-height:1.45;color:#16150f;margin-top:3px">Survey lines are in the appendix, all twelve.</div></div></div><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#191817;border:1px solid #2c2a27;padding:14px;display:flex;gap:10px"><div style="width:30px;height:30px;border-radius:50%;background:#4f5e4f;flex:none"></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:12.5px;font-weight:700;color:#f1ede6">Nnamdi Eze</span><span style="flex:none;padding:1px 6px;border-radius:999px;border:1px solid #6364ff;background:#252320;color:#c9c2b6;font-family:'IBM Plex Mono',monospace;font-size:10px;line-height:1.2;letter-spacing:0.08em;text-transform:uppercase">Author</span></div><div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#918b81">@nnamdi@fieldnotes.science · 6m</div><div style="font-size:14px;line-height:1.45;color:#f1ede6;margin-top:3px">Survey lines are in the appendix, all twelve.</div></div></div></div>
+  </div>
+</section>
+<section id="4a" style="padding:48px 48px 0;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:820px">
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">4a</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f">Analysis · author attribution</span></div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">Mastodon credits the author of a linked page. We mark the author of the thread's subject when they reply. These are different jobs, and each platform covers only one of them.</div>
+  </div>
+  <div style="max-width:1080px;background:#fffefb;border:1px solid #ddd8ce;display:grid;grid-template-columns:minmax(120px,0.6fr) minmax(0,1fr) minmax(0,1fr);font-size:13.5px;line-height:1.5;color:#16150f">
+    <div style="padding:12px 16px;border-bottom:1px solid #ddd8ce;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f"></div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ddd8ce;border-left:1px solid #ddd8ce;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Mastodon · <a href="#3a">3a</a>–<a href="#3d">3d</a>, <a href="#2a">2a</a></div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ddd8ce;border-left:1px solid #ddd8ce;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Ours · <a href="#1a">1a</a>, <a href="#1b">1b</a>, <a href="#2b">2b</a></div>
+
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;font-weight:600">What it marks</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">Who wrote the linked page. Shown on the link card and in Explore.</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">Who wrote the post or article being discussed. Shown next to their name in replies, and on the link card footer.</div>
+
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;font-weight:600">Source of truth</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">Publisher metadata. The account must also list the site's domain, so a page can't claim someone who hasn't agreed.</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">Account match against the post's author. For external links, no verification rule is defined.</div>
+
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;font-weight:600">States</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">Four: linked account, name only, none, trending. Each degrades cleanly to the next.</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">One: author is known and on the platform. Name-only and no-author cards are undefined.</div>
+
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;font-weight:600">Author in replies</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">Not marked. In <a href="#2a">2a</a>, Nnamdi's reply looks like Dev's.</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">Marked with a tag. Readers can find the author's answers in a long thread.</div>
+
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;font-weight:600">Action</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">"More from" opens the author's profile. Trending links show how many posts shared them.</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">None. The tag is a label only.</div>
+
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;font-weight:600">Consistency</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">One byline pattern, same in timeline and Explore.</div>
+    <div style="padding:12px 16px;border-bottom:1px solid #ece8e0;border-left:1px solid #ddd8ce;text-wrap:pretty">Two styles for one meaning: filled pill in replies, outlined kicker on cards.</div>
+
+    <div style="padding:12px 16px;font-weight:600">Legibility</div>
+    <div style="padding:12px 16px;border-left:1px solid #ddd8ce;text-wrap:pretty">14px text, 500 weight on the name. Readable in both themes.</div>
+    <div style="padding:12px 16px;border-left:1px solid #ddd8ce;text-wrap:pretty">8px uppercase mono. Light-mode contrast is 3.4:1 on the pill and 4.2:1 on the outline, both under 4.5:1. Dark mode passes (4.7:1, 5.3:1).</div>
+  </div>
+  <div style="max-width:1080px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Where we're ahead</div>
+      <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5;color:#16150f">
+        <li style="text-wrap:pretty">Marking the author in replies. Mastodon has no equivalent, and it's the more useful signal while a thread is being read.</li>
+      </ol>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Where Mastodon is ahead</div>
+      <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5;color:#16150f">
+        <li style="text-wrap:pretty">Verified attribution for external links.</li>
+        <li style="text-wrap:pretty">Defined fallbacks when the author is unknown or has no account.</li>
+        <li style="text-wrap:pretty">The byline leads somewhere: profile, or posts that shared the link.</li>
+      </ol>
+    </div>
+  </div>
+  <div style="max-width:1080px;display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Suggested improvements</div>
+    <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.5;color:#16150f;max-width:820px">
+      <li style="text-wrap:pretty"><strong style="font-weight:600">Standardize on the filled pill (<a href="#1a">1a</a>).</strong> An outline reads as a tappable chip, but the tag isn't interactive. Raise it to 10–11px and darken the light-mode text to pass 4.5:1.</li>
+      <li style="text-wrap:pretty"><strong style="font-weight:600">Remove the tag from the link card footer.</strong> In <a href="#2b">2b</a> the footer already states who wrote the page, so "Author" repeats it. Keep the tag for replies only.</li>
+      <li style="text-wrap:pretty"><strong style="font-weight:600">Adopt Mastodon's three card states.</strong> Linked account shows avatar and name, tappable. Name only shows "By {name}", plain text. No author falls back to the description.</li>
+      <li style="text-wrap:pretty"><strong style="font-weight:600">Only show the reply tag when authorship is verified.</strong> For external links, use the same rule as the card: fediverse:creator plus the account's attribution domains. Otherwise anyone named on a page could appear as its author.</li>
+      <li style="text-wrap:pretty"><strong style="font-weight:600">Make the card byline open the author's profile.</strong> This gives the byline the action Mastodon's "More from" provides, with no extra row.</li>
+      <li style="text-wrap:pretty"><strong style="font-weight:600">Use the same byline in Explore's trending links.</strong> Reuse the three card states from point 3 so an author is credited the same way in the timeline and in Explore. Add a share count that opens the posts sharing the link, as in <a href="#3d">3d</a>.</li>
+    </ol>
+  </div>
+</section>
+<section style="padding:48px 48px 0;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:820px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f">Mastodon author attribution · every state</div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">Rebuilt in Mastodon's own styling from <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">mastodon/mastodon@main</span>: Roboto, Material Symbols, and the grey and indigo theme tokens from <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">tokens/theme/_light.scss</span> and <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">_dark.scss</span>. Layout values come from <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.status</span>, <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.status-card</span>, <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.more-from-author</span> and <span style="font-family:'IBM Plex Mono',monospace;font-size:13px">.story</span>. In a post, the link card uses one of three treatments, depending on what the publisher's page declares. Explore's News tab shows trending links with "By" and a share count.</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+    <div id="3a" style="display:flex;flex-direction:column;gap:10px;width:400px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">3a</span><span style="font-size:14px;font-weight:600;color:#16150f">Linked fediverse author</span></div><div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty">The page has a fediverse:creator tag and the server allows it. The card loses its bottom edge, the description is dropped, and a "More from" footer follows.</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#ffffff;border:1px solid #d7d6e1;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#181820;-webkit-font-smoothing:antialiased"><div style="padding:16px;border-bottom:0;background:#ffffff"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#c8cdfe;color:#181820;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">JP</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#181820;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Jo Penrose</span><span style="color:#535374;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@jo@mastodon.social</span></div></div>
+  <span style="flex:none;color:#535374">2h</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#181820;overflow-wrap:break-word">Forty metres of shingle moved in one winter. Great write-up: <span style="color:#5638cc">fieldnotes.science/shingle…</span></div><div style="margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid #d7d6e1;border-radius:8px 8px 0 0;font-size:14px;color:#535374">
+  <div style="width:100%;aspect-ratio:1.91/1;background:#eeedf3"><div style="width:100%;height:100%"></div></div>
+  <div style="box-sizing:border-box;padding:15px;max-width:100%;width:100%;overflow:hidden">
+    <span style="display:block;font-size:14px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">fieldnotes.science · 2d</span>
+    <strong style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:19px;line-height:24px;color:#181820">One winter, forty metres: measuring shingle transport</strong>
+    
+    
+  </div></div><div style="box-sizing:border-box;font-size:14px;color:#535374;background:#f6f6f9;border:1px solid #d7d6e1;border-top:0;border-radius:0 0 8px 8px;padding:15px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px">
+  <i class="ph ph-mastodon-logo" style="font-size:16px;color:#535374"></i><span>More from</span><span style="display:inline-flex;align-items:center;gap:4px;font-weight:500;color:#181820;min-width:0"><span style="width:16px;height:16px;border-radius:4px;background:#b2b1c8;flex:none"></span>Nnamdi Eze</span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">reply</span><span style="font-size:14px;font-weight:500;color:#535374">3</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">more_horiz</span></span></div></div></div></div><div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#181820;border:1px solid #3a3a50;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#eeedf3;-webkit-font-smoothing:antialiased"><div style="padding:16px;border-bottom:0;background:#181820"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#48359c;color:#eeedf3;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">JP</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#eeedf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Jo Penrose</span><span style="color:#b2b1c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@jo@mastodon.social</span></div></div>
+  <span style="flex:none;color:#b2b1c8">2h</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#eeedf3;overflow-wrap:break-word">Forty metres of shingle moved in one winter. Great write-up: <span style="color:#a5abfd">fieldnotes.science/shingle…</span></div><div style="margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid #3a3a50;border-radius:8px 8px 0 0;font-size:14px;color:#b2b1c8">
+  <div style="width:100%;aspect-ratio:1.91/1;background:#21212c"><div style="width:100%;height:100%"></div></div>
+  <div style="box-sizing:border-box;padding:15px;max-width:100%;width:100%;overflow:hidden">
+    <span style="display:block;font-size:14px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">fieldnotes.science · 2d</span>
+    <strong style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:19px;line-height:24px;color:#eeedf3">One winter, forty metres: measuring shingle transport</strong>
+    
+    
+  </div></div><div style="box-sizing:border-box;font-size:14px;color:#b2b1c8;background:#21212c;border:1px solid #3a3a50;border-top:0;border-radius:0 0 8px 8px;padding:15px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px">
+  <i class="ph ph-mastodon-logo" style="font-size:16px;color:#b2b1c8"></i><span>More from</span><span style="display:inline-flex;align-items:center;gap:4px;font-weight:500;color:#eeedf3;min-width:0"><span style="width:16px;height:16px;border-radius:4px;background:#535374;flex:none"></span>Nnamdi Eze</span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">reply</span><span style="font-size:14px;font-weight:500;color:#b2b1c8">3</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">more_horiz</span></span></div></div></div></div>
+    </div>
+    <div id="3b" style="display:flex;flex-direction:column;gap:10px;width:400px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">3b</span><span style="font-size:14px;font-weight:600;color:#16150f">Named author, no account</span></div><div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty">The page names an author but links no account. "By {name}" replaces the description. The name is weight 500 and not tappable.</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#ffffff;border:1px solid #d7d6e1;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#181820;-webkit-font-smoothing:antialiased"><div style="padding:16px;border-bottom:0;background:#ffffff"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#c8cdfe;color:#181820;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">JP</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#181820;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Jo Penrose</span><span style="color:#535374;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@jo@mastodon.social</span></div></div>
+  <span style="flex:none;color:#535374">2h</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#181820;overflow-wrap:break-word">Someone finally read the whole seawall spec. <span style="color:#5638cc">harbourreview.org/seawall…</span></div><div style="margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid #d7d6e1;border-radius:8px;font-size:14px;color:#535374">
+  <div style="width:100%;aspect-ratio:1.91/1;background:#eeedf3"><div style="width:100%;height:100%"></div></div>
+  <div style="box-sizing:border-box;padding:15px;max-width:100%;width:100%;overflow:hidden">
+    <span style="display:block;font-size:14px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">harbourreview.org · 5h</span>
+    <strong style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:19px;line-height:24px;color:#181820">The seawall spec, read line by line</strong>
+    <span style="display:block;margin-top:8px;font-size:14px;color:#181820;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">By <strong style="font-weight:500">Ines Whitlock</strong></span>
+    
+  </div></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">reply</span><span style="font-size:14px;font-weight:500;color:#535374">1</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">more_horiz</span></span></div></div></div></div><div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#181820;border:1px solid #3a3a50;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#eeedf3;-webkit-font-smoothing:antialiased"><div style="padding:16px;border-bottom:0;background:#181820"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#48359c;color:#eeedf3;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">JP</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#eeedf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Jo Penrose</span><span style="color:#b2b1c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@jo@mastodon.social</span></div></div>
+  <span style="flex:none;color:#b2b1c8">2h</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#eeedf3;overflow-wrap:break-word">Someone finally read the whole seawall spec. <span style="color:#a5abfd">harbourreview.org/seawall…</span></div><div style="margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid #3a3a50;border-radius:8px;font-size:14px;color:#b2b1c8">
+  <div style="width:100%;aspect-ratio:1.91/1;background:#21212c"><div style="width:100%;height:100%"></div></div>
+  <div style="box-sizing:border-box;padding:15px;max-width:100%;width:100%;overflow:hidden">
+    <span style="display:block;font-size:14px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">harbourreview.org · 5h</span>
+    <strong style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:19px;line-height:24px;color:#eeedf3">The seawall spec, read line by line</strong>
+    <span style="display:block;margin-top:8px;font-size:14px;color:#eeedf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">By <strong style="font-weight:500">Ines Whitlock</strong></span>
+    
+  </div></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">reply</span><span style="font-size:14px;font-weight:500;color:#b2b1c8">1</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">more_horiz</span></span></div></div></div></div>
+    </div>
+    <div id="3c" style="display:flex;flex-direction:column;gap:10px;width:400px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">3c</span><span style="font-size:14px;font-weight:600;color:#16150f">No author</span></div><div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty">No author metadata. The card shows the page description.</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#ffffff;border:1px solid #d7d6e1;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#181820;-webkit-font-smoothing:antialiased"><div style="padding:16px;border-bottom:0;background:#ffffff"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#c8cdfe;color:#181820;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">JP</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#181820;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Jo Penrose</span><span style="color:#535374;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@jo@mastodon.social</span></div></div>
+  <span style="flex:none;color:#535374">2h</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#181820;overflow-wrap:break-word">Spring tides this weekend if anyone's heading down. <span style="color:#5638cc">tidetimes.co.uk/dungeness</span></div><div style="margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid #d7d6e1;border-radius:8px;font-size:14px;color:#535374">
+  <div style="width:100%;aspect-ratio:1.91/1;background:#eeedf3"><div style="width:100%;height:100%"></div></div>
+  <div style="box-sizing:border-box;padding:15px;max-width:100%;width:100%;overflow:hidden">
+    <span style="display:block;font-size:14px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">tidetimes.co.uk</span>
+    <strong style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:19px;line-height:24px;color:#181820">Dungeness tide times</strong>
+    
+    <span style="display:block;margin-top:8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Seven-day high and low water for the shingle coast.</span>
+  </div></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">reply</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">more_horiz</span></span></div></div></div></div><div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#181820;border:1px solid #3a3a50;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#eeedf3;-webkit-font-smoothing:antialiased"><div style="padding:16px;border-bottom:0;background:#181820"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#48359c;color:#eeedf3;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">JP</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#eeedf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Jo Penrose</span><span style="color:#b2b1c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@jo@mastodon.social</span></div></div>
+  <span style="flex:none;color:#b2b1c8">2h</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#eeedf3;overflow-wrap:break-word">Spring tides this weekend if anyone's heading down. <span style="color:#a5abfd">tidetimes.co.uk/dungeness</span></div><div style="margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid #3a3a50;border-radius:8px;font-size:14px;color:#b2b1c8">
+  <div style="width:100%;aspect-ratio:1.91/1;background:#21212c"><div style="width:100%;height:100%"></div></div>
+  <div style="box-sizing:border-box;padding:15px;max-width:100%;width:100%;overflow:hidden">
+    <span style="display:block;font-size:14px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">tidetimes.co.uk</span>
+    <strong style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:19px;line-height:24px;color:#eeedf3">Dungeness tide times</strong>
+    
+    <span style="display:block;margin-top:8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Seven-day high and low water for the shingle coast.</span>
+  </div></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">reply</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">more_horiz</span></span></div></div></div></div>
+    </div>
+    <div id="3d" style="display:flex;flex-direction:column;gap:10px;width:400px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">3d</span><span style="font-size:14px;font-weight:600;color:#16150f">Explore · trending link</span></div><div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty">"By" plus a 16px avatar link when the account is known, or a plain name when it isn't. The pill links to every post that shared it.</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#ffffff;border:1px solid #d7d6e1;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#181820;-webkit-font-smoothing:antialiased"><div style="display:flex;align-items:center;gap:8px;padding:16px;border-bottom:1px solid #d7d6e1;font-size:16px;font-weight:500;color:#181820"><span style="font-family:'Material Symbols Outlined';font-size:22px;line-height:1;color:#181820;font-weight:400">explore</span>Explore</div>
+  <div style="display:flex;gap:24px;padding:0 16px;border-bottom:1px solid #d7d6e1;font-size:14px;font-weight:500;color:#535374"><span style="padding:12px 0">Posts</span><span style="padding:12px 0">Hashtags</span><span style="padding:12px 0;color:#5638cc;box-shadow:inset 0 -2px 0 #5638cc">News</span></div><div style="display:flex;align-items:center;gap:16px;padding:16px;border-bottom:1px solid #d7d6e1;color:#181820">
+  <div style="flex:1 1 auto;min-width:0">
+    <div style="color:#535374;margin-bottom:8px;font-size:14px;line-height:20px">fieldnotes.science · 2d</div>
+    <div style="font-size:19px;line-height:24px;font-weight:500;margin-bottom:8px;color:#181820">One winter, forty metres: measuring shingle transport</div>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#535374;font-size:14px;line-height:20px">
+      <span>By <span style="display:inline-flex;align-items:center;gap:4px;color:#181820;font-weight:500;vertical-align:bottom"><span style="width:16px;height:16px;border-radius:4px;background:#b2b1c8;flex:none"></span>Nnamdi Eze</span></span>
+      <span style="flex-shrink:0;background:#eeedf3;border-radius:4px;color:inherit;padding:4px 12px;font-size:12px;font-weight:500;line-height:16px"><strong style="font-weight:500">412</strong> posts</span>
+    </div>
+  </div>
+  <div style="flex:none;width:96px;aspect-ratio:1;border-radius:8px;background:#eeedf3"><div style="width:100%;height:100%"></div></div></div><div style="display:flex;align-items:center;gap:16px;padding:16px;border-bottom:0;color:#181820">
+  <div style="flex:1 1 auto;min-width:0">
+    <div style="color:#535374;margin-bottom:8px;font-size:14px;line-height:20px">harbourreview.org · 5h</div>
+    <div style="font-size:19px;line-height:24px;font-weight:500;margin-bottom:8px;color:#181820">The seawall spec, read line by line</div>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#535374;font-size:14px;line-height:20px">
+      <span>By <strong style="font-weight:500;color:#181820">Ines Whitlock</strong></span>
+      <span style="flex-shrink:0;background:#eeedf3;border-radius:4px;color:inherit;padding:4px 12px;font-size:12px;font-weight:500;line-height:16px"><strong style="font-weight:500">87</strong> posts</span>
+    </div>
+  </div>
+  <div style="flex:none;width:96px;aspect-ratio:1;border-radius:8px;background:#eeedf3"><div style="width:100%;height:100%"></div></div></div></div></div><div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#181820;border:1px solid #3a3a50;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#eeedf3;-webkit-font-smoothing:antialiased"><div style="display:flex;align-items:center;gap:8px;padding:16px;border-bottom:1px solid #3a3a50;font-size:16px;font-weight:500;color:#eeedf3"><span style="font-family:'Material Symbols Outlined';font-size:22px;line-height:1;color:#eeedf3;font-weight:400">explore</span>Explore</div>
+  <div style="display:flex;gap:24px;padding:0 16px;border-bottom:1px solid #3a3a50;font-size:14px;font-weight:500;color:#b2b1c8"><span style="padding:12px 0">Posts</span><span style="padding:12px 0">Hashtags</span><span style="padding:12px 0;color:#a5abfd;box-shadow:inset 0 -2px 0 #a5abfd">News</span></div><div style="display:flex;align-items:center;gap:16px;padding:16px;border-bottom:1px solid #3a3a50;color:#eeedf3">
+  <div style="flex:1 1 auto;min-width:0">
+    <div style="color:#b2b1c8;margin-bottom:8px;font-size:14px;line-height:20px">fieldnotes.science · 2d</div>
+    <div style="font-size:19px;line-height:24px;font-weight:500;margin-bottom:8px;color:#eeedf3">One winter, forty metres: measuring shingle transport</div>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#b2b1c8;font-size:14px;line-height:20px">
+      <span>By <span style="display:inline-flex;align-items:center;gap:4px;color:#eeedf3;font-weight:500;vertical-align:bottom"><span style="width:16px;height:16px;border-radius:4px;background:#535374;flex:none"></span>Nnamdi Eze</span></span>
+      <span style="flex-shrink:0;background:#3a3a50;border-radius:4px;color:inherit;padding:4px 12px;font-size:12px;font-weight:500;line-height:16px"><strong style="font-weight:500">412</strong> posts</span>
+    </div>
+  </div>
+  <div style="flex:none;width:96px;aspect-ratio:1;border-radius:8px;background:#21212c"><div style="width:100%;height:100%"></div></div></div><div style="display:flex;align-items:center;gap:16px;padding:16px;border-bottom:0;color:#eeedf3">
+  <div style="flex:1 1 auto;min-width:0">
+    <div style="color:#b2b1c8;margin-bottom:8px;font-size:14px;line-height:20px">harbourreview.org · 5h</div>
+    <div style="font-size:19px;line-height:24px;font-weight:500;margin-bottom:8px;color:#eeedf3">The seawall spec, read line by line</div>
+    <div style="display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:8px;color:#b2b1c8;font-size:14px;line-height:20px">
+      <span>By <strong style="font-weight:500;color:#eeedf3">Ines Whitlock</strong></span>
+      <span style="flex-shrink:0;background:#3a3a50;border-radius:4px;color:inherit;padding:4px 12px;font-size:12px;font-weight:500;line-height:16px"><strong style="font-weight:500">87</strong> posts</span>
+    </div>
+  </div>
+  <div style="flex:none;width:96px;aspect-ratio:1;border-radius:8px;background:#21212c"><div style="width:100%;height:100%"></div></div></div></div></div>
+    </div>
+  </div>
+</section>
+<section style="padding:48px 48px 0;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:760px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f">Mastodon vs ours</div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">The same thread on both platforms. Mastodon doesn't badge the author in replies. Nnamdi's reply looks like every other reply, and the only author credit is the "More from" footer under the link card.</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+    <div id="2a" style="display:flex;flex-direction:column;gap:10px;width:400px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">2a</span><span style="font-size:14px;font-weight:600;color:#16150f">Mastodon</span></div><div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty">Link-card byline. The author's reply has no badge.</div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#ffffff;border:1px solid #d7d6e1;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#181820;-webkit-font-smoothing:antialiased"><div style="padding:16px;border-bottom:1px solid #d7d6e1;background:#ffffff"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#c8cdfe;color:#181820;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">JP</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#181820;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Jo Penrose</span><span style="color:#535374;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@jo@mastodon.social</span></div></div>
+  <span style="flex:none;color:#535374">2h</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#181820;overflow-wrap:break-word">Forty metres of shingle moved in one winter. <span style="color:#5638cc">fieldnotes.science/shingle…</span></div><div style="margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid #d7d6e1;border-radius:8px 8px 0 0;font-size:14px;color:#535374">
+  <div style="width:100%;aspect-ratio:1.91/1;background:#eeedf3"><div style="width:100%;height:100%"></div></div>
+  <div style="box-sizing:border-box;padding:15px;max-width:100%;width:100%;overflow:hidden">
+    <span style="display:block;font-size:14px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">fieldnotes.science · 2d</span>
+    <strong style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:19px;line-height:24px;color:#181820">One winter, forty metres: measuring shingle transport</strong>
+    
+    
+  </div></div><div style="box-sizing:border-box;font-size:14px;color:#535374;background:#f6f6f9;border:1px solid #d7d6e1;border-top:0;border-radius:0 0 8px 8px;padding:15px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px">
+  <i class="ph ph-mastodon-logo" style="font-size:16px;color:#535374"></i><span>More from</span><span style="display:inline-flex;align-items:center;gap:4px;font-weight:500;color:#181820;min-width:0"><span style="width:16px;height:16px;border-radius:4px;background:#b2b1c8;flex:none"></span>Nnamdi Eze</span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">reply</span><span style="font-size:14px;font-weight:500;color:#535374">2</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">more_horiz</span></span></div></div><div style="padding:16px;border-bottom:1px solid #d7d6e1;background:#ffffff"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#b2b1c8;color:#181820;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">NE</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#181820;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Nnamdi Eze</span><span style="color:#535374;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@nnamdi@fieldnotes.science</span></div></div>
+  <span style="flex:none;color:#535374">6m</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#181820;overflow-wrap:break-word"><span style="color:#5638cc">@jo</span> Thanks for sharing. Survey lines are in the appendix, all twelve.</div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">reply</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">more_horiz</span></span></div></div><div style="padding:16px;border-bottom:0;background:#ffffff"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#d7d6e1;color:#181820;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">DR</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#181820;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Dev Raman</span><span style="color:#535374;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@dev@mstdn.social</span></div></div>
+  <span style="flex:none;color:#535374">3m</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#181820;overflow-wrap:break-word"><span style="color:#5638cc">@jo</span> <span style="color:#5638cc">@nnamdi</span> Same transects as 2019?</div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">reply</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#535374;font-weight:400">more_horiz</span></span></div></div></div></div><div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#181820;border:1px solid #3a3a50;font-family:Roboto,sans-serif;font-size:13px;line-height:18px;color:#eeedf3;-webkit-font-smoothing:antialiased"><div style="padding:16px;border-bottom:1px solid #3a3a50;background:#181820"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#48359c;color:#eeedf3;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">JP</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#eeedf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Jo Penrose</span><span style="color:#b2b1c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@jo@mastodon.social</span></div></div>
+  <span style="flex:none;color:#b2b1c8">2h</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#eeedf3;overflow-wrap:break-word">Forty metres of shingle moved in one winter. <span style="color:#a5abfd">fieldnotes.science/shingle…</span></div><div style="margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border:1px solid #3a3a50;border-radius:8px 8px 0 0;font-size:14px;color:#b2b1c8">
+  <div style="width:100%;aspect-ratio:1.91/1;background:#21212c"><div style="width:100%;height:100%"></div></div>
+  <div style="box-sizing:border-box;padding:15px;max-width:100%;width:100%;overflow:hidden">
+    <span style="display:block;font-size:14px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">fieldnotes.science · 2d</span>
+    <strong style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:19px;line-height:24px;color:#eeedf3">One winter, forty metres: measuring shingle transport</strong>
+    
+    
+  </div></div><div style="box-sizing:border-box;font-size:14px;color:#b2b1c8;background:#21212c;border:1px solid #3a3a50;border-top:0;border-radius:0 0 8px 8px;padding:15px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px">
+  <i class="ph ph-mastodon-logo" style="font-size:16px;color:#b2b1c8"></i><span>More from</span><span style="display:inline-flex;align-items:center;gap:4px;font-weight:500;color:#eeedf3;min-width:0"><span style="width:16px;height:16px;border-radius:4px;background:#535374;flex:none"></span>Nnamdi Eze</span></div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">reply</span><span style="font-size:14px;font-weight:500;color:#b2b1c8">2</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">more_horiz</span></span></div></div><div style="padding:16px;border-bottom:1px solid #3a3a50;background:#181820"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#535374;color:#eeedf3;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">NE</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#eeedf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Nnamdi Eze</span><span style="color:#b2b1c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@nnamdi@fieldnotes.science</span></div></div>
+  <span style="flex:none;color:#b2b1c8">6m</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#eeedf3;overflow-wrap:break-word"><span style="color:#a5abfd">@jo</span> Thanks for sharing. Survey lines are in the appendix, all twelve.</div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">reply</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">more_horiz</span></span></div></div><div style="padding:16px;border-bottom:0;background:#181820"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;font-size:15px;line-height:22px">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0"><div style="width:46px;height:46px;border-radius:8px;background:#44445f;color:#eeedf3;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:500">DR</div><div style="min-width:0;display:flex;flex-direction:column"><span style="font-weight:500;color:#eeedf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Dev Raman</span><span style="color:#b2b1c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">@dev@mstdn.social</span></div></div>
+  <span style="flex:none;color:#b2b1c8">3m</span></div><div style="font-size:15px;line-height:22px;padding-top:2px;color:#eeedf3;overflow-wrap:break-word"><span style="color:#a5abfd">@jo</span> <span style="color:#a5abfd">@nnamdi</span> Same transects as 2019?</div><div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px">
+  <span style="flex:1;display:flex;align-items:center;gap:4px"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">reply</span></span>
+  <span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">repeat</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">star</span></span><span style="flex:1;display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">bookmark</span></span><span style="display:flex"><span style="font-family:'Material Symbols Outlined';font-size:20px;line-height:1;color:#b2b1c8;font-weight:400">more_horiz</span></span></div></div></div></div>
+    </div>
+
+    <div id="2b" style="display:flex;flex-direction:column;gap:12px;width:400px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">2b</span><span style="font-size:14px;font-weight:600;color:#16150f">Ours</span><span style="font-size:13px;color:#807a6f">Byline kicker, reply pill</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div><div style="background:#fffefb;border:1px solid #ddd8ce;padding:16px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;flex-direction:column;border:1px solid #ddd8ce">
+          <div style="width:100%;height:120px;background:#e9e5dc"></div>
+          <div style="padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#807a6f">fieldnotes.science</span>
+            <span style="font-size:15px;font-weight:600;color:#16150f;line-height:1.3">One winter, forty metres: measuring shingle transport</span>
+          </div>
+          <div style="border-top:1px solid #ddd8ce;padding:11px 14px;display:flex;align-items:center;gap:8px">
+            <span style="width:22px;height:22px;border-radius:50%;background:#8a9a8a;color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600">NE</span>
+            <span style="font-size:13px;font-weight:600;color:#16150f">Nnamdi Eze</span>
+            <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f;border:1px solid #ddd8ce;border-radius:4px;padding:1px 4px">Author</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;border-top:1px solid #ece8e0;padding-top:16px">
+          <div style="width:30px;height:30px;border-radius:50%;background:#8a9a8a;color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">NE</div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#16150f">Nnamdi Eze</span><span style="flex:none;padding:2px 7px;border-radius:999px;background:#e9e5dc;color:#807a6f;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.09em;text-transform:uppercase">Author</span></div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">@nnamdi@fieldnotes.science · 6m</div>
+            <div style="font-size:14px;line-height:1.45;color:#16150f;margin-top:3px">Survey lines are in the appendix, all twelve.</div>
+          </div>
+        </div>
+      </div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div><div style="background:#191817;border:1px solid #2c2a27;padding:16px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;flex-direction:column;border:1px solid #2c2a27">
+          <div style="width:100%;height:120px;background:#252320"></div>
+          <div style="padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#918b81">fieldnotes.science</span>
+            <span style="font-size:15px;font-weight:600;color:#f1ede6;line-height:1.3">One winter, forty metres: measuring shingle transport</span>
+          </div>
+          <div style="border-top:1px solid #2c2a27;padding:11px 14px;display:flex;align-items:center;gap:8px">
+            <span style="width:22px;height:22px;border-radius:50%;background:#4f5e4f;color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600">NE</span>
+            <span style="font-size:13px;font-weight:600;color:#f1ede6">Nnamdi Eze</span>
+            <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:#918b81;border:1px solid #2c2a27;border-radius:4px;padding:1px 4px">Author</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;border-top:1px solid #252320;padding-top:16px">
+          <div style="width:30px;height:30px;border-radius:50%;background:#4f5e4f;color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">NE</div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#f1ede6">Nnamdi Eze</span><span style="flex:none;padding:2px 7px;border-radius:999px;background:#252320;color:#918b81;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.09em;text-transform:uppercase">Author</span></div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#918b81">@nnamdi@fieldnotes.science · 6m</div>
+            <div style="font-size:14px;line-height:1.45;color:#f1ede6;margin-top:3px">Survey lines are in the appendix, all twelve.</div>
+          </div>
+        </div>
+      </div>
+</div>
+    </div>
+
+  </div>
+</section>
+<section style="padding:48px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:720px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f">Author tag · current variants</div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">Both tags exist in the app today. 1a is used on article replies in Paper and in Standard Site's Discussion. 1b is the byline kicker on the post card.</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:28px">
+
+    
+    <div id="1a" style="display:flex;flex-direction:column;gap:12px;width:420px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">1a</span><span style="font-size:14px;font-weight:600;color:#16150f">Filled pill</span><span style="font-size:13px;color:#807a6f">Article replies, Standard Site</span></div>
+      <div style="background:#fffefb;border:1px solid #ddd8ce;padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1px solid #ddd8ce">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Replies to</span>
+          <span style="font-size:15px;font-weight:600;color:#16150f;line-height:1.3">How the shingle moves: a year of beach surveys</span>
+          <span style="font-size:12px;color:#807a6f">Mara Okonjo · mara.paper.social</span>
+        </div>
+          <div style="display:flex;gap:10px;">
+            <div style="width:30px;height:30px;border-radius:50%;background:#a9b7c4;color:#16150f;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">DR</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#16150f">Dev Raman</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">@dev@mstdn.social · 40m</div>
+              <div style="font-size:14px;line-height:1.45;color:#16150f;margin-top:3px;text-wrap:pretty">Does the 2019 survey use the same transects, or were they moved after the storm?</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;border-top:1px solid #ece8e0;padding-top:14px">
+            <div style="width:30px;height:30px;border-radius:50%;background:#c9b9a3;color:#16150f;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">MO</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#16150f">Mara Okonjo</span><span style="flex:none;padding:2px 7px;border-radius:999px;background:#e9e5dc;color:#807a6f;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.09em;text-transform:uppercase">Author</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">@mara.paper.social · 12m</div>
+              <div style="font-size:14px;line-height:1.45;color:#16150f;margin-top:3px;text-wrap:pretty">Same transects. Thanks for reading. The survey data is linked at the end.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;border-top:1px solid #ece8e0;padding-top:14px">
+            <div style="width:30px;height:30px;border-radius:50%;background:#c4a9a9;color:#16150f;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">LF</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#16150f">Lucía Ferrer</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">@lucia@fieldnotes.science · 8m</div>
+              <div style="font-size:14px;line-height:1.45;color:#16150f;margin-top:3px;text-wrap:pretty">The appendix maps are great. Printing these for the field class.</div>
+            </div>
+          </div>
+      </div>
+      <div style="background:#191817;border:1px solid #2c2a27;padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1px solid #2c2a27">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:#918b81">Replies to</span>
+          <span style="font-size:15px;font-weight:600;color:#f1ede6;line-height:1.3">How the shingle moves: a year of beach surveys</span>
+          <span style="font-size:12px;color:#918b81">Mara Okonjo · mara.paper.social</span>
+        </div>
+          <div style="display:flex;gap:10px;">
+            <div style="width:30px;height:30px;border-radius:50%;background:#4f5e6b;color:#f1ede6;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">DR</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#f1ede6">Dev Raman</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#918b81">@dev@mstdn.social · 40m</div>
+              <div style="font-size:14px;line-height:1.45;color:#f1ede6;margin-top:3px;text-wrap:pretty">Does the 2019 survey use the same transects, or were they moved after the storm?</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;border-top:1px solid #252320;padding-top:14px">
+            <div style="width:30px;height:30px;border-radius:50%;background:#6b5e4f;color:#f1ede6;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">MO</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#f1ede6">Mara Okonjo</span><span style="flex:none;padding:2px 7px;border-radius:999px;background:#252320;color:#918b81;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.09em;text-transform:uppercase">Author</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#918b81">@mara.paper.social · 12m</div>
+              <div style="font-size:14px;line-height:1.45;color:#f1ede6;margin-top:3px;text-wrap:pretty">Same transects. Thanks for reading. The survey data is linked at the end.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;border-top:1px solid #252320;padding-top:14px">
+            <div style="width:30px;height:30px;border-radius:50%;background:#6b4f4f;color:#f1ede6;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">LF</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#f1ede6">Lucía Ferrer</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#918b81">@lucia@fieldnotes.science · 8m</div>
+              <div style="font-size:14px;line-height:1.45;color:#f1ede6;margin-top:3px;text-wrap:pretty">The appendix maps are great. Printing these for the field class.</div>
+            </div>
+          </div>
+      </div>
+    </div>
+
+    <div id="1b" style="display:flex;flex-direction:column;gap:12px;width:420px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">1b</span><span style="font-size:14px;font-weight:600;color:#16150f">Outlined kicker</span><span style="font-size:13px;color:#807a6f">Post card byline</span></div>
+      <div style="background:#fffefb;border:1px solid #ddd8ce;padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1px solid #ddd8ce">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Replies to</span>
+          <span style="font-size:15px;font-weight:600;color:#16150f;line-height:1.3">How the shingle moves: a year of beach surveys</span>
+          <span style="font-size:12px;color:#807a6f">Mara Okonjo · mara.paper.social</span>
+        </div>
+          <div style="display:flex;gap:10px;">
+            <div style="width:30px;height:30px;border-radius:50%;background:#a9b7c4;color:#16150f;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">DR</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#16150f">Dev Raman</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">@dev@mstdn.social · 40m</div>
+              <div style="font-size:14px;line-height:1.45;color:#16150f;margin-top:3px;text-wrap:pretty">Does the 2019 survey use the same transects, or were they moved after the storm?</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;border-top:1px solid #ece8e0;padding-top:14px">
+            <div style="width:30px;height:30px;border-radius:50%;background:#c9b9a3;color:#16150f;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">MO</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#16150f">Mara Okonjo</span><span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f;border:1px solid #ddd8ce;border-radius:4px;padding:1px 4px">Author</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">@mara.paper.social · 12m</div>
+              <div style="font-size:14px;line-height:1.45;color:#16150f;margin-top:3px;text-wrap:pretty">Same transects. Thanks for reading. The survey data is linked at the end.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;border-top:1px solid #ece8e0;padding-top:14px">
+            <div style="width:30px;height:30px;border-radius:50%;background:#c4a9a9;color:#16150f;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">LF</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#16150f">Lucía Ferrer</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">@lucia@fieldnotes.science · 8m</div>
+              <div style="font-size:14px;line-height:1.45;color:#16150f;margin-top:3px;text-wrap:pretty">The appendix maps are great. Printing these for the field class.</div>
+            </div>
+          </div>
+      </div>
+      <div style="background:#191817;border:1px solid #2c2a27;padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1px solid #2c2a27">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:#918b81">Replies to</span>
+          <span style="font-size:15px;font-weight:600;color:#f1ede6;line-height:1.3">How the shingle moves: a year of beach surveys</span>
+          <span style="font-size:12px;color:#918b81">Mara Okonjo · mara.paper.social</span>
+        </div>
+          <div style="display:flex;gap:10px;">
+            <div style="width:30px;height:30px;border-radius:50%;background:#4f5e6b;color:#f1ede6;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">DR</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#f1ede6">Dev Raman</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#918b81">@dev@mstdn.social · 40m</div>
+              <div style="font-size:14px;line-height:1.45;color:#f1ede6;margin-top:3px;text-wrap:pretty">Does the 2019 survey use the same transects, or were they moved after the storm?</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;border-top:1px solid #252320;padding-top:14px">
+            <div style="width:30px;height:30px;border-radius:50%;background:#6b5e4f;color:#f1ede6;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">MO</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#f1ede6">Mara Okonjo</span><span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:#918b81;border:1px solid #2c2a27;border-radius:4px;padding:1px 4px">Author</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#918b81">@mara.paper.social · 12m</div>
+              <div style="font-size:14px;line-height:1.45;color:#f1ede6;margin-top:3px;text-wrap:pretty">Same transects. Thanks for reading. The survey data is linked at the end.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;border-top:1px solid #252320;padding-top:14px">
+            <div style="width:30px;height:30px;border-radius:50%;background:#6b4f4f;color:#f1ede6;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600">LF</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;align-items:center;gap:5px"><span style="font-size:12.5px;font-weight:700;color:#f1ede6">Lucía Ferrer</span></div>
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#918b81">@lucia@fieldnotes.science · 8m</div>
+              <div style="font-size:14px;line-height:1.45;color:#f1ede6;margin-top:3px;text-wrap:pretty">The appendix maps are great. Printing these for the field class.</div>
+            </div>
+          </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</x-dc>
+</body>
+</html>

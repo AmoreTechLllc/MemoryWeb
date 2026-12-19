@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-13.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<style>
+html,body{background:#dedad2}body{margin:0;min-height:100%;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#6364ff;text-decoration:none}a:hover{color:#4f50d6}
+input{font:inherit;color:inherit}
+input::placeholder{color:var(--ink2);opacity:.8}
+.fs::-webkit-scrollbar{width:0;height:0}
+.fs{scrollbar-width:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+@keyframes fFade{from{opacity:0}to{opacity:1}}
+@keyframes fRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fSheet{from{transform:translateY(101%)}to{transform:translateY(0)}}
+@keyframes fPop{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+@keyframes fDrift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes fNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+</style>
+</helmet>
+<section style="{{ secStyle }}">
+  <sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;max-width:1100px">
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:640px">
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <span style="font-family:Newsreader,serif;font-size:26px;font-weight:600;letter-spacing:-0.015em">Paper</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74">Onboarding · Guided</span>
+      </div>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#5d584f;text-wrap:pretty">A shorter path for new accounts: four chapters (Home, You, Feed, Ready) with a progress bar at the top. Rules fold into the home step, interests, packs and people share one screen, and each step fills in what it can: a handle from your name, typo fixes on email, the code from Mail, and a live read on how busy your timeline will be. Both phones are clickable; the chips under each jump to any step. Closed, Open, Tall, Book, Tabletop and Split View cover the iPhone Duo poses Apple lists in Designing for iPhone Duo: on iOS the status bar, Dynamic Island, Back and sheet Close move to a rail on the edge (left edge for the left app in Split View), tall open keeps horizontal bars, the open display splits into two panes, and when folded nothing you tap sits in the fold.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;background:#cec9bf;border-radius:9px;padding:2px">
+        <sc-for list="{{ devOpts }}" as="o" hint-placeholder-count="8"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      </div>
+      <div style="display:flex;background:#cec9bf;border-radius:9px;padding:2px">
+        <sc-for list="{{ themeOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      </div>
+    </div>
+  </div></sc-if>
+  <div style="display:flex;flex-wrap:wrap;gap:44px;align-items:flex-start">
+    <sc-for list="{{ phones }}" as="p" hint-placeholder-count="2">
+      <div style="{{ p.wrapStyle }}">
+        <sc-if value="{{ p.full }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:10px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;background:#16150f;color:#f2f0ea;border-radius:6px;padding:3px 7px">{{ p.tag }}</span>
+          <span style="font-size:16px;font-weight:600">{{ p.devName }}</span>
+        </div></sc-if>
+        <div style="{{ p.bezelStyle }}">
+          <div style="{{ p.screenStyle }}">
+            <sc-if value="{{ p.isStack }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ p.coverWrap }}">
+                <div onClick="{{ p.stackNext }}" role="button" aria-label="Next story" style="{{ p.stackArea }}">
+                  <sc-for list="{{ p.stackCards }}" as="h" hint-placeholder-count="4">
+                    <div style="{{ h.style }}">
+                      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 42%,rgba(0,0,0,.74) 100%);pointer-events:none"></div>
+                      <div style="{{ h.textStyle }}">
+                        <span style="display:inline-flex;align-items:center;padding:4px 8px;border-radius:6px;background:rgba(255,254,251,.94);color:#14120f;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;font-weight:500">{{ h.pub }}</span>
+                        <div style="font-family:Newsreader,serif;font-size:21px;line-height:1.15;font-weight:600;color:#fff;letter-spacing:-0.015em;text-wrap:pretty">{{ h.title }}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="flex:none;display:flex;justify-content:center;padding:0 24px 18px">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink2);animation:fRise .7s .3s ease both">Paper.</span>
+                </div>
+                <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px 30px">
+                  <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+                    <span style="font-family:Newsreader,serif;font-style:italic;font-size:52px;line-height:1;letter-spacing:-0.03em;white-space:nowrap">{{ p.helloWord }}</span>
+                    <span style="font-size:14px;line-height:1.4;color:var(--ink2);text-wrap:pretty">Stories people are reading today.</span>
+                  </div>
+                  <button onClick="{{ p.coverGo }}" aria-label="Get started" style="flex:none;width:60px;height:60px;border-radius:50%;border:none;background:var(--accent);color:#fffefb;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px -8px color-mix(in oklab, var(--accent) 70%, transparent)" style-active="transform:scale(0.96)"><i class="{{ p.arrowIco.cls }}" style="font-size:24px;line-height:1">{{ p.arrowIco.lig }}</i></button>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ p.isCollage }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ p.coverGo }}" role="button" aria-label="Begin" style="position:absolute;inset:0;z-index:4;overflow:hidden;cursor:pointer;background:var(--bg);animation:fFade .6s ease both">
+                <div style="{{ p.coverGrid }}">
+                  <sc-for list="{{ p.coverCols }}" as="col" hint-placeholder-count="3">
+                    <div style="{{ col.style }}">
+                      <sc-for list="{{ col.cards }}" as="c" hint-placeholder-count="6">
+                        <div style="{{ c.style }}">
+                          <sc-if value="{{ c.hasImg }}" hint-placeholder-val="{{ false }}"><div style="{{ c.imgStyle }}"></div></sc-if>
+                          <sc-if value="{{ c.hasText }}" hint-placeholder-val="{{ false }}"><span style="font-family:Newsreader,serif;font-size:16px;line-height:1.3;letter-spacing:-0.005em;text-wrap:pretty">{{ c.text }}</span></sc-if>
+                          <div style="display:flex;align-items:center;gap:7px;min-width:0"><span style="{{ c.face }}"></span><span style="{{ c.pill }}">{{ c.handle }}</span></div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="position:absolute;left:0;right:0;top:0;height:90px;background:linear-gradient(to bottom, var(--bg), transparent);pointer-events:none"></div>
+                <div style="position:absolute;left:0;right:0;bottom:0;height:66%;background:linear-gradient(to bottom, transparent, var(--bg) 46%);pointer-events:none"></div>
+                <div style="{{ p.coverFoot }}">
+                  <div style="{{ p.coverWord }}">{{ p.helloWord }}</div>
+                  <div style="display:flex;align-items:center;gap:8px;min-width:0;padding:5px 12px 5px 5px;border-radius:999px;background:var(--surface);box-shadow:0 2px 10px rgba(20,16,10,.08);animation:fRise .7s .3s ease both">
+                    <span style="{{ p.stackAv }}"></span>
+                    <span style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.stackWho }}</span>
+                    <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.032em;text-transform:uppercase;color:var(--ink2)">{{ p.stackMeta }}</span>
+                  </div>
+                  <div style="margin-top:18px;display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--accentIco);animation:fRise .7s .5s ease both"><i class="{{ p.upIco.cls }}" style="font-size:16px;line-height:1;animation:fNudge 1.8s ease-in-out infinite">{{ p.upIco.lig }}</i>Tap to begin</div>
+                </div>
+              </div>
+            </sc-if>
+            <div style="{{ p.statusStyle }}">
+              <span style="font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums">9:41</span>
+              <sc-if value="{{ p.hasIsland }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000"></span></sc-if>
+              <span style="display:flex;align-items:center;gap:5px">
+                <sc-if value="{{ p.isIos }}" hint-placeholder-val="{{ true }}"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-label="Signal"><rect x="0" y="7" width="3" height="4" rx="0.8"></rect><rect x="4.7" y="4.8" width="3" height="6.2" rx="0.8"></rect><rect x="9.4" y="2.4" width="3" height="8.6" rx="0.8"></rect><rect x="14" y="0" width="3" height="11" rx="0.8"></rect></svg></sc-if>
+                <i class="{{ p.stIco.cls }}" style="font-size:16px;line-height:1">{{ p.stIco.lig }}</i>
+                <sc-if value="{{ p.isAndroid }}" hint-placeholder-val="{{ false }}"><i class="material-symbols-rounded msf" aria-label="Signal" style="font-size:16px;line-height:1">signal_cellular_4_bar</i></sc-if>
+                <i class="{{ p.stBat.cls }}" style="{{ p.stBatStyle }}">{{ p.stBat.lig }}</i>
+              </span>
+            </div>
+            <div style="{{ p.rowStyle }}">
+            <sc-if value="{{ p.wide }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ p.asideStyle }}">
+                <div style="display:flex;align-items:center;gap:10px"><div style="{{ p.logoAv.box }}"><span style="{{ p.logoAv.letterStyle }}">{{ p.logoAv.letter }}</span></div><span style="font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.015em">Paper</span></div>
+                <div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:18px">
+                  <sc-if value="{{ p.aHero }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:18px;animation:fFade .5s ease both">
+                      <div style="display:flex"><sc-for list="{{ p.welAvs }}" as="w" hint-placeholder-count="3"><div style="{{ w.ring }}"><div style="{{ w.av.box }}"><sc-if value="{{ w.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ w.av.img }}" alt="" style="{{ w.av.imgStyle }}"></sc-if><sc-if value="{{ w.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ w.av.letterStyle }}">{{ w.av.letter }}</span></sc-if></div></div></sc-for></div>
+                      <div style="font-family:Newsreader,serif;font-size:68px;font-weight:600;line-height:.92;letter-spacing:-0.045em">Paper.</div>
+                      <div style="font-family:Newsreader,serif;font-style:italic;font-size:24px;line-height:1.22;letter-spacing:-0.01em;color:var(--ink2);text-wrap:balance">Bluesky and the fediverse, read together in one quiet timeline.</div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ p.aChapters }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column">
+                      <sc-for list="{{ p.chapters }}" as="c" hint-placeholder-count="4">
+                        <div style="display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--rule)">
+                          <span style="{{ c.numStyle }}"><sc-if value="{{ c.done }}" hint-placeholder-val="{{ false }}"><i class="{{ c.ico.cls }}" style="{{ c.icoStyle }}">{{ c.ico.lig }}</i></sc-if><sc-if value="{{ c.notDone }}" hint-placeholder-val="{{ true }}"><span>{{ c.num }}</span></sc-if></span>
+                          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+                            <span style="{{ c.nameStyle }}">{{ c.name }}</span>
+                            <sc-if value="{{ c.hasSteps }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ c.steps }}" as="s" hint-placeholder-count="3"><span style="{{ s.style }}">{{ s.label }}</span></sc-for></div></sc-if>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ p.aSignin }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:14px">
+                      <span style="font-family:Newsreader,serif;font-size:30px;font-weight:500;letter-spacing:-0.02em;line-height:1.1">Any of these work</span>
+                      <div style="display:flex;flex-direction:column">
+                        <sc-for list="{{ p.forms }}" as="f" hint-placeholder-count="3">
+                          <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--rule)">
+                            <div style="{{ f.av.box }}"><sc-if value="{{ f.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ f.av.img }}" alt="" style="{{ f.av.imgStyle }}"></sc-if><sc-if value="{{ f.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ f.av.letterStyle }}">{{ f.av.letter }}</span></sc-if></div>
+                            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;overflow-wrap:anywhere">{{ f.ex }}</span><span style="font-size:13px;color:var(--ink2)">{{ f.sub }}</span></div>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+                <sc-if value="{{ p.hasTip }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:10px;padding:12px 14px;border-radius:var(--groupR);background:var(--surface);font-size:14px;line-height:1.45;text-wrap:pretty;animation:fRise .35s ease both"><i class="{{ p.sparkIco.cls }}" style="flex:none;font-size:18px;line-height:1.2;color:var(--accentIco)">{{ p.sparkIco.lig }}</i><span>{{ p.tip }}</span></div>
+                </sc-if>
+              </div>
+            </sc-if>
+            <div style="{{ p.mainStyle }}">
+            <div style="flex:none;height:var(--navH);display:grid;grid-template-columns:92px minmax(0,1fr) 92px;align-items:center;padding:0 var(--navPad)">
+              <div style="display:flex">
+                <sc-if value="{{ p.canBack }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ p.back }}" aria-label="Back" style="{{ p.navBackStyle }}"><i class="{{ p.backIco.cls }}" style="{{ p.backIcoStyle }}">{{ p.backIco.lig }}</i><sc-if value="{{ p.isIos }}" hint-placeholder-val="{{ true }}"><span>Back</span></sc-if></button>
+                </sc-if>
+              </div>
+              <sc-if value="{{ p.hasProg }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:4px;animation:fFade .3s ease">
+                  <sc-for list="{{ p.prog }}" as="g" hint-placeholder-count="4"><span style="flex:1;height:4px;border-radius:2px;background:var(--rule);overflow:hidden;display:flex"><span style="{{ g.fill }}"></span></span></sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <div class="fs" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column">
+              <sc-if value="{{ p.hasHead }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:8px;padding:10px 24px 0;animation:fRise .35s ease both">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:var(--accentIco)">{{ p.kicker }}</span>
+                  <div style="font-family:Newsreader,serif;font-size:34px;line-height:1.08;font-weight:500;letter-spacing:-0.02em;text-wrap:balance">{{ p.title }}</div>
+                  <div style="font-size:var(--subS);line-height:1.45;color:var(--ink2);text-wrap:pretty">{{ p.desc }}</div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.welHero }}" hint-placeholder-val="{{ true }}">
+                <div style="flex:1;display:flex;flex-direction:column;padding:84px 28px 8px;animation:fFade .5s ease both">
+                  <div style="display:flex">
+                    <sc-for list="{{ p.welAvs }}" as="w" hint-placeholder-count="3"><div style="{{ w.ring }}"><div style="{{ w.av.box }}"><sc-if value="{{ w.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ w.av.img }}" alt="" style="{{ w.av.imgStyle }}"></sc-if><sc-if value="{{ w.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ w.av.letterStyle }}">{{ w.av.letter }}</span></sc-if></div></div></sc-for>
+                  </div>
+                  <div style="margin-top:30px;font-family:Newsreader,serif;font-size:80px;font-weight:600;line-height:.92;letter-spacing:-0.045em">Paper.</div>
+                  <div style="margin-top:18px;font-family:Newsreader,serif;font-style:italic;font-size:27px;line-height:1.2;letter-spacing:-0.01em;color:var(--ink2);text-wrap:balance">Bluesky and the fediverse, read together in one quiet timeline.</div>
+                  <div style="margin-top:auto;display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)"><span style="flex:1;height:1px;background:var(--rule)"></span>About three minutes<span style="flex:1;height:1px;background:var(--rule)"></span></div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isInterests }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:18px 18px 16px;display:flex;flex-direction:column;gap:20px;animation:fRise .4s .05s ease both">
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Topics</span>
+                    <div style="display:flex;flex-wrap:wrap;gap:7px">
+                      <sc-for list="{{ p.interests }}" as="t" hint-placeholder-count="38"><button onClick="{{ t.tap }}" style="{{ t.style }}" style-active="transform:scale(0.96)"><i class="{{ t.tIco.cls }}" style="font-size:15px;line-height:1">{{ t.tIco.lig }}</i><span>{{ t.label }}</span></button></sc-for>
+                    </div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Language</span>
+                    <div style="display:flex;flex-wrap:wrap;gap:7px">
+                      <sc-for list="{{ p.langs }}" as="t" hint-placeholder-count="6"><button onClick="{{ t.tap }}" style="{{ t.style }}" style-active="transform:scale(0.96)"><i class="{{ t.tIco.cls }}" style="font-size:15px;line-height:1">{{ t.tIco.lig }}</i><span>{{ t.label }}</span></button></sc-for>
+                    </div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Region · up to two</span>
+                    <div style="display:flex;flex-wrap:wrap;gap:7px">
+                      <sc-for list="{{ p.regions }}" as="t" hint-placeholder-count="6"><button onClick="{{ t.tap }}" style="{{ t.style }}" style-active="transform:scale(0.96)"><i class="{{ t.tIco.cls }}" style="font-size:15px;line-height:1">{{ t.tIco.lig }}</i><span>{{ t.label }}</span></button></sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isType }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 16px;display:flex;flex-direction:column;gap:18px;animation:fRise .4s .05s ease both">
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Where your account lives</span>
+                    <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                      <sc-for list="{{ p.nets }}" as="n" hint-placeholder-count="3">
+                        <button onClick="{{ n.tap }}" style="display:flex;align-items:center;gap:12px;padding:11px 16px;border:none;cursor:pointer;font-family:inherit;text-align:left;color:var(--ink);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 64px) 1px, var(--surface)">
+                          <div style="{{ n.av.box }}"><sc-if value="{{ n.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ n.av.img }}" alt="" style="{{ n.av.imgStyle }}"></sc-if><sc-if value="{{ n.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ n.av.letterStyle }}">{{ n.av.letter }}</span></sc-if></div>
+                          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ n.title }}</span><span style="font-size:13px;line-height:1.35;color:var(--ink2);text-wrap:pretty">{{ n.sub }}</span></div>
+                          <i class="{{ n.tick.cls }}" style="{{ n.tickStyle }}">{{ n.tick.lig }}</i>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isHome }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 16px;display:flex;flex-direction:column;gap:18px;animation:fRise .4s .05s ease both">
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                  <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">{{ p.recLabel }}</span>
+                  <button onClick="{{ p.openHost }}" style="display:flex;align-items:center;gap:14px;padding:14px 16px;border:none;border-radius:var(--groupR);background:var(--surface);color:var(--ink);cursor:pointer;font-family:inherit;text-align:left">
+                    <div style="{{ p.hostAv.box }}"><sc-if value="{{ p.hostAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.hostAv.img }}" alt="" style="{{ p.hostAv.imgStyle }}"></sc-if><sc-if value="{{ p.hostAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.hostAv.letterStyle }}">{{ p.hostAv.letter }}</span></sc-if></div>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px;font-weight:600">{{ p.host }}</span><span style="font-size:13px;line-height:1.35;color:var(--ink2)">{{ p.hostSub }}</span></div>
+                    <sc-if value="{{ p.hasAlts }}" hint-placeholder-val="{{ true }}"><span style="font-size:15px;font-weight:500;color:var(--accentIco)">Change</span></sc-if>
+                  </button>
+                  <span style="padding:0 16px;font-size:13px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ p.recWhy }}</span>
+                  </div>
+                  <sc-if value="{{ p.hasAlts }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">{{ p.altsLabel }}</span>
+                    <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                      <sc-for list="{{ p.alts }}" as="a" hint-placeholder-count="3">
+                        <button onClick="{{ a.tap }}" style="display:flex;align-items:center;gap:12px;padding:11px 16px;border:none;cursor:pointer;font-family:inherit;text-align:left;color:var(--ink);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 64px) 1px, var(--surface)">
+                          <div style="{{ a.av.box }}"><sc-if value="{{ a.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ a.av.img }}" alt="" style="{{ a.av.imgStyle }}"></sc-if><sc-if value="{{ a.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ a.av.letterStyle }}">{{ a.av.letter }}</span></sc-if></div>
+                          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;overflow-wrap:anywhere">{{ a.h }}</span><span style="font-size:13px;line-height:1.35;color:var(--ink2);text-wrap:pretty">{{ a.sub }}</span><span style="font-size:12.5px;line-height:1.35;color:var(--accentIco);text-wrap:pretty">{{ a.why }}</span></div>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </div>
+                  </sc-if>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">House rules</span>
+                    <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                      <sc-for list="{{ p.rules }}" as="r" hint-placeholder-count="3">
+                        <div style="display:flex;gap:14px;padding:12px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 50px) 1px, var(--surface)">
+                          <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accentIco);padding-top:2px">{{ r.n }}</span>
+                          <span style="font-size:15px;line-height:1.4;text-wrap:pretty">{{ r.t }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <sc-if value="{{ p.assist }}" hint-placeholder-val="{{ true }}">
+                    <button onClick="{{ p.openLearn }}" style="align-self:flex-start;display:flex;align-items:center;gap:8px;border:none;background:none;padding:4px 16px;cursor:pointer;font-family:inherit;font-size:15px;color:var(--accentIco)"><i class="{{ p.qIco.cls }}" style="font-size:18px;line-height:1">{{ p.qIco.lig }}</i>What’s a home server?</button>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isYou }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 16px;display:flex;flex-direction:column;gap:14px;animation:fRise .4s .05s ease both">
+                  <div style="position:relative;padding-bottom:30px">
+                    <button onClick="{{ p.bannerTap }}" aria-label="Choose a header image" style="{{ p.bannerStyle }}">
+                      <sc-if value="{{ p.noBanner }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;right:14px;top:12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--ink2)"><i class="{{ p.imgIco.cls }}" style="font-size:16px;line-height:1">{{ p.imgIco.lig }}</i>Add a header</span></sc-if>
+                    </button>
+                    <button onClick="{{ p.photoTap }}" aria-label="Choose a photo" style="{{ p.photoStyle }}">
+                      <sc-if value="{{ p.noPhoto }}" hint-placeholder-val="{{ true }}"><i class="{{ p.cam.cls }}" style="font-size:24px;color:var(--ink2)">{{ p.cam.lig }}</i></sc-if>
+                    </button>
+                    <span style="position:absolute;left:106px;bottom:4px;font-size:13px;line-height:1.4;color:var(--ink2)">Photo and header are optional.</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <label style="display:flex;align-items:center;gap:12px;padding:0 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface)"><span style="width:76px;flex:none;font-size:var(--bodyS)">Name</span><input value="{{ p.name }}" onChange="{{ p.setName }}" placeholder="Your name" style="flex:1;min-width:0;border:none;background:none;font-size:var(--bodyS);outline:none"></label>
+                    <label style="display:flex;align-items:center;gap:2px;padding:0 16px;min-height:var(--rowH);background:var(--surface)"><span style="width:76px;flex:none;font-size:var(--bodyS)">Handle</span><span style="color:var(--ink2);font-size:var(--bodyS)">@</span><input value="{{ p.handle }}" onChange="{{ p.setHandle }}" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0;border:none;background:none;font-size:var(--bodyS);outline:none"></label>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px;padding:0 16px;min-height:20px">
+                    <sc-if value="{{ p.hAvail }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)"><i class="{{ p.okIco.cls }}" style="{{ p.okStyle }}">{{ p.okIco.lig }}</i>{{ p.hNote }}</span></sc-if>
+                    <sc-if value="{{ p.hTaken }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:13px;color:#b3261e">That handle is taken. These are free:</span>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ p.sugg }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.tap }}" style="{{ s.style }}">{{ s.label }}</button></sc-for></div>
+                    </sc-if>
+                    <sc-if value="{{ p.hInvalid }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:#b3261e">Use 3 to 20 letters, numbers or hyphens.</span></sc-if>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Bio</span>
+                    <textarea value="{{ p.bio }}" onChange="{{ p.setBio }}" maxlength="{{ p.bioMax }}" rows="3" placeholder="{{ p.bioPh }}" style="width:100%;box-sizing:border-box;min-height:96px;resize:none;padding:12px 16px;border:none;border-radius:var(--groupR);background:var(--surface);color:var(--ink);font-family:inherit;font-size:var(--bodyS);line-height:1.4;outline:none"></textarea>
+                    <div style="display:flex;align-items:flex-start;gap:12px;padding:0 16px">
+                      <span style="flex:1;min-width:0;font-size:13px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ p.bioHint }}</span>
+                      <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2);padding-top:2px">{{ p.bioCount }}</span>
+                    </div>
+                  </div>
+                  <sc-if value="{{ p.assist }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+                      <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">How you’ll appear</span>
+                      <div style="display:flex;gap:12px;padding:14px 16px;border-radius:var(--groupR);background:var(--surface)">
+                        <div style="{{ p.meAv.box }}"><sc-if value="{{ p.meAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.meAv.letterStyle }}">{{ p.meAv.letter }}</span></sc-if></div>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+                          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px"><span style="font-size:15px;font-weight:600">{{ p.nameShown }}</span><span style="{{ p.pillStyle }}">{{ p.hFull }}</span></div>
+                          <span style="font-family:Newsreader,serif;font-size:17px;line-height:1.35;text-wrap:pretty;overflow-wrap:anywhere"><sc-for list="{{ p.bioShownRuns }}" as="r" hint-placeholder-count="1"><span style="{{ r.style }}">{{ r.t }}</span></sc-for></span>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isAccount }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 16px;display:flex;flex-direction:column;gap:12px;animation:fRise .4s .05s ease both">
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <label style="display:flex;align-items:center;gap:12px;padding:0 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface)"><span style="width:92px;flex:none;font-size:var(--bodyS)">Email</span><input value="{{ p.email }}" onChange="{{ p.setEmail }}" placeholder="name@example.com" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0;border:none;background:none;font-size:var(--bodyS);outline:none;text-align:right"></label>
+                    <label style="display:flex;align-items:center;gap:12px;padding:0 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface)"><span style="width:92px;flex:none;font-size:var(--bodyS)">Password</span><input type="password" value="{{ p.npw }}" onChange="{{ p.setNpw }}" placeholder="8 characters or more" style="flex:1;min-width:0;border:none;background:none;font-size:var(--bodyS);outline:none;text-align:right"></label>
+                    <div style="display:flex;align-items:center;gap:10px;padding:0 16px;min-height:var(--rowH);background:var(--surface)"><span style="width:92px;flex:none;font-size:var(--bodyS)">Age</span><span style="flex:1;text-align:right;font-size:var(--bodyS);color:var(--ink2)">18 or over</span><i class="{{ p.lockIco.cls }}" style="font-size:16px;line-height:1;color:var(--ink2)">{{ p.lockIco.lig }}</i></div>
+                  </div>
+                  <sc-if value="{{ p.hasTypo }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ p.fixTypo }}" style="display:flex;align-items:center;gap:10px;padding:11px 14px;border:none;border-radius:var(--groupR);background:color-mix(in oklab, var(--accent) 10%, var(--surface));color:var(--ink);cursor:pointer;font-family:inherit;text-align:left;font-size:14px;line-height:1.35;animation:fRise .3s ease both">
+                      <i class="{{ p.sparkIco.cls }}" style="font-size:18px;line-height:1;color:var(--accentIco)">{{ p.sparkIco.lig }}</i>
+                      <span style="flex:1">Did you mean <b>{{ p.typoFix }}</b>?</span>
+                      <span style="font-weight:600;color:var(--accentIco)">Fix</span>
+                    </button>
+                  </sc-if>
+                  <sc-if value="{{ p.assist }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-direction:column;gap:6px;padding:4px 16px 0">
+                      <div style="display:flex;gap:4px"><sc-for list="{{ p.strength }}" as="s" hint-placeholder-count="4"><span style="{{ s.style }}"></span></sc-for></div>
+                      <span style="font-size:13px;color:var(--ink2)">{{ p.strengthLabel }}</span>
+                    </div>
+                  </sc-if>
+                  <p style="margin:0;padding:0 16px;font-size:13px;line-height:1.45;color:var(--ink2);text-wrap:pretty">{{ p.ageNote }} By continuing you agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isVerify }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:24px 18px 16px;display:flex;flex-direction:column;gap:14px;animation:fRise .4s .05s ease both">
+                  <input value="{{ p.code }}" onChange="{{ p.setCode }}" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" style="width:100%;height:68px;text-align:center;border:none;border-radius:var(--groupR);background:var(--surface);font-family:'IBM Plex Mono',monospace;font-size:30px;letter-spacing:0.42em;padding-left:0.42em;outline:none">
+                  <sc-if value="{{ p.showAutofill }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ p.autofill }}" style="align-self:center;display:flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;font-family:inherit;font-size:15px;animation:fRise .35s .2s ease both">
+                      <i class="{{ p.mailIco.cls }}" style="font-size:18px;line-height:1;color:var(--accentIco)">{{ p.mailIco.lig }}</i>
+                      <span>From Mail</span><span style="font-family:'IBM Plex Mono',monospace;font-weight:500;letter-spacing:0.1em">482107</span>
+                    </button>
+                  </sc-if>
+                  <sc-if value="{{ p.codeDone }}" hint-placeholder-val="{{ false }}"><span style="align-self:center;display:flex;align-items:center;gap:6px;font-size:14px;animation:fFade .2s ease"><i class="{{ p.okIco.cls }}" style="{{ p.okStyle }}">{{ p.okIco.lig }}</i>Email confirmed</span></sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isFeed }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:18px 18px 16px;display:flex;flex-direction:column;gap:12px;animation:fRise .4s .05s ease both">
+                  <sc-if value="{{ p.noInts }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:7px">
+                    <sc-for list="{{ p.interests }}" as="t" hint-placeholder-count="38"><button onClick="{{ t.tap }}" style="{{ t.style }}" style-active="transform:scale(0.96)"><i class="{{ t.tIco.cls }}" style="font-size:15px;line-height:1">{{ t.tIco.lig }}</i><span>{{ t.label }}</span></button></sc-for>
+                  </div></sc-if>
+                  <sc-if value="{{ p.assist }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:var(--groupR);background:var(--surface);margin-top:6px">
+                      <div style="display:flex;align-items:center;gap:12px">
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-family:Newsreader,serif;font-size:20px;font-weight:500;letter-spacing:-0.01em">{{ p.meterLabel }}</span><span style="font-size:13px;color:var(--ink2);text-wrap:pretty">{{ p.meterSub }}</span></div>
+                        <sc-if value="{{ p.canFollowAll }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.followAll }}" style="{{ p.followAllStyle }}">Follow all</button></sc-if>
+                      </div>
+                      <div style="display:flex;gap:4px"><sc-for list="{{ p.meter }}" as="m" hint-placeholder-count="3"><span style="{{ m.style }}"></span></sc-for></div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ p.hasPacks }}" hint-placeholder-val="{{ true }}">
+                    <span style="padding:8px 16px 0;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">{{ p.packHead }}</span>
+                    <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                      <sc-for list="{{ p.packs }}" as="k" hint-placeholder-count="2">
+                        <div style="display:flex;align-items:center;gap:12px;padding:12px 14px 12px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface)">
+                          <div style="display:flex;flex:none"><sc-for list="{{ k.faces }}" as="f" hint-placeholder-count="3"><span style="{{ f.style }}"></span></sc-for></div>
+                          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-family:Newsreader,serif;font-size:17px;font-weight:600;letter-spacing:-0.01em;line-height:1.2">{{ k.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ k.meta }}</span></div>
+                          <button onClick="{{ k.tap }}" style="{{ k.btnStyle }}">{{ k.btn }}</button>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ p.hasPeople }}" hint-placeholder-val="{{ true }}">
+                    <span style="padding:8px 16px 0;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">People</span>
+                    <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                      <sc-for list="{{ p.people }}" as="u" hint-placeholder-count="4">
+                        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px 10px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 72px) 1px, var(--surface)">
+                          <div style="{{ u.face.box }}"></div>
+                          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ u.name }}</span><span style="font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ u.handle }}</span><span style="font-size:12px;color:var(--ink2)">{{ u.why }}</span></div>
+                          <button aria-label="{{ u.label }}" onClick="{{ u.tap }}" style="{{ u.style }}"><i class="{{ u.icon.cls }}" style="font-size:16px">{{ u.icon.lig }}</i></button>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ p.noInts }}" hint-placeholder-val="{{ false }}"><span style="padding:24px 16px;text-align:center;font-size:14px;color:var(--ink2)">Pick a topic to see suggestions.</span></sc-if>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isTouches }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 16px;display:flex;flex-direction:column;gap:8px;animation:fRise .4s .05s ease both">
+                  <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Appearance</span>
+                  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+                    <sc-for list="{{ p.themes }}" as="t" hint-placeholder-count="3">
+                      <button onClick="{{ t.tap }}" aria-label="{{ t.label }}" style="{{ t.style }}"><span style="{{ t.sw }}"><span style="{{ t.bar }}"></span><span style="{{ t.line }}"></span><span style="{{ t.line2 }}"></span></span><span style="font-size:13px;font-weight:600">{{ t.label }}</span></button>
+                    </sc-for>
+                  </div>
+                  <span style="padding:14px 16px 0;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Accent</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 6px">
+                    <sc-for list="{{ p.accents }}" as="a" hint-placeholder-count="6">
+                      <button onClick="{{ a.tap }}" aria-label="{{ a.label }}" style="{{ a.style }}"><span style="{{ a.dot }}"></span></button>
+                    </sc-for>
+                  </div>
+                  </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isSafety }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 16px;display:flex;flex-direction:column;gap:8px;animation:fRise .4s .05s ease both">
+                  <span style="padding:0 16px 0;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Sensitive media</span>
+                  <div style="display:flex;background:var(--chip);border-radius:10px;padding:3px"><sc-for list="{{ p.mediaSegs }}" as="sg" hint-placeholder-count="3"><button onClick="{{ sg.pick }}" style="{{ sg.style }}">{{ sg.label }}</button></sc-for></div>
+                  <span style="padding:0 16px;font-size:13px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ p.mediaNote }}</span>
+                  <span style="padding:14px 16px 0;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Content warnings</span>
+                  <div style="display:flex;background:var(--chip);border-radius:10px;padding:3px"><sc-for list="{{ p.cwSegs }}" as="sg" hint-placeholder-count="2"><button onClick="{{ sg.pick }}" style="{{ sg.style }}">{{ sg.label }}</button></sc-for></div>
+                  <span style="padding:0 16px;font-size:13px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ p.cwNote }}</span>
+                  <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px 0">
+                    <span style="font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Keyword filters</span>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ p.kwCount }}</span>
+                  </div>
+                  <span style="padding:0 16px 4px;font-size:13px;line-height:1.4;color:var(--ink2);text-wrap:pretty">Filter a word, phrase or whole topic. Smart matching also catches related words, so “Spoilers” covers “finale” and #spoilers too.</span>
+                  <div style="display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 16px;border-radius:999px;background:var(--surface)">
+                    <i class="{{ p.kwIco.cls }}" style="flex:none;font-size:18px;line-height:1;color:var(--ink2)">{{ p.kwIco.lig }}</i>
+                    <input value="{{ p.kwDraft }}" onChange="{{ p.setKwDraft }}" onKeyDown="{{ p.kwKey }}" placeholder="Add a word, phrase or topic" style="flex:1;min-width:0;height:100%;border:none;background:none;outline:none;font-size:var(--bodyS)">
+                    <button onClick="{{ p.kwAdd }}" style="{{ p.kwAddStyle }}">Add</button>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:4px">
+                    <sc-for list="{{ p.kwList }}" as="k" hint-placeholder-count="1">
+                      <div style="display:flex;align-items:center;gap:2px">
+                        <button onClick="{{ k.open }}" style="{{ k.style }}"><i class="{{ k.ico.cls }}" style="font-size:15px;line-height:1">{{ k.ico.lig }}</i>{{ k.t }}</button>
+                        <button onClick="{{ k.remove }}" aria-label="{{ k.rmLabel }}" style="width:32px;height:32px;border:none;background:none;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center"><i class="{{ p.xIco.cls }}" style="font-size:15px;line-height:1">{{ p.xIco.lig }}</i></button>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ p.hasSugg }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                      <span style="font-size:13px;color:var(--ink2);padding-right:2px">Suggested</span>
+                      <sc-for list="{{ p.sugg }}" as="g" hint-placeholder-count="5">
+                        <button onClick="{{ g.add }}" style="display:flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 11px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--ink);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer"><i class="{{ g.ico.cls }}" style="font-size:15px;line-height:1">{{ g.ico.lig }}</i>{{ g.t }}</button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ p.kwHasOpen }}" hint-placeholder-val="{{ true }}">
+                    <div style="margin-top:6px;display:flex;flex-direction:column;gap:16px;padding:16px;border-radius:var(--groupR);background:var(--surface)">
+                      <div style="display:flex;align-items:center;gap:10px"><i class="{{ p.kwIco.cls }}" style="font-size:20px;line-height:1;color:var(--ink2)">{{ p.kwIco.lig }}</i><span style="font-size:18px;font-weight:600">{{ p.kwO.t }}</span></div>
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <span style="font-size:13px;font-weight:600">Also matches</span>
+                        <div style="display:flex;flex-wrap:wrap;gap:6px">
+                          <sc-for list="{{ p.kwTerms }}" as="t" hint-placeholder-count="5">
+                            <button onClick="{{ t.tap }}" style="{{ t.style }}"><sc-if value="{{ t.on }}" hint-placeholder-val="{{ true }}"><i class="{{ p.checkSm.cls }}" style="font-size:13px;line-height:1">{{ p.checkSm.lig }}</i></sc-if>{{ t.t }}</button>
+                          </sc-for>
+                        </div>
+                        <span style="font-size:12px;color:var(--ink2)">Tap a term to leave it out.</span>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <span style="font-size:13px;font-weight:600">When a post matches</span>
+                        <div style="display:flex;background:var(--chip);border-radius:10px;padding:3px"><sc-for list="{{ p.actSegs }}" as="sg" hint-placeholder-count="3"><button onClick="{{ sg.pick }}" style="{{ sg.style }}">{{ sg.label }}</button></sc-for></div>
+                        <span style="font-size:12.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ p.actNote }}</span>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">Look in</span><div style="display:flex;background:var(--chip);border-radius:10px;padding:3px"><sc-for list="{{ p.lookSegs }}" as="sg" hint-placeholder-count="2"><button onClick="{{ sg.pick }}" style="{{ sg.style }}">{{ sg.label }}</button></sc-for></div></div>
+                      <div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600">Duration</span><div style="display:flex;background:var(--chip);border-radius:10px;padding:3px"><sc-for list="{{ p.durSegs }}" as="sg" hint-placeholder-count="4"><button onClick="{{ sg.pick }}" style="{{ sg.style }}">{{ sg.label }}</button></sc-for></div></div>
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <span style="font-size:13px;font-weight:600">Apply in</span>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px">
+                          <sc-for list="{{ p.ctxChips }}" as="c" hint-placeholder-count="5">
+                            <button onClick="{{ c.tap }}" style="{{ c.style }}"><i class="{{ c.ico.cls }}" style="font-size:14px;line-height:1">{{ c.ico.lig }}</i>{{ c.label }}</button>
+                          </sc-for>
+                        </div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;background:var(--bg);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                        <sc-for list="{{ p.kwOpts }}" as="n" hint-placeholder-count="3">
+                      <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 52px) 1px, var(--bg)">
+                        <i class="{{ n.ico.cls }}" style="flex:none;width:24px;text-align:center;font-size:20px;line-height:1;color:var(--ink2)">{{ n.ico.lig }}</i>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:var(--bodyS);line-height:1.3">{{ n.label }}</span><sc-if value="{{ n.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--ink2);line-height:1.35">{{ n.sub }}</span></sc-if></div>
+                        <button onClick="{{ n.tap }}" aria-label="{{ n.label }}" style="{{ n.track }}"><span style="{{ n.knob }}"></span></button>
+                      </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <span style="padding:14px 16px 0;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Requests</span>
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <sc-for list="{{ p.followRows }}" as="n" hint-placeholder-count="1">
+                      <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 52px) 1px, var(--surface)">
+                        <i class="{{ n.ico.cls }}" style="flex:none;width:24px;text-align:center;font-size:20px;line-height:1;color:var(--ink2)">{{ n.ico.lig }}</i>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:var(--bodyS);line-height:1.3">{{ n.label }}</span><sc-if value="{{ n.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--ink2);line-height:1.35">{{ n.sub }}</span></sc-if></div>
+                        <button onClick="{{ n.tap }}" aria-label="{{ n.label }}" style="{{ n.track }}"><span style="{{ n.knob }}"></span></button>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ p.followNote }}" hint-placeholder-val="{{ false }}"><span style="padding:0 16px;font-size:13px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ p.followNote }}</span></sc-if>
+                  <span style="padding:14px 16px 0;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Who can reach you</span>
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <sc-for list="{{ p.reachRows }}" as="n" hint-placeholder-count="3">
+                      <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 52px) 1px, var(--surface)">
+                        <i class="{{ n.ico.cls }}" style="flex:none;width:24px;text-align:center;font-size:20px;line-height:1;color:var(--ink2)">{{ n.ico.lig }}</i>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:var(--bodyS);line-height:1.3">{{ n.label }}</span><sc-if value="{{ n.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--ink2);line-height:1.35">{{ n.sub }}</span></sc-if></div>
+                        <button onClick="{{ n.tap }}" aria-label="{{ n.label }}" style="{{ n.track }}"><span style="{{ n.knob }}"></span></button>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="margin-top:8px;display:flex;gap:12px;padding:14px 16px;border-radius:var(--groupR);background:var(--surface)">
+                    <i class="{{ p.modIco.cls }}" style="flex:none;font-size:20px;line-height:1.2;color:var(--ink2)">{{ p.modIco.lig }}</i>
+                    <span style="font-size:14px;line-height:1.45;text-wrap:pretty">{{ p.modNote }}</span>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isNotify }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 16px;display:flex;flex-direction:column;gap:8px;animation:fRise .4s .05s ease both">
+                  <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Notify me about</span>
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <sc-for list="{{ p.notif }}" as="n" hint-placeholder-count="3">
+                      <div style="display:flex;align-items:center;gap:12px;padding:0 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface)">
+                        <span style="flex:1;font-size:var(--bodyS)">{{ n.label }}</span>
+                        <button onClick="{{ n.tap }}" aria-label="{{ n.label }}" style="{{ n.track }}"><span style="{{ n.knob }}"></span></button>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <span style="padding:6px 16px 0;font-size:13px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ p.notifFoot }}</span>
+                                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isSignin }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:24px 18px 0;display:flex;flex-direction:column;gap:12px;animation:fRise .4s .05s ease both">
+                  <input value="{{ p.idv }}" onChange="{{ p.setIdv }}" placeholder="Handle or email" autocapitalize="none" spellcheck="false" style="height:54px;padding:0 16px;border:none;border-radius:var(--groupR);background:var(--surface);font-size:var(--bodyS);outline:none">
+                  <div style="display:flex;align-items:center;gap:10px;padding:0 4px;min-height:36px">
+                    <sc-if value="{{ p.detHas }}" hint-placeholder-val="{{ true }}"><div style="{{ p.detAv.box }}"><sc-if value="{{ p.detAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.detAv.img }}" alt="" style="{{ p.detAv.imgStyle }}"></sc-if><sc-if value="{{ p.detAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.detAv.letterStyle }}">{{ p.detAv.letter }}</span></sc-if></div></sc-if>
+                    <div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:13px;font-weight:600">{{ p.detLabel }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.02em;color:var(--ink2)">{{ p.detSub }}</span></div>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isPw }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;gap:12px;animation:fRise .4s .05s ease both">
+                  <div style="align-self:flex-start;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--chip)"><div style="{{ p.detAv.box }}"><sc-if value="{{ p.detAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.detAv.img }}" alt="" style="{{ p.detAv.imgStyle }}"></sc-if><sc-if value="{{ p.detAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.detAv.letterStyle }}">{{ p.detAv.letter }}</span></sc-if></div><span style="font-size:14px;font-weight:500">{{ p.who }}</span></div>
+                  <input type="password" value="{{ p.pw }}" onChange="{{ p.setPw }}" placeholder="Password" style="height:54px;padding:0 16px;border:none;border-radius:var(--groupR);background:var(--surface);font-size:var(--bodyS);outline:none">
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isDone }}" hint-placeholder-val="{{ false }}">
+                <div style="flex:1;display:flex;flex-direction:column;padding:28px 18px 24px;gap:22px">
+                  <div style="display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;padding:0 6px;animation:fRise .45s ease both">
+                    <div style="font-family:Newsreader,serif;font-size:34px;line-height:1.06;font-weight:500;letter-spacing:-0.022em;text-wrap:balance">{{ p.doneTitle }}</div>
+                    <div style="font-size:var(--subS);line-height:1.45;color:var(--ink2);text-wrap:pretty;max-width:320px">{{ p.doneDesc }}</div>
+                  </div>
+                  <sc-if value="{{ p.isNew }}" hint-placeholder-val="{{ true }}">
+                    <div style="align-self:center;width:100%;max-width:400px;display:flex;flex-direction:column;background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:0 1px 0 var(--rule), 0 18px 40px -22px rgba(20,16,10,.35);animation:fRise .5s .1s ease both">
+                      <div style="{{ p.cardBanner }}">
+                        <span style="position:absolute;right:12px;top:12px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 4px;border-radius:999px;background:color-mix(in oklab, var(--surface) 90%, transparent);font-size:12.5px;font-weight:600;color:var(--ink)">
+                          <span style="{{ p.cardHostAv.box }}"><sc-if value="{{ p.cardHostAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.cardHostAv.img }}" alt="" style="{{ p.cardHostAv.imgStyle }}"></sc-if><sc-if value="{{ p.cardHostAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.cardHostAv.letterStyle }}">{{ p.cardHostAv.letter }}</span></sc-if></span>{{ p.cardHost }}
+                        </span>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:12px;padding:0 18px 16px">
+                        <div style="position:relative;z-index:1;margin-top:-40px;align-self:flex-start;border-radius:50%;box-shadow:0 0 0 4px var(--surface);display:flex"><div style="{{ p.cardAv.box }}"><sc-if value="{{ p.cardAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.cardAv.letterStyle }}">{{ p.cardAv.letter }}</span></sc-if></div></div>
+                        <div style="display:flex;flex-direction:column;gap:3px">
+                          <span style="font-family:Newsreader,serif;font-size:24px;font-weight:600;letter-spacing:-0.015em;line-height:1.15">{{ p.nameShown }}</span>
+                          <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink2);overflow-wrap:anywhere">{{ p.hFull }}</span>
+                        </div>
+                        <sc-if value="{{ p.hasBio }}" hint-placeholder-val="{{ true }}">
+                          <span style="font-size:15px;line-height:1.45;text-wrap:pretty;overflow-wrap:anywhere"><sc-for list="{{ p.bioRuns }}" as="r" hint-placeholder-count="1"><span style="{{ r.style }}">{{ r.t }}</span></sc-for></span>
+                        </sc-if>
+                        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:12px;border-top:1px solid var(--rule)">
+                          <sc-for list="{{ p.cardStats }}" as="s" hint-placeholder-count="3">
+                            <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:20px;font-weight:600;font-variant-numeric:tabular-nums">{{ s.n }}</span><span style="font-size:12.5px;line-height:1.3;color:var(--ink2)">{{ s.label }}</span></div>
+                          </sc-for>
+                        </div>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 18px;background:color-mix(in oklab, var(--ink) 4%, var(--surface));border-top:1px solid var(--rule)">
+                        <sc-for list="{{ p.cardPrefs }}" as="f" hint-placeholder-count="2">
+                          <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)"><i class="{{ f.icon.cls }}" style="font-size:15px;line-height:1">{{ f.icon.lig }}</i>{{ f.label }}</span>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <div style="flex:1"></div>
+                  <button onClick="{{ p.doneGo }}" aria-label="Go to your timeline" style="align-self:center;flex:none;width:52px;height:52px;border-radius:50%;border:none;background:var(--accent);color:#fffefb;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px -8px color-mix(in oklab, var(--accent) 70%, transparent);animation:fRise .5s .25s ease both" style-active="transform:scale(0.96)"><i class="{{ p.arrowIco.cls }}" style="font-size:21px;line-height:1">{{ p.arrowIco.lig }}</i></button>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ p.isEnd }}" hint-placeholder-val="{{ false }}">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:repeating-linear-gradient(135deg, var(--bg) 0 10px, var(--hair) 10px 20px)">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Paper v3 home timeline opens here</span>
+                  <button onClick="{{ p.restart }}" style="border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer">Restart flow</button>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{ p.hasBar }}" hint-placeholder-val="{{ true }}">
+              <div style="{{ p.barStyle }}">
+                <sc-if value="{{ p.hasPrimary }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.primaryRun }}" style="{{ p.primaryStyle }}" style-active="transform:scale(0.98)">{{ p.primary }}</button></sc-if>
+                <sc-if value="{{ p.hasLink }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.linkRun }}" style="{{ p.linkStyle }}">{{ p.link }}</button></sc-if>
+              </div>
+            </sc-if>
+            <div style="{{ p.homeBarStyle }}"><span style="{{ p.homeIndStyle }}"></span></div>
+
+            <sc-if value="{{ p.ovAny }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ p.ovClose }}" style="position:absolute;inset:0;z-index:20;background:rgba(10,9,8,.42);animation:fFade .2s ease"></div>
+            </sc-if>
+            <sc-if value="{{ p.ovHost }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;z-index:21;border-radius:var(--sheetR) var(--sheetR) 0 0;background:var(--bg);padding:10px 18px 34px;display:flex;flex-direction:column;gap:14px;animation:fSheet .3s cubic-bezier(.2,.8,.2,1) both">
+                <span style="align-self:center;width:36px;height:5px;border-radius:3px;background:var(--rule)"></span>
+                <div style="display:flex;flex-direction:column;gap:4px;padding:0 6px"><span style="font-family:Newsreader,serif;font-size:24px;font-weight:500;letter-spacing:-0.01em">Choose a home</span><span style="font-size:13px;color:var(--ink2)">Your handle and posts live here. You can move later.</span></div>
+                <div style="display:flex;flex-direction:column;background:var(--surface);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                  <sc-for list="{{ p.hosts }}" as="h" hint-placeholder-count="4">
+                    <button onClick="{{ h.tap }}" style="display:flex;align-items:center;gap:12px;padding:11px 16px;border:none;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 66px) 1px, var(--surface);color:var(--ink);text-align:left;cursor:pointer;font-family:inherit">
+                      <div style="{{ h.av.box }}"><sc-if value="{{ h.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ h.av.img }}" alt="" style="{{ h.av.imgStyle }}"></sc-if><sc-if value="{{ h.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ h.av.letterStyle }}">{{ h.av.letter }}</span></sc-if></div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:15px;font-weight:600">{{ h.h }}</span><span style="font-size:13px;color:var(--ink2)">{{ h.sub }}</span></div>
+                      <i class="{{ h.tick.cls }}" style="{{ h.tickStyle }}">{{ h.tick.lig }}</i>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ p.ovLearn }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;z-index:21;border-radius:var(--sheetR) var(--sheetR) 0 0;background:var(--surface);padding:10px 24px 40px;display:flex;flex-direction:column;gap:16px;animation:fSheet .3s cubic-bezier(.2,.8,.2,1) both">
+                <span style="align-self:center;width:36px;height:5px;border-radius:3px;background:var(--rule)"></span>
+                <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:Newsreader,serif;font-size:24px;font-weight:500">What’s a home server?</span><span style="font-size:15px;line-height:1.5;color:var(--ink2)">The server that keeps your account, stores your posts and sets the rules you sign up to. Whichever you pick, you can follow and reply to people on any other server.</span></div>
+                <div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:Newsreader,serif;font-size:24px;font-weight:500">Can I change it later?</span><span style="font-size:15px;line-height:1.5;color:var(--ink2)">Yes. You can move your account to another home in Settings and bring your followers with you.</span></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ p.ovDlg }}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{ p.isIos }}" hint-placeholder-val="{{ true }}">
+                <div style="position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;height:fit-content;z-index:21;width:270px;border-radius:14px;background:var(--surface);overflow:hidden;text-align:center;animation:fPop .22s ease both">
+                  <div style="padding:19px 16px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:17px;font-weight:600;line-height:1.3">{{ p.dlgTitle }}</span><span style="font-size:13px;line-height:1.4">{{ p.dlgBody }}</span></div>
+                  <div style="display:flex;border-top:1px solid var(--rule)"><button onClick="{{ p.dlgNo }}" style="flex:1;height:44px;border:none;border-right:1px solid var(--rule);background:none;color:var(--accentIco);font-size:17px;cursor:pointer">{{ p.dlgNoLabel }}</button><button onClick="{{ p.dlgYes }}" style="flex:1;height:44px;border:none;background:none;color:var(--accentIco);font-size:17px;font-weight:600;cursor:pointer">{{ p.dlgYesLabel }}</button></div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isAndroid }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;left:24px;right:24px;top:0;bottom:0;margin:auto 0;height:fit-content;z-index:21;border-radius:28px;background:var(--surface);padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;animation:fPop .22s ease both">
+                  <i class="{{ p.dlgIco.cls }}" style="font-size:24px;color:var(--accentIco)">{{ p.dlgIco.lig }}</i>
+                  <span style="font-size:22px;line-height:1.3">{{ p.dlgTitle }}</span>
+                  <div style="width:100%;display:flex;flex-direction:column;gap:8px"><button onClick="{{ p.dlgYes }}" style="height:44px;border:none;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;font-weight:500;cursor:pointer">{{ p.dlgYesLabel }}</button><button onClick="{{ p.dlgNo }}" style="height:44px;border:none;border-radius:999px;background:var(--chip);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer">{{ p.dlgNoLabel }}</button></div>
+                </div>
+              </sc-if>
+            </sc-if>
+            </div>
+            <sc-if value="{{ p.hasRail }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ p.railStyle }}">
+                <sc-if value="{{ p.railIsland }}" hint-placeholder-val="{{ false }}"><span style="width:30px;height:74px;border-radius:16px;background:#000;display:flex;justify-content:center;padding-top:10px"><span style="width:10px;height:10px;border-radius:50%;background:#1b2230"></span></span></sc-if>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+                  <span style="font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">9:41</span>
+                  <span style="width:40px;height:40px;border-radius:50%;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><i class="{{ p.stIco.cls }}" style="font-size:12px;line-height:1">{{ p.stIco.lig }}</i><i class="{{ p.stBat.cls }}" style="font-size:17px;line-height:1">{{ p.stBat.lig }}</i></span>
+                </div>
+                <sc-if value="{{ p.railBack }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.railRun }}" aria-label="{{ p.railLabel }}" style="width:44px;height:44px;border-radius:50%;border:none;background:var(--surface);color:var(--accentIco);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)"><i class="{{ p.railIco.cls }}" style="font-size:20px;font-weight:600;line-height:1">{{ p.railIco.lig }}</i></button></sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{ p.isSplit }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ p.otherStyle }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Second app in Split View</span></div>
+            </sc-if>
+            </div>
+            <sc-if value="{{ p.isFold }}" hint-placeholder-val="{{ false }}"><span style="{{ p.foldStyle }}"></span></sc-if>
+          </div>
+        </div>
+        <sc-if value="{{ p.full }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ p.lanes }}" as="ln" hint-placeholder-count="2">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74;width:58px">{{ ln.name }}</span>
+              <sc-for list="{{ ln.steps }}" as="st" hint-placeholder-count="6"><button onClick="{{ st.jump }}" style="{{ st.style }}">{{ st.label }}</button></sc-for>
+            </div>
+          </sc-for>
+          <button onClick="{{ p.restart }}" style="align-self:flex-start;border:none;background:none;padding:4px 0;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#6364ff">Restart</button>
+        </div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dim&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light' | 'dim' | 'dark'&quot;},&quot;device&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;phone&quot;,&quot;closed&quot;,&quot;open&quot;,&quot;tall&quot;,&quot;book&quot;,&quot;tabletop&quot;,&quot;split&quot;,&quot;desktop&quot;],&quot;default&quot;:&quot;phone&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;cover&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;by flow&quot;,&quot;stack&quot;,&quot;collage&quot;],&quot;default&quot;:&quot;by flow&quot;,&quot;tsType&quot;:&quot;'by flow' | 'stack' | 'collage'&quot;},&quot;assist&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behaviour&quot;},&quot;bare&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;boolean&quot;},&quot;os&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;'ios' | 'android'&quot;},&quot;lane&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;number&quot;},&quot;step&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;number&quot;},&quot;overlay&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;string&quot;},&quot;onDone&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;(r: {os: string, data: object}) => void&quot;}}">
+class Component extends DCLogic {
+  state = { theme: null, ph: {} };
+  ICON_MAP = {"i-Photography":["camera","camera_fill","photo_camera"],"i-Science":["lightbulb","lightbulb_fill","science"],"i-Books & Literature":["book","book_fill","menu_book"],"i-TV & Film":["tv","tv_fill","movie"],"i-Music":["music_note",null,"music_note"],"i-Sports":["stopwatch","stopwatch_fill","sports_soccer"],"i-Food":["cart","cart_fill","restaurant"],"i-Climate":["cloud_sun","cloud_sun_fill","eco"],"i-Design":["rectangle_3_offgrid","rectangle_3_offgrid_fill","design_services"],"i-Politics":["flag","flag_fill","account_balance"],"i-Art":["paintbrush","paintbrush_fill","palette"],"i-Tech":["device_laptop",null,"devices"],"i-NBA":["sportscourt","sportscourt_fill","sports_basketball"],"i-NFL":["sportscourt","sportscourt_fill","sports_football"],"i-Parenting":["person_2","person_2_fill","family_restroom"],"i-Anime":["star","star_fill","animation"],"i-AI":["wand_stars","wand_stars_inverse","auto_awesome"],"i-World News":["globe",null,"public"],"i-Apple":["logo_apple",null,"phone_iphone"],"i-Console Gaming":["gamecontroller","gamecontroller_fill","sports_esports"],"i-PC Gaming":["desktopcomputer",null,"computer"],"i-Open Source":["chevron_left_slash_chevron_right",null,"code"],"i-K-Pop":["music_mic",null,"mic"],"i-Entertainment":["ticket","ticket_fill","theater_comedy"],"i-Fashion":["bag","bag_fill","checkroom"],"i-Leisure & Travel":["airplane",null,"flight"],"i-Fitness":["bolt","bolt_fill","fitness_center"],"i-Mental Health":["heart","heart_fill","self_improvement"],"i-Pets & Wildlife":["hare","hare_fill","pets"],"i-Academia":["graduationcap","graduationcap_fill","school"],"i-Business & Finance":["money_dollar_circle","money_dollar_circle_fill","payments"],"i-Cars & EVs":["car_fill",null,"directions_car"],"i-Crafts & DIY":["hammer","hammer_fill","construction"],"i-History":["clock","clock_fill","history_edu"],"i-Beauty":["sparkles",null,"face_retouching_natural"],"i-Social Media":["bubble_left_bubble_right","bubble_left_bubble_right_fill","forum"],"i-Open Social Web":["antenna_radiowaves_left_right",null,"hub"],"i-WWE":["rosette",null,"military_tech"],"t-spoilers":["film","film_fill","movie"],"t-elections":["flag","flag_fill","how_to_vote"],"t-crypto":["bitcoin",null,"currency_bitcoin"],"t-diet talk":["flame","flame_fill","scale"],"t-true crime":["search",null,"policy"],"t-sports scores":["sportscourt","sportscourt_fill","sports_score"],"bell-slash":["bell_slash","bell_slash_fill","notifications_off"],"circle-half":["circle_lefthalf_fill",null,"contrast"],"image":["photo","photo_fill","image"],"user":["person","person_fill","person"],"user-plus":["person_badge_plus","person_badge_plus_fill","person_add"],"user-check":["person_crop_circle_badge_checkmark","person_crop_circle_badge_checkmark","how_to_reg"],"users":["person_2","person_2_fill","group"],"lock":["lock","lock_fill","lock"],"bell":["bell","bell_fill","notifications"],"envelope-simple":["envelope","envelope_fill","mail"],"sparkle":["sparkles","sparkles","auto_awesome"],"funnel":["line_horizontal_3_decrease","line_horizontal_3_decrease","filter_list"],"plus":["plus",null,"add"],"text-aa":["textformat_size",null,"format_size"],"quotes":["text_quote",null,"format_quote"],"check":["checkmark",null,"check"],"arrow-right":["arrow_right",null,"arrow_forward"],"chevron-up":["chevron_up",null,"keyboard_arrow_up"],"x":["xmark",null,"close"],"check-circle":["checkmark_circle","checkmark_circle_fill","check_circle"],"circle":["circle",null,"radio_button_unchecked"],"caret-left":["chevron_left",null,"arrow_back"],"camera-rotate":["camera_rotate","camera_rotate_fill","flip_camera_ios"],"question":["question_circle",null,"help"],"pencil-simple":["pencil",null,"edit"],"hourglass":["hourglass","hourglass","hourglass_top"],"wifi-high":["wifi",null,"wifi"],"battery-full":["battery_100",null,"battery_full"]};
+  ico(os, name, fill) { const e = this.ICON_MAP[name]; if (!e) return { cls: '', lig: '' }; if (os === 'ios') return { cls: 'f7-icons', lig: (fill && e[1]) ? e[1] : e[0] }; return { cls: 'material-symbols-rounded' + (fill ? ' msf' : ''), lig: e[2] }; }
+  PAL = { light: { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#807a6f', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--chip': '#e9e5dc' },
+    dim: { '--bg': '#191c22', '--surface': '#242830', '--ink': '#f3f1ed', '--ink2': '#b3b4ba', '--rule': '#3b414c', '--hair': '#2e333c', '--chip': '#30353f' },
+    dark: { '--bg': '#101114', '--surface': '#131418', '--ink': '#f2efe9', '--ink2': '#a4a6ad', '--rule': '#2e3038', '--hair': '#212329', '--chip': '#1f2126' } };
+  LANES = [['Create', ['cover', 'welcome', 'type', 'interests', 'home', 'account', 'verify', 'you', 'feed', 'safety', 'notify', 'touches', 'done']], ['Sign in', ['cover', 'welcome', 'signin', 'pw', 'done']]];
+  LBL = { cover: 'Cover', welcome: 'Welcome', type: 'Account', interests: 'Interests', home: 'Home', you: 'You', account: 'Details', verify: 'Verify', feed: 'Feed', safety: 'Safety', notify: 'Alerts', touches: 'Touches', done: 'Done', signin: 'Handle', pw: 'Password' };
+  CH = { type: [0, 1 / 3], interests: [0, 2 / 3], home: [0, 1], account: [1, 1 / 3], verify: [1, 2 / 3], you: [1, 1], feed: [2, 0.5], safety: [2, 1], notify: [3, 1 / 3], touches: [3, 2 / 3], done: [3, 1] };
+  CHN = ['Home', 'You', 'Feed', 'Ready'];
+  HOSTS = [['papersns.social', 'paper', 'Paper · reaches the ATmosphere and the fediverse', 'the Paper team'], ['bsky.social', 'bsky', 'ATmosphere · run by Bluesky', 'Bluesky'], ['blacksky.app', 'blacksky', 'ATmosphere · community-run', 'Blacksky']];
+  NETS = [['paper', 'Paper', 'One account on Bluesky and Mastodon', 'paper'], ['atmo', 'ATmosphere', 'Bluesky, Blacksky and other AT Protocol hosts', 'bsky'], ['fedi', 'Fediverse', 'Mastodon servers with open sign-ups, from joinmastodon.org', 'masto']];
+  CATS = { tech: ['Tech', 'AI', 'Open Source', 'Apple', 'Open Social Web', 'Social Media'], academia: ['Academia', 'Science', 'History'], art: ['Art', 'Design', 'Photography', 'Crafts & DIY', 'Fashion', 'Beauty'], music: ['Music', 'K-Pop'], games: ['Console Gaming', 'PC Gaming', 'Anime'], journalism: ['World News', 'Politics', 'Local news'], activism: ['Climate'], books: ['Books & Literature'], food: ['Food'], sports: ['Sports', 'NBA', 'NFL', 'WWE'] };
+  LCODE = { 'English': 'en', 'Español': 'es', 'Français': 'fr', 'Deutsch': 'de', 'Português': 'pt', '日本語': 'ja' };
+  RCODE = { 'Europe': 'europe', 'North America': 'north_america', 'Latin America': 'south_america', 'Asia': 'asia', 'Africa': 'africa', 'Oceania': 'oceania' };
+  // fallback until api.joinmastodon.org/servers loads (same source Phanpy uses): [domain, language, region, categories, users, approval]
+  FEDI0 = [['mastodon.social', 'en', '', ['general'], 921100, false], ['mstdn.social', 'en', '', ['general'], 176523, true], ['mastodon.world', 'en', '', ['general'], 147073, true], ['universeodon.com', 'en', 'north_america', ['general'], 69193, true], ['social.vivaldi.net', 'en', 'europe', ['general'], 21985, false],
+    ['techhub.social', 'en', 'north_america', ['tech'], 68982, true], ['infosec.exchange', 'en', 'north_america', ['tech'], 45935, true], ['hachyderm.io', 'en', 'north_america', ['tech'], 41664, true], ['mathstodon.xyz', 'en', 'europe', ['tech'], 12158, true], ['mastodon.gamedev.place', 'en', 'europe', ['games', 'tech'], 0, true],
+    ['fediscience.org', 'en', 'europe', ['academia'], 0, true], ['mapstodon.space', 'en', 'europe', ['academia', 'tech'], 1476, true], ['sunny.garden', 'en', 'north_america', ['art', 'music'], 0, true], ['metalhead.club', 'de', 'europe', ['music'], 5082, true], ['flipboard.social', 'en', 'north_america', ['journalism'], 0, true], ['climatejustice.social', 'en', '', ['activism'], 9429, true],
+    ['mastodonapp.uk', 'en', 'europe', ['regional', 'general'], 68336, true], ['mstdn.ca', 'en', 'north_america', ['regional'], 32508, false], ['mastodon.au', 'en', 'oceania', ['regional'], 24670, false],
+    ['piaille.fr', 'fr', 'europe', ['general'], 20538, true], ['pouet.chapril.org', 'fr', 'europe', ['general'], 4437, false], ['troet.cafe', 'de', 'europe', ['general'], 36270, true], ['masto.es', 'es', 'europe', ['general'], 14663, true], ['tkz.one', 'es', 'europe', ['games', 'general'], 23303, false], ['mast.lat', 'es', 'south_america', ['general'], 2231, false],
+    ['masto.pt', 'pt', 'europe', ['regional'], 5897, true], ['organica.social', 'pt', 'south_america', ['regional'], 0, false], ['mstdn.jp', 'ja', 'asia', ['general'], 305939, true]];
+  loadInstances() { const KEY = 'paper-guided-instances-v2', DAY = 864e5;
+    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.t < DAY && c.list.length) return this.setState({ jm: c.list }); } catch (e) {}
+    fetch('https://api.joinmastodon.org/servers').then(r => r.json()).then(rows => { const list = rows.filter(r => r && r.domain && !r.approval_required).map(r => [r.domain.toLowerCase(), r.language || (r.languages || [])[0] || '', r.region || '', r.categories || [r.category].filter(Boolean), r.total_users || 0, !!r.approval_required]);
+      if (!list.length) return; this.setState({ jm: list }); try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), list })); } catch (e) {} }).catch(() => {}); }
+  COLL = { 'Photography': 'Fediverse photographers', 'Local news': 'Local newsrooms', 'Science': 'Scientists on Mastodon', 'Books': 'Bookstodon', 'TV & Film': 'Film & TV people', 'Music': 'Musicians on the fediverse', 'Sports': 'Sports fans', 'Food': 'Cooks & food writers', 'Climate': 'Climate voices', 'Design': 'Designers', 'Politics': 'Politics & policy', 'Art': 'Mastoart', 'Tech': 'Tech people', 'NBA': 'Basketball', 'NFL': 'Football', 'Parenting': 'Parents', 'Anime': 'Anime & manga', 'AI': 'AI researchers', 'World News': 'World news', 'Apple': 'Apple & Mac folks', 'Console Gaming': 'Console gamers', 'PC Gaming': 'PC gamers', 'Open Source': 'FOSS maintainers', 'K-Pop': 'K-Pop fans', 'Entertainment': 'Pop culture', 'Fashion': 'Fashion & style', 'Leisure & Travel': 'Travel', 'Fitness': 'Fitness', 'Mental Health': 'Mental health', 'Pets & Wildlife': 'Pets & wildlife' };
+  MCOLL = { 'Photography': ['Foto e Video su Mastodon', '@foto@mastodon.uno', 58, ['@mattiagiovanetti@mastodon.uno', '@saveriophoto@mastodon.uno']],
+    'Tech': ['Tech News', '@vidrir@gamepad.club', 10, ['@arstechnica@mastodon.social', '@verge@mastodon.social']],
+    'Console Gaming': ['Tech News', '@vidrir@gamepad.club', 10, ['@boilingsteam@mastodon.cloud', '@techmeme@techhub.social']],
+    'Open Source': ['Slop-free FOSS', '@catsalad@infosec.exchange', 59, ['@codeberg@social.anoxinon.de', '@forgejo@floss.social']],
+    'World News': ['EU & International Medias', '@viacampesinabe@mastodon.social', 140, ['@mediapart@mediapart.social', '@disclose@mastodon.social']],
+    'Politics': ['Technocritique francophone', '@deltasupernova@framapiaf.org', 6, ['@eff@mastodon.social', '@laquadrature@mamot.fr']],
+    'Art': ['Zine Makers', '@soapdisch@mastodon.art', 51, ['@bearina@sunny.garden', '@randomgaygirl@mastodon.social']],
+    'Design': ['Zine Makers', '@soapdisch@mastodon.art', 51, ['@bearina@sunny.garden', '@jenni@nrw.social']],
+    'Music': ['Mastodon Creative Musicians and Music Lovers', 'Randulo.com', null, ['musicians-1', 'musicians-2']],
+    'Leisure & Travel': ['Travel and Tourism Connections on Mastodon', 'Michel - Travel Notes', null, ['travel-1', 'travel-2']],
+    'Food': ['Società, viaggi, costumi, cibo', '@vanityfair@mastodon.uno', 35, ['@ricette@mastodon.uno', '@lemillericette@mastodon.uno']],
+    'Fitness': ['RandoVelo', '@randovelo@mastodon.social', 97, ['@molembike@mastodon.social', '@randovelo@pixelfed.social']],
+    'Sports': ['Calcio', '@calcio@mastodon.uno', 29, ['@calcioestero@mastodon.uno', '@nazionalecalcio@mastodon.uno']],
+    'Entertainment': ['Ultimate Comic Book Starter Pack', 'VIKINGS vs SAMURAI', null, ['comics-1', 'comics-2']],
+    'Science': ['Biodiversity, Natural Science & Research', 'WiNoDa Knowledge Lab', null, ['winoda-1', 'winoda-2']],
+    'Books': ['Cultura', '@cultura@mastodon.uno', 56, ['@libri@mastodon.uno', '@morsidilibri@mastodon.uno']],
+    'Anime': ['Webcomic Artists', '', null, ['webcomics-1', 'webcomics-2']],
+    'Local news': ['Mikronytt', '@gauteweb@mikrobloggen.no', 8, ['@nyheter@mikrobloggen.no', '@slips@mikrobloggen.no']],
+    'Climate': ['Agroecology • Peasant Agriculture', '@viacampesinabe@mastodon.social', 31, ['@ecvc@climatejustice.global', '@defendingundrop@mastodon.social']] };
+  MCOLL_X = { 'AI': ['The Forkiverse Top Accounts', '', null, ['forkiverse-1', 'forkiverse-2']], 'Apple': ['Key People/Accounts To Follow On The Fediverse', '', null, ['keypeople-1', 'keypeople-2']] };
+  MPEOPLE = { 'Photography': ['Pixelfed|@pixelfed@pixelfed.social', 'National Geographic|@NationalGeographic@flipboard.com'], 'Tech': ['The Verge|@theverge@flipboard.com', 'TechCrunch|@Techcrunch@flipboard.com', 'Engadget|@Engadget@flipboard.com', 'Ars Technica|@arstechnica@mastodon.social'],
+    'Science': ['National Geographic|@NationalGeographic@flipboard.com', 'Popular Science|@PopularScience@flipboard.com'], 'Pets & Wildlife': ['National Geographic|@NationalGeographic@flipboard.com'], 'Design': ['Dwell|@Dwell@flipboard.com'],
+    'Local news': ['Flipboard News Desk|@thenewsdesk@flipboard.com', 'USA TODAY|@USAToday@flipboard.com'], 'NBA': ['Basketball Network|@BasketballNet@flipboard.com', 'Kelly Dwyer on Hoops|@index@kdonhoops.com', 'Last Night, In Basketball|@jadubin5@lastnightinbasketball.com'],
+    'NFL': ['Bleacher Nation|@BleacherNation@flipboard.com'], 'Apple': ['CNET|@cnet@flipboard.com', 'The Verge|@theverge@flipboard.com'], 'Entertainment': ['HuffPost|@huffingtonpost@flipboard.com'], 'Console Gaming': ['Boiling Steam|@boilingsteam@mastodon.cloud'], 'PC Gaming': ['Boiling Steam|@boilingsteam@mastodon.cloud'],
+    'Open Source': ['Mastodon|@Mastodon@mastodon.social', 'Codeberg|@codeberg@social.anoxinon.de', 'Forgejo|@forgejo@floss.social'], 'World News': ['BBC News|@BBCNews@flipboard.com', 'NPR|@npr@flipboard.com', 'The New York Times|@newyorktimes@flipboard.com', 'Mediapart|@mediapart@mediapart.social'], 'Politics': ['Flipboard Politics Desk|@ElectionCentral@flipboard.com', 'CNN|@CNN@flipboard.com', 'EFF|@eff@mastodon.social'], 'Art': ['soapdisch|@soapdisch@mastodon.art'],
+    'Leisure & Travel': ['Bob the Traveler|@bobthetraveler@mastodon.world'], 'Fitness': ['RandoVelo|@randovelo@mastodon.social'], 'Sports': ['Bleacher Nation|@BleacherNation@flipboard.com', 'Basketball Network|@BasketballNet@flipboard.com'], 'Books': ['Cultura|@cultura@mastodon.uno'],  'AI': ['Techmeme|@techmeme@techhub.social'] };
+  LANGS = ['English', 'Español', 'Français', 'Deutsch', 'Português', '日本語'];
+  REGIONS = ['Europe', 'North America', 'Latin America', 'Asia', 'Africa', 'Oceania'];
+  rec(d, nk) { const i = d.ints || {}, regs = d.regions || [];
+    const own = h => { const X = this.HOSTS.find(x => x[0] === h); return { h, sub: X[2], avf: s => this.av(X[1], s) }; };
+    if (nk === 'paper') return [{ ...own('papersns.social'), why: 'Paper’s own server. Your posts reach the ATmosphere and the fediverse.' }];
+    if (nk === 'atmo') return [{ ...own('bsky.social'), why: 'Bluesky’s own host, the largest on the ATmosphere.' }, { ...own('blacksky.app'), why: 'Community-run, with its own moderation.' }];
+    const lc = this.LCODE[d.lang] || 'en', rc = regs.map(r => this.RCODE[r]), LN = Object.fromEntries(Object.entries(this.LCODE).map(([k, v]) => [v, k])), RN = Object.fromEntries(Object.entries(this.RCODE).map(([k, v]) => [v, k]));
+    const lab = { tech: 'Tech', academia: 'Research', art: 'Art', music: 'Music', games: 'Games', journalism: 'News', activism: 'Activism', books: 'Books', food: 'Food', sports: 'Sports', general: 'General', regional: 'Regional', lgbt: 'LGBTQ+', furry: 'Furry', hobby: 'Hobbies', humor: 'Humour' };
+    const pool = (this.state.jm || this.FEDI0).filter(x => !x[5]), pickedT = d.skipInts ? [] : Object.keys(i).filter(t => i[t]);
+    const miss = pickedT.filter(t => !pool.some(x => x[1] === lc && x[3].some(c => (this.CATS[c] || []).includes(t))));
+    return pool.map(([h, l, rg, cats, u, ap], n) => {
+      const mi = d.skipInts ? [] : cats.flatMap(c => (this.CATS[c] || []).filter(t => i[t])), lm = l === lc, rm = rg && rc.includes(rg);
+      const local = cats.includes('regional'), score = mi.length * 8 + (lm ? 3 : -8) + (rm ? (local ? 0.5 : 2) : 0) - (local ? 1.5 : 0) + Math.min(0.5, Math.log10(u + 10) / 12) - n * 0.0001;
+      const parts = [mi.slice(0, 2).join(' and '), lm ? LN[l] : '', rm ? RN[rg] : ''].filter(Boolean);
+      return { h, score, sub: 'Fediverse · ' + cats.map(c => lab[c] || c).slice(0, 2).join(', ') , avf: s => h === 'mastodon.social' ? this.av('masto', s) : this.av('letter', s, { ch: h.charAt(0).toUpperCase() }), why: (parts.length ? 'Matches ' + parts.join(' · ') + '.' : 'A large general server.') + (!mi.length && miss.length ? ' No open server matches ' + miss.slice(0, 2).join(' or ') + ' yet.' : '') }; }).sort((x, y) => y.score - x.score).slice(0, 30); }
+  TAKEN = ['ada', 'mara', 'sam', 'news', 'paper'];
+  TYPOS = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.co': 'gmail.com', 'hotmial.com': 'hotmail.com', 'outlok.com': 'outlook.com', 'yahooo.com': 'yahoo.com', 'icloud.co': 'icloud.com', 'protonmail.co': 'protonmail.com', 'proton.m': 'proton.me' };
+  INTERESTS = ['Photography', 'Science', 'Books & Literature', 'TV & Film', 'Music', 'Sports', 'Food', 'Climate', 'Design', 'Politics', 'Art', 'Tech', 'NBA', 'NFL', 'Parenting', 'Anime', 'AI', 'World News', 'Apple', 'Console Gaming', 'PC Gaming', 'Open Source', 'K-Pop', 'Entertainment', 'Fashion', 'Leisure & Travel', 'Fitness', 'Mental Health', 'Pets & Wildlife', 'Academia', 'Business & Finance', 'Cars & EVs', 'Crafts & DIY', 'History', 'Beauty', 'Social Media', 'Open Social Web', 'WWE'];
+  SUG = {
+    'Photography': [['Priya Raman|@priyaraman.photo|micah', 'Della Nwankwo|@della@photog.social|notionists|1'], 'Film photographers|Della Nwankwo|18'],
+    'Science': [['Steve Haroz|@steveharoz.com|adventurer'], 'Astronomy community|@astro.paper.art|24'],
+    'Books & Literature': [['Dana Whitfield|@dana@writing.exposed|open-peeps'], 'Book lovers, authors and publishers|Clarabelle|31'],
+    'TV & Film': [['Robert Daniels|@812filmreviews.com|avataaars'], 'Film Critic Starter Pack|@tyburr.bsky.social|12'],
+    'Music': [['Aya Mori|@aya@musician.social|notionists'], 'Music Writers|@aya@musician.social|20'],
+    'Design': [['Theo Park|@theopark.paper.art|avataaars'], 'Type & Layout|@theopark.paper.art|16'],
+    'Climate': [['Elin Berg|@elinberg.bsky.social|open-peeps'], 'Climate Solutions experts|@elinberg.bsky.social|27'],
+    'Tech': [['Omar Siddiqui|@omar@hachyderm.io|adventurer'], 'Starter pack for developers|@omar@hachyderm.io|40'],
+    'Food': [['Greer Jackson|@food.greerjacksonbooks.com|micah'], 'Pro Food Writers|@nadia@cooking.social|22'],
+    'Sports': [['Josh Landon|@joshlandon.bsky.social|adventurer'], 'Sports on Bluesky|@joshlandon.bsky.social|35'],
+    'Art': [['Hana Kim|@hanakim.art|micah'], 'Dark Surrealists|@bsky.art|19'],
+    'Politics': [['Ruth Adeyemi|@ruthadeyemi.bsky.social|open-peeps'], 'Politics reporters|@ruthadeyemi.bsky.social|30'],
+    'NBA': [['Marcus Bell|@marcusbell.bsky.social|adventurer'], 'NBA writers|@marcusbell.bsky.social|25'],
+    'NFL': [['Kyle Ortega|@kyleortega.bsky.social|avataaars'], 'NFL on Paper|@kyleortega.bsky.social|28'],
+    'Parenting': [['Lena Fischer|@lena@mastodon.social|micah'], 'Parents of Paper|@lena@mastodon.social|14'],
+    'Anime': [['Ren Takahashi|@ren@mstdn.jp|notionists'], 'Anime fans|@ren@mstdn.jp|22'],
+    'AI': [['Nadia Haddad|@nadia@hachyderm.io|adventurer'], 'AI researchers|@nadia@hachyderm.io|33'],
+    'World News': [['Tomas Varga|@tomasvarga.bsky.social|open-peeps'], 'Foreign correspondents|@tomasvarga.bsky.social|26'],
+    'Apple': [['Jess Moreno|@jessmoreno.paper.art|avataaars'], 'Apple watchers|@jessmoreno.paper.art|18'],
+    'Console Gaming': [['Dev Patel|@devpatel.bsky.social|adventurer'], 'Console gamers|@devpatel.bsky.social|21'],
+    'PC Gaming': [['Ilya Petrov|@ilya@mastodon.gamedev.place|notionists'], 'PC gaming|@ilya@mastodon.gamedev.place|19'],
+    'Open Source': [['Sofia Lindqvist|@sofia@fosstodon.org|micah'], 'Open source maintainers|@sofia@fosstodon.org|36'],
+    'K-Pop': [['Min-ji Seo|@minjiseo.bsky.social|notionists'], 'K-Pop fans|@minjiseo.bsky.social|24'],
+    'Entertainment': [['Chloe Grant|@chloegrant.bsky.social|avataaars'], 'Entertainment writers|@chloegrant.bsky.social|20'],
+    'Fashion': [['Amara Okafor|@amaraokafor.paper.art|micah'], 'Fashion & style|@amaraokafor.paper.art|17'],
+    'Leisure & Travel': [['Luca Romano|@luca@mastodon.social|adventurer'], 'Travel writers|@luca@mastodon.social|23'],
+    'Fitness': [['Jordan Hale|@jordanhale.bsky.social|open-peeps'], 'Runners and lifters|@jordanhale.bsky.social|18'],
+    'Mental Health': [['Priscilla Dunn|@priscilladunn.bsky.social|notionists'], 'Mental health voices|@priscilladunn.bsky.social|15'],
+    'Pets & Wildlife': [['Owen Price|@owenprice.bsky.social|micah'], 'Pets and wildlife|@owenprice.bsky.social|29'],
+    'Academia': [['Helen Achebe|@helen@scholar.social|open-peeps'], 'Academics on Paper|@helen@scholar.social|38'],
+    'Business & Finance': [['Victor Lam|@victorlam.bsky.social|avataaars'], 'Markets and money|@victorlam.bsky.social|24'],
+    'Cars & EVs': [['Rosa Delgado|@rosadelgado.bsky.social|adventurer'], 'Cars and EVs|@rosadelgado.bsky.social|19'],
+    'Crafts & DIY': [['Maggie Thorne|@maggie@craftodon.social|micah'], 'Makers and crafters|@maggie@craftodon.social|21'],
+    'History': [['Felix Adler|@felixadler.bsky.social|notionists'], 'Historians|@felixadler.bsky.social|27'],
+    'Beauty': [['Zara Malik|@zaramalik.papersns.social|micah'], 'Beauty creators|@zaramalik.papersns.social|16'],
+    'Social Media': [['Ben Carter|@bencarter.bsky.social|avataaars'], 'Social media watchers|@bencarter.bsky.social|20'],
+    'Open Social Web': [['Iris Novak|@iris@mastodon.social|open-peeps'], 'Open social web builders|@iris@mastodon.social|32'],
+    'WWE': [['Tony Reyes|@tonyreyes.bsky.social|adventurer'], 'Wrestling fans|@tonyreyes.bsky.social|22']
+  };
+  faceUrl(style, seed) { if (/^(https?:|assets\/)/.test(style)) return style; const f = String(seed).replace(/[^\w.-]+/g, '_'), all = (this.state.avIdx || {})[style];
+    if (!all || all.includes(f)) return 'assets/avatars/' + style + '/' + f + '.svg';
+    const ok = all.filter(n => /[a-z]{3}/i.test(n) && !/^_?\d/.test(n)); let x = 0; for (const c of f) x = (x * 31 + c.charCodeAt(0)) >>> 0;
+    return 'assets/avatars/' + style + '/' + (ok[x % ok.length] || all[0]) + '.svg'; }
+  // fallback until api.fedidb.org/v1/popular-accounts loads: [name, webfinger, avatar, followers, bio]
+  POP0 = [['Mastodon', '@Mastodon@mastodon.social', 'f8/f8aecc1099ea48f54cd54b2941e717e05184eabe_w2d73rru.png', 878839, 'Open source social network, open social web'],
+    ['Pixelfed', '@pixelfed@pixelfed.social', 'fa/fa9ba3d3284597eef69f1e91bfc90ab48cb02dd8_auvrwk60.png', 435254, 'Photo sharing, photography, open source'],
+    ['Eugen Rochko', '@Gargron@mastodon.social', '74/741882e6557573a7162354fbc2debefb8ef4919c_o6j4wamp.png', 381402, 'Mastodon founder. Film photography, prog metal music, Dota 2'],
+    ['Robert Reich', '@rbreich@masto.ai', '66/66ae5357edd04b1f32836df265383d791c7dac5e_8rtehc25.jpg', 303469, 'Berkeley professor, former Secretary of Labor. Politics'],
+    ['Fedi.Tips', '@FediTips@social.growyourown.services', 'd1/d1307e6f272e447f8ae8395e8851a67034c96659_a9hocjof.png', 234686, 'Tips on using Mastodon and the fediverse, open social web'],
+    ['Ars Technica', '@arstechnica@mastodon.social', '7b/7b389c31972a3ffe79265141f9998885433b76f8_9wjnr7ht.png', 234360, 'Tech news, reviews and analysis'],
+    ['ProPublica', '@ProPublica@newsie.social', 'fd/fd957556578904ad7abfc1b154ba1e70569074a8_wv2ymudp.png', 188818, 'Investigative journalism, news, politics'],
+    ['European Commission', '@EUCommission@ec.social-network.europa.eu', 'b8/b81c47f3aedc240dfe7a023abd9b41dba16aece3_ptnsws8o.png', 164719, 'News from the European Commission, politics, world news'],
+    ['Molly White', '@molly0xfff@hachyderm.io', 'b1/b1b8f00551ca9336e6fb508e626240d77a62fe40_fc0eslxl.jpg', 134272, 'Crypto researcher and critic, software engineer, tech'],
+    ['War and Peas', '@warandpeas@mastodon.social', 'e9/e9ef6cc7e0771a8d2246387777699379dbb21647_osqkb7x9.jpg', 123798, 'Comics, art'],
+    ['nixCraft', '@nixCraft@mastodon.social', '3a/3ae93fa72ced1b00cd05543eb025e5d160f9a452_3wu1ps2a.jpg', 122945, 'Linux, open source software, programming, tech'],
+    ['Electronic Frontier Foundation', '@eff@mastodon.social', 'fd/fd5a6eb547290aaf6e8676a1541abe47430cdb09_cjhw36wx.png', 121892, 'Privacy and free speech online, tech, politics'],
+    ['Internet Archive', '@internetarchive@mastodon.archive.org', '2f/2fb1a79c661bc7258f28b8996a5e67da3a68fb81_cj5o3zzt.jpg', 110423, 'Library preserving web pages, books, movies and audio, history'],
+    ['Greta Thunberg', '@gretathunberg@mastodon.nu', 'e0/e07790fbebae5783bc3efcd1c6bd8b5d4da6a434_rmxn78b9.png', 102828, 'Climate justice activist'],
+    ['Cory Doctorow', '@pluralistic@mamot.fr', '5b/5bcaaa92718e86727516f1fb06f34bfc2d8da9fb_idjysfkl.png', 77414, 'Author, books, tech, politics'],
+    ['John Gruber', '@gruber@mastodon.social', 'ca/ca70f164f54f1e7da3cb265f6382795a5f3a450e_qjtvai6n.png', 57801, 'Daring Fireball, Apple, tech, design'],
+    ['Rolling Stone', '@RollingStone@mstdn.social', 'f4/f466c5ca59128c62be5545ad8f43a061e1f26d8d_oligbqxc.jpg', 56816, 'Music news, TV and film, culture'],
+    ['Abandoned America', '@AbandonedAmerica@mastodon.social', 'b5/b50f125ead35da9514a7fc17705da3d635419739_lhlv0qti.jpg', 57873, 'Photography of ruins, history'],
+    ['Star Trek Minus Context', '@nocontexttrek@mastodon.social', '15/15176c8850104aecfeee06c99752d91a4c026650_mito14l9.jpg', 53246, 'Star Trek, TV and film, space, science'],
+    ['Wonder of Science', '@wonderofscience@mastodon.social', '03/0384dc768c944b8f374a751918f6723e0bf895d6_ypc0nqpx.jpg', 63348, 'Science, astronomy, nature'],
+    ['David Revoy', '@davidrevoy@framapiaf.org', '0b/0b7f6178d296d48714388b3c5d2062b5c4d421e2_zwoineve.jpg', 49567, 'Webcomic artist, art, open source tools'],
+    ['Stefan Rahmstorf', '@rahmstorf@fediscience.org', 'a1/a1ebfd5ffd0df8e75383023a84efdd0c8be125f2_ujvzhjbh.jpg', 45870, 'Climate research, physics of the oceans, science'],
+    ['William Gibson', '@GreatDismal@mastodon.social', 'c6/c6ee1af169b488b777fd88fce30165179448f719_yo1oapnk.png', 42052, 'Author of Neuromancer, books, literature'],
+    ['Katie Mack', '@AstroKatie@mastodon.social', '26/26f09adfb5a6f3bc3a71ca9e4d2b0f0b73a5f22c_t9si4agd.jpg', 37727, 'Astrophysicist, science, space'],
+    ['The Verge', '@verge@mastodon.social', '22/221cb3d826c2d7f318b9089d820394b75be1b51f_kikos9hm.jpg', 37980, 'Tech news, AI, gadgets'],
+    ['Scalzi', '@scalzi@mastodon.social', 'c3/c330e829475788801c80402a85366098eaf08a93_pracizsx.jpg', 45783, 'Author, science fiction books'],
+    ['GamingOnLinux', '@gamingonlinux@mastodon.social', 'ea/ea81fd69a60592e1525d2c5fb7c9544c571f604c_2h2uqdc1.png', 93775, 'Gaming news, Linux, open source']]
+    .map(([n, w, a, f, b]) => [n, w, 'https://fedidbcdn.com/avatars/remote/' + a, f, b]);
+  // top 20 cached in assets/fedidb (popular.json): [name, webfinger, local avatar, followers, bio]
+  POP_LOCAL = [["Mastodon","@Mastodon@mastodon.social","assets/fedidb/mastodon-mastodon.social.png",878839,"Our mission is to connect the world through thriving online communities. This is the primary account for the Mastodon project. For technical software updates, follow @MastodonEngineering For news and updates on the Mastodon servers that we "],["Pixelfed","@pixelfed@pixelfed.social","assets/fedidb/pixelfed-pixelfed.social.png",435254,"A fresh take on photo sharing, powered by ActivityPub federation. https://pixelfed.org"],["Eugen Rochko","@Gargron@mastodon.social","assets/fedidb/gargron-mastodon.social.png",381402,"Executive Strategy & Product Advisor of @Mastodon . Film photography, prog metal, Dota 2. Likes all things analog. Luddite."],["Robert Reich","@rbreich@masto.ai","assets/fedidb/rbreich-masto.ai.jpg",303469,"Berkeley professor, former Secretary of Labor. Co-founder of Inequality Media. Sign up for updates, analysis and drawings: http://robertreich.substack.com"],["Fedi.Tips","@FediTips@social.growyourown.services","assets/fedidb/feditips-social.growyourown.services.png",234686,"Posting tips and answering questions about how to use Mastodon and the Fediverse 🙂 There are lots of guides on my site at https://fedi.tips . If you can't find your answer @ or DM me, there's no such thing as a silly question! I am a volun"],["Ars Technica","@arstechnica@mastodon.social","assets/fedidb/arstechnica-mastodon.social.png",234360,"Original news, reviews, analysis of tech trends, and expert advice on the most fundamental aspects of tech. Official Ars Technica account. 🟠"],["Jan Böhmermann 🤨","@janboehm@edi.social","assets/fedidb/janboehm-edi.social.jpg",212911,"(Parody) // 🇪🇺 / from the motherland of fun and laughter / ZDF Magazin Royale / fest & flauschig bei Spotify / hotline +49 30 959997666 / ❤️✊😉"],["Taylor Lorenz","@taylorlorenz@mastodon.social","assets/fedidb/taylorlorenz-mastodon.social.png",189270,"Technology and online culture journalist and content creator. I write User Magazine, a newsletter about how the internet is reshaping politics, culture, and business. https://www.usermag.co"],["ProPublica","@ProPublica@newsie.social","assets/fedidb/propublica-newsie.social.png",188818,"The official Mastodon page for ProPublica. Pursuing stories with moral force."],["stux⚡️","@stux@mstdn.social","assets/fedidb/stux-mstdn.social.png",167564,"From the Netherlands 🇳🇱 Social media needs to be fun, safe and secure again. Our team and I are working hard to keep that possible here for you♥️"],["European Commission","@EUCommission@ec.social-network.europa.eu","assets/fedidb/eucommission-ec.social-network.europa.eu.png",164719,"News and information from the European Commission. A project to foster our presence in the fediverse and support our commitment to European social media platforms based on open source technology. 🇪🇺 Official Mastodon account as verified b"],["Der Postillon 📯","@derpostillon@mastodon.social","assets/fedidb/derpostillon-mastodon.social.png",156535,"Ehrliche Nachrichten - unabhängig, schnell, seit 1845"],["Molly White","@molly0xfff@hachyderm.io","assets/fedidb/molly0xfff-hachyderm.io.jpg",134272,"crypto researcher & critic, software engineer, wikipedian • @web3isgreat creator • newsletter: https://www.citationneeded.news/ she/her • :QueerCat_Bisexual:"],["dansup","@dansup@pixelfed.social","assets/fedidb/dansup-pixelfed.social.jpg",125334,"Hi, I'm the developer behind @Pixelfed ! #pixelfed #photography #nature #dogs #fedi22 #dev"],["War and Peas 🧿","@warandpeas@mastodon.social","assets/fedidb/warandpeas-mastodon.social.jpg",123798,"Comics"],["nixCraft 🐧","@nixCraft@mastodon.social","assets/fedidb/nixcraft-mastodon.social.jpg",122945,"Enjoy Linux & Unix-like systems, open-source software, and programming? Into Sysadmin & DevOps? Follow us to make the most of your IT career! Discover new tools, IT news, and apps daily, plus a dose of humor."],["Electronic Frontier Foundation","@eff@mastodon.social","assets/fedidb/eff-mastodon.social.png",121892,"We're the Electronic Frontier Foundation. We're a nonprofit that fights for your privacy and free speech online. Find all of EFF's social media accounts at eff.org/social."],["BrianKrebs","@briankrebs@infosec.exchange","assets/fedidb/briankrebs-infosec.exchange.png",118097,"Independent investigative journalist. Covers cybercrime, security, privacy. Author of 'Spam Nation,' a NYT bestseller. Former Washington Post reporter, '95-'09. Signal: briankrebs.07 krebsonsecurity @ gmail .com Linkedin: https://www.linked"],["Auschwitz Memorial","@auschwitzmuseum@mastodon.world","assets/fedidb/auschwitzmuseum-mastodon.world.jpg",115166,"Former German Nazi concentration & extermination camp Auschwitz. Official account at Mastodon. You can also find us on: FB: http://facebook.com/auschwitzmemorial IN: http://instagram.com/auschwitzmemorial TT: http://twitter.com/AuschwitzMus"],["Ivory by Tapbots","@ivory@tapbots.social","assets/fedidb/ivory-tapbots.social.png",113081,"A Mastodon Client for iOS & Mac. We try our best to answer questions here, but sometimes are unable to. We generally don’t see mentions on weekends and holidays. Get stickers and other Ivory/Tapbots goods here: https://cottonbureau.com/peop"]];
+  LOCAL_AV = Object.fromEntries(this.POP_LOCAL.map(a => [a[1].toLowerCase(), a[2]]));
+  POP0L = (() => { const s = new Set(this.POP_LOCAL.map(a => a[1].toLowerCase())); return this.POP_LOCAL.concat(this.POP0.filter(a => !s.has(a[1].toLowerCase()))); })();
+  POP_KW = { 'Photography': /photo|pixelfed|camera/i, 'Science': /scien|astro|physic|space/i, 'Books & Literature': /author|book|novel|literat|librar/i, 'TV & Film': /\btv\b|film|movie|star trek|cinema/i, 'Music': /music|metal|band|rolling stone/i,
+    'Climate': /climate|energ|klima/i, 'Design': /design|typograph/i, 'Politics': /politic|law|democra|election|secretary/i, 'Art': /\bart|comic|illustrat/i, 'Tech': /tech|software|linux|engineer|gadget|programm/i,
+    'AI': /\bAI\b|machine learning/i, 'World News': /news|journal|world/i, 'Open Source': /open.?source|linux|foss|free software/i, 'Apple': /apple|ios|mac\b|daring fireball/i, 'History': /histor|archive|ruins/i,
+    'Open Social Web': /fediverse|mastodon|open social/i, 'Console Gaming': /gaming|game/i, 'Pets & Wildlife': /animal|wildlife|nature|dog|cat/i };
+  loadPopular() { const KEY = 'paper-guided-fedidb-v1', DAY = 864e5;
+    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.t < DAY && c.list.length) return this.setState({ pop: c.list }); } catch (e) {}
+    fetch('https://api.fedidb.org/v1/popular-accounts').then(r => r.json()).then(j => { const list = ((j && j.data) || []).filter(a => a && a.webfinger && a.avatar_url)
+        .map(a => [String(a.name || a.username).replace(/:[\w-]+:/g, '').trim() || a.username, a.webfinger, a.avatar_url, a.followers_count || 0, String(a.bio || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().slice(0, 240)]);
+      if (!list.length) return; this.setState({ pop: list }); try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), list })); } catch (e) {} }).catch(() => {}); }
+  fol(n) { return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n); }
+  av(kind, n, x) {
+    x = x || {};
+    const box = { width: n + 'px', height: n + 'px', flex: 'none', borderRadius: x.tile ? Math.round(n * 0.23) + 'px' : '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' };
+    if (kind === 'paper') return { box: { ...box, background: 'var(--accent, #6364ff)' }, hasLetter: true, letter: 'P', letterStyle: { fontFamily: 'Newsreader,serif', fontWeight: 600, fontSize: Math.round(n * 0.62) + 'px', color: '#fffefb', lineHeight: 1, marginTop: -Math.round(n * 0.05) + 'px' } };
+    if (kind === 'bsky') return { box: { ...box, background: '#0a7aff' }, hasImg: true, img: 'brand/bluesky-white.svg', imgStyle: { width: Math.round(n * 0.56) + 'px', display: 'block' } };
+    if (kind === 'masto') return { box: { ...box, background: '#6364ff' }, hasImg: true, img: 'brand/mastodon-white.svg', imgStyle: { width: Math.round(n * 0.56) + 'px', display: 'block', marginTop: Math.round(n * 0.06) + 'px' } };
+    if (kind === 'face') return { box: { ...box, background: "#e8e2d6 center/cover no-repeat url('" + x.url + "')" } };
+    const L = { blacksky: ['B', '#16150f'] }[kind] || [x.ch || '?', x.bg || '#807a6f'];
+    return { box: { ...box, background: L[1] }, hasLetter: true, letter: L[0], letterStyle: { fontWeight: 600, fontSize: Math.round(n * 0.44) + 'px', color: '#fff', lineHeight: 1 } };
+  }
+  detect(v) {
+    const s = (v || '').trim().toLowerCase();
+    if (!s) return { kind: null, sub: 'A handle like name.bsky.social, @name@server or your email' };
+    const fm = s.match(/^@([^@\s]+)@([a-z0-9-]+(\.[a-z0-9-]+)+)$/);
+    if (fm) return { kind: 'fedi', host: fm[2], avKind: 'masto', label: 'Fediverse', sub: fm[2] + ' · fediverse server', handle: s };
+    const em = s.match(/^([^@\s]+)@([a-z0-9-]+(\.[a-z0-9-]+)+)$/);
+    if (em) return { kind: 'email', host: 'papersns.social', avKind: 'paper', label: 'Email address', sub: 'Paper will find the account it belongs to', handle: s };
+    const h = s.replace(/^@/, '');
+    if (s.startsWith('@') && h.includes('@')) return { kind: null, sub: 'Keep typing the server, like @' + h.split('@')[0] + '@mastodon.social' };
+    if (!h.includes('.') || /\.$/.test(h)) return { kind: null, sub: 'Add the rest, like ' + h.replace(/\.$/, '') + '.bsky.social' };
+    if (/\.(paper\.social|paper\.art|papersns\.social)$/.test(h)) return { kind: 'paper', host: h.replace(/^[^.]+\./, ''), avKind: 'paper', label: 'Paper', sub: h.replace(/^[^.]+\./, '') + ' · both networks', handle: h };
+    if (h.endsWith('.bsky.social')) return { kind: 'atmo', host: 'bsky.social', avKind: 'bsky', label: 'Bluesky', sub: 'bsky.social · ATmosphere', handle: h };
+    if (h.endsWith('.blacksky.app')) return { kind: 'atmo', host: 'blacksky.app', avKind: 'blacksky', label: 'Blacksky', sub: 'blacksky.app · ATmosphere', handle: h };
+    return { kind: 'atmo', host: h, avKind: 'bsky', label: 'ATmosphere', sub: h + ' · your own domain', handle: h };
+  }
+  defData() { return { stack: ['cover'], mode: 'new', net: 'paper', host: 'papersns.social', name: 'Ada Mensah', handle: '', hEdited: false, photo: true, banner: true, bio: 'Reader, walker, occasional essayist. Writing about small towns and the books that live in them. #books #essays', email: 'ada.mensah@gmial.com', npw: 'tidetables26', dob: '1994-03-14', code: '', ints: { 'Photography': true, 'Books & Literature': true }, lang: 'English', regions: ['Europe'], hostPicked: false, skipInts: false, fol: {}, packs: {}, notif: { r: true, f: true, q: true, l: false }, safe: { media: 'blur', cw: 'collapsed', kw: [this.NF('Spoilers')], kwOpen: 0, quiet: true, dm: true, quote: true, lock: false, back: false }, kwDraft: '', theme: null, overlay: null, idv: 'leticia.bsky.social', pw: 'harbourtides', checks: {} }; }
+  NF(t) { return { t, off: [], act: 'warn', look: 'all', dur: 'forever', ctx: { home: true, notif: true, pub: true, thr: true, prof: false }, rel: true, whole: false, fol: true }; }
+  RELS = { spoilers: ['spoiler', 'finale', 'season ending', 'plot twist', '#spoilers'], elections: ['election', 'ballot', 'polls', 'candidate', '#elections'], crypto: ['bitcoin', 'NFT', 'token', 'blockchain', '#crypto'], 'diet talk': ['calories', 'weight loss', 'fasting', 'keto', '#diet'], 'true crime': ['murder', 'cold case', 'serial killer', '#truecrime'], 'sports scores': ['final score', 'highlights', 'match result', 'standings', '#sports'] };
+  REL(t) { const k = t.toLowerCase(); return this.RELS[k] || [k, k + 's', '#' + k.replace(/\s+/g, '')]; }
+  P(id) { return this.state.ph[id] || this.defData(); }
+  up(id, patch) { this.setState(s => { const cur = s.ph[id] || this.defData(); const n = typeof patch === 'function' ? patch(cur) : patch; return { ph: { ...s.ph, [id]: { ...cur, ...n } } }; }); }
+  go(id, k, extra) { this.up(id, d => ({ ...(extra || {}), stack: [...d.stack, k], overlay: null })); }
+  back(id) { this.up(id, d => ({ stack: d.stack.length > 1 ? d.stack.slice(0, -1) : d.stack, overlay: null })); }
+  jump(id, li, i) { this.up(id, { stack: this.LANES[li][1].slice(0, i + 1), mode: li === 0 ? 'new' : 'in', overlay: null }); }
+  hOk(h) { return /^[a-z0-9]([a-z0-9-]{1,18})[a-z0-9]$/.test(h) && !this.TAKEN.includes(h); }
+  derive(name) { const w = (name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z\s]/g, '').trim().split(/\s+/).filter(Boolean); if (!w.length) return '';
+    const c = [w[0], w.join(''), w.join('-'), w[0] + (w[1] ? w[1][0] : '') + 'reads']; return c.find(h => this.hOk(h)) || c[1]; }
+  theme() { return this.state.theme || this.props.theme || 'light'; }
+  COVER = [['Priya Raman', '@priyaraman.photo', 'micah', 'harbour', '#c2410c', ''], ['Sam Idris', '@sam.harbourreview.org', 'avataaars', '', '#0a7aff', 'Low tide at six. The whole harbour smelled like rain.'], ['Della Nwankwo', '@della@photog.social', 'notionists', 'frost', '#6364ff', ''], ['Dana Whitfield', '@dana@writing.exposed', 'open-peeps', '', '#2f7d4f', 'Finished the last chapter on the train and missed my stop.'], ['Hana Kim', '@hanakim.art', 'micah', 'studio', '#b4236b', ''], ['Theo Park', '@theopark.paper.art', 'avataaars', '', '#6364ff', 'New zine is out. Forty pages of bus shelters.'], ['Elin Berg', '@elinberg.bsky.social', 'open-peeps', 'fjord', '#0a7aff', ''], ['Aya Mori', '@aya@musician.social', 'notionists', '', '#c2410c', 'Anyone else keep a list of good benches?'], ['Omar Siddiqui', '@omar@hachyderm.io', 'adventurer', 'market', '#2f7d4f', ''], ['Greer Jackson', '@food.greerjacksonbooks.com', 'micah', '', '#b4236b', 'The library extended its hours. Small win.']];
+  SLIDES = [['Harbour Review', 'Top today', 'The last ferry: a year on the night crossing', 'Sam Idris', '@sam.harbourreview.org', 'avataaars', '12 min read', 'harbour'], ['The Longshore', 'Trending', 'Why the town kept its tide clock', 'Dana Whitfield', '@dana@writing.exposed', 'open-peeps', '8 min read', 'tideclock'], ['Photo', 'Popular with mutuals', 'First frost on the allotment this morning', 'Della Nwankwo', '@della@photog.social', 'notionists', '2h', 'frost'], ['Field Notes', 'Editors’ pick', 'Forty bus shelters, one zine', 'Theo Park', '@theopark.paper.art', 'avataaars', '6 min read', 'shelters']];
+  HELLO = ['hello.', 'bonjour.', 'hola.', 'ciao.', 'olá.', 'hallo.', 'merhaba.', 'hej.', 'こんにちは。', 'привет.'];
+  componentWillUnmount() { clearTimeout(this._t); clearInterval(this._h); }
+  dev() { return this.state.device || this.props.device || 'phone'; }
+  coverKind(d) { const c = this.props.cover; return c === 'stack' || c === 'collage' ? c : d.mode === 'in' ? 'collage' : 'stack'; }
+  componentDidMount() { const p = this.props; this._h = setInterval(() => this.setState(s => ({ hello: (s.hello || 0) + 1 })), 1900); this.seed(); this.loadInstances(); this.loadPopular(); fetch('assets/avatars/_index.json').then(r => r.json()).then(avIdx => this.setState({ avIdx })).catch(() => {}); }
+  componentDidUpdate(pp) { const p = this.props; if (pp.lane !== p.lane || pp.step !== p.step || pp.overlay !== p.overlay || pp.os !== p.os) this.seed(); }
+  seed() { const p = this.props; if (!p.bare || p.lane == null || p.step == null) return; const li = +p.lane;
+    this.setState(s => ({ ph: { ...s.ph, [p.os || 'ios']: { ...this.defData(), stack: this.LANES[li][1].slice(0, +p.step + 1), mode: li === 0 ? 'new' : 'in', overlay: p.overlay || null } } })); }
+  TIP = { type: 'Not sure? A Paper account follows and is followed by people on Bluesky and Mastodon alike.', interests: 'All optional. Your topics, language and region decide which home servers Paper suggests next.', home: 'Each suggestion says why it fits. You can move to another server later and keep your followers.', you: 'You can change your name, photo and handle later in Settings.', account: 'A password manager can create and remember a strong password for you.', verify: 'No code after a minute? Check your spam folder, or send a new one.', feed: 'Following 10 to 25 people makes a timeline that’s lively without being overwhelming.', touches: 'Every choice here lives in Settings, so nothing is permanent.', done: 'Work through the first-week list at your own pace. It stays until you finish it.', signin: 'Paper reads the handle as you type and shows which network it belongs to.', pw: 'Fediverse accounts sign in on their own server’s page instead.' };
+  ACC = [['#6364ff', 'Iris'], ['#9a4a2c', 'Rust'], ['#2f5d50', 'Pine'], ['#3d4a7a', 'Indigo'], ['#755c70', 'Plum'], ['#727c83', 'Slate']];
+  STEPS = [['type', 'interests', 'home'], ['account', 'verify', 'you'], ['feed', 'safety'], ['notify', 'touches', 'done']];
+
+  phone(os) {
+    const id = os, ios = os === 'ios', d = this.P(id), k = d.stack[d.stack.length - 1];
+    const dv = this.dev(), table = dv === 'tabletop', split = dv === 'split', wide = dv === 'open' || dv === 'book' || dv === 'desktop' || table, book = dv === 'book', desk = dv === 'desktop', full = !this.props.bare;
+    const rail = ios && (dv === 'closed' || dv === 'open' || dv === 'book' || split);
+    const A = this.props.assist ?? true;
+    const theme = d.theme || this.theme(), dark = theme !== 'light';
+    const ac = d.accent || '#6364ff', pal = { ...this.PAL[theme], '--accent': ac };
+    pal['--accentIco'] = dark ? 'color-mix(in oklab, ' + ac + ' 55%, ' + pal['--ink'] + ')' : ac;
+    const green = dark ? '#5fae7f' : '#2f7d4f', amber = 'oklch(' + (dark ? 0.82 : 0.55) + ' 0.135 72)';
+    const set = f => e => { const v = e.target.value; this.up(id, { [f]: v }); };
+    const go = (s, x) => () => this.go(id, s, x);
+    const isNew = d.mode === 'new';
+    const nk = d.net || 'paper', REC = this.rec(d, nk), recTop = REC[0], hostKey = d.hostPicked && REC.some(r => r.h === d.host) ? d.host : recTop.h;
+    const H = REC.find(r => r.h === hostKey) || recTop, fediHost = nk === 'fedi';
+    const handle = d.hEdited ? d.handle : this.derive(d.name);
+    const hValid = /^[a-z0-9]([a-z0-9-]{1,18})[a-z0-9]$/.test(handle), hTaken = hValid && this.TAKEN.includes(handle), hAvail = hValid && !hTaken;
+    const suffix = fediHost ? '@' + d.host : '.' + d.host, hFull = '@' + (handle || 'name') + suffix;
+    const em = (d.email || '').trim().toLowerCase(), emDom = em.split('@')[1] || '', typoFix = this.TYPOS[emDom] ? em.split('@')[0] + '@' + this.TYPOS[emDom] : '';
+    const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);
+    const pw = d.npw || '', sc = pw.length < 8 ? 0 : 1 + (pw.length >= 12 ? 1 : 0) + (/[a-z]/i.test(pw) && /\d/.test(pw) ? 1 : 0) + (/[^a-z0-9]/i.test(pw) ? 1 : 0);
+    const det = this.detect(d.idv);
+    // feed suggestions
+    const picked = this.INTERESTS.filter(t => d.ints[t]);
+    const sp = r => r.split('|'), styles = ['micah', 'notionists', 'avataaars', 'adventurer', 'open-peeps'];
+    const peopleRaw = [], packRaw = [];
+    const net = nk === 'fedi' ? 'masto' : nk === 'atmo' ? 'bsky' : 'paper', masto = net === 'masto', fedi = h => h.split('@').length > 2;
+    picked.forEach(t => { const [pp, pk] = this.SUG[t];
+      if (masto) (this.MPEOPLE[t] || []).forEach((x, i) => { const [n, h] = sp(x); peopleRaw.push([n, h, styles[(t.length + i) % 5], '', t]); });
+      pp.forEach(x => { const s = sp(x); while (s.length < 4) s.push(''); const r = [...s.slice(0, 4), t]; if (!masto || fedi(r[1])) peopleRaw.push(r); }); packRaw.push([...sp(pk), t, 'Starter pack']); });
+    const colls = picked.slice(0, 3).map((t, i) => { const M = this.MCOLL[t] || this.MCOLL_X[t], slug = t.toLowerCase().replace(/[^a-z]/g, '');
+      return M ? [M[0], M[1], M[2] || 8 + ((t.length * 5 + i * 7) % 30), t, 'Collection', [M[1], ...M[3]]] : [this.COLL[t] || t, '@' + slug + '@mastodon.social', 10 + ((t.length * 5 + i * 7) % 30), t, 'Collection']; });
+    if (net !== 'bsky') { const POP = (this.state.pop || this.POP0L).map(a => [a[0], a[1], this.LOCAL_AV[String(a[1]).toLowerCase()] || a[2], a[3], a[4]]), seen = new Set(peopleRaw.map(u => u[1].toLowerCase())), popRaw = [];
+      picked.forEach(t => { const kw = this.POP_KW[t]; if (!kw) return; POP.filter(a => kw.test(a[0] + ' ' + a[4]) && !seen.has(a[1].toLowerCase())).slice(0, 2)
+        .forEach(a => { seen.add(a[1].toLowerCase()); popRaw.push([a[0], a[1], a[2], '', t + ' · ' + this.fol(a[3]) + ' followers']); }); });
+      if (picked.length) POP.filter(a => !seen.has(a[1].toLowerCase())).slice(0, Math.max(0, 3 - popRaw.length)).forEach(a => popRaw.push([a[0], a[1], a[2], '', 'Popular on the fediverse · ' + this.fol(a[3]) + ' followers']));
+      const mix = []; for (let i = 0; i < Math.max(peopleRaw.length, popRaw.length); i++) { if (peopleRaw[i]) mix.push(peopleRaw[i]); if (popRaw[i]) mix.push(popRaw[i]); }
+      peopleRaw.splice(0, peopleRaw.length, ...mix); }
+    const pplList = peopleRaw.slice(0, 10), packList = net === 'paper' ? packRaw.slice(0, 3).flatMap((p, i) => [p, colls[i]]).filter(Boolean).slice(0, 4) : masto ? colls : packRaw.slice(0, 3);
+    const folN = pplList.filter(u => d.fol[u[1]]).length + Object.keys(d.fol).filter(h => d.fol[h] && !pplList.some(u => u[1] === h)).length;
+    const packN = packList.filter(p => d.packs[p[0]]).reduce((a, p) => a + (+p[2]), 0);
+    const total = folN + packN, lvl = total === 0 ? 0 : total < 8 ? 1 : total < 25 ? 2 : 3;
+    const allOn = pplList.every(u => d.fol[u[1]]) && packList.every(p => d.packs[p[0]]);
+    const ctl = on => ({ flex: 'none', padding: '7px 12px', borderRadius: '999px', cursor: 'pointer', border: '1px solid ' + (on ? 'var(--accentIco)' : 'var(--rule)'), background: on ? 'var(--accent)' : 'transparent', color: on ? '#fffefb' : 'var(--ink2)', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.036em', textTransform: 'uppercase' });
+    const chip = on => ({ border: '1px solid ' + (on ? 'var(--accentIco)' : 'var(--rule)'), background: on ? 'var(--accent)' : 'var(--surface)', color: on ? '#fffefb' : 'var(--ink)', borderRadius: '999px', padding: '8px 14px', fontSize: '14px', fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer', transition: 'background .15s,color .15s' });
+    const sw = on => ios
+      ? { track: { flex: 'none', width: '51px', height: '31px', borderRadius: '16px', background: on ? '#34c759' : 'var(--chip)', position: 'relative', transition: 'background .2s', border: 'none', cursor: 'pointer', padding: 0 }, knob: { position: 'absolute', top: '2px', left: on ? '22px' : '2px', width: '27px', height: '27px', borderRadius: '50%', background: '#fff', boxShadow: '0 2px 6px rgba(0,0,0,.2)', transition: 'left .2s' } }
+      : { track: { flex: 'none', width: '52px', height: '32px', borderRadius: '16px', background: on ? 'var(--accent)' : 'var(--chip)', border: on ? 'none' : '2px solid var(--ink2)', position: 'relative', transition: 'background .2s', cursor: 'pointer', padding: 0 }, knob: { position: 'absolute', top: on ? '4px' : '6px', left: on ? '24px' : '6px', width: on ? '24px' : '16px', height: on ? '24px' : '16px', borderRadius: '50%', background: on ? '#fff' : 'var(--ink2)', transition: 'all .2s' } };
+    const meAv = (n) => d.photo ? this.av('face', n, { url: this.faceUrl('lorelei', d.name || 'ada') }) : this.av('x', n, { ch: (d.name || '?').trim().charAt(0).toUpperCase() || '?', bg: '#6364ff' });
+    const first = (d.name || 'there').trim().split(' ')[0] || 'there';
+    const anyNotif = Object.values(d.notif).some(Boolean);
+
+    const HEAD = {
+      interests: ['What are you into?', 'Paper uses your topics, language and region to suggest a home server and people to follow.'],
+      home: ['Your home server', 'It keeps your account and sets the rules. You can follow anyone on any server, and move later.'],
+      you: ['How should people know you?', 'Your photo, header, name and bio make up your profile. Your name and handle appear next to everything you post.'],
+      account: ['Sign-in details', 'Private to you. Used to sign in and to recover your account.'],
+      type: ['Choose an account', 'Paper reads every network. This decides where your posts and profile are stored.'],
+      verify: ['Check your inbox', 'Enter the 6-digit code we sent to ' + (em || 'your email') + '.'],
+      feed: ['Build your timeline', picked.length ? (masto ? 'People and collections' : net === 'bsky' ? 'People and starter packs' : 'People, starter packs and collections') + ' based on your interests.' : 'Pick a few topics. Suggestions update as you go.'],
+      welcome: wide ? ['One account, both networks', 'Create a Paper account, or sign in with the one you already use on Bluesky, Mastodon or another server.'] : undefined,
+      safety: ['Curation and moderation', 'Decide what reaches you and who can reach you. These apply to everything Paper shows, on every network.'],
+      notify: ['Stay in the loop', 'Choose what Paper may tell you about. Your phone asks for permission next.'],
+      touches: ['Finishing touches', 'Pick a theme and accent colour. You can change both later in Settings.'],
+      signin: ['Welcome back', 'Enter your handle or email. Paper works out where your account lives.'],
+      pw: ['Enter your password', 'For ' + (det.handle ? '@' + det.handle.replace(/^@/, '') : 'your account') + ' on ' + (det.host || 'papersns.social') + '.']
+    }[k];
+    const ch = this.CH[k], hasProg = isNew && !!ch && k !== 'done' && !wide;
+    const prog = [0, 1, 2, 3].map(i => ({ fill: { width: (!ch ? 0 : i < ch[0] ? 100 : i === ch[0] ? ch[1] * 100 : 0) + '%', background: 'var(--accentIco)', borderRadius: '2px', transition: 'width .45s cubic-bezier(.2,.8,.2,1)' } }));
+
+    const notifOff = { notif: { r: false, f: false, l: false } };
+    const B = {
+      cover: { noBar: true, noBack: true },
+      welcome: { primary: 'Create account', on: true, run: go('type', { mode: 'new' }), link: 'I already have an account', linkRun: go('signin', { mode: 'in' }), noBack: true },
+      type: { primary: 'Continue', on: true, run: go('interests') },
+      interests: { primary: 'Continue', on: true, run: go('home', { skipInts: false }), link: 'Skip', linkRun: go('home', { skipInts: true }) },
+      home: { primary: 'Agree and continue', on: true, run: go('account', { host: H.h }) },
+      you: { primary: 'Continue', on: !!(d.name || '').trim() && hAvail, run: go('feed', { handle, hEdited: true }) },
+      account: { primary: 'Create account', on: emailOk && pw.length >= 8 && !!d.dob, run: go('verify', { code: '' }) },
+      verify: { primary: 'Verify', on: (d.code || '').length === 6, run: go('you'), link: 'Send a new code', linkRun: () => {} },
+      feed: { primary: total ? 'Continue' : 'Continue without follows', on: true, run: go('safety'), link: total ? '' : 'Skip', linkRun: go('safety') },
+      safety: { primary: 'Continue', on: true, run: go('notify'), link: 'Set up later', linkRun: go('notify', { safe: this.defData().safe }) },
+      notify: { primary: anyNotif ? 'Allow notifications' : 'Continue', on: true, run: anyNotif ? () => this.up(id, { overlay: 'notify' }) : go('touches'), link: 'Not now', linkRun: go('touches', notifOff) },
+      touches: { primary: 'Continue', on: true, run: go('done') },
+      done: { noBar: true, noBack: true },
+      end: { noBar: true },
+      signin: { primary: 'Continue', on: !!det.kind, run: () => det.kind === 'fedi' ? this.up(id, { overlay: 'oauth' }) : this.go(id, 'pw'), link: 'Create an account instead', linkRun: go('type', { mode: 'new' }) },
+      pw: { primary: 'Sign in', on: (d.pw || '').length > 0, run: go('done'), link: 'Forgot password?', linkRun: () => {} }
+    }[k] || {};
+
+    const setCode = e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); this.up(id, { code: v });
+      clearTimeout(this._t); if (v.length === 6) this._t = setTimeout(() => { const c = this.P(id); if (c.stack[c.stack.length - 1] === 'verify') this.go(id, 'feed'); }, 650); };
+    const signed = det.kind ? (det.handle || '').replace(/^@/, '') : 'leticia.bsky.social', sLocal = signed.split(/[@.]/)[0];
+    const DLG = d.overlay === 'notify'
+      ? { t: ios ? '“Paper” Would Like to Send You Notifications' : 'Allow Paper to send you notifications?', b: 'Notifications may include alerts, sounds and icon badges. You can change this in Settings.', yes: 'Allow', no: ios ? 'Don’t Allow' : 'Don’t allow', ico: 'bell', run: go('touches'), noRun: go('touches', notifOff) }
+      : { t: '“Paper” Wants to Use “' + (det.host || '') + '” to Sign In', b: 'This lets the app and website share information about you.', yes: 'Continue', no: 'Cancel', ico: 'lock', run: go('done'), noRun: () => this.up(id, { overlay: null }) };
+
+    const DIM = (ios ? { phone: [374, 790, 50, 11, 40], closed: [486, 698, 46, 10, 37], open: [971, 689, 34, 10, 25], tall: [689, 971, 34, 10, 25], book: [971, 689, 34, 10, 25], tabletop: [689, 971, 34, 10, 25], split: [971, 689, 34, 10, 25], desktop: [1180, 760, 12, 1, 11] }
+      : { phone: [378, 798, 34, 9, 26], closed: [378, 798, 34, 9, 26], open: [780, 820, 30, 9, 22], tall: [780, 820, 30, 9, 22], book: [780, 820, 30, 9, 22], tabletop: [780, 820, 30, 9, 22], split: [780, 820, 30, 9, 22], desktop: [1180, 760, 12, 1, 11] })[dv] || [374, 790, 50, 11, 40];
+    const sheetOpen = d.overlay === 'host' || d.overlay === 'learn', canB = !B.noBar && !B.noBack && d.stack.length > 1;
+    const fg = (a) => 'linear-gradient(' + a + 'deg,transparent,rgba(0,0,0,.07) 35%,rgba(0,0,0,.15) 50%,rgba(0,0,0,.07) 65%,transparent)';
+    const nCol = desk ? 7 : (dv === 'open' || dv === 'book' || split) && ios ? 6 : wide || dv === 'tall' || (!ios && dv !== 'phone' && dv !== 'closed') ? 5 : 3;
+    const coverCard = (c, j) => { const [nm, h, st, ph, acc, tx] = c, ar = ['4/5', '1/1', '3/4'][j % 3];
+      return { hasImg: !!ph, hasText: !!tx, text: tx, handle: h, imgStyle: { width: '100%', aspectRatio: ar, borderRadius: '9px', background: "var(--chip) center/cover no-repeat url('assets/banners/paper-" + ph + ".avif')" },
+        face: { flex: 'none', width: '22px', height: '22px', borderRadius: '50%', background: "#e8e2d6 center/cover url('" + this.faceUrl(st, h) + "')" },
+        pill: { minWidth: 0, padding: '2px 7px', borderRadius: '999px', border: '1px solid ' + acc, background: 'color-mix(in oklab, ' + acc + ' 14%, var(--surface))', color: 'var(--ink)', fontFamily: "'IBM Plex Mono',monospace", fontSize: '10px', letterSpacing: '0.05em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+        style: { display: 'flex', flexDirection: 'column', gap: '9px', padding: ph ? '7px 7px 9px' : '12px 12px 10px', marginBottom: '10px', borderRadius: '14px', background: 'var(--surface)', boxShadow: '0 1px 2px rgba(20,16,10,.06), 0 8px 20px -12px rgba(20,16,10,.25)' } }; };
+    const coverCols = Array.from({ length: nCol }, (_, i) => { const L = this.COVER.length, seq = Array.from({ length: 6 }, (_, j) => this.COVER[(i * 3 + j * 2) % L]);
+      return { cards: [...seq, ...seq].map(coverCard), style: { display: 'flex', flexDirection: 'column', marginTop: (i % 2 ? -60 : -10) - i * 14 + 'px', animation: 'fDrift ' + (46 + (i % 3) * 9) + 's linear infinite' + (i % 2 ? ' reverse' : '') } }; });
+    const aChapters = wide && isNew && !!ch, aSignin = wide && !isNew && (k === 'signin' || k === 'pw');
+    const STEPS = this.STEPS;
+    return {
+      full, wide, isFold: book || table, isSplit: split, hasIsland: ios && dv === 'phone', hasRail: rail, railIsland: rail, railBack: rail && (sheetOpen || canB),
+      railRun: sheetOpen ? () => this.up(id, { overlay: null }) : () => this.back(id), railLabel: sheetOpen ? 'Close' : 'Back', railIco: this.ico(os, sheetOpen ? 'x' : 'caret-left'),
+      rowStyle: { flex: 1, minHeight: 0, display: 'flex', flexDirection: table ? 'column' : 'row' },
+      railStyle: { flex: 'none', width: '58px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', padding: '12px 0 18px', position: 'relative', zIndex: 25, order: split ? -1 : 0 },
+      otherStyle: { flex: 'none', width: '50%', order: 99, borderLeft: '6px solid #0c0b0a', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'repeating-linear-gradient(135deg, var(--bg) 0 10px, var(--hair) 10px 20px)' },
+      foldStyle: book ? { position: 'absolute', top: 0, bottom: 0, left: 'calc(50% - 22px)', width: '44px', zIndex: 30, pointerEvents: 'none', background: fg(90) } : { position: 'absolute', left: 0, right: 0, top: 'calc(50% - 22px)', height: '44px', zIndex: 30, pointerEvents: 'none', background: fg(180) },
+      lockIco: this.ico(os, 'lock', true), ageNote: (ios ? 'iOS' : 'Google Play') + ' shares only your age range with Paper, never your birth date. You need to be 13 or older to join.',
+      wrapStyle: full ? { display: 'flex', flexDirection: 'column', gap: '14px', width: (Math.max(DIM[0], 378) + 4) + 'px' } : { display: 'flex' },
+      tag: ios ? 'iOS' : 'Android', devName: (ios ? { phone: 'iPhone', closed: 'iPhone Duo · closed', open: 'iPhone Duo · open', tall: 'iPhone Duo · open, tall', book: 'iPhone Duo · book', tabletop: 'iPhone Duo · tabletop', split: 'iPhone Duo · Split View', desktop: 'Mac' } : { phone: 'Pixel', closed: 'Pixel Fold · closed', open: 'Pixel Fold · open', tall: 'Pixel Fold · open, tall', book: 'Pixel Fold · book', tabletop: 'Pixel Fold · tabletop', split: 'Pixel Fold · split screen', desktop: 'Chromebook' })[dv], isIos: ios, isAndroid: !ios, assist: A,
+      asideStyle: table ? { flex: 'none', width: '100%', height: ios ? 'calc(50% - 25px)' : 'calc(50% - 17px)', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: '16px', padding: '14px 28px 30px', background: 'var(--bg)' } : { flex: 'none', width: book ? '50%' : desk ? '400px' : ios ? '370px' : '310px', display: 'flex', flexDirection: 'column', gap: '20px', padding: desk ? '30px 36px 32px' : book ? '18px 44px 26px 26px' : '18px 26px 26px', background: book ? 'var(--bg)' : 'color-mix(in oklab, var(--accent) 6%, var(--bg))', borderRight: book ? 'none' : '1px solid var(--rule)' },
+      mainStyle: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden', padding: desk ? '20px ' + Math.round((DIM[0] - 2 - 400 - 500) / 2) + 'px 0' : table ? '22px 0 0' : book ? '0 0 0 22px' : (!ios && dv === 'open') ? '0 12px' : 0 },
+      logoAv: this.av('paper', 30), aHero: wide && !aChapters && !aSignin, aChapters, aSignin, welHero: k === 'welcome' && !wide,
+      hasTip: wide && !table && A && !!this.TIP[k] && !d.overlay, tip: this.TIP[k] || '',
+      chapters: this.CHN.map((name, i) => { const cur = !!ch && ch[0] === i && k !== 'done', done = !!ch && (i < ch[0] || k === 'done');
+        return { name, num: '0' + (i + 1), done, notDone: !done, ico: this.ico(os, 'check-circle', true), icoStyle: { fontSize: '18px', color: green, lineHeight: 1 },
+          numStyle: { flex: 'none', width: '22px', paddingTop: '7px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '12px', color: cur ? 'var(--accentIco)' : 'var(--ink2)' },
+          nameStyle: { fontFamily: 'Newsreader,serif', fontSize: '28px', fontWeight: 500, letterSpacing: '-0.015em', lineHeight: 1.15, color: cur || done ? 'var(--ink)' : 'var(--ink2)', transition: 'color .3s' },
+          hasSteps: cur && STEPS[i].length > 1, steps: STEPS[i].map(s => ({ label: this.LBL[s], style: { fontSize: '12.5px', padding: '3px 10px', borderRadius: '999px', border: '1px solid ' + (s === k ? 'var(--accentIco)' : 'var(--rule)'), color: s === k ? 'var(--accentIco)' : 'var(--ink2)', fontWeight: s === k ? 600 : 400 } })) }; }),
+      forms: [['bsky', 'name.bsky.social', 'Bluesky, or a handle on your own domain'], ['masto', '@name@mastodon.social', 'Any fediverse server'], ['paper', 'you@example.com', 'The email on a Paper account']].map(([a, ex, sub]) => ({ av: this.av(a, 32), ex, sub })),
+      pillStyle: { alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', padding: '2px 7px', borderRadius: '999px', border: '1px solid var(--accentIco)', background: 'color-mix(in oklab, var(--accent) 14%, var(--surface))', color: 'var(--ink)', fontFamily: "'IBM Plex Mono',monospace", fontSize: '10px', letterSpacing: '0.05em', textTransform: 'uppercase', whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' },
+      donePill: isNew ? hFull : '@' + signed,
+      lanes: this.LANES.map(([name, steps], li) => ({ name, steps: steps.map((s, i) => { const on = s === k && (s === 'welcome' || (li === 0) === isNew);
+        return { label: this.LBL[s], jump: () => this.jump(id, li, i), style: { border: '1px solid ' + (on ? '#16150f' : '#c4beb2'), background: on ? '#16150f' : 'transparent', color: on ? '#f2f0ea' : '#5d584f', borderRadius: '999px', padding: '3px 9px', fontSize: '11.5px', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' } }; }) })),
+      restart: () => this.up(id, () => this.defData()),
+      bezelStyle: { position: 'relative', flex: 'none', width: DIM[0] + 'px', height: DIM[1] + 'px', borderRadius: DIM[2] + 'px', background: desk ? '#8a847a' : '#0c0b0a', padding: DIM[3] + 'px', boxShadow: '0 24px 60px rgba(30,25,18,.3), 0 2px 6px rgba(0,0,0,.28)' },
+      screenStyle: { ...pal, '--font': ios ? "-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif" : "Roboto,system-ui,sans-serif", '--groupR': ios ? '12px' : '16px', '--sheetR': ios ? '14px' : '28px', '--sep': pal['--rule'], '--rowH': ios ? '44px' : '56px',
+        '--bodyS': ios ? '17px' : '16px', '--subS': ios ? '15px' : '14px', '--btnS': ios ? '17px' : '14px', '--btnW': ios ? 600 : 500, '--btnH': '40px', '--navH': ios ? '44px' : '56px', '--navPad': ios ? '8px' : '4px',
+        '--secCase': ios ? 'uppercase' : 'none', '--secInk': ios ? pal['--ink2'] : pal['--accentIco'], '--secW': ios ? 400 : 500,
+        fontFamily: 'var(--font)', position: 'absolute', inset: DIM[3] + 'px', borderRadius: DIM[4] + 'px', overflow: 'hidden', background: pal['--bg'], color: pal['--ink'], display: 'flex', flexDirection: 'column', transition: 'background .3s, color .3s' },
+      statusStyle: { flex: 'none', height: ios ? '50px' : '34px', display: desk || rail ? 'none' : 'flex', color: 'inherit', alignItems: ios ? 'flex-end' : 'center', justifyContent: 'space-between', padding: ios ? '0 30px 5px 34px' : '0 16px', position: 'relative', zIndex: 5 },
+      stIco: this.ico(os, 'wifi-high', true), stBat: this.ico(os, 'battery-full', true), stBatStyle: { fontSize: ios ? '25px' : '16px', lineHeight: 1 },
+      homeBarStyle: { flex: 'none', height: desk ? '16px' : ios ? '21px' : '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+      homeIndStyle: { width: ios ? '134px' : '108px', height: ios ? '5px' : '4px', borderRadius: '3px', background: pal['--ink'], opacity: desk ? 0 : ios ? 1 : 0.5 },
+      canBack: !rail && canB, back: () => this.back(id),
+      navBackStyle: ios ? { display: 'flex', alignItems: 'center', gap: '3px', border: 'none', background: 'none', color: 'var(--accentIco)', fontSize: '17px', cursor: 'pointer', padding: '0 8px 0 0', minHeight: '44px', fontFamily: 'inherit' } : { width: '48px', height: '48px', borderRadius: '50%', border: 'none', background: 'none', color: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
+      backIco: this.ico(os, 'caret-left'), backIcoStyle: { fontSize: ios ? '22px' : '24px', fontWeight: ios ? 600 : 400, lineHeight: 1 },
+      hasProg, prog,
+      hasHead: !!HEAD, kicker: ch ? this.CHN[ch[0]] + ' · ' + (ch[0] + 1) + ' of 4' : (k === 'signin' || k === 'pw' ? 'Sign in' : k === 'welcome' ? 'Welcome' : ''), title: HEAD ? HEAD[0] : '', desc: HEAD ? HEAD[1] : '',
+      isCover: k === 'cover', coverGo: go('welcome'), upIco: this.ico(os, 'chevron-up'), coverCols,
+      ...(() => { const stk = this.coverKind(d) === 'stack', ci = (d.coverIdx || 0) % this.SLIDES.length, n = this.SLIDES.length, S = this.SLIDES[ci];
+        return { isStack: k === 'cover' && stk, isCollage: k === 'cover' && !stk, arrowIco: this.ico(os, 'arrow-right'),
+          coverWrap: { position: 'absolute', top: 0, bottom: 0, left: rail && split ? '58px' : 0, right: rail && !split ? '58px' : 0, zIndex: 4, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'var(--bg)' },
+          stackArea: { position: 'relative', flex: '1 1 auto', minHeight: 0, marginTop: rail ? '12px' : ios ? '50px' : '34px', cursor: 'pointer' },
+          stackNext: () => this.up(id, { coverIdx: (ci + 1) % n }),
+          stackAv: { display: 'block', width: '24px', height: '24px', flex: 'none', borderRadius: '50%', background: "#e8e2d6 center/cover url('" + this.faceUrl(S[5], S[4]) + "')" },
+          stackWho: S[3] + ' · ' + S[1], stackMeta: S[6],
+          stackCards: this.SLIDES.map(([pub, why, title, who, h, st, meta, ph], i) => { const pos = (i - ci + n) % n;
+            const [x, r, s, o, z] = pos === 0 ? ['-50%', -2, 1, 1, 3] : pos === 1 ? ['-12%', 8, 0.86, 1, 2] : pos === n - 1 ? ['-88%', -9, 0.86, 1, 1] : ['-50%', 0, 0.8, 0, 0];
+            return { pub, title,
+              style: { position: 'absolute', left: '50%', top: '50%', width: table ? 'auto' : wide ? 'min(31%, 260px)' : '56%', height: table ? '74%' : 'auto', maxHeight: '76%', aspectRatio: '3/4', borderRadius: '18px', overflow: 'hidden', background: "#2a2723 center/cover no-repeat url('" + (ph === 'harbour' ? 'assets/photos/unsplash-1506905925346-21bda4d32df4.avif' : 'assets/banners/paper-' + ph + '.avif') + "')", boxShadow: '0 18px 40px -14px rgba(20,16,10,.5)', transform: 'translate(' + x + ',-50%) rotate(' + r + 'deg) scale(' + s + ')', opacity: o, zIndex: z, transition: 'transform .5s cubic-bezier(.2,.8,.2,1), opacity .4s ease' },
+              textStyle: { position: 'absolute', left: '14px', right: '14px', bottom: '14px', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '8px', opacity: pos === 0 ? 1 : 0, transition: 'opacity .3s ease' } }; }) }; })(),
+      helloWord: React.createElement('span', { key: this.HELLO[(this.state.hello || 0) % this.HELLO.length], style: { display: 'inline-block', animation: 'fFade .9s ease both' } }, this.HELLO[(this.state.hello || 0) % this.HELLO.length]),
+      coverGrid: { position: 'absolute', top: 0, bottom: 0, left: rail && split ? '58px' : 0, right: rail && !split ? '58px' : 0, display: 'grid', gridTemplateColumns: 'repeat(' + nCol + ', minmax(0,1fr))', gap: '10px', padding: '0 10px', alignItems: 'start' },
+      coverFoot: { position: 'absolute', left: rail && split ? '58px' : 0, right: rail && !split ? '58px' : 0, bottom: 0, maxWidth: wide ? '620px' : 'none', display: 'flex', flexDirection: 'column', gap: '12px', padding: wide ? '0 52px 48px' : '0 28px 46px' },
+      coverWord: { fontFamily: 'Newsreader,serif', fontStyle: 'italic', fontSize: wide ? '104px' : '78px', fontWeight: 500, lineHeight: 1.05, letterSpacing: '-0.03em', minHeight: wide ? '110px' : '84px', animation: 'fRise .7s .15s ease both' },
+      isWelcome: k === 'welcome', isType: k === 'type', isInterests: k === 'interests', isHome: k === 'home', isYou: k === 'you', isAccount: k === 'account', isVerify: k === 'verify', isSafety: k === 'safety', isNotify: k === 'notify', isFeed: k === 'feed', isTouches: k === 'touches', isDone: k === 'done', isEnd: k === 'end', isSignin: k === 'signin', isPw: k === 'pw', isNew,
+      welAvs: ['paper', 'bsky', 'masto'].map((a, i) => ({ av: this.av(a, 52), ring: { borderRadius: '50%', border: '3px solid var(--bg)', marginLeft: i ? '-14px' : '-3px', display: 'flex', animation: 'fRise .5s ' + (0.1 + i * 0.08) + 's ease both' } })),
+      // home
+      host: H.h, hostSub: H.sub, recLabel: hostKey !== recTop.h ? 'Your choice' : REC.length > 1 ? 'Suggested for you' : 'Your server', hasAlts: REC.length > 1, altsLabel: nk === 'atmo' ? 'Other hosts' : 'Other good fits',
+      nets: this.NETS.map(([k, title, sub, ak]) => ({ title, sub, av: this.av(ak, 36), tick: this.ico(os, 'check'), tickStyle: { fontSize: '20px', color: 'var(--accentIco)', opacity: nk === k ? 1 : 0 }, tap: () => this.up(id, { net: k, hostPicked: false }) })), recWhy: hostKey !== recTop.h ? 'Paper suggested ' + recTop.h + '. ' + ((REC.find(r => r.h === hostKey) || {}).why || '') : recTop.why,
+      alts: REC.filter(r => r.h !== hostKey).slice(0, 3).map(r => ({ h: r.h, sub: r.sub, why: r.why, av: r.avf(36), tap: () => this.up(id, { host: r.h, hostPicked: true }) })),
+      langs: this.LANGS.map(t => ({ label: t, on: d.lang === t, chk: this.ico(os, 'check'), tap: () => this.up(id, { lang: t }), style: { ...chip(d.lang === t), display: 'inline-flex', alignItems: 'center', gap: '6px' } })),
+      regions: this.REGIONS.map(t => { const rs = d.regions || [], on = rs.includes(t); return { label: t, on, chk: this.ico(os, 'check'), tap: () => this.up(id, x => { const c = x.regions || []; return { regions: c.includes(t) ? c.filter(r => r !== t) : [...c, t].slice(-2) }; }), style: { ...chip(on), display: 'inline-flex', alignItems: 'center', gap: '6px' } }; }), hostAv: H.avf(48), openHost: () => this.up(id, { overlay: 'host' }), openLearn: () => this.up(id, { overlay: 'learn' }), qIco: this.ico(os, 'question'),
+      rules: ['Treat people as people. No harassment, threats or hate.', 'Add a content warning to sensitive media and spoilers.', 'No spam, scams or impersonation. Bots carry a label.'].map((t, i) => ({ n: '0' + (i + 1), t })),
+      hosts: REC.map(({ h, sub, avf }) => ({ h, sub, av: avf(40), tick: this.ico(os, 'check'), tickStyle: { fontSize: '20px', color: 'var(--accentIco)', opacity: hostKey === h ? 1 : 0 }, tap: () => this.up(id, { host: h, hostPicked: true, overlay: null }) })),
+      // you
+      name: d.name, setName: set('name'), handle, setHandle: e => this.up(id, { handle: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''), hEdited: true }), suffix,
+      hAvail, hTaken, hInvalid: !hValid && handle.length > 0, hFull, nameShown: (d.name || '').trim() || 'Your name',
+      hNote: hFull + ' is available' + (!d.hEdited && A ? ' · suggested from your name' : ''),
+      sugg: [handle + '-' + ((d.name || '').trim().split(' ')[1] || 'x').charAt(0).toLowerCase(), handle + 'reads', handle + '26'].filter(h => this.hOk(h)).map(s => ({ label: '@' + s, style: chip(false), tap: () => this.up(id, { handle: s, hEdited: true }) })),
+      okIco: this.ico(os, 'check-circle', true), okStyle: { fontSize: '17px', color: green, lineHeight: 1 },
+      noPhoto: !d.photo, photoTap: () => this.up(id, x => ({ photo: !x.photo })), cam: this.ico(os, 'camera-rotate'), photoLabel: d.photo ? 'Looking good' : 'Add a photo',
+      bio: d.bio || '', setBio: e => this.up(id, { bio: e.target.value }), bioMax: nk === 'fedi' ? 500 : 256, bioCount: (d.bio || '').length + ' / ' + (nk === 'fedi' ? 500 : 256),
+      bioPh: 'A line or two about what you read or write', bioShown: (d.bio || '').trim() || 'Your bio appears here.', bioShownRuns: ((d.bio || '').trim() || 'Your bio appears here.').split(/(#[\p{L}\p{N}_]+)/u).filter(Boolean).map(t => ({ t, style: t.charAt(0) === '#' && (d.bio || '').trim() ? { color: 'var(--accentIco)', fontWeight: 500 } : {} })),
+      bioHint: nk === 'atmo' ? 'Optional. You can change it any time in Profile.' : 'Optional. Add a few #hashtags. They help people find your account and see what you’re into.',
+      noBanner: !d.banner, bannerTap: () => this.up(id, x => ({ banner: !x.banner })), imgIco: this.ico(os, 'image'),
+      bannerStyle: { display: 'block', position: 'relative', width: '100%', aspectRatio: '3 / 1', border: 'none', padding: 0, cursor: 'pointer', borderRadius: 'var(--groupR)', background: d.banner ? "center/cover no-repeat url('assets/banners/denge-shingle.avif')" : 'var(--surface)' },
+      photoStyle: { position: 'absolute', left: '16px', bottom: '0', boxShadow: '0 0 0 4px var(--bg)', width: '76px', height: '76px', flex: 'none', borderRadius: '50%', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', background: d.photo ? "#e8e2d6 center/cover url('" + this.faceUrl('lorelei', d.name || 'ada') + "')" : 'repeating-linear-gradient(135deg, var(--chip) 0 8px, var(--hair) 8px 16px)' },
+      meAv: meAv(40),
+      // account
+      email: d.email, setEmail: set('email'), npw: d.npw, setNpw: set('npw'), dob: d.dob, setDob: set('dob'),
+      hasTypo: A && !!typoFix, typoFix, fixTypo: () => this.up(id, { email: typoFix }), sparkIco: this.ico(os, 'sparkle'),
+      strength: [0, 1, 2, 3].map(i => ({ style: { flex: 1, height: '4px', borderRadius: '2px', background: i < sc ? (sc <= 1 ? '#b3261e' : sc === 2 ? amber : green) : 'var(--rule)', transition: 'background .2s' } })),
+      strengthLabel: ['Use at least 8 characters.', 'Weak. Add numbers or symbols.', 'Fair. A longer phrase is stronger.', 'Good password.', 'Strong password.'][sc],
+      // verify
+      code: d.code, setCode, codeDone: (d.code || '').length === 6, showAutofill: A && (d.code || '').length < 6, mailIco: this.ico(os, 'envelope-simple'),
+      autofill: () => setCode({ target: { value: '482107' } }),
+      // feed
+      interests: this.INTERESTS.map(t => ({ label: t, on: !!d.ints[t], chk: this.ico(os, 'check'), tIco: this.ico(os, 'i-' + t, !!d.ints[t]), style: { ...chip(!!d.ints[t]), display: 'inline-flex', alignItems: 'center', gap: '6px', transition: 'background .15s,color .15s,transform .1s' }, tap: () => this.up(id, x => ({ ints: { ...x.ints, [t]: !x.ints[t] } })) })),
+      noInts: !picked.length, hasPacks: packList.length > 0, hasPeople: pplList.length > 0,
+      packHead: { paper: 'Starter packs & collections', bsky: 'Starter packs', masto: 'Collections' }[net],
+      packs: packList.map(([name, by, n, why, kind, mf], i) => { const on = !!d.packs[name]; const lead = sp(this.SUG[why][0][0]);
+        return { name, meta: [net === 'paper' ? kind : '', n ? n + ' people' : '', by ? 'by ' + by : ''].filter(Boolean).join(' · '), btn: on ? 'Following' : 'Follow all', btnStyle: ctl(on), tap: () => this.up(id, x => ({ packs: { ...x.packs, [name]: !x.packs[name] } })),
+          faces: (mf ? mf.map((h, j) => [styles[(i + j * 2) % 5], h]) : [[lead[2], lead[1]], [styles[(i + 1) % 5], why + '1'], [styles[(i + 3) % 5], why + '2']]).map(([s, h], j) => ({ style: { width: '30px', height: '30px', borderRadius: '50%', border: '2px solid var(--surface)', marginLeft: j ? '-9px' : '0', background: "#e8e2d6 center/cover url('" + this.faceUrl(s, h) + "')" } })) }; }),
+      people: pplList.map(([name, handle, style, lk, why]) => { const on = !!d.fol[handle], ink = lk ? amber : green, tint = 'color-mix(in oklab, ' + ink + ' ' + (dark ? '24%' : '13%') + ', transparent)';
+        return { name, handle, why: why + (lk ? ' · approves followers' : ''), face: this.av('face', 44, { url: this.faceUrl(style, handle) }), label: on ? (lk ? 'Cancel follow request' : 'Unfollow') : (lk ? 'Request to follow' : 'Follow'), icon: this.ico(os, on ? (lk ? 'hourglass' : 'user-check') : 'user-plus', on),
+          tap: () => this.up(id, x => ({ fol: { ...x.fol, [handle]: !x.fol[handle] } })), style: { flex: 'none', width: '38px', height: '38px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '1px solid ' + (on ? ink : 'var(--rule)'), background: on ? tint : 'var(--surface)', color: on ? ink : 'var(--ink)', transition: 'background .18s ease, color .18s ease, border-color .18s ease' } }; }),
+      meterLabel: ['Empty for now', 'Quiet', 'Lively', 'Busy'][lvl] + (total ? ' · ' + total + ' following' : ''),
+      meterSub: total ? 'About ' + total * 4 + ' posts a day in your timeline.' : 'Follow 10 or more to start with a lively timeline.',
+      meter: [0, 1, 2].map(i => ({ style: { flex: 1, height: '4px', borderRadius: '2px', background: i < lvl ? 'var(--accentIco)' : 'var(--rule)', transition: 'background .25s' } })),
+      canFollowAll: !allOn && picked.length > 0, followAllStyle: ctl(false),
+      followAll: () => this.up(id, x => ({ fol: { ...x.fol, ...Object.fromEntries(pplList.map(u => [u[1], true])) }, packs: { ...x.packs, ...Object.fromEntries(packList.map(p => [p[0], true])) } })),
+      // touches
+      accents: this.ACC.map(([c, label]) => { const on = ac === c; return { label, tap: () => this.up(id, { accent: c }), style: { width: '44px', height: '44px', padding: 0, border: 'none', borderRadius: '50%', background: 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }, dot: { width: '30px', height: '30px', borderRadius: '50%', background: c, boxShadow: on ? '0 0 0 3px var(--bg), 0 0 0 5px ' + c : 'inset 0 0 0 1px rgba(0,0,0,.1)', transition: 'box-shadow .2s' } }; }),
+      themes: [['light', 'Light'], ['dim', 'Dim'], ['dark', 'Dark']].map(([t, label]) => { const P = this.PAL[t], on = theme === t;
+        return { label, tap: () => this.up(id, { theme: t }), style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '10px 8px 10px', borderRadius: 'var(--groupR)', border: '2px solid ' + (on ? 'var(--accentIco)' : 'transparent'), background: 'var(--surface)', color: 'var(--ink)', cursor: 'pointer', fontFamily: 'inherit', transition: 'border-color .2s' },
+          sw: { width: '100%', height: '54px', borderRadius: '8px', background: P['--bg'], border: '1px solid ' + P['--rule'], display: 'flex', flexDirection: 'column', gap: '5px', padding: '8px' }, bar: { height: '14px', borderRadius: '4px', background: P['--surface'] }, line: { width: '70%', height: '4px', borderRadius: '2px', background: P['--ink'] }, line2: { width: '45%', height: '4px', borderRadius: '2px', background: P['--ink2'] } }; }),
+      notif: [['r', 'Replies and mentions'], ['f', 'New followers'], ...(d.safe.lock ? [['q', 'Follow requests']] : []), ['l', 'Likes and reposts']].map(([key, label]) => ({ label, ...sw(d.notif[key]), tap: () => this.up(id, x => ({ notif: { ...x.notif, [key]: !x.notif[key] } })) })),
+      ...(() => {
+        const S = d.safe, upS = fn => this.up(id, x => ({ safe: fn(x.safe) }));
+        const segBtn = on => ({ flex: 1, minWidth: 0, height: '34px', border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '0 6px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: on ? 600 : 500, letterSpacing: '0.036em', textTransform: 'uppercase', whiteSpace: 'nowrap', background: on ? 'var(--surface)' : 'transparent', color: on ? 'var(--ink)' : 'var(--ink2)', boxShadow: on ? '0 1px 2px rgba(0,0,0,.14)' : 'none' });
+        const segs = (opts, cur, pick) => opts.map(([v, label]) => ({ label, style: segBtn(cur === v), pick: () => pick(v) }));
+        const kw = S.kw || [], oi = kw[S.kwOpen] ? S.kwOpen : -1, O = oi >= 0 ? kw[oi] : null;
+        const upF = patch => upS(x => ({ ...x, kw: x.kw.map((k, i) => i === x.kwOpen ? { ...k, ...(typeof patch === 'function' ? patch(k) : patch) } : k) }));
+        const addKw = t => { t = (t || '').trim(); if (!t) return; upS(x => { const j = x.kw.findIndex(k => k.t.toLowerCase() === t.toLowerCase()); return j >= 0 ? { ...x, kwOpen: j } : { ...x, kw: [...x.kw, this.NF(t)], kwOpen: x.kw.length }; }); this.up(id, { kwDraft: '' }); };
+        const chip = (on, extra) => ({ display: 'flex', alignItems: 'center', gap: '6px', height: '34px', padding: '0 14px 0 11px', borderRadius: '999px', border: on ? '1px solid var(--accent)' : '1px solid var(--rule)', background: on ? 'var(--accent)' : 'transparent', color: on ? '#fffefb' : 'var(--ink)', fontFamily: 'inherit', fontSize: '14px', fontWeight: 500, cursor: 'pointer', ...(extra || {}) });
+        const tog = (on, tap, ic, label, sub) => ({ ...sw(on), tap, ico: this.ico(os, ic), label, sub: sub || '', hasSub: !!sub });
+        const terms = O ? this.REL(O.t) : [];
+        const used = kw.map(k => k.t.toLowerCase());
+        const drafted = (d.kwDraft || '').trim();
+        return {
+          mediaSegs: segs([['blur', 'Blur'], ['show', 'Show'], ['hide', 'Hide']], S.media, v => upS(x => ({ ...x, media: v }))),
+          mediaNote: { blur: 'Marked photos and videos stay blurred until you tap them.', show: 'Marked photos and videos show as posted.', hide: 'Posts with marked photos or videos don’t appear.' }[S.media],
+          cwSegs: segs([['collapsed', 'Collapsed'], ['expanded', 'Expanded']], S.cw, v => upS(x => ({ ...x, cw: v }))),
+          cwNote: S.cw === 'collapsed' ? 'You see the warning first and the post on tap.' : 'Posts open with the warning shown above them.',
+          kwCount: kw.length === 1 ? '1 filter' : kw.length + ' filters',
+          kwIco: this.ico(os, 'funnel'), xIco: this.ico(os, 'x'), plusIco: this.ico(os, 'plus'), checkSm: this.ico(os, 'check'), modIco: this.ico(os, 'users'),
+          kwDraft: d.kwDraft || '', setKwDraft: e => this.up(id, { kwDraft: e.target.value }), kwKey: e => { if (e.key === 'Enter') addKw(e.target.value); }, kwAdd: () => addKw(d.kwDraft),
+          kwAddStyle: { flex: 'none', height: '38px', padding: '0 16px', border: 'none', borderRadius: '999px', background: drafted ? 'var(--accent)' : 'var(--chip)', color: drafted ? '#fffefb' : 'var(--ink2)', fontFamily: 'inherit', fontSize: '15px', fontWeight: 600, cursor: drafted ? 'pointer' : 'default' },
+          kwList: kw.map((k, i) => ({ t: k.t, ico: this.ICON_MAP['t-' + k.t.toLowerCase()] ? this.ico(os, 't-' + k.t.toLowerCase(), i === oi) : this.ico(os, 'funnel'), rmLabel: 'Remove ' + k.t, style: chip(i === oi, { padding: '0 16px 0 12px', height: '38px', fontSize: '15px' }),
+            open: () => upS(x => ({ ...x, kwOpen: x.kwOpen === i ? -1 : i })), remove: () => upS(x => { const n = x.kw.filter((_, j) => j !== i); return { ...x, kw: n, kwOpen: x.kwOpen === i ? -1 : x.kwOpen > i ? x.kwOpen - 1 : x.kwOpen }; }) })),
+          sugg: ['Spoilers', 'Elections', 'Crypto', 'Diet talk', 'True crime', 'Sports scores'].filter(t => !used.includes(t.toLowerCase())).map(t => ({ t, ico: this.ico(os, 't-' + t.toLowerCase()), add: () => addKw(t) })),
+          hasSugg: ['Spoilers', 'Elections', 'Crypto', 'Diet talk', 'True crime', 'Sports scores'].some(t => !used.includes(t.toLowerCase())),
+          kwHasOpen: !!O, kwO: O || { t: '' },
+          kwTerms: terms.map(t => { const on = !(O.off || []).includes(t); return { t, on, tap: () => upF(k => ({ off: on ? [...(k.off || []), t] : (k.off || []).filter(z => z !== t) })),
+            style: { display: 'flex', alignItems: 'center', gap: '5px', height: '30px', padding: on ? '0 12px 0 9px' : '0 12px', borderRadius: '999px', border: on ? '1px solid var(--accent)' : '1px dashed var(--rule)', background: on ? 'var(--accent)' : 'transparent', color: on ? '#fffefb' : 'var(--ink2)', textDecoration: on ? 'none' : 'line-through', fontFamily: 'inherit', fontSize: '13.5px', fontWeight: 500, cursor: 'pointer' } }; }),
+          actSegs: O ? segs([['warn', 'Warn'], ['blur', 'Blur media'], ['hide', 'Hide']], O.act, v => upF({ act: v })) : [],
+          actNote: O ? { warn: 'Matching posts collapse behind “Filtered: ' + O.t + '” with a Show button.', blur: 'The text stays. Photos and videos in matching posts are blurred until you tap them.', hide: 'Matching posts are removed. You won’t see that anything was filtered.' }[O.act] : '',
+          lookSegs: O ? segs([['all', 'Text & tags'], ['tags', 'Tags only']], O.look, v => upF({ look: v })) : [],
+          durSegs: O ? segs([['forever', 'Forever'], ['24h', '24 hours'], ['7d', '7 days'], ['30d', '30 days']], O.dur, v => upF({ dur: v })) : [],
+          ctxChips: O ? [['home', 'Home'], ['notif', 'Notifications'], ['pub', 'Public feeds'], ['thr', 'Threads'], ['prof', 'Profiles']].map(([key, label]) => { const on = !!O.ctx[key];
+            return { label, ico: this.ico(os, on ? 'check' : 'plus'), style: chip(on, on ? { border: '1px solid var(--accent)', background: 'var(--accent)', color: '#fffefb' } : null), tap: () => upF(k => ({ ctx: { ...k.ctx, [key]: !k.ctx[key] } })) }; }) : [],
+          kwOpts: O ? [tog(O.rel, () => upF(k => ({ rel: !k.rel })), 'sparkle', 'Match related words and phrases', 'Also catches synonyms, plurals and hashtags with the same meaning.'),
+            tog(O.whole, () => upF(k => ({ whole: !k.whole })), 'text-aa', 'Whole word only', 'So “art” won’t hide “party”.'),
+            tog(O.fol, () => upF(k => ({ fol: !k.fol })), 'user-check', 'Don’t filter people you follow')] : [],
+          followRows: [tog(S.lock, () => upS(x => ({ ...x, lock: !x.lock })), 'lock', 'Approve new followers', S.lock ? 'People on Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open.' : 'Anyone can follow you without asking.'),
+            ...(S.lock ? [tog(S.back, () => upS(x => ({ ...x, back: !x.back })), 'users', 'Follow back when I approve', S.back ? 'Approved requests become mutuals. You can still pick follower-only on any request.' : 'Approved requests become followers. You can still pick mutual on any request.')] : [])],
+          followNote: S.lock ? 'Requests wait in Activity with Approve and Decline. Followers-only posts reach approved followers only.' : '',
+          reachRows: [tog(S.quiet, () => upS(x => ({ ...x, quiet: !x.quiet })), 'hourglass', 'Filter notifications from accounts newer than 30 days'),
+            tog(S.dm, () => upS(x => ({ ...x, dm: !x.dm })), 'envelope-simple', 'Only people you follow can message you'),
+            tog(S.quote, () => upS(x => ({ ...x, quote: !x.quote })), 'quotes', 'Let people quote your posts')],
+          modNote: 'Moderators on ' + H.h + ' handle spam, abuse and blocking whole servers. You can report any post or account, and block or mute anyone, from the post menu.',
+          notifFoot: anyNotif ? 'Paper only sends what you switch on here. You can fine-tune each account later.' : 'Everything is off. You can turn notifications on later in Settings.'
+        }; })(),
+      // sign in
+      idv: d.idv, setIdv: set('idv'), detHas: !!det.kind, detAv: this.av(det.avKind || 'paper', 22), detLabel: det.kind ? det.label : 'Waiting for a handle', detSub: det.sub || '',
+      who: det.handle ? '@' + det.handle.replace(/^@/, '') : '', pw: d.pw, setPw: set('pw'),
+      // done
+      doneAv: isNew ? meAv(88) : this.av('face', 88, { url: this.faceUrl('personas', '@' + signed) }),
+      checkIco: this.ico(os, 'check-circle', true), checkStyle: { fontSize: '28px', color: green, lineHeight: 1 },
+      doneTitle: isNew ? 'You’re all set, ' + first + '.' : 'You’re all set',
+      doneGo: this.props.onDone ? () => this.props.onDone({ os, data: d }) : go('end'), cardHost: H.h, cardHostAv: H.avf(20), cardAv: meAv(80),
+      cardBanner: { position: 'relative', aspectRatio: '3 / 1', background: d.banner ? "center/cover no-repeat url('assets/banners/denge-shingle.avif')" : 'color-mix(in oklab, var(--accent) 22%, var(--surface))' },
+      hasBio: !!(d.bio || '').trim(), bioRuns: (d.bio || '').trim().split(/(#[\p{L}\p{N}_]+)/u).filter(Boolean).map(t => ({ t, style: t.charAt(0) === '#' ? { color: 'var(--accentIco)', fontWeight: 500 } : {} })),
+      cardStats: [[total, 'Following'], [packList.filter(p => d.packs[p[0]]).length, masto ? 'Collections' : net === 'bsky' ? 'Starter packs' : 'Packs & collections'], [picked.length, 'Interests']].map(([n, label]) => ({ n: String(n), label })),
+      cardPrefs: [[Object.values(d.notif || {}).some(Boolean) ? 'bell' : 'bell-slash', Object.values(d.notif || {}).some(Boolean) ? 'Notifications on' : 'Notifications off'], ['circle-half', { light: 'Light', dim: 'Dim', dark: 'Dark' }[theme] + ' appearance']].map(([ic, label]) => ({ icon: this.ico(os, ic), label })),
+      doneDesc: isNew ? 'Your account is ready. ' + { paper: 'Your posts reach the ATmosphere and the fediverse.', bsky: 'Your posts reach the ATmosphere.', masto: 'Your posts reach the fediverse.' }[net] : 'Signed in as @' + signed + '. Your timeline is ready.',
+      statFollow: 'Following ' + total, statPacks: packList.filter(p => d.packs[p[0]]).length + (masto ? ' collections' : ' packs'),
+      showChecklist: isNew && A,
+      checklist: [['post', 'pencil-simple', 'Write your first post', 'Say hello. #introduction helps people find you.'], ['bio', 'user', 'Finish your profile', d.banner ? 'Add a bio.' : 'Add a bio and a header image.'], ['find', 'users', 'Find people you know', 'Search any name or handle, on any server.']].map(([key, icn, title, sub]) => { const on = !!d.checks[key];
+        return { title, sub, icon: this.ico(os, on ? 'check-circle' : icn, on), iconStyle: { flex: 'none', width: '24px', textAlign: 'center', fontSize: '22px', lineHeight: 1, color: on ? green : 'var(--accentIco)' }, titleStyle: { fontSize: '15px', fontWeight: 600, textDecoration: on ? 'line-through' : 'none', color: on ? 'var(--ink2)' : 'var(--ink)' }, tap: () => this.up(id, x => ({ checks: { ...x.checks, [key]: !x.checks[key] } })) }; }),
+      // bar
+      hasBar: !B.noBar && (!!B.primary || !!B.link), hasPrimary: !!B.primary, primary: B.primary || '', primaryRun: () => { if (B.on && B.run) B.run(); },
+      hasLink: !!B.link, link: B.link || '', linkRun: B.linkRun || (() => {}),
+      barStyle: ios ? { flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', padding: '8px 24px 0' } : { flex: 'none', display: 'flex', flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '8px 24px 6px' },
+      primaryStyle: { flex: 'none', height: ios ? '50px' : 'var(--btnH)', padding: '0 22px', whiteSpace: 'nowrap', border: 'none', borderRadius: '999px', background: 'var(--accent)', color: '#fffefb', fontSize: 'var(--btnS)', fontWeight: 'var(--btnW)', fontFamily: 'inherit', cursor: B.on ? 'pointer' : 'default', opacity: B.on ? 1 : 0.4, boxShadow: B.on ? '0 1px 0 rgba(255,255,255,.18) inset, 0 6px 16px -8px color-mix(in oklab, var(--accent) 70%, transparent)' : 'none', transition: 'opacity .2s, transform .1s, box-shadow .2s' },
+      linkStyle: ios ? { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--accentIco)', fontSize: '17px', fontFamily: 'inherit', minHeight: '44px', padding: '0 12px', whiteSpace: 'nowrap' } : { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--accentIco)', fontSize: '14px', fontWeight: 500, fontFamily: 'inherit', height: '40px', padding: '0 12px', whiteSpace: 'nowrap', borderRadius: '20px', marginLeft: '-12px' },
+      // overlays
+      ovAny: !!d.overlay, ovHost: d.overlay === 'host', ovLearn: d.overlay === 'learn', ovDlg: d.overlay === 'notify' || d.overlay === 'oauth', ovClose: () => this.up(id, { overlay: null }),
+      dlgTitle: DLG.t, dlgBody: DLG.b, dlgYesLabel: DLG.yes, dlgNoLabel: DLG.no, dlgIco: this.ico(os, DLG.ico), dlgYes: DLG.run, dlgNo: DLG.noRun || DLG.run
+    };
+  }
+  renderVals() {
+    const theme = this.theme();
+    const seg = on => ({ border: 'none', cursor: 'pointer', borderRadius: '7px', padding: '6px 12px', fontSize: '12.5px', fontWeight: 600, fontFamily: 'inherit', background: on ? '#fffefb' : 'transparent', color: on ? '#16150f' : '#5d584f', boxShadow: on ? '0 1px 2px rgba(0,0,0,.12)' : 'none' });
+    const full = !this.props.bare, dv = this.dev();
+    return {
+      full, secStyle: full ? { minHeight: '100vh', padding: '44px 40px 80px', display: 'flex', flexDirection: 'column', gap: '30px', fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: '#16150f' } : { display: 'flex', fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: '#16150f' },
+      devOpts: [['phone', 'Phone'], ['closed', 'Closed'], ['open', 'Open'], ['tall', 'Tall'], ['book', 'Book'], ['tabletop', 'Tabletop'], ['split', 'Split View'], ['desktop', 'Desktop']].map(([k, l]) => ({ label: l, pick: () => this.setState({ device: k }), style: seg(dv === k) })),
+      themeOpts: [['light', 'Light'], ['dim', 'Dim'], ['dark', 'Dark']].map(([k, l]) => ({ label: l, pick: () => this.setState(s => ({ theme: k, ph: Object.fromEntries(Object.entries(s.ph).map(([i, v]) => [i, { ...v, theme: null }])) })), style: seg(theme === k) })),
+      phones: (full ? ['ios', 'android'] : [this.props.os || 'ios']).map(os => this.phone(os))
+    };
+  }
+}
+</script>
+</body>
+</html>

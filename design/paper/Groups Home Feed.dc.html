@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<style>.msf{font-variation-settings:'FILL' 1}.fs{scrollbar-width:none}.fs::-webkit-scrollbar{display:none}</style>
+</helmet>
+<sc-if value="{{ threadOn }}" hint-placeholder-val="{{ false }}">
+  <div ref="{{ threadRef }}" style="display:flex;flex-direction:column;gap:14px;padding-bottom:28px">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 16px">
+      <button onClick="{{ closeThread }}" style="{{ backPill }}"><i class="{{ ic.back.cls }}" style="font-size:15px">{{ ic.back.lig }}</i>Home</button>
+      <span style="flex:1;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right">{{ th.group }}</span>
+    </div>
+    <div style="{{ cardBoxRel }}">
+      <div style="padding:16px 16px 0;display:flex;align-items:center;gap:10px">
+        <span style="{{ th.meAv }}"></span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14.5px;font-weight:700;color:var(--ink)">Dame</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accentIco)">@dame.papersns.social</span></div>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ th.when }}</span>
+      </div>
+      <span style="padding:10px 16px 0;font-size:16px;line-height:1.45;color:var(--ink);text-wrap:pretty">{{ th.text }}</span>
+      <div style="padding:12px 11px 10px;display:flex;align-items:center;gap:2px;color:var(--ink2)">
+        <span style="{{ th.act }}"><i class="{{ ic.reply.cls }}" style="font-size:17px">{{ ic.reply.lig }}</i><span style="{{ num }}">{{ th.nReplies }}</span></span>
+        <span style="{{ th.act }}"><i class="{{ ic.repeat.cls }}" style="font-size:17px">{{ ic.repeat.lig }}</i><span style="{{ num }}">{{ th.nBoosts }}</span></span>
+        <span style="{{ th.act }}"><i class="{{ ic.heart.cls }}" style="font-size:17px">{{ ic.heart.lig }}</i><span style="{{ num }}">{{ th.nLikes }}</span></span>
+      </div>
+    </div>
+    <div style="padding:6px 20px 0;font-family:Newsreader,serif;font-size:20px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">{{ th.count }}</div>
+    <div style="{{ th.listStyle }}">
+      <sc-for list="{{ th.replies }}" as="x" hint-placeholder-count="3">
+        <div style="{{ x.rowStyle }}">
+          <span style="{{ x.avStyle }}"></span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <sc-if value="{{ x.isNested }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ x.nestedLabel }}</span></sc-if>
+            <sc-if value="{{ x.isTarget }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--accentIco)">Reply to you</span></sc-if>
+            <span style="display:flex;align-items:baseline;gap:6px;min-width:0"><span style="font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap">{{ x.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--accentIco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.handle }}</span><span style="margin-left:auto;flex:none;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">{{ x.when }}</span></span>
+            <span style="font-size:14.5px;line-height:1.45;color:var(--ink);text-wrap:pretty">{{ x.text }}</span>
+            <div style="display:flex;align-items:center;gap:0;margin:4px 0 -4px -8px">
+              <button onClick="{{ x.reply }}" aria-label="Reply" style="{{ x.btn }}"><i class="{{ ic.reply.cls }}" style="font-size:16px">{{ ic.reply.lig }}</i><sc-if value="{{ x.hasReplies }}" hint-placeholder-val="{{ false }}"><span style="{{ num }}">{{ x.nReplies }}</span></sc-if></button>
+              <button onClick="{{ x.like }}" aria-label="Like" style="{{ x.likeStyle }}"><i class="{{ x.heart.cls }}" style="font-size:16px">{{ x.heart.lig }}</i><span style="{{ num }}">{{ x.likes }}</span></button>
+              <div style="display:flex;align-items:center;gap:0">
+                <button onClick="{{ x.down }}" aria-label="Downvote" style="{{ x.downStyle }}"><i class="{{ x.downIc.cls }}" style="font-size:16px;display:block;transform:rotate(180deg)">{{ x.downIc.lig }}</i></button>
+                <span style="{{ x.scoreStyle }}">{{ x.score }}</span>
+                <button onClick="{{ x.up }}" aria-label="Upvote" style="{{ x.upStyle }}"><i class="{{ x.upIc.cls }}" style="font-size:16px;display:block">{{ x.upIc.lig }}</i></button>
+              </div>
+              <button onClick="{{ x.openMore }}" aria-label="More, including repost and quote" style="{{ x.moreStyle }}"><i class="{{ ic.dots.cls }}" style="font-size:18px">{{ ic.dots.lig }}</i></button>
+            </div>
+            <sc-if value="{{ x.hasSub }}" hint-placeholder-val="{{ false }}"><button onClick="{{ x.toggleSub }}" style="{{ x.subBtn }}"><span style="width:18px;height:1px;background:currentColor"></span>{{ x.subLabel }}</button></sc-if>
+          </div>
+          <sc-if value="{{ x.sheetOn }}" hint-placeholder-val="{{ false }}">
+            <div data-hsheet="1" onClick="{{ x.stop }}" style="{{ x.sheetStyle }}">
+              <sc-for list="{{ x.sheetRows }}" as="sr" hint-placeholder-count="4">
+                <button onClick="{{ sr.tap }}" style="{{ sr.style }}"><i class="{{ sr.icon.cls }}" style="{{ sr.icStyle }}">{{ sr.icon.lig }}</i><span style="{{ sr.lbStyle }}">{{ sr.label }}</span></button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="{{ th.composer }}"><span style="{{ th.meAvSm }}"></span><span style="flex:1;min-width:0;font-size:14.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ th.replyHint }}</span></div>
+  </div>
+</sc-if>
+<sc-if value="{{ viewOn }}" hint-placeholder-val="{{ false }}">
+  <div ref="{{ threadRef }}" style="display:flex;flex-direction:column;gap:14px;padding-bottom:28px">
+    <div style="display:flex;align-items:center;gap:10px;padding:0 16px">
+      <button onClick="{{ closeView }}" style="{{ backPill }}"><i class="{{ ic.back.cls }}" style="font-size:15px">{{ ic.back.lig }}</i>Home</button>
+      <span style="flex:1;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right">{{ vw.group }}</span>
+    </div>
+    <sc-if value="{{ vw.isPost }}" hint-placeholder-val="{{ false }}">
+      <div style="{{ cardBoxRel }}">
+        <span style="padding:14px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--accentIco)">{{ vw.kicker }}</span>
+        <div style="padding:10px 16px 0;display:flex;align-items:center;gap:10px">
+          <span style="{{ vw.avStyle }}"></span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14.5px;font-weight:700;color:var(--ink)">{{ vw.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accentIco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ vw.handle }}</span></div>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ vw.when }}</span>
+        </div>
+        <sc-if value="{{ vw.hasTitle }}" hint-placeholder-val="{{ false }}"><span style="padding:10px 16px 0;font-size:18px;font-weight:700;letter-spacing:-0.01em;line-height:1.3;color:var(--ink);text-wrap:pretty">{{ vw.title }}</span></sc-if>
+        <span style="padding:8px 16px 0;font-size:16px;line-height:1.45;color:var(--ink);text-wrap:pretty">{{ vw.text }}</span>
+        <sc-if value="{{ vw.hasImg }}" hint-placeholder-val="{{ false }}"><div style="{{ vw.imgStyle }}"></div></sc-if>
+        <div style="padding:12px 11px 10px;display:flex;align-items:center;gap:2px;color:var(--ink2)">
+          <span style="{{ actStatic }}"><i class="{{ ic.reply.cls }}" style="font-size:17px">{{ ic.reply.lig }}</i><span style="{{ num }}">{{ vw.nReplies }}</span></span>
+          <span style="{{ actStatic }}"><i class="{{ ic.repeat.cls }}" style="font-size:17px">{{ ic.repeat.lig }}</i><span style="{{ num }}">{{ vw.nBoosts }}</span></span>
+          <span style="{{ actStatic }}"><i class="{{ ic.heart.cls }}" style="font-size:17px">{{ ic.heart.lig }}</i><span style="{{ num }}">{{ vw.nLikes }}</span></span>
+        </div>
+      </div>
+      <div style="padding:6px 20px 0;font-family:Newsreader,serif;font-size:20px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">{{ vw.count }}</div>
+    </sc-if>
+    <sc-if value="{{ vw.isLive }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:4px 20px 0;display:flex;flex-direction:column;gap:8px">
+        <span style="display:flex;align-items:center;gap:8px"><span style="{{ liveDot }}"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Active now</span></span>
+        <span style="font-family:Newsreader,serif;font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:var(--ink);text-wrap:pretty">{{ vw.title }}</span>
+        <span style="display:flex;align-items:center;gap:8px"><span style="display:flex;flex:none"><sc-for list="{{ vw.faces }}" as="fc" hint-placeholder-count="3"><span style="{{ fc.style }}"></span></sc-for></span><span style="font-size:13px;color:var(--ink)">{{ vw.count }}</span></span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ vw.isMembers }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:4px 20px 0;display:flex;flex-direction:column;gap:6px">
+        <span style="font-family:Newsreader,serif;font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:var(--ink);text-wrap:pretty">{{ vw.title }}</span>
+        <span style="font-size:13.5px;color:var(--ink2)">{{ vw.sub }}</span>
+        <button onClick="{{ vw.wave }}" style="{{ vw.waveStyle }}"><i class="{{ ic.wave.cls }}" style="font-size:15px">{{ ic.wave.lig }}</i>{{ vw.waveLabel }}</button>
+      </div>
+    </sc-if>
+    <div style="{{ listBoxView }}">
+      <sc-for list="{{ vw.rows }}" as="m" hint-placeholder-count="3">
+        <div style="{{ m.rowStyle }}">
+          <span style="{{ m.avStyle }}"></span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="display:flex;align-items:baseline;gap:6px;min-width:0"><span style="font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap">{{ m.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--accentIco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.handle }}</span><span style="margin-left:auto;flex:none;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">{{ m.when }}</span></span>
+            <span style="font-size:14.5px;line-height:1.45;color:var(--ink);text-wrap:pretty">{{ m.text }}</span>
+          </div>
+          <sc-if value="{{ m.hasFollow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ m.follow }}" aria-label="{{ m.followAria }}" style="{{ m.followStyle }}"><i class="{{ m.followIc.cls }}" style="font-size:17px">{{ m.followIc.lig }}</i></button></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ vw.hasComposer }}" hint-placeholder-val="{{ true }}"><div style="{{ composerStyle }}"><span style="{{ meAvSm }}"></span><span style="flex:1;min-width:0;font-size:14.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ vw.hint }}</span></div></sc-if>
+  </div>
+</sc-if>
+<sc-if value="{{ notThread }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:26px;padding-bottom:28px">
+
+  <sc-if value="{{ isPreview }}" hint-placeholder-val="{{ false }}">
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px"><h2 style="margin:0;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Groups for you.</h2><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ sugCount }}</span></div>
+      <div class="fs" style="display:flex;gap:10px;overflow-x:auto;padding:0 16px;scroll-snap-type:x mandatory;scroll-padding:0 16px">
+        <sc-for list="{{ sugg }}" as="s" hint-placeholder-count="2">
+          <div style="{{ s.cardStyle }}">
+            <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,13,11,0) 30%,rgba(14,13,11,.82) 100%)"></div>
+            <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+              <span style="display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:rgba(14,13,11,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:#fffefb;white-space:nowrap">{{ s.src }}</span>
+              <button onClick="{{ s.join }}" aria-label="{{ s.joinAria }}" style="{{ s.joinOnImg }}"><i class="{{ s.joinIcon.cls }}" style="font-size:16px">{{ s.joinIcon.lig }}</i><sc-if value="{{ s.locked }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:5px;bottom:4px;display:flex;color:inherit;pointer-events:none"><i class="{{ ic.lock.cls }}" style="font-size:10px">{{ ic.lock.lig }}</i></span></sc-if></button>
+            </div>
+            <div style="position:absolute;left:18px;right:18px;bottom:16px;display:flex;flex-direction:column;gap:5px">
+              <span style="font-family:Newsreader,serif;font-size:24px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:#fffefb">{{ s.name }}</span>
+              <sc-if value="{{ s.hasTeam }}" hint-placeholder-val="{{ true }}">
+                <span style="display:flex;align-items:center;gap:6px;min-width:0"><span style="display:flex;flex:none"><sc-for list="{{ s.teamFaces }}" as="fc" hint-placeholder-count="2"><span style="{{ fc.style }}"></span></sc-for></span><span style="font-size:13px;color:#fffefb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.teamLine }}</span></span>
+              </sc-if>
+              <div style="display:flex;align-items:flex-start;gap:8px">
+                <span style="flex:1;min-width:0;font-size:13px;line-height:1.35;color:rgba(255,254,251,.86);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ s.desc }}</span>
+                <button aria-label="About this group" style="flex:none;width:30px;height:30px;border-radius:50%;border:none;padding:0;background:rgba(255,254,251,.16);color:#fffefb;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)"><i class="{{ ic.info.cls }}" style="font-size:15px">{{ ic.info.lig }}</i></button>
+              </div>
+              <span style="display:flex;align-items:center;gap:5px;min-width:0"><sc-if value="{{ s.hasFaces }}" hint-placeholder-val="{{ false }}"><span style="display:flex;flex:none"><sc-for list="{{ s.faces }}" as="fc" hint-placeholder-count="2"><span style="{{ fc.style }}"></span></sc-for></span></sc-if><span style="font-size:12.5px;color:#fffefb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ s.why }}</span></span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:rgba(255,254,251,.7)">{{ s.line2 }}</span>
+              <sc-if value="{{ s.showPriv }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:rgba(255,254,251,.7)"><i class="{{ s.privIcon.cls }}" style="font-size:12px">{{ s.privIcon.lig }}</i>{{ s.privText }}</span></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ isSections }}" hint-placeholder-val="{{ true }}">
+    <sc-if value="{{ hasFeatured }}" hint-placeholder-val="{{ true }}">
+      <div class="fs" style="{{ featWrap }}"><sc-for list="{{ featList }}" as="ft" hint-placeholder-count="1">
+      <div role="link" onClick="{{ ft.open }}" style="{{ ft.cardStyle }}">
+        <div style="{{ ft.bannerStyle }}"></div>
+        <div style="padding:14px 18px 16px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="{{ ic.pin.cls }}" style="font-size:13px;color:var(--accentIco)">{{ ic.pin.lig }}</i>
+            <span style="flex:1;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--accentIco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ ft.kicker }}</span>
+            <button onClick="{{ ft.dismiss }}" aria-label="Dismiss" style="{{ iconBtn }}"><i class="{{ ic.x.cls }}" style="font-size:14px">{{ ic.x.lig }}</i></button>
+          </div>
+          <span style="font-family:Newsreader,serif;font-size:21px;font-weight:600;letter-spacing:-0.02em;line-height:1.15;color:var(--ink);text-wrap:pretty">{{ ft.title }}</span>
+          <span style="font-size:13px;color:var(--ink2)">{{ ft.meta }}</span>
+        </div>
+      </div>
+    </sc-for></div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ showFlat }}" hint-placeholder-val="{{ true }}">
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px"><h2 style="margin:0;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Highlights.</h2><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ hlCount }}</span></div>
+      <sc-if value="{{ hlEmpty }}" hint-placeholder-val="{{ false }}"><div style="{{ emptyBox }}">You're caught up. New highlights appear here as they happen.</div></sc-if>
+      <div class="fs" style="{{ hlWrap }}">
+      <sc-if value="{{ isCombined }}" hint-placeholder-val="{{ false }}">
+        <sc-for list="{{ digest }}" as="d" hint-placeholder-count="2">
+          <div style="{{ d.cardStyle }}">
+            <div style="padding:14px 14px 12px 16px;display:flex;align-items:center;gap:12px">
+              <span style="{{ d.tileStyle }}"></span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:16px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.name }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--accentIco)">{{ d.summary }}</span>
+              </div>
+              <button onClick="{{ d.mute }}" aria-label="{{ d.muteAria }}" style="{{ iconBtn }}"><i class="{{ ic.mute.cls }}" style="font-size:15px">{{ ic.mute.lig }}</i></button>
+            </div>
+            <div style="margin:0 8px 8px;border-radius:var(--innerR);background:var(--surface);display:flex;flex-direction:column">
+              <sc-for list="{{ d.rows }}" as="x" hint-placeholder-count="3">
+                <div role="link" onClick="{{ x.go }}" style="{{ x.rowStyle }}">
+                  <span style="{{ x.dotStyle }}"><i class="{{ x.icon.cls }}" style="font-size:14px">{{ x.icon.lig }}</i></span>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ x.kicker }}</span>
+                    <span style="font-size:14.5px;line-height:1.35;color:var(--ink);text-wrap:pretty">{{ x.text }}</span>
+                  </div>
+                  <sc-if value="{{ x.hasBtn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ x.btnGo }}" style="{{ x.btnStyle }}">{{ x.btn }}</button></sc-if><sc-if value="{{ x.hasChev }}" hint-placeholder-val="{{ true }}"><i class="{{ ic.chev.cls }}" style="font-size:14px;flex:none;color:var(--ink2)">{{ ic.chev.lig }}</i></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </sc-if>
+      <sc-for list="{{ highlights }}" as="h" hint-placeholder-count="3">
+        <div role="link" onClick="{{ h.read }}" style="{{ h.cardStyle }}">
+          <div style="padding:14px 16px 0;display:flex;align-items:center;gap:8px">
+            <span style="{{ h.tileStyle }}"></span>
+            <span style="flex:1;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ h.group }}</span>
+            <sc-if value="{{ h.canJoin }}" hint-placeholder-val="{{ false }}"><button onClick="{{ h.join }}" aria-label="{{ h.joinAria }}" style="{{ h.joinStyle }}"><i class="{{ h.joinIcon.cls }}" style="font-size:16px">{{ h.joinIcon.lig }}</i><sc-if value="{{ h.locked }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:5px;bottom:4px;display:flex;color:inherit;pointer-events:none"><i class="{{ ic.lock.cls }}" style="font-size:10px">{{ ic.lock.lig }}</i></span></sc-if></button></sc-if>
+            <sc-if value="{{ h.canMute }}" hint-placeholder-val="{{ true }}"><button onClick="{{ h.mute }}" aria-label="{{ h.muteAria }}" style="{{ iconBtn }}"><i class="{{ ic.mute.cls }}" style="font-size:15px">{{ ic.mute.lig }}</i></button></sc-if>
+          </div>
+          <div style="padding:10px 16px 0;display:flex;align-items:center;gap:10px">
+            <span style="{{ h.avStyle }}"></span>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+              <span style="font-size:14.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ h.name }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accentIco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ h.handle }}</span>
+            </div>
+            <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ h.when }}</span>
+          </div>
+          <sc-if value="{{ h.hasTitle }}" hint-placeholder-val="{{ false }}"><span style="padding:8px 16px 0;font-size:17px;font-weight:700;letter-spacing:-0.01em;line-height:1.3;color:var(--ink);text-wrap:pretty">{{ h.title }}</span></sc-if>
+          <span style="padding:6px 16px 0;font-size:15px;line-height:1.45;color:var(--ink);text-wrap:pretty">{{ h.text }}</span>
+          <sc-if value="{{ h.hasImg }}" hint-placeholder-val="{{ false }}"><div style="{{ h.imgStyle }}"></div></sc-if>
+          <span style="padding:12px 16px 0;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ h.why }}</span>
+          <div style="padding:6px 11px 10px;display:flex;align-items:center;gap:2px">
+            <button onClick="{{ h.reply }}" aria-label="Reply" style="{{ h.replyStyle }}"><i class="{{ ic.reply.cls }}" style="font-size:17px">{{ ic.reply.lig }}</i><span style="{{ num }}">{{ h.replies }}</span></button>
+            <button onClick="{{ h.openBoost }}" aria-label="Repost or quote" style="{{ h.boostStyle }}"><i class="{{ ic.repeat.cls }}" style="font-size:17px">{{ ic.repeat.lig }}</i><sc-if value="{{ h.hasBoosts }}" hint-placeholder-val="{{ true }}"><span style="{{ num }}">{{ h.boosts }}</span></sc-if></button>
+            <button onClick="{{ h.like }}" aria-label="Like" style="{{ h.likeStyle }}"><i class="{{ h.heart.cls }}" style="font-size:17px">{{ h.heart.lig }}</i><sc-if value="{{ h.hasLikes }}" hint-placeholder-val="{{ true }}"><span style="{{ num }}">{{ h.likes }}</span></sc-if></button>
+            <sc-if value="{{ votesInline }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;align-items:center;gap:0">
+                <button onClick="{{ h.down }}" aria-label="Downvote" style="{{ h.downStyleSm }}"><i class="{{ h.downIc.cls }}" style="font-size:17px;display:block;transform:rotate(180deg)">{{ h.downIc.lig }}</i></button>
+                <span style="{{ h.scoreSm }}">{{ h.score }}</span>
+                <button onClick="{{ h.up }}" aria-label="Upvote" style="{{ h.upStyleSm }}"><i class="{{ h.upIc.cls }}" style="font-size:17px;display:block">{{ h.upIc.lig }}</i></button>
+              </div>
+            </sc-if>
+            <button onClick="{{ h.save }}" aria-label="Bookmark" style="{{ h.saveStyle }}"><i class="{{ h.saveIc.cls }}" style="font-size:17px">{{ h.saveIc.lig }}</i></button>
+            <button onClick="{{ h.openMore }}" aria-label="More" style="{{ h.moreStyle }}"><sc-if value="{{ votesMenu }}" hint-placeholder-val="{{ true }}"><span style="{{ h.scoreStyle }}">{{ h.score }}</span></sc-if><i class="{{ ic.dots.cls }}" style="font-size:19px">{{ ic.dots.lig }}</i></button>
+          </div>
+          <sc-if value="{{ h.sheetOn }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ h.closeSheet }}" style="position:absolute;inset:0;z-index:9;background:rgba(18,15,11,.3)"></div>
+            <div data-hsheet="1" onClick="{{ h.stop }}" style="{{ sheetStyle }}">
+              <sc-if value="{{ h.sheetVotes }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--hair)">
+                  <span style="flex:1;font-size:14px;font-weight:500;color:var(--ink)">Vote</span>
+                  <button onClick="{{ h.down }}" aria-label="Downvote" style="{{ h.downStyle }}"><i class="{{ h.downIc.cls }}" style="font-size:17px;display:block;transform:rotate(180deg)">{{ h.downIc.lig }}</i><span style="{{ num }}">{{ h.downs }}</span></button>
+                  <span style="{{ h.scoreBig }}">{{ h.score }}</span>
+                  <button onClick="{{ h.up }}" aria-label="Upvote" style="{{ h.upStyle }}"><i class="{{ h.upIc.cls }}" style="font-size:17px;display:block">{{ h.upIc.lig }}</i><span style="{{ num }}">{{ h.ups }}</span></button>
+                </div>
+              </sc-if>
+              <sc-for list="{{ h.sheetRows }}" as="sr" hint-placeholder-count="2">
+                <button onClick="{{ sr.tap }}" style="{{ sr.style }}"><i class="{{ sr.icon.cls }}" style="{{ sr.icStyle }}">{{ sr.icon.lig }}</i><span style="{{ sr.lbStyle }}">{{ sr.label }}</span></button>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+      </div>
+    </section>
+
+    <section style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px"><h2 style="margin:0;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Active now.</h2><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Join in</span></div>
+      <div class="fs" style="display:flex;gap:10px;overflow-x:auto;padding:0 16px;scroll-snap-type:x mandatory;scroll-padding:0 16px">
+        <sc-for list="{{ active }}" as="a" hint-placeholder-count="2">
+          <div role="link" onClick="{{ a.open }}" style="{{ a.boxStyle }}">
+            <div style="display:flex;align-items:center;gap:7px">
+              <span style="{{ liveDot }}"></span>
+              <span style="flex:1;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.group }}</span>
+            </div>
+            <span style="font-size:15px;font-weight:700;letter-spacing:-0.01em;line-height:1.3;color:var(--ink);text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ a.title }}</span>
+            <div style="display:flex;align-items:center;gap:7px;margin-top:auto">
+              <span style="display:flex;flex:none"><sc-for list="{{ a.faces }}" as="fc" hint-placeholder-count="3"><span style="{{ fc.style }}"></span></sc-for></span>
+              <span style="font-size:12.5px;color:var(--ink)">{{ a.count }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <sc-if value="{{ hasReplies }}" hint-placeholder-val="{{ true }}">
+      <section style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px"><h2 style="margin:0;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Replies to you.</h2><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ repCount }}</span></div>
+        <div class="fs" style="{{ pageRow }}"><sc-for list="{{ repPages }}" as="pg" hint-placeholder-count="1"><div style="{{ pg.style }}">
+          <sc-for list="{{ pg.items }}" as="r" hint-placeholder-count="2">
+            <div role="link" onClick="{{ r.read }}" style="{{ r.rowStyle }}">
+              <span style="{{ r.avStyle }}"></span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b style="color:var(--ink)">{{ r.name }}</b> in {{ r.group }}</span>
+                <span style="font-size:14.5px;line-height:1.4;color:var(--ink);text-wrap:pretty">{{ r.text }}</span>
+              </div>
+              <i class="{{ ic.replyTo.cls }}" style="font-size:16px;color:var(--ink2);flex:none">{{ ic.replyTo.lig }}</i>
+            </div>
+          </sc-for>
+        </div></sc-for></div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ hasWelcome }}" hint-placeholder-val="{{ true }}">
+      <section style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px"><h2 style="margin:0;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Say hello.</h2><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">New members</span></div>
+        <div class="fs" style="{{ pageRow }}"><sc-for list="{{ welPages }}" as="pg" hint-placeholder-count="1"><div style="{{ pg.style }}">
+          <sc-for list="{{ pg.items }}" as="w" hint-placeholder-count="2">
+            <div role="link" onClick="{{ w.open }}" style="{{ w.rowStyle }}">
+              <span style="{{ w.tileStyle }}"></span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.group }}</span>
+                <span style="display:flex;align-items:center;gap:6px;min-width:0"><span style="display:flex;flex:none"><sc-for list="{{ w.faces }}" as="fc" hint-placeholder-count="3"><span style="{{ fc.style }}"></span></sc-for></span><span style="font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.line }}</span></span>
+              </div>
+              <button onClick="{{ w.wave }}" style="{{ w.btnStyle }}">{{ w.btn }}</button>
+            </div>
+          </sc-for>
+        </div></sc-for></div>
+      </section>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isDigest }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ digEmpty }}" hint-placeholder-val="{{ false }}"><div style="{{ emptyBox }}">You're caught up across your groups.</div></sc-if>
+    <sc-for list="{{ digest }}" as="d" hint-placeholder-count="3">
+      <div style="{{ cardBox }}">
+        <div style="padding:14px 14px 12px 16px;display:flex;align-items:center;gap:12px">
+          <span style="{{ d.tileStyle }}"></span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:16px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.name }}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--accentIco)">{{ d.summary }}</span>
+          </div>
+          <button onClick="{{ d.mute }}" aria-label="{{ d.muteAria }}" style="{{ iconBtn }}"><i class="{{ ic.mute.cls }}" style="font-size:15px">{{ ic.mute.lig }}</i></button>
+        </div>
+        <div style="margin:0 8px 8px;border-radius:var(--innerR);background:var(--surface);display:flex;flex-direction:column">
+          <sc-for list="{{ d.rows }}" as="x" hint-placeholder-count="3">
+            <div role="link" onClick="{{ x.go }}" style="{{ x.rowStyle }}">
+              <span style="{{ x.dotStyle }}"><i class="{{ x.icon.cls }}" style="font-size:14px">{{ x.icon.lig }}</i></span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ x.kicker }}</span>
+                <span style="font-size:14.5px;line-height:1.35;color:var(--ink);text-wrap:pretty">{{ x.text }}</span>
+              </div>
+              <sc-if value="{{ x.hasBtn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ x.btnGo }}" style="{{ x.btnStyle }}">{{ x.btn }}</button></sc-if><sc-if value="{{ x.hasChev }}" hint-placeholder-val="{{ true }}"><i class="{{ ic.chev.cls }}" style="font-size:14px;flex:none;color:var(--ink2)">{{ ic.chev.lig }}</i></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ hasMuted }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:0 20px;display:flex;flex-direction:column;gap:8px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Muted from Home</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <sc-for list="{{ muted }}" as="m" hint-placeholder-count="1"><button onClick="{{ m.unmute }}" style="{{ chip }}">{{ m.name }}<i class="{{ ic.x.cls }}" style="font-size:11px">{{ ic.x.lig }}</i></button></sc-for>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+  <div style="{{ toastStyle }}"><span style="flex:1;min-width:0">{{ toast }}</span><button onClick="{{ undo }}" style="border:none;background:none;color:#fffefb;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:4px 2px">Undo</button></div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:402,&quot;height&quot;:1400},&quot;os&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ios&quot;,&quot;android&quot;],&quot;default&quot;:&quot;ios&quot;,&quot;tsType&quot;:&quot;'ios'|'android'&quot;},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;sections&quot;,&quot;digest&quot;,&quot;preview&quot;,&quot;combined&quot;],&quot;default&quot;:&quot;sections&quot;,&quot;tsType&quot;:&quot;'sections'|'digest'|'preview'&quot;}}">
+class Component extends DCLogic {
+  state = { view: null, fol: {}, expanded: {}, thread: null, interests: ['Photography', 'Swimming'], read: {}, muted: {}, waved: {}, joined: {}, toast: null, liked: {}, boosted: {}, saved: {}, vote: {}, sheet: null };
+  ICON = { chev: ['chevron_right', 'chevron_right'], back: ['chevron_left', 'arrow_back'], lockO: ['lock', 'lock'], info: ['info_circle', 'info'], globe: ['globe', 'language'], reply: ['chat_bubble', 'chat_bubble'], repeat: ['arrow_2_circlepath', 'sync'], quote: ['text_quote', 'format_quote'], heart: ['heart', 'favorite'], heartF: ['heart_fill', 'favorite'], save: ['bookmark', 'bookmark'], saveF: ['bookmark_fill', 'bookmark'], dots: ['ellipsis', 'more_horiz'], share: ['arrowshape_turn_up_right', 'share'], link: ['link', 'link'], shift: ['shift', 'shift'], shiftF: ['shift_fill', 'shift'], pin: ['pin_fill', 'push_pin'], x: ['xmark', 'close'], chat: ['chat_bubble', 'chat_bubble'], replyTo: ['arrowshape_turn_up_left', 'reply'], mute: ['bell_slash', 'notifications_off'], lock: ['lock_fill', 'lock'], users: ['person_2', 'group'], live: ['dot_radiowaves_left_right', 'sensors'], wave: ['hand_raised', 'waving_hand'], star: ['star_fill', 'star'], plus: ['person_badge_plus', 'person_add'], check: ['person_crop_circle_badge_checkmark', 'how_to_reg'], hourglass: ['hourglass', 'hourglass_top'] };
+  ic(n, fill) { const e = this.ICON[n]; return this.props.os === 'android' ? { cls: 'material-symbols-rounded' + (fill ? ' msf' : ''), lig: e[1] } : { cls: 'f7-icons', lig: e[0] }; }
+  act(h) {
+    const st = this.state, id = h.id, ios = this.props.os !== 'android', inl = this.props.votes === 'inline';
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const flip = (k) => (e) => { stop(e); this.setState(s => ({ [k]: { ...s[k], [id]: !s[k][id] } })); };
+    const HUE = { boost: 'oklch(0.52 0.17 292)', react: 'oklch(0.52 0.19 32)', save: 'oklch(0.50 0.15 250)' }, HU = ['oklch(0.55 0.18 40)', 'oklch(0.52 0.15 255)'];
+    const actBtn = { border: '1px solid transparent', background: 'none', padding: inl ? '5px 6px' : '5px 8px', borderRadius: '999px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ink2)', fontFamily: 'inherit', transition: 'color .16s ease, border-color .16s ease, background .16s ease' };
+    const armed = (k) => ({ ...actBtn, color: HUE[k], borderColor: HUE[k], background: 'color-mix(in oklab, ' + HUE[k] + ' 9%, transparent)' });
+    const liked = !!st.liked[id], boosted = !!st.boosted[id], saved = !!st.saved[id], vv = st.vote[id] || 0;
+    const b = Math.max(1, Math.round(h.r * 1.6)) + (boosted ? 1 : 0), l = h.r * 4 + 6 + (liked ? 1 : 0), ups = h.r * 3 + 5 + (vv === 1 ? 1 : 0), downs = Math.round(h.r / 4) + (vv === -1 ? 1 : 0);
+    const sh = st.sheet && st.sheet.id === id ? st.sheet.kind : null;
+    const setVote = (n) => (e) => { stop(e); this.setState(s => ({ vote: { ...s.vote, [id]: (s.vote[id] || 0) === n ? 0 : n } })); };
+    const vBtn = (on, hue) => ({ border: 'none', background: on ? 'color-mix(in oklab, ' + hue + ' 10%, transparent)' : 'none', padding: '5px 8px', borderRadius: '999px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', color: on ? hue : 'var(--ink2)', fontFamily: 'inherit' });
+    const close = (e) => { stop(e); this.setState({ sheet: null }); };
+    const row = (label, icon, tap, on) => ({ label, icon, tap: (e) => { stop(e); tap(); this.setState({ sheet: null }); }, style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px', border: 'none', borderTop: '1px solid var(--hair)', background: 'transparent', fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }, icStyle: { fontSize: '17px', flex: 'none', color: on ? HUE.boost : 'var(--ink)' }, lbStyle: { fontSize: '14px', fontWeight: 500, color: on ? HUE.boost : 'var(--ink)' } });
+    const rows = sh === 'boost' ? [row(boosted ? 'Undo repost' : 'Repost', this.ic('repeat'), () => this.setState(s => ({ boosted: { ...s.boosted, [id]: !boosted } })), boosted), row('Quote', this.ic('quote'), () => {})]
+      : sh === 'more' ? [row('Share', this.ic('share'), () => {}), row('Copy link', this.ic('link'), () => {}), ...(h.canMute ? [row('Mute ' + h.gName + ' from Home', this.ic('mute'), () => h.muteFn())] : [])] : [];
+    if (rows[0] && sh === 'boost') rows[0].style = { ...rows[0].style, borderTop: 'none' };
+    return { stop, reply: stop, replyStyle: actBtn, boosts: String(b), hasBoosts: b > 0, boostStyle: boosted ? armed('boost') : actBtn, openBoost: (e) => { stop(e); this.setState({ sheet: { id, kind: 'boost' } }); },
+      like: flip('liked'), likes: String(l), hasLikes: l > 0, likeStyle: liked ? armed('react') : actBtn, heart: this.ic(liked ? 'heartF' : 'heart', liked),
+      save: flip('saved'), saveStyle: saved ? armed('save') : actBtn, saveIc: this.ic(saved ? 'saveF' : 'save', saved),
+      openMore: (e) => { stop(e); this.setState({ sheet: { id, kind: 'more' } }); }, moreStyle: { ...actBtn, marginLeft: 'auto', padding: inl ? '5px 4px' : '5px 4px 5px 8px', color: !inl && vv ? (vv === 1 ? HU[0] : HU[1]) : 'var(--ink2)' },
+      score: String(ups - downs), scoreStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontVariantNumeric: 'tabular-nums', fontWeight: vv ? 600 : 400 },
+      sheetOn: !!sh, sheetMore: sh === 'more', sheetVotes: sh === 'more' && !inl,
+      downStyleSm: { ...vBtn(vv === -1, HU[1]), padding: '5px', background: 'none' }, upStyleSm: { ...vBtn(vv === 1, HU[0]), padding: '5px', background: 'none' },
+      scoreSm: { minWidth: '18px', textAlign: 'center', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: vv ? 600 : 400, fontVariantNumeric: 'tabular-nums', color: vv === 1 ? HU[0] : vv === -1 ? HU[1] : 'var(--ink2)' }, sheetRows: rows, closeSheet: close,
+      up: setVote(1), down: setVote(-1), ups: String(ups), downs: String(downs), upStyle: vBtn(vv === 1, HU[0]), downStyle: vBtn(vv === -1, HU[1]),
+      upIc: this.ic(vv === 1 ? 'shiftF' : 'shift', vv === 1), downIc: this.ic(vv === -1 ? 'shiftF' : 'shift', vv === -1),
+      scoreBig: { minWidth: '28px', textAlign: 'center', fontFamily: "'IBM Plex Mono',monospace", fontSize: '13px', fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: vv === 1 ? HU[0] : vv === -1 ? HU[1] : 'var(--ink)' } };
+  }
+  G = {
+    swim: { name: 'Dungeness Swimmers', img: 'denge-shingle', priv: 'Approval' },
+    darkroom: { name: 'The Darkroom', img: 'grain-and-fixer', priv: 'Public' },
+    coastsci: { name: 'Kent Coast Science', img: 'tide-flats', priv: 'Public' },
+    analog: { name: 'Film Photography', img: 'proof-wall', priv: 'Public', host: 'lemmy.world' },
+    studio: { name: 'Studio Hours', img: 'paper-studio', priv: 'Public' },
+    fedi: { name: 'Fediverse', img: null, icon: 'https://lemmy.world/pictrs/image/eb9cfeb5-4eb5-4b1b-a75c-8d9e04c3f856.png', priv: 'Public', host: 'lemmy.world' },
+    market: { name: 'Harbour Market', img: 'paper-market', priv: 'Private' },
+    cold: { name: 'Cold Water Club', img: 'paper-frost', priv: 'Public' },
+    hike: { name: 'Hiking', img: 'paper-fjord', priv: 'Public', host: 'lemmy.world' },
+    pgh: { name: 'Programmer Humor', img: null, icon: 'https://programming.dev/pictrs/image/170721ad-9010-470f-a4a4-ead95f51f13b.png', priv: 'Public', host: 'programming.dev' }
+  };
+  P = { noor: 'Noor Haddad', kwame: 'Kwame Mensah', fen: 'Fen Albright', ana: 'Ana Ruiz', odette: 'Odette Marsh', tamsin: 'Tamsin Hale', kenji: 'Kenji Alvarez', gus: 'Gus Pyle', kiki: 'Kiki Adebayo', rin: 'Rin Nakamura', desmond: 'Dez Achebe', amira: 'Amira Saleh', juniper: 'Juniper Wells', sofia: 'Sofia Reyes', mele: 'Mele Tonga', bjorn: 'Bjørn Haugen' };
+  H = { noor: '@noor.papersns.social', kwame: '@kwame.papersns.social', fen: '@fen.boats', ana: '@aruiz@piefed.social', odette: '@odette.paper.social', tamsin: '@tamsin@scholar.social', kenji: '@kenji.bsky.social', gus: '@guspyle.bsky.social', kiki: '@kikiadebayo.xyz', rin: '@rin.computer', desmond: '@dez@vinyl.club', amira: '@amirabakes.bsky.social', juniper: '@juniper.papersns.social', sofia: '@sofiareads@shelves.club', mele: '@saltymele.bsky.social', bjorn: '@bjornbuilds.bsky.social' };
+  HL = [
+    { id: 'h1', g: 'darkroom', p: 'odette', when: '2h', title: 'Expired film swap on the 14th', text: 'Bring any rolls you don\u2019t trust. We\u2019ll develop them together and see what\u2019s left.', r: 31, why: 'Most replied today' },
+    { id: 'h2', g: 'coastsci', p: 'ana', when: '5h', text: 'The shingle ridge by the old lighthouse has moved four metres inland since September. Same spot, three months apart.', img: 'tide-flats', r: 22, why: 'Top this week' },
+    { id: 'h3', g: 'swim', p: 'kwame', when: '7h', text: 'Seven degrees and flat calm at Dungeness this morning. Best water since October.', r: 14, why: 'Friends reacting' },
+    { id: 'h4', g: 'analog', p: 'gus', when: '1d', title: 'Portra 400 price rise, again', text: 'Third rise in eighteen months. At what point do we all move to Gold and pretend we prefer it?', r: 51, why: 'Top this week' }
+  ];
+  ACT = [
+    { id: 'a1', g: 'darkroom', title: 'Best 35mm for someone starting out?', faces: ['fen', 'odette', 'desmond'], n: 6 },
+    { id: 'a2', g: 'swim', title: 'Wetsuit or skins for January?', faces: ['noor', 'kwame'], n: 4 },
+    { id: 'a3', g: 'coastsci', title: 'Should we publish raw tide data or only cleaned sets?', faces: ['tamsin', 'ana'], n: 3 }
+  ];
+  REP = [
+    { id: 'r1', g: 'swim', p: 'kwame', when: '25m', text: 'I\u2019ll bring the flask. Meet by the lifeboat station at 9?',
+      parent: { when: '2h', text: 'Anyone up for a dip on Saturday morning? High water is just after 10, so 9 should be calm.', b: 3, l: 19 },
+      others: [['noor', '1h', 'In. I\u2019ll check the flags on the way down.'], ['fen', '48m', 'Can\u2019t do 9, but I\u2019ll be there by half past.']],
+      sub: [['noor', '12m', 'Lifeboat station works. I\u2019ll bring a spare towel for Fen.']] },
+    { id: 'r2', g: 'darkroom', p: 'fen', when: '1h', text: 'That fixer is fine for another month if you keep it in the dark.',
+      parent: { when: '5h', text: 'Is a three-month-old bottle of fixer still OK? Mixed it in September and it has been on the shelf since.', b: 1, l: 8 },
+      others: [['odette', '3h', 'Clip test it. If a scrap of film clears in under a minute, you\u2019re fine.']],
+      sub: [['odette', '40m', 'Agreed. Mine lasted eight weeks in a brown bottle.']] }
+  ];
+  WEL = [
+    { id: 'w1', g: 'swim', faces: ['juniper', 'sofia', 'mele'], line: 'Juniper, Sofia and 1 more joined this week' },
+    { id: 'w2', g: 'darkroom', faces: ['rin', 'bjorn', 'amira'], line: '5 new members since Monday' }
+  ];
+  REP_X = [{ id: 'r3', g: 'coastsci', p: 'tamsin', when: '3h', text: 'Happy to share the raw set. The cleaned one hides most of the storm week.',
+      parent: { when: '6h', text: 'Should we publish raw tide data or only cleaned sets? Leaning raw with a readme.', b: 2, l: 11 },
+      others: [['ana', '5h', 'Raw, with a clear note on the gauge outage in November.']], sub: [] }];
+  WEL_X = [{ id: 'w3', g: 'coastsci', faces: ['kenji', 'gus', 'amira'], line: 'Kenji, Gus and Amira joined this week' }];
+  FEAT_POST = { g: 'swim', p: 'noor', when: '1d', text: 'We\u2019re meeting at the lifeboat station this year, not the old jetty. Same time, 10:30. Flasks and towels on the wall as usual.', img: 'denge-shingle', r: 18 };
+  PR = {
+    f1: [['kwame', '2h', 'I\u2019ll bring the big flask. Lifeboat station from 10.'], ['fen', '1h', 'Is there parking down there or should we walk from the caf\u00e9?'], ['noor', '58m', 'Park at the caf\u00e9. It\u2019s five minutes along the track.']],
+    h1: [['fen', '1h', 'I have four rolls of HP5 from 2009. Count me in.'], ['desmond', '52m', 'Can we keep a sheet of what each roll was shot on?']],
+    h2: [['tamsin', '4h', 'That matches the drone pass. I\u2019ll add both spots to the January survey.'], ['kenji', '3h', 'Storm-driven or steady drift?']],
+    h3: [['noor', '6h', 'Could see the bottom the whole way out.'], ['fen', '5h', 'Jealous. I was at work.']],
+    h4: [['odette', '20h', 'Gold 200 looks better in winter light anyway.'], ['rin', '18h', 'Ektar for colour, HP5 for everything else.']]
+  };
+  PR_X = {
+    f2: [['fen', '1d', 'Is there a safelight for RC paper or should I bring my own?'], ['odette', '1d', 'There are two. Bring your own tongs though.']],
+    f3: [['ana', '2d', 'I can do the 6th and the 20th.'], ['kenji', '1d', 'Put me down for the 13th, north transect.']],
+    f4: [['rin', '3d', 'Does a frosty window count as winter light?'], ['gus', '3d', 'If the light is coming through it, yes.']]
+  };
+  LIVE = {
+    a1: [['fen', '2m', 'Pentax K1000 every time. Nothing to break.'], ['odette', '1m', 'Or an Olympus OM-10 if you want aperture priority.'], ['desmond', 'now', 'Whatever has a working meter and costs under \u00a3100.']],
+    a2: [['noor', '4m', 'Skins until the water drops below 8, then a vest at least.'], ['kwame', '1m', 'My hands give up before the rest of me. Gloves either way.']],
+    a3: [['tamsin', '6m', 'Raw, with a readme that explains the gauge outage.'], ['ana', '2m', 'Agreed. Cleaned sets can follow as a separate release.']]
+  };
+  NEWM = { w1: [['juniper', '2d'], ['sofia', '3d', 1], ['mele', '5d']], w2: [['rin', '1d'], ['bjorn', '2d'], ['amira', '3d', 1], ['kenji', '4d'], ['gus', '5d']], w3: [['kenji', '1d'], ['gus', '3d'], ['amira', '6d', 1]] };
+  FEAT_X = [
+    { id: 'f2', g: 'darkroom', by: 'Odette', left: '5 days left', title: 'Open darkroom night every Thursday in January', meta: '9 replies \u00b7 The Darkroom', post: { p: 'odette', when: '2d', text: 'The community darkroom on Tower Street is ours from 7 to 10 every Thursday. Bring paper; chemistry is covered.', img: 'grain-and-fixer', r: 9 } },
+    { id: 'f3', g: 'coastsci', by: 'Tamsin', left: '1 day left', title: 'January survey dates are up: volunteers needed', meta: '14 replies \u00b7 Kent Coast Science', post: { p: 'tamsin', when: '3d', text: 'Three low-tide mornings: 6, 13 and 20 January. Two people per transect. Sign up in the replies.', img: 'tide-flats', r: 14 } },
+    { id: 'f4', g: 'analog', by: 'Gus', left: '6 days left', title: 'December theme: winter light', meta: '33 replies \u00b7 Film Photography', post: { p: 'gus', when: '4d', text: 'Post one frame shot in winter light. Tag camera, film and lens. Favourites go in the sidebar on the 31st.', img: 'proof-wall', r: 33 } }
+  ];
+  FEAT = { id: 'f1', g: 'swim', by: 'Noor', left: '3 days left', title: 'Boxing Day dip: meeting point moved to the lifeboat station', meta: '18 replies · Dungeness Swimmers' };
+  PRE_HL = [
+    { id: 'p1', g: 'swim', p: 'noor', when: '3h', title: 'Boxing Day dip: meeting point moved', text: 'We\u2019re meeting at the lifeboat station this year. Flasks and towels on the wall as usual.', r: 18, why: 'Noor is a member', join: true },
+    { id: 'p2', g: 'fedi', p: 'rin', when: '4h', text: 'A clear write-up of how group federation differs between Lemmy, PieFed and Bonfire. Worth it for the table alone.', r: 64, why: 'Popular this week', join: true },
+    { id: 'p3', g: 'studio', p: 'kiki', when: '6h', text: 'Kiln opened this morning. Two cracked, eleven survived, one is the best glaze I\u2019ve ever made.', img: 'paper-studio', r: 27, why: 'Kiki and Dez are members', join: true },
+    { id: 'p4', g: 'analog', p: 'gus', when: '8h', title: 'Portra 400 price rise, again', text: 'Third rise in eighteen months. At what point do we all move to Gold and pretend we prefer it?', r: 51, why: 'Matches Photography', join: true, topic: 'Photography' },
+    { id: 'p5', g: 'cold', p: 'mele', when: '9h', text: 'Minus two on the car, plus six in the sea. The sea was the warm option today.', r: 14, why: 'Matches Swimming', join: true, topic: 'Swimming' },
+    { id: 'p6', g: 'hike', p: 'bjorn', when: '1d', title: 'Microspikes or crampons for a March crossing?', text: 'Low pass, mostly packed snow, some ice on the north side.', r: 21, why: 'Matches Hiking', join: true, topic: 'Hiking' }
+  ];
+  SUG = [
+    { g: 'swim', src: 'Friends', faces: ['noor', 'kwame', 'fen'], why: 'Noor and 2 friends are here', line2: '412 members \u00b7 Paper' },
+    { g: 'studio', src: 'Friends', faces: ['kiki', 'desmond'], why: 'Kiki and Dez are here', line2: '1.2k members \u00b7 Paper' },
+    { g: 'fedi', src: 'Popular', why: '2,175 active this week', line2: '45k members \u00b7 lemmy.world' },
+    { g: 'analog', src: 'Interest', topic: 'Photography', why: 'Matches Photography', line2: '3.2k members \u00b7 lemmy.world' },
+    { g: 'darkroom', src: 'Interest', topic: 'Photography', why: 'Matches Photography', line2: '3.1k members \u00b7 Paper' },
+    { g: 'cold', src: 'Interest', topic: 'Swimming', why: 'Matches Swimming', line2: '2.3k members \u00b7 Paper' },
+    { g: 'coastsci', src: 'Interest', topic: 'Coast', why: 'Matches Coast', line2: '860 members \u00b7 Paper' },
+    { g: 'hike', src: 'Interest', topic: 'Hiking', why: 'Matches Hiking', line2: '2.3k members \u00b7 lemmy.world' },
+    { g: 'pgh', src: 'Popular', why: '4,626 active this week', line2: '34k members \u00b7 programming.dev' }
+  ];
+  TEAM = {"swim":[["dame","Dame"],["noor","Noor"]],"studio":[["kiki","Kiki"],["desmond","Dez"]],"fedi":[],"analog":[],"darkroom":[["odette","Odette"],["fen","Fen"]],"cold":[["mele","Mele"]],"coastsci":[["tamsin","Tamsin"],["ana","Ana"]],"hike":[],"pgh":[]};
+  DESC = { swim: 'Year-round sea swimming off the shingle at Dungeness. Meet-ups, tide times and an honest word about the water temperature.', studio: 'Makers sharing what is on the bench this week. Woodwork, print, ceramics and repair.', fedi: 'A community to talk about the Fediverse and all its related services using ActivityPub.', analog: 'Please remember to tag your posts with the camera, film, and lens used.', darkroom: 'Developing, printing and scanning film at home. Ask anything, share contact sheets, swap chemistry tips.', cold: 'Cold water dippers from anywhere. Share the dip, the temperature and how long you lasted.', coastsci: 'Sediment, erosion and tide data from the Kent coast, and the people who collect it.', hike: 'Lemmy community on lemmy.world.', pgh: 'Welcome to Programmer Humor! A place to post jokes, memes and humor related to programming.' };
+  TOPICS = ['Photography', 'Swimming', 'Coast', 'Hiking', 'Making'];
+  PRE_ACT = [
+    { id: 'pa1', g: 'fedi', title: 'Which client are you using for groups right now?', faces: ['rin', 'gus', 'kenji'], n: 41 },
+    { id: 'pa2', g: 'studio', title: 'Show your bench: December edition', faces: ['kiki', 'desmond'], n: 9 }
+  ];
+  componentDidUpdate() {
+    const inV = !!(this.state.view || this.state.thread); if (inV !== !!this._inV) { this._inV = inV; if (this.props.onView) this.props.onView(inV); }
+    if (this.state.sheet && !this._away) { this._away = (e) => { if (e.target.closest && e.target.closest('[data-hsheet]')) return; this.setState({ sheet: null }); }; document.addEventListener('pointerdown', this._away, true); }
+    else if (!this.state.sheet && this._away) { document.removeEventListener('pointerdown', this._away, true); this._away = null; }
+  }
+  componentWillUnmount() { if (this._away) document.removeEventListener('pointerdown', this._away, true); }
+  renderVals() {
+    const os = this.props.os || 'ios', ios = os === 'ios', mode = this.props.mode || 'sections', st = this.state, comb = mode === 'combined';
+    const FEATS = comb ? [this.FEAT].concat(this.FEAT_X) : [this.FEAT];
+    const REPS = comb ? this.REP.concat(this.REP_X) : this.REP, WELS = comb ? this.WEL.concat(this.WEL_X) : this.WEL;
+    const R = ios ? '34px' : '32px', inner = ios ? '26px' : '24px';
+    const green = 'oklch(0.505 0.132 150)', amber = 'oklch(0.55 0.135 72)';
+    const tileBg = (g) => g.icon ? "center/cover no-repeat url('" + g.icon + "'), var(--chip)" : "center/cover no-repeat url('assets/banners/" + g.img + ".avif'), var(--chip)";
+    const tile = (gid, sz, r) => ({ width: sz, height: sz, flex: 'none', borderRadius: r, background: tileBg(this.G[gid]) });
+    const face = (k, i, sz) => ({ style: { width: sz || '20px', height: sz || '20px', flex: 'none', borderRadius: '50%', marginLeft: i ? '-6px' : 0, boxShadow: '0 0 0 1.5px var(--surface)', background: "center/cover no-repeat url('memoji/" + k + ".png'), var(--chip)" } });
+    const av = (k) => ({ width: '38px', height: '38px', flex: 'none', borderRadius: '50%', background: "center/cover no-repeat url('memoji/" + k + ".png'), var(--chip)" });
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const toast = (t, undo) => { clearTimeout(this._tt); this._undo = undo; this.setState({ toast: t }); this._tt = setTimeout(() => this.setState({ toast: null }), 4200); };
+    const read = (id, label) => (e) => { stop(e); this.setState(s => ({ read: { ...s.read, [id]: true } })); toast(label || 'Marked as read', () => this.setState(s => { const r = { ...s.read }; delete r[id]; return { read: r }; })); };
+    const mute = (gid) => (e) => { stop(e); this.setState(s => ({ muted: { ...s.muted, [gid]: true } })); toast(this.G[gid].name + ' muted from Home', () => this.setState(s => { const m = { ...s.muted }; delete m[gid]; return { muted: m }; })); };
+    const vis = (x) => !st.read[x.id] && !st.muted[x.g];
+    const preview = mode === 'preview';
+    const goTo = (kind, id) => (e) => { stop(e); this.setState(s => ({ view: { kind, id }, sheet: null, read: kind === 'post' ? { ...s.read, [id]: true } : s.read })); };
+    const joinOf = (gid) => { const s = st.joined[gid] || 0, gated = this.G[gid].priv !== 'Public';
+      const ink = s === 2 ? green : s === 1 ? amber : 'var(--ink)';
+      return { canJoin: true, locked: !s && gated, joinIcon: this.ic(s === 2 ? 'check' : s === 1 ? 'hourglass' : 'plus', !!s), joinAria: (gated ? 'Ask to join ' : 'Join ') + this.G[gid].name,
+        join: (e) => { stop(e); this.setState(s2 => ({ joined: { ...s2.joined, [gid]: s2.joined[gid] ? 0 : (gated ? 1 : 2) } })); },
+        joinStyle: { position: 'relative', flex: 'none', width: preview ? '36px' : '38px', height: preview ? '36px' : '38px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, color: ink, background: s ? 'color-mix(in oklab, ' + ink + ' 12%, var(--surface))' : 'var(--surface)', border: '1px solid ' + (s ? 'color-mix(in oklab, ' + ink + ' 45%, transparent)' : 'var(--rule)') } }; };
+    const INT = st.interests, intOk = (x) => !x.topic || INT.indexOf(x.topic) > -1;
+    const hlSrc = preview ? this.PRE_HL.filter(intOk) : this.HL, hl = hlSrc.filter(vis);
+    const srcOrd = { Friends: 0, Popular: 1, Interest: 2 };
+    const sugg = this.SUG.filter(intOk).map(s => { const g = this.G[s.g], tm = this.TEAM[s.g] || [], js = st.joined[s.g] || 0, gated = g.priv !== 'Public';
+      const teamLine = tm.length === 1 ? 'Run by ' + tm[0][1] : tm.length === 2 ? 'Run by ' + tm[0][1] + ' and ' + tm[1][1] : '';
+      return { name: g.name, hasTeam: tm.length > 0, teamLine, teamFaces: tm.map(([k], i) => ({ style: { width: '18px', height: '18px', flex: 'none', borderRadius: '50%', marginLeft: i ? '-6px' : 0, boxShadow: '0 0 0 1.5px rgba(14,13,11,.6)', background: "center/cover no-repeat url('memoji/" + k + ".png'), var(--chip)" } })),
+      desc: this.DESC[s.g] || '', showPriv: js !== 2, privText: { Public: 'Public', Approval: 'Approval to join', Private: 'Private', Hidden: 'Invite only' }[g.priv], privIcon: this.ic(gated ? 'lockO' : 'globe', false),
+      cardStyle: { position: 'relative', flex: 'none', width: '78%', height: '330px', scrollSnapAlign: 'start', borderRadius: R, overflow: 'hidden', background: tileBg(g) },
+      joinOnImg: { position: 'relative', flex: 'none', width: '36px', height: '36px', borderRadius: '50%', border: 'none', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: js === 2 ? green : js === 1 ? amber : '#16150f', background: 'rgba(255,254,251,.92)', boxShadow: '0 1px 6px rgba(14,13,11,.18)' }, src: s.src === 'Interest' ? s.topic : s.src, why: s.why, line2: s.line2, hasFaces: !!s.faces, faces: (s.faces || []).map((k, i) => face(k, i, '16px')), ...joinOf(s.g),
+      boxStyle: { flex: 'none', width: '46%', scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', padding: '8px', borderRadius: ios ? '24px' : '22px', background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', border: '1px solid var(--hair)', minWidth: 0, boxSizing: 'border-box' },
+      imgStyle: { position: 'relative', aspectRatio: '1', borderRadius: ios ? '17px' : '15px', background: tileBg(g), display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '8px', boxSizing: 'border-box' },
+      srcStyle: { padding: '3px 8px', borderRadius: '999px', background: 'rgba(14,13,11,.5)', color: '#fffefb', fontFamily: "'IBM Plex Mono',monospace", fontSize: '9.5px', letterSpacing: '0.05em', textTransform: 'uppercase', alignSelf: 'flex-start' } }; });
+    const sortSugg = sugg;
+    const highlights = hl.map(h => ({ group: this.G[h.g].name + (this.G[h.g].host ? ' \u00b7 ' + this.G[h.g].host : ''), name: this.P[h.p], handle: this.H[h.p] || '', when: h.when, title: h.title || '', hasTitle: !!h.title, text: h.text, replies: String(h.r), why: h.why,
+      tileStyle: tile(h.g, '22px', '7px'), avStyle: av(h.p), hasImg: !!h.img, imgStyle: { margin: '12px 12px 0', aspectRatio: '1', borderRadius: inner, background: "center/cover no-repeat url('assets/banners/" + h.img + ".avif'), var(--chip)" },
+      read: goTo('post', h.id), mute: mute(h.g), muteAria: 'Mute ' + this.G[h.g].name + ' from Home', canMute: !preview,
+      ...(preview && h.join ? joinOf(h.g) : { canJoin: false, locked: false }),
+      ...this.act({ ...h, canMute: !preview, gName: this.G[h.g].name, muteFn: () => mute(h.g)() }) }));
+    const actSrc = preview ? this.PRE_ACT : this.ACT;
+    const active = actSrc.filter(a => !st.muted[a.g]).map(a => ({ group: this.G[a.g].name, title: a.title, count: a.n + ' replying now', faces: a.faces.map((k, i) => face(k, i)), open: goTo('live', a.id),
+      boxStyle: { flex: 'none', width: '78%', minHeight: '132px', scrollSnapAlign: 'start', padding: '14px 16px', borderRadius: ios ? '24px' : '22px', background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', border: '1px solid var(--hair)', display: 'flex', flexDirection: 'column', gap: '8px', cursor: 'pointer', boxSizing: 'border-box' } }));
+    const rep = preview ? [] : REPS.filter(vis);
+    const openThread = (id) => (e) => { stop(e); this.setState(s => ({ thread: id, read: { ...s.read, [id]: true } })); };
+    const replies = rep.map((r, i) => ({ name: this.P[r.p].split(' ')[0], group: this.G[r.g].name, text: r.text, avStyle: av(r.p), read: openThread(r.id),
+      rowStyle: { display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '13px 16px', borderTop: i ? '1px solid var(--hair)' : 'none', cursor: 'pointer' } }));
+    const wel = preview ? [] : WELS.filter(w => !st.muted[w.g]);
+    const welcome = wel.map((w, i) => { const on = !!st.waved[w.id]; return { group: this.G[w.g].name, line: w.line, faces: w.faces.map((k, j) => face(k, j)), tileStyle: tile(w.g, '44px', ios ? '12px' : '14px'),
+      btn: on ? 'Waved' : 'Wave', wave: (e) => { stop(e); this.setState(s => ({ waved: { ...s.waved, [w.id]: !on } })); }, open: goTo('members', w.id),
+      btnStyle: { flex: 'none', height: '34px', padding: '0 14px', borderRadius: '999px', border: on ? '1px solid var(--rule)' : 'none', background: on ? 'transparent' : 'var(--ink)', color: on ? 'var(--ink2)' : 'var(--bg)', fontFamily: 'inherit', fontSize: '13.5px', fontWeight: 600, cursor: 'pointer' },
+      rowStyle: { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderTop: i ? '1px solid var(--hair)' : 'none', cursor: 'pointer' } }; });
+    const F = this.FEAT, featList = preview ? [] : FEATS.filter(vis);
+    const ord = ['swim', 'darkroom', 'coastsci', 'analog'];
+    const dot = (bg, fg) => ({ flex: 'none', width: '30px', height: '30px', borderRadius: '50%', background: bg, color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center' });
+    const rowSt = (i) => ({ display: 'flex', alignItems: 'center', gap: '11px', padding: '11px 12px', borderTop: i ? '1px solid var(--hair)' : 'none', cursor: 'pointer' });
+    const digest = ord.filter(g => !st.muted[g]).map(g => {
+      const rows = [];
+      FEATS.filter(x => x.g === g && vis(x)).forEach(x => rows.push({ kicker: 'Featured by ' + x.by + ' \u00b7 ' + x.left, text: x.title, icon: this.ic('pin', true), dotStyle: dot('var(--accentIco)', '#fffefb'), go: goTo('post', x.id) }));
+      this.HL.filter(h => h.g === g && vis(h)).forEach(h => rows.push({ kicker: 'Highlight \u00b7 ' + this.P[h.p].split(' ')[0] + ' \u00b7 ' + h.r + ' replies', text: h.title || h.text, icon: this.ic('star', true), dotStyle: dot('var(--chip)', 'var(--ink)'), go: goTo('post', h.id) }));
+      this.ACT.filter(a => a.g === g).forEach(a => rows.push({ kicker: 'Active now \u00b7 ' + a.n + ' replying', text: a.title, icon: this.ic('live', false), dotStyle: dot('color-mix(in oklab, ' + green + ' 16%, var(--surface))', green), go: goTo('live', a.id) }));
+      REPS.filter(r => r.g === g && vis(r)).forEach(r => rows.push({ kicker: 'Reply to you \u00b7 ' + this.P[r.p].split(' ')[0], text: r.text, icon: this.ic('replyTo', false), dotStyle: dot('var(--chip)', 'var(--ink)'), go: openThread(r.id) }));
+      WELS.filter(w => w.g === g).forEach(w => { const on = !!st.waved[w.id]; rows.push({ kicker: 'New members', text: w.line, icon: this.ic('wave', false), dotStyle: dot('var(--chip)', 'var(--ink)'), go: goTo('members', w.id), hasBtn: true, btn: on ? 'Waved' : 'Wave', btnGo: (e) => { stop(e); this.setState(s => ({ waved: { ...s.waved, [w.id]: !on } })); },
+        btnStyle: { flex: 'none', height: '32px', padding: '0 13px', borderRadius: '999px', border: on ? '1px solid var(--rule)' : 'none', background: on ? 'transparent' : 'var(--ink)', color: on ? 'var(--ink2)' : 'var(--bg)', fontFamily: 'inherit', fontSize: '13px', fontWeight: 600, cursor: 'pointer' } }); });
+      const nNew = this.HL.filter(h => h.g === g && vis(h)).length + REPS.filter(r => r.g === g && vis(r)).length + FEATS.filter(x => x.g === g && vis(x)).length;
+      const nAct = this.ACT.filter(a => a.g === g).reduce((t, a) => t + a.n, 0);
+      return { name: this.G[g].name, summary: [nNew ? nNew + ' new' : 'Nothing new', nAct ? nAct + ' replying now' : ''].filter(Boolean).join(' \u00b7 '), tileStyle: tile(g, '44px', ios ? '12px' : '14px'),
+        mute: mute(g), muteAria: 'Mute ' + this.G[g].name + ' from Home', rows: rows.map((x, i) => ({ hasBtn: false, btn: '', btnGo: null, btnStyle: {}, ...x, hasChev: !x.hasBtn, rowStyle: rowSt(i) })), n: rows.length };
+    }).filter(d => d.n);
+    const mutedIds = Object.keys(st.muted);
+    const V = st.view, mRow = (p, when, text, i) => ({ name: this.P[p], handle: this.H[p] || '', when, text, hasFollow: false, avStyle: { ...av(p), width: '34px', height: '34px' }, rowStyle: { display: 'flex', alignItems: 'flex-start', gap: '11px', padding: '13px 14px', borderTop: i ? '1px solid var(--hair)' : 'none' } });
+    let vw = {};
+    if (V && V.kind === 'post') { const fe = FEATS.find(x => x.id === V.id), src = fe ? (fe.post ? { ...fe.post, g: fe.g } : this.FEAT_POST) : this.HL.find(h => h.id === V.id), rs = this.PR[V.id] || this.PR_X[V.id] || [];
+      vw = { group: this.G[src.g].name, isPost: true, kicker: fe ? 'Featured by ' + fe.by + ' \u00b7 ' + fe.left : 'Highlight \u00b7 ' + src.why, name: this.P[src.p], handle: this.H[src.p] || '', when: src.when, avStyle: av(src.p),
+        title: fe ? fe.title : (src.title || ''), hasTitle: !!fe || !!src.title, text: src.text, hasImg: !!src.img, imgStyle: { margin: '12px 12px 0', aspectRatio: '1', borderRadius: inner, background: "center/cover no-repeat url('assets/banners/" + src.img + ".avif'), var(--chip)" },
+        nReplies: String(src.r), nBoosts: String(Math.round(src.r * 1.6)), nLikes: String(src.r * 4 + 6), count: src.r + ' replies', rows: rs.map((r, i) => mRow(r[0], r[1], r[2], i)), hasComposer: true, hint: 'Reply to ' + this.P[src.p].split(' ')[0] }; }
+    else if (V && V.kind === 'live') { const a = this.ACT.find(x => x.id === V.id);
+      vw = { group: this.G[a.g].name, isLive: true, title: a.title, count: a.n + ' replying now', faces: a.faces.map((k, i) => face(k, i, '22px')), rows: (this.LIVE[a.id] || []).map((r, i) => mRow(r[0], r[1], r[2], i)), hasComposer: true, hint: 'Message ' + this.G[a.g].name }; }
+    else if (V && V.kind === 'members') { const w = WELS.find(x => x.id === V.id), on = !!st.waved[w.id];
+      vw = { group: this.G[w.g].name, isMembers: true, title: 'New in ' + this.G[w.g].name + '.', sub: w.line, hasComposer: false, waveLabel: on ? 'Waved to everyone' : 'Wave to everyone', wave: () => this.setState(s => ({ waved: { ...s.waved, [w.id]: !on } })),
+        waveStyle: { alignSelf: 'flex-start', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '7px', height: '36px', padding: '0 15px 0 12px', borderRadius: '999px', border: on ? '1px solid var(--rule)' : 'none', background: on ? 'transparent' : 'var(--ink)', color: on ? 'var(--ink2)' : 'var(--bg)', fontFamily: 'inherit', fontSize: '13.5px', fontWeight: 600, cursor: 'pointer' },
+        rows: (this.NEWM[w.id] || []).map(([p, when, locked], i) => { const fs = st.fol[p] || 0, ink = fs === 2 ? green : fs === 1 ? amber : 'var(--ink)';
+          return { ...mRow(p, '', 'Joined ' + when + ' ago', i), hasFollow: true, followAria: fs ? 'Unfollow ' + this.P[p] : 'Follow ' + this.P[p], followIc: this.ic(fs === 2 ? 'check' : fs === 1 ? 'hourglass' : 'plus', !!fs),
+            follow: () => this.setState(s => ({ fol: { ...s.fol, [p]: s.fol[p] ? 0 : (locked ? 1 : 2) } })),
+            followStyle: { flex: 'none', alignSelf: 'center', width: '38px', height: '38px', borderRadius: '50%', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: ink, background: fs ? 'color-mix(in oklab, ' + ink + ' 12%, var(--surface))' : 'var(--surface)', border: '1px solid ' + (fs ? 'color-mix(in oklab, ' + ink + ' 45%, transparent)' : 'var(--rule)') } }; }) }; }
+    const carousel = { display: 'flex', gap: '10px', overflowX: 'auto', padding: '0 16px', scrollSnapType: 'x mandatory', scrollPadding: '0 16px', alignItems: 'flex-start' };
+    const lb = { borderRadius: ios ? '24px' : '22px', background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', overflow: 'hidden', display: 'flex', flexDirection: 'column' };
+    const pages = (list) => { if (!comb || list.length <= 2) return [{ items: list, style: comb ? { ...lb, flex: '1 1 auto' } : { ...lb, margin: '0 16px' } }];
+      const out = []; for (let i = 0; i < list.length; i += 2) out.push({ items: list.slice(i, i + 2).map((x, j) => ({ ...x, rowStyle: { ...x.rowStyle, borderTop: j ? '1px solid var(--hair)' : 'none' } })), style: { ...lb, flex: 'none', width: '86%', scrollSnapAlign: 'start' } }); return out; };
+    const T = st.thread ? REPS.find(x => x.id === st.thread) : null;
+    const meAv = (sz) => ({ width: sz, height: sz, flex: 'none', borderRadius: '50%', background: "center/cover no-repeat url('memoji/dame.png'), var(--chip)" });
+    const th = T ? (() => { const top = T.others.map((o, k) => ({ p: o[0], when: o[1], text: o[2], t: false, key: T.id + '-' + k, sub: [] })).concat([{ p: T.p, when: T.when, text: T.text, t: true, key: T.id + '-t', sub: T.sub || [] }]);
+      const all = []; top.forEach(o => { all.push(o); if (o.sub.length && st.expanded[o.key]) o.sub.forEach((s, j) => all.push({ p: s[0], when: s[1], text: s[2], t: false, d: 1, key: o.key + '-s' + j, sub: [], parentName: this.P[o.p].split(' ')[0] })); });
+      const total = top.reduce((a, o) => a + 1 + o.sub.length, 0);
+      return { group: this.G[T.g].name, when: T.parent.when, text: T.parent.text, nReplies: String(total), nBoosts: String(T.parent.b), nLikes: String(T.parent.l), count: total + ' replies', meAv: meAv('38px'), meAvSm: meAv('30px'),
+        replyHint: 'Reply to ' + this.P[T.p].split(' ')[0],
+        act: { display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 8px' },
+        composer: { margin: '0 16px', display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 14px 8px 8px', borderRadius: '999px', border: '1px solid var(--rule)', background: 'var(--surface)' },
+        listStyle: { margin: '0 16px', borderRadius: ios ? '24px' : '22px', background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', display: 'flex', flexDirection: 'column' },
+        replies: all.map((o, i) => { const rid = o.key, liked = !!st.liked[rid], boosted = !!st.boosted[rid], vv = st.vote[rid] || 0, n = all.length;
+          const HUE = { boost: 'oklch(0.52 0.17 292)', react: 'oklch(0.52 0.19 32)' }, HU = ['oklch(0.55 0.18 40)', 'oklch(0.52 0.15 255)'];
+          const btn = { border: '1px solid transparent', background: 'none', padding: '4px 8px', borderRadius: '999px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--ink2)', fontFamily: 'inherit' };
+          const vB = (on, hue) => ({ border: 'none', background: 'none', padding: '4px', borderRadius: '999px', cursor: 'pointer', display: 'flex', alignItems: 'center', color: on ? hue : 'var(--ink2)' });
+          const base = (o.text.length * 7 + i * 13) % 40 + 3, likes = (o.text.length * 3 + i * 5) % 30 + 2 + (liked ? 1 : 0);
+          const shOn = st.sheet && st.sheet.id === rid;
+          const row = (label, icon, tap, on) => ({ label, icon, tap: (e) => { stop(e); tap(); this.setState({ sheet: null }); }, style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px', border: 'none', borderTop: '1px solid var(--hair)', background: 'transparent', fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }, icStyle: { fontSize: '17px', flex: 'none', color: on ? HUE.boost : 'var(--ink)' }, lbStyle: { fontSize: '14px', fontWeight: 500, color: on ? HUE.boost : 'var(--ink)' } });
+          const rows = [row(boosted ? 'Undo repost' : 'Repost', this.ic('repeat'), () => this.setState(s => ({ boosted: { ...s.boosted, [rid]: !boosted } })), boosted), row('Quote', this.ic('quote'), () => {}), row('Share', this.ic('share'), () => {}), row('Copy link', this.ic('link'), () => {})];
+          rows[0].style = { ...rows[0].style, borderTop: 'none' };
+          const radius = ios ? '24px' : '22px';
+          return { isTarget: o.t, name: this.P[o.p], handle: this.H[o.p] || '', when: o.when, text: o.text, avStyle: { ...av(o.p), width: o.d ? '28px' : '34px', height: o.d ? '28px' : '34px' },
+            btn, hasReplies: o.sub.length > 0, nReplies: String(o.sub.length), isNested: !!o.d, nestedLabel: 'Replying to ' + (o.parentName || ''),
+            reply: o.sub.length ? (e) => { stop(e); this.setState(s => ({ expanded: { ...s.expanded, [o.key]: !s.expanded[o.key] } })); } : stop,
+            hasSub: o.sub.length > 0, subLabel: st.expanded[o.key] ? 'Hide replies' : 'Show ' + o.sub.length + (o.sub.length === 1 ? ' reply' : ' replies'),
+            toggleSub: (e) => { stop(e); this.setState(s => ({ expanded: { ...s.expanded, [o.key]: !s.expanded[o.key] } })); },
+            subBtn: { alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '8px', margin: '8px 0 0', padding: '4px 0', border: 'none', background: 'none', fontFamily: 'inherit', fontSize: '13px', fontWeight: 600, color: 'var(--accentIco)', cursor: 'pointer' },
+            like: (e) => { stop(e); this.setState(s => ({ liked: { ...s.liked, [rid]: !liked } })); }, likes: String(likes), heart: this.ic(liked ? 'heartF' : 'heart', liked),
+            likeStyle: liked ? { ...btn, color: HUE.react, borderColor: HUE.react, background: 'color-mix(in oklab, ' + HUE.react + ' 9%, transparent)' } : btn,
+            down: (e) => { stop(e); this.setState(s => ({ vote: { ...s.vote, [rid]: (s.vote[rid] || 0) === -1 ? 0 : -1 } })); }, up: (e) => { stop(e); this.setState(s => ({ vote: { ...s.vote, [rid]: (s.vote[rid] || 0) === 1 ? 0 : 1 } })); },
+            downStyle: vB(vv === -1, HU[1]), upStyle: vB(vv === 1, HU[0]), downIc: this.ic(vv === -1 ? 'shiftF' : 'shift', vv === -1), upIc: this.ic(vv === 1 ? 'shiftF' : 'shift', vv === 1),
+            score: String(base + vv), scoreStyle: { minWidth: '18px', textAlign: 'center', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: vv ? 600 : 400, fontVariantNumeric: 'tabular-nums', color: vv === 1 ? HU[0] : vv === -1 ? HU[1] : 'var(--ink2)' },
+            openMore: (e) => { stop(e); this.setState({ sheet: { id: rid, kind: 'rmore' } }); }, moreStyle: { ...btn, marginLeft: 'auto', padding: '4px 6px', color: boosted ? HUE.boost : 'var(--ink2)' },
+            stop, sheetOn: !!shOn, sheetRows: rows,
+            sheetStyle: { position: 'absolute', right: '10px', top: 'calc(100% - 10px)', width: '220px', zIndex: 12, background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: '16px', boxShadow: '0 20px 44px rgba(20,16,12,.26)', overflow: 'hidden', display: 'flex', flexDirection: 'column' },
+            rowStyle: { position: 'relative', display: 'flex', alignItems: 'flex-start', gap: '11px', padding: o.d ? '10px 14px 12px 59px' : '13px 14px 12px', borderTop: o.d ? 'none' : i ? '1px solid var(--hair)' : 'none', borderRadius: (i === 0 ? radius + ' ' + radius : '0 0') + ' ' + (i === n - 1 ? radius + ' ' + radius : '0 0'), background: (o.t || (o.d && all[i - 1] && (all[i - 1].t || all[i - 1].d))) && o.key.indexOf(T.id + '-t') === 0 ? 'color-mix(in oklab, var(--accentIco) 9%, var(--surface))' : 'transparent' } }; }) }; })() : {};
+    return {
+      intChips: this.TOPICS.map(t => { const on = INT.indexOf(t) > -1; return { label: t, pick: () => this.setState(s => ({ interests: on ? s.interests.filter(x => x !== t) : s.interests.concat(t) })), style: { flex: 'none', height: '32px', padding: '0 13px', borderRadius: '999px', border: '1px solid ' + (on ? 'var(--ink)' : 'var(--rule)'), background: on ? 'var(--ink)' : 'transparent', color: on ? 'var(--bg)' : 'var(--ink)', fontFamily: 'inherit', fontSize: '13px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' } }; }),
+      noInterests: INT.length === 0, intNote: INT.length ? INT.length + ' picked' : 'None yet',
+      sugg: sortSugg, sugCount: 'Friends \u00b7 Popular' + (INT.length ? ' \u00b7 Interests' : ''),
+      isSections: mode !== 'digest', showFlat: mode !== 'digest', isDigest: mode === 'digest', isPreview: preview,
+      threadOn: !!T, notThread: !T && !V, viewOn: !!V, vw, closeView: () => this.setState({ view: null }),
+      actStatic: { display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 8px' }, meAvSm: { width: '30px', height: '30px', flex: 'none', borderRadius: '50%', background: "center/cover no-repeat url('memoji/dame.png'), var(--chip)" },
+      composerStyle: { margin: '0 16px', display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 14px 8px 8px', borderRadius: '999px', border: '1px solid var(--rule)', background: 'var(--surface)' },
+      listBoxView: { margin: '0 16px', borderRadius: ios ? '24px' : '22px', background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', display: 'flex', flexDirection: 'column' }, th, closeThread: () => this.setState({ thread: null }),
+      threadRef: (el) => { if (!el || this._thEl === el) return; this._thEl = el; let p = el.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p = p.parentElement; if (p) p.scrollTop = Math.max(0, el.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop - 70); },
+      backPill: { display: 'inline-flex', alignItems: 'center', gap: '5px', height: '36px', padding: '0 14px 0 10px', borderRadius: '999px', border: 'none', background: 'var(--chip)', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '14.5px', fontWeight: 600, cursor: 'pointer' },
+      votesInline: this.props.votes === 'inline', votesMenu: this.props.votes !== 'inline',
+      num: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontVariantNumeric: 'tabular-nums' },
+      cardBoxRel: { margin: '0 16px', position: 'relative', borderRadius: R, background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', display: 'flex', flexDirection: 'column', overflow: 'hidden', cursor: 'pointer' },
+      sheetStyle: { position: 'absolute', left: '10px', right: '10px', bottom: '10px', zIndex: 10, background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: '16px', boxShadow: '0 20px 44px rgba(20,16,12,.26)', overflow: 'hidden', display: 'flex', flexDirection: 'column' },
+      ic: { chev: this.ic('chev'), wave: this.ic('wave'), back: this.ic('back'), heart: this.ic('heart'), info: this.ic('info'), pin: this.ic('pin', true), x: this.ic('x'), chat: this.ic('chat'), reply: this.ic('reply'), replyTo: this.ic('replyTo'), repeat: this.ic('repeat'), dots: this.ic('dots'), mute: this.ic('mute'), lock: this.ic('lock', true) },
+      cardBox: { margin: '0 16px', borderRadius: R, background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', display: 'flex', flexDirection: 'column', overflow: 'hidden', cursor: 'pointer', '--innerR': inner },
+      listBox: { margin: '0 16px', borderRadius: ios ? '24px' : '22px', background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', overflow: 'hidden', display: 'flex', flexDirection: 'column' },
+      emptyBox: { margin: '0 16px', padding: '18px', borderRadius: ios ? '24px' : '22px', border: '1px dashed var(--rule)', fontSize: '14px', lineHeight: 1.45, color: 'var(--ink2)', textAlign: 'center' },
+      iconBtn: { flex: 'none', width: '32px', height: '32px', borderRadius: '50%', border: 'none', padding: 0, background: 'var(--chip)', color: 'var(--ink2)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
+      chip: { display: 'inline-flex', alignItems: 'center', gap: '6px', height: '30px', padding: '0 12px', borderRadius: '999px', border: '1px solid var(--rule)', background: 'transparent', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '13px', fontWeight: 600, cursor: 'pointer' },
+      liveDot: { width: '8px', height: '8px', flex: 'none', borderRadius: '50%', background: green, boxShadow: '0 0 0 3px color-mix(in oklab, ' + green + ' 22%, transparent)' },
+      hasFeatured: featList.length > 0, featWrap: comb ? { ...carousel, alignItems: 'stretch' } : { display: 'flex', flexDirection: 'column' },
+      featList: featList.map(x => ({ kicker: 'Featured by ' + x.by + ' \u00b7 ' + x.left, title: x.title, meta: x.meta, open: goTo('post', x.id), dismiss: read(x.id, 'Featured post dismissed'),
+        bannerStyle: { height: '110px', flex: 'none', background: "center/cover no-repeat url('assets/banners/" + this.G[x.g].img + ".avif'), var(--chip)" },
+        cardStyle: comb ? { flex: 'none', width: '86%', scrollSnapAlign: 'start', borderRadius: R, background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', display: 'flex', flexDirection: 'column', overflow: 'hidden', cursor: 'pointer' } : { margin: '0 16px', borderRadius: R, background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', display: 'flex', flexDirection: 'column', overflow: 'hidden', cursor: 'pointer' } })),
+      highlights: highlights.map(h => ({ ...h, cardStyle: comb ? { position: 'relative', flex: 'none', width: '86%', scrollSnapAlign: 'start', borderRadius: R, background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', display: 'flex', flexDirection: 'column', overflow: 'hidden', cursor: 'pointer' } : { margin: '0 16px', position: 'relative', borderRadius: R, background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', display: 'flex', flexDirection: 'column', overflow: 'hidden', cursor: 'pointer' } })), hlEmpty: !highlights.length, hlCount: highlights.length ? highlights.length + ' unread' : '',
+      active, replies, hasReplies: replies.length > 0, repCount: replies.length ? String(replies.length) : '',
+      welcome, hasWelcome: welcome.length > 0,
+      digest: digest.map(d => ({ ...d, cardStyle: { margin: 0, flex: 'none', width: '86%', scrollSnapAlign: 'start', borderRadius: R, background: 'color-mix(in oklab, var(--tint) 45%, var(--bg))', display: 'flex', flexDirection: 'column', overflow: 'hidden', '--innerR': inner } })), digEmpty: !digest.length,
+      isCombined: comb, hlWrap: comb ? carousel : { display: 'flex', flexDirection: 'column', gap: '12px' }, pageRow: comb ? carousel : { display: 'flex', flexDirection: 'column' },
+      repPages: pages(replies), welPages: pages(welcome),
+      muted: mutedIds.map(g => ({ name: this.G[g].name, unmute: () => this.setState(s => { const m = { ...s.muted }; delete m[g]; return { muted: m }; }) })), hasMuted: mutedIds.length > 0,
+      hasToast: !!st.toast, toast: st.toast || '', undo: () => { if (this._undo) this._undo(); this.setState({ toast: null }); },
+      toastStyle: { position: 'sticky', bottom: '14px', margin: '0 16px', zIndex: 5, display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderRadius: '999px', background: '#16150f', color: '#fffefb', fontSize: '14px', boxShadow: '0 8px 24px rgba(0,0,0,.25)' }
+    };
+  }
+}
+</script>
+</body>
+</html>

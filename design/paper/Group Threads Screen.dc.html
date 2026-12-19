@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<style>.msf{font-variation-settings:'FILL' 1}.fs{scrollbar-width:none}.fs::-webkit-scrollbar{display:none}</style>
+</helmet>
+<div style="{{ frameStyle }}">
+<div class="fs" onWheel="{{ stopWheel }}" style="position:absolute;top:0;left:0;right:0;bottom:var(--barH);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:var(--padB)">
+  <div style="{{ statusStyle }}"><span>9:41</span><span style="display:flex;gap:4px;align-items:center"><sc-for list="{{ statusIcons }}" as="si" hint-placeholder-count="2"><i class="{{ si.cls }}" style="{{ si.style }}">{{ si.lig }}</i></sc-for></span></div>
+
+  <sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 10px">
+      <button style="display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 14px 0 10px;border-radius:999px;border:none;background:var(--chip);color:var(--ink);font-family:inherit;font-size:15px;font-weight:600"><i class="{{ ic.back.cls }}" style="font-size:16px">{{ ic.back.lig }}</i>Groups</button>
+      <span style="flex:1"></span>
+      <button aria-label="Search threads" style="width:38px;height:38px;flex:none;border-radius:50%;border:none;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center"><i class="{{ ic.search.cls }}" style="font-size:17px">{{ ic.search.lig }}</i></button>
+      <button aria-label="New thread" style="width:38px;height:38px;flex:none;border-radius:50%;border:none;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center"><i class="{{ ic.compose.cls }}" style="font-size:17px">{{ ic.compose.lig }}</i></button>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;padding:4px 20px 14px">
+      <span style="width:52px;height:52px;flex:none;border-radius:var(--tileR);background:center/cover no-repeat url('assets/banners/denge-shingle.avif'), var(--chip)"></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+        <span style="font-family:Newsreader,serif;font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:var(--ink)">Dungeness Swimmers</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">412 members · 6 active threads</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 14px">
+      <button aria-label="Your groups" style="width:38px;height:38px;flex:none;border-radius:50%;border:none;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center"><i class="{{ ic.menu.cls }}" style="font-size:18px">{{ ic.menu.lig }}</i></button>
+      <span style="flex:1;min-width:0;font-family:Newsreader,serif;font-size:30px;font-weight:600;letter-spacing:-0.025em;color:var(--ink)">Groups.</span>
+      <button aria-label="Search" style="width:38px;height:38px;flex:none;border-radius:50%;border:none;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center"><i class="{{ ic.search.cls }}" style="font-size:17px">{{ ic.search.lig }}</i></button>
+      <button aria-label="Add group" style="width:38px;height:38px;flex:none;border-radius:50%;border:none;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center"><i class="{{ ic.plus.cls }}" style="font-size:17px">{{ ic.plus.lig }}</i></button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v3c }}" hint-placeholder-val="{{ false }}">
+    <div class="fs" style="display:flex;gap:12px;overflow-x:auto;padding:6px 16px 14px">
+      <sc-for list="{{ strip }}" as="g" hint-placeholder-count="5">
+        <button onClick="{{ g.pick }}" style="flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:7px;border:none;background:none;padding:0;font-family:inherit;cursor:pointer">
+          <span style="{{ g.tileStyle }}"><sc-if value="{{ g.hasNew }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--accentIco);color:#fffefb;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)">{{ g.n }}</span></sc-if></span>
+          <span style="{{ g.nameStyle }}">{{ g.name }}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:baseline;gap:10px;padding:4px 20px 2px">
+      <span style="flex:1;min-width:0;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ selName }}</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap">{{ selMeta }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v1c }}" hint-placeholder-val="{{ false }}">
+    <div class="fs" style="display:flex;gap:8px;overflow-x:auto;padding:0 16px 6px">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4"><button onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}<sc-if value="{{ f.hasN }}" hint-placeholder-val="{{ false }}"><span style="{{ f.nStyle }}">{{ f.n }}</span></sc-if></button></sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v1d }}" hint-placeholder-val="{{ false }}">
+    <div class="fs" style="display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px">
+      <sc-for list="{{ pinChips }}" as="p" hint-placeholder-count="2"><span style="flex:none;display:flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 11px;border-radius:999px;background:color-mix(in oklab, var(--tint) 45%, var(--bg));border:1px solid var(--rule);font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap"><i class="{{ ic.pin.cls }}" style="font-size:13px;color:var(--ink2)">{{ ic.pin.lig }}</i>{{ p.label }}<sc-if value="{{ p.hasNew }}" hint-placeholder-val="{{ false }}"><span style="width:7px;height:7px;border-radius:50%;background:var(--accentIco)"></span></sc-if></span></sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showMail }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ mailWrap }}">
+      <sc-for list="{{ mailSecs }}" as="sec" hint-placeholder-count="3">
+        <sc-if value="{{ sec.isPlain }}" hint-placeholder-val="{{ true }}"><div style="{{ sec.headStyle }}"><span style="{{ sec.labStyle }}">{{ sec.label }}</span></div></sc-if>
+        <sc-if value="{{ sec.isInactive }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ sec.toggle }}" style="display:flex;align-items:center;gap:10px;width:calc(100% - 32px);margin:14px 16px 4px;padding:12px 14px;border:1px dashed var(--rule);border-radius:var(--rowR);background:transparent;color:var(--ink2);font-family:inherit;cursor:pointer;text-align:left">
+            <i class="{{ ic.moon.cls }}" style="font-size:17px">{{ ic.moon.lig }}</i>
+            <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:600;color:var(--ink)">{{ sec.label }}</span><span style="font-size:12.5px">{{ sec.sub }}</span></span>
+            <i class="{{ sec.chev.cls }}" style="font-size:14px">{{ sec.chev.lig }}</i>
+          </button>
+        </sc-if>
+        <sc-if value="{{ sec.hasNote }}" hint-placeholder-val="{{ false }}"><div style="padding:4px 24px 4px;font-size:12.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ sec.note }}</div></sc-if>
+        <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="2">
+          <div style="position:relative;overflow:hidden">
+            <sc-if value="{{ r.swiped }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;top:0;right:0;bottom:0;display:flex">
+                <sc-for list="{{ swipeActs }}" as="a" hint-placeholder-count="3"><span style="{{ a.style }}"><i class="{{ a.icon.cls }}" style="font-size:18px">{{ a.icon.lig }}</i>{{ a.label }}</span></sc-for>
+              </div>
+            </sc-if>
+            <div style="{{ r.inner }}">
+              <span style="width:12px;flex:none;display:flex;justify-content:center;padding-top:6px">
+                <sc-if value="{{ r.hasNew }}" hint-placeholder-val="{{ false }}"><span style="width:8px;height:8px;border-radius:50%;background:var(--accentIco)"></span></sc-if>
+                <sc-if value="{{ r.pinMark }}" hint-placeholder-val="{{ false }}"><i class="{{ ic.pin.cls }}" style="font-size:11px;color:var(--ink2)">{{ ic.pin.lig }}</i></sc-if>
+              </span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                <div style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="{{ r.subjStyle }}">{{ r.subject }}</span><span style="margin-left:auto;flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ r.when }}</span></div>
+                <span style="font-size:13.5px;line-height:1.4;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty"><span style="color:var(--ink);font-weight:600">{{ r.starter }}</span> {{ r.snippet }}</span>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">
+                  <span>{{ r.count }}</span>
+                  <sc-if value="{{ r.hasNew }}" hint-placeholder-val="{{ false }}"><span style="color:var(--accentIco);font-weight:600">{{ r.newText }}</span></sc-if>
+                  <sc-if value="{{ r.isLive }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:5px;color:oklch(0.505 0.132 150);font-weight:600"><span style="width:6px;height:6px;border-radius:50%;background:currentColor"></span>{{ r.live }}</span></sc-if>
+                </div>
+              </div>
+              <sc-if value="{{ r.hasThumb }}" hint-placeholder-val="{{ false }}"><span style="{{ r.thumb }}"></span></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v1b }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <sc-for list="{{ cardSecs }}" as="sec" hint-placeholder-count="2">
+        <div style="padding:10px 24px 0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink2)">{{ sec.label }}</div>
+        <sc-for list="{{ sec.cards }}" as="c" hint-placeholder-count="2">
+          <div style="margin:0 16px;padding:16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="{{ c.avStyle }}"></span><span style="font-size:13px;font-weight:600;color:var(--ink)">{{ c.starter }}</span><sc-if value="{{ c.isPinned }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)"><i class="{{ ic.pin.cls }}" style="font-size:11px">{{ ic.pin.lig }}</i>Pinned</span></sc-if><span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ c.when }}</span></div>
+            <div style="display:flex;gap:12px;align-items:flex-start">
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+                <span style="font-family:Newsreader,serif;font-size:20px;font-weight:600;letter-spacing:-0.015em;line-height:1.15;color:var(--ink);text-wrap:pretty">{{ c.subject }}</span>
+                <span style="font-size:14px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ c.snippet }}</span>
+              </div>
+              <sc-if value="{{ c.hasThumb }}" hint-placeholder-val="{{ false }}"><span style="{{ c.thumb }}"></span></sc-if>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding-top:2px">
+              <span style="display:flex"><sc-for list="{{ c.faces }}" as="fc" hint-placeholder-count="3"><span style="{{ fc }}"></span></sc-for></span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">{{ c.count }}</span>
+              <sc-if value="{{ c.hasNew }}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto;height:24px;padding:0 10px;border-radius:999px;background:var(--accentIco);color:#fffefb;font-size:12px;font-weight:700;display:flex;align-items:center">{{ c.newText }}</span></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </sc-for>
+      <div style="margin:6px 16px 0;padding:14px 16px;border-radius:var(--carR);border:1px dashed var(--rule);display:flex;align-items:center;gap:12px;color:var(--ink2)">
+        <i class="{{ ic.moon.cls }}" style="font-size:18px">{{ ic.moon.lig }}</i>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:var(--ink)">3 inactive threads</span><span style="font-size:12.5px">Quiet for over 2 weeks. Posting reopens one.</span></span>
+        <i class="{{ ic.chevR.cls }}" style="font-size:14px">{{ ic.chevR.lig }}</i>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 12px">
+      <button style="display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 14px 0 10px;border-radius:999px;border:none;background:var(--chip);color:var(--ink);font-family:inherit;font-size:15px;font-weight:600"><i class="{{ ic.back.cls }}" style="font-size:16px">{{ ic.back.lig }}</i>Swimmers</button>
+      <span style="flex:1;min-width:0;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ navMeta }}</span>
+      <button onClick="{{ openSheet }}" aria-label="Thread options" style="width:38px;height:38px;flex:none;border-radius:50%;border:none;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="{{ ic.dots.cls }}" style="font-size:18px">{{ ic.dots.lig }}</i></button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasRoot }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column">
+      <div style="padding:16px 16px 0;display:flex;align-items:center;gap:10px">
+        <span style="width:38px;height:38px;flex:none;border-radius:50%;background:center/cover no-repeat url('memoji/kwame.png'), var(--chip)"></span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14.5px;font-weight:700;color:var(--ink)">Kwame Mensah</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accentIco)">@kwame.papersns.social</span></div>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">08:02</span>
+      </div>
+      <span style="padding:12px 16px 0;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.015em;line-height:1.15;color:var(--ink)">Wetsuit or skins for January?</span>
+      <span style="padding:6px 16px 0;font-size:16px;line-height:1.45;color:var(--ink);text-wrap:pretty">Thinking of going skins this year. Talk me out of it.</span>
+      <div style="padding:12px 11px 10px;display:flex;align-items:center;gap:2px;color:var(--ink2)">
+        <span style="display:flex;align-items:center;gap:6px;padding:5px 8px"><i class="{{ ic.reply.cls }}" style="font-size:17px">{{ ic.reply.lig }}</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">41</span></span>
+        <span style="display:flex;align-items:center;gap:6px;padding:5px 8px"><i class="{{ ic.repeat.cls }}" style="font-size:17px">{{ ic.repeat.lig }}</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">3</span></span>
+        <span style="display:flex;align-items:center;gap:6px;padding:5px 8px"><i class="{{ ic.heart.cls }}" style="font-size:17px">{{ ic.heart.lig }}</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">23</span></span>
+        <span style="margin-left:auto;display:flex;align-items:center;gap:6px;padding:5px 4px 5px 8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">18</span><i class="{{ ic.dots.cls }}" style="font-size:18px">{{ ic.dots.lig }}</i></span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasTitle }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:2px 20px 10px;display:flex;flex-direction:column;gap:8px">
+      <sc-if value="{{ isPinnedT }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-start;display:flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;background:var(--chip);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink)"><i class="{{ ic.pin.cls }}" style="font-size:11px">{{ ic.pin.lig }}</i>Pinned</span></sc-if>
+      <sc-if value="{{ notRenaming }}" hint-placeholder-val="{{ true }}"><span style="font-family:Newsreader,serif;font-size:28px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:var(--ink);text-wrap:pretty">{{ titleVal }}</span></sc-if>
+      <sc-if value="{{ renaming }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:8px">
+          <input value="{{ titleVal }}" onChange="{{ onTitle }}" aria-label="Thread subject" style="flex:1;min-width:0;height:46px;padding:0 14px;border-radius:var(--rowR);border:1.5px solid var(--ink);background:var(--surface);font-family:Newsreader,serif;font-size:21px;font-weight:600;color:var(--ink);outline:none">
+          <button onClick="{{ doneRename }}" style="height:40px;padding:0 16px;border-radius:999px;border:none;background:var(--ink);color:var(--bg);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer">Done</button>
+        </div>
+      </sc-if>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="display:flex"><sc-for list="{{ titleFaces }}" as="fc" hint-placeholder-count="4"><span style="{{ fc }}"></span></sc-for></span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink2)">Started by Kwame · 41 messages</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v2d }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:4px 16px 6px;padding:16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="width:34px;height:34px;flex:none;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center"><i class="{{ ic.history.cls }}" style="font-size:17px">{{ ic.history.lig }}</i></span><span style="font-size:15.5px;font-weight:700;color:var(--ink)">You joined today</span></div>
+      <span style="font-size:14px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Members shared this thread’s last 30 days with you, so you can read it from the start.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button style="height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:600">From the beginning</button>
+        <button style="height:36px;padding:0 14px;border-radius:999px;border:none;background:var(--ink);color:var(--bg);font-family:inherit;font-size:13.5px;font-weight:600">Jump to latest</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ showChat }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;padding-top:6px">
+      <sc-for list="{{ chat }}" as="c" hint-placeholder-count="6">
+        <sc-if value="{{ c.isEarlier }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:center;padding:8px 0 6px"><button style="height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink2);font-family:inherit;font-size:13px;font-weight:600">{{ c.label }}</button></div></sc-if>
+        <sc-if value="{{ c.isDay }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:center;padding:14px 0 4px"><span style="padding:3px 10px;border-radius:999px;background:var(--chip);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink2)">{{ c.label }}</span></div></sc-if>
+        <sc-if value="{{ c.isDiv }}" hint-placeholder-val="{{ false }}"><div style="{{ c.divStyle }}"><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;white-space:nowrap">{{ c.label }}</span><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span></div></sc-if>
+        <sc-if value="{{ c.isMsg }}" hint-placeholder-val="{{ true }}">
+          <div style="{{ c.row }}">
+            <sc-if value="{{ c.them }}" hint-placeholder-val="{{ true }}"><span style="{{ c.avStyle }}"></span></sc-if>
+            <sc-if value="{{ c.me }}" hint-placeholder-val="{{ false }}"><span style="align-self:flex-end;padding-bottom:4px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink2)">{{ c.time }}</span></sc-if>
+            <div style="{{ c.col }}">
+              <sc-if value="{{ c.showName }}" hint-placeholder-val="{{ false }}"><span style="display:flex;gap:6px;align-items:baseline;padding:0 4px;font-size:12.5px;color:var(--ink2)"><span style="font-weight:600;color:var(--ink)">{{ c.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px">{{ c.time }}</span></span></sc-if>
+              <div style="{{ c.bubble }}">
+                <sc-if value="{{ c.hasQuote }}" hint-placeholder-val="{{ false }}"><div style="{{ c.quoteStyle }}"><span style="font-size:11.5px;font-weight:700">{{ c.quoteName }}</span><span style="font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.quoteText }}</span></div></sc-if>
+                <span>{{ c.text }}</span>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v2b }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:20px 20px 10px;font-family:Newsreader,serif;font-size:20px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">41 replies</div>
+    <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;overflow:hidden">
+      <sc-for list="{{ tree }}" as="x" hint-placeholder-count="4">
+        <sc-if value="{{ x.isDiv }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--accentIco);border-top:1px solid var(--hair)"><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;font-weight:600">5 new since you left</span><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span></div></sc-if>
+        <sc-if value="{{ x.isReply }}" hint-placeholder-val="{{ true }}">
+          <div style="{{ x.rowStyle }}">
+            <span style="{{ x.avStyle }}"></span>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <span style="display:flex;align-items:baseline;gap:6px"><span style="font-size:14px;font-weight:700;color:var(--ink)">{{ x.name }}</span><span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">{{ x.when }}</span></span>
+              <span style="font-size:14.5px;line-height:1.45;color:var(--ink);text-wrap:pretty">{{ x.text }}</span>
+              <div style="display:flex;align-items:center;margin:4px 0 -4px -8px;color:var(--ink2)">
+                <span style="padding:4px 8px;display:flex"><i class="{{ ic.reply.cls }}" style="font-size:16px">{{ ic.reply.lig }}</i></span>
+                <span style="padding:4px 8px;display:flex;align-items:center;gap:5px"><i class="{{ ic.heart.cls }}" style="font-size:16px">{{ ic.heart.lig }}</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ x.likes }}</span></span>
+                <span style="padding:4px;display:flex"><i class="{{ ic.shift.cls }}" style="font-size:16px;transform:rotate(180deg);display:block">{{ ic.shift.lig }}</i></span>
+                <span style="min-width:18px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px">{{ x.score }}</span>
+                <span style="padding:4px;display:flex"><i class="{{ ic.shift.cls }}" style="font-size:16px;display:block">{{ ic.shift.lig }}</i></span>
+                <span style="margin-left:auto;padding:4px 6px;display:flex"><i class="{{ ic.dots.cls }}" style="font-size:18px">{{ ic.dots.lig }}</i></span>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v2e }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;padding:20px 20px 10px"><span style="font-family:Newsreader,serif;font-size:20px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">41 replies</span><button onClick="{{ toggleAllNest }}" style="height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer">{{ nestAllLabel }}</button></div>
+    <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;overflow:hidden;padding:4px 0">
+      <sc-for list="{{ nest }}" as="x" hint-placeholder-count="5">
+        <sc-if value="{{ x.isDiv }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--accentIco)"><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;font-weight:600">{{ x.label }}</span><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span></div></sc-if>
+        <sc-if value="{{ x.isMore }}" hint-placeholder-val="{{ false }}">
+          <div style="{{ x.wrap }}"><button onClick="{{ x.toggle }}" style="display:flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer"><span style="display:flex"><sc-for list="{{ x.faces }}" as="fc" hint-placeholder-count="3"><span style="{{ fc }}"></span></sc-for></span>{{ x.label }}<i class="{{ x.chev.cls }}" style="font-size:12px;color:var(--ink2)">{{ x.chev.lig }}</i></button></div>
+        </sc-if>
+        <sc-if value="{{ x.isReply }}" hint-placeholder-val="{{ true }}">
+          <div style="{{ x.wrap }}">
+            <div style="{{ x.inner }}">
+              <span style="{{ x.avStyle }}"></span>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                <span style="display:flex;align-items:center;gap:6px;min-width:0"><span style="font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap">{{ x.name }}</span><sc-if value="{{ x.isOP }}" hint-placeholder-val="{{ false }}"><span style="height:18px;padding:0 6px;border-radius:999px;background:var(--surface);outline:1px solid var(--accentIco);font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.05em;color:var(--ink);display:flex;align-items:center">OP</span></sc-if><sc-if value="{{ x.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="height:18px;padding:0 6px;border-radius:999px;background:var(--chip);font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center">{{ x.badge }}</span></sc-if><sc-if value="{{ x.isNew }}" hint-placeholder-val="{{ false }}"><span style="width:7px;height:7px;flex:none;border-radius:50%;background:var(--accentIco)"></span></sc-if><span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">{{ x.when }}</span></span>
+                <sc-if value="{{ x.hasTo }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:var(--ink2)">{{ x.to }}</span></sc-if>
+                <span style="font-size:14.5px;line-height:1.45;color:var(--ink);text-wrap:pretty">{{ x.text }}</span>
+                <div style="display:flex;align-items:center;margin:2px 0 -6px -8px;color:var(--ink2)">
+                  <span style="padding:4px 8px;display:flex"><i class="{{ ic.reply.cls }}" style="font-size:16px">{{ ic.reply.lig }}</i></span>
+                  <span style="padding:4px 8px;display:flex;align-items:center;gap:5px"><i class="{{ ic.heart.cls }}" style="font-size:16px">{{ ic.heart.lig }}</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ x.likes }}</span></span>
+                  <span style="padding:4px;display:flex"><i class="{{ ic.shift.cls }}" style="font-size:16px;transform:rotate(180deg);display:block">{{ ic.shift.lig }}</i></span>
+                  <span style="min-width:18px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:11px">{{ x.score }}</span>
+                  <span style="padding:4px;display:flex"><i class="{{ ic.shift.cls }}" style="font-size:16px;display:block">{{ ic.shift.lig }}</i></span>
+                  <span style="margin-left:auto;padding:4px 6px;display:flex"><i class="{{ ic.dots.cls }}" style="font-size:18px">{{ ic.dots.lig }}</i></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v2f }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;justify-content:flex-end;padding:0 20px 2px"><button onClick="{{ togglePAll }}" style="height:30px;padding:0 12px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer">{{ pAllLabel }}</button></div>
+    <div style="display:flex;flex-direction:column;padding-top:6px">
+      <sc-for list="{{ pchat }}" as="c" hint-placeholder-count="5">
+        <sc-if value="{{ c.isDiv }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:16px 16px 4px;color:var(--accentIco)"><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;font-weight:600">{{ c.label }}</span><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span></div></sc-if>
+        <sc-if value="{{ c.isMsg }}" hint-placeholder-val="{{ true }}">
+          <div style="{{ c.row }}">
+            <span style="{{ c.avStyle }}"></span>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+              <span style="display:flex;gap:6px;align-items:baseline;padding:0 4px;font-size:12.5px;color:var(--ink2)"><span style="font-weight:600;color:var(--ink)">{{ c.name }}</span><sc-if value="{{ c.isOP }}" hint-placeholder-val="{{ false }}"><span style="height:18px;padding:0 6px;border-radius:999px;background:var(--surface);outline:1px solid var(--accentIco);font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.05em;color:var(--ink);display:flex;align-items:center;align-self:center">OP</span></sc-if><sc-if value="{{ c.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="height:18px;padding:0 6px;border-radius:999px;background:var(--chip);font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;align-self:center">{{ c.badge }}</span></sc-if><span style="font-family:'IBM Plex Mono',monospace;font-size:10px">{{ c.time }}</span><sc-if value="{{ c.isNew }}" hint-placeholder-val="{{ false }}"><span style="width:7px;height:7px;flex:none;border-radius:50%;background:var(--accentIco);align-self:center"></span></sc-if></span>
+              <sc-if value="{{ c.hasTo }}" hint-placeholder-val="{{ false }}"><span style="padding:0 4px;font-size:12px;color:var(--ink2)">{{ c.to }}</span></sc-if>
+              <div style="{{ c.bubble }}">{{ c.text }}</div>
+              <sc-if value="{{ c.hasKids }}" hint-placeholder-val="{{ false }}"><button onClick="{{ c.toggle }}" style="display:flex;align-items:center;gap:7px;height:30px;margin-left:2px;padding:0 11px 0 5px;border-radius:999px;border:none;background:var(--chip);color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer"><span style="display:flex"><sc-for list="{{ c.faces }}" as="fc" hint-placeholder-count="2"><span style="{{ fc }}"></span></sc-for></span>{{ c.kidsLabel }}<i class="{{ c.chev.cls }}" style="font-size:11px;color:var(--ink2)">{{ c.chev.lig }}</i></button></sc-if>
+              <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
+                <div style="align-self:stretch;margin:2px 0 0 12px;padding-left:12px;border-left:2px solid var(--rule);display:flex;flex-direction:column;gap:8px">
+                  <sc-for list="{{ c.kids }}" as="k" hint-placeholder-count="2">
+                    <div style="display:flex;gap:8px;align-items:flex-start"><span style="{{ k.avStyle }}"></span><div style="min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-size:12px;color:var(--ink2)"><span style="font-weight:600;color:var(--ink)">{{ k.name }}</span> · {{ k.time }}<sc-if value="{{ k.isOP }}" hint-placeholder-val="{{ false }}"> · <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.05em;color:var(--accentIco)">OP</span></sc-if><sc-if value="{{ k.isNew }}" hint-placeholder-val="{{ false }}"> <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accentIco);vertical-align:1px"></span></sc-if></span><div style="{{ k.bubble }}">{{ k.text }}</div></div></div>
+                  </sc-for>
+                  <button onClick="{{ c.replyHere }}" style="align-self:flex-start;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:inherit;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer"><i class="{{ ic.reply.cls }}" style="font-size:12px">{{ ic.reply.lig }}</i>Reply to {{ c.name }}</button>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v3a }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:0 24px 6px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink2)">Your groups</div>
+    <sc-for list="{{ gRows }}" as="g" hint-placeholder-count="4">
+      <div style="{{ g.rowStyle }}">
+        <span style="{{ g.tileStyle }}"><sc-if value="{{ g.hasNew }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--accentIco);box-shadow:0 0 0 2px var(--bg)"></span></sc-if></span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+          <div style="display:flex;align-items:baseline;gap:8px"><span style="flex:1;min-width:0;font-size:15.5px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ g.when }}</span></div>
+          <span style="font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.subject }}</span>
+          <span style="font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.snippet }}</span>
+          <span style="{{ g.metaStyle }}">{{ g.meta }}</span>
+        </div>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ v3b }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <sc-for list="{{ gCards }}" as="g" hint-placeholder-count="3">
+        <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;overflow:hidden">
+          <div style="display:flex;align-items:center;gap:12px;padding:14px 16px 10px">
+            <span style="{{ g.tileStyle }}"></span>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:15.5px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink2)">{{ g.meta }}</span></div>
+            <i class="{{ ic.chevR.cls }}" style="font-size:14px;color:var(--ink2)">{{ ic.chevR.lig }}</i>
+          </div>
+          <sc-for list="{{ g.threads }}" as="t" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--hair)">
+              <span style="{{ t.dot }}"></span>
+              <span style="flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.subject }}</span>
+              <span style="{{ t.nStyle }}">{{ t.nText }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v3d }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:0 20px 8px;display:flex;align-items:baseline;justify-content:space-between"><span style="font-family:Newsreader,serif;font-size:21px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">Threads you’re in</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">3 with new</span></div>
+    <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;overflow:hidden">
+      <sc-for list="{{ myThreads }}" as="t" hint-placeholder-count="3">
+        <div style="{{ t.rowStyle }}">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="display:flex;align-items:center;gap:6px"><span style="{{ t.gTile }}"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.group }}</span><span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">{{ t.when }}</span></span>
+            <span style="font-size:15px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.subject }}</span>
+            <span style="font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.last }}</span>
+          </div>
+          <span style="flex:none;align-self:center;height:24px;padding:0 9px;border-radius:999px;background:var(--accentIco);color:#fffefb;font-size:12px;font-weight:700;display:flex;align-items:center">{{ t.n }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="padding:22px 20px 6px;font-family:Newsreader,serif;font-size:21px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">Your groups</div>
+    <sc-for list="{{ gCompact }}" as="g" hint-placeholder-count="4">
+      <div style="display:flex;align-items:center;gap:12px;padding:8px 16px 8px 20px">
+        <span style="{{ g.tileStyle }}"></span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span><span style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)"><sc-if value="{{ g.hasNew }}" hint-placeholder-val="{{ false }}"><span style="width:8px;height:8px;border-radius:50%;background:var(--accentIco)"></span></sc-if>{{ g.meta }}</span></span>
+        <i class="{{ ic.chevR.cls }}" style="font-size:14px;color:var(--ink2)">{{ ic.chevR.lig }}</i>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 6px">
+      <button style="display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 14px 0 10px;border-radius:999px;border:none;background:var(--chip);color:var(--ink);font-family:inherit;font-size:15px;font-weight:600"><i class="{{ ic.back.cls }}" style="font-size:16px">{{ ic.back.lig }}</i>Groups</button>
+    </div>
+    <div style="padding:8px 20px 18px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-family:Newsreader,serif;font-size:34px;font-weight:600;letter-spacing:-0.025em;line-height:1.05;color:var(--ink)">Home.</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">4 groups · 9 new · 13 replying now</span>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 20px 10px"><span style="font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">{{ homeTitle }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap">{{ homeMeta }}</span></div>
+  </sc-if>
+
+  <sc-if value="{{ v4a }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;overflow:hidden">
+      <sc-for list="{{ myThreads }}" as="t" hint-placeholder-count="3">
+        <div style="{{ t.rowStyle }}">
+          <span style="{{ t.gTileLg }}"></span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:15px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.subject }}</span>
+            <span style="font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.group }} · {{ t.last }}</span>
+          </div>
+          <span style="flex:none;height:24px;padding:0 9px;border-radius:999px;background:var(--accentIco);color:#fffefb;font-size:12px;font-weight:700;display:flex;align-items:center">{{ t.n }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;padding:26px 20px 10px"><span style="font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">Highlights</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Unchanged</span></div>
+    <div style="margin:0 16px;padding:16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;gap:8px;opacity:.6">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">The Darkroom · Odette · 2h</span>
+      <span style="font-family:Newsreader,serif;font-size:19px;font-weight:600;color:var(--ink)">Expired film swap on the 14th</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v4b }}" hint-placeholder-val="{{ false }}">
+    <div class="fs" style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 4px;scroll-padding:0 16px">
+      <sc-for list="{{ newThreads }}" as="t" hint-placeholder-count="3">
+        <div style="flex:none;width:80%;scroll-snap-align:start;padding:16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;gap:10px">
+          <span style="display:flex;align-items:center;gap:7px"><span style="{{ t.gTile }}"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.group }}</span></span>
+          <sc-if value="{{ t.hasThumb }}" hint-placeholder-val="{{ false }}"><span style="{{ t.thumb }}"></span></sc-if>
+          <span style="font-family:Newsreader,serif;font-size:21px;font-weight:600;letter-spacing:-0.015em;line-height:1.15;color:var(--ink);text-wrap:pretty">{{ t.subject }}</span>
+          <span style="font-size:14px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ t.snippet }}</span>
+          <span style="display:flex;align-items:center;gap:8px;margin-top:auto"><span style="{{ t.avStyle }}"></span><span style="font-size:13px;color:var(--ink2)">{{ t.by }}</span><span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">{{ t.count }}</span></span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v4c }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <sc-for list="{{ pickup }}" as="p" hint-placeholder-count="2">
+        <div style="margin:0 16px;padding:16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;gap:10px">
+          <span style="display:flex;align-items:center;gap:7px"><span style="{{ p.gTile }}"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ p.group }}</span></span>
+          <span style="font-family:Newsreader,serif;font-size:20px;font-weight:600;letter-spacing:-0.015em;line-height:1.15;color:var(--ink)">{{ p.subject }}</span>
+          <div style="display:flex;gap:9px;opacity:.55"><span style="{{ p.readAv }}"></span><span style="font-size:13.5px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"><span style="font-weight:700">{{ p.readName }}</span> {{ p.readText }}</span></div>
+          <div style="display:flex;align-items:center;gap:10px;color:var(--accentIco)"><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;font-weight:600">{{ p.newText }}</span><span style="flex:1;height:1px;background:currentColor;opacity:.45"></span></div>
+          <div style="display:flex;gap:9px"><span style="{{ p.newAv }}"></span><span style="font-size:14.5px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"><span style="font-weight:700">{{ p.newName }}</span> {{ p.newMsg }}</span></div>
+          <button style="align-self:flex-start;margin-top:2px;height:36px;padding:0 14px;border-radius:999px;border:none;background:var(--ink);color:var(--bg);font-family:inherit;font-size:13.5px;font-weight:600">Continue reading</button>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v4d }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;overflow:hidden">
+      <sc-for list="{{ liveThreads }}" as="t" hint-placeholder-count="3">
+        <div style="{{ t.rowStyle }}">
+          <span style="{{ t.gTileLg }}"></span>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:15px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.subject }}</span>
+            <span style="display:flex;align-items:center;gap:8px"><span style="display:flex"><sc-for list="{{ t.faces }}" as="fc" hint-placeholder-count="3"><span style="{{ fc }}"></span></sc-for></span><span style="font-size:12.5px;color:oklch(0.505 0.132 150);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.live }}</span></span>
+          </div>
+          <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">{{ t.group }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin:12px 16px 0;padding:14px 16px;border-radius:var(--carR);border:1px dashed var(--rule);display:flex;align-items:center;gap:12px;color:var(--ink2)">
+      <i class="{{ ic.moon.cls }}" style="font-size:18px">{{ ic.moon.lig }}</i>
+      <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600;color:var(--ink)">2 threads went quiet this week</span><span style="font-size:12.5px">Club hoodie order, Jellyfish sightings</span></span>
+      <i class="{{ ic.chevR.cls }}" style="font-size:14px">{{ ic.chevR.lig }}</i>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ s5full }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 14px">
+      <button style="height:38px;padding:0 14px;border-radius:999px;border:none;background:var(--chip);color:var(--ink);font-family:inherit;font-size:15px;font-weight:600">Cancel</button>
+      <span style="flex:1;text-align:center;font-size:16px;font-weight:700;color:var(--ink)">New thread</span>
+      <button style="height:38px;padding:0 16px;border-radius:999px;border:none;background:var(--ink);color:var(--bg);font-family:inherit;font-size:15px;font-weight:600">Post</button>
+    </div>
+    <div style="padding:0 20px 14px"><span style="display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--rule);font-size:13.5px;font-weight:600;color:var(--ink)"><span style="width:24px;height:24px;border-radius:7px;background:center/cover no-repeat url('assets/banners/denge-shingle.avif'), var(--chip)"></span>Dungeness Swimmers<i class="{{ ic.chevD.cls }}" style="font-size:12px;color:var(--ink2)">{{ ic.chevD.lig }}</i></span></div>
+  </sc-if>
+
+  <sc-if value="{{ v5c }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:0 16px 14px;padding:4px;border-radius:999px;background:var(--chip);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px">
+      <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="2"><button onClick="{{ k.pick }}" style="{{ k.style }}"><i class="{{ k.icon.cls }}" style="font-size:15px">{{ k.icon.lig }}</i>{{ k.label }}</button></sc-for>
+    </div>
+    <div style="padding:0 22px 14px;font-size:13px;line-height:1.45;color:var(--ink2);text-wrap:pretty">{{ kindNote }}</div>
+  </sc-if>
+
+  <sc-if value="{{ s5full }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column">
+      <div style="padding:16px 18px 12px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:2px">
+        <span style="{{ subjStyle }}">{{ subjText }}</span><sc-if value="{{ caretOn }}" hint-placeholder-val="{{ false }}"><span style="width:2px;height:26px;background:var(--accentIco)"></span></sc-if>
+      </div>
+      <div style="{{ bodyStyle }}">{{ bodyText }}</div>
+      <div style="display:flex;align-items:center;gap:4px;padding:8px 10px 10px;color:var(--ink2)">
+        <span style="width:38px;height:38px;display:flex;align-items:center;justify-content:center"><i class="{{ ic.photo.cls }}" style="font-size:19px">{{ ic.photo.lig }}</i></span>
+        <span style="width:38px;height:38px;display:flex;align-items:center;justify-content:center"><i class="{{ ic.clip.cls }}" style="font-size:18px">{{ ic.clip.lig }}</i></span>
+        <span style="margin-left:auto;padding-right:8px;font-family:'IBM Plex Mono',monospace;font-size:10.5px">Subject 3–80 characters</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v5a }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:14px 16px 0;padding:6px 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:12px;padding:10px 0">
+        <i class="{{ ic.pin.cls }}" style="font-size:17px;color:var(--ink)">{{ ic.pin.lig }}</i>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:15px;font-weight:600;color:var(--ink)">Pin to the top</span><span style="font-size:12.5px;color:var(--ink2)">Moderators only</span></span>
+        <button onClick="{{ togglePin }}" aria-label="Pin to the top" style="{{ switchStyle }}"><span style="{{ knobStyle }}"></span></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v5c }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:22px 22px 8px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink2)">Winds down</div>
+    <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;overflow:hidden">
+      <sc-for list="{{ ends }}" as="e" hint-placeholder-count="3">
+        <button onClick="{{ e.pick }}" style="{{ e.style }}"><span style="{{ e.radio }}"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left"><span style="font-size:15px;font-weight:600;color:var(--ink)">{{ e.label }}</span><span style="font-size:12.5px;color:var(--ink2)">{{ e.sub }}</span></span></button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v5d }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:20px 22px 8px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink2)">Already being discussed</div>
+    <div style="margin:0 16px;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;overflow:hidden">
+      <sc-for list="{{ similar }}" as="m" hint-placeholder-count="2">
+        <div style="{{ m.rowStyle }}">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="{{ m.subjStyle }}">{{ m.subject }}</span>
+            <span style="display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)"><sc-if value="{{ m.inactive }}" hint-placeholder-val="{{ false }}"><i class="{{ ic.moon.cls }}" style="font-size:12px">{{ ic.moon.lig }}</i></sc-if>{{ m.meta }}</span>
+          </div>
+          <button style="{{ m.btn }}">{{ m.cta }}</button>
+        </div>
+      </sc-for>
+    </div>
+    <div style="padding:12px 22px 0;font-size:13px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Matches update as you type. Posting starts a new thread anyway.</div>
+  </sc-if>
+
+  <sc-if value="{{ s5x }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 14px">
+      <button style="height:38px;padding:0 14px;border-radius:999px;border:none;background:var(--chip);color:var(--ink);font-family:inherit;font-size:15px;font-weight:600">Cancel</button>
+      <span style="flex:1;text-align:center;font-size:16px;font-weight:700;color:var(--ink)">{{ s5xTitle }}</span>
+      <button aria-label="Pop out" style="width:38px;height:38px;flex:none;border-radius:50%;border:none;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center"><i class="{{ ic.popout.cls }}" style="font-size:16px">{{ ic.popout.lig }}</i></button>
+      <button style="height:38px;padding:0 16px;border-radius:999px;border:none;background:var(--ink);color:var(--bg);font-family:inherit;font-size:15px;font-weight:600">{{ s5xCta }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v5e }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:0 16px;padding:12px 14px;border-radius:var(--rowR);border:1px solid var(--rule);display:flex;gap:10px;align-items:flex-start">
+      <span style="width:26px;height:26px;flex:none;border-radius:50%;background:center/cover no-repeat url('memoji/kiki.png'), var(--chip)"></span>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:12.5px;color:var(--ink2)"><span style="font-weight:700;color:var(--ink)">Kiki</span> in Wetsuit or skins for January?</span><span style="font-size:14px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">Bring a hot water bottle for after, not just a flask.</span></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:14px 20px 4px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);margin-right:2px">Notifies</span>
+      <sc-for list="{{ mentions }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.toggle }}" style="{{ m.style }}">{{ m.name }}<i class="{{ m.icon.cls }}" style="font-size:11px">{{ m.icon.lig }}</i></button></sc-for>
+    </div>
+    <div style="margin:10px 16px 0;border-radius:var(--carR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column">
+      <div style="padding:16px 18px 6px;min-height:110px;font-size:16px;line-height:1.45;color:var(--ink);text-wrap:pretty">Flask for the hands, bottle for the core. Also: does anyone actually like the hot chocolate at the café? It’s been watery since October.</div>
+      <div style="display:flex;align-items:center;gap:4px;padding:6px 10px 10px;color:var(--ink2)">
+        <span style="width:38px;height:38px;display:flex;align-items:center;justify-content:center"><i class="{{ ic.photo.cls }}" style="font-size:19px">{{ ic.photo.lig }}</i></span>
+        <span style="width:38px;height:38px;display:flex;align-items:center;justify-content:center"><i class="{{ ic.clip.cls }}" style="font-size:18px">{{ ic.clip.lig }}</i></span>
+        <span style="margin-left:auto;padding-right:8px;font-family:'IBM Plex Mono',monospace;font-size:10.5px">Draft saved</span>
+      </div>
+    </div>
+    <div style="margin:14px 16px 0;padding:14px 16px;border-radius:var(--carR);border:1px dashed var(--rule);display:flex;flex-direction:column;gap:10px">
+      <span style="font-size:14.5px;font-weight:700;color:var(--ink)">Off topic for this thread?</span>
+      <span style="font-size:13px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Start a new thread with this reply. Kiki’s message is linked at the top, and a pointer is left here.</span>
+      <button onClick="{{ toggleSpin }}" style="{{ spinBtn }}"><i class="{{ ic.branch.cls }}" style="font-size:14px">{{ ic.branch.lig }}</i>{{ spinLabel }}</button>
+      <sc-if value="{{ spinOn }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:var(--rowR);background:var(--surface)"><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">New thread subject</span><span style="font-family:Newsreader,serif;font-size:19px;font-weight:600;color:var(--ink)">Café hot chocolate</span></div></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ v5f }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ draftOn }}" hint-placeholder-val="{{ true }}">
+      <div style="margin:0 16px 14px;padding:12px 14px;border-radius:var(--rowR);background:color-mix(in oklab, var(--accentIco) 9%, var(--surface));display:flex;align-items:center;gap:10px">
+        <i class="{{ ic.history.cls }}" style="font-size:17px;color:var(--accentIco)">{{ ic.history.lig }}</i>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:700;color:var(--ink)">Unsent draft</span><span style="font-size:12.5px;color:var(--ink2)">Dungeness Swimmers · yesterday 21:14</span></span>
+        <button onClick="{{ dismissDraft }}" style="height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">Discard</button>
+        <button onClick="{{ dismissDraft }}" style="height:32px;padding:0 12px;border-radius:999px;border:none;background:var(--ink);color:var(--bg);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer">Restore</button>
+      </div>
+    </sc-if>
+    <div style="padding:0 20px 12px"><span style="display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--rule);font-size:13.5px;font-weight:600;color:var(--ink)"><span style="width:24px;height:24px;border-radius:7px;background:center/cover no-repeat url('assets/banners/denge-shingle.avif'), var(--chip)"></span>Dungeness Swimmers<i class="{{ ic.chevD.cls }}" style="font-size:12px;color:var(--ink2)">{{ ic.chevD.lig }}</i></span></div>
+    <div style="padding:0 22px 12px;font-family:Newsreader,serif;font-size:24px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">Solstice swim, 21 Dec</div>
+    <div style="display:flex;flex-direction:column;gap:0;padding:0 16px">
+      <sc-for list="{{ parts }}" as="p" hint-placeholder-count="3">
+        <div style="display:flex;gap:10px">
+          <div style="width:26px;flex:none;display:flex;flex-direction:column;align-items:center"><span style="{{ p.dot }}">{{ p.n }}</span><sc-if value="{{ p.line }}" hint-placeholder-val="{{ true }}"><span style="flex:1;width:2px;background:var(--rule);margin:4px 0"></span></sc-if></div>
+          <div style="flex:1;min-width:0;margin-bottom:10px;padding:12px 14px;border-radius:var(--rowR);background:color-mix(in oklab, var(--tint) 45%, var(--bg));display:flex;flex-direction:column;gap:6px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ p.label }}</span>
+            <span style="{{ p.textStyle }}">{{ p.text }}</span>
+          </div>
+        </div>
+      </sc-for>
+      <button onClick="{{ addPart }}" style="margin-left:36px;align-self:flex-start;height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px dashed var(--rule);background:transparent;color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer"><i class="{{ ic.plus.cls }}" style="font-size:14px">{{ ic.plus.lig }}</i>Add to thread</button>
+    </div>
+    <div style="padding:14px 22px 0;font-size:13px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Parts after the first post as your own replies, labelled Thread 2/3 and so on, so the chain reads in order on Lemmy, PieFed and Mastodon too.</div>
+  </sc-if>
+</div>
+
+<sc-if value="{{ v5b }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;left:0;right:0;bottom:0;z-index:12;padding:12px 12px var(--kbB);background:color-mix(in oklab, var(--bg) 94%, transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--hair);display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;gap:8px;padding:0 4px">
+      <span style="height:24px;padding:0 9px;border-radius:999px;background:var(--ink);color:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;display:flex;align-items:center">New thread</span>
+      <span style="flex:1;min-width:0;font-size:14.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sunday sunrise swim</span>
+      <button style="height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:5px"><i class="{{ ic.pencil.cls }}" style="font-size:12px">{{ ic.pencil.lig }}</i>Edit</button>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:8px">
+      <span style="width:38px;height:38px;flex:none;border-radius:50%;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center"><i class="{{ ic.plus.cls }}" style="font-size:17px">{{ ic.plus.lig }}</i></span>
+      <div style="flex:1;min-width:0;padding:9px 14px;border-radius:20px;border:1px solid var(--rule);background:var(--surface);font-size:15px;line-height:1.4;color:var(--ink)"><span style="font-weight:600">Sunday sunrise swim</span><br>Meeting at the lifeboat station at 7:40. Sunrise is 8:01, in by 8:05.</div>
+      <span style="width:38px;height:38px;flex:none;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center"><i class="{{ ic.send.cls }}" style="font-size:17px">{{ ic.send.lig }}</i></span>
+    </div>
+    <span style="padding:0 6px;font-size:12px;line-height:1.4;color:var(--ink2)">Messages here start a new thread. The first line becomes the subject.</span>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showComposer }}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{ v2b }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--kbB) + 70px);z-index:13;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 11px;border-radius:999px;background:var(--accentIco);color:#fffefb;font-size:13.5px;font-weight:700;box-shadow:0 8px 22px rgba(20,16,12,.22)"><i class="{{ ic.arrowDown.cls }}" style="font-size:14px">{{ ic.arrowDown.lig }}</i>5 new</div>
+  </sc-if>
+  <sc-if value="{{ replyToOn }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:0;right:0;bottom:calc(var(--kbB) + 60px);z-index:12;padding:8px 16px;background:color-mix(in oklab, var(--bg) 92%, transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--hair);display:flex;align-items:center;gap:8px"><i class="{{ ic.reply.cls }}" style="font-size:14px;color:var(--accentIco)">{{ ic.reply.lig }}</i><span style="flex:1;min-width:0;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Replying to <span style="font-weight:700;color:var(--ink)">{{ replyTo }}</span>, inside their thread</span><button onClick="{{ clearReplyTo }}" aria-label="Reply to the whole thread instead" style="width:28px;height:28px;border-radius:50%;border:none;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="{{ ic.x.cls }}" style="font-size:11px">{{ ic.x.lig }}</i></button></div>
+  </sc-if>
+  <div style="position:absolute;left:0;right:0;bottom:0;z-index:12;padding:10px 12px var(--kbB);background:color-mix(in oklab, var(--bg) 92%, transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--hair);display:flex;align-items:center;gap:8px">
+    <span style="width:38px;height:38px;flex:none;border-radius:50%;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center"><i class="{{ ic.plus.cls }}" style="font-size:17px">{{ ic.plus.lig }}</i></span>
+    <span style="flex:1;min-width:0;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--surface);display:flex;align-items:center;font-size:15px;color:var(--ink2)">{{ composerHint }}</span>
+    <span style="width:38px;height:38px;flex:none;border-radius:50%;background:var(--chip);color:var(--ink2);display:flex;align-items:center;justify-content:center"><i class="{{ ic.send.cls }}" style="font-size:17px">{{ ic.send.lig }}</i></span>
+  </div>
+</sc-if>
+
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ false }}">
+  <div style="{{ tabBarStyle }}">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><span aria-label="{{ t.label }}" style="{{ t.style }}"><sc-if value="{{ t.isAvatar }}" hint-placeholder-val="{{ false }}"><span style="width:26px;height:26px;border-radius:50%;background:center/cover no-repeat url('memoji/dame.png'), var(--chip)"></span></sc-if><sc-if value="{{ t.isGlyph }}" hint-placeholder-val="{{ true }}"><i class="{{ t.icon.cls }}" style="font-size:23px">{{ t.icon.lig }}</i></sc-if></span></sc-for>
+  </div>
+</sc-if>
+
+<sc-if value="{{ sheetOn }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeSheet }}" style="position:absolute;inset:0;z-index:30;background:rgba(14,13,11,.38)"></div>
+  <div style="{{ sheetStyle }}">
+    <div style="display:flex;justify-content:center;padding:8px 0 4px"><span style="width:36px;height:5px;border-radius:999px;background:var(--rule)"></span></div>
+    <div style="padding:6px 20px 10px;font-family:Newsreader,serif;font-size:19px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ titleVal }}</div>
+    <sc-for list="{{ sheetRows }}" as="sr" hint-placeholder-count="4">
+      <button onClick="{{ sr.tap }}" style="display:flex;align-items:center;gap:14px;padding:14px 20px;border:none;border-top:1px solid var(--hair);background:transparent;font-family:inherit;cursor:pointer;text-align:left;color:var(--ink)"><i class="{{ sr.icon.cls }}" style="font-size:18px;width:20px;text-align:center">{{ sr.icon.lig }}</i><span style="font-size:15px;font-weight:500">{{ sr.label }}</span></button>
+    </sc-for>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:402,&quot;height&quot;:874},&quot;os&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ios&quot;,&quot;android&quot;],&quot;default&quot;:&quot;ios&quot;,&quot;tsType&quot;:&quot;'ios'|'android'&quot;},&quot;surface&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;4&quot;,&quot;5&quot;],&quot;default&quot;:&quot;1&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;variant&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;,&quot;d&quot;],&quot;default&quot;:&quot;a&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { inactiveOpen: false, filter: 'All', sheet: false, pinned: false, renaming: false, title: 'Wetsuit or skins for January?', sel: 'swim', pinNew: false, kind: 'chat', end: 'idle', nestOpen: { r1: true, r2: false, r3: true }, pOpen: { p1: true, p2: false, p3: true }, replyTo: 'Noor', mOff: {}, spin: false, draft: true, nParts: 3 };
+  ICON = { back: ['chevron_left', 'arrow_back'], search: ['search', 'search'], dots: ['ellipsis', 'more_horiz'], pin: ['pin_fill', 'push_pin'], pencil: ['pencil', 'edit'], compose: ['square_pencil', 'edit_square'], plus: ['plus', 'add'], menu: ['menu', 'menu'], moon: ['moon_zzz', 'bedtime'], chevD: ['chevron_down', 'expand_more'], chevU: ['chevron_up', 'expand_less'], chevR: ['chevron_right', 'chevron_right'], send: ['arrow_up', 'arrow_upward'], clip: ['paperclip', 'attach_file'], photo: ['photo', 'image'], reply: ['chat_bubble', 'chat_bubble'], heart: ['heart', 'favorite'], repeat: ['arrow_2_circlepath', 'sync'], shift: ['shift', 'shift'], read: ['envelope_open', 'mark_email_read'], house: ['house', 'home'], users: ['person_2_fill', 'group'], clips: ['play_circle', 'play_circle'], feeds: ['square_grid_2x2', 'grid_view'], chat: ['ellipses_bubble', 'chat'], history: ['clock', 'history'], arrowDown: ['arrow_down', 'arrow_downward'], link: ['link', 'link'], bubbles: ['bubble_left_bubble_right', 'forum'], doc: ['doc_text', 'article'], x: ['xmark', 'close'], popout: ['arrow_up_right_square', 'open_in_new'], branch: ['arrow_branch', 'call_split'] };
+  ic(n, fill) { const e = this.ICON[n]; return this.props.os === 'android' ? { cls: 'material-symbols-rounded' + (fill ? ' msf' : ''), lig: e[1] } : { cls: 'f7-icons', lig: e[0] }; }
+  PAL = { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#807a6f', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--tint': '#f7f3e9', '--chip': '#e8e4db', '--accentIco': '#9a4a2c' };
+  N = { noor: 'Noor', kwame: 'Kwame', fen: 'Fen', odette: 'Odette', kiki: 'Kiki', dame: 'You', tamsin: 'Tamsin', ana: 'Ana', gus: 'Gus', desmond: 'Dez', kenji: 'Kenji' };
+  G = { swim: ['Dungeness Swimmers', 'denge-shingle'], darkroom: ['The Darkroom', 'grain-and-fixer'], coastsci: ['Kent Coast Science', 'tide-flats'], analog: ['Film Photography', 'proof-wall'], cold: ['Cold Water Club', 'paper-frost'] };
+  // id, subject, starter, snippet, when, day, total, new, img, pinned, inactive, live, faces
+  TH = {
+    swim: [
+      ['t0', 'Tide & temperature log', 'noor', 'Post your reading after each swim. The thermometer is on the lifeboat station rail.', '08:12', 'Pinned', 312, 2, null, true, false, null, ['noor', 'fen', 'kiki']],
+      ['t1', 'Wetsuit or skins for January?', 'kwame', 'Thinking of going skins this year. Talk me out of it.', '09:58', 'Today', 41, 5, null, false, false, '2 here now', ['kwame', 'noor', 'fen', 'odette']],
+      ['t2', 'Saturday 9am dip', 'dame', 'Anyone up for a dip on Saturday morning? High water is just after 10.', '09:41', 'Today', 24, 3, null, false, false, null, ['dame', 'noor', 'fen']],
+      ['t3', 'Sunrise from the ridge', 'fen', 'Shot this at 7:52, before anyone was in.', '19:20', 'Yesterday', 18, 0, 'denge-shingle', false, false, null, ['fen', 'kiki']],
+      ['t4', 'Lost: blue changing robe', 'odette', 'Left it on the groyne by the café. Size L, name inside the hood.', '14:05', 'Yesterday', 6, 0, null, false, false, null, ['odette', 'noor']],
+      ['t5', 'Solstice swim, 21 Dec', 'kiki', 'Lanterns at 7:30, in at 8:04 for sunrise. Who’s bringing the urn?', 'Mon', 'This week', 57, 0, 'paper-frost', false, false, null, ['kiki', 'kwame', 'tamsin']],
+      ['i1', 'Club hoodie order', 'tamsin', 'Sizes and colours by Friday please. Navy or sand.', '18 Nov', 'Inactive', 33, 0, null, false, true, null, []],
+      ['i2', 'Jellyfish sightings', 'ana', 'Moon jellies by the fishing boats again.', '2 Nov', 'Inactive', 14, 0, null, false, true, null, []],
+      ['i3', 'Car share from Ashford', 'gus', 'Two seats free most Saturdays, leaving at 8.', '24 Oct', 'Inactive', 9, 0, null, false, true, null, []]
+    ],
+    darkroom: [
+      ['d1', 'Expired film swap on the 14th', 'odette', 'Bring any rolls you don’t trust. We’ll develop them together.', '08:30', 'Today', 22, 4, 'grain-and-fixer', false, false, null, []],
+      ['d2', 'Is three-month-old fixer OK?', 'dame', 'Mixed it in September and it has been on the shelf since.', '07:55', 'Today', 9, 2, null, false, false, null, []],
+      ['d3', 'Enlarger for sale, Durst M605', 'desmond', 'Collection only, Folkestone. Lens and carrier included.', 'Tue', 'Earlier', 15, 0, null, false, false, null, []]
+    ],
+    coastsci: [
+      ['c1', 'Raw tide data or cleaned sets?', 'tamsin', 'Should we publish raw readings, or only cleaned sets?', '18:40', 'Yesterday', 31, 0, null, false, false, null, []],
+      ['c2', 'Shingle ridge moved 4m inland', 'ana', 'Same spot by the old lighthouse, three months apart.', 'Sun', 'Earlier', 14, 0, 'tide-flats', false, false, null, []]
+    ],
+    analog: [
+      ['a1', 'Portra 400 price rise, again', 'gus', 'Third rise in eighteen months.', '11:02', 'Today', 51, 9, null, false, false, null, []],
+      ['a2', 'Best scanner under £300?', 'kenji', 'Flatbed or a camera rig? Mostly 35mm, some 120.', 'Mon', 'Earlier', 27, 0, null, false, false, null, []]
+    ]
+  };
+  MSG = [
+    ['kwame', '08:02', 'Thinking of going skins this year. Talk me out of it.'],
+    ['noor', '08:10', 'Skins until about 6°, then the boots go on.'],
+    ['fen', '08:14', 'Gloves first. Hands go before anything else.'],
+    ['dame', '08:20', 'Skins, but keep it under ten minutes for the first few weeks.'],
+    ['odette', '09:12', 'Ten is generous for January. A minute per degree.'],
+    ['kwame', '09:30', 'Seven minutes then. Fine.'],
+    ['kiki', '09:41', 'Bring a hot water bottle for after, not just a flask.'],
+    ['noor', '09:55', 'And a woolly hat for the walk back.'],
+    ['fen', '09:58', 'Best tip in this thread.', 6]
+  ];
+  renderVals() {
+    const os = this.props.os || 'ios', ios = os === 'ios', S = String(this.props.surface || '1'), V = this.props.variant || 'a', st = this.state, pal = this.PAL;
+    const is = (s, v) => S === s && V === v;
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const avS = (k, sz) => ({ width: sz, height: sz, flex: 'none', borderRadius: '50%', background: "center/cover no-repeat url('memoji/" + k + ".png'), var(--chip)" });
+    const face = (k, i, sz) => ({ ...avS(k, sz || '22px'), marginLeft: i ? '-7px' : 0, boxShadow: '0 0 0 2px color-mix(in oklab, var(--tint) 45%, var(--bg))' });
+    const gTile = (g, sz, r) => ({ position: 'relative', width: sz, height: sz, flex: 'none', borderRadius: r, background: "center/cover no-repeat url('assets/banners/" + this.G[g][1] + ".avif'), var(--chip)" });
+    const T = (g) => this.TH[g].map(a => ({ id: a[0], subject: a[1], p: a[2], snippet: a[3], when: a[4], day: a[5], total: a[6], n: a[7], img: a[8], pin: a[9], inactive: a[10], live: a[11], faces: a[12] }));
+    const swim = T('swim');
+    const center = is('1', 'd');
+    const mailRow = (t, i, o) => { const sw = o.swipe === t.id; return {
+      subject: t.subject, starter: this.N[t.p] + ':', snippet: t.snippet, when: t.when, count: t.total + ' messages', hasNew: t.n > 0, newText: t.n + ' new', pinMark: !!o.pinMark && t.pin && !t.n, isLive: !!t.live && !t.inactive, live: t.live || '', hasThumb: !!t.img, swiped: sw,
+      thumb: { width: '52px', height: '52px', flex: 'none', borderRadius: ios ? '12px' : '14px', background: "center/cover no-repeat url('assets/banners/" + t.img + ".avif'), var(--chip)" },
+      inner: { position: 'relative', display: 'flex', gap: '8px', padding: '12px 16px 12px 10px', background: 'var(--bg)', borderTop: i ? '1px solid var(--hair)' : 'none', opacity: t.inactive ? 0.55 : 1, transform: sw ? 'translateX(-198px)' : 'none' },
+      subjStyle: { minWidth: 0, fontSize: '15.5px', fontWeight: t.n ? 700 : 600, letterSpacing: '-0.01em', color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }; };
+    const head = (label, o) => ({ label, isPlain: true, isInactive: false, hasNote: !!(o && o.note), note: (o && o.note) || '', rows: [],
+      headStyle: center ? { display: 'flex', justifyContent: 'center', padding: '14px 0 6px' } : { padding: '16px 26px 4px' },
+      labStyle: center ? { padding: '3px 10px', borderRadius: '999px', background: 'var(--chip)', fontFamily: "'IBM Plex Mono',monospace", fontSize: '10px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink2)' } : { fontFamily: "'IBM Plex Mono',monospace", fontSize: '10.5px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink2)' } });
+    const sec = (label, list, o) => ({ ...head(label, o), rows: list.map((t, i) => mailRow(t, i, o || {})) });
+    const inactive = swim.filter(t => t.inactive);
+    const inactSec = (open, o) => ({ label: inactive.length + ' inactive threads', sub: 'Quiet for over 2 weeks', isPlain: false, isInactive: true, chev: this.ic(open ? 'chevU' : 'chevD'), toggle: () => this.setState(s => ({ inactiveOpen: !s.inactiveOpen })), hasNote: open, note: 'Posting in one reopens it for everyone.', rows: open ? inactive.map((t, i) => mailRow(t, i, o || {})) : [] });
+    const byDay = (list, d) => list.filter(t => t.day === d && !t.inactive);
+    let mailSecs = [], showMail = false;
+    if (is('1', 'a')) { showMail = true; mailSecs = [sec('Pinned', byDay(swim, 'Pinned'), { pinMark: true }), sec('Today', byDay(swim, 'Today')), sec('Yesterday', byDay(swim, 'Yesterday')), sec('This week', byDay(swim, 'This week')), inactSec(st.inactiveOpen)]; }
+    if (is('1', 'c')) { showMail = true; const live = swim.filter(t => !t.inactive);
+      const f = st.filter, pass = (t) => f === 'All' || (f === 'Unread' && t.n) || (f === 'Started by you' && t.p === 'dame') || (f === 'Pinned' && t.pin);
+      const fresh = live.filter(t => t.n && pass(t)), old = live.filter(t => !t.n && pass(t));
+      mailSecs = [fresh.length ? sec('New for you', fresh, { pinMark: true }) : null, ...['Yesterday', 'This week'].map(d => old.filter(t => t.day === d)).filter(a => a.length).map(a => sec(a[0].day, a)), f === 'All' ? { ...head('Inactive', { note: 'Quiet for over 2 weeks. Posting in one reopens it.' }), rows: inactive.map((t, i) => mailRow(t, i, {})) } : null].filter(Boolean); }
+    if (is('1', 'd')) { showMail = true; const sw = { swipe: 't2' }; mailSecs = [sec('Today', byDay(swim, 'Today'), sw), sec('Yesterday', byDay(swim, 'Yesterday'), sw), sec('This week', byDay(swim, 'This week'), sw), inactSec(st.inactiveOpen)]; }
+    if (is('3', 'c')) { showMail = true; const L = T(st.sel).filter(t => !t.inactive && !t.pin); const days = [...new Set(L.map(t => t.day))]; mailSecs = days.map(d => sec(d, L.filter(t => t.day === d))); }
+    if (is('5', 'b')) { showMail = true; mailSecs = [sec('Pinned', byDay(swim, 'Pinned'), { pinMark: true }), sec('Today', byDay(swim, 'Today')), sec('Yesterday', byDay(swim, 'Yesterday'))]; }
+    const swipeActs = [['Pin', 'pin', 'oklch(0.55 0.135 72)'], ['Rename', 'pencil', '#807a6f'], ['Read', 'read', 'oklch(0.50 0.15 250)']].map(([l, n, c]) => ({ label: l, icon: this.ic(n, true), style: { width: '66px', background: c, color: '#fffefb', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '4px', fontSize: '12px', fontWeight: 600 } }));
+    const filters = [['All', 0], ['Unread', swim.filter(t => t.n).length], ['Started by you', 0], ['Pinned', 0]].map(([l, n]) => { const on = st.filter === l; return { label: l, n: String(n), hasN: n > 0, pick: () => this.setState({ filter: l }),
+      style: { flex: 'none', display: 'flex', alignItems: 'center', gap: '6px', height: '34px', padding: '0 13px', borderRadius: '999px', border: '1px solid ' + (on ? 'var(--ink)' : 'var(--rule)'), background: on ? 'var(--ink)' : 'transparent', color: on ? 'var(--bg)' : 'var(--ink)', fontFamily: 'inherit', fontSize: '13px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' },
+      nStyle: { minWidth: '18px', height: '18px', padding: '0 5px', borderRadius: '999px', background: 'var(--accentIco)', color: '#fffefb', fontSize: '10.5px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' } }; });
+    const cardOf = (t) => ({ subject: t.subject, starter: this.N[t.p], avStyle: avS(t.p, '24px'), when: t.when, snippet: t.snippet, isPinned: t.pin, hasThumb: !!t.img, thumb: { width: '64px', height: '64px', flex: 'none', borderRadius: ios ? '14px' : '16px', background: "center/cover no-repeat url('assets/banners/" + t.img + ".avif'), var(--chip)" },
+      faces: t.faces.slice(0, 4).map((k, i) => face(k, i)), count: t.total + ' messages', hasNew: t.n > 0, newText: t.n + ' new' });
+    const cardSecs = [['Pinned', byDay(swim, 'Pinned')], ['Today', byDay(swim, 'Today')], ['Yesterday', byDay(swim, 'Yesterday')], ['This week', byDay(swim, 'This week')]].map(([l, a]) => ({ label: l, cards: a.map(cardOf) }));
+    // conversation
+    const D = this.MSG, bR = '20px';
+    const chatFrom = (start, marks) => { const out = []; let prev = null;
+      D.forEach((m, i) => { if (i < start) return; if (marks[i]) { out.push(marks[i]); prev = null; }
+        const me = m[0] === 'dame', first = prev !== m[0]; prev = m[0]; const q = m[3] != null ? D[m[3]] : null;
+        out.push({ isMsg: true, me, them: !me, name: this.N[m[0]], time: m[1], text: m[2], showName: !me && first, hasQuote: !!q, quoteName: q ? this.N[q[0]] : '', quoteText: q ? q[2] : '',
+          quoteStyle: { display: 'flex', flexDirection: 'column', gap: '1px', margin: '-2px -6px 6px', padding: '6px 10px', borderRadius: '12px', background: me ? 'rgba(255,255,255,.12)' : 'var(--chip)', minWidth: 0 },
+          avStyle: { ...avS(m[0], '30px'), visibility: first ? 'visible' : 'hidden', marginTop: first ? '18px' : 0 },
+          row: { display: 'flex', gap: '8px', alignItems: 'flex-start', justifyContent: me ? 'flex-end' : 'flex-start', padding: (first ? '10px' : '3px') + ' 16px 0' },
+          col: { display: 'flex', flexDirection: 'column', gap: '4px', maxWidth: '76%', minWidth: 0, alignItems: me ? 'flex-end' : 'flex-start' },
+          bubble: { padding: '9px 13px', borderRadius: me ? bR + ' ' + bR + ' 6px ' + bR : bR + ' ' + bR + ' ' + bR + ' 6px', background: me ? 'var(--ink)' : 'var(--surface)', color: me ? 'var(--bg)' : 'var(--ink)', border: me ? 'none' : '1px solid var(--hair)', fontSize: '15px', lineHeight: 1.4, textWrap: 'pretty', minWidth: 0, maxWidth: '100%' } }); });
+      return out; };
+    const div = (label, c) => ({ isDiv: true, label, divStyle: { display: 'flex', alignItems: 'center', gap: '10px', padding: '18px 16px 6px', color: c } });
+    const lbl = (k, label) => ({ [k]: true, label });
+    let chat = [];
+    if (is('2', 'a')) chat = [lbl('isEarlier', '28 earlier replies'), ...chatFrom(1, { 4: div('5 new since you left', 'var(--accentIco)') })];
+    if (is('2', 'c')) chat = [lbl('isEarlier', '32 earlier messages'), lbl('isDay', 'Today'), ...chatFrom(0, { 4: div('5 new since you left', 'var(--accentIco)') })];
+    if (is('2', 'd')) chat = [div('Before you joined', 'var(--ink2)'), lbl('isDay', 'Today'), ...chatFrom(0, { 6: div('You joined · 09:35', 'var(--ink2)') })];
+    const tree = D.slice(1).flatMap((m, i) => { const r = { isReply: true, name: this.N[m[0]] === 'You' ? 'Dame' : this.N[m[0]], when: m[1], text: m[2], likes: String((m[2].length * 3 + i * 5) % 19 + 2), score: String((m[2].length * 7 + i * 13) % 30 + 3), avStyle: avS(m[0], '34px'),
+      rowStyle: { display: 'flex', gap: '11px', padding: '13px 14px 12px', borderTop: i ? '1px solid var(--hair)' : 'none', background: m[0] === 'dame' ? 'color-mix(in oklab, var(--accentIco) 7%, var(--surface))' : 'transparent' } };
+      return i === 3 ? [{ isDiv: true }, { ...r, rowStyle: { ...r.rowStyle, borderTop: 'none' } }] : [r]; });
+    const sheetRows = [['Rename thread', 'pencil', () => this.setState({ renaming: true })], [st.pinned ? 'Unpin thread' : 'Pin thread', 'pin', () => this.setState(s => ({ pinned: !s.pinned }))], ['Mark as read', 'read', () => {}], ['Copy link', 'link', () => {}]].map(([l, n, f]) => ({ label: l, icon: this.ic(n), tap: (e) => { stop(e); f(); this.setState({ sheet: false }); } }));
+    // groups tab
+    const GL = [['swim', '09:58', 'Fen: Best tip in this thread.', 3, 10], ['darkroom', '08:30', 'Odette: Bring any rolls you don’t trust.', 2, 6], ['analog', '11:02', 'Gus: Third rise in eighteen months.', 1, 9], ['coastsci', 'Yesterday', 'Tamsin: Both, with the cleaning script alongside.', 0, 0], ['cold', '3 wks', 'No active threads', 0, 0]];
+    const gRows = GL.map(([g, when, snip, nt, nm], i) => { const t0 = this.TH[g] ? this.TH[g].find(a => !a[9]) : null; return { name: this.G[g][0], when, subject: t0 ? t0[1] : 'Ice mile training plan', snippet: snip, hasNew: nt > 0,
+      meta: nt ? nt + (nt > 1 ? ' threads' : ' thread') + ' with new · ' + nm + ' messages' : g === 'cold' ? 'All threads inactive' : 'Up to date',
+      metaStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '10.5px', color: nt ? 'var(--accentIco)' : 'var(--ink2)', fontWeight: nt ? 600 : 400, marginTop: '2px' },
+      tileStyle: gTile(g, '52px', ios ? '14px' : '16px'), rowStyle: { display: 'flex', gap: '12px', alignItems: 'flex-start', padding: '12px 16px 12px 20px', borderTop: i ? '1px solid var(--hair)' : 'none', opacity: g === 'cold' ? 0.6 : 1 } }; });
+    const gCards = ['swim', 'darkroom', 'analog', 'coastsci'].map(g => { const L = T(g).filter(t => !t.inactive && !t.pin).sort((a, b) => b.n - a.n).slice(0, 2), nt = T(g).filter(t => t.n).length; return { name: this.G[g][0], tileStyle: gTile(g, '40px', ios ? '11px' : '12px'), meta: nt ? nt + ' with new · ' + T(g).filter(t => !t.inactive).length + ' active' : T(g).length + ' active · up to date',
+      threads: L.map(t => ({ subject: t.subject, nText: t.n ? t.n + ' new' : t.when, nStyle: { flex: 'none', fontFamily: "'IBM Plex Mono',monospace", fontSize: '10.5px', fontWeight: t.n ? 600 : 400, color: t.n ? 'var(--accentIco)' : 'var(--ink2)' }, dot: { width: '7px', height: '7px', flex: 'none', borderRadius: '50%', background: t.n ? 'var(--accentIco)' : 'transparent' } })) }; });
+    const strip = ['swim', 'darkroom', 'analog', 'coastsci', 'cold'].map(g => { const on = st.sel === g, n = this.TH[g] ? this.TH[g].filter(a => a[7]).length : 0; return { name: this.G[g][0], n: String(n), hasNew: n > 0, pick: () => this.TH[g] && this.setState({ sel: g }),
+      tileStyle: { ...gTile(g, '62px', ios ? '17px' : '19px'), boxShadow: on ? '0 0 0 2px var(--bg), 0 0 0 4px var(--ink)' : 'none', opacity: this.TH[g] ? 1 : 0.5 },
+      nameStyle: { width: '100%', textAlign: 'center', fontSize: '11.5px', fontWeight: on ? 700 : 600, color: on ? 'var(--ink)' : 'var(--ink2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }; });
+    const selL = T(st.sel).filter(t => !t.inactive);
+    const MY = [['swim', 'Wetsuit or skins for January?', 'Fen: Best tip in this thread.', '09:58', 5], ['darkroom', 'Is three-month-old fixer OK?', 'Odette: Clip test it first.', '07:55', 2], ['swim', 'Saturday 9am dip', 'Noor: In. I’ll check the flags.', '09:41', 3]];
+    const myThreads = MY.map(([g, s, last, when, n], i) => ({ group: this.G[g][0], subject: s, last, when, n: n + ' new', gTile: gTile(g, '18px', '5px'), gTileLg: gTile(g, '40px', ios ? '11px' : '12px'),
+      rowStyle: { display: 'flex', gap: '12px', alignItems: 'center', padding: '12px 16px', borderTop: i ? '1px solid var(--hair)' : 'none' } }));
+    const gCompact = [['swim', '3 threads with new'], ['darkroom', '2 threads with new'], ['analog', '1 thread with new'], ['coastsci', 'Up to date']].map(([g, m]) => ({ name: this.G[g][0], meta: m, hasNew: m !== 'Up to date', tileStyle: gTile(g, '42px', ios ? '12px' : '13px') }));
+    // home
+    const newThreads = [['coastsci', 'Shingle ridge moved 4m inland', 'Same spot by the old lighthouse, three months apart.', 'ana', 'Ana · 5h', '14 messages', 'tide-flats'], ['darkroom', 'Enlarger for sale, Durst M605', 'Collection only, Folkestone. Lens and carrier included.', 'desmond', 'Dez · 2h', '4 messages', null], ['swim', 'Solstice swim, 21 Dec', 'Lanterns at 7:30, in at 8:04 for sunrise.', 'kiki', 'Kiki · Mon', '57 messages', null]]
+      .map(([g, s, sn, p, by, c, img]) => ({ group: this.G[g][0], gTile: gTile(g, '18px', '5px'), subject: s, snippet: sn, avStyle: avS(p, '22px'), by, count: c, hasThumb: !!img, thumb: { width: '100%', aspectRatio: '1 / 1', borderRadius: ios ? '22px' : '20px', background: "center/cover no-repeat url('assets/banners/" + img + ".avif'), var(--chip)", maxHeight: '150px' } }));
+    const pickup = [['swim', 'Wetsuit or skins for January?', 'dame', 'Skins, but keep it under ten minutes for the first few weeks.', 'odette', 'Ten is generous for January. A minute per degree.', '5 new'], ['darkroom', 'Is three-month-old fixer OK?', 'fen', 'That fixer is fine for another month if you keep it in the dark.', 'odette', 'Clip test it. If a scrap of film clears in under a minute, you’re fine.', '2 new']]
+      .map(([g, s, rp, rt, np, nt, nn]) => ({ group: this.G[g][0], gTile: gTile(g, '18px', '5px'), subject: s, readAv: avS(rp, '24px'), readName: this.N[rp], readText: rt, newAv: avS(np, '24px'), newName: this.N[np], newMsg: nt, newText: nn }));
+    const liveThreads = [['swim', 'Wetsuit or skins for January?', ['noor', 'fen'], 'Noor and Fen are here'], ['analog', 'Portra 400 price rise, again', ['gus', 'kenji', 'ana'], '3 here now'], ['darkroom', 'Expired film swap on the 14th', ['odette'], 'Odette is typing']]
+      .map(([g, s, f, l], i) => ({ subject: s, live: l, group: '', faces: f.map((k, j) => face(k, j, '20px')), gTileLg: gTile(g, '40px', ios ? '11px' : '12px'), rowStyle: { display: 'flex', gap: '12px', alignItems: 'center', padding: '12px 16px', borderTop: i ? '1px solid var(--hair)' : 'none' } }));
+    const HT = { a: ['Threads you’re in', '3 with new'], b: ['New threads', 'Since your last visit'], c: ['Pick up where you left off', '2 threads'], d: ['Active now', '13 replying'] }[V] || ['', ''];
+    // new thread
+    const kinds = [['chat', 'Chat', 'bubbles'], ['post', 'Post with replies', 'doc']].map(([k, l, n]) => { const on = st.kind === k; return { label: l, icon: this.ic(n), pick: () => this.setState({ kind: k }), style: { height: '36px', borderRadius: '999px', border: 'none', background: on ? 'var(--surface)' : 'transparent', boxShadow: on ? '0 1px 3px rgba(20,16,12,.12)' : 'none', color: 'var(--ink)', fontFamily: 'inherit', fontSize: '13.5px', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', cursor: 'pointer' } }; });
+    const ends = [['idle', 'After 2 weeks without messages', 'Greys out in the list. Anyone can reopen it.'], ['date', 'On a date', 'Sun 14 Dec, the day after the swim'], ['never', 'Keep open', 'For ongoing topics, like the tide log']].map(([k, l, sub], i) => { const on = st.end === k; return { label: l, sub, pick: () => this.setState({ end: k }),
+      style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '13px 16px', border: 'none', borderTop: i ? '1px solid var(--hair)' : 'none', background: 'transparent', fontFamily: 'inherit', cursor: 'pointer' },
+      radio: { width: '20px', height: '20px', flex: 'none', borderRadius: '50%', border: on ? '6px solid var(--ink)' : '1.5px solid var(--rule)', background: 'var(--surface)', boxSizing: 'border-box' } }; });
+    const similar = [['Wetsuit or skins for January?', '41 messages · active 09:58', false, 'Open'], ['Winter kit recommendations', 'Quiet since 3 Nov · 26 messages', true, 'Reopen']].map(([s, m, ina, cta], i) => ({ subject: s, meta: m, inactive: ina, cta,
+      rowStyle: { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 14px 12px 16px', borderTop: i ? '1px solid var(--hair)' : 'none' },
+      subjStyle: { fontSize: '15px', fontWeight: 700, color: ina ? 'var(--ink2)' : 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+      btn: { flex: 'none', height: '32px', padding: '0 13px', borderRadius: '999px', border: ina ? '1px solid var(--rule)' : 'none', background: ina ? 'transparent' : 'var(--ink)', color: ina ? 'var(--ink)' : 'var(--bg)', fontFamily: 'inherit', fontSize: '13px', fontWeight: 600 } }));
+    // phanpy-style
+    const nOpen = st.nestOpen, nr = (p, text, when, o) => { o = o || {}; const lv = o.lv || 0; return { isReply: true, name: p === 'dame' ? 'You' : this.N[p], text, when, isOP: p === 'kwame', hasBadge: !!o.badge, badge: o.badge || '', isNew: !!o.isNew, hasTo: !!o.to, to: o.to || '',
+      likes: String((text.length * 3) % 19 + 2), score: String((text.length * 7) % 30 + 3), avStyle: avS(p, lv ? '26px' : '34px'),
+      wrap: lv ? { padding: '0 14px 10px 30px' } : { padding: '12px 14px 10px', borderTop: o.first ? 'none' : '1px solid var(--hair)' },
+      inner: lv ? { display: 'flex', gap: '9px', paddingLeft: '12px', borderLeft: '2px solid var(--rule)' } : { display: 'flex', gap: '11px' } }; };
+    const more = (k, label, fs) => ({ isMore: true, label: nOpen[k] ? 'Hide replies' : label, chev: this.ic(nOpen[k] ? 'chevU' : 'chevD'), faces: fs.map((p, i) => face(p, i, '22px')), toggle: () => this.setState(s => ({ nestOpen: { ...s.nestOpen, [k]: !s.nestOpen[k] } })), wrap: { padding: '0 14px 12px 59px' } });
+    const nest = [nr('kwame', 'For context, I did skins until November last year and loved it.', '08:05', { badge: 'Thread 2/2', first: true, to: 'Continues the post' }),
+      nr('noor', 'Skins until about 6°, then the boots go on.', '08:10'), more('r1', '2 replies', ['kwame', 'fen']),
+      ...(nOpen.r1 ? [nr('kwame', 'What about gloves?', '08:12', { lv: 1 }), nr('fen', 'Gloves first. Hands go before anything else.', '08:14', { lv: 1 })] : []),
+      nr('dame', 'Skins, but keep it under ten minutes for the first few weeks.', '08:20'), more('r2', '4 replies', ['odette', 'kwame', 'tamsin']),
+      ...(nOpen.r2 ? [nr('odette', 'Ten is generous for January. A minute per degree.', '09:12', { lv: 1 }), nr('kwame', 'Seven minutes then. Fine.', '09:30', { lv: 1 }), nr('tamsin', 'Time it on your watch, not by feel.', '09:33', { lv: 1 }), nr('ana', 'And get out before you feel you should.', '09:36', { lv: 1 })] : []),
+      { isDiv: true, label: '3 new since you left' },
+      { ...nr('kiki', 'Bring a hot water bottle for after, not just a flask.', '09:41', { isNew: true }), wrap: { padding: '12px 14px 10px' } }, more('r3', '2 new replies', ['noor', 'fen']),
+      ...(nOpen.r3 ? [nr('noor', 'And a woolly hat for the walk back.', '09:55', { lv: 1, isNew: true }), nr('fen', 'Best tip in this thread.', '09:58', { lv: 1, isNew: true })] : [])];
+    const anyClosed = Object.values(nOpen).some(v => !v);
+    const pb = (me) => ({ padding: '9px 13px', borderRadius: '6px ' + bR + ' ' + bR + ' ' + bR, background: me ? 'var(--ink)' : 'var(--surface)', color: me ? 'var(--bg)' : 'var(--ink)', border: me ? 'none' : '1px solid var(--hair)', fontSize: '15px', lineHeight: 1.4, textWrap: 'pretty', maxWidth: '92%' });
+    const pk = (p, time, text) => ({ name: p === 'dame' ? 'You' : this.N[p], time, text, avStyle: avS(p, '22px'), bubble: { ...pb(p === 'dame'), fontSize: '14px', padding: '7px 11px' } });
+    const pm = (p, time, text, key, kids, o) => { o = o || {}; const open = !!(key && st.pOpen[key]); return { isMsg: true, name: p === 'dame' ? 'You' : this.N[p], time, text, isOP: p === 'kwame', hasBadge: !!o.badge, badge: o.badge || '', isNew: !!o.isNew, hasTo: !!o.to, to: o.to || '', avStyle: { ...avS(p, '30px'), marginTop: '18px' }, bubble: pb(p === 'dame'),
+      row: { display: 'flex', gap: '8px', alignItems: 'flex-start', padding: '8px 16px 0' }, hasKids: !!(kids && kids.length), open, kids: open ? kids : [], chev: this.ic(open ? 'chevU' : 'chevD'),
+      kidsLabel: open ? 'Hide replies' : (kids ? kids.length + (kids.length > 1 ? ' replies' : ' reply') : ''), faces: (kids || []).slice(0, 3).map((k, i) => face(k.p, i, '20px')),
+      toggle: () => this.setState(s => ({ pOpen: { ...s.pOpen, [key]: !s.pOpen[key] } })), replyHere: () => this.setState({ replyTo: p === 'dame' ? 'yourself' : this.N[p] }) }; };
+    const K = (p, time, text, nw) => ({ ...pk(p, time, text), p, isOP: p === 'kwame', isNew: !!nw });
+    const pchat = [pm('kwame', '08:02', 'Thinking of going skins this year. Talk me out of it.', null, null, { badge: 'Thread 1/2' }),
+      pm('kwame', '08:05', 'For context, I did skins until November last year and loved it.', null, null, { badge: 'Thread 2/2', to: 'Continues the first message' }),
+      pm('noor', '08:10', 'Skins until about 6°, then the boots go on.', 'p1', [K('kwame', '08:12', 'What about gloves?'), K('fen', '08:14', 'Gloves first. Hands go before anything else.')]),
+      pm('dame', '08:20', 'Skins, but keep it under ten minutes for the first few weeks.', 'p2', [K('odette', '09:12', 'Ten is generous for January. A minute per degree.'), K('kwame', '09:30', 'Seven minutes then. Fine.'), K('tamsin', '09:33', 'Time it on your watch, not by feel.'), K('ana', '09:36', 'And get out before you feel you should.')]),
+      { isDiv: true, label: '2 new since you left' },
+      pm('kiki', '09:41', 'Bring a hot water bottle for after, not just a flask.', 'p3', [K('noor', '09:55', 'And a woolly hat for the walk back.', true), K('fen', '09:58', 'Best tip in this thread.', true)], { isNew: true }),
+      pm('odette', '10:02', 'Has anyone tried the new changing hut yet?')];
+    const mentions = [['Kiki', 'Author'], ['Kwame', 'Started the thread']].map(([n]) => { const off = !!st.mOff[n]; return { name: n, icon: this.ic(off ? 'plus' : 'x'), toggle: () => this.setState(s => ({ mOff: { ...s.mOff, [n]: !s.mOff[n] } })),
+      style: { display: 'flex', alignItems: 'center', gap: '6px', height: '30px', padding: '0 10px 0 12px', borderRadius: '999px', border: '1px solid ' + (off ? 'var(--rule)' : 'var(--ink)'), background: off ? 'transparent' : 'var(--ink)', color: off ? 'var(--ink2)' : 'var(--bg)', fontFamily: 'inherit', fontSize: '13px', fontWeight: 600, textDecoration: off ? 'line-through' : 'none', cursor: 'pointer' } }; });
+    const PT = ['Lanterns at 7:30 by the lifeboat station, in at 8:04 for sunrise.', 'Bring a flask and something to share. Kiki has the urn.', 'If the flags are red we walk the ridge instead and toast on the shingle.', 'Add more…', 'Add more…'];
+    const NP = st.nParts;
+    const parts = PT.slice(0, NP).map((x, i) => ({ n: String(i + 1), line: i < NP - 1, label: i ? 'Thread ' + (i + 1) + '/' + NP + ' · your reply' : 'Thread 1/' + NP + ' · the post', text: x, textStyle: { fontSize: '15px', lineHeight: 1.45, color: i > 2 ? 'var(--ink2)' : 'var(--ink)', textWrap: 'pretty' },
+      dot: { width: '26px', height: '26px', flex: 'none', borderRadius: '50%', background: i > 2 ? 'var(--chip)' : 'var(--ink)', color: i > 2 ? 'var(--ink2)' : 'var(--bg)', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center' } }));
+    const d5 = is('5', 'd');
+    const tabH = ios ? 84 : 80, compH = 61 + (ios ? 30 : 18), barH = S === '2' ? compH + (is('2', 'f') && st.replyTo ? 46 : 0) : (S === '1' || S === '3' || S === '4') ? tabH : 0;
+    const padB = S === '2' ? (is('2', 'b') ? '56px' : '16px') : S === '5' ? (V === 'b' ? '260px' : '40px') : '20px';
+    const statusH = ios ? '54px' : '40px';
+    return {
+      frameStyle: { ...pal, '--carR': ios ? '34px' : '32px', '--rowR': ios ? '18px' : '20px', '--tileR': ios ? '14px' : '16px', '--padB': padB, '--barH': barH + 'px', '--kbB': ios ? '30px' : '18px', position: 'relative', width: '402px', height: '874px', background: pal['--bg'], borderRadius: ios ? '48px' : '36px', overflow: 'hidden', boxShadow: '0 1px 0 rgba(0,0,0,.04), 0 18px 40px rgba(20,18,14,.14)', fontFamily: ios ? "'Hanken Grotesk',-apple-system,sans-serif" : "'Hanken Grotesk',Roboto,sans-serif", color: pal['--ink'] },
+      statusStyle: { height: statusH, padding: ios ? '18px 32px 0' : '12px 24px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '15px', fontWeight: 600, color: pal['--ink'] },
+      statusIcons: (ios ? [['wifi', '16px'], ['battery_100', '27px']] : [['wifi', '16px'], ['signal_cellular_4_bar', '16px'], ['battery_full', '16px']]).map(([l, s]) => ({ cls: ios ? 'f7-icons' : 'material-symbols-rounded msf', lig: l, style: { fontSize: s, lineHeight: 1 } })),
+      ic: Object.fromEntries(Object.keys(this.ICON).map(k => [k, this.ic(k, k === 'pin')])),
+      s1: S === '1', s2: S === '2', s3: S === '3', s4: S === '4', s5full: S === '5' && 'acd'.indexOf(V) > -1, s5x: S === '5' && (V === 'e' || V === 'f'), s5xTitle: V === 'e' ? 'Reply' : 'New thread', s5xCta: V === 'e' ? 'Reply' : 'Post', v2e: is('2', 'e'), v2f: is('2', 'f'), v5e: is('5', 'e'), v5f: is('5', 'f'),
+      nest, nestAllLabel: anyClosed ? 'Expand all' : 'Collapse all', pAllLabel: Object.values(st.pOpen).some(v => !v) ? 'Expand all' : 'Collapse all', togglePAll: () => this.setState(s => { const c = Object.values(s.pOpen).some(v => !v); return { pOpen: { p1: c, p2: c, p3: c } }; }), toggleAllNest: () => this.setState({ nestOpen: { r1: anyClosed, r2: anyClosed, r3: anyClosed } }), pchat,
+      replyToOn: is('2', 'f') && !!st.replyTo, replyTo: st.replyTo || '', clearReplyTo: () => this.setState({ replyTo: null }), mentions,
+      toggleSpin: () => this.setState(s => ({ spin: !s.spin })), spinOn: st.spin, spinLabel: st.spin ? 'Keep it as a reply' : 'Start a new thread instead',
+      spinBtn: { alignSelf: 'flex-start', height: '36px', padding: '0 14px 0 11px', borderRadius: '999px', border: st.spin ? '1px solid var(--rule)' : 'none', background: st.spin ? 'transparent' : 'var(--ink)', color: st.spin ? 'var(--ink)' : 'var(--bg)', fontFamily: 'inherit', fontSize: '13.5px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' },
+      draftOn: st.draft, dismissDraft: () => this.setState({ draft: false }), parts, addPart: () => this.setState(s => ({ nParts: Math.min(5, s.nParts + 1) })),
+      v1b: is('1', 'b'), v1c: is('1', 'c'), v1d: is('1', 'd'), v2b: is('2', 'b'), v2d: is('2', 'd'), v3a: is('3', 'a'), v3b: is('3', 'b'), v3c: is('3', 'c'), v3d: is('3', 'd'),
+      v4a: is('4', 'a'), v4b: is('4', 'b'), v4c: is('4', 'c'), v4d: is('4', 'd'), v5a: is('5', 'a'), v5b: is('5', 'b'), v5c: is('5', 'c'), v5d: d5,
+      showMail, mailSecs, mailWrap: { display: 'flex', flexDirection: 'column', opacity: is('5', 'b') ? 0.5 : 1 }, swipeActs, filters, cardSecs,
+      pinChips: swim.filter(t => t.pin).concat([{ subject: 'Meet-up spots', n: 0 }]).map(t => ({ label: t.subject, hasNew: t.n > 0 })),
+      navMeta: S === '2' ? (V === 'e' ? 'Post · nested replies' : V === 'f' ? 'Thread · replies fold' : V === 'b' ? 'Post · 41 replies' : V === 'a' ? 'Post · replies as chat' : 'Thread') : '',
+      hasRoot: is('2', 'a') || is('2', 'b') || is('2', 'e'), hasTitle: is('2', 'c') || is('2', 'd') || is('2', 'f'), showChat: chat.length > 0, chat, tree,
+      titleVal: st.title, renaming: st.renaming && (is('2', 'c') || is('2', 'f')), notRenaming: !(st.renaming && (is('2', 'c') || is('2', 'f'))), isPinnedT: st.pinned && (is('2', 'c') || is('2', 'f')),
+      onTitle: (e) => this.setState({ title: e.target.value }), doneRename: () => this.setState({ renaming: false }),
+      titleFaces: ['kwame', 'noor', 'fen', 'odette', 'kiki'].map((k, i) => ({ ...face(k, i, '22px'), boxShadow: '0 0 0 2px var(--bg)' })),
+      openSheet: () => (is('2', 'c') || is('2', 'f')) && this.setState({ sheet: true }), closeSheet: () => this.setState({ sheet: false }), sheetOn: st.sheet && (is('2', 'c') || is('2', 'f')), sheetRows,
+      sheetStyle: { position: 'absolute', left: ios ? '8px' : 0, right: ios ? '8px' : 0, bottom: ios ? '8px' : 0, zIndex: 31, background: 'var(--surface)', borderRadius: ios ? '34px' : '28px 28px 0 0', paddingBottom: ios ? '14px' : '20px', display: 'flex', flexDirection: 'column', boxShadow: '0 -10px 40px rgba(0,0,0,.18)' },
+      showComposer: S === '2', composerHint: is('2', 'f') ? (st.replyTo ? 'Reply to ' + st.replyTo : 'Message the thread') : is('2', 'e') ? 'Reply to Kwame' : is('2', 'b') ? 'Reply to Kwame' : is('2', 'd') ? 'Say hello to the thread' : 'Message',
+      gRows, gCards, strip, selName: this.G[st.sel][0], selMeta: selL.length + ' active · ' + selL.filter(t => t.n).length + ' with new', myThreads, gCompact,
+      homeTitle: HT[0], homeMeta: HT[1], newThreads, pickup, liveThreads,
+      kinds, kindNote: st.kind === 'chat' ? 'Replies read as a conversation, oldest first, newest by the composer.' : 'Your first message is a post. Replies sit underneath with votes, like other group posts.', ends, similar,
+      subjText: d5 ? 'Wetsuit for winter' : 'Sunday sunrise swim', caretOn: d5,
+      subjStyle: { fontFamily: 'Newsreader,serif', fontSize: '24px', fontWeight: 600, letterSpacing: '-0.015em', color: 'var(--ink)' },
+      bodyText: d5 ? 'Message' : 'Meeting at the lifeboat station at 7:40. Sunrise is 8:01, in by 8:05. Bring a torch for the shingle.',
+      bodyStyle: { padding: '14px 18px 4px', minHeight: d5 ? '70px' : '120px', fontSize: '16px', lineHeight: 1.45, color: d5 ? 'var(--ink2)' : 'var(--ink)', textWrap: 'pretty' },
+      togglePin: () => this.setState(s => ({ pinNew: !s.pinNew })),
+      switchStyle: { width: ios ? '51px' : '52px', height: ios ? '31px' : '32px', flex: 'none', borderRadius: '999px', border: 'none', padding: '3px', background: st.pinNew ? 'oklch(0.505 0.132 150)' : 'var(--chip)', display: 'flex', justifyContent: st.pinNew ? 'flex-end' : 'flex-start', cursor: 'pointer' },
+      knobStyle: { width: '25px', height: '25px', borderRadius: '50%', background: '#fffefb', boxShadow: '0 1px 3px rgba(0,0,0,.2)' },
+      stopWheel: (e) => e.stopPropagation(),
+      showTabs: S === '1' || S === '3' || S === '4',
+      tabBarStyle: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 10, boxSizing: 'border-box', height: ios ? '84px' : '80px', padding: ios ? '8px 18px 26px' : '10px 18px 18px', display: 'flex', justifyContent: 'space-around', alignItems: 'flex-start', background: 'color-mix(in oklab, ' + pal['--bg'] + ' 92%, transparent)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', borderTop: '1px solid ' + pal['--hair'] },
+      tabs: [['house', 'Home'], ['users', 'Groups'], ['clips', 'Clips'], ['feeds', 'Feeds'], ['chat', 'Chat'], ['', 'Profile']].map(([n, l]) => ({ label: l, isAvatar: !n, isGlyph: !!n, icon: n ? this.ic(n, l === 'Groups') : null, style: { position: 'relative', width: '44px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: l === 'Groups' ? pal['--ink'] : pal['--ink2'] } }))
+    };
+  }
+}
+</script>
+</body>
+</html>

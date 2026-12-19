@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-15.css" rel="stylesheet">
+<style>body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;color:#16150f}a{color:#9a4a2c;text-decoration:none}a:hover{color:#16150f}</style>
+</helmet>
+<section style="padding:56px 64px 80px;display:flex;flex-direction:column;gap:28px;max-width:1240px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Checklist · Paper v3 against native</span>
+    <h1 style="margin:0;font-family:Newsreader,serif;font-size:44px;font-weight:600;letter-spacing:-0.02em;line-height:1.05">What the native apps are missing</h1>
+    <p style="margin:0;font-size:17px;line-height:1.5;color:#4a463e;text-wrap:pretty">Paper v3 compared with Paper iOS v3 (iPhone, iPhone Duo, iPad, Mac window) and Paper Android (Pixel, Pixel Fold, tablet). iPhone Duo runs the iOS code, so its gaps are the iOS gaps.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px">
+    <div style="display:flex;flex-direction:column;gap:12px;padding:20px 22px;border-radius:16px;background:#fffefb;border:1px solid #ddd8ce">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#2f5d50">Added to iOS and Android</span>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.45;text-wrap:pretty">
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Post activity</span><span style="color:#6f6a60">Tap the likes · reposts · quotes line under a post. Likes, Reposts and Quotes tabs; Likes shows each person’s reaction.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Reader settings</span><span style="color:#6f6a60">Settings › Reader: Standard.site, RSS, YouTube and Fediverse sources with subscribe switches, Text size &amp; style, the Reading switches, and OPML import/export.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Edit moderation list</span><span style="color:#6f6a60">Moderation lists now has Your lists and New list: name, description, mute or block, and people to add or remove. Saving switches the list on.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Compose options</span><span style="color:#6f6a60">Native compose now opens the full Paper composer: alt text, content warning, self-label, who can reply, also post to timeline, emoji and GIF.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Thread summary</span><span style="color:#6f6a60">What people are saying shows on the post page when AI summaries is on, including the iPhone Duo and Pixel Fold thread panes.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Hidden live events</span><span style="color:#6f6a60">Live cards in Explore have a hide button; Settings › Live events gains Restart live events and, once something is hidden, Show again.</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;padding:20px 22px;border-radius:16px;background:#fffefb;border:1px solid #ddd8ce">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#9a4a2c">Still open</span>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.45;text-wrap:pretty">
+        <span style="color:#6f6a60">Nothing open. Paper v3 and the native apps match.</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;padding:20px 22px;border-radius:16px;background:#fffefb;border:1px solid #ddd8ce">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#2f5d50">Recently added</span>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.45;text-wrap:pretty">
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Hide the navigation bar while reading, Android</span><span style="color:#6f6a60">Now works: the bar and the compose button slide away on scroll down and come back on the way up.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Disconnect accounts</span><span style="color:#6f6a60">Rich presence › Connections ends with Disconnect all once anything is connected, on iOS and Android.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Reply and quote defaults</span><span style="color:#6f6a60">Moderation › Reply and quote defaults: Anyone, People you follow, Mentioned only or Nobody.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Clip camera</span><span style="color:#6f6a60">The camera button at the top left of Clips opens capture: length, shutter, upload, flip, speed, timer, flash, effects and sound. Next leads to caption, alt text, content warning, self-label, who can reply and also post to timeline.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Mute this thread</span><span style="color:#6f6a60">Added to the post’s long-press menu, above muting the author.</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><span style="font-weight:600">Hide on scroll in Split View</span><span style="color:#6f6a60">On iPhone Duo in Split View, Paper’s left rail slides away as you scroll down and the timeline takes its width; it returns on the way up.</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:16px;background:#fffefb;border:1px solid #ddd8ce">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Already matching</span>
+    <span style="font-size:15px;line-height:1.5;color:#4a463e;text-wrap:pretty">Home and stories, Groups, Clips, Feeds and feed view, Activity and the bell, Profile with notes and the ⋯ menu, quick actions, picture-in-picture, verification and link verification, labels and labelers, link peek, article reader, rich presence, starter packs, moderation with keyword filters and lists, live events, hashtag feeds, Explore and search, Chat, both story viewers, emoji and GIF in compose, and the Appearance, Posts, Requests, Activity alerts, Warnings and media, Live events and AI settings.</span>
+  </div>
+</section>
+</x-dc>
+</body>
+</html>

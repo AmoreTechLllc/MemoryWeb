@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-01.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/gf-02.css">
+<style>body{margin:0;background:#f0eee9;font-family:system-ui,sans-serif}a{color:#2a5d8f}a:hover{color:#1a1a1a}.material-symbols-rounded{font-variation-settings:'FILL' var(--fillIco,0),'wght' 400}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}.dv-sub{font:12.5px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.6);margin:0 0 22px;max-width:760px}.dv-opts{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11.5px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.6)}.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5)}</style>
+</helmet>
+
+<section class="dv-turn" id="t3">
+  <div class="dv-thd"><a class="dv-tid" href="#t3">3</a><span class="dv-tname">Lock and home screens</span></div>
+  <p class="dv-sub">Where Paper shows up outside the app. 3a and 3c follow the iOS layouts used in Paper iOS v3. 3b and 3d are Material 3 Expressive: two-line clock, grouped notification cards, themed icons, an at-a-glance line and a shaped Paper widget.</p>
+  <div class="dv-opts">
+
+    <div class="dv-opt" id="3a">
+      <div class="dv-olabel"><a class="dv-oid" href="#3a">3a</a>Current · iOS-style lock screen</div>
+      <div style="width:432px;background:#1b1b1d;border-radius:44px;padding:10px;box-sizing:border-box;box-shadow:0 24px 60px rgba(22,21,15,.22)">
+        <div style="position:relative;width:412px;height:915px;border-radius:34px;overflow:hidden;background:#3c4a4f center/cover no-repeat url('assets/media/Denge_Beach_from_Dungness_Old_Lighthouse.avif');font-family:'Roboto Flex',Roboto,sans-serif;color:#fff">
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 40%,rgba(0,0,0,.4))"></div>
+          <div style="position:relative;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:500"><span>Paper</span><span style="display:flex;gap:3px;--fillIco:1"><i class="material-symbols-rounded" style="font-size:17px">wifi</i><i class="material-symbols-rounded" style="font-size:16px">signal_cellular_alt</i><i class="material-symbols-rounded" style="font-size:17px">battery_full</i></span></div>
+          <div style="position:absolute;top:13px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000"></div>
+          <div style="position:relative;display:flex;flex-direction:column;align-items:center;padding-top:28px">
+            <span style="display:flex;align-items:center;gap:6px;font-size:17px;font-weight:600"><i class="material-symbols-rounded" style="font-size:16px;--fillIco:1">lock</i>Tuesday 3 November</span>
+            <span style="font-size:104px;font-weight:600;letter-spacing:-0.02em;line-height:1;margin-top:2px">9:41</span>
+          </div>
+          <div style="position:absolute;left:10px;right:10px;bottom:118px;display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ notifs }}" as="n" hint-placeholder-count="3">
+              <div style="display:flex;gap:11px;padding:12px 14px;border-radius:22px;background:rgba(245,245,245,.62);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:#111">
+                <span style="width:38px;height:38px;flex:none;border-radius:10px;background:#16150f;color:#fffefb;display:flex;align-items:center;justify-content:center;font-family:Newsreader,serif;font-size:22px;font-weight:600">P</span>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="display:flex;justify-content:space-between;gap:8px;font-size:15px;font-weight:600"><span>{{ n.title }}</span><span style="font-size:13px;font-weight:400;color:rgba(0,0,0,.5)">{{ n.when }}</span></span><span style="font-size:14.5px;line-height:1.35">{{ n.body }}</span></div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;left:44px;right:44px;bottom:42px;display:flex;justify-content:space-between">
+            <span style="width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.32);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:24px;--fillIco:1">flashlight_on</i></span>
+            <span style="width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.32);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:24px;--fillIco:1">photo_camera</i></span>
+          </div>
+          <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#fff"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="3b">
+      <div class="dv-olabel"><a class="dv-oid" href="#3b">3b</a>Material 3 Expressive · lock screen</div>
+      <div style="width:432px;background:#1b1b1d;border-radius:44px;padding:10px;box-sizing:border-box;box-shadow:0 24px 60px rgba(22,21,15,.22)">
+        <div style="position:relative;width:412px;height:915px;border-radius:34px;overflow:hidden;background:#3c4a4f center/cover no-repeat url('assets/media/Denge_Beach_from_Dungness_Old_Lighthouse.avif');font-family:'Roboto Flex',Roboto,sans-serif;color:#fff">
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.05) 45%,rgba(0,0,0,.45))"></div>
+          <div style="position:relative;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:500"><span>Paper</span><span style="display:flex;gap:3px;--fillIco:1"><i class="material-symbols-rounded" style="font-size:17px">wifi</i><i class="material-symbols-rounded" style="font-size:16px">signal_cellular_alt</i><i class="material-symbols-rounded" style="font-size:17px">battery_full</i></span></div>
+          <div style="position:absolute;top:13px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000"></div>
+          <div style="position:relative;display:flex;flex-direction:column;padding:34px 30px 0">
+            <span style="font-size:132px;font-weight:700;font-stretch:125%;line-height:.86;letter-spacing:-0.03em;color:color-mix(in oklab, #5f7a80 22%, #ffffff)">09<br>41</span>
+            <span style="display:flex;align-items:center;gap:8px;font-size:17px;font-weight:500;margin-top:18px">Tue, 3 Nov<span style="opacity:.6">·</span><i class="material-symbols-rounded" style="font-size:19px;--fillIco:1">partly_cloudy_day</i>14°</span>
+          </div>
+          <div style="position:absolute;left:12px;right:12px;bottom:124px;display:flex;flex-direction:column;gap:3px">
+            <sc-for list="{{ notifsM }}" as="n" hint-placeholder-count="3">
+              <div style="{{ n.style }}">
+                <span style="width:36px;height:36px;flex:none;border-radius:50%;background:color-mix(in oklab, #5f7a80 30%, #ffffff);color:color-mix(in oklab, #5f7a80 80%, #000);display:flex;align-items:center;justify-content:center;font-family:Newsreader,serif;font-size:20px;font-weight:600">P</span>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="display:flex;gap:6px;font-size:13px;color:color-mix(in oklab, #5f7a80 18%, #42474a)"><span>Paper</span><span>·</span><span>{{ n.when }}</span></span><span style="font-size:15px;font-weight:600">{{ n.title }}</span><span style="font-size:14.5px;line-height:1.35;color:color-mix(in oklab, #5f7a80 18%, #42474a)">{{ n.body }}</span></div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;left:24px;right:24px;bottom:40px;display:flex;align-items:center;justify-content:space-between">
+            <span style="width:64px;height:52px;border-radius:26px;background:color-mix(in oklab, #5f7a80 40%, #1d2024);display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:24px;--fillIco:1">qr_code_scanner</i></span>
+            <i class="material-symbols-rounded" style="font-size:40px;opacity:.9">fingerprint</i>
+            <span style="width:64px;height:52px;border-radius:26px;background:color-mix(in oklab, #5f7a80 40%, #1d2024);display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:24px;--fillIco:1">photo_camera</i></span>
+          </div>
+          <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#fff"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="3c">
+      <div class="dv-olabel"><a class="dv-oid" href="#3c">3c</a>Current · iOS-style home screen</div>
+      <div style="width:432px;background:#1b1b1d;border-radius:44px;padding:10px;box-sizing:border-box;box-shadow:0 24px 60px rgba(22,21,15,.22)">
+        <div style="position:relative;width:412px;height:915px;border-radius:34px;overflow:hidden;background:#3c4a4f center/cover no-repeat url('assets/media/Denge_Beach_from_Dungness_Old_Lighthouse.avif');font-family:'Roboto Flex',Roboto,sans-serif;color:#fff">
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,.18)"></div>
+          <div style="position:relative;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:500"><span>9:41</span><span style="display:flex;gap:3px;--fillIco:1"><i class="material-symbols-rounded" style="font-size:17px">wifi</i><i class="material-symbols-rounded" style="font-size:16px">signal_cellular_alt</i><i class="material-symbols-rounded" style="font-size:17px">battery_full</i></span></div>
+          <div style="position:absolute;top:13px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000"></div>
+          <div style="position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;padding:22px 14px 0;justify-items:center">
+            <div style="grid-column:span 2;grid-row:span 2;width:162px;height:162px;border-radius:24px;background:rgba(255,254,251,.9);backdrop-filter:blur(20px);color:#16150f;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px">
+              <span style="display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:#6f6a60"><span style="width:16px;height:16px;border-radius:4px;background:#16150f;color:#fffefb;display:flex;align-items:center;justify-content:center;font-family:Newsreader,serif;font-size:11px">P</span>Friends</span>
+              <span style="display:flex;align-items:center;gap:7px"><span style="{{ wayne24 }}"></span><span style="font-size:13px;font-weight:600">Wayne Tsai</span></span>
+              <span style="font-family:Newsreader,serif;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">The survey I asked for in March arrived today. Most of it is redacted.</span>
+            </div>
+            <sc-for list="{{ appsA }}" as="a" hint-placeholder-count="12">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:78px"><span style="{{ a.tile }}"><i class="material-symbols-rounded" style="font-size:30px;--fillIco:1">{{ a.ic }}</i></span><span style="font-size:12px;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.4)">{{ a.label }}</span></div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;left:12px;right:12px;bottom:26px;height:92px;border-radius:32px;background:rgba(255,255,255,.22);backdrop-filter:blur(26px);display:flex;align-items:center;justify-content:space-around">
+            <sc-for list="{{ dockA }}" as="a" hint-placeholder-count="4"><span style="{{ a.tile }}"><i class="material-symbols-rounded" style="font-size:30px;--fillIco:1">{{ a.ic }}</i></span></sc-for>
+          </div>
+          <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#fff"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="3d">
+      <div class="dv-olabel"><a class="dv-oid" href="#3d">3d</a>Material 3 Expressive · home screen</div>
+      <div style="width:432px;background:#1b1b1d;border-radius:44px;padding:10px;box-sizing:border-box;box-shadow:0 24px 60px rgba(22,21,15,.22)">
+        <div style="position:relative;width:412px;height:915px;border-radius:34px;overflow:hidden;background:#3c4a4f center/cover no-repeat url('assets/media/Denge_Beach_from_Dungness_Old_Lighthouse.avif');font-family:'Roboto Flex',Roboto,sans-serif;color:#fff">
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,.16)"></div>
+          <div style="position:relative;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:500"><span>9:41</span><span style="display:flex;gap:3px;--fillIco:1"><i class="material-symbols-rounded" style="font-size:17px">wifi</i><i class="material-symbols-rounded" style="font-size:16px">signal_cellular_alt</i><i class="material-symbols-rounded" style="font-size:17px">battery_full</i></span></div>
+          <div style="position:absolute;top:13px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000"></div>
+          <div style="position:relative;padding:22px 26px 0;display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:22px;font-weight:500">Tue, 3 Nov</span>
+            <span style="display:flex;align-items:center;gap:6px;font-size:15px;opacity:.9"><i class="material-symbols-rounded" style="font-size:18px;--fillIco:1">partly_cloudy_day</i>14° · Low tide 11:20</span>
+          </div>
+          <div style="position:relative;margin:26px 16px 0;border-radius:36px 36px 36px 12px;background:color-mix(in oklab, #5f7a80 12%, #f4f5f8);color:#191c1d;padding:18px;display:flex;flex-direction:column;gap:10px">
+            <span style="display:flex;align-items:center;justify-content:space-between"><span style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:color-mix(in oklab, #5f7a80 80%, #000)"><span style="width:26px;height:26px;border-radius:50%;background:color-mix(in oklab, #5f7a80 30%, #ffffff);display:flex;align-items:center;justify-content:center;font-family:Newsreader,serif;font-size:15px">P</span>Friends</span><span style="width:40px;height:40px;border-radius:14px;background:color-mix(in oklab, #5f7a80 85%, #000);color:#fff;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:22px">edit</i></span></span>
+            <span style="display:flex;align-items:center;gap:9px"><span style="{{ wayne28 }}"></span><span style="font-size:15px;font-weight:600">Wayne Tsai <span style="font-weight:400;color:color-mix(in oklab, #5f7a80 18%, #42474a)">· 22m</span></span></span>
+            <span style="font-family:Newsreader,serif;font-size:18px;line-height:1.32">The survey I asked for in March arrived today. Most of it is redacted.</span>
+            <span style="display:flex;gap:6px"><span style="height:32px;padding:0 14px;border-radius:16px;background:color-mix(in oklab, #5f7a80 22%, #ffffff);display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600"><i class="material-symbols-rounded" style="font-size:17px">chat_bubble</i>Reply</span><span style="height:32px;padding:0 14px;border-radius:16px;background:color-mix(in oklab, #5f7a80 22%, #ffffff);display:flex;align-items:center;font-size:13.5px;font-weight:600">3 more from Friends</span></span>
+          </div>
+          <div style="position:absolute;left:0;right:0;bottom:104px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px 0;padding:0 14px;justify-items:center">
+            <sc-for list="{{ appsB }}" as="a" hint-placeholder-count="8">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:78px"><span style="{{ a.tile }}"><i class="material-symbols-rounded" style="font-size:28px">{{ a.ic }}</i></span><span style="font-size:12.5px;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.4)">{{ a.label }}</span></div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;left:16px;right:16px;bottom:30px;height:56px;border-radius:28px;background:color-mix(in oklab, #5f7a80 12%, #f4f5f8);color:#191c1d;display:flex;align-items:center;gap:12px;padding:0 8px 0 20px">
+            <i class="material-symbols-rounded" style="font-size:24px">search</i><span style="flex:1;font-size:16px;color:color-mix(in oklab, #5f7a80 18%, #42474a)">Search</span>
+            <span style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:22px">mic</i></span>
+          </div>
+          <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#fff"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "use <a class="dv-oid" href="#3b">3b</a> and <a class="dv-oid" href="#3d">3d</a> for the Lock and Home surfaces in Paper Android"</p>
+</section>
+
+<section class="dv-turn" id="t2">
+  <div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Compose keyboard</span></div>
+  <p class="dv-sub">Same compose screen in Paper Android. Left is the current iOS-style layout, right is the Android keyboard from the main app’s Composer: suggestion pills, unfilled letter keys, tonal modifier keys and an accent enter key.</p>
+  <div class="dv-opts">
+
+    <div class="dv-opt" id="2a">
+      <div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Current · iOS-style keyboard</div>
+      <div style="width:432px;background:#1b1b1d;border-radius:44px;padding:10px;box-sizing:border-box;box-shadow:0 24px 60px rgba(22,21,15,.22)">
+        <div style="position:relative;width:412px;height:915px;border-radius:34px;overflow:hidden;background:color-mix(in oklab, #5f7a80 5%, #fbfcfe);font-family:'Roboto Flex',Roboto,sans-serif;color:#191c1d;display:flex;flex-direction:column">
+          <div style="height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:500"><span>9:41</span><span style="display:flex;gap:3px;--fillIco:1"><i class="material-symbols-rounded" style="font-size:17px">wifi</i><i class="material-symbols-rounded" style="font-size:16px">signal_cellular_alt</i><i class="material-symbols-rounded" style="font-size:17px">battery_full</i></span></div>
+          <div style="position:absolute;top:13px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000"></div>
+          <div style="display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px">
+            <span style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:24px">close</i></span>
+            <span style="flex:1;font-size:22px">New post</span>
+            <span style="height:40px;padding:0 20px;border-radius:20px;background:color-mix(in oklab, #5f7a80 85%, #000);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center">Post</span>
+          </div>
+          <div style="flex:1;min-height:0;display:flex;gap:12px;padding:10px 16px">
+            <span style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover url('assets/avatars/notionists/_mara.paper.svg')"></span>
+            <div style="font-size:17px;line-height:1.45;padding-top:8px">Low water at Denge this morning. The shingle still holds yesterday’s warm<span style="display:inline-block;width:2px;height:20px;background:color-mix(in oklab, #5f7a80 85%, #000);vertical-align:-4px;margin-left:1px"></span></div>
+          </div>
+          <div style="padding:0 16px 10px 68px"><span style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;border:1px solid color-mix(in oklab, #5f7a80 18%, #c3c7ca);font-size:14px;font-weight:500"><i class="material-symbols-rounded" style="font-size:18px">public</i>Anyone can reply</span></div>
+          <div style="display:flex;align-items:center;gap:2px;padding:4px 8px;border-top:1px solid color-mix(in oklab, #5f7a80 14%, #dfe2e5);color:color-mix(in oklab, #5f7a80 85%, #000)">
+            <sc-for list="{{ tools }}" as="ic" hint-placeholder-count="5"><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:22px">{{ ic }}</i></span></sc-for>
+            <span style="flex:1"></span><span style="font-size:13px;color:color-mix(in oklab, #5f7a80 18%, #42474a);padding-right:8px">226</span>
+          </div>
+          <div style="background:color-mix(in oklab, #5f7a80 8%, #e4e6ea);padding:8px 4px 34px;display:flex;flex-direction:column;gap:11px">
+            <div style="display:flex;gap:6px;padding:0 3px"><sc-for list="{{ r1 }}" as="k" hint-placeholder-count="10"><span style="flex:1;height:44px;border-radius:9px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:22px">{{ k }}</span></sc-for></div>
+            <div style="display:flex;gap:6px;padding:0 20px"><sc-for list="{{ r2 }}" as="k" hint-placeholder-count="9"><span style="flex:1;height:44px;border-radius:9px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:22px">{{ k }}</span></sc-for></div>
+            <div style="display:flex;gap:6px;padding:0 3px">
+              <span style="flex:none;width:46px;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 22%, #c9ced3);box-shadow:0 1px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:20px">shift</i></span>
+              <sc-for list="{{ r3 }}" as="k" hint-placeholder-count="7"><span style="flex:1;height:44px;border-radius:9px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:22px">{{ k }}</span></sc-for>
+              <span style="flex:none;width:46px;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 22%, #c9ced3);box-shadow:0 1px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:20px">backspace</i></span>
+            </div>
+            <div style="display:flex;gap:6px;padding:0 3px">
+              <span style="flex:none;width:92px;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 22%, #c9ced3);box-shadow:0 1px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:15px">123</span>
+              <span style="flex:1;height:44px;border-radius:9px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:15px">space</span>
+              <span style="flex:none;width:92px;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 22%, #c9ced3);box-shadow:0 1px 0 rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:15px">return</span>
+            </div>
+          </div>
+          <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#191c1d;opacity:.85"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="2b">
+      <div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>Main app · Composer’s Android keyboard</div>
+      <div style="width:432px;background:#1b1b1d;border-radius:44px;padding:10px;box-sizing:border-box;box-shadow:0 24px 60px rgba(22,21,15,.22)">
+        <div style="position:relative;width:412px;height:915px;border-radius:34px;overflow:hidden;background:color-mix(in oklab, #5f7a80 5%, #fbfcfe);font-family:'Roboto Flex',Roboto,sans-serif;color:#191c1d;display:flex;flex-direction:column">
+          <div style="height:40px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:500"><span>9:41</span><span style="display:flex;gap:3px;--fillIco:1"><i class="material-symbols-rounded" style="font-size:17px">wifi</i><i class="material-symbols-rounded" style="font-size:16px">signal_cellular_alt</i><i class="material-symbols-rounded" style="font-size:17px">battery_full</i></span></div>
+          <div style="position:absolute;top:13px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000"></div>
+          <div style="display:flex;align-items:center;gap:8px;padding:6px 12px 6px 8px">
+            <span style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:24px">close</i></span>
+            <span style="flex:1;font-size:22px">New post</span>
+            <span style="height:40px;padding:0 20px;border-radius:20px;background:color-mix(in oklab, #5f7a80 85%, #000);color:#fff;font-size:14px;font-weight:600;display:flex;align-items:center">Post</span>
+          </div>
+          <div style="flex:1;min-height:0;display:flex;gap:12px;padding:10px 16px">
+            <span style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover url('assets/avatars/notionists/_mara.paper.svg')"></span>
+            <div style="font-size:17px;line-height:1.45;padding-top:8px">Low water at Denge this morning. The shingle still holds yesterday’s <span style="text-decoration:underline;text-decoration-color:color-mix(in oklab, #5f7a80 60%, transparent);text-underline-offset:3px">warm</span><span style="display:inline-block;width:2px;height:20px;background:color-mix(in oklab, #5f7a80 85%, #000);vertical-align:-4px;margin-left:1px"></span></div>
+          </div>
+          <div style="padding:0 16px 10px 68px"><span style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;border:1px solid color-mix(in oklab, #5f7a80 18%, #c3c7ca);font-size:14px;font-weight:500"><i class="material-symbols-rounded" style="font-size:18px">public</i>Anyone can reply</span></div>
+          <div style="display:flex;align-items:center;gap:2px;padding:4px 8px;border-top:1px solid color-mix(in oklab, #5f7a80 14%, #dfe2e5);color:color-mix(in oklab, #5f7a80 85%, #000)">
+            <sc-for list="{{ tools }}" as="ic" hint-placeholder-count="5"><span style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:22px">{{ ic }}</i></span></sc-for>
+            <span style="flex:1"></span><span style="font-size:13px;color:color-mix(in oklab, #5f7a80 18%, #42474a);padding-right:8px">226</span>
+          </div>
+          <div style="background:color-mix(in oklab, #5f7a80 10%, #e8eaee);padding:0 3px 24px;display:flex;flex-direction:column;gap:7px">
+            <div style="height:40px;display:flex;align-items:center;gap:4px;padding:0 8px;color:color-mix(in oklab, #5f7a80 18%, #42474a)">
+              <i class="material-symbols-rounded" style="font-size:19px;flex:none;padding-right:4px">mood</i>
+              <span style="flex:1;min-width:0;height:30px;border-radius:999px;background:rgba(0,0,0,.07);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#191c1d">warmth</span>
+              <span style="flex:1;min-width:0;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px">warmer</span>
+              <span style="flex:1;min-width:0;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px">warm.</span>
+              <i class="material-symbols-rounded" style="font-size:17px;flex:none;margin-left:2px">mic</i>
+            </div>
+            <div style="display:flex;gap:4px;padding:0 3px"><sc-for list="{{ r1 }}" as="k" hint-placeholder-count="10"><span style="flex:1;min-width:0;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500">{{ k }}</span></sc-for></div>
+            <div style="display:flex;gap:4px;padding:0 5%"><sc-for list="{{ r2 }}" as="k" hint-placeholder-count="9"><span style="flex:1;min-width:0;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500">{{ k }}</span></sc-for></div>
+            <div style="display:flex;gap:4px;padding:0 3px">
+              <span style="flex:1.5;min-width:0;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 26%, #ffffff);display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:19px">shift</i></span>
+              <sc-for list="{{ r3 }}" as="k" hint-placeholder-count="7"><span style="flex:1;min-width:0;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500">{{ k }}</span></sc-for>
+              <span style="flex:1.5;min-width:0;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 26%, #ffffff);display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:19px">backspace</i></span>
+            </div>
+            <div style="display:flex;gap:4px;padding:0 3px">
+              <span style="flex:1.5;min-width:0;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 26%, #ffffff);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:500;letter-spacing:0.02em">?123</span>
+              <span style="position:relative;flex:1;min-width:0;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 26%, #ffffff);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500">,<span style="position:absolute;top:3px;right:6px;font-size:8px;line-height:1;opacity:.5">:)</span></span>
+              <span style="flex:5;min-width:0;height:44px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:500;letter-spacing:0.02em">English (US)</span>
+              <span style="flex:1;min-width:0;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 26%, #ffffff);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:500">.</span>
+              <span style="flex:1.5;min-width:0;height:44px;border-radius:9px;background:color-mix(in oklab, #5f7a80 85%, #000);color:#fffefb;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:19px">keyboard_return</i></span>
+            </div>
+          </div>
+          <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#191c1d;opacity:.85"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "keep <a class="dv-oid" href="#2b">2b</a> and make it type for real" · "show <a class="dv-oid" href="#2b">2b</a> in dark mode"</p>
+</section>
+
+<section class="dv-turn" id="t1">
+  <div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Long-press menu on a post</span></div>
+  <p class="dv-sub">Same long-press on Gus’s post. Left is the current iOS-style blurred preview. Right is the Material 3 Expressive menu: the post lifts where it is, and the actions sit in grouped segments with gaps between them, with no blur behind.</p>
+  <div class="dv-opts">
+
+    <div class="dv-opt" id="1a">
+      <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Current · blurred preview + list</div>
+      <div style="width:432px;background:#1b1b1d;border-radius:44px;padding:10px;box-sizing:border-box;box-shadow:0 24px 60px rgba(22,21,15,.22)">
+        <div style="position:relative;width:412px;height:915px;border-radius:34px;overflow:hidden;background:color-mix(in oklab, #5f7a80 5%, #fbfcfe);font-family:'Roboto Flex',Roboto,sans-serif;color:#191c1d">
+          <div style="position:absolute;top:0;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:500;z-index:3"><span>9:41</span><span style="display:flex;gap:3px;--fillIco:1"><i class="material-symbols-rounded" style="font-size:17px">wifi</i><i class="material-symbols-rounded" style="font-size:16px">signal_cellular_alt</i><i class="material-symbols-rounded" style="font-size:17px">battery_full</i></span></div>
+          <div style="position:absolute;top:13px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000;z-index:4"></div>
+          <div style="padding-top:48px">
+            <div style="padding:8px 20px 14px;font-size:30px;font-weight:600">Home</div>
+            <sc-for list="{{ feed }}" as="f" hint-placeholder-count="3">
+              <div style="display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid color-mix(in oklab, #5f7a80 14%, #dfe2e5)">
+                <span style="{{ f.av }}"></span>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600">{{ f.name }} <span style="font-weight:400;color:color-mix(in oklab, #5f7a80 18%, #42474a)">· {{ f.when }}</span></span><span style="font-size:15.5px;line-height:1.42">{{ f.text }}</span><sc-if value="{{ f.photo }}" hint-placeholder-val="{{ false }}"><span style="{{ f.photoStyle }}"></span></sc-if></div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;box-sizing:border-box">
+            <div style="width:100%;max-width:380px;background:color-mix(in oklab, #5f7a80 5%, #fbfcfe);border-radius:24px;padding:14px 16px;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:10px"><span style="{{ gus.av32 }}"></span><span style="font-size:15px;font-weight:600">Gus Pyle</span><span style="font-size:14px;color:color-mix(in oklab, #5f7a80 18%, #42474a)">18m</span></div>
+              <div style="font-size:15.5px;line-height:1.42">Asked him to guard the sandwich. He guarded it so hard it is gone.</div>
+              <span style="{{ gus.photo }}"></span>
+            </div>
+            <div style="width:260px;border-radius:24px;padding:6px;box-sizing:border-box;background:rgba(255,255,255,.66);backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 20px 50px rgba(0,0,0,.2)">
+              <sc-for list="{{ menuA }}" as="m" hint-placeholder-count="9"><div style="{{ m.style }}"><span>{{ m.label }}</span><i class="material-symbols-rounded" style="font-size:20px">{{ m.ic }}</i></div></sc-for>
+            </div>
+          </div>
+          <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#191c1d;opacity:.85;z-index:6"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1b">
+      <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Material 3 Expressive · lifted post + grouped menu</div>
+      <div style="width:432px;background:#1b1b1d;border-radius:44px;padding:10px;box-sizing:border-box;box-shadow:0 24px 60px rgba(22,21,15,.22)">
+        <div style="position:relative;width:412px;height:915px;border-radius:34px;overflow:hidden;background:color-mix(in oklab, #5f7a80 5%, #fbfcfe);font-family:'Roboto Flex',Roboto,sans-serif;color:#191c1d">
+          <div style="position:absolute;top:0;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:500;z-index:3"><span>9:41</span><span style="display:flex;gap:3px;--fillIco:1"><i class="material-symbols-rounded" style="font-size:17px">wifi</i><i class="material-symbols-rounded" style="font-size:16px">signal_cellular_alt</i><i class="material-symbols-rounded" style="font-size:17px">battery_full</i></span></div>
+          <div style="position:absolute;top:13px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#000;z-index:4"></div>
+          <div style="padding-top:48px">
+            <div style="padding:8px 20px 14px;font-size:30px;font-weight:600">Home</div>
+            <sc-for list="{{ feedB }}" as="f" hint-placeholder-count="3">
+              <div style="{{ f.row }}">
+                <span style="{{ f.av }}"></span>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600">{{ f.name }} <span style="font-weight:400;color:color-mix(in oklab, #5f7a80 18%, #42474a)">· {{ f.when }}</span></span><span style="font-size:15.5px;line-height:1.42">{{ f.text }}</span><sc-if value="{{ f.photo }}" hint-placeholder-val="{{ false }}"><span style="{{ f.photoStyle }}"></span></sc-if></div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.06)"></div>
+          <div style="position:absolute;z-index:6;left:12px;right:12px;top:146px;background:color-mix(in oklab, #5f7a80 14%, #f0f2f5);border-radius:20px;padding:14px 14px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:12px">
+            <span style="{{ gus.av40 }}"></span>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span style="font-size:15px;font-weight:600">Gus Pyle <span style="font-weight:400;color:color-mix(in oklab, #5f7a80 18%, #42474a)">· 18m</span></span><span style="font-size:15.5px;line-height:1.42">Asked him to guard the sandwich. He guarded it so hard it is gone.</span><span style="{{ gus.photoSm }}"></span></div>
+          </div>
+          <div role="menu" style="position:absolute;z-index:7;right:24px;top:318px;width:232px;display:flex;flex-direction:column;gap:2px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.16))">
+            <sc-for list="{{ menuB }}" as="g" hint-placeholder-count="4">
+              <div style="{{ g.style }}">
+                <sc-for list="{{ g.items }}" as="m" hint-placeholder-count="2"><div style="{{ m.style }}"><i class="material-symbols-rounded" style="font-size:22px">{{ m.ic }}</i><span style="flex:1">{{ m.label }}</span></div></sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:108px;height:4px;border-radius:2px;background:#191c1d;opacity:.85;z-index:8"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <p class="dv-next">Try next: "use <a class="dv-oid" href="#1b">1b</a> in Paper Android" · "show <a class="dv-oid" href="#1b">1b</a> on the Paper identity look"</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const face = (seed, style, s) => ({ width: s + 'px', height: s + 'px', borderRadius: '50%', flex: 'none', background: "center/cover url('assets/avatars/" + style + "/" + String(seed).replace(/[^\w.-]+/g, '_') + ".svg')" });
+    const photo = (f, w) => "center/cover no-repeat url('assets/media/" + String(f).replace(/[^\w.-]+/g, '_').replace(/\.(jpe?g|png)$/i, '.avif').replace(/^(Muybridge|Newtons_cradle|Rotating_earth|Lighthouse|Beach_sea_wave)(.*)\.gif$/i, '$1$2.webp').replace(/^(Waves-1013354.*)\.webm$/i, '$1.mp4').replace(/\.webm$/i, (globalThis.__vext = globalThis.__vext || (typeof document !== 'undefined' && document.createElement('video').canPlayType('video/webm; codecs="vp9, opus"') === 'probably' ? '.webm' : '.mp4'))) + "?width=" + w + "')";
+    const DOG = 'Boonie the dog, Albuquerque NM.jpg';
+    const POSTS = [
+      ['Kat Feld', '@katfeld.bsky.social', 'lorelei', '9m', 'He kept every negative he ever shot in a biscuit tin. We found forty years of the same back garden in there.'],
+      ['Gus Pyle', '@guspyle.bsky.social', 'fun-emoji', '18m', 'Asked him to guard the sandwich. He guarded it so hard it is gone.', true],
+      ['Wayne Tsai', '@waynetsai@thelongshore.org', 'open-peeps', '41m', 'New piece for The Longshore Review. Four years, three contractors and a ground survey that still has not been published.']
+    ];
+    const feedOf = (lift) => POSTS.map(([name, h, st, when, text, ph]) => ({ name, when, text, photo: !!ph, av: face(h, st, 40),
+      photoStyle: { display: 'block', width: '100%', aspectRatio: '4 / 3', borderRadius: '14px', background: photo(DOG, 700) },
+      row: { display: 'flex', gap: '12px', padding: '14px 16px', borderBottom: '1px solid color-mix(in oklab, #5f7a80 14%, #dfe2e5)', visibility: lift && ph ? 'hidden' : 'visible' } }));
+    const ink = '#191c1d', err = '#b3261e';
+    const rowA = (label, ic, sep, danger) => ({ label, ic, style: { height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 14px', borderTop: sep ? '0.5px solid rgba(60,60,67,.22)' : 'none', marginTop: sep ? '4px' : 0, fontSize: '16px', color: danger ? err : ink } });
+    const menuA = [rowA('Reply', 'chat_bubble'), rowA('Repost', 'repeat'), rowA('Quote post', 'format_quote'), rowA('Like', 'favorite'), rowA('Bookmark', 'bookmark'), rowA('Share…', 'share'), rowA('Copy link', 'link'), rowA('Mute Gus', 'visibility_off', true), rowA('Report post', 'flag', false, true)];
+    const GROUPS = [[['Reply', 'chat_bubble'], ['Repost', 'repeat'], ['Quote post', 'format_quote']], [['Like', 'favorite'], ['Bookmark', 'bookmark']], [['Share', 'share'], ['Copy link', 'link']], [['Mute Gus', 'visibility_off'], ['Report post', 'flag', true]]];
+    const n = GROUPS.length;
+    const menuB = GROUPS.map((items, gi) => ({
+      style: { background: 'color-mix(in oklab, #5f7a80 12%, #eef0f3)', padding: '4px', display: 'flex', flexDirection: 'column', gap: '2px',
+        borderRadius: (gi === 0 ? '20px 20px' : '6px 6px') + ' ' + (gi === n - 1 ? '20px 20px' : '6px 6px') },
+      items: items.map(([label, ic, danger], ii) => ({ label, ic, style: { height: '48px', display: 'flex', alignItems: 'center', gap: '12px', padding: '0 14px', borderRadius: '14px', fontSize: '15px', fontWeight: 500, color: danger ? err : ink,
+        background: gi === 0 && ii === 0 ? 'color-mix(in oklab, #5f7a80 34%, #ffffff)' : 'transparent' } })) }));
+    const NOT = [['Wayne Tsai replied', 'Fair. I left it out because I could not get the transcript.', '2m'], ['Kat Feld and 3 others liked your post', 'Low water at Denge this morning.', '14m'], ['Priya Raman posted', 'Contact sheet from Sunday. Two frames worth printing.', '31m']];
+    const notifs = NOT.map(([title, body, when]) => ({ title, body, when }));
+    const notifsM = NOT.map(([title, body, when], i) => ({ title, body, when, style: { display: 'flex', gap: '12px', padding: '14px 16px', background: 'color-mix(in oklab, #5f7a80 12%, #f4f5f8)', color: '#191c1d',
+      borderRadius: (i === 0 ? '28px 28px' : '8px 8px') + ' ' + (i === NOT.length - 1 ? '28px 28px' : '8px 8px') } }));
+    const tA = (bg) => ({ width: '62px', height: '62px', borderRadius: '15px', background: bg, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' });
+    const APPS = [['Clock', 'schedule', '#222'], ['Weather', 'partly_cloudy_day', '#3a7bd5'], ['Maps', 'map', '#3f9b5c'], ['Notes', 'sticky_note_2', '#d9a521'], ['Music', 'music_note', '#e0485e'], ['Mail', 'mail', '#2f7de1'], ['Calendar', 'calendar_month', '#e5533d'], ['Files', 'folder', '#4a86c8']];
+    const appsA = APPS.map(([label, ic, bg]) => ({ label, ic, tile: tA(bg) }));
+    const dockA = [['call', '#34a853'], ['chat', '#34a853'], ['public', '#2f7de1'], ['photo_camera', '#555']].map(([ic, bg]) => ({ ic, tile: tA(bg) }));
+    const tB = (i) => ({ width: '60px', height: '60px', borderRadius: i % 3 === 0 ? '22px' : '50%', background: 'color-mix(in oklab, #5f7a80 22%, #ffffff)', color: 'color-mix(in oklab, #5f7a80 80%, #000)', display: 'flex', alignItems: 'center', justifyContent: 'center' });
+    const appsB = [['Phone', 'call'], ['Messages', 'chat'], ['Chrome', 'public'], ['Camera', 'photo_camera'], ['Photos', 'photo'], ['Maps', 'map'], ['Calendar', 'calendar_month'], ['Files', 'folder']].map(([label, ic], i) => ({ label, ic, tile: tB(i) }));
+    return {
+      notifs, notifsM, appsA, dockA, appsB,
+      wayne24: face('@waynetsai@thelongshore.org', 'open-peeps', 24), wayne28: face('@waynetsai@thelongshore.org', 'open-peeps', 28),
+      tools: ['image', 'gif_box', 'alternate_email', 'tag', 'mood'],
+      r1: 'qwertyuiop'.split(''), r2: 'asdfghjkl'.split(''), r3: 'zxcvbnm'.split(''),
+      r1n: 'qwertyuiop'.split('').map((l, i) => ({ l, n: String((i + 1) % 10) })),
+      feed: feedOf(false), feedB: feedOf(true), menuA, menuB,
+      gus: { av32: face('@guspyle.bsky.social', 'fun-emoji', 32), av40: face('@guspyle.bsky.social', 'fun-emoji', 40),
+        photo: { display: 'block', width: '100%', aspectRatio: '4 / 3', borderRadius: '14px', background: photo(DOG, 700) },
+        photoSm: { display: 'block', width: '100%', aspectRatio: '4 / 3', borderRadius: '14px', background: photo(DOG, 700) } }
+    };
+  }
+}
+</script>
+</body>
+</html>

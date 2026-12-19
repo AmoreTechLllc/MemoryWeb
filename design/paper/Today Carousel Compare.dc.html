@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<style>body{margin:0;background:#dedad2;font-family:'Hanken Grotesk',sans-serif;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}a{color:#9a4a2c;text-decoration:none}a:hover{color:#7d3a20}.fs{scrollbar-width:none}.fs::-webkit-scrollbar{display:none}</style>
+</helmet>
+<section style="padding:48px 48px 0;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:760px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#6f6a60">Today · current layout · gradient on the cards</div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">Same card treatment as row 2, applied to the shipping Today layout: 228px vertical cards, start-snapped, original header. Light, Velvet Black and dim.</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,402px);gap:40px">
+    <sc-for list="{{ frames3 }}" as="fr" hint-placeholder-count="3">
+      <div id="{{ fr.id }}" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:999px;background:#16150f;color:#fffefb">{{ fr.id }}</span>
+          <span style="font-size:13px;font-weight:600;color:#16150f">{{ fr.title }}</span>
+        </div>
+        <div style="{{ fr.frameStyle }}">
+          <div style="{{ fr.secStyle }}">
+            <sc-if value="{{ fr.isOld }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 20px 9px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Today</span>
+                <i class="f7-icons" style="font-size:13px;color:var(--ink2)">arrow_right</i>
+              </div>
+            </sc-if>
+            <sc-if value="{{ fr.isNew }}" hint-placeholder-val="{{ false }}">
+              <div style="position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 20px 4px">
+                <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--carInk)">Today</span>
+                <div style="flex:1;min-width:0;display:flex;justify-content:center;align-self:stretch;gap:4px">
+                  <sc-if value="{{ fr.dotsOn }}" hint-placeholder-val="{{ true }}">
+                    <sc-for list="{{ fr.dots }}" as="d" hint-placeholder-count="4">
+                      <button aria-label="{{ d.label }}" onClick="{{ d.go }}" style="{{ d.style }}"><span style="{{ d.barStyle }}"></span></button>
+                    </sc-for>
+                  </sc-if>
+                </div>
+                <i class="f7-icons" style="flex:none;font-size:13px;color:var(--carInk)">arrow_right</i>
+              </div>
+            </sc-if>
+            <div ref="{{ fr.ref }}" onScroll="{{ fr.onScroll }}" class="fs" style="{{ fr.trackStyle }}">
+              <sc-for list="{{ fr.cards }}" as="c" hint-placeholder-count="3">
+                <div style="{{ c.cardStyle }}">
+                  <div style="display:flex;align-items:center;gap:9px">
+                    <div style="{{ c.avStyle }}"></div>
+                    <div style="min-width:0;display:flex;align-items:baseline;gap:6px">
+                      <div style="flex:none;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap">{{ c.name }}</div>
+                      <div style="flex:0 2 auto;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accentIco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.handle }}</div>
+                    </div>
+                  </div>
+                  <div style="{{ c.textStyle }}">
+                    <div><sc-for list="{{ c.runs }}" as="rn" hint-placeholder-count="1"><span style="{{ rn.style }}">{{ rn.text }}</span></sc-for></div>
+                  </div>
+                  <sc-if value="{{ c.hasImage }}" hint-placeholder-val="{{ true }}">
+                    <div style="{{ c.imgStyle }}">
+                      <sc-if value="{{ c.hasSlot }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;color:#fffefb;text-transform:uppercase">{{ c.slot }}</span></sc-if>
+                    </div>
+                  </sc-if>
+                  <div style="{{ c.barStyle }}">
+                    <button aria-label="Reply" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">bubble_left</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ c.replies }}</span></button>
+                    <button aria-label="Repost" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">arrow_2_circlepath</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ c.boosts }}</span></button>
+                    <button aria-label="React" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">heart</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ c.likes }}</span></button>
+                    <button aria-label="Bookmark" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">bookmark</i></button>
+                    <span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap">{{ c.read }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ fr.fadeOn }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ fr.fadeStyle }}"></div>
+            </sc-if>
+          </div>
+          <div style="padding:15px 20px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">For You</span>
+          </div>
+          <div style="margin:0 16px 20px;height:96px;border-radius:22px;background:var(--surface);border:1px solid var(--rule)"></div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+<section style="padding:48px 48px 0;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:760px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#6f6a60">Today · iOS · gradient on the cards</div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">The section stays plain. Each card carries the wash instead: tint at the top fading to the surface, a glow along the bottom edge, a tinted hairline and a soft tinted shadow. Light, Velvet Black and dim.</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,402px);gap:40px">
+    <sc-for list="{{ frames2 }}" as="fr" hint-placeholder-count="3">
+      <div id="{{ fr.id }}" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:999px;background:#16150f;color:#fffefb">{{ fr.id }}</span>
+          <span style="font-size:13px;font-weight:600;color:#16150f">{{ fr.title }}</span>
+        </div>
+        <div style="{{ fr.frameStyle }}">
+          <div style="{{ fr.secStyle }}">
+            <sc-if value="{{ fr.isOld }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 20px 9px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Today</span>
+                <i class="f7-icons" style="font-size:13px;color:var(--ink2)">arrow_right</i>
+              </div>
+            </sc-if>
+            <sc-if value="{{ fr.isNew }}" hint-placeholder-val="{{ false }}">
+              <div style="position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 20px 4px">
+                <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--carInk)">Today</span>
+                <div style="flex:1;min-width:0;display:flex;justify-content:center;align-self:stretch;gap:4px">
+                  <sc-if value="{{ fr.dotsOn }}" hint-placeholder-val="{{ true }}">
+                    <sc-for list="{{ fr.dots }}" as="d" hint-placeholder-count="4">
+                      <button aria-label="{{ d.label }}" onClick="{{ d.go }}" style="{{ d.style }}"><span style="{{ d.barStyle }}"></span></button>
+                    </sc-for>
+                  </sc-if>
+                </div>
+                <i class="f7-icons" style="flex:none;font-size:13px;color:var(--carInk)">arrow_right</i>
+              </div>
+            </sc-if>
+            <div ref="{{ fr.ref }}" onScroll="{{ fr.onScroll }}" class="fs" style="{{ fr.trackStyle }}">
+              <sc-for list="{{ fr.cards }}" as="c" hint-placeholder-count="3">
+                <div style="{{ c.cardStyle }}">
+                  <div style="display:flex;align-items:center;gap:9px">
+                    <div style="{{ c.avStyle }}"></div>
+                    <div style="min-width:0;display:flex;align-items:baseline;gap:6px">
+                      <div style="flex:none;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap">{{ c.name }}</div>
+                      <div style="flex:0 2 auto;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accentIco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.handle }}</div>
+                    </div>
+                  </div>
+                  <div style="{{ c.textStyle }}">
+                    <div><sc-for list="{{ c.runs }}" as="rn" hint-placeholder-count="1"><span style="{{ rn.style }}">{{ rn.text }}</span></sc-for></div>
+                  </div>
+                  <sc-if value="{{ c.hasImage }}" hint-placeholder-val="{{ true }}">
+                    <div style="{{ c.imgStyle }}">
+                      <sc-if value="{{ c.hasSlot }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;color:#fffefb;text-transform:uppercase">{{ c.slot }}</span></sc-if>
+                    </div>
+                  </sc-if>
+                  <div style="{{ c.barStyle }}">
+                    <button aria-label="Reply" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">bubble_left</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ c.replies }}</span></button>
+                    <button aria-label="Repost" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">arrow_2_circlepath</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ c.boosts }}</span></button>
+                    <button aria-label="React" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">heart</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ c.likes }}</span></button>
+                    <button aria-label="Bookmark" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">bookmark</i></button>
+                    <span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap">{{ c.read }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ fr.fadeOn }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ fr.fadeStyle }}"></div>
+            </sc-if>
+          </div>
+          <div style="padding:15px 20px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">For You</span>
+          </div>
+          <div style="margin:0 16px 20px;height:96px;border-radius:22px;background:var(--surface);border:1px solid var(--rule)"></div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+<section style="padding:48px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:760px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#6f6a60">Today · iOS · current vs gradient carousel</div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty"><a href="#1a">1a</a>/<a href="#1c">1c</a>/<a href="#1e">1e</a> are Today as it ships in Paper v3 (light, Velvet Black, dim). <a href="#1b">1b</a>/<a href="#1d">1d</a>/<a href="#1f">1f</a> borrow from Phanpy's boosts carousel: a tinted wash that fades from the top, a soft glow and fade into the page at the bottom, frosted cards with a hairline outline, wider cards that snap to centre, and pill pagination in the header that tracks the scroll position.</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,402px);gap:40px">
+    <sc-for list="{{ frames }}" as="fr" hint-placeholder-count="6">
+      <div id="{{ fr.id }}" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:999px;background:#16150f;color:#fffefb">{{ fr.id }}</span>
+          <span style="font-size:13px;font-weight:600;color:#16150f">{{ fr.title }}</span>
+        </div>
+        <div style="{{ fr.frameStyle }}">
+          <div style="{{ fr.secStyle }}">
+            <sc-if value="{{ fr.isOld }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 20px 9px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Today</span>
+                <i class="f7-icons" style="font-size:13px;color:var(--ink2)">arrow_right</i>
+              </div>
+            </sc-if>
+            <sc-if value="{{ fr.isNew }}" hint-placeholder-val="{{ false }}">
+              <div style="position:relative;z-index:1;display:flex;align-items:center;gap:12px;padding:12px 20px 4px">
+                <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--carInk)">Today</span>
+                <div style="flex:1;min-width:0;display:flex;justify-content:center;align-self:stretch;gap:4px">
+                  <sc-if value="{{ fr.dotsOn }}" hint-placeholder-val="{{ true }}">
+                    <sc-for list="{{ fr.dots }}" as="d" hint-placeholder-count="4">
+                      <button aria-label="{{ d.label }}" onClick="{{ d.go }}" style="{{ d.style }}"><span style="{{ d.barStyle }}"></span></button>
+                    </sc-for>
+                  </sc-if>
+                </div>
+                <i class="f7-icons" style="flex:none;font-size:13px;color:var(--carInk)">arrow_right</i>
+              </div>
+            </sc-if>
+            <div ref="{{ fr.ref }}" onScroll="{{ fr.onScroll }}" class="fs" style="{{ fr.trackStyle }}">
+              <sc-for list="{{ fr.cards }}" as="c" hint-placeholder-count="3">
+                <div style="{{ c.cardStyle }}">
+                  <div style="display:flex;align-items:center;gap:9px">
+                    <div style="{{ c.avStyle }}"></div>
+                    <div style="min-width:0;display:flex;align-items:baseline;gap:6px">
+                      <div style="flex:none;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap">{{ c.name }}</div>
+                      <div style="flex:0 2 auto;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accentIco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.handle }}</div>
+                    </div>
+                  </div>
+                  <div style="{{ c.textStyle }}">
+                    <div><sc-for list="{{ c.runs }}" as="rn" hint-placeholder-count="1"><span style="{{ rn.style }}">{{ rn.text }}</span></sc-for></div>
+                  </div>
+                  <sc-if value="{{ c.hasImage }}" hint-placeholder-val="{{ true }}">
+                    <div style="{{ c.imgStyle }}">
+                      <sc-if value="{{ c.hasSlot }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;color:#fffefb;text-transform:uppercase">{{ c.slot }}</span></sc-if>
+                    </div>
+                  </sc-if>
+                  <div style="{{ c.barStyle }}">
+                    <button aria-label="Reply" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">bubble_left</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ c.replies }}</span></button>
+                    <button aria-label="Repost" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">arrow_2_circlepath</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ c.boosts }}</span></button>
+                    <button aria-label="React" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">heart</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ c.likes }}</span></button>
+                    <button aria-label="Bookmark" style="{{ c.btn }}"><i class="f7-icons" style="font-size:17px">bookmark</i></button>
+                    <span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;white-space:nowrap">{{ c.read }}</span>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ fr.fadeOn }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ fr.fadeStyle }}"></div>
+            </sc-if>
+          </div>
+          <div style="padding:15px 20px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">For You</span>
+          </div>
+          <div style="margin:0 16px 20px;height:96px;border-radius:22px;background:var(--surface);border:1px solid var(--rule)"></div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;tint&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Accent&quot;,&quot;Boost green&quot;],&quot;default&quot;:&quot;Accent&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;dots&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;options&quot;:[&quot;#9a4a2c&quot;,&quot;#5354e0&quot;,&quot;#2f7d4f&quot;],&quot;default&quot;:&quot;#9a4a2c&quot;,&quot;tsType&quot;:&quot;string&quot;}}">class Component extends DCLogic {
+  state = { idx: {} };
+  refs_ = {};
+  CARDS = [
+    { name: 'Leticia Gonzales', handle: '@leticia.bsky.social', av: 'assets/avatars/personas/_leticia.bsky.social.svg', read: '1 min', replies: '34', boosts: '12', likes: '291', text: 'Finished my first full marathon \ud83c\udf0a Thank you to everyone who stood at mile 21 with a cowbell. @mara you were the loudest.' },
+    { name: 'Michael O\u2019Neal', handle: '@mikeoneal.blacksky.app', av: 'assets/avatars/avataaars/_mikeoneal.blacksky.app.svg', read: '2 min', replies: '18', boosts: '5', likes: '146', text: 'Maddie gets a well-earned break from all her standing. And the front seat, too.', pic: 'Boonie_the_dog_Albuquerque_NM.avif' },
+    { name: 'Wayne Tsai', handle: '@waynetsai@thelongshore.org', av: 'assets/avatars/open-peeps/_waynetsai_thelongshore.org.svg', read: '9 min', replies: '27', boosts: '41', likes: '88', text: 'A careful piece on why the harbour redevelopment stalled twice in four years.', pic: 'Dungeness_Old_Light_and_Power_Station_-_geograph.org.uk_-_731248.avif', slot: 'thelongshore.org' },
+    { name: 'Priya Raman', handle: '@priyaraman.photo', av: 'assets/avatars/micah/_priyaraman.photo.svg', read: '3 min', replies: '11', boosts: '7', likes: '203', text: 'Six months of proofs pinned to one wall \ud83c\udf9e\ufe0f It finally looks like a body of work. #expiredfilm', pic: 'Photographic_printing_BW_645.avif' },
+    { name: 'Aaliyah Brooks', handle: '@curlsandcode.dev', mj: ['memoji/aaliyah.png', '#dde0ea'], read: '1 min', replies: '11', boosts: '9', likes: '174', text: 'Shipped offline mode today. Wrote most of it on a train with no signal, which turned out to be the only honest way to test it. #buildinpublic' },
+    { name: 'Fen Gallagher', handle: '@fen.boats', mj: ['memoji/fen.png', '#d9e1e6'], read: '1 min', replies: '9', boosts: '3', likes: '118', text: 'Bought a 1970s dinghy for less than a takeaway. It floats. That is the full list of what I know about it so far. #sailing', pic: 'Beach_sea_wave.webp' },
+    { name: 'Gus Pyle', handle: '@guspyle.bsky.social', mj: ['memoji/gus.png', '#e3dccb'], read: '1 min', replies: '14', boosts: '6', likes: '232', text: 'Took my nephew to his first match. He spent the second half watching a seagull on the roof of the stand. Correct choice.' },
+    { name: 'Kenji Alvarez', handle: '@kenji.bsky.social', mj: ['memoji/kenji.png', '#d9e1e6'], read: '1 min', replies: '22', boosts: '4', likes: '157', text: 'Finished the RPG. Ninety-one hours. The credits were twelve minutes long and I watched all of them out of respect.' }
+  ];
+  DIM = {
+    'Editorial Ink': { '--bg': '#191c22', '--surface': '#242830', '--ink': '#f3f1ed', '--ink2': '#b3b4ba', '--rule': '#3b414c', '--hair': '#2e333c', '--tint': '#2a2e37' },
+    'Midnight Slate': { '--bg': '#15202b', '--surface': '#1e2a36', '--ink': '#f2f4f6', '--ink2': '#a9b4bf', '--rule': '#36444f', '--hair': '#29353f', '--tint': '#223040' },
+    'Deep Navy': { '--bg': '#111a29', '--surface': '#1a2436', '--ink': '#f1f3f7', '--ink2': '#a8b1c2', '--rule': '#334059', '--hair': '#263147', '--tint': '#1e2a3e' }
+  };
+  pal(mode) {
+    if (mode === 'dim') return { ...this.DIM[this.props.dimTone || 'Editorial Ink'] };
+    if (mode === 'dark') return { '--bg': '#101114', '--surface': '#131418', '--ink': '#f2efe9', '--ink2': '#a4a6ad', '--rule': '#2e3038', '--hair': '#212329', '--tint': '#17181c' };
+    return { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#807a6f', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--tint': '#f7f3e9' };
+  }
+  runs(text, ink) {
+    return text.split(/((?:^|\s)[#@][\w.]+)/).filter(Boolean).map(t => ({ text: t, style: /^\s?[#@]/.test(t) ? { color: ink } : {} }));
+  }
+  frame(id, kind, mode) {
+    const isNew = kind === 'new' || kind === 'card', onCard = kind === 'card' || kind === 'oldcard';
+    const dark = mode !== 'light';
+    const accent = this.props.accent || '#9a4a2c';
+    const green = dark ? '#5fae7f' : '#2f7d4f';
+    const pal = this.pal(mode);
+    pal['--accentIco'] = dark ? 'color-mix(in oklab, ' + accent + ' 55%, ' + pal['--ink'] + ')' : accent;
+    const hue = (this.props.tint || 'Accent') === 'Boost green' ? green : accent;
+    pal['--carInk'] = dark ? 'color-mix(in oklab, ' + hue + ' 60%, ' + pal['--ink'] + ')' : hue;
+    pal['--carFaded'] = 'color-mix(in oklab, ' + hue + ' ' + (mode === 'dark' ? 24 : mode === 'dim' ? 20 : 13) + '%, ' + pal['--surface'] + ')';
+    const CW = isNew ? 320 : 228, GAP = isNew ? 12 : 10, n = this.CARDS.length;
+    const cur = this.state.idx[id] || 0;
+    if (!this.refs_[id]) this.refs_[id] = React.createRef();
+    const ref = this.refs_[id];
+    const go = (i) => () => { const el = ref.current; if (el) el.scrollTo({ left: i * (CW + GAP), behavior: 'smooth' }); };
+    const cards = this.CARDS.map(c => {
+      const img = !!c.pic;
+      return {
+        ...c, hasImage: img, hasSlot: !!c.slot,
+        runs: this.runs(c.text, pal['--accentIco']),
+        avStyle: { width: '30px', height: '30px', borderRadius: '50%', flex: 'none', background: c.mj ? "url('" + c.mj[0] + "') center 62% / 84% no-repeat, " + c.mj[1] : "center/cover no-repeat url('" + c.av + "')" },
+        cardStyle: isNew
+          ? { flex: 'none', width: CW + 'px', maxWidth: 'calc(100% - 16px)', scrollSnapAlign: 'center', scrollSnapStop: 'always', display: 'flex', flexDirection: 'column', gap: '10px', padding: '15px 15px 12px',
+              borderRadius: '24px', ...(onCard ? {
+                background: 'radial-gradient(ellipse 60% 40px at bottom center, var(--carFaded), transparent), linear-gradient(to bottom, var(--carFaded), ' + pal['--surface'] + ' 70%)',
+                border: '0.5px solid color-mix(in oklab, ' + hue + ' ' + (dark ? 34 : 26) + '%, transparent)',
+                boxShadow: '0 10px 26px -12px color-mix(in oklab, ' + hue + ' ' + (dark ? 45 : 35) + '%, transparent)' } : {
+                background: 'color-mix(in oklab, ' + pal['--surface'] + ' ' + (dark ? 62 : 70) + '%, transparent)', backdropFilter: 'blur(16px) saturate(1.4)', WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
+                border: '0.5px solid color-mix(in oklab, ' + pal['--ink'] + ' ' + (dark ? 16 : 12) + '%, transparent)', boxShadow: dark ? 'none' : '0 1px 0 ' + pal['--surface'] }) }
+          : { flex: 'none', width: CW + 'px', scrollSnapAlign: 'start', background: pal['--bg'], border: '1px solid ' + pal['--rule'], borderRadius: '22px', padding: '15px 15px 16px', display: 'flex', flexDirection: 'column', gap: '10px',
+              ...(onCard ? {
+                background: 'radial-gradient(ellipse 60% 40px at bottom center, var(--carFaded), transparent), linear-gradient(to bottom, var(--carFaded), ' + pal['--bg'] + ' 70%)',
+                border: '1px solid color-mix(in oklab, ' + hue + ' ' + (dark ? 34 : 26) + '%, ' + pal['--rule'] + ')',
+                boxShadow: '0 10px 22px -14px color-mix(in oklab, ' + hue + ' ' + (dark ? 45 : 35) + '%, transparent)' } : {}) },
+        textStyle: img
+          ? { flex: isNew ? 'none' : 1, minHeight: 0, overflow: 'hidden', fontFamily: 'Newsreader, serif', fontSize: '16.5px', lineHeight: 1.36, color: pal['--ink'], letterSpacing: '-0.005em', textWrap: 'pretty' }
+          : { flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', fontFamily: 'Newsreader, serif', fontSize: isNew ? '23px' : '21px', lineHeight: 1.3, color: pal['--ink'], letterSpacing: '-0.012em', textWrap: 'pretty', padding: isNew ? '4px 0 8px' : 0 },
+        imgStyle: { height: isNew ? '200px' : '124px', flex: 'none', borderRadius: isNew ? '14px' : '12px', overflow: 'hidden', display: 'flex', alignItems: 'flex-end', padding: '8px 10px',
+          background: (c.slot ? 'linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%), ' : '') + "center/cover no-repeat url('assets/media/" + c.pic + "')" },
+        barStyle: { marginTop: 'auto', paddingTop: '3px', borderTop: '1px solid ' + (isNew ? 'color-mix(in oklab, ' + pal['--ink'] + ' 8%, transparent)' : pal['--hair']), display: 'flex', alignItems: 'center', color: pal['--ink2'] },
+        btn: { display: 'flex', alignItems: 'center', gap: '4px', height: '38px', padding: '0 6px', border: 'none', borderRadius: '999px', background: 'transparent', color: pal['--ink2'], cursor: 'pointer', fontFamily: 'inherit' }
+      };
+    });
+    return {
+      id, isNew, isOld: !isNew, fadeOn: isNew && !onCard, ref, cards, dotsOn: this.props.dots !== false,
+      title: (kind === 'oldcard' ? 'Card gradient · current layout' : onCard ? 'Card gradient' : isNew ? 'Gradient carousel' : 'Current') + ' · ' + (mode === 'dim' ? 'dim (' + (this.props.dimTone || 'Editorial Ink') + ')' : mode),
+      onScroll: (e) => { const i = Math.max(0, Math.min(n - 1, Math.round(e.currentTarget.scrollLeft / (CW + GAP)))); if (i !== (this.state.idx[id] || 0)) this.setState(s => ({ idx: { ...s.idx, [id]: i } })); },
+      dots: this.CARDS.map((c, i) => ({
+        label: 'Go to post ' + (i + 1), go: go(i),
+        style: { position: 'relative', flex: '0 1 auto', width: i === cur ? '16px' : '8px', minWidth: '4px', padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', opacity: i === cur ? 1 : 0.75, transition: 'width .2s ease-out, opacity .2s ease-out' },
+        barStyle: { position: 'absolute', left: 0, right: 0, top: '50%', height: '4px', marginTop: '-2px', borderRadius: '999px', border: '1px solid var(--carInk)', background: i === cur ? 'var(--carInk)' : 'transparent', transition: 'background-color .2s ease-out' }
+      })),
+      frameStyle: { ...pal, width: '402px', background: pal['--surface'], borderRadius: '28px', overflow: 'hidden', boxShadow: '0 1px 0 rgba(0,0,0,.04), 0 18px 40px rgba(20,18,14,.12)' },
+      secStyle: onCard ? { position: 'relative', background: pal['--surface'] } : isNew
+        ? { position: 'relative', background: 'linear-gradient(to bottom, var(--carFaded), transparent 75%)', paddingBottom: '8px' }
+        : { background: pal['--surface'] },
+      fadeStyle: { position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: 'radial-gradient(ellipse 50% 32px at bottom center, var(--carFaded), transparent), linear-gradient(to top, var(--surface) 8px, transparent 64px)', backgroundRepeat: 'no-repeat', backgroundPosition: 'bottom center' },
+      trackStyle: isNew
+        ? { position: 'relative', display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', gap: GAP + 'px', padding: '8px 16px 16px', alignItems: 'flex-start' }
+        : { display: 'flex', overflowX: 'auto', scrollSnapType: 'x mandatory', scrollPadding: '0 16px', gap: GAP + 'px', padding: '2px 16px 20px' }
+    };
+  }
+  renderVals() {
+    return { frames: [this.frame('1a', 'old', 'light'), this.frame('1b', 'new', 'light'), this.frame('1c', 'old', 'dark'), this.frame('1d', 'new', 'dark'), this.frame('1e', 'old', 'dim'), this.frame('1f', 'new', 'dim')],
+      frames3: [this.frame('3a', 'oldcard', 'light'), this.frame('3b', 'oldcard', 'dark'), this.frame('3c', 'oldcard', 'dim')],
+      frames2: [this.frame('2a', 'card', 'light'), this.frame('2b', 'card', 'dark'), this.frame('2c', 'card', 'dim')] };
+  }
+}</script>
+</body>
+</html>

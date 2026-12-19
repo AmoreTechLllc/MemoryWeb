@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-10.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css">
+<style>
+body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box}
+a{color:#9a4a2c;text-decoration:none}a:hover{color:#7d3a20}
+.fs::-webkit-scrollbar{width:0;height:0}
+.fs{scrollbar-width:none}
+</style>
+</helmet>
+
+<section style="{{ secStyle }}">
+  <sc-if value="{{ canvas }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:6px">
+    <span style="font-family:Newsreader,serif;font-size:26px;font-weight:600;color:#16150f;letter-spacing:-0.02em">Semantic keyword filters</span>
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.1em;text-transform:uppercase;color:#857f74">two directions · list + create</span>
+  </div>
+  <div style="max-width:720px;font-size:13px;line-height:1.55;color:#6c675e;text-wrap:pretty;margin-bottom:28px">Both carry the same model: a word can stand alone or sit in a named group, every filter has one action and a set of contexts, and the semantic reach is adjustable and shown as terms you can remove. They differ in how the list reads and how the create screen is paced.</div>
+  </sc-if>
+
+  <div style="display:flex;gap:44px;flex-wrap:nowrap;align-items:flex-start;height:100%">
+
+    <!-- ─────────── 1a ─────────── -->
+    <sc-if value="{{ show1a }}" hint-placeholder-val="{{ true }}">
+    <div id="1a" style="display:flex;flex-direction:column;gap:14px;height:100%">
+      <sc-if value="{{ canvas }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;background:#16150f;color:#f2f0ea;padding:4px 8px;border-radius:5px">1a</span>
+        <span style="font-family:Newsreader,serif;font-size:19px;font-weight:600;color:#16150f">Word list, grouped on demand</span>
+      </div>
+      <div style="max-width:800px;font-size:12.5px;line-height:1.5;color:#6c675e;text-wrap:pretty">Words are the unit. Every row carries its own action, reach and expiry, so one word is one decision. Groups are a chip on the row, not a container you must enter first. Create is a single scroll with the semantic reach at the top, because that is the part people get wrong.</div>
+      </sc-if>
+      <div style="display:flex;gap:26px;flex-wrap:nowrap;height:100%">
+
+        <!-- list -->
+        <div style="{{ frame }}">
+          <sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}"><div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:13px 26px 4px;font-size:13px;font-weight:600;color:var(--ink)"><span>9:41</span><span style="display:flex;align-items:center;gap:6px;color:var(--ink)"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="0.8"></rect><rect x="4.7" y="4.8" width="3" height="6.2" rx="0.8"></rect><rect x="9.4" y="2.4" width="3" height="8.6" rx="0.8"></rect><rect x="14" y="0" width="3" height="11" rx="0.8"></rect></svg><svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M1 3.9a9.3 9.3 0 0 1 13 0"></path><path d="M3.4 6.5a5.8 5.8 0 0 1 8.2 0"></path><path d="M7.5 10.2 5.8 8.6a2.4 2.4 0 0 1 3.4 0Z" fill="currentColor" stroke-width="1"></path></svg><sc-if value="{{ batPct }}" hint-placeholder-val="{{ false }}"><svg width="27" height="13" viewBox="0 0 27 13" aria-label="Battery 100%"><mask id="batmask"><rect width="24.5" height="13" rx="4.2" fill="#fff"></rect><text x="12.25" y="10" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="-0.3" font-family="-apple-system,BlinkMacSystemFont,system-ui,sans-serif" fill="#000">100</text></mask><rect width="24.5" height="13" rx="4.2" fill="currentColor" mask="url(#batmask)"></rect><path d="M25.7 4.6v3.8c.75-.3 1.3-1.05 1.3-1.9s-.55-1.6-1.3-1.9Z" fill="currentColor" opacity=".45"></path></svg></sc-if><sc-if value="{{ batNoPct }}" hint-placeholder-val="{{ true }}"><svg width="27" height="13" viewBox="0 0 27 13" aria-label="Battery full"><rect x="0.5" y="0.5" width="23.5" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"></rect><rect x="2" y="2" width="20.5" height="9" rx="2.5" fill="currentColor"></rect><path d="M25.7 4.6v3.8c.75-.3 1.3-1.05 1.3-1.9s-.55-1.6-1.3-1.9Z" fill="currentColor" opacity=".45"></path></svg></sc-if></span></div></sc-if>
+          <div style="flex:none;display:flex;align-items:center;gap:12px;padding:6px 18px 13px;border-bottom:1px solid var(--rule);background:var(--surface)">
+            <button onClick="{{ goBack }}" aria-label="Back" style="width:32px;height:32px;flex:none;border:1px solid var(--rule);border-radius:50%;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="ph ph-arrow-left" style="font-size:14px"></i></button>
+            <div style="flex:1;font-family:Newsreader,serif;font-size:21px;font-weight:600;color:var(--ink);letter-spacing:-0.02em">Keyword filters</div>
+            <button onClick="{{ aOpen }}" style="flex:none;display:flex;align-items:center;gap:5px;border:1px solid var(--rule);background:transparent;cursor:pointer;border-radius:999px;padding:7px 13px 7px 11px;font-family:inherit;font-size:12px;font-weight:600;color:var(--ink)"><i class="ph ph-plus" style="font-size:12px"></i>New</button>
+          </div>
+          <div class="fs" style="flex:1;min-height:0;overflow-y:auto;padding-bottom:30px">
+            <div style="padding:15px 20px 13px;font-size:12.5px;line-height:1.5;color:var(--ink2);text-wrap:pretty">A filter matches what you typed and what it means, so a word you never thought of still gets caught. Filters stay on this device and are never sent anywhere.</div>
+            <div style="padding:0 20px 15px">
+              <div style="display:flex;align-items:center;gap:8px;background:var(--chip);border-radius:999px;padding:0 6px 0 14px;height:40px">
+                <i class="ph ph-funnel" style="font-size:14px;color:var(--ink2);flex:none"></i>
+                <input placeholder="Word, phrase or #tag" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:13.5px;color:var(--ink)" />
+                <button style="flex:none;border:none;cursor:pointer;border-radius:999px;padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;background:var(--rule);color:var(--ink2)">Filter</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:0 20px 9px">
+              <div style="flex:1;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink2)">{{ aListCount }}</div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent)">{{ aBlocked }}</span>
+            </div>
+            <div style="background:var(--surface);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)">
+              <sc-for list="{{ aRows }}" as="r" hint-placeholder-count="6">
+                <div onClick="{{ r.open }}" style="padding:13px 20px 14px;border-top:1px solid var(--hair);cursor:pointer;display:flex;align-items:flex-start;gap:12px">
+                  <div style="flex:1;min-width:0">
+                    <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                      <span style="font-size:14.5px;font-weight:500;color:var(--ink)">{{ r.word }}</span>
+                      <sc-if value="{{ r.hasGroup }}" hint-placeholder-val="{{ true }}">
+                        <span style="{{ r.groupStyle }}">{{ r.group }}</span>
+                      </sc-if>
+                      <sc-if value="{{ r.off }}" hint-placeholder-val="{{ false }}">
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink2)">paused</span>
+                      </sc-if>
+                    </div>
+                    <div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <span style="{{ r.actStyle }}"><i class="{{ r.actIcon }}" style="font-size:10px"></i>{{ r.act }}</span>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.05em;color:var(--ink2)">{{ r.meta }}</span>
+                    </div>
+                    <div style="margin-top:6px;font-size:11.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ r.reach }}</div>
+                  </div>
+                  <div onClick="{{ r.flip }}" style="{{ r.trackStyle }}"><div style="{{ r.knobStyle }}"></div></div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="padding:13px 20px 0;font-size:11.5px;line-height:1.5;color:var(--ink2);text-wrap:pretty">Pausing keeps the filter and its wording; posts start coming through again straight away.</div>
+
+            <sc-if value="{{ hasSugg }}" hint-placeholder-val="{{ true }}">
+              <div style="margin-top:24px">
+                <div style="padding:0 20px 9px;display:flex;align-items:center;gap:7px">
+                  <i class="ph ph-sparkle" style="font-size:12px;color:var(--ink2)"></i>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink2)">Worth filtering too</span>
+                </div>
+                <div style="background:var(--surface);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)">
+                  <sc-for list="{{ sugg }}" as="s" hint-placeholder-count="4">
+                    <div style="display:flex;align-items:center;gap:10px;padding:9px 12px 9px 20px;border-top:1px solid var(--hair)">
+                      <div style="flex:1;min-width:0">
+                        <div style="font-size:14px;font-weight:500;color:var(--ink)">{{ s.term }}</div>
+                        <div style="margin-top:2px;font-size:11.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ s.why }}</div>
+                      </div>
+                      <button onClick="{{ s.add }}" style="{{ s.actStyle }}">{{ s.actLabel }}</button>
+                      <button onClick="{{ s.dismiss }}" aria-label="{{ s.dismissAria }}" style="width:44px;height:44px;flex:none;border:none;background:transparent;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center"><i class="ph ph-x" aria-hidden="true" style="font-size:13px"></i></button>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="padding:11px 20px 0;font-size:11.5px;line-height:1.5;color:var(--ink2);text-wrap:pretty">Worked out on your device from the filters you keep and the accounts you have muted or blocked. Nothing about this leaves the phone.</div>
+              </div>
+            </sc-if>
+          </div>
+          <sc-if value="{{ aHasUndo }}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="position:absolute;left:14px;right:14px;bottom:18px;z-index:4;display:flex;align-items:center;gap:10px;background:var(--ink);border-radius:14px;padding:4px 4px 4px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)">
+              <span style="flex:1;min-width:0;font-size:13px;color:var(--bg)">{{ aUndoText }}</span>
+              <button onClick="{{ aUndoFn }}" style="flex:none;min-height:44px;padding:0 16px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#f0b89a">Undo</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ aCreating }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column">
+          <sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}"><div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:13px 26px 4px;font-size:13px;font-weight:600;color:var(--ink)"><span>9:41</span><span style="display:flex;align-items:center;gap:6px;color:var(--ink)"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="0.8"></rect><rect x="4.7" y="4.8" width="3" height="6.2" rx="0.8"></rect><rect x="9.4" y="2.4" width="3" height="8.6" rx="0.8"></rect><rect x="14" y="0" width="3" height="11" rx="0.8"></rect></svg><svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M1 3.9a9.3 9.3 0 0 1 13 0"></path><path d="M3.4 6.5a5.8 5.8 0 0 1 8.2 0"></path><path d="M7.5 10.2 5.8 8.6a2.4 2.4 0 0 1 3.4 0Z" fill="currentColor" stroke-width="1"></path></svg><sc-if value="{{ batPct }}" hint-placeholder-val="{{ false }}"><svg width="27" height="13" viewBox="0 0 27 13" aria-label="Battery 100%"><mask id="batmask"><rect width="24.5" height="13" rx="4.2" fill="#fff"></rect><text x="12.25" y="10" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="-0.3" font-family="-apple-system,BlinkMacSystemFont,system-ui,sans-serif" fill="#000">100</text></mask><rect width="24.5" height="13" rx="4.2" fill="currentColor" mask="url(#batmask)"></rect><path d="M25.7 4.6v3.8c.75-.3 1.3-1.05 1.3-1.9s-.55-1.6-1.3-1.9Z" fill="currentColor" opacity=".45"></path></svg></sc-if><sc-if value="{{ batNoPct }}" hint-placeholder-val="{{ true }}"><svg width="27" height="13" viewBox="0 0 27 13" aria-label="Battery full"><rect x="0.5" y="0.5" width="23.5" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"></rect><rect x="2" y="2" width="20.5" height="9" rx="2.5" fill="currentColor"></rect><path d="M25.7 4.6v3.8c.75-.3 1.3-1.05 1.3-1.9s-.55-1.6-1.3-1.9Z" fill="currentColor" opacity=".45"></path></svg></sc-if></span></div></sc-if>
+          <div style="flex:none;display:flex;align-items:center;gap:12px;padding:6px 18px 13px;border-bottom:1px solid var(--rule);background:var(--surface)">
+            <button onClick="{{ aCancel }}" style="flex:none;border:none;background:none;padding:0;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:500;color:var(--ink2)">Cancel</button>
+            <div style="flex:1;text-align:center;font-family:Newsreader,serif;font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-0.015em">{{ aTitle }}</div>
+            <button onClick="{{ aSave }}" style="{{ aSaveStyle }}">Save</button>
+          </div>
+          <div class="fs" style="flex:1;min-height:0;overflow-y:auto;padding-bottom:34px">
+            <div style="padding:18px 20px 0">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.09em;text-transform:uppercase;color:var(--ink2)">Word or phrase</div>
+              <div style="margin-top:9px;display:flex;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:0 14px;height:46px">
+                <input value="{{ aWord }}" onChange="{{ aType }}" placeholder="finale twist, #S4Finale, who dies" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:15px;font-weight:500;color:var(--ink)" />
+              </div>
+              <div style="margin-top:8px;font-size:11.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty">{{ aSplitNote }}</div>
+              <div style="margin-top:12px;display:flex;align-items:center;gap:16px">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13.5px;font-weight:500;color:var(--ink)">Whole word only</div>
+                  <div style="margin-top:2px;font-size:11px;line-height:1.4;color:var(--ink2);text-wrap:pretty">On, “cat” won’t catch “category”. Off, it also catches the word inside longer ones.</div>
+                </div>
+                <div onClick="{{ aWholeFlip }}" style="{{ aWholeTrack }}"><div style="{{ aWholeKnob }}"></div></div>
+              </div>
+            </div>
+
+            <div style="padding:22px 20px 0">
+              <div style="display:flex;align-items:baseline;gap:8px">
+                <div style="flex:1;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.09em;text-transform:uppercase;color:var(--ink2)">How far it reaches</div>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.06em;color:var(--accent)">{{ aSensName }}</span>
+              </div>
+              <div style="margin-top:14px;position:relative;height:30px">
+                <div style="position:absolute;left:9px;right:9px;top:8px;height:3px;border-radius:2px;background:var(--rule)"></div>
+                <div style="{{ aFillStyle }}"></div>
+                <div style="position:absolute;inset:0;display:flex;justify-content:space-between">
+                  <sc-for list="{{ aStops }}" as="s" hint-placeholder-count="3">
+                    <div onClick="{{ s.pick }}" style="width:56px;display:flex;flex-direction:column;align-items:center;cursor:pointer">
+                      <div style="{{ s.dotStyle }}"></div>
+                      <div style="{{ s.labelStyle }}">{{ s.label }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="margin-top:16px;font-size:12.5px;line-height:1.5;color:var(--ink2);text-wrap:pretty">{{ aSensNote }}</div>
+              <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ aTerms }}" as="t" hint-placeholder-count="5">
+                  <button onClick="{{ t.drop }}" aria-label="{{ t.aria }}" style="{{ t.style }}">{{ t.label }}<i class="ph ph-x" aria-hidden="true" style="font-size:11px;opacity:.55"></i></button>
+                </sc-for>
+                <sc-if value="{{ aHasDropped }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ aRestore }}" style="border:1px dashed var(--rule);background:transparent;cursor:pointer;border-radius:999px;padding:4px 10px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.07em;text-transform:uppercase;color:var(--ink2)">{{ aRestoreLabel }}</button>
+                </sc-if>
+              </div>
+              <div style="margin-top:12px;display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:10px;background:var(--tint);border:1px solid var(--hair)">
+                <i class="ph ph-eye-slash" style="font-size:13px;color:var(--ink2)"></i>
+                <span style="font-size:11.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ aCount }}</span>
+              </div>
+            </div>
+
+            <div style="padding:24px 20px 0">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.09em;text-transform:uppercase;color:var(--ink2)">What happens to a match</div>
+              <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:7px">
+                <sc-for list="{{ aActs }}" as="a" hint-placeholder-count="5">
+                  <button onClick="{{ a.pick }}" style="{{ a.style }}"><i class="{{ a.icon }}" style="font-size:12px"></i>{{ a.label }}</button>
+                </sc-for>
+              </div>
+              <div style="margin-top:11px;font-size:12.5px;line-height:1.5;color:var(--ink2);text-wrap:pretty">{{ aActNote }}</div>
+              <div style="margin-top:12px;border:1px solid var(--hair);border-radius:13px;background:var(--surface);overflow:hidden">
+                <div style="padding:8px 12px;border-bottom:1px solid var(--hair);font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink2)">In the feed</div>
+                <div style="padding:13px 13px 14px">
+                  <sc-if value="{{ aPrevGone }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;align-items:center;gap:8px;padding:6px 0"><i class="ph ph-minus" style="font-size:13px;color:var(--ink2)"></i><span style="font-size:12px;color:var(--ink2);text-wrap:pretty">Nothing. The post is gone before the feed is drawn.</span></div>
+                  </sc-if>
+                  <sc-if value="{{ aPrevShow }}" hint-placeholder-val="{{ true }}">
+                    <div>
+                      <sc-if value="{{ aPrevHasLabel }}" hint-placeholder-val="{{ true }}">
+                        <div style="display:flex;align-items:center;gap:6px;margin-bottom:9px">
+                          <i class="{{ aPrevIcon }}" style="font-size:11px;color:var(--accent)"></i>
+                          <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.07em;text-transform:uppercase;color:var(--accent)">{{ aPrevLabel }}</span>
+                          <span style="flex:1"></span>
+                          <span style="font-size:11px;font-weight:600;color:var(--ink2)">{{ aPrevAct }}</span>
+                        </div>
+                      </sc-if>
+                      <div style="{{ aPrevBodyStyle }}">
+                        <div style="width:26px;height:26px;flex:none;border-radius:50%;background:var(--chip)"></div>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+                          <div style="height:8px;width:52%;border-radius:3px;background:var(--chip)"></div>
+                          <div style="height:8px;width:88%;border-radius:3px;background:var(--chip)"></div>
+                          <div style="{{ aPrevMediaStyle }}"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding:24px 0 0">
+              <div style="padding:0 20px 9px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.09em;text-transform:uppercase;color:var(--ink2)">Where it applies</div>
+              <sc-if value="{{ aNoCtx }}" hint-placeholder-val="{{ false }}"><div style="padding:0 20px 10px;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:#a3321f"><i class="ph ph-warning-circle" style="font-size:13px"></i>Pick at least one place for it to apply</div></sc-if>
+              <div style="background:var(--surface);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)">
+                <sc-for list="{{ aCtx }}" as="c" hint-placeholder-count="7">
+                  <div onClick="{{ c.flip }}" style="display:flex;align-items:center;gap:13px;padding:12px 20px;border-top:1px solid var(--hair);cursor:pointer">
+                    <div style="{{ c.boxStyle }}"><i class="ph ph-check" style="{{ c.checkStyle }}"></i></div>
+                    <div style="flex:1;min-width:0">
+                      <div style="font-size:14px;font-weight:500;color:var(--ink)">{{ c.label }}</div>
+                      <div style="margin-top:2px;font-size:11px;line-height:1.35;color:var(--ink2);text-wrap:pretty">{{ c.hint }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="padding:22px 20px 0">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.09em;text-transform:uppercase;color:var(--ink2)">Match on</div>
+              <div style="margin-top:10px;display:flex;background:var(--chip);border-radius:11px;padding:3px">
+                <sc-for list="{{ aScope }}" as="s" hint-placeholder-count="3">
+                  <button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button>
+                </sc-for>
+              </div>
+              <div style="margin-top:9px;font-size:11.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Matching ignores case and accents, so cafe finds café and CAFÉ. Your wording is kept exactly as you typed it — #StopDropAndRoll stays #StopDropAndRoll, so it still reads correctly aloud.</div>
+            </div>
+
+            <div style="padding:22px 20px 0">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.09em;text-transform:uppercase;color:var(--ink2)">Expires</div>
+              <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:7px">
+                <sc-for list="{{ aDur }}" as="d" hint-placeholder-count="4">
+                  <button onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="padding:22px 0 0">
+              <div style="background:var(--surface);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)">
+                <sc-for list="{{ aExc }}" as="e" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:16px;padding:13px 20px;border-top:1px solid var(--hair)">
+                    <div style="flex:1;min-width:0">
+                      <div style="font-size:14px;font-weight:500;color:var(--ink)">{{ e.label }}</div>
+                      <div style="margin-top:2px;font-size:11px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ e.hint }}</div>
+                    </div>
+                    <div onClick="{{ e.flip }}" style="{{ e.trackStyle }}"><div style="{{ e.knobStyle }}"></div></div>
+                  </div>
+                </sc-for>
+                <div style="display:flex;align-items:center;gap:13px;padding:13px 20px;border-top:1px solid var(--hair);cursor:pointer">
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:14px;font-weight:500;color:var(--ink)">Group</div>
+                    <div style="margin-top:2px;font-size:11px;line-height:1.4;color:var(--ink2)">Keep related words together and change them at once</div>
+                  </div>
+                  <span style="flex:none;font-size:12.5px;font-weight:600;color:var(--ink2)">{{ aGroupName }}</span>
+                  <i class="ph ph-caret-right" style="font-size:13px;color:var(--ink2);flex:none"></i>
+                </div>
+              </div>
+            </div>
+            <div style="padding:26px 20px 0;display:flex;flex-direction:column;gap:10px">
+              <button onClick="{{ aSave }}" style="{{ aSaveBig }}">{{ aSaveLabel }}</button>
+              <sc-if value="{{ aAskDel }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ aDelAsk }}" style="width:100%;min-height:48px;border:1px solid var(--rule);background:transparent;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;font-size:13.5px;font-weight:600;color:#a3321f"><i class="ph ph-trash" style="font-size:15px"></i>Delete filter</button>
+              </sc-if>
+              <sc-if value="{{ aConfirming }}" hint-placeholder-val="{{ false }}">
+                <div role="alertdialog" style="border:1px solid var(--rule);border-radius:16px;background:var(--surface);padding:15px">
+                  <div style="font-size:14px;font-weight:600;color:var(--ink)">{{ aDelTitle }}</div>
+                  <div style="margin-top:4px;font-size:11.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Posts it was catching start coming through straight away. You can undo this from the list for a few seconds.</div>
+                  <div style="margin-top:13px;display:flex;gap:8px">
+                    <button onClick="{{ aDelNo }}" style="flex:1;min-height:44px;border:1px solid var(--rule);background:transparent;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink)">Keep it</button>
+                    <button onClick="{{ aDelYes }}" style="flex:1;min-height:44px;border:none;background:#a3321f;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#fffefb">Delete</button>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+          </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ─────────── 1b ─────────── -->
+    <sc-if value="{{ show1b }}" hint-placeholder-val="{{ true }}">
+    <div id="1b" style="display:flex;flex-direction:column;gap:14px;height:100%">
+      <sc-if value="{{ canvas }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.12em;background:#16150f;color:#f2f0ea;padding:4px 8px;border-radius:5px">1b</span>
+        <span style="font-family:Newsreader,serif;font-size:19px;font-weight:600;color:#16150f">Filter cards</span>
+      </div>
+      <div style="max-width:800px;font-size:12.5px;line-height:1.5;color:#6c675e;text-wrap:pretty">The named filter is the unit, closer to Mastodon. Each card shows its words, its action and its reach on one face, with loose words collected at the bottom. Create is paced as three plain questions — what, what happens, where — and the reach control sits with the words it changes.</div>
+      </sc-if>
+      <div style="display:flex;gap:26px;flex-wrap:nowrap;height:100%">
+
+        <!-- list -->
+        <div style="{{ frame }}">
+          <sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}"><div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:13px 26px 4px;font-size:13px;font-weight:600;color:var(--ink)"><span>9:41</span><span style="display:flex;align-items:center;gap:6px;color:var(--ink)"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="0.8"></rect><rect x="4.7" y="4.8" width="3" height="6.2" rx="0.8"></rect><rect x="9.4" y="2.4" width="3" height="8.6" rx="0.8"></rect><rect x="14" y="0" width="3" height="11" rx="0.8"></rect></svg><svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M1 3.9a9.3 9.3 0 0 1 13 0"></path><path d="M3.4 6.5a5.8 5.8 0 0 1 8.2 0"></path><path d="M7.5 10.2 5.8 8.6a2.4 2.4 0 0 1 3.4 0Z" fill="currentColor" stroke-width="1"></path></svg><sc-if value="{{ batPct }}" hint-placeholder-val="{{ false }}"><svg width="27" height="13" viewBox="0 0 27 13" aria-label="Battery 100%"><mask id="batmask"><rect width="24.5" height="13" rx="4.2" fill="#fff"></rect><text x="12.25" y="10" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="-0.3" font-family="-apple-system,BlinkMacSystemFont,system-ui,sans-serif" fill="#000">100</text></mask><rect width="24.5" height="13" rx="4.2" fill="currentColor" mask="url(#batmask)"></rect><path d="M25.7 4.6v3.8c.75-.3 1.3-1.05 1.3-1.9s-.55-1.6-1.3-1.9Z" fill="currentColor" opacity=".45"></path></svg></sc-if><sc-if value="{{ batNoPct }}" hint-placeholder-val="{{ true }}"><svg width="27" height="13" viewBox="0 0 27 13" aria-label="Battery full"><rect x="0.5" y="0.5" width="23.5" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"></rect><rect x="2" y="2" width="20.5" height="9" rx="2.5" fill="currentColor"></rect><path d="M25.7 4.6v3.8c.75-.3 1.3-1.05 1.3-1.9s-.55-1.6-1.3-1.9Z" fill="currentColor" opacity=".45"></path></svg></sc-if></span></div></sc-if>
+          <div style="flex:none;display:flex;align-items:center;gap:12px;padding:6px 18px 13px;border-bottom:1px solid var(--rule);background:var(--surface)">
+            <button onClick="{{ goBack }}" aria-label="Back" style="width:32px;height:32px;flex:none;border:1px solid var(--rule);border-radius:50%;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="ph ph-arrow-left" style="font-size:14px"></i></button>
+            <div style="flex:1;font-family:Newsreader,serif;font-size:21px;font-weight:600;color:var(--ink);letter-spacing:-0.02em">Keyword filters</div>
+            <button onClick="{{ bOpen }}" style="flex:none;display:flex;align-items:center;gap:5px;border:1px solid var(--rule);background:transparent;cursor:pointer;border-radius:999px;padding:7px 13px 7px 11px;font-family:inherit;font-size:12px;font-weight:600;color:var(--ink)"><i class="ph ph-plus" style="font-size:12px"></i>New</button>
+          </div>
+          <div class="fs" style="flex:1;min-height:0;overflow-y:auto;padding:0 18px 30px">
+            <div style="padding:15px 2px 13px;font-size:12.5px;line-height:1.5;color:var(--ink2);text-wrap:pretty">Each filter holds the words that mean the same thing to you, and decides once what happens when any of them turn up. Filters stay on this device and are never sent anywhere.</div>
+            <div style="padding:0 0 15px">
+              <div style="display:flex;align-items:center;gap:8px;background:var(--chip);border-radius:999px;padding:0 6px 0 14px;height:40px">
+                <i class="ph ph-funnel" style="font-size:14px;color:var(--ink2);flex:none"></i>
+                <input placeholder="Word, phrase or #tag" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:13.5px;color:var(--ink)" />
+                <button style="flex:none;border:none;cursor:pointer;border-radius:999px;padding:8px 14px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;background:var(--rule);color:var(--ink2)">Filter</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:0 2px 9px">
+              <div style="flex:1;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink2)">{{ bListCount }}</div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent)">{{ aBlocked }}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <sc-for list="{{ bCards }}" as="c" hint-placeholder-count="3">
+                <div onClick="{{ c.open }}" style="{{ c.cardStyle }}">
+                  <div style="display:flex;align-items:flex-start;gap:12px">
+                    <div style="flex:1;min-width:0">
+                      <div style="display:flex;align-items:center;gap:7px"><span style="font-family:Newsreader,serif;font-size:19px;font-weight:600;color:var(--ink);letter-spacing:-0.015em">{{ c.name }}</span><sc-if value="{{ c.off }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink2)">paused</span></sc-if></div>
+                      <div style="margin-top:4px;display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+                        <span style="{{ c.actStyle }}"><i class="{{ c.actIcon }}" style="font-size:10px"></i>{{ c.act }}</span>
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.05em;color:var(--ink2)">{{ c.meta }}</span>
+                      </div>
+                    </div>
+                    <div onClick="{{ c.flip }}" style="{{ c.trackStyle }}"><div style="{{ c.knobStyle }}"></div></div>
+                  </div>
+                  <div style="margin-top:11px;display:flex;flex-wrap:wrap;gap:6px">
+                    <sc-for list="{{ c.words }}" as="w" hint-placeholder-count="3">
+                      <span style="{{ w.style }}">{{ w.label }}</span>
+                    </sc-for>
+                    <sc-if value="{{ c.hasMore }}" hint-placeholder-val="{{ false }}"><span style="{{ c.moreStyle }}">{{ c.more }}</span></sc-if>
+                  </div>
+                  <div style="margin-top:9px;font-size:11.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ c.reach }}</div>
+                  <div style="margin-top:11px;padding-top:11px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:8px">
+                    <i class="ph ph-crosshair" style="font-size:12px;color:var(--ink2);flex:none"></i>
+                    <span style="flex:1;min-width:0;font-size:11.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ c.ctxLine }}</span>
+                    <i class="ph ph-caret-right" style="font-size:12px;color:var(--ink2);flex:none"></i>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="padding:13px 2px 0;font-size:11.5px;line-height:1.5;color:var(--ink2);text-wrap:pretty">Pausing keeps the filter and its wording; posts start coming through again straight away.</div>
+            <sc-if value="{{ hasSugg }}" hint-placeholder-val="{{ true }}">
+              <div>
+                <div style="margin-top:22px;padding:0 2px 9px;display:flex;align-items:center;gap:7px">
+                  <i class="ph ph-sparkle" style="font-size:12px;color:var(--ink2)"></i>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink2)">Worth filtering too</span>
+                </div>
+                <div style="{{ suggCardStyle }}">
+                  <sc-for list="{{ sugg }}" as="s" hint-placeholder-count="4">
+                    <div style="display:flex;align-items:center;gap:10px;padding:9px 8px 9px 14px;border-bottom:1px solid var(--hair)">
+                      <div style="flex:1;min-width:0">
+                        <div style="font-size:14px;font-weight:500;color:var(--ink)">{{ s.term }}</div>
+                        <div style="margin-top:2px;font-size:11.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ s.why }}</div>
+                      </div>
+                      <button onClick="{{ s.add }}" style="{{ s.actStyle }}">{{ s.actLabel }}</button>
+                      <button onClick="{{ s.dismiss }}" aria-label="{{ s.dismissAria }}" style="width:44px;height:44px;flex:none;border:none;background:transparent;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center"><i class="ph ph-x" aria-hidden="true" style="font-size:13px"></i></button>
+                    </div>
+                  </sc-for>
+                  <div style="padding:12px 14px;font-size:11.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Worked out on your device from the filters you keep and the accounts you have muted or blocked. Nothing about this leaves the phone.</div>
+                </div>
+              </div>
+            </sc-if>
+
+            <div style="margin-top:22px;padding:0 2px 9px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink2)">Not in a filter</div>
+            <div style="background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:14px">
+              <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <sc-for list="{{ bLoose }}" as="w" hint-placeholder-count="3">
+                  <span style="{{ w.style }}">{{ w.label }}</span>
+                </sc-for>
+              </div>
+              <div style="margin-top:12px;font-size:11.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Single words, dropped on sight, broad reach, no expiry. Move any of them into a filter to give them their own action.</div>
+              <button style="margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border-radius:999px;padding:11px 16px;border:1px solid var(--accent);background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--accent)"><i class="ph ph-folder-simple-plus" style="font-size:14px"></i>Move into a filter</button>
+            </div>
+          </div>
+          <sc-if value="{{ bHasUndo }}" hint-placeholder-val="{{ false }}">
+            <div role="status" style="position:absolute;left:14px;right:14px;bottom:18px;z-index:4;display:flex;align-items:center;gap:10px;background:var(--ink);border-radius:14px;padding:4px 4px 4px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)">
+              <span style="flex:1;min-width:0;font-size:13px;color:var(--bg)">{{ bUndoText }}</span>
+              <button onClick="{{ bUndoFn }}" style="flex:none;min-height:44px;padding:0 16px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#f0b89a">Undo</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ bCreating }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column">
+          <sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}"><div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:13px 26px 4px;font-size:13px;font-weight:600;color:var(--ink)"><span>9:41</span><span style="display:flex;align-items:center;gap:6px;color:var(--ink)"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="0.8"></rect><rect x="4.7" y="4.8" width="3" height="6.2" rx="0.8"></rect><rect x="9.4" y="2.4" width="3" height="8.6" rx="0.8"></rect><rect x="14" y="0" width="3" height="11" rx="0.8"></rect></svg><svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M1 3.9a9.3 9.3 0 0 1 13 0"></path><path d="M3.4 6.5a5.8 5.8 0 0 1 8.2 0"></path><path d="M7.5 10.2 5.8 8.6a2.4 2.4 0 0 1 3.4 0Z" fill="currentColor" stroke-width="1"></path></svg><sc-if value="{{ batPct }}" hint-placeholder-val="{{ false }}"><svg width="27" height="13" viewBox="0 0 27 13" aria-label="Battery 100%"><mask id="batmask"><rect width="24.5" height="13" rx="4.2" fill="#fff"></rect><text x="12.25" y="10" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="-0.3" font-family="-apple-system,BlinkMacSystemFont,system-ui,sans-serif" fill="#000">100</text></mask><rect width="24.5" height="13" rx="4.2" fill="currentColor" mask="url(#batmask)"></rect><path d="M25.7 4.6v3.8c.75-.3 1.3-1.05 1.3-1.9s-.55-1.6-1.3-1.9Z" fill="currentColor" opacity=".45"></path></svg></sc-if><sc-if value="{{ batNoPct }}" hint-placeholder-val="{{ true }}"><svg width="27" height="13" viewBox="0 0 27 13" aria-label="Battery full"><rect x="0.5" y="0.5" width="23.5" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".4"></rect><rect x="2" y="2" width="20.5" height="9" rx="2.5" fill="currentColor"></rect><path d="M25.7 4.6v3.8c.75-.3 1.3-1.05 1.3-1.9s-.55-1.6-1.3-1.9Z" fill="currentColor" opacity=".45"></path></svg></sc-if></span></div></sc-if>
+          <div style="flex:none;display:flex;align-items:center;gap:12px;padding:6px 18px 13px;border-bottom:1px solid var(--rule);background:var(--surface)">
+            <button onClick="{{ bCancel }}" style="flex:none;border:none;background:none;padding:0;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:500;color:var(--ink2)">Cancel</button>
+            <div style="flex:1;text-align:center;font-family:Newsreader,serif;font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-0.015em">{{ bTitle }}</div>
+            <button onClick="{{ bSave }}" style="{{ bSaveStyle }}">Save</button>
+          </div>
+          <div class="fs" style="flex:1;min-height:0;overflow-y:auto;padding:0 18px 34px">
+
+            <div style="margin-top:18px;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:16px">
+              <div style="display:flex;align-items:baseline;gap:8px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--ink2)">01</span>
+                <span style="font-family:Newsreader,serif;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-0.01em">What are you filtering?</span>
+              </div>
+              <input value="{{ bName }}" onChange="{{ bTypeName }}" placeholder="Name this filter" style="margin-top:12px;width:100%;border:none;border-bottom:1px solid var(--rule);outline:none;background:transparent;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);padding:0 0 9px" />
+              <div style="margin-top:14px;display:flex;align-items:center;padding:0 2px 7px">
+                <span style="flex:1;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.09em;text-transform:uppercase;color:var(--ink2)">{{ bWordCount }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.09em;text-transform:uppercase;color:var(--ink2)">Whole word</span>
+              </div>
+              <div style="border:1px solid var(--rule);border-radius:12px;overflow:hidden">
+                <sc-for list="{{ bWords }}" as="w" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:center;gap:4px;padding-left:12px;min-height:48px;border-bottom:1px solid var(--hair)">
+                    <input value="{{ w.label }}" onChange="{{ w.edit }}" aria-label="{{ w.editAria }}" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;font-weight:500;color:var(--ink);padding:8px 0" />
+                    <button onClick="{{ w.flipWhole }}" role="checkbox" aria-checked="{{ w.whole }}" aria-label="{{ w.wholeAria }}" style="width:44px;height:44px;flex:none;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="{{ w.boxStyle }}"><i class="ph ph-check" aria-hidden="true" style="{{ w.checkStyle }}"></i></span></button>
+                    <button onClick="{{ w.drop }}" aria-label="{{ w.aria }}" style="width:44px;height:44px;flex:none;border:none;background:transparent;cursor:pointer;color:var(--ink2);display:flex;align-items:center;justify-content:center"><i class="ph ph-x" aria-hidden="true" style="font-size:13px"></i></button>
+                  </div>
+                </sc-for>
+                <div style="display:flex;align-items:center;gap:8px;padding-left:12px;min-height:48px;background:var(--tint)">
+                  <i class="ph ph-plus" aria-hidden="true" style="font-size:13px;color:var(--ink2);flex:none"></i>
+                  <input value="{{ bDraft }}" onChange="{{ bTypeWord }}" onKeyDown="{{ bKey }}" placeholder="Add words, separated by commas" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:var(--ink);padding:8px 0" />
+                  <button onClick="{{ bAddWord }}" style="{{ bAddStyle }}">Add</button>
+                </div>
+              </div>
+              <div style="margin-top:9px;font-size:11.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Add several at once by separating them with commas. Whole word on, “cat” won’t catch “category”. Tap a word to fix its spelling.</div>
+              <div style="margin-top:10px;font-size:11.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Matching ignores case and accents, so cafe finds café and CAFÉ. Your wording is kept exactly as you typed it — #StopDropAndRoll stays #StopDropAndRoll, so it still reads correctly aloud.</div>
+              <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <i class="ph ph-sparkle" style="font-size:13px;color:var(--accent);flex:none"></i>
+                  <span style="flex:1;font-size:12px;font-weight:600;color:var(--ink)">Also catch what these mean</span>
+                </div>
+                <div style="margin-top:11px;display:flex;background:var(--chip);border-radius:999px;padding:3px">
+                  <sc-for list="{{ bSegs }}" as="s" hint-placeholder-count="3">
+                    <button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button>
+                  </sc-for>
+                </div>
+                <div style="margin-top:11px;font-size:11.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty">{{ bSensNote }}</div>
+                <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+                  <sc-for list="{{ bTerms }}" as="t" hint-placeholder-count="4">
+                    <button onClick="{{ t.drop }}" aria-label="{{ t.aria }}" style="{{ t.style }}">{{ t.label }}<i class="ph ph-x" aria-hidden="true" style="font-size:11px;opacity:.55"></i></button>
+                  </sc-for>
+                  <sc-if value="{{ bHasDropped }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ bRestore }}" style="border:1px dashed var(--rule);background:transparent;cursor:pointer;border-radius:999px;padding:4px 10px;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.07em;text-transform:uppercase;color:var(--ink2)">{{ bRestoreLabel }}</button>
+                  </sc-if>
+                </div>
+                <div style="margin-top:12px;display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:10px;background:var(--tint);border:1px solid var(--hair)">
+                  <i class="ph ph-eye-slash" style="font-size:13px;color:var(--ink2)"></i>
+                  <span style="font-size:11.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ bCount }}</span>
+                </div>
+              </div>
+              <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--hair)">
+                <div style="font-size:12px;font-weight:600;color:var(--ink)">Match on</div>
+                <div style="margin-top:11px;display:flex;background:var(--chip);border-radius:999px;padding:3px">
+                  <sc-for list="{{ bScope }}" as="s" hint-placeholder-count="3">
+                    <button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;background:var(--surface);border:1px solid var(--rule);border-radius:16px;overflow:hidden">
+              <div style="padding:16px 16px 4px;display:flex;align-items:baseline;gap:8px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--ink2)">02</span>
+                <span style="font-family:Newsreader,serif;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-0.01em">What should happen?</span>
+              </div>
+              <sc-for list="{{ bActs }}" as="a" hint-placeholder-count="5">
+                <div onClick="{{ a.pick }}" style="display:flex;align-items:flex-start;gap:12px;padding:13px 16px;border-top:1px solid var(--hair);cursor:pointer">
+                  <div style="{{ a.radioStyle }}"><div style="{{ a.dotStyle }}"></div></div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:14px;font-weight:500;color:var(--ink)">{{ a.label }}</div>
+                    <div style="margin-top:2px;font-size:11.5px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ a.note }}</div>
+                    <sc-if value="{{ a.on }}" hint-placeholder-val="{{ false }}">
+                      <div style="{{ bPrevWrapStyle }}">
+                        <sc-if value="{{ bPrevGone }}" hint-placeholder-val="{{ false }}">
+                          <div style="display:flex;align-items:center;gap:7px"><i class="ph ph-minus" style="font-size:12px;color:var(--ink2)"></i><span style="font-size:11.5px;color:var(--ink2);text-wrap:pretty">Nothing appears. No cover, no gap, no count.</span></div>
+                        </sc-if>
+                        <sc-if value="{{ bPrevShow }}" hint-placeholder-val="{{ true }}">
+                          <div>
+                            <sc-if value="{{ bPrevHasLabel }}" hint-placeholder-val="{{ true }}">
+                              <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+                                <i class="{{ bPrevIcon }}" style="font-size:11px;color:var(--accent)"></i>
+                                <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent)">{{ bPrevLabel }}</span>
+                                <span style="flex:1"></span>
+                                <span style="font-size:11px;font-weight:600;color:var(--ink2)">{{ bPrevAct }}</span>
+                              </div>
+                            </sc-if>
+                            <div style="{{ bPrevBodyStyle }}">
+                              <div style="width:24px;height:24px;flex:none;border-radius:50%;background:var(--chip)"></div>
+                              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+                                <div style="height:7px;width:54%;border-radius:3px;background:var(--chip)"></div>
+                                <div style="height:7px;width:86%;border-radius:3px;background:var(--chip)"></div>
+                                <div style="{{ bPrevMediaStyle }}"></div>
+                              </div>
+                            </div>
+                          </div>
+                        </sc-if>
+                      </div>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="margin-top:14px;background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:16px">
+              <div style="display:flex;align-items:baseline;gap:8px">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.1em;color:var(--ink2)">03</span>
+                <span style="font-family:Newsreader,serif;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-0.01em">Where does it apply?</span>
+              </div>
+              <sc-if value="{{ bNoCtx }}" hint-placeholder-val="{{ false }}"><div style="margin-top:8px;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;color:#a3321f"><i class="ph ph-warning-circle" style="font-size:13px"></i>Pick at least one place for it to apply</div></sc-if>
+              <div style="margin-top:13px;display:flex;flex-wrap:wrap;gap:7px">
+                <sc-for list="{{ bCtx }}" as="c" hint-placeholder-count="7">
+                  <button onClick="{{ c.flip }}" style="{{ c.style }}">{{ c.label }}</button>
+                </sc-for>
+              </div>
+              <div style="margin-top:13px;padding-top:13px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:16px">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13.5px;font-weight:500;color:var(--ink)">Skip your friends</div>
+                  <div style="margin-top:2px;font-size:11px;line-height:1.4;color:var(--ink2);text-wrap:pretty">People you follow who follow you back</div>
+                </div>
+                <div onClick="{{ bFriendFlip }}" style="{{ bFriendTrack }}"><div style="{{ bFriendKnob }}"></div></div>
+              </div>
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:16px">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13.5px;font-weight:500;color:var(--ink)">Skip people you follow</div>
+                  <div style="margin-top:2px;font-size:11px;line-height:1.4;color:var(--ink2);text-wrap:pretty">Their posts come through even on a match</div>
+                </div>
+                <div onClick="{{ bSkipFlip }}" style="{{ bSkipTrack }}"><div style="{{ bSkipKnob }}"></div></div>
+              </div>
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--hair);display:flex;align-items:center;gap:16px">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13.5px;font-weight:500;color:var(--ink)">Skip your own posts</div>
+                  <div style="margin-top:2px;font-size:11px;line-height:1.4;color:var(--ink2);text-wrap:pretty">You will still see everything you wrote</div>
+                </div>
+                <div onClick="{{ bOwnFlip }}" style="{{ bOwnTrack }}"><div style="{{ bOwnKnob }}"></div></div>
+              </div>
+              <div style="margin-top:13px;padding-top:13px;border-top:1px solid var(--hair)">
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.09em;text-transform:uppercase;color:var(--ink2)">Expires</div>
+                <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:7px">
+                  <sc-for list="{{ bDur }}" as="d" hint-placeholder-count="4">
+                    <button onClick="{{ d.pick }}" style="{{ d.style }}">{{ d.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+            <div style="padding:26px 0 0;display:flex;flex-direction:column;gap:10px">
+              <button onClick="{{ bSave }}" style="{{ bSaveBig }}">{{ bSaveLabel }}</button>
+              <sc-if value="{{ bAskDel }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ bDelAsk }}" style="width:100%;min-height:48px;border:1px solid var(--rule);background:transparent;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;font-family:inherit;font-size:13.5px;font-weight:600;color:#a3321f"><i class="ph ph-trash" style="font-size:15px"></i>Delete filter</button>
+              </sc-if>
+              <sc-if value="{{ bConfirming }}" hint-placeholder-val="{{ false }}">
+                <div role="alertdialog" style="border:1px solid var(--rule);border-radius:16px;background:var(--surface);padding:15px">
+                  <div style="font-size:14px;font-weight:600;color:var(--ink)">{{ bDelTitle }}</div>
+                  <div style="margin-top:4px;font-size:11.5px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Posts it was catching start coming through straight away. You can undo this from the list for a few seconds.</div>
+                  <div style="margin-top:13px;display:flex;gap:8px">
+                    <button onClick="{{ bDelNo }}" style="flex:1;min-height:44px;border:1px solid var(--rule);background:transparent;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink)">Keep it</button>
+                    <button onClick="{{ bDelYes }}" style="flex:1;min-height:44px;border:none;background:#a3321f;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;color:#fffefb">Delete</button>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+          </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+  </div>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;batteryPercent&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Device (iOS setting)&quot;}}">
+class Component extends DCLogic {
+  state = {
+    aItems: this.seedA(), bItems: this.seedB(), aEdit: null, bEdit: null, aConfirm: false, bConfirm: false, aUndo: null, bUndo: null,
+    aGroup: '', aWhole: true,
+    aSens: 1, aAct: 'drop', aScope: 'Text and tags', bScope: 'Text and tags', aDur: '7 days', aWord: '',
+    aOff: {}, aDrop: {}, aCtx: { 'Home feed': true, 'Discover': true, 'Subscribed feeds': true, 'Replies and threads': true, 'Profiles': false, 'Search results': true, 'Messages': false },
+    aExc: { friends: true, follow: false, own: true },
+    bSens: 2, bAct: 'warn', bDur: 'Never', bName: '', bDraft: '', bSkip: false, bFriend: true, bOwn: true,
+    bWords: [], bDropT: {},
+    bCtx: { 'Home feed': true, 'Discover': true, 'Subscribed feeds': true, 'Replies': true, 'Profiles': false, 'Search': false, 'Messages': true },
+    bOff: {}, aCreating: false, bCreating: false, aNew: [], bNew: []
+  };
+
+  seedA() {
+    const ctx = { 'Home feed': true, 'Discover': true, 'Subscribed feeds': true, 'Replies and threads': true, 'Profiles': false, 'Search results': true, 'Messages': false };
+    return [
+      ['finale twist', 'Spoilers', 'drop', 2, 'Text and tags', '7 days', '6 days left'],
+      ['season 4', 'Spoilers', 'drop', 2, 'Text and tags', '7 days', '6 days left'],
+      ['#StopDropAndRoll', '', 'warn', 0, 'Tags only', 'Never', ''],
+      ['takeover bid', 'Harbour', 'dim', 1, 'Text and tags', 'Never', ''],
+      ['gore', '', 'blur', 1, 'Text and tags', 'Never', ''],
+      ['crypto', '', 'tag', 2, 'Text and tags', '30 days', '23 days left']
+    ].map((r, i) => ({ id: 'a' + i, word: r[0], group: r[1], act: r[2], sens: r[3], scope: r[4], dur: r[5], left: r[6], whole: true, off: false, ctx: { ...ctx }, exc: { friends: true, follow: false, own: true }, drop: {} }));
+  }
+  seedB() {
+    const all = ['Home feed', 'Discover', 'Subscribed feeds', 'Replies', 'Profiles', 'Search', 'Messages'];
+    const mk = on => Object.fromEntries(all.map(k => [k, on.includes(k)]));
+    return [
+      { name: 'Spoilers', act: 'drop', words: ['finale twist', 'season 4', 'who dies'], sens: 2, scope: 'Text and tags', dur: '7 days', left: '6 days left', ctx: mk(['Home feed', 'Discover', 'Subscribed feeds', 'Replies', 'Messages']), follow: false },
+      { name: 'Politics', act: 'warn', words: ['#UKPolitics', '#ByElection2026', '#PMQs', '#GE2026', '#Westminster', '#Budget2026', '#Hustings', '#CabinetReshuffle'], sens: 1, scope: 'Tags only', dur: 'Never', left: '', ctx: mk(['Home feed', 'Discover']), follow: true },
+      { name: 'Gore and injury', act: 'blur', words: ['gore', 'graphic footage'], sens: 1, scope: 'Text and tags', dur: 'Never', left: '', ctx: mk(all), follow: false }
+    ].map((f, i) => ({ ...f, id: 'b' + i, words: f.words.map(w => ({ w, whole: true })), friend: true, own: true, off: false, drop: {} }));
+  }
+  ACTX_DEF = { 'Home feed': true, 'Discover': true, 'Subscribed feeds': true, 'Replies and threads': true, 'Profiles': false, 'Search results': true, 'Messages': false };
+  BCTX_DEF = { 'Home feed': true, 'Discover': true, 'Subscribed feeds': true, 'Replies': true, 'Profiles': false, 'Search': false, 'Messages': true };
+  reachLine(seeds, sens, drop) {
+    const low = seeds.map(s => s.toLowerCase());
+    const extra = this.infer(seeds, sens).filter(t => !(drop || {})[t] && !low.includes(t.toLowerCase()));
+    return extra.length ? 'Also catching ' + extra.slice(0, 3).join(', ') + (extra.length > 3 ? ' and ' + (extra.length - 3) + ' more' : '') : 'Exact wording only';
+  }
+  metaFor(f) { return this.SENS[f.sens] + ' · ' + f.scope.toLowerCase() + ' · ' + (f.left || (f.dur === 'Never' ? 'forever' : f.dur)); }
+  undoLater(k) { clearTimeout(this[k + 'T']); this[k + 'T'] = setTimeout(() => this.setState({ [k + 'Undo']: null }), 6000); }
+  componentWillUnmount() { clearTimeout(this.aT); clearTimeout(this.bT); }
+
+  P = { bg: 'var(--bg)', surface: 'var(--surface)', ink: 'var(--ink)', ink2: 'var(--ink2)', rule: 'var(--rule)', hair: 'var(--hair)', chip: 'var(--chip)', tint: 'var(--tint)', accent: 'var(--accent)' };
+
+  ACTS = [
+    { id: 'drop', label: 'Drop', icon: 'ph ph-minus-circle', note: 'The post never enters the feed. Nothing is shown in its place and nobody is told.' },
+    { id: 'warn', label: 'Warn', icon: 'ph ph-warning', note: 'The post collapses to one line naming the filter and the words that matched. Tap to open it.' },
+    { id: 'blur', label: 'Blur media', icon: 'ph ph-drop-half', note: 'The writing stays readable; photos and video sit behind a cover until you ask for them.' },
+    { id: 'dim', label: 'Dim', icon: 'ph ph-circle-half', note: 'The post stays where it is, pushed back visually. Useful for subjects you are tired of, not upset by.' },
+    { id: 'tag', label: 'Tag only', icon: 'ph ph-tag', note: 'Nothing is hidden. The post carries the filter name so you know why it keeps turning up.' }
+  ];
+
+  TERMS = [
+    ['finale twist'],
+    ['finale twist', '#FinaleTwist', 'season finale', 'last episode', 'the ending'],
+    ['finale twist', '#FinaleTwist', 'season finale', '#SeasonFinale', 'last episode', 'the ending', 'who dies', 'that scene', 'ep 8 recap', '#S4Ending']
+  ];
+  LEX = [
+    [/final|finale|twist|spoiler|season|episode|ending|who dies|s\d/i, ['season finale', 'last episode', 'the ending'], ['who dies', 'that scene', 'plot twist', 'episode recap', '#Spoilers']],
+    [/politic|election|vote|poll|parliament|minister|government/i, ['polling', 'opinion poll', 'the vote'], ['#UKPol', 'campaign trail', 'party leader', 'manifesto', 'hustings']],
+    [/crypto|bitcoin|btc|nft|coin|token|web3/i, ['cryptocurrency', 'altcoin', 'to the moon'], ['#Bitcoin', 'NFT drop', 'airdrop', 'pump and dump', 'HODL']],
+    [/gore|blood|injur|graphic|violen/i, ['graphic footage', 'injury', 'blood'], ['graphic content', 'bodycam', 'accident footage', 'NSFL']],
+    [/diet|weight|calorie|fasting|keto/i, ['weight loss', 'calorie count', 'fasting'], ['before and after', 'what I eat in a day', '#Keto', 'body check']],
+    [/\bai\b|chatgpt|llm|generated|slop/i, ['AI generated', 'AI art', 'made with AI'], ['#AIArt', 'prompt', 'chatbot', 'deepfake']]
+  ];
+  split(v) { const seen = new Set(); return (v || '').split(',').map(s => s.trim()).filter(s => s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())); }
+  camel(w) { return '#' + w.replace(/^#/, '').split(/[\s_-]+/).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)).join(''); }
+  infer(seeds, sens) {
+    seeds = seeds.map(s => s.trim()).filter(Boolean);
+    const out = seeds.slice();
+    const add = t => { if (!out.some(o => o.toLowerCase() === t.toLowerCase())) out.push(t); };
+    if (sens === 0 || !seeds.length) return out;
+    seeds.forEach(s => {
+      if (s[0] !== '#') add(this.camel(s));
+      else add(s.slice(1).replace(/([a-z])([A-Z0-9])/g, '$1 $2').toLowerCase());
+      if (s[0] !== '#' && !/\s/.test(s)) add(/s$/i.test(s) ? s.slice(0, -1) : s + 's');
+    });
+    const hay = seeds.join(' ');
+    this.LEX.forEach(([re, close, broad]) => { if (re.test(hay)) { close.forEach(add); if (sens === 2) broad.forEach(add); } });
+    return out;
+  }
+  countFor(seeds, sens) {
+    seeds = seeds.filter(s => s.trim());
+    if (!seeds.length) return 'Type a word to see what it would catch';
+    let n = 0; seeds.join('').split('').forEach(c => n = (n * 31 + c.charCodeAt(0)) % 997);
+    const c = [2 + n % 7, 11 + n % 23, 40 + n % 60][sens] * seeds.length;
+    return c + ' posts in the last 7 days would have matched' + (sens === 2 ? ' — some may be unrelated' : '');
+  }
+  COUNTS = ['4 posts in the last 7 days would have matched', '19 posts in the last 7 days would have matched', '63 posts in the last 7 days would have matched — some may be unrelated'];
+  SENS = ['Exact', 'Close', 'Broad'];
+  SENS_NOTE = [
+    'Only this wording, character for character. Nothing is inferred.',
+    'The phrase and the ways people usually write it. This is the setting most filters want.',
+    'Anything about the same subject, including wording you would not have thought of. Expect the odd false catch.'
+  ];
+
+  A_CTX = [
+    ['Home feed', 'Following and your pinned feeds'],
+    ['Discover', 'Anything Paper suggests'],
+    ['Subscribed feeds', 'Every custom feed you have added'],
+    ['Replies and threads', 'Including replies under your own posts'],
+    ['Profiles', 'When you open someone deliberately'],
+    ['Search results', 'Only when you searched for something else'],
+    ['Messages', 'Applies to requests, never to open conversations']
+  ];
+  B_CTX = ['Home feed', 'Discover', 'Subscribed feeds', 'Replies', 'Profiles', 'Search', 'Messages'];
+
+  A_ROWS = [
+    ['finale twist', 'Spoilers', 'drop', 'Broad · text and tags · 6 days left', 'Also catching season finale, who dies, that scene and 5 more'],
+    ['season 4', 'Spoilers', 'drop', 'Broad · text and tags · 6 days left', 'Also catching s4, series four, new season'],
+    ['#StopDropAndRoll', '', 'warn', 'Exact · tags only · forever', 'Matched however it is capitalised, and kept as you wrote it'],
+    ['takeover bid', 'Harbour', 'dim', 'Close · text and tags · forever', 'Also catching acquisition, buyout, sale of the yard'],
+    ['gore', '', 'blur', 'Close · text and tags · forever', 'Also catching injury, blood, graphic footage'],
+    ['crypto', '', 'tag', 'Broad · text and tags · 23 days left', 'Also catching web3, token, mining rig and 6 more']
+  ];
+
+  B_CARDS = [
+    ['Spoilers', 'drop', ['finale twist', 'season 4', 'who dies'], 'Broad · text and tags · 6 days left', 'Home, Discover, subscribed feeds, replies, messages', 'Also catching season finale, s4, that scene and 7 more'],
+    ['Politics', 'warn', ['#UKPolitics', '#ByElection2026', 'polling'], 'Close · tags only · forever', 'Home and Discover only, and not people you follow', 'Also catching #UKPol, #GE2026, opinion poll'],
+    ['Gore and injury', 'blur', ['gore', 'graphic footage'], 'Close · text and tags · forever', 'Everywhere, including profiles and search', 'Also catching injury, blood, graphic content']
+  ];
+
+  SUGGEST = [
+    ['#S4Finale', 'Close to your Spoilers filter, and rising in feeds you follow'],
+    ['pump and dump', 'Used by 4 accounts you muted'],
+    ['the yard sale', 'Means the same as takeover bid, which you already filter'],
+    ['claw machine', 'Used by 2 accounts you blocked']
+  ];
+
+  tog(on) {
+    const P = this.P;
+    return {
+      track: { flex: 'none', width: '44px', height: '27px', borderRadius: '999px', background: on ? P.accent : P.rule, padding: '2px', cursor: 'pointer', display: 'flex', justifyContent: on ? 'flex-end' : 'flex-start', transition: 'background .18s ease' },
+      knob: { width: '23px', height: '23px', borderRadius: '50%', background: '#fffefb', boxShadow: '0 1px 3px rgba(0,0,0,.24)' }
+    };
+  }
+  pill(on) {
+    const P = this.P;
+    return { display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', borderRadius: '999px', padding: '8px 13px', fontFamily: 'inherit', fontSize: '12.5px', fontWeight: 600,
+      border: '1px solid ' + (on ? P.accent : P.rule), background: on ? P.accent : 'transparent', color: on ? '#fffefb' : P.ink2 };
+  }
+  chip(strong) {
+    const P = this.P;
+    return { display: 'inline-flex', alignItems: 'center', gap: '6px', borderRadius: '999px', padding: '5px 10px', background: strong ? 'rgba(154,74,44,.10)' : P.chip,
+      border: '1px solid ' + (strong ? 'rgba(154,74,44,.28)' : P.hair), fontFamily: 'inherit', fontSize: '12px', fontWeight: 500, color: strong ? P.accent : P.ink };
+  }
+  chipBtn(strong) {
+    return { ...this.chip(strong), gap: '8px', minHeight: '38px', padding: '8px 12px 8px 14px', cursor: 'pointer', textAlign: 'left' };
+  }
+  actChip(id) {
+    const P = this.P, a = this.ACTS.find(x => x.id === id);
+    return { icon: a.icon, label: a.label, style: { display: 'inline-flex', alignItems: 'center', gap: '4px', borderRadius: '5px', padding: '3px 7px',
+      background: id === 'drop' ? P.ink : P.chip, color: id === 'drop' ? P.bg : P.ink,
+      fontFamily: "'IBM Plex Mono',monospace", fontSize: '8.5px', letterSpacing: '0.07em', textTransform: 'uppercase' } };
+  }
+  seg(on, label, pick) {
+    const P = this.P;
+    return { label, pick, style: { flex: 1, border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '7px 8px', fontFamily: 'inherit', fontSize: '11.5px', fontWeight: 600,
+      background: on ? P.surface : 'transparent', color: on ? P.ink : P.ink2, boxShadow: on ? '0 1px 2px rgba(0,0,0,.13)' : 'none' } };
+  }
+  prev(act) {
+    const P = this.P, a = this.ACTS.find(x => x.id === act);
+    const body = { display: 'flex', gap: '10px', alignItems: 'flex-start' };
+    const media = { height: '30px', borderRadius: '7px', background: P.chip, marginTop: '2px' };
+    if (act === 'blur') { media.filter = 'blur(5px)'; media.background = P.rule; }
+    if (act === 'dim') { body.opacity = 0.34; }
+    return {
+      gone: act === 'drop', show: act !== 'drop',
+      hasLabel: act === 'warn' || act === 'tag',
+      icon: act === 'tag' ? 'ph ph-tag' : 'ph ph-warning',
+      label: (this.state.aCreating ? (this.state.aWord || 'your word') : (this.state.bName || (this.state.bWords[0] || {}).w || 'Your filter')) + ' · matched “' + ((this.state.aCreating ? this.state.aWord : (this.state.bWords[0] || {}).w) || '…') + '”',
+      actWord: act === 'warn' ? 'Show' : '',
+      bodyStyle: body, mediaStyle: media, note: a.note
+    };
+  }
+
+  renderVals() {
+    const P = this.P, S = this.state;
+    const aAll = this.infer(this.split(S.aWord), S.aSens);
+    const aTerms = aAll.filter(t => !S.aDrop[t]);
+    const dropped = aAll.filter(t => S.aDrop[t]).length;
+    const bSeeds = S.bWords.map(x => x.w.trim()).filter(Boolean).concat(this.split(S.bDraft));
+    const aSeeds = this.split(S.aWord);
+    const aCtxN = Object.values(S.aCtx).filter(Boolean).length;
+    const aOk = aSeeds.length > 0 && aCtxN > 0;
+    const bOk = bSeeds.length > 0 && Object.values(S.bCtx).filter(Boolean).length > 0;
+    const big = ok => ({ width: '100%', minHeight: '48px', border: 'none', borderRadius: '999px', background: P.accent, color: '#fffefb', fontFamily: 'inherit', fontSize: '14px', fontWeight: 600, cursor: ok ? 'pointer' : 'default', opacity: ok ? 1 : 0.4 });
+    const aOpenItem = it => this.setState({ aCreating: true, aEdit: it.id, aConfirm: false, aUndo: null, aWord: it.word, aGroup: it.group, aAct: it.act, aSens: it.sens, aScope: it.scope, aDur: it.dur, aWhole: it.whole, aDrop: { ...it.drop }, aCtx: { ...it.ctx }, aExc: { ...it.exc } });
+    const bOpenItem = f => this.setState({ bCreating: true, bEdit: f.id, bConfirm: false, bUndo: null, bName: f.name, bWords: f.words.map(x => ({ ...x })), bDraft: '', bAct: f.act, bSens: f.sens, bScope: f.scope, bDur: f.dur, bDropT: { ...f.drop }, bCtx: { ...f.ctx }, bFriend: f.friend, bSkip: f.follow, bOwn: f.own });
+    const bAddWord = () => { const vs = this.split(S.bDraft); if (!vs.length) return; this.setState(s => { const have = new Set(s.bWords.map(x => x.w.toLowerCase())); return { bWords: s.bWords.concat(vs.filter(v => !have.has(v.toLowerCase())).map(w => ({ w, whole: true }))), bDraft: '' }; }); };
+    const groups = new Set(S.aItems.map(x => x.group).filter(Boolean)).size;
+    const ap = this.prev(S.aAct);
+    const bp = this.prev(S.bAct);
+    const bAll = this.infer(bSeeds, S.bSens);
+    const bTerms = bAll.filter(t => !S.bDropT[t]);
+    const bDropped = bAll.filter(t => S.bDropT[t]).length;
+    const bOn = Object.keys(S.bCtx).filter(k => S.bCtx[k]).length;
+
+    const batPct = !!this.props.batteryPercent;
+    const emb = this.props.embed;
+    return {
+      batPct, batNoPct: !batPct,
+      canvas: !emb, show1a: !emb || emb === '1a', show1b: !emb || emb === '1b', showBar: !emb,
+      secStyle: emb ? { width: '100%', height: '100%', fontFamily: 'inherit' } : { width: 'max-content', padding: '34px 30px 70px', fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" },
+      frame: emb ? { position: 'relative', width: '100%', height: '100%', flex: 1, background: 'var(--bg)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }
+        : { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#807a6f', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--chip': '#e9e5dc', '--tint': '#f7f3e9', '--accent': '#9a4a2c', position: 'relative', width: '390px', height: '812px', flex: 'none', borderRadius: '44px', border: '9px solid #1a1916', background: 'var(--bg)', overflow: 'hidden', boxShadow: '0 22px 50px rgba(0,0,0,.22)', display: 'flex', flexDirection: 'column' },
+      goBack: () => this.props.onBack && this.props.onBack(),
+      aCreating: S.aCreating, bCreating: S.bCreating,
+      aOpen: () => this.setState({ aCreating: true, aEdit: null, aConfirm: false, aUndo: null, aWord: '', aGroup: '', aWhole: true, aDrop: {}, aSens: 1, aAct: 'drop', aScope: 'Text and tags', aDur: '7 days', aCtx: { ...this.ACTX_DEF }, aExc: { friends: true, follow: false, own: true } }),
+      bOpen: () => this.setState({ bCreating: true, bEdit: null, bConfirm: false, bUndo: null, bName: '', bWords: [], bDraft: '', bDropT: {}, bSens: 1, bAct: 'warn', bScope: 'Text and tags', bDur: 'Never', bCtx: { ...this.BCTX_DEF }, bFriend: true, bSkip: false, bOwn: true }),
+      aTitle: S.aEdit ? 'Edit filter' : 'New filter',
+      aSplitNote: aSeeds.length > 1 ? 'Saves as ' + aSeeds.length + ' filters with the same settings: ' + aSeeds.join(' · ') : 'Add several at once by separating them with commas. Each becomes its own filter with these settings.',
+      bTitle: S.bEdit ? 'Edit filter' : 'New filter',
+      aSaveLabel: S.aEdit ? 'Save changes' : 'Save filter',
+      bSaveLabel: S.bEdit ? 'Save changes' : 'Save filter',
+      aSaveBig: big(aOk), bSaveBig: big(bOk),
+      aSaveStyle: { flex: 'none', border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: '13.5px', fontWeight: 600, color: P.accent, opacity: aOk ? 1 : 0.35 },
+      bSaveStyle: { flex: 'none', border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', fontSize: '13.5px', fontWeight: 600, color: P.accent, opacity: bOk ? 1 : 0.35 },
+      aNoCtx: aCtxN === 0,
+      bNoCtx: bOn === 0,
+      aCancel: () => this.setState({ aCreating: false }),
+      bCancel: () => this.setState({ bCreating: false }),
+      aSave: () => {
+        if (!aOk) return;
+        const old = S.aItems.find(x => x.id === S.aEdit);
+        const t0 = Date.now();
+        const items = aSeeds.map((w, i) => ({ id: (i === 0 && S.aEdit) || ('a' + t0 + '-' + i), word: w, group: S.aGroup, act: S.aAct, sens: S.aSens, scope: S.aScope, dur: S.aDur, left: old && old.dur === S.aDur ? old.left : '', whole: S.aWhole, off: old ? old.off : false, ctx: { ...S.aCtx }, exc: { ...S.aExc }, drop: { ...S.aDrop } }));
+        this.setState(s => {
+          if (!old) return { aCreating: false, aItems: items.concat(s.aItems) };
+          const l = s.aItems.slice(), idx = l.findIndex(x => x.id === old.id);
+          l.splice(idx, 1, ...items); return { aCreating: false, aItems: l };
+        });
+      },
+      bSave: () => {
+        if (!bOk) return;
+        const old = S.bItems.find(x => x.id === S.bEdit);
+        const words = S.bWords.filter(x => x.w.trim()).concat(this.split(S.bDraft).map(w => ({ w, whole: true })));
+        const f = { id: S.bEdit || ('b' + Date.now()), name: (S.bName || '').trim() || words[0].w, act: S.bAct, words, sens: S.bSens, scope: S.bScope, dur: S.bDur, left: old && old.dur === S.bDur ? old.left : '', ctx: { ...S.bCtx }, friend: S.bFriend, follow: S.bSkip, own: S.bOwn, off: old ? old.off : false, drop: { ...S.bDropT } };
+        this.setState(s => ({ bCreating: false, bDraft: '', bItems: old ? s.bItems.map(x => x.id === old.id ? f : x) : [f].concat(s.bItems) }));
+      },
+      aAskDel: !!S.aEdit && !S.aConfirm, aConfirming: !!S.aEdit && S.aConfirm,
+      bAskDel: !!S.bEdit && !S.bConfirm, bConfirming: !!S.bEdit && S.bConfirm,
+      aDelTitle: 'Delete “' + (S.aWord || '').trim() + '”?',
+      bDelTitle: 'Delete “' + ((S.bName || '').trim() || bSeeds[0] || 'this filter') + '”?',
+      aDelAsk: () => this.setState({ aConfirm: true }), bDelAsk: () => this.setState({ bConfirm: true }),
+      aDelNo: () => this.setState({ aConfirm: false }), bDelNo: () => this.setState({ bConfirm: false }),
+      aDelYes: () => { const idx = S.aItems.findIndex(x => x.id === S.aEdit); this.setState(s => ({ aCreating: false, aConfirm: false, aItems: s.aItems.filter(x => x.id !== S.aEdit), aUndo: { item: S.aItems[idx], idx } })); this.undoLater('a'); },
+      bDelYes: () => { const idx = S.bItems.findIndex(x => x.id === S.bEdit); this.setState(s => ({ bCreating: false, bConfirm: false, bItems: s.bItems.filter(x => x.id !== S.bEdit), bUndo: { item: S.bItems[idx], idx } })); this.undoLater('b'); },
+      aHasUndo: !!S.aUndo, bHasUndo: !!S.bUndo,
+      aUndoText: S.aUndo ? '“' + S.aUndo.item.word + '” deleted' : '',
+      bUndoText: S.bUndo ? '“' + S.bUndo.item.name + '” deleted' : '',
+      aUndoFn: () => { const u = S.aUndo; if (!u) return; this.setState(s => { const l = s.aItems.slice(); l.splice(u.idx, 0, u.item); return { aItems: l, aUndo: null }; }); },
+      bUndoFn: () => { const u = S.bUndo; if (!u) return; this.setState(s => { const l = s.bItems.slice(); l.splice(u.idx, 0, u.item); return { bItems: l, bUndo: null }; }); },
+      aGroupName: S.aGroup || 'None',
+      aWholeFlip: () => this.setState(s => ({ aWhole: !s.aWhole })),
+      aWholeTrack: this.tog(S.aWhole).track, aWholeKnob: this.tog(S.aWhole).knob,
+      aListCount: S.aItems.length + (S.aItems.length === 1 ? ' filter' : ' filters') + ' · ' + groups + (groups === 1 ? ' group' : ' groups'),
+      bListCount: S.bItems.length + (S.bItems.length === 1 ? ' filter' : ' filters') + ' · 3 loose words',
+      bAddWord,
+      bAddStyle: { flex: 'none', minHeight: '44px', padding: '0 16px', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', fontSize: '13px', fontWeight: 600, color: P.accent, opacity: (S.bDraft || '').trim() ? 1 : 0.35 },
+      bWordCount: S.bWords.length === 1 ? '1 word' : S.bWords.length + ' words',
+      sugg: this.SUGGEST.filter(([t]) => !(S.sugGone || {})[t]).map(([term, why]) => {
+        const added = !!(S.sugAdd || {})[term];
+        return { term, why, added,
+          actLabel: added ? 'Added' : 'Add',
+          actStyle: { flex: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', cursor: 'pointer', borderRadius: '999px', minHeight: '38px', padding: '8px 16px',
+            fontFamily: 'inherit', fontSize: '12.5px', fontWeight: 600,
+            border: '1px solid ' + (added ? P.rule : P.accent), background: added ? 'transparent' : P.accent, color: added ? P.ink2 : '#fffefb' },
+          dismissAria: 'Dismiss suggestion ' + term,
+          add: () => this.setState(s => ({ sugAdd: { ...(s.sugAdd || {}), [term]: !added } })),
+          dismiss: () => this.setState(s => ({ sugGone: { ...(s.sugGone || {}), [term]: true } })) };
+      }),
+      hasSugg: this.SUGGEST.filter(([t]) => !(S.sugGone || {})[t]).length > 0,
+      suggCardStyle: { background: P.surface, border: '1px solid ' + P.rule, borderRadius: '18px', overflow: 'hidden' },
+
+      aBlocked: '212 caught this week',
+      aRows: S.aItems.map(it => {
+        const on = !it.off, ac = this.actChip(it.act), t = this.tog(on);
+        return { word: it.word, group: it.group, hasGroup: !!it.group, off: it.off, meta: this.metaFor(it), reach: this.reachLine([it.word], it.sens, it.drop), act: ac.label, actIcon: ac.icon,
+          actStyle: { ...ac.style, opacity: on ? 1 : 0.45 },
+          groupStyle: { ...this.chip(true), padding: '3px 8px', fontSize: '10.5px', fontWeight: 600 },
+          trackStyle: t.track, knobStyle: t.knob,
+          open: () => aOpenItem(it),
+          flip: e => { e.stopPropagation(); this.setState(s => ({ aItems: s.aItems.map(x => x.id === it.id ? { ...x, off: !x.off } : x) })); } };
+      }),
+
+      aWord: S.aWord,
+      aType: e => this.setState({ aWord: e.target.value }),
+      aSensName: this.SENS[S.aSens],
+      aSensNote: this.SENS_NOTE[S.aSens],
+      aFillStyle: { position: 'absolute', left: '9px', top: '8px', height: '3px', borderRadius: '2px', background: P.accent, width: S.aSens === 0 ? '0px' : (S.aSens === 1 ? 'calc(50% - 9px)' : 'calc(100% - 18px)'), transition: 'width .2s ease' },
+      aStops: this.SENS.map((label, i) => ({
+        label,
+        pick: () => this.setState({ aSens: i, aDrop: {} }),
+        dotStyle: i === S.aSens
+          ? { width: '26px', height: '14px', marginTop: '2.5px', borderRadius: '999px', background: P.accent }
+          : { width: '2px', height: '11px', marginTop: '4px', borderRadius: '1px', background: i < S.aSens ? P.accent : P.rule },
+        labelStyle: { marginTop: '6px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', letterSpacing: '0.07em', textTransform: 'uppercase', color: i === S.aSens ? P.ink : P.ink2 }
+      })),
+      aTerms: aTerms.map(t => ({ label: t, aria: 'Remove ' + t, style: this.chipBtn(true), drop: () => this.setState(s => ({ aDrop: { ...s.aDrop, [t]: true } })) })),
+      aHasDropped: dropped > 0,
+      aRestoreLabel: 'restore ' + dropped,
+      aRestore: () => this.setState({ aDrop: {} }),
+      aCount: this.countFor(this.split(S.aWord), S.aSens),
+
+      aActs: this.ACTS.map(a => ({ label: a.label, icon: a.icon, style: this.pill(S.aAct === a.id), pick: () => this.setState({ aAct: a.id }) })),
+      aActNote: ap.note,
+      aPrevGone: ap.gone, aPrevShow: ap.show, aPrevHasLabel: ap.hasLabel, aPrevIcon: ap.icon,
+      aPrevLabel: ap.label, aPrevAct: ap.actWord, aPrevBodyStyle: ap.bodyStyle, aPrevMediaStyle: ap.mediaStyle,
+
+      aCtx: this.A_CTX.map(([label, hint]) => {
+        const on = !!S.aCtx[label];
+        return { label, hint,
+          boxStyle: { width: '22px', height: '22px', flex: 'none', borderRadius: '7px', background: on ? P.accent : 'transparent', border: '1px solid ' + (on ? P.accent : P.rule), display: 'flex', alignItems: 'center', justifyContent: 'center' },
+          checkStyle: { fontSize: '12px', color: '#fffefb', opacity: on ? 1 : 0 },
+          flip: () => this.setState(s => ({ aCtx: { ...s.aCtx, [label]: !on } })) };
+      }),
+      aScope: ['Text and tags', 'Text only', 'Tags only'].map(l => this.seg(S.aScope === l, l, () => this.setState({ aScope: l }))),
+      aDur: ['24 hours', '7 days', '30 days', 'Never'].map(l => ({ label: l, style: this.pill(S.aDur === l), pick: () => this.setState({ aDur: l }) })),
+      aExc: [
+        { key: 'friends', label: 'Skip your friends', hint: 'People you follow who follow you back' },
+        { key: 'follow', label: 'Skip people you follow', hint: 'Their posts come through even on a match' },
+        { key: 'own', label: 'Skip your own posts', hint: 'You will still see everything you wrote' }
+      ].map(e => {
+        const on = !!S.aExc[e.key], t = this.tog(on);
+        return { label: e.label, hint: e.hint, trackStyle: t.track, knobStyle: t.knob, flip: () => this.setState(s => ({ aExc: { ...s.aExc, [e.key]: !on } })) };
+      }),
+
+      bCards: S.bItems.map(f => {
+        const on = !f.off, ac = this.actChip(f.act), t = this.tog(on);
+        const seeds = f.words.map(x => x.w), more = seeds.length - 4;
+        const onCtx = this.B_CTX.filter(k => f.ctx[k]);
+        const ctxLine = (onCtx.length === 7 ? 'Everywhere' : onCtx.join(', ')) + (f.follow ? ', not people you follow' : '');
+        return { name: f.name, reach: this.reachLine(seeds, f.sens, f.drop), off: !on, act: ac.label, actIcon: ac.icon,
+          meta: (seeds.length === 1 ? '1 word' : seeds.length + ' words') + ' · ' + this.metaFor(f), ctxLine,
+          cardStyle: { background: P.surface, border: '1px solid ' + P.rule, borderRadius: '18px', padding: '15px 15px 14px', cursor: 'pointer', opacity: on ? 1 : 0.6 },
+          actStyle: ac.style, trackStyle: t.track, knobStyle: t.knob,
+          words: seeds.slice(0, 4).map(w => ({ label: w, style: this.chip(false) })),
+          hasMore: more > 0, more: '+' + more + ' more',
+          moreStyle: { ...this.chip(false), background: 'transparent', color: P.ink2 },
+          open: () => bOpenItem(f),
+          flip: e => { e.stopPropagation(); this.setState(s => ({ bItems: s.bItems.map(x => x.id === f.id ? { ...x, off: !x.off } : x) })); } };
+      }),
+      bLoose: ['crypto', 'takeover bid', 'AI slop'].map(w => ({ label: w, style: this.chip(false) })),
+
+      bName: S.bName,
+      bTypeName: e => this.setState({ bName: e.target.value }),
+      bDraft: S.bDraft,
+      bTypeWord: e => this.setState({ bDraft: e.target.value }),
+      bKey: e => { if (e.key === 'Enter') bAddWord(); },
+      bWords: S.bWords.map((x, i) => ({ label: x.w, whole: x.whole,
+        aria: 'Remove ' + x.w, editAria: 'Edit ' + x.w, wholeAria: 'Match ' + x.w + ' as a whole word',
+        edit: e => { const v = e.target.value; this.setState(s => ({ bWords: s.bWords.map((y, j) => j === i ? { ...y, w: v } : y) })); },
+        flipWhole: () => this.setState(s => ({ bWords: s.bWords.map((y, j) => j === i ? { ...y, whole: !y.whole } : y) })),
+        boxStyle: { width: '20px', height: '20px', borderRadius: '6px', background: x.whole ? P.accent : 'transparent', border: '1.5px solid ' + (x.whole ? P.accent : P.rule), display: 'flex', alignItems: 'center', justifyContent: 'center' },
+        checkStyle: { fontSize: '12px', color: '#fffefb', opacity: x.whole ? 1 : 0 },
+        drop: () => this.setState(s => ({ bWords: s.bWords.filter((_, j) => j !== i) })) })),
+      bSegs: this.SENS.map((label, i) => (o => ({ ...o, style: { ...o.style, borderRadius: '999px' } }))(this.seg(S.bSens === i, label, () => this.setState({ bSens: i, bDropT: {} })))),
+      bScope: ['Text and tags', 'Text only', 'Tags only'].map(l => (o => ({ ...o, style: { ...o.style, borderRadius: '999px' } }))(this.seg(S.bScope === l, l, () => this.setState({ bScope: l })))),
+      bSensNote: this.SENS_NOTE[S.bSens],
+      bTerms: bTerms.map(t => ({ label: t, aria: 'Remove ' + t, style: this.chipBtn(true), drop: () => this.setState(s => ({ bDropT: { ...s.bDropT, [t]: true } })) })),
+      bCount: this.countFor(bSeeds, S.bSens),
+      bHasDropped: bDropped > 0,
+      bRestoreLabel: 'restore ' + bDropped,
+      bRestore: () => this.setState({ bDropT: {} }),
+
+      bActs: this.ACTS.map(a => {
+        const on = S.bAct === a.id;
+        return { label: a.label, note: a.note, on,
+          radioStyle: { width: '20px', height: '20px', flex: 'none', marginTop: '1px', borderRadius: '50%', border: '1.5px solid ' + (on ? P.accent : P.rule), display: 'flex', alignItems: 'center', justifyContent: 'center' },
+          dotStyle: { width: '10px', height: '10px', borderRadius: '50%', background: on ? P.accent : 'transparent' },
+          pick: () => this.setState({ bAct: a.id }) };
+      }),
+      bPrevWrapStyle: { marginTop: '11px', padding: '11px 12px 12px', borderRadius: '11px', background: P.tint, border: '1px solid ' + P.hair },
+      bPrevGone: bp.gone, bPrevShow: bp.show, bPrevHasLabel: bp.hasLabel, bPrevIcon: bp.icon,
+      bPrevLabel: bp.label, bPrevAct: bp.actWord, bPrevBodyStyle: bp.bodyStyle, bPrevMediaStyle: bp.mediaStyle,
+
+      bCtx: this.B_CTX.map(label => {
+        const on = !!S.bCtx[label];
+        return { label, style: { ...this.pill(on), fontSize: '12px', padding: '7px 12px' }, flip: () => this.setState(s => ({ bCtx: { ...s.bCtx, [label]: !on } })) };
+      }),
+      bCtxCount: bOn,
+      bFriendFlip: () => this.setState(s => ({ bFriend: !s.bFriend })),
+      bFriendTrack: this.tog(S.bFriend).track,
+      bFriendKnob: this.tog(S.bFriend).knob,
+      bSkipFlip: () => this.setState(s => ({ bSkip: !s.bSkip })),
+      bSkipTrack: this.tog(S.bSkip).track,
+      bSkipKnob: this.tog(S.bSkip).knob,
+      bOwnFlip: () => this.setState(s => ({ bOwn: !s.bOwn })),
+      bOwnTrack: this.tog(S.bOwn).track,
+      bOwnKnob: this.tog(S.bOwn).knob,
+      bDur: ['24 hours', '7 days', '30 days', 'Never'].map(l => ({ label: l, style: this.pill(S.bDur === l), pick: () => this.setState({ bDur: l }) }))
+    };
+  }
+}
+
+</script>
+</body>
+</html>

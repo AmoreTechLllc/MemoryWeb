@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-12.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_fill/style.css">
+<style>
+body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#9a4a2c;text-decoration:none}a:hover{color:#7d3a20}
+.fs::-webkit-scrollbar{width:0;height:0}
+.fs{scrollbar-width:none}
+@keyframes lpFade{from{opacity:0}to{opacity:1}}
+@keyframes lpRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lpPush{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+@keyframes lpPulse{0%,100%{opacity:.38;transform:scale(.86)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes lpBar{0%,100%{transform:scaleY(.32)}50%{transform:scaleY(1)}}
+</style>
+</helmet>
+
+<div style="min-height:100vh;padding:28px 22px 56px;display:flex;flex-direction:column;align-items:center;gap:22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+
+  <div style="display:flex;flex-direction:column;align-items:center;gap:6px;max-width:660px;text-align:center">
+    <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;justify-content:center">
+      <span style="{{ titleStyle }}">LivePulse</span>
+      <span style="{{ kickerStyle }}">connections · playing, watching, listening</span>
+    </div>
+    <span style="{{ leadStyle }}">Opt-in presence. Connect accounts across music, gaming, video and spoken audio; anything live shows on your profile, stacked as rows or cycling through one card. Presence layout in Connections switches between them. The left phone is a working stack — tap Connections, then a category, then Connect.</span>
+  </div>
+
+  <div style="display:flex;gap:26px;flex-wrap:wrap;justify-content:center;align-items:flex-start">
+
+    <div style="display:flex;flex-direction:column;gap:9px;align-items:center">
+      <div data-screen-label="Settings stack" style="{{ frameStyle }}">
+        <div class="fs" style="{{ screenStyle }}">
+          <div style="{{ statusStyle }}">
+            <span style="font-size:14px;font-weight:600;letter-spacing:-0.01em">9:41</span>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12.5px">
+              <i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i>
+            </div>
+          </div>
+
+          <div style="flex:none;display:flex;align-items:center;gap:12px;padding:2px 16px 12px">
+            <div onClick="{{ goBack }}" style="{{ backStyle }}"><i class="ph ph-caret-left" style="font-size:16px"></i></div>
+            <div style="{{ navTitleStyle }}">{{ navTitle }}</div>
+            <div style="width:36px;flex:none"></div>
+          </div>
+
+          <sc-if value="{{ atSettings }}" hint-placeholder-val="{{ true }}">
+            <div class="fs" style="{{ pageStyle }}">
+              <sc-for list="{{ settingsGroups }}" as="g" hint-placeholder-count="3">
+                <div style="{{ sectionLabelStyle }}">{{ g.label }}</div>
+                <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+                  <div onClick="{{ r.tap }}" style="{{ r.style }}">
+                    <i class="{{ r.icon }}" style="{{ r.iconStyle }}"></i>
+                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                      <span style="{{ rowTitleStyle }}">{{ r.title }}</span>
+                      <span style="{{ rowSubStyle }}">{{ r.sub }}</span>
+                    </div>
+                    <span style="{{ r.valueStyle }}">{{ r.value }}</span>
+                    <i class="ph ph-caret-right" style="flex:none;font-size:13px;color:var(--ink2)"></i>
+                  </div>
+                </sc-for>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ atConnections }}" hint-placeholder-val="{{ false }}">
+            <div class="fs" style="{{ pushPageStyle }}">
+
+              <div style="{{ pulseCardStyle }}">
+                <div style="display:flex;align-items:flex-start;gap:11px">
+                  <div style="{{ pulseMarkStyle }}">
+                    <span style="{{ pulseDotStyle }}"></span>
+                  </div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                    <span style="{{ cardTitleStyle }}">LivePulse</span>
+                    <span style="{{ cardSubStyle }}">Share what you are playing, watching or listening to. Anything live stacks on your profile; each row clears a few minutes after you stop.</span>
+                  </div>
+                  <div onClick="{{ togglePulse }}" style="{{ pulseSwitchStyle }}">
+                    <div style="{{ pulseKnobStyle }}"></div>
+                  </div>
+                </div>
+                <sc-if value="{{ pulseOn }}" hint-placeholder-val="{{ true }}">
+                  <div style="{{ previewCardStyle }}">
+                    <sc-for list="{{ liveRows }}" as="r" hint-placeholder-count="2">
+                      <div style="{{ r.rowStyle }}">
+                        <div style="{{ r.artStyle }}">
+                          <i class="{{ r.badgeIcon }}" style="{{ r.badgeStyle }}"></i>
+                        </div>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                          <span style="{{ verbLineStyle }}">{{ r.verbLine }}</span>
+                          <span style="{{ liveTitleStyle }}">{{ r.title }}</span>
+                          <span style="{{ liveMetaStyle }}">{{ r.meta }}</span>
+                        </div>
+                        <div style="{{ eqStyle }}">
+                          <sc-for list="{{ eqBars }}" as="b" hint-placeholder-count="3">
+                            <span style="{{ b.style }}"></span>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+
+              <div style="{{ sectionLabelStyle }}">Sources</div>
+              <sc-for list="{{ categories }}" as="c" hint-placeholder-count="4">
+                <div onClick="{{ c.tap }}" style="{{ c.style }}">
+                  <div style="{{ c.iconWrapStyle }}">
+                    <i class="{{ c.icon }}" style="{{ c.iconStyle }}"></i>
+                  </div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                    <span style="{{ rowTitleStyle }}">{{ c.name }}</span>
+                    <span style="{{ rowSubStyle }}">{{ c.sub }}</span>
+                  </div>
+                  <span style="{{ c.countStyle }}">{{ c.count }}</span>
+                  <i class="ph ph-caret-right" style="flex:none;font-size:13px;color:var(--ink2)"></i>
+                </div>
+              </sc-for>
+
+              <div style="{{ sectionLabelStyle }}">Visibility</div>
+              <div style="{{ displayRow.style }}">
+                <i class="{{ displayRow.icon }}" style="{{ displayRow.iconStyle }}"></i>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                  <span style="{{ rowTitleStyle }}">{{ displayRow.title }}</span>
+                  <span style="{{ rowSubStyle }}">{{ displayRow.sub }}</span>
+                </div>
+                <div style="{{ displayRow.wrapStyle }}">
+                  <sc-for list="{{ displayRow.options }}" as="o" hint-placeholder-count="2">
+                    <span onClick="{{ o.tap }}" style="{{ o.style }}">{{ o.label }}</span>
+                  </sc-for>
+                </div>
+              </div>
+              <sc-for list="{{ visRows }}" as="r" hint-placeholder-count="3">
+                <div onClick="{{ r.tap }}" style="{{ r.style }}">
+                  <i class="{{ r.icon }}" style="{{ r.iconStyle }}"></i>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                    <span style="{{ rowTitleStyle }}">{{ r.title }}</span>
+                    <span style="{{ rowSubStyle }}">{{ r.sub }}</span>
+                  </div>
+                  <div style="{{ r.switchStyle }}">
+                    <div style="{{ r.knobStyle }}"></div>
+                  </div>
+                </div>
+              </sc-for>
+
+              <div style="{{ footnoteStyle }}">Activity stays on your device until LivePulse publishes it. Disconnecting a source removes its history from your profile straight away.</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ atCategory }}" hint-placeholder-val="{{ false }}">
+            <div class="fs" style="{{ pushPageStyle }}">
+              <div style="{{ catIntroStyle }}">{{ catIntro }}</div>
+              <div style="{{ sectionLabelStyle }}">Accounts</div>
+              <sc-for list="{{ accounts }}" as="a" hint-placeholder-count="5">
+                <div style="{{ a.rowStyle }}">
+                  <div style="{{ a.logoStyle }}">
+                    <i class="{{ a.icon }}" style="{{ a.iconStyle }}"></i>
+                  </div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                    <span style="{{ rowTitleStyle }}">{{ a.name }}</span>
+                    <span style="{{ a.subStyle }}">{{ a.sub }}</span>
+                  </div>
+                  <button onClick="{{ a.tap }}" style="{{ a.btnStyle }}">{{ a.btn }}</button>
+                </div>
+                <sc-if value="{{ a.showLead }}" hint-placeholder-val="{{ false }}">
+                  <div onClick="{{ a.lead }}" style="{{ a.leadStyle }}">
+                    <i class="{{ a.leadIcon }}" style="{{ a.leadIconStyle }}"></i>
+                    <span style="{{ rowSubStyle }}">{{ a.leadLabel }}</span>
+                  </div>
+                </sc-if>
+              </sc-for>
+              <div style="{{ footnoteStyle }}">{{ catNote }}</div>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+      <span style="{{ capStyle }}">Settings → Connections → category</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:9px;align-items:center">
+      <div data-screen-label="Pulse sources" style="{{ frameStyle }}">
+        <div class="fs" style="{{ screenStyle }}">
+          <div style="{{ statusStyle }}">
+            <span style="font-size:14px;font-weight:600;letter-spacing:-0.01em">9:41</span>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12.5px">
+              <i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i>
+            </div>
+          </div>
+          <div style="flex:none;display:flex;align-items:center;gap:12px;padding:2px 16px 12px">
+            <div style="{{ backStyle }}"><i class="ph ph-caret-left" style="font-size:16px"></i></div>
+            <div style="{{ navTitleStyle }}">what's live.</div>
+            <div style="width:36px;flex:none"></div>
+          </div>
+          <div class="fs" style="{{ pageStyle }}">
+            <div style="{{ catIntroStyle }}">One card per source type. Anything live right now stacks on your profile — two rows when you are gaming with music on. Sources that have stopped drop off and sit on the Activity tab.</div>
+            <sc-for list="{{ liveCards }}" as="c" hint-placeholder-count="4">
+              <div style="{{ c.cardStyle }}">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <i class="{{ c.icon }}" style="{{ c.iconStyle }}"></i>
+                  <span style="{{ nowKickerStyle }}">{{ c.verb }}</span>
+                  <div style="flex:1"></div>
+                  <span style="{{ c.agoStyle }}">{{ c.ago }}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:11px">
+                  <div style="{{ c.artStyle }}">
+                    <i class="{{ c.badgeIcon }}" style="{{ c.badgeStyle }}"></i>
+                  </div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                    <span style="{{ nowTitleStyle }}">{{ c.title }}</span>
+                    <span style="{{ nowSubStyle }}">{{ c.sub }}</span>
+                  </div>
+                  <sc-if value="{{ c.isLead }}" hint-placeholder-val="{{ false }}">
+                    <div style="{{ c.pipStyle }}"></div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <span style="{{ capStyle }}">Per-source activity</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:9px;align-items:center">
+      <div data-screen-label="Profile" style="{{ frameStyle }}">
+        <div class="fs" style="{{ screenStyle }}">
+          <div style="{{ statusStyle }}">
+            <span style="font-size:14px;font-weight:600;letter-spacing:-0.01em">9:41</span>
+            <div style="display:flex;align-items:center;gap:5px;font-size:12.5px">
+              <i class="ph-fill ph-cell-signal-full"></i><i class="ph-fill ph-wifi-high"></i><i class="ph-fill ph-battery-full"></i>
+            </div>
+          </div>
+          <div class="fs" style="flex:1;min-height:0;overflow-y:auto">
+            <div style="{{ bannerStyle }}"></div>
+            <div style="padding:0 20px 22px;display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:-32px">
+                <div style="{{ bigAvatarStyle }}"></div>
+                <div style="display:flex;gap:8px;padding-bottom:5px">
+                  <button onClick="{{ followTap }}" aria-label="{{ followLabel }}" style="{{ followBtnStyle }}"><i class="{{ followIcon }}" style="font-size:16px"></i></button>
+                  <button style="{{ iconBtnStyle }}"><i class="ph ph-envelope-simple" style="font-size:16px"></i></button>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="{{ nameStyle }}">Nell Harrow</span>
+                <span style="{{ handleStyle }}">@nell@paper.social</span>
+              </div>
+
+              <sc-if value="{{ isCarousel }}" hint-placeholder-val="{{ true }}">
+                <div>
+                  <div style="{{ carouselViewportStyle }}">
+                    <div style="{{ carouselTrackStyle }}">
+                      <sc-for list="{{ liveRows }}" as="r" hint-placeholder-count="2">
+                        <div style="{{ slideStyle }}">
+                          <div style="{{ r.slideRowStyle }}">
+                            <div style="{{ r.artStyle }}">
+                              <i class="{{ r.badgeIcon }}" style="{{ r.badgeStyle }}"></i>
+                            </div>
+                            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                              <span style="{{ verbLineStyle }}">{{ r.verbLine }}</span>
+                              <span style="{{ liveTitleStyle }}">{{ r.title }}</span>
+                              <span style="{{ liveMetaStyle }}">{{ r.meta }}</span>
+                            </div>
+                            <sc-if value="{{ r.hasJoin }}" hint-placeholder-val="{{ true }}">
+                              <button style="{{ r.joinStyle }}">
+                                {{ r.joinLabel }}<i class="{{ r.joinIcon }}" style="{{ r.joinIconStyle }}"></i>
+                              </button>
+                            </sc-if>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <div style="{{ dotsStyle }}">
+                    <sc-for list="{{ dots }}" as="d" hint-placeholder-count="2">
+                      <span style="{{ d.style }}"></span>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isStacked }}" hint-placeholder-val="{{ false }}">
+                <div style="{{ liveCardStyle }}">
+                  <sc-for list="{{ liveRows }}" as="r" hint-placeholder-count="2">
+                    <div style="{{ r.rowStyle }}">
+                      <div style="{{ r.artStyle }}">
+                        <i class="{{ r.badgeIcon }}" style="{{ r.badgeStyle }}"></i>
+                      </div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                        <span style="{{ verbLineStyle }}">{{ r.verbLine }}</span>
+                        <span style="{{ liveTitleStyle }}">{{ r.title }}</span>
+                        <span style="{{ liveMetaStyle }}">{{ r.meta }}</span>
+                      </div>
+                      <sc-if value="{{ r.hasJoin }}" hint-placeholder-val="{{ true }}">
+                        <button style="{{ r.joinStyle }}">
+                          {{ r.joinLabel }}<i class="{{ r.joinIcon }}" style="{{ r.joinIconStyle }}"></i>
+                        </button>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <span style="{{ bioStyle }}">Shingle, salt and long exposures. Mostly Dungeness, occasionally elsewhere.</span>
+              <div style="display:flex;gap:18px">
+                <sc-for list="{{ stats }}" as="s" hint-placeholder-count="3">
+                  <div style="display:flex;align-items:baseline;gap:5px">
+                    <span style="{{ statNumStyle }}">{{ s.n }}</span>
+                    <span style="{{ statLabelStyle }}">{{ s.label }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:flex;gap:4px;padding:2px 0 0">
+                <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+                  <span style="{{ t.style }}">{{ t.label }}</span>
+                </sc-for>
+              </div>
+              <div style="height:1px;background:var(--hair)"></div>
+              <div style="display:flex;gap:11px;align-items:flex-start;padding-top:2px">
+                <div style="{{ smallAvatarStyle }}"></div>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+                  <div style="display:flex;align-items:baseline;gap:6px">
+                    <span style="{{ postNameStyle }}">Nell Harrow</span>
+                    <span style="{{ postTimeStyle }}">4h</span>
+                  </div>
+                  <span style="{{ postBodyStyle }}">Low tide at six, nobody on the beach, and the light held for about four minutes.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span style="{{ capStyle }}">{{ profileCaption }}</span>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1320,&quot;height&quot;:1020},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#6364ff&quot;,&quot;options&quot;:[&quot;#6364ff&quot;,&quot;#9a4a2c&quot;,&quot;#3e8b87&quot;,&quot;#3f43a8&quot;],&quot;tsType&quot;:&quot;string&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;dark&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;tsType&quot;:&quot;string&quot;}}">
+const SERV = {
+  spotify:    ['ph-fill ph-spotify-logo', '#1db954', 'Spotify'],
+  apple:      ['ph-fill ph-apple-logo', '#fa2d48', 'Apple Music'],
+  soundcloud: ['ph-fill ph-soundcloud-logo', '#ff5500', 'SoundCloud'],
+  ytmusic:    ['ph-fill ph-youtube-logo', '#ff0033', 'YouTube Music'],
+  lastfm:     ['ph-fill ph-lastfm-logo', '#b90000', 'Last.fm'],
+  steam:      ['ph-fill ph-steam-logo', '#66c0f4', 'Steam'],
+  xbox:       ['ph-fill ph-xbox-logo', '#107c10', 'Xbox'],
+  psn:        ['ph-fill ph-game-controller', '#0070d1', 'PlayStation Network'],
+  switchcon:  ['ph-fill ph-nintendo-logo', '#e60012', 'Nintendo Switch'],
+  twitch:     ['ph-fill ph-twitch-logo', '#9146ff', 'Twitch'],
+  plex:       ['ph-fill ph-film-slate', '#e5a00d', 'Plex'],
+  jellyfin:   ['ph-fill ph-butterfly', '#aa5cc3', 'Jellyfin'],
+  trakt:      ['ph-fill ph-television-simple', '#ed1c24', 'Trakt'],
+  letterboxd: ['ph-fill ph-filmstrip', '#00e054', 'Letterboxd'],
+  youtube:    ['ph-fill ph-youtube-logo', '#ff0033', 'YouTube'],
+  netflix:    ['ph-fill ph-monitor-play', '#e50914', 'Netflix'],
+  pocketcasts:['ph-fill ph-microphone-stage', '#f43e37', 'Pocket Casts'],
+  overcast:   ['ph-fill ph-broadcast', '#fc7e0f', 'Overcast'],
+  audible:    ['ph-fill ph-headphones', '#f8991c', 'Audible'],
+  storygraph: ['ph-fill ph-book-open-text', '#41a05d', 'StoryGraph']
+};
+
+const CATS = [
+  { id: 'music',  name: 'Music',        icon: 'ph ph-music-notes',      verb: 'Listening to',
+    blurb: 'Tracks you play show as a pulse with the artwork and artist. Scrobbling services report a minute or so behind live playback.',
+    note: 'All five expose a now-playing or recently-played endpoint. Apple Music needs a MusicKit token, which the app refreshes in the background.',
+    ids: ['spotify', 'apple', 'soundcloud', 'ytmusic', 'lastfm'] },
+  { id: 'gaming', name: 'Gaming',       icon: 'ph ph-game-controller',  verb: 'Playing',
+    blurb: 'Whatever you launch appears with its cover art and session length, the same way Discord reads an open game.',
+    note: 'Steam, Xbox and Twitch publish presence directly. PlayStation reports through its profile API with a short delay. Nintendo has no public presence API, so Switch activity has to be added by hand.',
+    ids: ['steam', 'xbox', 'psn', 'switchcon', 'twitch'] },
+  { id: 'watching', name: 'Film and TV', icon: 'ph ph-television-simple', verb: 'Watching',
+    blurb: 'Films and episodes you are part way through, with the poster and how far in you are.',
+    note: 'Plex, Jellyfin and Trakt report live sessions. Letterboxd and YouTube report after the fact. Netflix, Prime and Disney+ have no public playback API — those can be logged through Trakt instead.',
+    ids: ['plex', 'jellyfin', 'trakt', 'letterboxd', 'youtube', 'netflix'] },
+  { id: 'spoken', name: 'Podcasts and books', icon: 'ph ph-microphone-stage', verb: 'Listening to',
+    blurb: 'Episodes and audiobooks in progress, with the chapter or episode title rather than a timestamp.',
+    note: 'Pocket Casts and Overcast sync playback position. Audible and StoryGraph report progress, not live position, so the pulse updates when you pause.',
+    ids: ['pocketcasts', 'overcast', 'audible', 'storygraph'] }
+];
+
+// Darkened brand fills for action pills — each holds 4.5:1 against white text
+const PILL = { spotify: '#12813b', steam: '#1b4b7e', apple: '#c81338', psn: '#0059a8', twitch: '#7325e0', plex: '#8a5f00', pocketcasts: '#c22a24' };
+
+const NO_API = { switchcon: 'No public presence API — add manually', netflix: 'No public API — log through Trakt' };
+
+const ACTIVITY = {
+  music:    { s: 'spotify', target: 'Spotify', title: 'An Ending (Ascent) — Brian Eno', meta: '1:12 / 4:21', hue: 208, ago: 'now', live: true, join: 'Listen' },
+  gaming:   { s: 'steam', target: 'Outer Wilds', title: 'Giant\u2019s Deep', meta: 'Since 18:04 — 2h 14m', hue: 268, ago: 'now', live: true, join: 'Join' },
+  watching: { s: 'plex', target: 'Sculpting in Time', title: 'Episode 3 — The Zone', meta: 'Paused 1h ago, 22m left', hue: 18, ago: '1h', live: false, join: '' },
+  spoken:   { s: 'pocketcasts', target: 'The Rest Is History', title: 'Ep. 412 — The Lighthouse Keepers', meta: '48:10 / 1:02:33', hue: 148, ago: '3h', live: false, join: '' }
+};
+
+class Component extends DCLogic {
+  state = {
+    nav: 'settings',
+    cat: 'music',
+    pulse: true,
+    muted: {},
+    follow: 0,
+    display: 'Carousel',
+    slide: 0,
+    connected: { spotify: 'nellharrow', apple: 'Nell', steam: 'nellh', plex: 'nell', pocketcasts: 'nell' },
+    vis: { timeline: true, quiet: false, history: true }
+  };
+
+  pal() {
+    return (this.props.theme ?? 'dark') === 'dark'
+      ? { '--bg': '#100f0e', '--surface': '#191817', '--ink': '#f1ede6', '--ink2': '#918b81', '--rule': '#2c2a27', '--hair': '#232120', '--chip': '#252320', '--tint': '#1f1d1a' }
+      : { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#807a6f', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--chip': '#e9e5dc', '--tint': '#f7f3e9' };
+  }
+
+  photo(id, w) {
+    return 'center/cover no-repeat url(assets/photos/unsplash-' + id + '.avif)';
+  }
+
+  sw(on, accent) {
+    return {
+      switchStyle: { flex: 'none', width: '44px', height: '27px', borderRadius: '999px', background: on ? accent : 'var(--rule)', padding: '3px', display: 'flex', justifyContent: on ? 'flex-end' : 'flex-start', cursor: 'pointer', transition: 'background .18s ease' },
+      knobStyle: { width: '21px', height: '21px', borderRadius: '50%', background: '#fffefb', boxShadow: '0 1px 2px rgba(0,0,0,.2)' }
+    };
+  }
+
+  art(hue, s, size) {
+    const d = size || 42;
+    return {
+      artStyle: { position: 'relative', flex: 'none', width: d + 'px', height: d + 'px', borderRadius: '9px', background: 'linear-gradient(145deg,hsl(' + hue + ' 28% 46%),hsl(' + ((hue + 40) % 360) + ' 24% 30%))' },
+      badgeIcon: SERV[s][0],
+      badgeStyle: { position: 'absolute', right: '-3px', bottom: '-3px', fontSize: '13px', color: SERV[s][1], background: 'var(--surface)', borderRadius: '50%', lineHeight: 1 }
+    };
+  }
+
+  connCount(cat) {
+    return cat.ids.filter(id => this.state.connected[id]).length;
+  }
+
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (this.state.display !== 'Carousel') return;
+      this.setState(s => ({ slide: s.slide + 1 }));
+    }, 4200);
+  }
+
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  go(nav, cat) { this.setState(cat ? { nav, cat } : { nav }); }
+
+  back() {
+    this.setState(s => ({ nav: s.nav === 'category' ? 'connections' : 'settings' }));
+  }
+
+  renderVals() {
+    const st = this.state;
+    const accent = this.props.accent ?? '#6364ff';
+    const pal = this.pal();
+    const on = st.pulse;
+    const nav = st.nav;
+    const cat = CATS.find(c => c.id === st.cat) || CATS[0];
+
+    const row = { display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 20px', borderTop: '1px solid var(--hair)', background: 'var(--surface)', cursor: 'pointer' };
+    const iconStyle = { flex: 'none', fontSize: '17px', color: 'var(--ink2)' };
+    const pulseSw = this.sw(on, accent);
+
+    const publishes = c => ACTIVITY[c.id].live && !!st.connected[ACTIVITY[c.id].s] && !st.muted[ACTIVITY[c.id].s];
+
+    const accounts = cat.ids.map(id => {
+      const [icon, colour, name] = SERV[id];
+      const handle = st.connected[id];
+      const blocked = NO_API[id];
+      const included = !!handle && !blocked && !st.muted[id];
+      return {
+        name, icon,
+        sub: blocked ? blocked : handle ? 'Connected as ' + handle : 'Not connected',
+        subStyle: { fontSize: '11.5px', color: blocked ? 'var(--ink2)' : 'var(--ink2)', fontStyle: blocked ? 'italic' : 'normal', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+        rowStyle: { ...row, cursor: 'default', opacity: blocked ? 0.6 : 1 },
+        logoStyle: { flex: 'none', width: '34px', height: '34px', borderRadius: '9px', background: handle ? colour + '26' : 'var(--chip)', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+        iconStyle: { fontSize: '17px', color: handle ? colour : 'var(--ink2)' },
+        btn: blocked ? 'Manual' : handle ? 'Disconnect' : 'Connect',
+        tap: () => {
+          if (blocked) return;
+          this.setState(s => ({ connected: { ...s.connected, [id]: s.connected[id] ? undefined : 'nellharrow' } }));
+        },
+        btnStyle: {
+          flex: 'none', cursor: blocked ? 'default' : 'pointer', fontFamily: 'inherit', fontSize: '12px', fontWeight: 600, letterSpacing: '-0.005em',
+          padding: '7px 13px', borderRadius: '999px',
+          border: (handle && !blocked) || blocked ? '1px solid var(--rule)' : 'none',
+          background: handle || blocked ? 'transparent' : accent,
+          color: handle || blocked ? 'var(--ink2)' : '#fffefb'
+        },
+        showLead: !!handle && !blocked,
+        lead: () => this.setState(s => ({ muted: { ...s.muted, [id]: !s.muted[id] } })),
+        leadLabel: included ? 'Included in LivePulse' : 'Hidden from LivePulse',
+        leadIcon: included ? 'ph-fill ph-check-circle' : 'ph ph-circle',
+        leadIconStyle: { flex: 'none', fontSize: '14px', color: included ? accent : 'var(--ink2)' },
+        leadStyle: { display: 'flex', alignItems: 'center', gap: '8px', padding: '0 20px 10px', background: 'var(--surface)', cursor: 'pointer' }
+      };
+    });
+
+    const visRow = (key, title, sub, icon) => ({
+      title, sub, icon, iconStyle,
+      style: { ...row, opacity: on ? 1 : 0.45, pointerEvents: on ? 'auto' : 'none' },
+      tap: () => this.setState(s => ({ vis: { ...s.vis, [key]: !s.vis[key] } })),
+      ...this.sw(st.vis[key], accent)
+    });
+
+    const liveCount = CATS.filter(publishes).length;
+    const pulseValue = on ? (liveCount ? liveCount + ' live' : 'On') : 'Off';
+
+    return {
+      titleStyle: { fontFamily: 'Newsreader,serif', fontSize: '23px', fontWeight: 600, color: '#16150f', letterSpacing: '-0.015em' },
+      kickerStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '9.5px', letterSpacing: '0.1em', color: '#857f74', textTransform: 'uppercase' },
+      leadStyle: { fontSize: '12.5px', lineHeight: 1.55, color: '#5d574c', textWrap: 'pretty' },
+      capStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#857f74' },
+
+      frameStyle: { position: 'relative', width: '390px', height: '844px', flex: 'none', borderRadius: '52px', background: '#1c1a17', padding: '11px', boxShadow: '0 24px 60px rgba(30,25,18,.3),0 2px 6px rgba(0,0,0,.28)' },
+      screenStyle: { ...pal, position: 'absolute', inset: '11px', borderRadius: '41px', overflow: 'hidden', background: pal['--bg'], display: 'flex', flexDirection: 'column', fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif' },
+      statusStyle: { flex: 'none', height: '50px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', padding: '0 28px 5px', color: 'var(--ink)' },
+      backStyle: { width: '36px', height: '36px', flex: 'none', borderRadius: '50%', background: 'var(--chip)', color: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
+      navTitleStyle: { flex: 1, textAlign: 'center', fontFamily: 'Newsreader,serif', fontSize: '25px', fontWeight: 600, color: 'var(--ink)', letterSpacing: '-0.022em', lineHeight: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      pageStyle: { flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '30px' },
+      pushPageStyle: { flex: 1, minHeight: 0, overflowY: 'auto', paddingBottom: '30px', animation: 'lpPush .2s ease both' },
+      sectionLabelStyle: { padding: '16px 20px 6px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '8.5px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink2)' },
+      rowTitleStyle: { fontSize: '14.5px', fontWeight: 500, letterSpacing: '-0.012em', color: 'var(--ink)' },
+      rowSubStyle: { fontSize: '11.5px', lineHeight: 1.45, color: 'var(--ink2)', textWrap: 'pretty' },
+      footnoteStyle: { padding: '16px 20px 0', fontSize: '11px', lineHeight: 1.6, color: 'var(--ink2)', textWrap: 'pretty' },
+      catIntroStyle: { padding: '2px 20px 4px', fontSize: '12.5px', lineHeight: 1.55, color: 'var(--ink2)', textWrap: 'pretty' },
+
+      goBack: () => this.back(),
+      atSettings: nav === 'settings',
+      atConnections: nav === 'connections',
+      atCategory: nav === 'category',
+      navTitle: nav === 'settings' ? 'settings.' : nav === 'connections' ? 'connections.' : cat.name.toLowerCase() + '.',
+      catIntro: cat.blurb,
+      catNote: cat.note,
+
+      settingsGroups: [
+        { label: 'Account', rows: [
+          { title: 'Profile', sub: 'Name, bio, avatar and banner', icon: 'ph ph-user-circle', iconStyle, style: row, value: '', valueStyle: {}, tap: () => {} },
+          { title: 'Connections', sub: 'LivePulse, music, gaming, video and spoken audio', icon: 'ph ph-plugs-connected', iconStyle,
+            style: { ...row, background: 'var(--tint)' },
+            value: pulseValue,
+            valueStyle: { flex: 'none', fontFamily: "'IBM Plex Mono',monospace", fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', color: on ? accent : 'var(--ink2)' },
+            tap: () => this.go('connections') }
+        ] },
+        { label: 'Reading', rows: [
+          { title: 'Appearance', sub: 'Theme, type size and density', icon: 'ph ph-sun', iconStyle, style: row, value: '', valueStyle: {}, tap: () => {} },
+          { title: 'Filters', sub: 'Muted words, tags and accounts', icon: 'ph ph-funnel', iconStyle, style: row, value: '', valueStyle: {}, tap: () => {} }
+        ] },
+        { label: 'Posting', rows: [
+          { title: 'Composer', sub: 'Live preview, drafts, hashtag insights', icon: 'ph ph-pencil-simple', iconStyle, style: row, value: '', valueStyle: {}, tap: () => {} },
+          { title: 'Privacy', sub: 'Default visibility and who can reply', icon: 'ph ph-lock-simple', iconStyle, style: row, value: '', valueStyle: {}, tap: () => {} }
+        ] }
+      ],
+
+      categories: CATS.map(c => {
+        const n = this.connCount(c);
+        const a = ACTIVITY[c.id];
+        return {
+          name: c.name === 'Film and TV' ? 'Film & TV' : c.name,
+          icon: c.icon,
+          sub: n ? (publishes(c) ? c.verb + ' ' + a.target : a.target) : 'Nothing connected',
+          count: n ? n + ' linked' : '',
+          tap: () => this.go('category', c.id),
+          style: { ...row, opacity: on ? 1 : 0.5 },
+          iconWrapStyle: { flex: 'none', width: '34px', height: '34px', borderRadius: '9px', background: n ? accent + '26' : 'var(--chip)', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+          iconStyle: { fontSize: '17px', color: n ? accent : 'var(--ink2)' },
+          countStyle: { flex: 'none', fontFamily: "'IBM Plex Mono',monospace", fontSize: '9.5px', letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--ink2)' }
+        };
+      }),
+
+      accounts,
+      visRows: [
+        visRow('timeline', 'Show beside my posts', 'A small pulse line under your name in the timeline', 'ph ph-list-bullets'),
+        visRow('quiet', 'Pause while I post', 'Hides the pulse for an hour after you publish', 'ph ph-moon'),
+        visRow('history', 'Keep an Activity tab', 'Adds an Activity tab to your profile', 'ph ph-clock-counter-clockwise')
+      ],
+
+      pulseOn: on,
+      togglePulse: () => this.setState(s => ({ pulse: !s.pulse })),
+      pulseCardStyle: { margin: '0 16px', padding: '15px', borderRadius: '20px', background: 'var(--surface)', border: '1px solid var(--rule)', display: 'flex', flexDirection: 'column', gap: '13px' },
+      pulseSwitchStyle: pulseSw.switchStyle,
+      pulseKnobStyle: pulseSw.knobStyle,
+      pulseMarkStyle: { flex: 'none', width: '34px', height: '34px', borderRadius: '50%', background: on ? accent + '26' : 'var(--chip)', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+      pulseDotStyle: { width: '9px', height: '9px', borderRadius: '50%', background: on ? accent : 'var(--ink2)', animation: on ? 'lpPulse 2s ease-in-out infinite' : 'none' },
+      cardTitleStyle: { fontFamily: 'Newsreader,serif', fontSize: '19px', fontWeight: 600, letterSpacing: '-0.018em', color: 'var(--ink)', lineHeight: 1.1 },
+      cardSubStyle: { fontSize: '12px', lineHeight: 1.5, color: 'var(--ink2)', textWrap: 'pretty' },
+
+      nowRowStyle: { display: 'flex', alignItems: 'center', gap: '11px', padding: '10px 11px', borderRadius: '14px', background: 'var(--tint)', border: '1px solid var(--hair)', animation: 'lpRise .2s ease both' },
+      profilePulseStyle: { display: 'flex', alignItems: 'center', gap: '11px', padding: '10px 11px', borderRadius: '14px', background: 'var(--surface)', border: '1px solid var(--rule)', animation: 'lpRise .2s ease both' },
+      liveRows: CATS.filter(publishes).map((c, i, arr) => {
+        const a = ACTIVITY[c.id];
+        const art = this.art(a.hue, a.s, 44);
+        const colour = PILL[a.s] || SERV[a.s][1];
+        return {
+          verbLine: c.verb + ' ' + a.target,
+          title: a.title, meta: a.meta,
+          ...art,
+          rowStyle: { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', borderTop: i === 0 ? 'none' : '1px solid var(--hair)' },
+          slideRowStyle: { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px' },
+          hasJoin: !!a.join,
+          joinLabel: a.join,
+          joinIcon: SERV[a.s][0],
+          joinStyle: { flex: 'none', display: 'flex', alignItems: 'center', gap: '6px', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: '13px', fontWeight: 600, letterSpacing: '-0.01em', minHeight: '44px', padding: '11px 17px', borderRadius: '999px', background: colour, color: '#fff' },
+          joinIconStyle: { fontSize: '14px', lineHeight: 1 }
+        };
+      }),
+      isStacked: (st.display ?? 'Carousel') === 'Stacked',
+      isCarousel: (st.display ?? 'Carousel') === 'Carousel' && liveCount > 0,
+      carouselCount: liveCount,
+      carouselViewportStyle: { overflow: 'hidden', borderRadius: '18px', background: 'var(--surface)', border: '1px solid var(--rule)' },
+      carouselTrackStyle: {
+        display: 'flex', width: (liveCount || 1) * 100 + '%',
+        transform: 'translateX(-' + (liveCount ? (st.slide % liveCount) * (100 / liveCount) : 0) + '%)',
+        transition: 'transform .52s cubic-bezier(.4,.02,.2,1)'
+      },
+      slideStyle: { flex: 'none', width: (100 / (liveCount || 1)) + '%' },
+      dotsStyle: { display: 'flex', justifyContent: 'center', gap: '5px', paddingTop: '7px' },
+      dots: Array.from({ length: liveCount }, (_, i) => ({
+        style: {
+          width: (liveCount ? (st.slide % liveCount) : 0) === i ? '15px' : '5px', height: '5px', borderRadius: '99px',
+          background: (liveCount ? (st.slide % liveCount) : 0) === i ? accent : 'var(--rule)',
+          transition: 'width .32s ease, background .32s ease'
+        }
+      })),
+      displayRow: {
+        title: 'Presence layout', sub: 'Stacked shows every live source at once. Carousel cycles one at a time.',
+        icon: 'ph ph-squares-four', iconStyle,
+        style: { ...row, opacity: on ? 1 : 0.45, pointerEvents: on ? 'auto' : 'none' },
+        options: ['Stacked', 'Carousel'].map(o => ({
+          label: o,
+          tap: () => this.setState({ display: o, slide: 0 }),
+          style: {
+            padding: '6px 11px', borderRadius: '8px', cursor: 'pointer', fontSize: '12px',
+            fontWeight: (st.display ?? 'Carousel') === o ? 600 : 400, letterSpacing: '-0.01em',
+            color: (st.display ?? 'Carousel') === o ? 'var(--ink)' : 'var(--ink2)',
+            background: (st.display ?? 'Carousel') === o ? 'var(--surface)' : 'transparent'
+          }
+        })),
+        wrapStyle: { flex: 'none', display: 'flex', gap: '3px', padding: '3px', borderRadius: '11px', background: 'var(--chip)' }
+      },
+      profileCaption: 'Profile · ' + ((st.display ?? 'Carousel') === 'Stacked' ? 'stacked' : 'carousel'),
+
+      previewCardStyle: { borderRadius: '14px', background: 'var(--tint)', border: '1px solid var(--hair)', overflow: 'hidden', animation: 'lpRise .2s ease both' },
+      liveCardStyle: { borderRadius: '18px', background: 'var(--surface)', border: '1px solid var(--rule)', overflow: 'hidden', animation: 'lpRise .2s ease both' },
+      verbLineStyle: { fontSize: '11.5px', color: 'var(--ink2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      liveTitleStyle: { fontSize: '14.5px', fontWeight: 600, letterSpacing: '-0.012em', color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      liveMetaStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '10.5px', color: 'var(--ink2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+
+      nowKickerStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '8px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink2)' },
+      nowTitleStyle: { fontSize: '13.5px', fontWeight: 600, letterSpacing: '-0.01em', color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      nowSubStyle: { fontSize: '11.5px', color: 'var(--ink2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+      eqStyle: { flex: 'none', display: 'flex', alignItems: 'flex-end', gap: '2px', height: '9px' },
+      eqBars: [0, 1, 2].map(i => ({
+        style: { width: '2px', height: '9px', borderRadius: '1px', background: accent, transformOrigin: 'bottom', animation: 'lpBar ' + (0.8 + i * 0.22) + 's ease-in-out infinite', animationDelay: i * 0.14 + 's' }
+      })),
+
+      liveCards: CATS.map(c => {
+        const a = ACTIVITY[c.id];
+        const art = this.art(a.hue, a.s);
+        return {
+          verb: c.verb + ' ' + a.target, icon: c.icon, title: a.title, sub: a.meta, ago: publishes(c) ? 'live' : a.ago,
+          isLead: publishes(c),
+          cardStyle: { margin: '10px 16px 0', padding: '13px 14px', borderRadius: '18px', background: 'var(--surface)', border: publishes(c) ? '1px solid ' + accent : '1px solid var(--rule)', display: 'flex', flexDirection: 'column', gap: '11px', opacity: publishes(c) ? 1 : 0.62 },
+          iconStyle: { flex: 'none', fontSize: '15px', color: publishes(c) ? accent : 'var(--ink2)' },
+          agoStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', letterSpacing: '0.06em', color: publishes(c) ? accent : 'var(--ink2)' },
+          pipStyle: { flex: 'none', width: '7px', height: '7px', borderRadius: '50%', background: accent, animation: 'lpPulse 2s ease-in-out infinite' },
+          ...art
+        };
+      }),
+
+      bannerStyle: { height: '124px', flex: 'none', background: this.photo('1519681393784-d120267933ba', 800) },
+      bigAvatarStyle: { width: '76px', height: '76px', flex: 'none', borderRadius: '50%', border: '3px solid var(--bg)', background: this.photo('1494790108377-be9c29b29330', 220) },
+      smallAvatarStyle: { width: '34px', height: '34px', flex: 'none', borderRadius: '50%', background: this.photo('1494790108377-be9c29b29330', 140) },
+      followIcon: 'ph ' + (['ph-user-plus', 'ph-user-check', 'ph-users'][st.follow || 0]),
+      followLabel: ['Follow', 'Following', 'Friends'][st.follow || 0],
+      followTap: () => this.setState(s => ({ follow: ((s.follow || 0) + 1) % 3 })),
+      followBtnStyle: (() => {
+        const f = st.follow || 0;
+        return { border: '1px solid ' + (f ? accent : 'var(--rule)'), cursor: 'pointer', background: f ? 'color-mix(in oklab, ' + accent + ' 26%, transparent)' : 'var(--surface)', color: f ? accent : 'var(--ink)', borderRadius: '50%', width: '38px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'background .18s ease, color .18s ease, border-color .18s ease' };
+      })(),
+      iconBtnStyle: { border: '1px solid var(--rule)', cursor: 'pointer', background: 'var(--surface)', color: 'var(--ink)', borderRadius: '50%', width: '38px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+      nameStyle: { fontFamily: 'Newsreader,serif', fontSize: '25px', fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--ink)', lineHeight: 1.1 },
+      handleStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', color: 'var(--ink2)' },
+      bioStyle: { fontSize: '14px', lineHeight: 1.55, color: 'var(--ink)', textWrap: 'pretty' },
+      statNumStyle: { fontSize: '14px', fontWeight: 600, color: 'var(--ink)', letterSpacing: '-0.01em' },
+      statLabelStyle: { fontSize: '12px', color: 'var(--ink2)' },
+      stats: [{ n: '284', label: 'posts' }, { n: '1,902', label: 'followers' }, { n: '311', label: 'following' }],
+      tabs: ['Posts', 'Replies', 'Media', 'Activity'].map((label, i) => ({
+        label,
+        style: { padding: '6px 12px', borderRadius: '999px', fontSize: '12.5px', fontWeight: i === 0 ? 600 : 400, letterSpacing: '-0.01em', color: i === 0 ? 'var(--ink)' : 'var(--ink2)', background: i === 0 ? 'var(--chip)' : 'transparent' }
+      })),
+      postNameStyle: { fontSize: '13.5px', fontWeight: 600, color: 'var(--ink)', letterSpacing: '-0.01em' },
+      postTimeStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '10px', color: 'var(--ink2)' },
+      postBodyStyle: { fontSize: '14px', lineHeight: 1.55, color: 'var(--ink)', textWrap: 'pretty' }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-14.css" rel="stylesheet">
+<style>
+html,body{background:#dedad2}body{margin:0;min-height:100%;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#6364ff;text-decoration:none}a:hover{color:#4f50d6}
+</style>
+</helmet>
+<section style="min-height:100vh;padding:44px 40px 80px;display:flex;flex-direction:column;gap:40px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#16150f">
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;max-width:1500px">
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:640px">
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <span style="font-family:Newsreader,serif;font-size:26px;font-weight:600;letter-spacing:-0.015em">Paper</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74">Onboarding · every screen</span>
+      </div>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#5d584f;text-wrap:pretty">Both flows laid out step by step. Flow A is a turn 1 option from <a href="Onboarding.dc.html">Onboarding</a>; pick which one below. Flow B is <a href="Onboarding Guided.dc.html">Onboarding Guided</a>, including its sheets and the notification prompt. Each screen is live, so it stays in sync with the source files.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;background:#cec9bf;border-radius:9px;padding:2px">
+        <sc-for list="{{ flowOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      </div>
+      <div style="display:flex;background:#cec9bf;border-radius:9px;padding:2px">
+        <sc-for list="{{ osOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      </div>
+      <div style="display:flex;background:#cec9bf;border-radius:9px;padding:2px">
+        <sc-for list="{{ themeOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div id="flow-b" style="display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;align-items:baseline;gap:12px;border-top:1px solid #c4beb2;padding-top:16px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;background:#16150f;color:#f2f0ea;border-radius:6px;padding:3px 7px">Flow B</span>
+      <span style="font-family:Newsreader,serif;font-size:24px;font-weight:500;letter-spacing:-0.01em">Guided, four chapters</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74">{{ countB }}</span>
+    </div>
+    <sc-for list="{{ lanesB }}" as="ln" hint-placeholder-count="2">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74">{{ ln.name }}</span>
+        <div style="display:flex;flex-wrap:wrap;gap:28px 22px">
+          <sc-for list="{{ ln.shots }}" as="s" hint-placeholder-count="6">
+            <div style="display:flex;flex-direction:column;gap:8px;width:192px">
+              <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#857f74">{{ s.n }}</span><span style="font-size:13px;font-weight:600">{{ s.label }}</span></div>
+              <div style="zoom:0.5;pointer-events:auto">
+                <dc-import name="Onboarding Guided" bare="{{ true }}" os="{{ s.os }}" theme="{{ s.theme }}" lane="{{ s.lane }}" step="{{ s.step }}" overlay="{{ s.overlay }}" hint-size="382px,800px"></dc-import>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div id="flow-a" style="display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;align-items:baseline;gap:12px;border-top:1px solid #c4beb2;padding-top:16px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;background:#16150f;color:#f2f0ea;border-radius:6px;padding:3px 7px">Flow A</span>
+      <span style="font-family:Newsreader,serif;font-size:24px;font-weight:500;letter-spacing:-0.01em">{{ titleA }}</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74">{{ countA }}</span>
+    </div>
+    <sc-for list="{{ lanesA }}" as="ln" hint-placeholder-count="3">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74">{{ ln.name }}</span>
+        <div style="display:flex;flex-wrap:wrap;gap:28px 22px">
+          <sc-for list="{{ ln.shots }}" as="s" hint-placeholder-count="8">
+            <div style="display:flex;flex-direction:column;gap:8px;width:192px">
+              <div style="display:flex;align-items:baseline;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#857f74">{{ s.n }}</span><span style="font-size:13px;font-weight:600">{{ s.label }}</span></div>
+              <div style="zoom:0.5">
+                <dc-import name="Onboarding" bare="{{ true }}" flow="{{ s.flow }}" os="{{ s.os }}" theme="{{ s.theme }}" lane="{{ s.lane }}" step="{{ s.step }}" hint-size="382px,800px"></dc-import>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;os&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ios&quot;,&quot;android&quot;],&quot;default&quot;:&quot;ios&quot;,&quot;tsType&quot;:&quot;'ios' | 'android'&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dim&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light' | 'dim' | 'dark'&quot;},&quot;flowA&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;,&quot;d&quot;],&quot;default&quot;:&quot;a&quot;,&quot;tsType&quot;:&quot;'a' | 'b' | 'c' | 'd'&quot;,&quot;section&quot;:&quot;Flow A source&quot;}}">
+class Component extends DCLogic {
+  state = {};
+  FLOWS_A = { a: ['apple', 'Setup Assistant, “Hello” welcome'], b: ['apple', 'Setup Assistant, masthead welcome'], c: ['bsky', 'Two doors (Bluesky)'], d: ['masto', 'Home first (Mastodon)'] };
+  LANES_A = {
+    apple: [['Sign in', ['welcome', 'home', 'id', 'pw', 'code', 'accounts', 'notify', 'done']], ['Create', ['welcome', 'home', 'rules', 'acct', 'handle', 'verify', 'profile', 'interests', 'people', 'topics', 'notify', 'done']], ['Return', ['back', 'done']]],
+    bsky: [['Sign in', ['welcome', 'bchoose', 'blogin', 'accounts', 'notify', 'done']], ['Create', ['welcome', 'rules', 'acct', 'handle', 'verify', 'profile', 'interests', 'people', 'topics', 'notify', 'done']], ['Return', ['back', 'done']]],
+    masto: [['Sign in', ['welcome', 'mlogin', 'accounts', 'notify', 'done']], ['Create', ['welcome', 'pick', 'rules', 'mreg', 'verify', 'profile', 'interests', 'people', 'topics', 'notify', 'done']], ['Return', ['back', 'done']]]
+  };
+  LBL_A = { back: 'Welcome back', welcome: 'Welcome', home: 'Home', id: 'Handle', pw: 'Password', code: 'Code', accounts: 'Accounts', notify: 'Alerts', done: 'Done', rules: 'Rules', acct: 'Account', handle: 'Username', verify: 'Verify', profile: 'Profile', interests: 'Interests', people: 'People', topics: 'Feeds', bchoose: 'Saved', blogin: 'Form', mlogin: 'Server', pick: 'Pick home', mreg: 'Register' };
+  LANES_B = [['Create', ['cover', 'welcome', 'type', 'interests', 'home', 'you', 'account', 'verify', 'feed', 'touches', 'done']], ['Sign in', ['cover', 'welcome', 'signin', 'pw', 'done']]];
+  LBL_B = { cover: 'Cover', welcome: 'Welcome', type: 'Account type', interests: 'Interests', home: 'Home', you: 'You', account: 'Details', verify: 'Verify', feed: 'Feed', touches: 'Touches', done: 'Done', signin: 'Handle', pw: 'Password' };
+  EXTRA_B = { home: [['host', 'Home · server sheet'], ['learn', 'Home · explainer']], touches: [['notify', 'Notification prompt']] };
+  renderVals() {
+    const os = this.state.os || this.props.os || 'ios', theme = this.state.theme || this.props.theme || 'light', fa = this.state.flowA || this.props.flowA || 'a';
+    const seg = on => ({ border: 'none', cursor: 'pointer', borderRadius: '7px', padding: '6px 12px', fontSize: '12.5px', fontWeight: 600, fontFamily: 'inherit', background: on ? '#fffefb' : 'transparent', color: on ? '#16150f' : '#5d584f', boxShadow: on ? '0 1px 2px rgba(0,0,0,.12)' : 'none' });
+    const pad = n => String(n).padStart(2, '0');
+    let nb = 0;
+    const lanesB = this.LANES_B.map(([name, steps], lane) => ({ name, shots: steps.flatMap((s, step) => {
+      if (lane > 0 && s === 'welcome') return [];
+      const base = { os, theme, lane, step, overlay: null };
+      return [{ ...base, label: this.LBL_B[s] }, ...(lane === 0 ? (this.EXTRA_B[s] || []) : []).map(([ov, label]) => ({ ...base, overlay: ov, label }))].map(x => ({ ...x, n: pad(++nb) }));
+    }) }));
+    let na = 0;
+    const [style, titleA] = this.FLOWS_A[fa];
+    const lanesA = this.LANES_A[style].map(([name, steps], lane) => ({ name, shots: steps.flatMap((s, step) => {
+      if ((lane > 0 && s === 'welcome') || (name === 'Return' && s === 'done')) return [];
+      return [{ flow: fa, os, theme, lane, step, label: this.LBL_A[s], n: pad(++na) }];
+    }) }));
+    return {
+      lanesA, lanesB, titleA: '1' + fa + ' · ' + titleA, countA: na + ' screens', countB: nb + ' screens',
+      flowOpts: ['a', 'b', 'c', 'd'].map(k => ({ label: 'A = 1' + k, pick: () => this.setState({ flowA: k }), style: seg(fa === k) })),
+      osOpts: [['ios', 'iOS'], ['android', 'Android']].map(([k, l]) => ({ label: l, pick: () => this.setState({ os: k }), style: seg(os === k) })),
+      themeOpts: [['light', 'Light'], ['dim', 'Dim'], ['dark', 'Dark']].map(([k, l]) => ({ label: l, pick: () => this.setState({ theme: k }), style: seg(theme === k) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
