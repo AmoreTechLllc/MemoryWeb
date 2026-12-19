@@ -8,6 +8,7 @@ import "@fontsource/ibm-plex-mono/500.css";
 import "material-symbols/rounded.css";
 import "framework7-icons/css/framework7-icons.css";
 import "./index.css";
+import "./f7-paper.css";
 import App from "./App.tsx";
 
 const interfaceFontChoices = ["system", "inter", "hanken", "instrument"];

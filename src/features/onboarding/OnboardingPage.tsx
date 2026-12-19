@@ -523,7 +523,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
             {step === "home" && (mode !== "new" || network === "paper") && <span className="mb-[10px] grid h-[72px] w-[72px] place-items-center rounded-[17px] bg-accent font-serif text-[44px] font-semibold text-white">P</span>}
             {step === "id" && <span className={`mb-[10px] grid h-[72px] w-[72px] place-items-center rounded-full text-white ${network === "paper" ? "bg-accent font-serif text-[42px] font-semibold" : network === "atmo" ? "bg-[#0a7aff]" : "bg-[#6364ff]"}`}>{network === "paper" ? "P" : <img src={networkInfo[network].logo} alt="" className="h-10 w-10 object-contain"/>}</span>}
             {step === "signin" && detectedIdentity && <span className={`mb-[10px] grid h-[58px] w-[58px] place-items-center rounded-full text-white ${detectedIdentity.network === "paper" ? "bg-accent font-serif text-[31px] font-semibold" : detectedIdentity.network === "atmo" ? "bg-[#0a7aff]" : "bg-[#6364ff]"}`}>{detectedIdentity.network === "paper" ? "P" : <img src={networkInfo[detectedIdentity.network].logo} alt="" className="h-8 w-8 object-contain"/>}</span>}
-            {headingIcons[step] && <Icon name={headingIcons[step]!} size={ios ? 58 : 34} filled={step === "done"} className="mb-[10px] text-accent"/>}
+            {headingIcons[step] && <Icon name={headingIcons[step]!} size={ios ? 58 : 34} className="mb-[10px] text-accent"/>}
             {mode === "new" && <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">{chapterNames[onboardingChapter]} · {onboardingChapter + 1} of 4</span>}
             <h1 style={titleStyle}>{title[step]}</h1>
             <p className="mt-2 max-w-[320px] text-ink2" style={bodyStyle}>{description[step]}</p>

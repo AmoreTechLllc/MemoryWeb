@@ -15,7 +15,7 @@ function read(): ThemePick {
 
 function apply(pick: ThemePick, systemDark = false) {
   const effective = pick === 'system' ? (systemDark ? 'dim' : 'light') : pick
-  document.documentElement.classList.toggle('dark', effective === 'dark')
+  document.documentElement.classList.toggle('dark', effective !== 'light')
   document.documentElement.classList.toggle('dim', effective === 'dim')
   const background = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', background)

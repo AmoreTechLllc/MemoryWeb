@@ -95,11 +95,15 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 1800);
   };
-  useEffect(() => {
-    if (!apiProfile || !session) return;
-    setDisplayName(currentProfileName(apiProfile, session));
-    setBio(actorText(apiProfile.summary));
-  }, [apiProfile, session]);
+  // Fill the form whenever a new profile arrives from the API
+  const [lastApiProfile, setLastApiProfile] = useState<typeof apiProfile>(null);
+  if (apiProfile !== lastApiProfile) {
+    setLastApiProfile(apiProfile);
+    if (apiProfile && session) {
+      setDisplayName(currentProfileName(apiProfile, session));
+      setBio(actorText(apiProfile.summary));
+    }
+  }
   useEffect(() => subscribeLivePulse(() => { setConnectedSources(getLivePulseSources()); setHiddenPulseSources(getLivePulseHiddenSources()); setPulseEnabled(localStorage.getItem("paper-livepulse-enabled") !== "off"); setPulseLayout(localStorage.getItem("paper-livepulse-layout") ?? "card"); }), []);
   const shareProfile = async () => {
     const url = window.location.href;

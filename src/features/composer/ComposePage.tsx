@@ -250,7 +250,11 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [authorEditorOpen, setAuthorEditorOpen] = useState(false);
   const replyDefault = useStoredSetting("paper-reply-default", "Anyone");
   const [canReply, setCanReply] = useState(replyDefault);
-  useEffect(() => setCanReply(replyDefault), [replyDefault]);
+  const [lastReplyDefault, setLastReplyDefault] = useState(replyDefault);
+  if (replyDefault !== lastReplyDefault) {
+    setLastReplyDefault(replyDefault);
+    setCanReply(replyDefault);
+  }
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [livePreview, setLivePreview] = useState(true);
   const [keepUnsent, setKeepUnsent] = useState(true);

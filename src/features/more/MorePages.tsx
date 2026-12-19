@@ -41,7 +41,8 @@ function SettingsOverlay({ title, onBack, children, titleSize = 23 }: { title: s
   );
 }
 
-function useStoredSet(key: string, initial: string[] = []) {
+function useStoredSet(key: string, initialValues: string[] = []) {
+  const [initial] = useState(initialValues);
   const [values, setValues] = useState<string[]>(() => {
     try {
       const stored: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
@@ -62,7 +63,7 @@ function useStoredSet(key: string, initial: string[] = []) {
     };
     window.addEventListener("paper-settings-change", refresh);
     return () => window.removeEventListener("paper-settings-change", refresh);
-  }, [key]);
+  }, [key, initial]);
 
   useEffect(() => {
     try {
