@@ -3,7 +3,7 @@ import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
 import { signIn, signUp } from "../../lib/api/auth";
 import { saveApiSession } from "../../lib/api/session";
-import { updateCurrentProfile } from "../../lib/api/profile";
+import { invalidateCurrentProfile, updateCurrentProfile } from "../../lib/api/profile";
 import {
   completeOnboarding,
   confirmEmailCode,
@@ -12,6 +12,7 @@ import {
   saveOnboardingPreferences,
   saveSafetyChoices,
   sendEmailCode,
+  uploadProfileImage,
   type FollowSuggestion,
   type OnboardingPreferences,
 } from "../../lib/api/onboarding";
@@ -71,6 +72,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [bio, setBio] = useState("");
   const [profilePhoto, setProfilePhoto] = useState("");
   const [profileHeader, setProfileHeader] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [headerFile, setHeaderFile] = useState<File | null>(null);
   const [code, setCode] = useState("");
   const [codeStatus, setCodeStatus] = useState<"idle" | "sending" | "sent" | "checking" | "failed">("idle");
   const [codeMessage, setCodeMessage] = useState("");
@@ -193,7 +196,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const startCreate = () => {
     setMode("new"); setLearnHomeOpen(false);
     setAuthError("");
-    setHandle(""); setPassword(""); setEmail(""); setNewPassword(""); setUsername(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setCode("");
+    setHandle(""); setPassword(""); setEmail(""); setNewPassword(""); setUsername(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setPhotoFile(null); setHeaderFile(null); setCode("");
     setCodeStatus("idle"); setCodeMessage(""); setMaskedEmail("");
     setLanguage("English"); setSelectedRegions([]); setSelectedInterests([]); setSelectedPeople([]); setFollowedPeople([]); setSuggestionResult(null); setSaveNotice("");
     setNotificationPrefs({ replies: true, followers: true, requests: false, likes: false });
@@ -273,7 +276,13 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       setStep("verify");
       void requestCode();
       setProfileSyncStatus("saving");
-      void updateCurrentProfile({ name: name.trim() || username.trim(), summary: bio.trim() })
+      // One after another: each step reads the profile the one before it saved.
+      void (async () => {
+        await updateCurrentProfile({ name: name.trim() || username.trim(), summary: bio.trim() });
+        if (photoFile) await uploadProfileImage("icon", photoFile);
+        if (headerFile) await uploadProfileImage("image", headerFile);
+        invalidateCurrentProfile();
+      })()
         .then(() => setProfileSyncStatus(null))
         .catch(() => setProfileSyncStatus("failed"));
     } catch (error) {
@@ -520,14 +529,14 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               <div className="flex w-full flex-col gap-3">
                 <label className="relative grid aspect-[3/1] w-full cursor-pointer place-items-center overflow-hidden rounded-[14px] border border-rule bg-surface text-[13px] text-ink2">
                   {profileHeader ? <img src={profileHeader} alt="Profile header preview" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex items-center gap-2"><Icon name="image" size={19}/>Add a header</span>}
-                  <input type="file" accept="image/*" aria-label="Upload profile header" className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => { const file = e.target.files?.[0]; if (file) { if (profileHeader) URL.revokeObjectURL(profileHeader); setProfileHeader(URL.createObjectURL(file)); } }} />
+                  <input type="file" accept="image/avif,image/gif,image/jpeg,image/png,image/webp" aria-label="Upload profile header" className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => { const file = e.target.files?.[0]; if (file) { if (profileHeader) URL.revokeObjectURL(profileHeader); setProfileHeader(URL.createObjectURL(file)); setHeaderFile(file); } }} />
                 </label>
                 <div className="flex items-center gap-3">
                   <label className="relative grid h-14 w-14 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full border border-rule bg-surface text-ink2">
                     {profilePhoto ? <img src={profilePhoto} alt="Profile photo preview" className="absolute inset-0 h-full w-full object-cover" /> : <Icon name="camera" size={20}/>}
-                    <input type="file" accept="image/*" aria-label="Upload profile photo" className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => { const file = e.target.files?.[0]; if (file) { if (profilePhoto) URL.revokeObjectURL(profilePhoto); setProfilePhoto(URL.createObjectURL(file)); } }} />
+                    <input type="file" accept="image/avif,image/gif,image/jpeg,image/png,image/webp" aria-label="Upload profile photo" className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => { const file = e.target.files?.[0]; if (file) { if (profilePhoto) URL.revokeObjectURL(profilePhoto); setProfilePhoto(URL.createObjectURL(file)); setPhotoFile(file); } }} />
                   </label>
-                  <span className="text-[12px] text-ink2">Photo and header are optional. For now they show only here: you can add them from Edit profile once photo uploads are ready.</span>
+                  <span className="text-[12px] text-ink2">Photo and header are optional. They go on your public profile.</span>
                 </div>
               </div>
               <input autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); if (!usernameEdited) setUsername(e.target.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 20)); }} placeholder="Name" className={fieldClass}/>

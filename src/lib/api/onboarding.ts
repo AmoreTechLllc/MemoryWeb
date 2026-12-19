@@ -71,3 +71,10 @@ export async function fetchFollowSuggestions(interests: string[]) {
 export function followActor(objectUri: string) {
   return apiRequest<{ followed: boolean }>("follows", { method: "POST", body: JSON.stringify({ objectUri }) });
 }
+
+/** Sets the profile photo (icon) or header (image): Memory puts it in the account's Pod and on the public profile. */
+export function uploadProfileImage(kind: "icon" | "image", file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return apiRequest<Record<string, unknown>>(`profile/images/${kind}`, { method: "POST", body: form });
+}
