@@ -26,15 +26,29 @@ export type OnboardingPreferences = {
 
 export type SafetyChoices = { sensitiveMedia: "blur" | "show" | "hide"; keywordFilters: string[] };
 
+/** An interest onboarding offers, with the hashtags following it brings in. */
+export type Interest = { id: string; label: string; tags: string[] };
+
 export type FollowSuggestion = {
-  id: number;
-  interest: string;
-  actorUri: string;
-  name: string | null;
+  protocol: "ap" | "at";
+  /** null for an account Memory can't follow yet (an ATProto account without an ActivityPub address). */
+  actorUri: string | null;
+  did: string | null;
   handle: string | null;
+  name: string | null;
   avatarUrl: string | null;
   note: string | null;
+  reason: "featured_tag" | "posts_tag" | "popular" | "directory";
+  tags: string[];
 };
+
+/** A suggestion that POST /follows can follow. */
+export type FollowableSuggestion = FollowSuggestion & { actorUri: string };
+
+export async function fetchInterests() {
+  const result = await apiRequest<{ interests: Interest[] }>("onboarding/interests");
+  return result.interests;
+}
 
 export function sendEmailCode() {
   return apiRequest<EmailVerification>("onboarding/email/send", { method: "POST", body: JSON.stringify({}) });
@@ -65,7 +79,8 @@ export function completeOnboarding() {
 export async function fetchFollowSuggestions(interests: string[]) {
   const query = interests.length ? `?interests=${encodeURIComponent(interests.join(","))}` : "";
   const result = await apiRequest<{ accounts: FollowSuggestion[] }>(`onboarding/suggestions${query}`);
-  return result.accounts;
+  // Following an ATProto-only account from Memory isn't built yet, so only followable accounts are offered.
+  return result.accounts.filter((account): account is FollowableSuggestion => Boolean(account.actorUri));
 }
 
 export function followActor(objectUri: string) {

@@ -13,9 +13,8 @@ import {
   saveSafetyChoices,
   sendEmailCode,
   uploadProfileImage,
-  type FollowSuggestion,
-  type OnboardingPreferences,
-} from "../../lib/api/onboarding";
+  type FollowableSuggestion,
+  type OnboardingPreferences, fetchInterests, type Interest } from "../../lib/api/onboarding";
 import { useTheme } from "../../theme/themeContext";
 
 type Step = "cover" | "welcome" | "signin" | "password" | "account" | "verify" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
@@ -34,7 +33,6 @@ function outsideAddress(value: string): string | null {
   return account.endsWith(`.${ACCOUNT_DOMAIN}`) ? null : account.split(".").slice(1).join(".");
 }
 
-const interests = ["Photography", "Science", "Books & Literature", "TV & Film", "Music", "Sports", "Food", "Climate", "Design", "Politics", "Art", "Tech", "NBA", "NFL", "Parenting", "Anime", "AI", "World News", "Apple", "Console Gaming", "PC Gaming", "Open Source", "K-Pop", "Entertainment", "Fashion", "Leisure & Travel", "Fitness", "Mental Health", "Pets & Wildlife", "Academia", "Business & Finance", "Cars & EVs", "Crafts & DIY", "History", "Beauty", "Social Media", "Open Social Web", "WWE"];
 const languageCodes: Record<string, string> = { English: "en", "Espa\u00f1ol": "es", "Fran\u00e7ais": "fr", Deutsch: "de", "Portugu\u00eas": "pt", "日本語": "ja" };
 const regionCodes: Record<string, string> = { Europe: "europe", "North America": "north_america", "Latin America": "south_america", Asia: "asia", Africa: "africa", Oceania: "oceania" };
 
@@ -79,9 +77,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [codeMessage, setCodeMessage] = useState("");
   const [maskedEmail, setMaskedEmail] = useState("");
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [interestOptions, setInterestOptions] = useState<Interest[] | null>(null);
+  const [interestsFailed, setInterestsFailed] = useState(false);
+  const [interestsAttempt, setInterestsAttempt] = useState(0);
   const [language, setLanguage] = useState("English");
   const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
-  const [suggestionResult, setSuggestionResult] = useState<{ key: string; accounts: FollowSuggestion[]; failed: boolean } | null>(null);
+  const [suggestionResult, setSuggestionResult] = useState<{ key: string; accounts: FollowableSuggestion[]; failed: boolean } | null>(null);
   const [selectedPeople, setSelectedPeople] = useState<string[]>([]);
   const [followedPeople, setFollowedPeople] = useState<string[]>([]);
   const [saveNotice, setSaveNotice] = useState("");
@@ -123,7 +124,17 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     if (profileHeader) URL.revokeObjectURL(profileHeader);
   }, [profilePhoto, profileHeader]);
 
-  // Suggestions are the accounts Memory's admins chose for these interests.
+  // The interests come from Memory, each standing for the hashtags it follows.
+  useEffect(() => {
+    if (interestOptions) return;
+    let cancelled = false;
+    fetchInterests()
+      .then((items) => { if (!cancelled) { setInterestOptions(items); setInterestsFailed(false); } })
+      .catch(() => { if (!cancelled) setInterestsFailed(true); });
+    return () => { cancelled = true; };
+  }, [interestOptions, interestsAttempt]);
+
+  // Suggestions come from people who feature or post the interests' hashtags, and popular accounts, each opted in to being found.
   useEffect(() => {
     if (step !== "feed" || mode !== "new" || !suggestionKey) return;
     let cancelled = false;
@@ -554,10 +565,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               </div>
               <p className="mb-2 text-[11px] font-mono uppercase tracking-[0.08em] text-ink2">Interests</p>
               <div className="mb-5 flex flex-wrap justify-center gap-[7px]">
-              {interests.map((item) => {
-                const selected = selectedInterests.includes(item);
-                return <button key={item} type="button" onClick={() => toggle(item, selectedInterests, setSelectedInterests)} className={`min-h-[38px] rounded-full border px-[14px] text-[14px] font-medium transition-colors ${selected ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{item}</button>;
+              {interestOptions?.map((item) => {
+                const selected = selectedInterests.includes(item.id);
+                return <button key={item.id} type="button" aria-pressed={selected} onClick={() => toggle(item.id, selectedInterests, setSelectedInterests)} className={`min-h-[38px] rounded-full border px-[14px] text-[14px] font-medium transition-colors ${selected ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{item.label}</button>;
               })}
+              {!interestOptions && !interestsFailed && <p role="status" className="text-[13px] text-ink2">Loading topics…</p>}
+              {!interestOptions && interestsFailed && <p role="status" className="text-[13px] text-ink2">Topics didn’t load. <button type="button" onClick={() => { setInterestsFailed(false); setInterestsAttempt((value) => value + 1); }} className="font-semibold text-accent">Try again</button></p>}
               </div>
             </>}
             {step === "feed" && <>
@@ -568,7 +581,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
                 </div>
                 <div className="flex gap-1" role="progressbar" aria-label="Timeline activity" aria-valuemin={0} aria-valuemax={3} aria-valuenow={feedLevel}>{[0, 1, 2].map((level) => <span key={level} className={`h-1 flex-1 rounded-full ${level < feedLevel ? "bg-accent" : "bg-rule"}`} />)}</div>
               </section>
-              {selectedInterests.length === 0 ? <><p className="mb-3 text-[13px] text-ink2">Pick a few topics to see people suggested for you.</p><div className="flex flex-wrap gap-[7px]">{interests.map((item) => { const selected = selectedInterests.includes(item); return <button key={item} type="button" onClick={() => toggle(item, selectedInterests, setSelectedInterests)} className={`min-h-[36px] rounded-full border px-3 text-[13px] ${selected ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{item}</button>; })}</div></> : <>
+              {selectedInterests.length === 0 ? <><p className="mb-3 text-[13px] text-ink2">Pick a few topics to see people suggested for you.</p><div className="flex flex-wrap gap-[7px]">{(interestOptions ?? []).map((item) => { const selected = selectedInterests.includes(item.id); return <button key={item.id} type="button" aria-pressed={selected} onClick={() => toggle(item.id, selectedInterests, setSelectedInterests)} className={`min-h-[36px] rounded-full border px-3 text-[13px] ${selected ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{item.label}</button>; })}</div></> : <>
                 <p className="mb-3 text-[11px] font-mono uppercase tracking-[0.08em] text-ink2">People</p>
                 {suggestionsState === "loading" && <p role="status" className="text-[13px] text-ink2">Finding people for your interests…</p>}
                 {suggestionsState === "failed" && <p role="status" className="text-[13px] text-ink2">Suggestions didn’t load. You can find people to follow from Search later.</p>}
