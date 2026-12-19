@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
@@ -26,23 +26,40 @@ const starterPacks = [
   { name: "Harbour planning", meta: "16 people · by Sam Idris", cover: "paper-newswire" },
 ];
 
+function normalize(query: string) {
+  return query.trim().toLocaleLowerCase();
+}
+
+function searchPosts(query: string) {
+  const normalizedQuery = normalize(query);
+  if (!normalizedQuery) return [];
+  return posts.filter((post) =>
+    `${post.author.name} ${post.author.handle} ${post.text} ${post.cw ?? ""}`.toLocaleLowerCase().includes(normalizedQuery),
+  ).map((post) => ({ post, filter: matchedKeywordFilter(post, "Search results") })).filter(({ filter }) => filter?.action !== "drop");
+}
+
+function searchPeople(query: string) {
+  const normalizedQuery = normalize(query);
+  const unique = new Map<string, (typeof posts)[number]["author"]>();
+  for (const post of posts) if (!unique.has(post.author.handle)) unique.set(post.author.handle, post.author);
+  return [...unique.values()].filter((person) => !normalizedQuery || `${person.name} ${person.handle}`.toLocaleLowerCase().includes(normalizedQuery)).slice(0, 6);
+}
+
 export default function SearchPage() {
   const [query, setQuery] = useState("");
   const [revealedScores, setRevealedScores] = useState<string[]>([]);
   const showLiveBanners = useSettingEnabled("live-event-banners", true);
   const hideLiveScores = useSettingEnabled("live-hide-scores");
   const liveRestartedAt = useStoredSetting("paper-live-events-restarted-at", "");
-  useEffect(() => setRevealedScores([]), [liveRestartedAt]);
-  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const [lastRestartedAt, setLastRestartedAt] = useState(liveRestartedAt);
+  if (liveRestartedAt !== lastRestartedAt) {
+    setLastRestartedAt(liveRestartedAt);
+    setRevealedScores([]);
+  }
+  const normalizedQuery = normalize(query);
   const visibleTrends = trendingTopics.filter((topic) => !normalizedQuery || `${topic.tag} ${topic.why}`.toLocaleLowerCase().includes(normalizedQuery));
-  const results = useMemo(() => normalizedQuery ? posts.filter((post) =>
-    `${post.author.name} ${post.author.handle} ${post.text} ${post.cw ?? ""}`.toLocaleLowerCase().includes(normalizedQuery),
-  ).map((post) => ({ post, filter: matchedKeywordFilter(post, "Search results") })).filter(({ filter }) => filter?.action !== "drop") : [], [normalizedQuery]);
-  const people = useMemo(() => {
-    const unique = new Map<string, (typeof posts)[number]["author"]>();
-    for (const post of posts) if (!unique.has(post.author.handle)) unique.set(post.author.handle, post.author);
-    return [...unique.values()].filter((person) => !normalizedQuery || `${person.name} ${person.handle}`.toLocaleLowerCase().includes(normalizedQuery)).slice(0, 6);
-  }, [normalizedQuery]);
+  const results = useMemo(() => searchPosts(query), [query]);
+  const people = useMemo(() => searchPeople(query), [query]);
   const browsePosts = posts.slice(3, 6);
 
   return (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Router } from "framework7/types";
 import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
@@ -33,12 +33,19 @@ function ThreadBody({ post }: { post: Post }) {
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [replyRelationships, setReplyRelationships] = useState<Record<string, "mutual" | "following" | "none">>(() => Object.fromEntries(Object.entries(REPLY_RELATIONSHIPS)));
 
-  useEffect(() => {
-    if (post.cw && (expandWarnings || (post.cwKind === "spoiler" && revealSpoilers))) setRevealed(true);
-  }, [expandWarnings, post.cw, post.cwKind, revealSpoilers]);
-  useEffect(() => {
-    if (post.sensitive && revealSensitiveMedia) setMediaShown(true);
-  }, [post.sensitive, revealSensitiveMedia]);
+  // Reveal straight away when the matching setting is switched on
+  const autoReveal = Boolean(post.cw) && (expandWarnings || (post.cwKind === "spoiler" && revealSpoilers));
+  const [lastAutoReveal, setLastAutoReveal] = useState(autoReveal);
+  if (autoReveal !== lastAutoReveal) {
+    setLastAutoReveal(autoReveal);
+    if (autoReveal) setRevealed(true);
+  }
+  const autoShowMedia = Boolean(post.sensitive) && revealSensitiveMedia;
+  const [lastAutoShowMedia, setLastAutoShowMedia] = useState(autoShowMedia);
+  if (autoShowMedia !== lastAutoShowMedia) {
+    setLastAutoShowMedia(autoShowMedia);
+    if (autoShowMedia) setMediaShown(true);
+  }
 
   const totalReactions =
     post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0) + (liked ? 1 : 0);

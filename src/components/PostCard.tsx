@@ -76,12 +76,19 @@ export default function PostCard({
     post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0);
   const images = post.images ?? [];
   const first = images[0];
-  useEffect(() => {
-    if (post.cw && (expandWarnings || (post.cwKind === "spoiler" && revealSpoilers))) setRevealed(true);
-  }, [expandWarnings, post.cw, post.cwKind, revealSpoilers]);
-  useEffect(() => {
-    if (post.sensitive && revealSensitiveMedia) setMediaShown(true);
-  }, [post.sensitive, revealSensitiveMedia]);
+  // Reveal straight away when the matching setting is switched on
+  const autoReveal = Boolean(post.cw) && (expandWarnings || (post.cwKind === "spoiler" && revealSpoilers));
+  const [lastAutoReveal, setLastAutoReveal] = useState(autoReveal);
+  if (autoReveal !== lastAutoReveal) {
+    setLastAutoReveal(autoReveal);
+    if (autoReveal) setRevealed(true);
+  }
+  const autoShowMedia = Boolean(post.sensitive) && revealSensitiveMedia;
+  const [lastAutoShowMedia, setLastAutoShowMedia] = useState(autoShowMedia);
+  if (autoShowMedia !== lastAutoShowMedia) {
+    setLastAutoShowMedia(autoShowMedia);
+    if (autoShowMedia) setMediaShown(true);
+  }
   const kind =
     post.kind === "gif" || post.kind === "video" || post.kind === "carousel"
       ? post.kind

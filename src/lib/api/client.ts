@@ -4,9 +4,16 @@ import type { MemoryApiError } from "./types";
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8794").replace(/\/+$/, "");
 
 export class MemoryApiRequestError extends Error {
-  constructor(message: string, readonly status: number, readonly code: string, readonly details?: MemoryApiError["details"]) {
+  readonly status: number;
+  readonly code: string;
+  readonly details?: MemoryApiError["details"];
+
+  constructor(message: string, status: number, code: string, details?: MemoryApiError["details"]) {
     super(message);
     this.name = "MemoryApiRequestError";
+    this.status = status;
+    this.code = code;
+    this.details = details;
   }
 }
 
