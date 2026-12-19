@@ -21,7 +21,7 @@ Everything else on screen is hand-built, including 313 plain `<button>` elements
 
 ## Step 1: Set up Framework7 properly
 
-Do this first, in its own pull request. Nothing else in this spec works without it.
+**Done** in [#2](https://github.com/AmoreTechLllc/MemoryWeb/pull/2), except text size, which happens as each component moves over. This section explains what changed and why.
 
 ### Upgrade to 9.4.0
 
@@ -31,17 +31,13 @@ npm install framework7@9.4.0 framework7-react@9.4.0
 
 The app type-checks and bundles the same on 9.4.0 as on 9.2.0.
 
-`npm run build` and `npm run lint` fail today, on either version, so fix these in the same pull request:
-
-- `client.ts:7`: three errors, because the project doesn't allow `readonly` constructor parameters. Declare the fields in the class instead.
-- `OnboardingPage.tsx:526`: compares the step with `"done"`, which isn't one of the steps.
-- Lint reports 9 errors and 1 warning.
+`npm run build` and `npm run lint` both failed before this step. They pass now, so keep them passing.
 
 ### Fix the CSS layer order
 
-This is probably why Framework7's components looked wrong when tried. `src/index.css` puts Framework7 in the lowest layer, so Tailwind's reset removes the padding, margins and borders from every Framework7 component. Search bars overlap, lists lose their insets and buttons touch the screen edge.
+This is probably why Framework7's components looked wrong when tried. `src/index.css` had Framework7 in the lowest layer, so Tailwind's reset removed the padding, margins and borders from every Framework7 component. Search bars overlapped, lists lost their insets and buttons touched the screen edge.
 
-Change the order in `src/index.css`:
+The order in `src/index.css` changed:
 
 ```css
 /* Before */
@@ -53,7 +49,7 @@ Change the order in `src/index.css`:
 
 Tailwind utility classes still win over Framework7, because `utilities` is still last.
 
-Then replace the whole `@layer base` block with this:
+This replaced the whole `@layer base` block:
 
 ```css
 @layer components {
@@ -70,11 +66,11 @@ Then replace the whole `@layer base` block with this:
 
 Because of that shared name, **don't use Framework7's `<Block>` component**. Use a `div` with Tailwind spacing.
 
-With these changes, the six tab screens and 11 other routes keep the same sizes and spacing on both platforms. Some Android text changes from Framework7's grey to Paper's ink colour, which is a fix.
+With these changes, the tab screens, the other routes and their sheets and menus kept the same sizes and spacing on both platforms. Some Android text changed from Framework7's grey to Paper's ink colour, which is a fix.
 
 ### Add the Paper theme
 
-Create `src/f7-paper.css` and import it in `main.tsx` after `index.css`. Don't put it in a layer.
+`src/f7-paper.css` holds the theme. `main.tsx` imports it after `index.css`, and it isn't in a layer.
 
 ```css
 .framework7-root {
@@ -130,11 +126,7 @@ Create `src/f7-paper.css` and import it in `main.tsx` after `index.css`. Don't p
 }
 ```
 
-Also pass the accent to the app, so Framework7's Android colours are built from it:
-
-```tsx
-<F7App {...f7params} colors={{ primary: "#6364ff" }}>
-```
+`App.tsx` also passes the accent to Framework7 as `colors.primary`, so its Android colours are built from it.
 
 Change a component's look through these variables first. Use Tailwind classes for layout, and write CSS against Framework7's class names only as a last resort, because those break on upgrades.
 
@@ -142,14 +134,14 @@ Change a component's look through these variables first. Use Tailwind classes fo
 
 `ThemeProvider` should stay the only thing that changes the theme. Framework7 uses the same `dark` class on `<html>`, so don't also set its `darkMode` option.
 
-**Dim needs a fix.** It sets the `dim` class without `dark`, so Framework7's components would stay light in Dim. In `ThemeProvider.tsx`, set `dark` for both Dim and Dark:
+Dim sets both classes, because Framework7's components would stay light without `dark`. In `ThemeProvider.tsx`:
 
 ```ts
 classList.toggle('dark', effective !== 'light')
 classList.toggle('dim', effective === 'dim')
 ```
 
-Then move the `.dim` block below the `.dark` block in `index.css`, so Dim's colours win when both classes are set.
+Keep the `.dim` block below the `.dark` block in `index.css`, so Dim's colours win. Tailwind's `dark:` classes follow the same `dark` class, not the phone's setting.
 
 ### Text size
 
@@ -353,7 +345,7 @@ A screen is done when:
 
 ## Order of work
 
-1. Setup: upgrade, CSS layers, theme file, and the failing build and lint checks.
+1. Setup: upgrade, CSS layers, theme file, and the failing build and lint checks. Done in #2.
 2. Android back, a route for conversations, and removing the drawn keyboard.
 3. Tab bar, headers, side panel and compose button.
 4. Sheets, menus, dialogs and notices.
