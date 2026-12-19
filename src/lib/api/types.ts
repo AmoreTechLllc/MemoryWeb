@@ -1,3 +1,25 @@
+export type MemoryApiUser = {
+  id: number;
+  name: string;
+  email: string;
+  webId: string;
+  providerEndpoint: string;
+  atprotoDid: string | null;
+  atprotoHandle: string | null;
+};
+
+export type MemoryApiSession = {
+  token: string;
+  expiresAt: string;
+  user: MemoryApiUser;
+};
+
+export type MemoryApiError = {
+  code: string;
+  message: string;
+  details?: Array<{ path?: string; message: string }>;
+};
+
 export type Author = {
   name: string
   handle: string

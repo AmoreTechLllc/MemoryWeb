@@ -6,6 +6,8 @@ import Drawer from "./components/Drawer";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
+import { signOut } from "./lib/api/auth";
+import { clearApiSession } from "./lib/api/session";
 import routes from "./routes";
 
 const platform = getPlatform();
@@ -34,6 +36,13 @@ export default function App() {
     () => ({ openDrawer: () => setDrawer(true), platform }),
     [],
   );
+  const handleSignOut = () => {
+    setDrawer(false);
+    void signOut().catch(() => {});
+    clearApiSession();
+    localStorage.removeItem("paper-onboarding-complete");
+    setOnboarded(false);
+  };
 
   useEffect(() => {
     const settingsKey = "paper-settings-toggles";
@@ -129,7 +138,7 @@ export default function App() {
             />
             {!wideLayout && <TabBar platform={platform} active={tab} />}
             </Views>
-            <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} activeTab={tab} />
+            <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} onSignOut={handleSignOut} activeTab={tab} />
           </div>
           {!onboarded && <OnboardingPage onComplete={() => setOnboarded(true)} />}
         </F7App>

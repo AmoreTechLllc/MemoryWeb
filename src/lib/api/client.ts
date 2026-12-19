@@ -1,0 +1,51 @@
+import { clearApiSession, readApiSession } from "./session";
+import type { MemoryApiError } from "./types";
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8794").replace(/\/+$/, "");
+
+export class MemoryApiRequestError extends Error {
+  constructor(message: string, readonly status: number, readonly code: string, readonly details?: MemoryApiError["details"]) {
+    super(message);
+    this.name = "MemoryApiRequestError";
+  }
+}
+
+export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "application/json");
+  if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
+
+  const session = readApiSession();
+  if (session) headers.set("Authorization", `Bearer ${session.token}`);
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/v1/${path.replace(/^\/+/, "")}`, { ...init, headers });
+  } catch {
+    throw new MemoryApiRequestError(
+      `Could not reach the Memory API at ${API_BASE_URL}. Check that the API is running and the address is correct.`,
+      0,
+      "API_UNREACHABLE",
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+
+  if (!response.ok) {
+    const error = (body as { error?: MemoryApiError } | null)?.error;
+    if (response.status === 401 && session && path !== "signin" && path !== "signup") clearApiSession();
+    throw new MemoryApiRequestError(
+      error?.message ?? `The Memory API returned an error (${response.status}).`,
+      response.status,
+      error?.code ?? "API_ERROR",
+      error?.details,
+    );
+  }
+
+  return body as T;
+}

@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
+import { signIn, signUp } from "../../lib/api/auth";
+import { saveApiSession } from "../../lib/api/session";
+import { updateCurrentProfile } from "../../lib/api/profile";
 import { useTheme } from "../../theme/themeContext";
 
 type Step = "cover" | "welcome" | "type" | "home" | "signin" | "id" | "password" | "rules" | "account" | "handle" | "verify" | "profile" | "interests" | "feed" | "people" | "topics" | "safety" | "notify" | "touches" | "accounts" | "done";
@@ -131,7 +134,9 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [step, setStep] = useState<Step>("cover");
   const [coverIndex, setCoverIndex] = useState(0);
   const [network, setNetwork] = useState<Network>("paper");
-  const [oauthPrompt, setOauthPrompt] = useState<"confirm" | "browser" | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [profileSyncStatus, setProfileSyncStatus] = useState<"saving" | "failed" | null>(null);
   const [notificationPrompt, setNotificationPrompt] = useState(false);
   const [addingAccount, setAddingAccount] = useState(false);
   const [connectedAccounts, setConnectedAccounts] = useState<Array<{ network: Network; handle: string }>>([]);
@@ -268,6 +273,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const turnNotificationsOff = () => setNotificationPrefs({ replies: false, followers: false, requests: false, likes: false });
   const startCreate = () => {
     setMode("new"); setNetwork("paper"); setHost("papersns.social"); setHostPicked(false); setHostPickerOpen(false); setLearnHomeOpen(false);
+    setAuthError("");
     setHandle(""); setPassword(""); setEmail(""); setNewPassword(""); setUsername(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setCode("");
     setLanguage("English"); setSelectedRegions([]); setSelectedInterests([]); setSelectedPeople([]); setSelectedFeeds([]);
     setNotificationPrefs({ replies: true, followers: true, requests: false, likes: false });
@@ -275,42 +281,71 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     setSafetyPrefs({ approveFollowers: false, followBack: true, quiet: false, directMessages: false, quotePosts: true });
     setConnectedAccounts([]); setAddingAccount(false); setUsernameEdited(false); setSignInEntry(false); setStep("type");
   };
-  const startSignInEntry = () => { setMode("in"); setSignInEntry(true); setHandle(""); setPassword(""); setAddingAccount(false); setStep("signin"); };
+  const startSignInEntry = () => { setMode("in"); setSignInEntry(true); setHandle(""); setPassword(""); setAuthError(""); setAddingAccount(false); setStep("signin"); };
   const continueSignIn = () => {
-    if (!detectedIdentity) return;
+    if (!handle.trim()) return;
     setMode("in");
-    setNetwork(detectedIdentity.network);
-    if (detectedIdentity.network === "fedi") setOauthPrompt(ios ? "confirm" : "browser");
-    else setStep("password");
+    if (detectedIdentity) setNetwork(detectedIdentity.network);
+    setAuthError("");
+    setStep("password");
   };
   const startSignIn = (selected: Network) => {
-    const sampleHandles: Record<Network, string> = {
-      paper: "mara.paper",
-      atmo: "leticia.bsky.social",
-      fedi: "@mara@coast.social",
-    };
     setMode("in");
     setNetwork(selected);
-    setHandle(sampleHandles[selected]);
+    setHandle("");
+    setPassword("");
+    setAuthError("");
     setAddingAccount(false);
     setStep("id");
   };
   const startAddAccount = (selected: Network) => {
-    const sampleHandles: Record<Network, string> = {
-      paper: "mara.paper",
-      atmo: "leticia.bsky.social",
-      fedi: "@mara@coast.social",
-    };
     setMode("in");
     setNetwork(selected);
-    setHandle(sampleHandles[selected]);
+    setHandle("");
+    setPassword("");
+    setAuthError("");
     setAddingAccount(true);
     setStep("id");
   };
-  const addConnectedAccount = (accountNetwork: Network, accountHandle: string) => {
-    setConnectedAccounts((current) => current.some((item) => item.network === accountNetwork && item.handle === accountHandle)
-      ? current
-      : [...current, { network: accountNetwork, handle: accountHandle }]);
+  const submitSignIn = async () => {
+    if (authBusy) return;
+    if (addingAccount) {
+      setAuthError("The Memory API does not currently support linking additional accounts.");
+      return;
+    }
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      const session = await signIn(handle.trim(), password);
+      saveApiSession(session);
+      setName(session.user.name || handle.trim());
+      setStep("done");
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Could not sign in. Please try again.");
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+  const submitSignUp = async () => {
+    if (authBusy) return;
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      const session = await signUp(username.trim().toLowerCase(), email.trim(), newPassword);
+      saveApiSession(session);
+      setHandle(username.trim());
+      setName(name.trim() || username.trim());
+      // The Memory API does not provide an email verification route.
+      setStep("feed");
+      setProfileSyncStatus("saving");
+      void updateCurrentProfile({ name: name.trim() || username.trim(), summary: bio.trim() })
+        .then(() => setProfileSyncStatus(null))
+        .catch(() => setProfileSyncStatus("failed"));
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Could not create your account. Please try again.");
+    } finally {
+      setAuthBusy(false);
+    }
   };
   const toggle = (value: string, selected: string[], update: (next: string[]) => void) =>
     update(selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value]);
@@ -327,23 +362,24 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     people: "People to follow", topics: "Feeds, groups and hashtags", safety: "Curation and moderation", notify: "Stay in the loop", touches: "Finishing touches", done: mode === "new" ? `You’re all set${name ? `, ${name.trim().split(/\s+/)[0]}` : ""}.` : "You’re all set",
   };
   const description: Partial<Record<Step, string>> = {
-    home: mode === "new" ? "It keeps your account and sets the rules. You can follow anyone on any server, and move later." : "Use an account you already have. You can add more afterwards.", signin: "Enter your handle or email. Paper works out where your account lives.", type: "Paper reads every network. This decides where your posts and profile are stored.",
-    id: "Enter your handle or email. Paper works out where your account lives.",
-    password: `For ${handle.includes("@") && !handle.startsWith("@") ? handle : handle ? `@${handle.replace(/^@/, "")}` : "your account"} on ${network === "paper" ? "papersns.social" : network === "atmo" ? atmoHost ?? "your ATmosphere host" : fediverseHost}.`,
+    home: mode === "new" ? "It keeps your account and sets the rules. You can follow anyone on any server, and move later." : "Sign in with your Memory username or email and password.", signin: "Enter the username or email for your Memory account.", type: "Paper reads every network. This decides where your posts and profile are stored.",
+    id: "Enter the username or email for your Memory account.",
+    password: `Enter the password for ${handle || "your Memory account"}.`,
     rules: "These apply to everyone hosted on papersns.social.",
     account: "Private to you. Used to sign in and to recover your account.",
     handle: "This is your handle on the ATmosphere and the fediverse.", verify: `Enter the 6-digit code sent to ${email || "your email"}.`,
     profile: "Your photo, header, name and bio make up your profile. Your name and handle appear next to everything you post.",
     interests: "Paper uses your topics, language and region to suggest a home server and people to follow.", feed: selectedInterests.length ? "People, starter packs and collections based on your interests." : "Pick a few topics. Suggestions update as you go.", people: "Based on what you picked. You can unfollow anyone later.",
     topics: "Based on your interests. Follow a few to fill your home timeline.", safety: "Decide what reaches you and who can reach you. These apply across networks.", notify: "Choose what Paper may tell you about. Your phone asks for permission next.", touches: "Pick how Paper looks. You can change it later in Settings.",
-    done: mode === "new" ? `Your account is ready. ${network === "paper" ? "Your posts reach the ATmosphere and the fediverse." : network === "atmo" ? "Your posts reach the ATmosphere." : "Your posts reach the fediverse."}` : `Signed in as ${handle.startsWith("@") ? handle : `@${handle}`}. Your timeline is ready.`,
+    done: mode === "new" ? `Your account is ready. ${network === "paper" ? "Your posts reach the ATmosphere and the fediverse." : network === "atmo" ? "Your posts reach the ATmosphere." : "Your posts reach the fediverse."}` : `Signed in as ${handle}. Your timeline is ready.`,
   };
 
   const canContinue = () => {
-    if (step === "id") return handle.trim().length > 2;
-    if (step === "signin") return detectedIdentity !== null;
-    if (step === "password") return password.length > 0;
-    if (step === "account") return /.+@.+\..+/.test(email) && newPassword.length >= 8;
+    if (authBusy) return false;
+    if (step === "id") return handle.trim().length > 0;
+    if (step === "signin") return handle.trim().length > 0;
+    if (step === "password") return handle.trim().length > 0 && password.length > 0;
+    if (step === "account") return /^[a-z0-9_-]{1,64}$/.test(username.trim().toLowerCase()) && /.+@.+\..+/.test(email) && newPassword.length >= 8;
     if (step === "handle") return /^[a-zA-Z0-9._-]{3,24}$/.test(username);
     if (step === "verify") return code.length === 6;
     if (step === "profile") return name.trim().length > 0 && usernameValid && !usernameTaken;
@@ -356,21 +392,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       case "home": if (mode === "new") setStep("profile"); else startSignIn(network); break;
       case "type": setStep("interests"); break;
       case "signin": continueSignIn(); break;
-      case "id":
-        if (network === "fedi") setOauthPrompt(ios ? "confirm" : "browser");
-        else setStep("password");
-        break;
+      case "id": setAuthError(""); setStep("password"); break;
       case "accounts": setStep("notify"); break;
-      case "password":
-        if (addingAccount) {
-          addConnectedAccount(network, handle);
-          setAddingAccount(false);
-          setStep("accounts");
-        } else setStep("done");
-        break;
+      case "password": void submitSignIn(); break;
       case "rules": setStep("account"); break;
       case "interests": if (!hostPicked) setHost(recommendedHosts[0][0]); setStep("home"); break;
-      case "account": setStep("verify"); break;
+      case "account": void submitSignUp(); break;
       case "profile": setStep("account"); break;
       case "handle": setStep("verify"); break;
       case "verify": setStep("feed"); break;
@@ -392,7 +419,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
 
   const fieldClass = `h-[54px] w-full px-4 text-ink outline-none placeholder:text-ink2 focus:border-accent ${ios ? "rounded-[12px] border-0 bg-surface text-[17px]" : "rounded-[4px] border border-ink2 bg-transparent text-[16px]"}`;
   const choiceClass = "flex min-h-[62px] w-full items-center gap-3 rounded-[14px] border border-rule bg-surface px-4 text-left text-ink transition-colors active:bg-chip";
-  const primaryLabel = step === "password" ? "Sign in" : step === "home" && mode === "new" ? "Agree and continue" : step === "rules" ? "I agree" : step === "verify" ? "Verify" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
+  const primaryLabel = authBusy ? mode === "new" ? "Creating account…" : "Signing in…" : step === "password" ? "Sign in" : step === "account" ? "Create account" : step === "home" && mode === "new" ? "Agree and continue" : step === "rules" ? "I agree" : step === "verify" ? "Verify" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
   const systemFont = ios ? "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif" : "Roboto, system-ui, sans-serif";
   const titleStyle = { fontFamily: systemFont, fontSize: 32, lineHeight: 1.15, fontWeight: ios ? 700 : 400, letterSpacing: ios ? "0.01em" : "0", textAlign: ios ? "center" as const : "left" as const };
   const bodyStyle = { fontFamily: systemFont, fontSize: ios ? 17 : 16, lineHeight: 1.35, textAlign: ios ? "center" as const : "left" as const };
@@ -471,7 +498,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
             <span className="absolute right-3 top-3 flex h-7 items-center gap-1.5 rounded-full bg-surface/90 py-0.5 pl-1 pr-2.5 text-[12px] font-semibold text-ink">
               <span className={`grid h-5 w-5 place-items-center overflow-hidden rounded-full text-[11px] text-white ${network === "paper" ? "bg-accent font-serif" : network === "atmo" ? "bg-[#0a7aff]" : "bg-[#6364ff]"}`}>{network === "paper" ? "P" : <img src={networkInfo[network].logo} alt="" className="h-3.5 w-3.5 object-contain"/>}</span>{host}
             </span>
-          </div>
+          </div>j
           <div className="flex flex-col gap-3 px-[18px] pb-4">
             <span className="relative z-[1] -mt-10 grid h-20 w-20 place-items-center self-start overflow-hidden rounded-full bg-accent font-serif text-[28px] font-semibold text-white shadow-[0_0_0_4px_var(--surface)]">{profilePhoto ? <img src={profilePhoto} alt="" className="h-full w-full object-cover"/> : name.trim().charAt(0).toUpperCase() || "?"}</span>
             <div className="flex flex-col gap-[3px]">
@@ -500,6 +527,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
             {mode === "new" && <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">{chapterNames[onboardingChapter]} · {onboardingChapter + 1} of 4</span>}
             <h1 style={titleStyle}>{title[step]}</h1>
             <p className="mt-2 max-w-[320px] text-ink2" style={bodyStyle}>{description[step]}</p>
+            {profileSyncStatus === "saving" && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">Your account is created. Saving your profile details…</p>}
+            {profileSyncStatus === "failed" && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">Your account is created, but your profile details didn’t save. You can add them from Edit profile.</p>}
           </div>}
 
           <div className="mx-auto mt-6 flex w-full max-w-[560px] flex-col gap-0 px-[18px]">
@@ -534,10 +563,10 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               })}
             </div>}
             {(step === "id" || step === "signin") && <>
-              <input autoComplete="username" autoCapitalize="none" spellCheck={false} value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="Handle or email" className={fieldClass}/>
+              <input autoComplete="username" autoCapitalize="none" spellCheck={false} value={handle} onChange={(e) => { setHandle(e.target.value); setAuthError(""); }} placeholder="Username or email" className={fieldClass}/>
               {step === "signin" ? <div className="flex min-h-[36px] items-center gap-[10px] px-1" aria-live="polite">
                 {detectedIdentity && <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-white ${detectedIdentity.network === "paper" ? "bg-accent font-serif text-[19px] font-semibold" : detectedIdentity.network === "atmo" ? "bg-[#0a7aff]" : "bg-[#6364ff]"}`}>{detectedIdentity.network === "paper" ? "P" : <img src={networkInfo[detectedIdentity.network].logo} alt="" className="h-[18px] w-[18px] object-contain"/>}</span>}
-                <span className="min-w-0 text-left"><span className="block text-[13px] font-semibold">{detectedIdentity?.label ?? "Account type"}</span><span className="block truncate font-mono text-[11px] tracking-[0.02em] text-ink2">{detectedIdentity?.subtitle ?? "A handle like name.bsky.social, @name@server or your email"}</span></span>
+                <span className="min-w-0 text-left"><span className="block text-[13px] font-semibold">{detectedIdentity?.label ?? "Memory account"}</span><span className="block truncate font-mono text-[11px] tracking-[0.02em] text-ink2">{detectedIdentity?.subtitle ?? "Use your Memory username or sign-up email"}</span></span>
               </div> : handle.trim().length > 2 && <div className="flex min-h-[36px] items-center gap-[10px] px-1" aria-live="polite">
                 <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-white ${network === "paper" ? "bg-accent font-serif text-[19px] font-semibold" : network === "atmo" ? "bg-[#0a7aff]" : "bg-[#6364ff]"}`}>
                   {network === "paper" ? "P" : <img src={networkInfo[network].logo} alt="" className="h-[18px] w-[18px] object-contain"/>}
@@ -549,8 +578,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-white ${network === "paper" ? "bg-accent font-serif font-semibold" : network === "atmo" ? "bg-[#0a7aff]" : "bg-[#6364ff]"}`}>
                 {network === "paper" ? "P" : <img src={networkInfo[network].logo} alt="" className="h-[15px] w-[15px] object-contain"/>}
               </span>
-              {handle.includes("@") && !handle.startsWith("@") ? handle : `@${handle.replace(/^@/, "")}`}
-            </div><input autoComplete="current-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" className={fieldClass}/></>}
+              {handle}
+            </div><input autoComplete="current-password" type="password" value={password} onChange={(e) => { setPassword(e.target.value); setAuthError(""); }} placeholder="Password" className={fieldClass}/>{authError && <p role="alert" className="px-1 text-left text-[13px] text-red-600">{authError}</p>}</>}
             {step === "accounts" && <div className="flex flex-col gap-[18px]">
               <div className="overflow-hidden rounded-[14px] border border-rule bg-surface">
               {(connectedAccounts.length ? connectedAccounts : [{ network, handle: currentAccountHandle }]).map((account) => {
@@ -593,13 +622,15 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
                 </label>
                 <label className={`flex items-center gap-3 border-b border-rule px-4 last:border-0 ${ios ? "min-h-[44px]" : "min-h-[56px]"}`}>
                   <span className="w-[92px] shrink-0 text-left" style={{ fontSize: ios ? 17 : 16 }}>Password</span>
-                  <input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="8 characters or more" className="min-w-0 flex-1 bg-transparent text-right outline-none placeholder:text-ink2" style={{ fontSize: ios ? 17 : 16 }} />
+                  <input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setAuthError(""); }} placeholder="8 characters or more" className="min-w-0 flex-1 bg-transparent text-right outline-none placeholder:text-ink2" style={{ fontSize: ios ? 17 : 16 }} />
                 </label>
                 <div className={`flex items-center gap-3 px-4 ${ios ? "min-h-[44px]" : "min-h-[56px]"}`}><span className="w-[92px] shrink-0 text-left" style={{ fontSize: ios ? 17 : 16 }}>Age</span><span className="flex-1 text-right text-ink2" style={{ fontSize: ios ? 17 : 16 }}>18 or over</span><Icon name="lock-key" size={16} className="text-ink2"/></div>
               </div>
               <div className="flex flex-col gap-1.5 px-4"><div className="flex gap-1">{[0, 1, 2, 3].map((level) => <span key={level} className={`h-1 flex-1 rounded-full ${passwordStrength > level ? "bg-accent" : "bg-rule"}`} />)}</div><span className="text-[12px] text-ink2">{passwordStrengthLabel}</span></div>
               <div className="flex flex-col gap-1 px-1 text-left text-[12px] leading-[1.4] text-ink2"><span>{ios ? "iOS" : "Google Play"} shares only your age range with Paper, never your birth date. You need to be 13 or older to join.</span><span>By continuing you agree to the <button type="button" className="text-accent">Terms</button> and <button type="button" className="text-accent">Privacy Policy</button>.</span></div>
               {correctedEmail && <button type="button" onClick={() => setEmail(correctedEmail)} className="self-start px-1 text-[13px] text-accent">Use {correctedEmail}</button>}
+              {authBusy && <p role="status" className="px-1 text-left text-[12px] leading-[1.4] text-ink2">Creating your account and private pod. This can take a minute on this server. Keep this page open; the button is locked while it finishes.</p>}
+              {authError && <p role="alert" className="px-1 text-left text-[13px] text-red-600">{authError}</p>}
             </div>}
             {step === "handle" && <><div className="flex h-[54px] items-center rounded-[14px] border border-rule bg-surface px-4"><span className="text-ink2">@</span><input autoCapitalize="none" value={username} onChange={(e) => { setUsername(e.target.value); setUsernameEdited(true); }} placeholder="username" className="h-full min-w-0 flex-1 bg-transparent pl-1 text-[15px] outline-none"/><span className="text-[12px] text-ink2">.{host}</span></div><p className="px-1 text-left text-[12px] text-ink2">Use 3–20 letters, numbers and hyphens.</p></>}
             {step === "verify" && <><input autoComplete="one-time-code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="000000" className={`${fieldClass} text-center font-mono text-[24px] tracking-[0.35em]`}/>{code.length === 6 ? <span className="flex items-center justify-center gap-1 py-2 text-[13px] text-accent"><Icon name="check-circle" size={16}/>Email confirmed</span> : <button type="button" onClick={() => setCode("482107")} className="self-center py-2 text-[13px] text-accent"><Icon name="envelope-simple" size={16} className="mr-2 inline-block"/>From Mail · 482107</button>}</>}
@@ -708,47 +739,15 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         </section>
         <footer className={`mx-auto flex w-full max-w-[560px] shrink-0 ${ios ? "flex-col items-center gap-0 px-6 pb-2 pt-1" : step === "home" ? "items-center justify-center px-6 pb-1 pt-1" : "flex-row-reverse items-center justify-between gap-2 px-6 pb-1 pt-1"}`}>
           {step === "home" && mode !== "new" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>New to Paper? Create an account</button>}
-          {(step !== "home" || mode === "new") && <button type="button" onClick={next} disabled={!canContinue()} className={`h-10 rounded-full bg-accent text-white disabled:opacity-45 ${ios ? "min-w-[160px] px-8 text-[17px] font-semibold" : "px-6 text-[14px] font-medium"}`}>{primaryLabel}</button>}
+          {(step !== "home" || mode === "new") && <button type="button" onClick={next} disabled={!canContinue()} className={`h-10 rounded-full bg-accent text-white disabled:opacity-45 ${ios ? "min-w-[160px] px-8 text-[17px] font-semibold" : "px-6 text-[14px] font-medium"}`} aria-busy={authBusy}>{primaryLabel}</button>}
           {step === "rules" && <button type="button" className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Privacy policy</button>}
-          {step === "password" && <button type="button" className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Forgot password?</button>}
+          {step === "password" && <span className={`text-ink2 ${ios ? "min-h-[40px] px-4 text-[14px]" : "px-3 text-[12px]"}`}>Password recovery isn’t available yet.</span>}
           {step === "signin" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Create an account instead</button>}
           {step === "id" && network === "paper" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Create a Paper account</button>}
           {["interests", "feed", "people", "topics"].includes(step) && <button type="button" onClick={next} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Skip</button>}
           {step === "notify" && <button type="button" onClick={() => { turnNotificationsOff(); setStep("touches"); }} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Not now</button>}
         </footer>
       </>}
-      {oauthPrompt && <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/45 px-6" onClick={() => setOauthPrompt(null)}>
-        {oauthPrompt === "confirm" ? <section role="dialog" aria-modal="true" aria-labelledby="oauth-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[270px] overflow-hidden rounded-[14px] bg-surface text-center text-ink shadow-2xl">
-          <div className="flex flex-col gap-1 px-4 pb-4 pt-[19px]">
-            <h2 id="oauth-title" className="text-[17px] font-semibold leading-[1.3]">“Paper” Wants to Use “{fediverseHost}” to Sign In</h2>
-            <p className="text-[13px] leading-[1.4] text-ink2">This lets the app and website share information about you.</p>
-          </div>
-          <div className="flex border-t border-rule">
-            <button type="button" onClick={() => setOauthPrompt(null)} className="h-11 flex-1 border-r border-rule text-[17px] text-accent">Cancel</button>
-            <button type="button" onClick={() => setOauthPrompt("browser")} className="h-11 flex-1 text-[17px] font-semibold text-accent">Continue</button>
-          </div>
-        </section> : <section role="dialog" aria-modal="true" aria-labelledby="oauth-browser-title" onClick={(event) => event.stopPropagation()} className="absolute inset-x-0 bottom-0 top-[58px] flex flex-col overflow-hidden rounded-t-[20px] bg-white text-[#16150f] shadow-2xl">
-          <header className="flex h-[58px] shrink-0 items-center gap-2 border-b border-[#ddd] bg-[#f2f2f4] px-[14px]">
-            <button type="button" onClick={() => setOauthPrompt(null)} className="min-h-11 text-[17px] text-[#0a7aff]">Cancel</button>
-            <h2 id="oauth-browser-title" className="flex flex-1 items-center justify-center gap-1 text-[14px] font-normal"><Icon name="lock-key" size={13}/>{fediverseHost}</h2>
-            <span className="w-[52px]" />
-          </header>
-          <div className="flex flex-1 flex-col items-center gap-[14px] px-[26px] pb-5 pt-9 text-center font-sans">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-[#6364ff] text-white"><img src="/brand/mastodon-white.svg" alt="" className="h-8 w-8 object-contain"/></span>
-            <p className="text-[21px] font-bold">Authorize Paper</p>
-            <p className="text-[14px] leading-[1.45] text-[#555]">Signed in as <strong>{handle.startsWith("@") ? handle : `@${handle}`}</strong>. Paper is asking to use this account.</p>
-            <div className="w-full overflow-hidden rounded-[10px] border border-[#e3e3e6] text-left text-[14px]">
-              <div className="border-b border-[#e3e3e6] px-[14px] py-[11px]"><strong>Read</strong> <span className="text-[#666]">your timeline, profile and lists</span></div>
-              <div className="border-b border-[#e3e3e6] px-[14px] py-[11px]"><strong>Write</strong> <span className="text-[#666]">posts, replies and follows</span></div>
-              <div className="px-[14px] py-[11px]"><strong>Push</strong> <span className="text-[#666]">notifications to this device</span></div>
-            </div>
-            <div className="mt-auto flex w-full flex-col gap-2">
-              <button type="button" onClick={() => { addConnectedAccount("fedi", handle); const adding = addingAccount; setAddingAccount(false); setOauthPrompt(null); setStep(adding ? "accounts" : "done"); }} className="h-[46px] rounded-[8px] bg-[#6364ff] text-[16px] font-semibold text-white">Authorize</button>
-              <button type="button" onClick={() => setOauthPrompt(null)} className="h-[46px] rounded-[8px] text-[16px] font-semibold text-[#6364ff]">Deny</button>
-            </div>
-          </div>
-        </section>}
-      </div>}
       {notificationPrompt && <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/45 px-6" onClick={() => setNotificationPrompt(false)}>
         {ios ? <section role="dialog" aria-modal="true" aria-labelledby="notification-prompt-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[270px] overflow-hidden rounded-[14px] bg-surface text-center text-ink shadow-2xl">
           <div className="flex flex-col gap-1 px-4 pb-4 pt-[19px]"><h2 id="notification-prompt-title" className="text-[17px] font-semibold leading-[1.3]">“Paper” Would Like to Send You Notifications</h2><p className="text-[13px] leading-[1.4]">Notifications may include alerts, sounds and icon badges. You can change this in Settings.</p></div>

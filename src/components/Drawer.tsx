@@ -6,6 +6,7 @@ import { designAvatar } from "../lib/designAssets";
 import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
+import { actorCount, actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../lib/api/profile";
 
 const primaryLinks = [
   { to: "/", icon: "house", label: "Home", end: true },
@@ -37,10 +38,12 @@ type DrawerProps = {
   open: boolean;
   persistent?: boolean;
   onClose: () => void;
+  onSignOut: () => void;
   activeTab: TabId;
 };
 
-export default function Drawer({ open, persistent = false, onClose, activeTab }: DrawerProps) {
+export default function Drawer({ open, persistent = false, onClose, onSignOut, activeTab }: DrawerProps) {
+  const { session, profile } = useCurrentProfile();
   const ios = getPlatform() === "ios";
   const standalone = window.matchMedia("(display-mode: standalone)").matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -48,6 +51,11 @@ export default function Drawer({ open, persistent = false, onClose, activeTab }:
   const keepClipsPlaying = useSettingEnabled("clip-pip", true);
   const currentPath = f7.views.main?.router?.currentRoute?.path ?? "/";
   const normalizedCurrent = currentPath === "/" ? "/" : currentPath.replace(/\/+$/, "");
+  const accountName = session ? currentProfileName(profile, session) : "Damon Outlaw";
+  const accountHandle = session ? currentProfileHandle(profile, session) : "@dame.papersns.social";
+  const accountAvatar = session ? actorImageUrl(profile?.icon) : profileAvatar;
+  const followers = session ? actorCount(profile?.followers) ?? 0 : 1208;
+  const following = session ? actorCount(profile?.following) ?? 0 : 412;
 
   const navigate = (to: string) => {
     onClose();
@@ -111,7 +119,7 @@ export default function Drawer({ open, persistent = false, onClose, activeTab }:
         <div aria-hidden="true" className="shrink-0" style={{ height: standalone ? (ios ? 50 : 34) : 0 }} />
         <div className={`shrink-0 px-[18px] ${compactBrowser ? "pb-[10px] pt-[2px]" : "pb-[15px] pt-[6px]"}`}>
           <div className="flex items-start justify-between">
-            <Avatar name="Damon Outlaw" src={profileAvatar} size={54} />
+            <Avatar name={accountName} src={accountAvatar} size={54} />
             <button
               onClick={onClose}
               aria-label="Close panel"
@@ -121,12 +129,12 @@ export default function Drawer({ open, persistent = false, onClose, activeTab }:
             </button>
           </div>
           <div className={`${compactBrowser ? "mt-2" : "mt-3"} max-w-full truncate font-serif text-[21px] font-semibold leading-tight tracking-[-0.02em]`}>
-            Damon Outlaw
+            {accountName}
           </div>
-          <div className="mt-1 truncate font-mono text-[11px] tracking-[0.023em] text-ink2">@dame.papersns.social</div>
+          <div className="mt-1 truncate font-mono text-[11px] tracking-[0.023em] text-ink2">{accountHandle}</div>
           <div className={`${compactBrowser ? "mt-[9px]" : "mt-[13px]"} flex items-baseline gap-4 font-mono text-[11px] text-ink2`}>
-            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">1,208</strong>followers</span>
-            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">412</strong>following</span>
+            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">{followers.toLocaleString()}</strong>followers</span>
+            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">{following.toLocaleString()}</strong>following</span>
           </div>
         </div>
 
@@ -167,7 +175,7 @@ export default function Drawer({ open, persistent = false, onClose, activeTab }:
         </nav>
 
         <div className="flex flex-none items-center justify-between border-t border-rule bg-surface px-[18px] pb-[calc(env(safe-area-inset-bottom)+18px)] pt-[13px]">
-          <button type="button" onClick={onClose} className="flex items-center gap-2 text-left text-[13px] font-medium text-ink2">
+          <button type="button" onClick={onSignOut} className="flex items-center gap-2 text-left text-[13px] font-medium text-ink2">
             <Icon name="sign-out" size={17} />
             Sign out
           </button>

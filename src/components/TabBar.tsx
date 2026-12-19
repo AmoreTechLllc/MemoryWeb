@@ -7,6 +7,7 @@ import { designAvatar } from "../lib/designAssets";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
 import type { Platform } from "../lib/platform";
+import { actorImageUrl, currentProfileName, useCurrentProfile } from "../lib/api/profile";
 
 export type TabId =
   | "home"
@@ -42,9 +43,12 @@ export default function TabBar({
   platform: Platform;
   active: TabId;
 }) {
+  const { session, profile } = useCurrentProfile();
   const ios = platform === "ios";
   const hidden = useBarsHidden();
   const keepClipsPlaying = useSettingEnabled("clip-pip", true);
+  const accountName = session ? currentProfileName(profile, session) : "Damon Outlaw";
+  const accountAvatar = session ? actorImageUrl(profile?.icon) : profileAvatar;
   const [settingsRoute, setSettingsRoute] = useState(() =>
     f7.views.main?.router?.currentRoute?.path?.startsWith("/settings/") ?? false,
   );
@@ -109,7 +113,7 @@ export default function TabBar({
             >
               {t.avatar ? (
                 <span className="relative block h-6.75 w-6.75">
-                  <Avatar name="Damon Outlaw" src={profileAvatar} size={27} />
+                  <Avatar name={accountName} src={accountAvatar} size={27} />
                   <span
                     className="absolute inset-0 rounded-full"
                     style={{
