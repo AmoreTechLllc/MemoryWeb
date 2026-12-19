@@ -111,8 +111,6 @@ html[data-label-floor="on"] [class*="text-[8px]"], html[data-label-floor="on"] [
   --bar: #eae5d9;
   --bar-ios: rgba(252, 251, 247, 0.84);
   --kbplate: #d5d0c6;
-  --key: #fffefb;
-  --keyalt: #bdb7ac;
   --accent: #6364ff;
   --accent-ico: var(--accent);
 
@@ -140,8 +138,6 @@ html[data-label-floor="on"] [class*="text-[8px]"], html[data-label-floor="on"] [
   --bar: #121317;
   --bar-ios: rgba(16, 17, 20, 0.86);
   --kbplate: #1b1a18;
-  --key: #2c2e35;
-  --keyalt: #1c1e23;
   --accent-ico: color-mix(in oklab, var(--accent) 55%, var(--ink));
 
   --glass-bg: rgba(28, 29, 34, 0.5);
@@ -168,8 +164,6 @@ html[data-label-floor="on"] [class*="text-[8px]"], html[data-label-floor="on"] [
   --bar: #20242b;
   --bar-ios: rgba(25, 28, 34, 0.88);
   --kbplate: #292d36;
-  --key: #343943;
-  --keyalt: #252932;
   --accent-ico: color-mix(in oklab, var(--accent) 55%, var(--ink));
   --glass-bg: rgba(36, 40, 48, 0.6);
   --glass-border: rgba(255, 255, 255, 0.14);

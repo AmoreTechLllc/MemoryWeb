@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./Icon";
+import { useBackLayer } from "../../lib/backButton";
 
 type RepostButtonProps = {
   size?: number;
@@ -14,6 +15,7 @@ export default function RepostButton({
   onQuote,
 }: RepostButtonProps) {
   const [open, setOpen] = useState(false);
+  useBackLayer(open, () => setOpen(false));
 
   return (
     <span className="inline-flex">

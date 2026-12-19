@@ -5,6 +5,7 @@ import { signIn, signUp } from "../../lib/api/auth";
 import { saveApiSession } from "../../lib/api/session";
 import { updateCurrentProfile } from "../../lib/api/profile";
 import { useTheme } from "../../theme/themeContext";
+import { useBackLayer } from "../../lib/backButton";
 
 type Step = "cover" | "welcome" | "type" | "home" | "signin" | "id" | "password" | "rules" | "account" | "handle" | "verify" | "profile" | "interests" | "feed" | "people" | "topics" | "safety" | "notify" | "touches" | "accounts" | "done";
 type Network = "paper" | "atmo" | "fedi";
@@ -411,11 +412,17 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       case "done": finish(); break;
     }
   };
+  const prior: Partial<Record<Step, Step>> = { welcome: "cover", type: "welcome", home: mode === "new" ? "interests" : "welcome", signin: "welcome", id: "home", password: signInEntry ? "signin" : "id", accounts: "id", rules: "home", interests: "type", profile: "home", account: "profile", handle: "profile", verify: "account", feed: "verify", people: "feed", topics: "people", safety: "feed", notify: mode === "in" ? "accounts" : "safety", touches: "notify", done: mode === "new" ? "notify" : "password" };
   const back = () => {
-    const prior: Partial<Record<Step, Step>> = { welcome: "cover", type: "welcome", home: mode === "new" ? "interests" : "welcome", signin: "welcome", id: "home", password: signInEntry ? "signin" : "id", accounts: "id", rules: "home", interests: "type", profile: "home", account: "profile", handle: "profile", verify: "account", feed: "verify", people: "feed", topics: "people", safety: "feed", notify: mode === "in" ? "accounts" : "safety", touches: "notify" };
-    if (prior[step]) setStep(prior[step]!);
-    else if (step === "done") setStep(mode === "new" ? "notify" : "password");
+    const previous = prior[step];
+    if (previous) setStep(previous);
   };
+  let stepsBack = 0;
+  for (let previous = prior[step]; previous && stepsBack < 20; previous = prior[previous]) stepsBack += 1;
+  useBackLayer(stepsBack, back, { global: true });
+  useBackLayer(notificationPrompt, () => setNotificationPrompt(false), { global: true });
+  useBackLayer(hostPickerOpen, () => setHostPickerOpen(false), { global: true });
+  useBackLayer(learnHomeOpen, () => setLearnHomeOpen(false), { global: true });
 
   const fieldClass = `h-[54px] w-full px-4 text-ink outline-none placeholder:text-ink2 focus:border-accent ${ios ? "rounded-[12px] border-0 bg-surface text-[17px]" : "rounded-[4px] border border-ink2 bg-transparent text-[16px]"}`;
   const choiceClass = "flex min-h-[62px] w-full items-center gap-3 rounded-[14px] border border-rule bg-surface px-4 text-left text-ink transition-colors active:bg-chip";

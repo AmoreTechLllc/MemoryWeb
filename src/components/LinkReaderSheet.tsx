@@ -2,8 +2,10 @@ import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import type { LinkCard } from "../lib/api/types";
 import Icon from "./ui/Icon";
+import { useBackLayer } from "../lib/backButton";
 
 export default function LinkReaderSheet({ link, onClose }: { link: LinkCard; onClose: () => void }) {
+  useBackLayer(true, onClose);
   const bodyStyle = useMemo(() => {
     const sizes = [15, 16.5, 17.5, 19, 21];
     let sizeIndex = 2;

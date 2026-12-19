@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { f7 } from "framework7-react";
+import type { View } from "framework7/types";
 import Avatar from "./ui/Avatar";
 import Icon from "./ui/Icon";
+import { currentView } from "../lib/backButton";
 import { showBars, useBarsHidden } from "../lib/barScroll";
 import { designAvatar } from "../lib/designAssets";
 import { useSettingEnabled } from "../lib/settings";
@@ -36,6 +38,12 @@ const tabs: Tab[] = [
 
 const profileAvatar = designAvatar("Damon Outlaw", 180);
 
+// Settings, the composer and the pages inside Chat use the whole screen
+function hidesTabBar(view?: View.View) {
+  const path = view?.router?.currentRoute?.path ?? "";
+  return path.startsWith("/settings/") || path.startsWith("/compose/") || /^\/messages\/./.test(path);
+}
+
 export default function TabBar({
   platform,
   active,
@@ -49,18 +57,16 @@ export default function TabBar({
   const keepClipsPlaying = useSettingEnabled("clip-pip", true);
   const accountName = session ? currentProfileName(profile, session) : "Damon Outlaw";
   const accountAvatar = session ? actorImageUrl(profile?.icon) : profileAvatar;
-  const [settingsRoute, setSettingsRoute] = useState(() =>
-    f7.views.main?.router?.currentRoute?.path?.startsWith("/settings/") ?? false,
-  );
+  const [routeHidesBar, setRouteHidesBar] = useState(() => hidesTabBar(currentView()));
 
   useEffect(() => {
-    const router = f7.views.main?.router;
-    if (!router) return;
-
-    const syncRoute = () => setSettingsRoute(router.currentRoute?.path?.startsWith("/settings/") ?? false);
-    router.on("routeChange", syncRoute);
-    syncRoute();
-    return () => router.off("routeChange", syncRoute);
+    const update = () => setRouteHidesBar(hidesTabBar(currentView()));
+    f7.on("routeChange", update);
+    f7.on("tabShow", update);
+    return () => {
+      f7.off("routeChange", update);
+      f7.off("tabShow", update);
+    };
   }, []);
 
   const selectTab = (next: TabId) => {
@@ -87,11 +93,11 @@ export default function TabBar({
 
   return (
     <nav
-      className={`app-tabbar fixed left-1/2 z-5100 flex ${wrap} ${settingsRoute ? "pointer-events-none" : ""}`}
-      aria-hidden={settingsRoute}
+      className={`app-tabbar fixed left-1/2 z-5100 flex ${wrap} ${routeHidesBar ? "pointer-events-none" : ""}`}
+      aria-hidden={routeHidesBar}
       style={{
         bottom: ios ? "22px" : undefined,
-        transform: `translateX(-50%) translateY(${hidden || settingsRoute ? "calc(100% + 40px)" : "0px"})`,
+        transform: `translateX(-50%) translateY(${hidden || routeHidesBar ? "calc(100% + 40px)" : "0px"})`,
         transition: "transform .4s cubic-bezier(.32,.72,0,1)",
       }}
     >

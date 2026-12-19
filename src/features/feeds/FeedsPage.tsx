@@ -8,6 +8,7 @@ import { posts } from "../../mocks/posts";
 import { designPhoto } from "../../lib/designAssets";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { useSettingEnabled } from "../../lib/settings";
+import { useBackLayer } from "../../lib/backButton";
 
 type Feed = { name: string; by: string; kind: string; description: string; seed: string; likes: string; postIds?: string[]; banner?: string; category?: string; discovery?: boolean };
 const feedCatalog: Feed[] = [
@@ -59,6 +60,7 @@ export default function FeedsPage() {
   const [, setFilterRevision] = useState(0);
   useEffect(() => { const refresh = () => setFilterRevision((value) => value + 1); window.addEventListener("paper-keyword-filters-change", refresh); return () => window.removeEventListener("paper-keyword-filters-change", refresh); }, []);
   const selected = allFeeds.find((feed) => feed.name === selectedName);
+  useBackLayer(!!selected, () => setSelectedName(null));
   const selectedPosts = selected ? (selected.postIds ?? ["p1", "p4", "p6", "p8", "p2"]).map((id) => posts.find((post) => post.id === id)).filter((post) => post !== undefined).map((post) => ({ post, filter: matchedKeywordFilter(post, selected.name === "Discover" ? "Discover" : "Subscribed feeds") })).filter(({ filter }) => filter?.action !== "drop") : [];
   const query = feedQuery.trim().toLowerCase();
   const matchingFeeds = query ? allFeeds.filter((feed) => `${feed.name} ${feed.by} ${feed.description} ${feed.kind}`.toLowerCase().includes(query)) : [];

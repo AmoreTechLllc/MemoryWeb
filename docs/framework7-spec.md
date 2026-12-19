@@ -157,12 +157,28 @@ In priority order. Each row can be its own pull request.
 
 ### First: things that don't work like a real phone
 
-| Part | Now | Use |
-|---|---|---|
-| **Composer keyboard** (`ComposePage.tsx:196`, `606` and `677`) | Phones use the real keyboard, but an iPad can report itself as a Mac and get the drawn one, as do desktop browsers | Delete the drawn keyboard and the `useNativeKeyboard` check, and always use the real one. Keep the toolbar for photos, GIFs, polls and warnings. |
-| **Android back button** (`App.tsx`) | Not connected: no view uses browser history, so back has no in-app page to return to | Turn on `browserHistory` for the views, and decide how it works across the six tabs. I haven't tested that combination, so try it on a phone first. Open sheets and popups must close on back too, which Framework7 only does when they are opened through a route. |
-| **Message header** (`MessagesPage.tsx:27`) | Leaves a fixed 50px or 34px gap for the status bar | `Navbar`, which uses the phone's real safe area |
-| **Open conversation** (`MessagesPage.tsx`) | Swaps content inside one page, so back gestures can't return to the inbox | A route, `/messages/:id/`, so swipe back and Android back return to the inbox |
+**Built, but not yet tried on a real phone.** Check these on an installed Android app and an iPhone before relying on them.
+
+| Part | What it does now |
+|---|---|
+| Composer keyboard (`ComposePage.tsx`) | Always uses the device's own keyboard. The drawn one and its emoji panel are gone. The toolbar stays. |
+| Android back button (`src/lib/backButton.ts`) | Closes the open sheet, menu or dialog first, then goes back a page, then returns to Home. From there the next press leaves the app. |
+| Message header (`MessageNavbar.tsx`) | `Navbar`, which uses the phone's real safe area |
+| Conversations, requests and new message (`src/features/messages/`) | Each has its own route, such as `/messages/:id/`, so back and swipe back return to the previous page |
+
+**Leave Framework7's `browserHistory` off.** It doesn't record tab switches, so back could move a page in a tab you can't see. `backButton.ts` does this job instead.
+
+**Anything that opens without a route needs `useBackLayer`**, or back will skip past it and leave the page:
+
+```tsx
+useBackLayer(open, () => setOpen(false));
+```
+
+Use this with Framework7's `Sheet`, `Popup`, `Actions` and `Panel` too, when they open from state.
+
+An installed iPhone app doesn't add history entries. It has no back button, and the entries would turn on Safari's own edge swipe, which competes with Framework7's.
+
+**Don't replace a page's `<Page>` or `<Screen>` element while it's open.** Framework7 loses track of the page and back stops working. Change what's inside it instead.
 
 ### Navigation
 
@@ -238,7 +254,7 @@ Framework7 handles most of this once its components are in place. These are Pape
 | Sheet corners | 34px | 28px |
 | Title | Centred | Left-aligned |
 | Icons | Framework7 Icons | Material Symbols Rounded |
-| Page change | Slide, with swipe back from the edge | Material transition, with system back once browser history is connected |
+| Page change | Slide, with swipe back from the edge | Material transition, with system back |
 
 Two decisions where native wins over the mockup:
 
@@ -346,7 +362,7 @@ A screen is done when:
 ## Order of work
 
 1. Setup: upgrade, CSS layers, theme file, and the failing build and lint checks. Done in #2.
-2. Android back, a route for conversations, and removing the drawn keyboard.
+2. Android back, a route for conversations, and removing the drawn keyboard. Built, and needs a check on real phones.
 3. Tab bar, headers, side panel and compose button.
 4. Sheets, menus, dialogs and notices.
 5. Settings, forms and onboarding.

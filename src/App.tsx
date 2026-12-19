@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { App as F7App, Views, View } from "framework7-react";
+import { App as F7App, Views, View, f7 } from "framework7-react";
 import ThemeProvider from "./theme/ThemeProvider";
 import TabBar, { type TabId } from "./components/TabBar";
 import Drawer from "./components/Drawer";
 import ShellProvider from "./components/ShellProvider";
+import { setAppCovered, startBackButton } from "./lib/backButton";
+import { prepareClipTabChange } from "./lib/clipPlayback";
 import { getPlatform } from "./lib/platform";
+import { isSettingEnabled } from "./lib/settings";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
 import { signOut } from "./lib/api/auth";
 import { clearApiSession } from "./lib/api/session";
@@ -44,6 +47,13 @@ export default function App() {
     localStorage.removeItem("paper-onboarding-complete");
     setOnboarded(false);
   };
+
+  useEffect(() => startBackButton(() => {
+    if (f7.views.current.el.id === "view-clips") prepareClipTabChange(false, isSettingEnabled("clip-pip", true));
+    f7.tab.show("#view-home");
+  }), []);
+
+  useEffect(() => setAppCovered(!onboarded), [onboarded]);
 
   useEffect(() => {
     const settingsKey = "paper-settings-toggles";

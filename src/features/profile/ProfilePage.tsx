@@ -14,6 +14,7 @@ import { goBack } from "../../lib/nav";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource } from "../../lib/livePulse";
 import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { actorCount, actorImageUrl, actorText, currentProfileHandle, currentProfileName, updateCurrentProfile, useCurrentProfile } from "../../lib/api/profile";
+import { useBackLayer } from "../../lib/backButton";
 
 const profileTabs = ["Posts", "Media", "Bookmarks", "Feeds", "Starter Packs", "Lists"] as const;
 type ProfileTab = (typeof profileTabs)[number];
@@ -65,6 +66,10 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const showProfileAlt = useSettingEnabled("alt-profile", false);
   const profileNote = useStoredSetting("paper-profile-private-note", "");
   const [presenceOpen, setPresenceOpen] = useState(false);
+  useBackLayer(menuOpen, () => setMenuOpen(false));
+  useBackLayer(noteEditorOpen, () => setNoteEditorOpen(false));
+  useBackLayer(presenceOpen, () => setPresenceOpen(false));
+  useBackLayer(editOpen, () => setEditOpen(false));
   const [connectedSources, setConnectedSources] = useState<string[]>(getLivePulseSources);
   const [hiddenPulseSources, setHiddenPulseSources] = useState<string[]>(getLivePulseHiddenSources);
   const [pulseEnabled, setPulseEnabled] = useState(() => localStorage.getItem("paper-livepulse-enabled") !== "off");

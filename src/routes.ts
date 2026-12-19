@@ -7,6 +7,9 @@ import FeedsPage from "./features/feeds/FeedsPage";
 import ActivityPage from "./features/activity/ActivityPage";
 import RequestsPage from "./features/activity/RequestsPage";
 import MessagesPage from "./features/messages/MessagesPage";
+import MessageRequestsPage from "./features/messages/MessageRequestsPage";
+import NewMessagePage from "./features/messages/NewMessagePage";
+import ConversationPage from "./features/messages/ConversationPage";
 import ComposePage from "./features/composer/ComposePage";
 import ProfilePage from "./features/profile/ProfilePage";
 import { ConnectionsPage, LabelersPage, ListsPage, PacksPage, SettingsPage } from "./features/more/MorePages";
@@ -22,6 +25,9 @@ const routes: Router.RouteParameters[] = [
   { path: "/feeds/", component: FeedsPage },
   { path: "/search/", component: SearchPage },
   { path: "/messages/", component: MessagesPage },
+  { path: "/messages/requests/", component: MessageRequestsPage },
+  { path: "/messages/new/", component: NewMessagePage },
+  { path: "/messages/:id/", component: ConversationPage },
   { path: "/profile/", component: ProfilePage },
   { path: "/activity/profile/", component: ProfilePage },
   { path: "/activity/post/:id/", component: ThreadPage },

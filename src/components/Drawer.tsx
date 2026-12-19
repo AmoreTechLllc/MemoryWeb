@@ -7,6 +7,7 @@ import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
 import { actorCount, actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../lib/api/profile";
+import { useBackLayer } from "../lib/backButton";
 
 const primaryLinks = [
   { to: "/", icon: "house", label: "Home", end: true },
@@ -43,6 +44,7 @@ type DrawerProps = {
 };
 
 export default function Drawer({ open, persistent = false, onClose, onSignOut, activeTab }: DrawerProps) {
+  useBackLayer(open && !persistent, onClose, { global: true });
   const { session, profile } = useCurrentProfile();
   const ios = getPlatform() === "ios";
   const standalone = window.matchMedia("(display-mode: standalone)").matches
@@ -69,7 +71,8 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
     if (tab) {
       if (tab === "clips") prepareClipTabChange(true, keepClipsPlaying);
       if (tab === "home" && currentPath !== "/") {
-        f7.views.main.router.navigate("/");
+        // Go back to Home rather than stacking a second one on top
+        f7.views.main.router.back("/", { force: true });
       }
       f7.tab.show(`#view-${tab}`);
       return;
