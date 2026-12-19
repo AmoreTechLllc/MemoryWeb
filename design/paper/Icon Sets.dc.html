@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link href="assets/fonts/gf-10.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_fill/style.css">
+<link rel="stylesheet" href="assets/icons/lucide-static_0.544.0_font/lucide.css">
+<link rel="stylesheet" href="assets/icons/remixicon_4.5.0_fonts/remixicon.css">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<link rel="stylesheet" href="assets/icons/iconoir_7.10.1_css/iconoir.css">
+<link rel="stylesheet" href="assets/icons/_tabler_icons-webfont_3.31.0_dist/tabler-icons.min.css">
+<style>
+body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.ms.fill{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#dedad2;padding:44px 40px 72px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#16150f">
+  <div style="max-width:1180px;margin:0 auto">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;color:#6f6a5e">Paper · icon audit</div>
+    <div style="margin-top:9px;font-family:Newsreader,serif;font-size:38px;font-weight:600;letter-spacing:-0.02em">Seven icon sets, same tab bar</div>
+    <div style="margin-top:10px;max-width:600px;font-size:14px;line-height:1.55;color:#57534a;text-wrap:pretty">Each bar is the real iOS chrome from Paper — blurred surface, hairline top, accent underline on the active tab. Below each, the chrome glyphs we lean on most.</div>
+
+    <div style="margin-top:26px;display:flex;gap:10px;align-items:center">
+      <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2">
+        <button onClick="{{ m.pick }}" style="{{ m.style }}">{{ m.label }}</button>
+      </sc-for>
+    </div>
+
+    <div style="margin-top:30px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px">
+      <sc-for list="{{ sets }}" as="s" hint-placeholder-count="6">
+        <div style="{{ s.cardStyle }}">
+          <div style="padding:20px 22px 16px">
+            <div style="display:flex;align-items:baseline;gap:10px">
+              <div style="font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.01em">{{ s.name }}</div>
+              <sc-if value="{{ s.tag }}" hint-placeholder-val="{{ false }}">
+                <span style="{{ s.tagStyle }}">{{ s.tag }}</span>
+              </sc-if>
+            </div>
+            <div style="margin-top:7px;font-size:12.5px;line-height:1.5;color:#57534a;text-wrap:pretty">{{ s.note }}</div>
+          </div>
+
+          <div style="{{ s.frameStyle }}">
+            <div style="{{ s.barStyle }}">
+              <sc-for list="{{ s.tabs }}" as="t" hint-placeholder-count="5">
+                <div style="{{ t.style }}">
+                  <span style="{{ t.pillStyle }}">
+                    <i class="{{ t.cls }}" style="{{ t.iconStyle }}">{{ t.lig }}</i>
+                    <sc-if value="{{ t.badge }}" hint-placeholder-val="{{ false }}">
+                      <span style="{{ t.badgeStyle }}">{{ t.badge }}</span>
+                    </sc-if>
+                  </span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="{{ s.chromeRowStyle }}">
+            <sc-for list="{{ s.chrome }}" as="c" hint-placeholder-count="6">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:7px;width:60px">
+                <i class="{{ c.cls }}" style="{{ c.style }}">{{ c.lig }}</i>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.06em;color:#8a8478;text-align:center">{{ c.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="{{ s.footStyle }}">
+            <span style="font-size:11.5px;color:#57534a">{{ s.verdict }}</span>
+            <span style="{{ s.fillStyle }}">{{ s.fillNote }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;options&quot;:[&quot;#9a4a2c&quot;,&quot;#2f5d50&quot;,&quot;#3d4a7a&quot;,&quot;#6364ff&quot;,&quot;#1da1f2&quot;],&quot;default&quot;:&quot;#9a4a2c&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { dark: false };
+
+  renderVals() {
+    const dark = this.state.dark;
+    const accent = this.props.accent || '#9a4a2c';
+    const surface = dark ? 'rgba(18,17,16,.92)' : 'rgba(252,251,247,.9)';
+    const bg = dark ? '#151412' : '#f3efe6';
+    const rule = dark ? 'rgba(241,237,230,.14)' : 'rgba(22,21,15,.12)';
+    const dim = dark ? '#8f887c' : '#6f6a5e';
+    const activeCol = accent;
+
+    const bar = (tabs) => tabs;
+
+    const mk = (defs, iconFor, sizes) => ['home', 'clips', 'feeds', 'activity', 'profile'].map((id, i) => {
+      const on = id === 'home';
+      const g = iconFor(defs[i], on);
+      return {
+        cls: g.cls, lig: g.lig || '', badge: id === 'activity' ? '3' : '',
+        style: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: on ? activeCol : dim },
+        pillStyle: { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '54px', height: '32px', borderBottom: '2px solid ' + (on ? accent : 'transparent') },
+        iconStyle: { fontSize: (sizes || 25) + 'px', marginBottom: '4px', lineHeight: 1 },
+        badgeStyle: { position: 'absolute', top: '1px', right: '8px', minWidth: '16px', height: '16px', padding: '0 4px', borderRadius: '999px', background: '#c8412a', color: '#fff', fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1.5px solid ' + (dark ? '#121110' : '#fcfbf7') }
+      };
+    });
+
+    const chromeLabels = ['panel', 'search', 'reply', 'save', 'react', 'share'];
+    const mkChrome = (list) => list.map((g, i) => ({
+      cls: g.cls, lig: g.lig || '', label: chromeLabels[i],
+      style: { fontSize: '23px', lineHeight: 1, color: dark ? '#e8e3da' : '#2c2a22' }
+    }));
+
+    const defs = [
+      {
+        name: 'Phosphor', tag: 'current',
+        note: 'Uniform stroke, wide corner radii, very even weight. Reads clean but a little undifferentiated — every glyph has the same visual mass.',
+        verdict: 'Neutral, slightly generic',
+        fill: true, fillNote: 'true fill weight',
+        tabs: mk(['house', 'play-circle', 'squares-four', 'bell', 'user'], (n, on) => ({ cls: (on ? 'ph-fill ph-' : 'ph ph-') + n })),
+        chrome: mkChrome([{ cls: 'ph ph-sidebar-simple' }, { cls: 'ph ph-magnifying-glass' }, { cls: 'ph ph-chat-teardrop-text' }, { cls: 'ph ph-bookmark-simple' }, { cls: 'ph ph-hand-heart' }, { cls: 'ph ph-share-network' }])
+      },
+      {
+        name: 'Framework7 Icons', tag: 'konsta ui',
+        note: 'Drawn as an SF Symbols stand-in for Framework7\u2019s iOS theme. Konsta UI has no icon set of its own \u2014 it ships F7 Icons for iOS and Material for Android, exactly the split we were considering.',
+        verdict: 'The closest thing to SF',
+        fill: true, fillNote: 'matched _fill twins',
+        tabs: mk(['house', 'play_circle', 'square_grid_2x2', 'bell', 'person'], (n, on) => ({ cls: 'f7-icons', lig: n + (on ? '_fill' : '') }), 24),
+        chrome: mkChrome([{ cls: 'f7-icons', lig: 'sidebar_left' }, { cls: 'f7-icons', lig: 'search' }, { cls: 'f7-icons', lig: 'bubble_left' }, { cls: 'f7-icons', lig: 'bookmark' }, { cls: 'f7-icons', lig: 'heart' }, { cls: 'f7-icons', lig: 'square_arrow_up' }])
+      },
+      {
+        name: 'Lucide',
+        note: 'Tighter 24px grid, rounded caps, heavier apparent stroke. Closest to the shape language people read as "system" on the web.',
+        verdict: 'Sharper, more confident',
+        fill: false, fillNote: 'no filled variants',
+        tabs: mk(['icon-house', 'icon-circle-play', 'icon-layout-grid', 'icon-bell', 'icon-user'], (n) => ({ cls: n })),
+        chrome: mkChrome([{ cls: 'icon-panel-left' }, { cls: 'icon-search' }, { cls: 'icon-message-circle' }, { cls: 'icon-bookmark' }, { cls: 'icon-heart' }, { cls: 'icon-share-2' }])
+      },
+      {
+        name: 'Remix Icon',
+        note: 'Every glyph ships as a matched line/fill pair, so the active tab gains real weight instead of just colour. Slightly softer than Lucide.',
+        verdict: 'Best line/fill pairing',
+        fill: true, fillNote: 'paired line + fill',
+        tabs: mk(['home-5', 'play-circle', 'layout-grid', 'notification-3', 'user'], (n, on) => ({ cls: 'ri-' + n + (on ? '-fill' : '-line') })),
+        chrome: mkChrome([{ cls: 'ri-side-bar-line' }, { cls: 'ri-search-line' }, { cls: 'ri-chat-1-line' }, { cls: 'ri-bookmark-line' }, { cls: 'ri-heart-line' }, { cls: 'ri-share-forward-line' }])
+      },
+      {
+        name: 'Iconoir',
+        note: 'Thinner 1.5px stroke on a 24px grid, squarer terminals. More editorial and more distinctive, which suits the serif masthead but reads lighter at tab size.',
+        verdict: 'Most characterful, least system',
+        fill: false, fillNote: 'sparse solid coverage',
+        tabs: mk(['home-simple', 'play', 'view-grid', 'bell', 'user'], (n) => ({ cls: 'iconoir-' + n })),
+        chrome: mkChrome([{ cls: 'iconoir-sidebar-expand' }, { cls: 'iconoir-search' }, { cls: 'iconoir-chat-bubble' }, { cls: 'iconoir-bookmark' }, { cls: 'iconoir-heart' }, { cls: 'iconoir-share-android' }])
+      },
+      {
+        name: 'Tabler',
+        note: 'Same 2px stroke discipline as Lucide but a larger library, and the common glyphs ship a -filled twin. Corners are a touch squarer than Remix.',
+        verdict: 'Lucide sharpness, with fills',
+        fill: true, fillNote: 'filled twins on core glyphs',
+        tabs: mk(['home', 'player-play', 'layout-grid', 'bell', 'user'], (n, on) => ({ cls: 'ti ti-' + n + (on ? '-filled' : '') })),
+        chrome: mkChrome([{ cls: 'ti ti-layout-sidebar' }, { cls: 'ti ti-search' }, { cls: 'ti ti-message-circle' }, { cls: 'ti ti-bookmark' }, { cls: 'ti ti-heart' }, { cls: 'ti ti-share' }])
+      },
+      {
+        name: 'Material Symbols Rounded',
+        note: 'Variable fill axis animates line to solid on the same glyph. Unmistakably Google, which cuts against the iOS side but nails the Android frame.',
+        verdict: 'Right for Android, wrong for iOS',
+        fill: true, fillNote: 'variable FILL axis',
+        tabs: mk(['home', 'play_circle', 'grid_view', 'notifications', 'person'], (n, on) => ({ cls: 'ms' + (on ? ' fill' : ''), lig: n }), 26),
+        chrome: mkChrome([{ cls: 'ms', lig: 'left_panel_open' }, { cls: 'ms', lig: 'search' }, { cls: 'ms', lig: 'chat_bubble' }, { cls: 'ms', lig: 'bookmark' }, { cls: 'ms', lig: 'favorite' }, { cls: 'ms', lig: 'ios_share' }])
+      }
+    ];
+
+    return {
+      modes: [['Light', false], ['Dark', true]].map(([label, v]) => ({
+        label, pick: () => this.setState({ dark: v }),
+        style: { border: '1px solid ' + (dark === v ? '#16150f' : 'rgba(22,21,15,.18)'), background: dark === v ? '#16150f' : 'transparent', color: dark === v ? '#f3efe6' : '#57534a', borderRadius: '999px', padding: '7px 17px', fontSize: '12.5px', fontWeight: 500, cursor: 'pointer' }
+      })),
+      sets: defs.map(d => ({
+        name: d.name, tag: d.tag || '', note: d.note, verdict: d.verdict, fillNote: d.fillNote,
+        tabs: bar(d.tabs), chrome: d.chrome,
+        cardStyle: { background: '#fcfbf7', border: '1px solid rgba(22,21,15,.1)', borderRadius: '18px', overflow: 'hidden', boxShadow: '0 1px 2px rgba(0,0,0,.04)' },
+        tagStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '8.5px', letterSpacing: '0.1em', textTransform: 'uppercase', color: accent, border: '1px solid ' + accent, borderRadius: '999px', padding: '2px 7px' },
+        frameStyle: { margin: '0 22px', borderRadius: '14px', overflow: 'hidden', border: '1px solid ' + rule, background: bg, paddingTop: '30px' },
+        barStyle: { display: 'flex', height: '68px', padding: '9px 6px 0', background: surface, borderTop: '1px solid ' + rule, backdropFilter: 'saturate(180%) blur(22px)', WebkitBackdropFilter: 'saturate(180%) blur(22px)' },
+        chromeRowStyle: { margin: '18px 22px 0', padding: '16px 8px', display: 'flex', justifyContent: 'space-between', borderRadius: '14px', background: bg, border: '1px solid ' + rule },
+        footStyle: { marginTop: '16px', padding: '13px 22px', borderTop: '1px solid rgba(22,21,15,.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' },
+        fillStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', letterSpacing: '0.07em', textTransform: 'uppercase', color: d.fill ? '#2f5d50' : '#a8492f' }
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

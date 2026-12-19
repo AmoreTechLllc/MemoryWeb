@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-11.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_fill/style.css">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<style>body{margin:0;background:#dedad2;font-family:'Hanken Grotesk',sans-serif;-webkit-font-smoothing:antialiased}a{color:#16150f}a:hover{color:#807a6f}.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}</style>
+</helmet>
+<section style="padding:48px 48px 0;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:760px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f">Link byline · feed card</div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">The real post card from Paper, in every byline state. Follow buttons are live.</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+    <sc-for list="{{ states }}" as="s" hint-placeholder-count="5">
+      <div id="{{ s.id }}" style="display:flex;flex-direction:column;gap:10px;width:360px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">{{ s.id }}</span><span style="font-size:14px;font-weight:600;color:#16150f">{{ s.title }}</span></div>
+        <div style="font-size:12.5px;line-height:1.45;color:#807a6f;text-wrap:pretty;min-height:36px">{{ s.note }}</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Light</div>
+        <div style="{{ lightWrap }}">
+          <dc-import name="Post" p="{{ s.p }}" ic="{{ ic }}" os="ios" dark="{{ false }}" autoplay="{{ false }}" hint-size="100%,420px"></dc-import>
+        </div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#807a6f">Dark</div>
+        <div style="{{ darkWrap }}">
+          <dc-import name="Post" p="{{ s.p }}" ic="{{ ic }}" os="ios" dark="{{ true }}" autoplay="{{ false }}" hint-size="100%,420px"></dc-import>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+<section style="padding:48px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:6px;max-width:760px">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#807a6f">Link byline · composer</div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">New post with a link. Tap the byline under the link title to open the author sheet. Add up to 3 authors. Anyone not listed on the page shows "Added by you".</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start">
+    <div id="6f" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">6f</span><span style="font-size:14px;font-weight:600;color:#16150f">Light</span></div>
+      <div style="position:relative;width:390px;height:844px;border-radius:28px;overflow:hidden;border:1px solid #c9c3b8">
+        <dc-import name="Composer" accent="#6364ff" mode="New post" theme="light" embed="true" style="position:absolute;inset:0" hint-size="390px,844px"></dc-import>
+      </div>
+    </div>
+    <div id="6g" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">6g</span><span style="font-size:14px;font-weight:600;color:#16150f">Dark</span></div>
+      <div style="position:relative;width:390px;height:844px;border-radius:28px;overflow:hidden;border:1px solid #c9c3b8">
+        <dc-import name="Composer" accent="#6364ff" mode="New post" theme="dark" embed="true" style="position:absolute;inset:0" hint-size="390px,844px"></dc-import>
+      </div>
+    </div>
+    <div id="6i" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;background:#16150f;color:#fffefb;padding:2px 7px;border-radius:4px">6i</span><span style="font-size:14px;font-weight:600;color:#16150f">Android</span></div>
+      <div style="position:relative;width:390px;height:844px;border-radius:28px;overflow:hidden;border:1px solid #c9c3b8">
+        <dc-import name="Composer" accent="#6364ff" mode="New post" theme="light" platform="Android" embed="true" style="position:absolute;inset:0" hint-size="390px,844px"></dc-import>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const ICON_MAP = {"warning-diamond":["exclamationmark_octagon","exclamationmark_octagon_fill","dangerous"],"eye-slash":["eye_slash","eye_slash_fill","visibility_off"],"eye":["eye","eye_fill","visibility"],"info":["info_circle","info_circle_fill","info"],"shield-check":["checkmark_shield","checkmark_shield_fill","verified_user"],"lock":["lock","lock_fill","lock"],"hourglass":["hourglass","hourglass","hourglass_top"],"bell-ringing":["bell_badge","bell_badge_fill","notifications_active"],"broadcast":["antenna_radiowaves_left_right",null,"sensors"],"arrow-left":["arrow_left",null,"arrow_back"],"arrow-right":["arrow_right",null,"arrow_forward"],"arrow-up":["arrow_up",null,"arrow_upward"],"arrow-up-right":["arrow_up_right",null,"north_east"],"battery-full":["battery_100",null,"battery_full"],"bookmark-simple":["bookmark","bookmark_fill","bookmark"],"cell-signal-full":["antenna_radiowaves_left_right",null,"signal_cellular_alt"],"chat-teardrop-text":["bubble_left","bubble_left_fill","chat_bubble"],"chat-teardrop-dots":["ellipses_bubble","ellipses_bubble_fill","chat"],"envelope-simple":["envelope","envelope_fill","mail"],"export":["square_arrow_up",null,"ios_share"],"gear":["gear_alt","gear_alt_fill","settings"],"gif":["film",null,"gif"],"globe-simple":["globe",null,"language"],"hand-heart":["heart","heart_fill","favorite"],"hash":["number",null,"tag"],"tag":["tag","tag_fill","sell"],"house":["house","house_fill","home"],"magnifying-glass":["search",null,"search"],"pencil-simple":["pencil",null,"edit"],"pencil-simple-line":["square_pencil","square_pencil_fill","edit_note"],"play":["play","play_fill","play_arrow"],"play-circle":["play_circle","play_circle_fill","play_circle"],"push-pin":["pin","pin_fill","push_pin"],"seal-check":["checkmark_seal","checkmark_seal_fill","verified"],"share-network":["arrowshape_turn_up_right","arrowshape_turn_up_right_fill","share"],"sidebar-simple":["sidebar_left",null,"left_panel_open"],"sign-out":["square_arrow_left",null,"logout"],"smiley":["smiley","smiley_fill","mood"],"sparkle":["sparkles","sparkles","auto_awesome"],"user-plus":["person_badge_plus","person_badge_plus_fill","person_add"],"wifi-high":["wifi",null,"wifi"],"x":["xmark",null,"close"],"android-logo":["device_phone_portrait",null,"android"],"apple-logo":["device_phone_portrait",null,"phone_iphone"],"bell":["bell","bell_fill","notifications"],"bell-slash":["bell_slash","bell_slash_fill","notifications_off"],"book-open-text":["book","book_fill","menu_book"],"check":["checkmark",null,"check"],"check-circle":["checkmark_circle","checkmark_circle_fill","check_circle"],"circle":["circle","circle_fill","circle"],"image":["photo","photo_fill","image"],"list-dashes":["list_bullet",null,"format_list_bulleted"],"plus":["plus",null,"add"],"plus-square":["plus_square","plus_square_fill","add_box"],"squares-four":["square_grid_2x2","square_grid_2x2_fill","grid_view"],"text-aa":["textformat_size",null,"format_size"],"trend-up":["arrow_up_right",null,"trending_up"],"user":["person","person_fill","person"],"user-check":["person_crop_circle_badge_checkmark","person_crop_circle_badge_checkmark","how_to_reg"],"users":["person_2","person_2_fill","group"],"squares-four-alt":["square_grid_2x2","square_grid_2x2_fill","grid_view"],"pause":["pause","pause_fill","pause"],"dots-three":["ellipsis",null,"more_horiz"],"repeat":["arrow_2_circlepath",null,"sync"],"quotes":["text_quote",null,"format_quote"],"link":["link",null,"link"],"warning":["exclamationmark_triangle",null,"report"],"dots-circle":["ellipsis_circle","ellipsis_circle_fill","more_horiz"],"sliders":["slider_horizontal_3",null,"tune"],"trash":["trash","trash_fill","delete"],"chart-bar":["chart_bar","chart_bar_fill","bar_chart"],"link-simple":["link",null,"link"],"heart-slash":["heart_slash","heart_slash_fill","heart_broken"],"paper-plane-tilt":["paperplane","paperplane_fill","send"],"music-note":["music_note","music_note","music_note"],"caret-down":["chevron_down","chevron_down","keyboard_arrow_down"],"list":["menu","menu","menu"],"caret-up":["chevron_up","chevron_up","keyboard_arrow_up"],"video-camera":["videocam","videocam_fill","videocam"],"arrows-clockwise":["arrow_2_circlepath","arrow_2_circlepath","flip_camera_ios"],"users-three":["person_2","person_2_fill","group"],"camera-rotate":["camera_rotate","camera_rotate_fill","flip_camera_ios"],"speaker-simple-x":["speaker_slash","speaker_slash_fill","volume_off"],"speaker-simple-high":["speaker_3","speaker_3_fill","volume_up"],"timer":["timer","timer_fill","timer"],"lightning":["bolt","bolt_fill","bolt"],"gauge":["speedometer","speedometer","speed"],"magic-wand":["wand_stars","wand_stars","auto_fix_high"],"caret-right":["chevron_right",null,"chevron_right"]};
+class Component extends DCLogic {
+  renderVals() {
+    // same icon set and mapping as Paper.postIc (iOS)
+    const ico = (name, fill) => { const e = ICON_MAP[name]; if (!e) return { cls: 'ph ph-' + name, lig: '' }; return { cls: 'f7-icons', lig: (fill && e[1]) ? e[1] : e[0] }; };
+    const ic = {
+      seal: ico('seal-check', true), play: ico('play', true), hash: ico('hash', true), pip: ico('picture-in-picture', true),
+      info: ico('info', false), eyeSlash: ico('eye-slash', false), warningDiamond: ico('warning-diamond', false), x: ico('x', false),
+      globe: ico('globe-simple', false), reply: ico('chat-teardrop-text', false), share: ico('share-network', false),
+      heart: ico('hand-heart', false), heartF: ico('hand-heart', true), save: ico('bookmark-simple', false), saveF: ico('bookmark-simple', true),
+      plus: ico('plus', false), dots: ico('dots-three', true), apple: ico('apple-logo', true), pause: ico('pause', true),
+      repeat: ico('repeat', false), quotes: ico('quotes', false), dotsThree: ico('dots-three', true), link: ico('link', false),
+      bellSlash: ico('bell-slash', false), warning: ico('warning', false), userPlus: ico('user-plus', false), hourglass: ico('hourglass', false),
+      check: ico('check', false), userCheck: ico('user-check', true), users: ico('users', true), hourglassF: ico('hourglass', true),
+      bookOpen: ico('book-open-text', false), camera: ico('camera', false)
+    };
+    const img = 'assets/media/Shingle_Beach_at_Dungeness_-_geograph.org.uk_-_776778.avif';
+    const jo = { name: 'Jo Penrose', handle: '@jo@mastodon.social', avatar: '#c8cdfe', when: '2h', kind: 'link', replies: '3', reacts: [['🤔', 12]] };
+    const link = { domain: 'fieldnotes.science', title: 'One winter, forty metres: measuring shingle transport', desc: 'Twelve repeat transects, 2019 to this spring, with raw survey data attached.', img };
+    const nn = { name: 'Nnamdi Eze', handle: '@nnamdi@fieldnotes.science', avatar: '#8a9a8a', domain: 'fieldnotes.science', verified: true };
+    const mk = (extra) => ({ ...jo, text: 'Forty metres of shingle moved in one winter. Great write-up.', runs: [{ text: 'Forty metres of shingle moved in one winter. Great write-up.' }], link, ...extra });
+    const pal = (d) => d
+      ? { '--bg': '#100f0e', '--surface': '#191817', '--ink': '#f1ede6', '--ink2': '#918b81', '--rule': '#2c2a27', '--hair': '#232120', '--chip': '#252320', '--tint': '#1f1d1a', '--accent': '#6364ff' }
+      : { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#807a6f', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--chip': '#e9e5dc', '--tint': '#f7f3e9', '--accent': '#6364ff' };
+    const wrap = (d) => ({ ...pal(d), background: pal(d)['--surface'], color: pal(d)['--ink'], border: '1px solid ' + pal(d)['--rule'], paddingBottom: '10px', fontFamily: "'Hanken Grotesk',sans-serif" });
+    return {
+      ic, lightWrap: wrap(false), darkWrap: wrap(true),
+      states: [
+        { id: '6a', title: 'Linked account', note: 'Account found in page metadata. Handle under the name shows the network.', p: mk({ creator: [nn] }) },
+        { id: '6b', title: 'Added by the sharer', note: 'Credited by hand. Marked until the author confirms or the page lists them.', p: mk({ creator: [{ ...nn, handle: '@nnamdi.bsky.social', verified: false }] }) },
+        { id: '6c', title: 'Two authors', note: 'Up to 3 authors, one row each. Lucía already follows you, so following her makes you mutuals.', p: mk({ creator: [nn, { name: 'Lucía Ferrer', handle: '@lucia.leaflet.pub', avatar: '#c4a9a9', domain: 'fieldnotes.science', verified: true, followsYou: true, locked: false }] }) },
+        { id: '6h', title: 'Follow states', note: 'Ines approves followers: tap to request, she accepts after a moment. Kofi follows you and approves followers. Dana is a one-way follow.', p: mk({ creator: [
+          { name: 'Ines Whitlock', handle: '@ines@harbourreview.org', avatar: '#b5c4a9', domain: 'fieldnotes.science', verified: true, locked: true, approves: true },
+          { name: 'Kofi Mensah', handle: '@kofi@fieldnotes.science', avatar: '#a9b7c4', domain: 'fieldnotes.science', verified: true, locked: true, followsYou: true, approves: true },
+          { name: 'Dana Ferreira', handle: '@dana@writing.exposed', avatar: '#c9b9a3', domain: 'fieldnotes.science', verified: true, locked: false, following: true }] }) },
+        { id: '6d', title: 'Name only', note: 'Page names an author but links no account. Plain text.', p: mk({ link: { ...link, byline: 'Nnamdi Eze' } }) },
+        { id: '6e', title: 'No author', note: 'Nothing found and nobody credited. The page description shows instead.', p: mk({}) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

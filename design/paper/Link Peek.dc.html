@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-15.css" rel="stylesheet">
+<link href="assets/fonts/gf-16.css" rel="stylesheet">
+<link href="assets/fonts/gf-02.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<script src="./paper-icons.js"></script>
+<style>body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;color:#16150f}*{box-sizing:border-box;scrollbar-width:none}*::-webkit-scrollbar{display:none}a{color:#9a4a2c;text-decoration:none}a:hover{color:#16150f}.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400}</style>
+</helmet>
+<sc-for list="{{ turns }}" as="t" hint-placeholder-count="2">
+<section style="padding:56px 64px 80px;display:flex;flex-direction:column;gap:36px;border-bottom:1px solid #cbc5ba">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:880px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">{{ t.label }}</span>
+    <h1 style="margin:0;font-family:Newsreader,serif;font-size:44px;font-weight:600;letter-spacing:-0.02em;line-height:1.05">{{ t.title }}</h1>
+    <p style="margin:0;font-size:17px;line-height:1.5;color:#4a463e;text-wrap:pretty">{{ t.desc }}</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:72px;align-items:flex-start">
+    <sc-for list="{{ t.options }}" as="o" hint-placeholder-count="3">
+      <div id="{{ o.id }}" style="display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;align-items:flex-start;gap:12px;max-width:860px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;line-height:1;background:#16150f;color:#fffefb;padding:8px 11px;border-radius:7px;flex:none">{{ o.id }}</span>
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+            <span style="font-size:22px;font-weight:600;line-height:1.15">{{ o.name }}</span>
+            <span style="font-size:15px;line-height:1.4;color:#6f6a60;text-wrap:pretty">{{ o.desc }}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:36px;align-items:flex-start">
+          <sc-for list="{{ o.phones }}" as="p" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+              <div style="{{ p.bezel }}">
+                <div style="{{ p.screen }}">
+                  <div style="position:absolute;inset:0;display:flex;flex-direction:column">
+                    <div style="height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0;font-size:16px;font-weight:600;color:var(--ink)"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><i class="{{ p.i.wifi.cls }}" style="font-size:16px">{{ p.i.wifi.lig }}</i><i class="{{ p.i.batt.cls }}" style="font-size:20px">{{ p.i.batt.lig }}</i></span></div>
+                    <div style="padding:6px 16px 12px;display:flex;align-items:center;justify-content:space-between"><span style="font-family:Newsreader,serif;font-size:28px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Home</span><i class="{{ p.i.dots.cls }}" style="font-size:22px;color:var(--ink2)">{{ p.i.dots.lig }}</i></div>
+                    <div style="display:flex;flex-direction:column;border-top:1px solid var(--rule)">
+                      <div style="padding:14px 16px;display:flex;gap:12px;border-bottom:1px solid var(--rule);background:var(--surface)">
+                        <span role="img" aria-label="Della Nwankwo" style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/avatars/notionists/_della_photog.social.svg');cursor:pointer"></span>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+                          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:1px"><span style="font-size:15px;font-weight:600;color:var(--ink)">Della Nwankwo</span><span style="display:flex;align-items:baseline;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:12px"><a href="#" onClick="{{ p.noop }}" style="color:var(--accentInk);text-decoration:none">@della@photog.social</a><span style="color:var(--ink2)">· 2h</span></span></div>
+                          <div style="font-size:15px;line-height:1.4;color:var(--ink)">Best thing I have read on small-space darkrooms. The blackout panel alone is worth it.</div>
+                          <div style="{{ p.linkCard }}" onPointerDown="{{ p.lpDown }}" onPointerUp="{{ p.lpCancel }}" onPointerLeave="{{ p.lpCancel }}" onContextMenu="{{ p.noop }}">
+                            <img src="assets/media/Darkroom.avif" alt="A red-lit darkroom with trays and an enlarger" style="width:100%;height:132px;object-fit:cover;display:block">
+                            <div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink2)">grainandfixer.standard.site</span><span style="font-size:15px;font-weight:600;line-height:1.3;color:var(--ink)">A darkroom in a rented flat, five years in</span></div>
+                          </div>
+                        </div>
+                      </div>
+                      <div style="padding:14px 16px;display:flex;gap:12px;background:var(--surface)">
+                        <span role="img" aria-label="Priya Raman" style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/avatars/micah/_priyaraman.photo.svg');cursor:pointer"></span>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:1px"><span style="font-size:15px;font-weight:600;color:var(--ink)">Priya Raman</span><span style="display:flex;align-items:baseline;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:12px"><a href="#" onClick="{{ p.noop }}" style="color:var(--accentInk);text-decoration:none">@priyaraman.photo</a><span style="color:var(--ink2)">· 3h</span></span></div><div style="font-size:15px;line-height:1.4;color:var(--ink)">Old light and the power station, on expired Portra. Rated at 100 and it held.</div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="{{ p.scrim }}" onClick="{{ p.close }}"></div>
+
+                  <sc-if value="{{ p.isCard }}" hint-placeholder-val="{{ false }}">
+                    <div style="{{ p.cardBar }}">
+                      <button onClick="{{ p.close }}" aria-label="Close peek" style="{{ p.roundBtn }}"><i class="{{ p.i.x.cls }}" style="font-size:17px">{{ p.i.x.lig }}</i></button>
+                      <div style="{{ p.segWrap }}"><sc-for list="{{ p.segs }}" as="s" hint-placeholder-count="2"><button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button></sc-for></div>
+                      <button onClick="{{ p.noop }}" aria-label="Open in Reader" style="{{ p.roundBtn }}"><i class="{{ p.i.expand.cls }}" style="font-size:17px">{{ p.i.expand.lig }}</i></button>
+                    </div>
+                  </sc-if>
+
+                  <div style="{{ p.surf }}">
+                    <sc-if value="{{ p.isSheet }}" hint-placeholder-val="{{ false }}">
+                      <button onPointerDown="{{ p.gDown }}" onPointerMove="{{ p.gMove }}" onPointerUp="{{ p.gUp }}" onPointerCancel="{{ p.gUp }}" aria-label="{{ p.detentLabel }}" style="flex:none;height:30px;border:none;background:transparent;cursor:grab;touch-action:none;display:flex;align-items:center;justify-content:center;padding:0"><span style="{{ p.grabber }}"></span></button>
+                    </sc-if>
+                    <div style="padding:16px 18px 0;display:flex;flex-direction:column;gap:12px;flex:none">
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <span style="width:34px;height:34px;border-radius:9px;flex:none;background:#16150f;color:#fffefb;display:flex;align-items:center;justify-content:center;font-family:Newsreader,serif;font-size:15px;font-weight:600">G&amp;F</span>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:600;color:var(--ink)">Grain &amp; Fixer</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">grainandfixer.standard.site · 9 min read</span></div>
+                        <sc-if value="{{ p.headSeg }}" hint-placeholder-val="{{ false }}"><div style="{{ p.segWrap }}"><sc-for list="{{ p.segs }}" as="s" hint-placeholder-count="2"><button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button></sc-for></div></sc-if>
+                      </div>
+                      <div style="font-family:Newsreader,serif;font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-0.015em;color:var(--ink);text-wrap:pretty">A darkroom in a rented flat, five years in</div>
+                      <sc-if value="{{ p.showSummary }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:var(--tint);border:1px solid var(--hair)">
+                        <span style="display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--accentInk)"><i class="{{ p.i.spark.cls }}" style="font-size:14px">{{ p.i.spark.lig }}</i>Summary</span>
+                        <span style="font-size:14.5px;line-height:1.42;color:var(--ink);text-wrap:pretty">Ines Whitlock prints in a windowless bathroom with kit that packs away in ninety seconds. Film goes to a lab; only paper is processed at home. She lists the parts and the two things she would do differently.</span>
+                      </div></sc-if>
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <span style="display:flex;flex:none"><span role="img" aria-label="Della Nwankwo" style="width:24px;height:24px;border-radius:50%;background:center/cover no-repeat url('assets/avatars/notionists/_della_photog.social.svg');box-shadow:0 0 0 2px var(--surface)"></span><span role="img" aria-label="Priya Raman" style="width:24px;height:24px;border-radius:50%;background:center/cover no-repeat url('assets/avatars/micah/_priyaraman.photo.svg');margin-left:-7px;box-shadow:0 0 0 2px var(--surface)"></span><span role="img" aria-label="Ines Whitlock" style="width:24px;height:24px;border-radius:50%;background:center/cover no-repeat url('assets/avatars/notionists/_ines_photog.social.svg');margin-left:-7px;box-shadow:0 0 0 2px var(--surface)"></span></span>
+                        <span style="font-size:13.5px;line-height:1.35;color:var(--ink2);text-wrap:pretty"><b style="font-weight:600;color:var(--ink)">Della Nwankwo</b> and <b style="font-weight:600;color:var(--ink)">Priya Raman</b> shared this. Discussed in 3 threads you follow.</span>
+                      </div>
+                    </div>
+
+                    <sc-if value="{{ p.isSheet }}" hint-placeholder-val="{{ false }}">
+                      <div style="{{ p.headActs }}">
+                        <sc-for list="{{ p.acts }}" as="a" hint-placeholder-count="5">
+                          <button onClick="{{ a.tap }}" style="border:none;background:transparent;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;color:var(--ink)"><span style="{{ a.disc }}"><i class="{{ a.ic.cls }}" style="font-size:21px">{{ a.ic.lig }}</i></span><span style="font-size:11.5px;line-height:1.2;text-align:center;color:var(--ink2)">{{ a.label }}</span></button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+
+                    <div style="{{ p.bodyWrap }}" onScroll="{{ p.onScroll }}">
+                      <sc-if value="{{ p.isReader }}" hint-placeholder-val="{{ true }}">
+                        <div style="padding:16px 18px 28px;display:flex;flex-direction:column;gap:12px;font-family:Newsreader,serif;font-size:17px;line-height:1.55;color:var(--ink)">
+                          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Reader view · Ines Whitlock · 9 Mar</span>
+                          <p style="margin:0;font-style:italic;color:var(--ink2)">Nothing in it is permanent, and that is the whole design. The parts list, the mistakes, and one compromise.</p>
+                          <p style="margin:0">The flat came with a bathroom too small to stand in with the door closed. It is the only room with a water supply and no window, so it is where everything gets printed.</p>
+                          <p style="margin:0">Nothing in here is fixed to the building. The enlarger lives on a shelf that comes down in ninety seconds, and the trays stack inside each other.</p>
+                          <p style="margin:0">Blackout is a single panel of corrugated plastic cut to the door frame, with foam tape on the edges. It goes up before every session and leans behind the wardrobe after.</p>
+                          <p style="margin:0">Film goes to a lab. Developing at home meant chemistry in the kitchen, and the smell reached the neighbours. Paper is the only thing processed here.</p>
+                          <p style="margin:0">If I started again I would buy the smaller enlarger first and skip the second safelight. One is plenty in a room this size.</p>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ p.isLive }}" hint-placeholder-val="{{ false }}">
+                        <div style="margin:14px 12px 20px;border-radius:12px;overflow:hidden;border:1px solid var(--rule);background:#fbfaf6;color:#1b1a17;font-family:Georgia,serif">
+                          <div style="height:30px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#ecebe6;border-bottom:1px solid #dad8d0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#57544c"><i class="{{ p.i.lock.cls }}" style="font-size:11px">{{ p.i.lock.lig }}</i>grainandfixer.standard.site/darkroom</div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #e5e3dc"><span style="font-size:15px;font-weight:700;letter-spacing:0.12em">GRAIN &amp; FIXER</span><span style="font-family:-apple-system,sans-serif;font-size:11px;color:#6b685f">Subscribe</span></div>
+                          <img src="assets/media/Darkroom.avif" alt="A red-lit darkroom with trays and an enlarger" style="width:100%;height:150px;object-fit:cover;display:block">
+                          <div style="padding:12px 14px 16px;display:flex;flex-direction:column;gap:8px"><span style="font-size:20px;font-weight:700;line-height:1.2">A darkroom in a rented flat, five years in</span><span style="font-family:-apple-system,sans-serif;font-size:11.5px;color:#6b685f">By Ines Whitlock · 9 March</span><span style="font-size:14px;line-height:1.5">The flat came with a bathroom too small to stand in with the door closed. It is the only room with a water supply and no window…</span></div>
+                        </div>
+                      </sc-if>
+                    </div>
+                    <sc-if value="{{ p.hasDock }}" hint-placeholder-val="{{ false }}">
+                      <div style="{{ p.dock }}">
+                        <sc-for list="{{ p.acts }}" as="a" hint-placeholder-count="5">
+                          <button onClick="{{ a.tap }}" style="border:none;background:transparent;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;color:var(--ink)"><span style="{{ a.discSm }}"><i class="{{ a.ic.cls }}" style="font-size:19px">{{ a.ic.lig }}</i></span><span style="font-size:10.5px;line-height:1.2;text-align:center;color:var(--ink2)">{{ a.label }}</span></button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </div>
+
+                  <sc-if value="{{ p.isCard }}" hint-placeholder-val="{{ false }}">
+                    <div style="{{ p.cardActs }}">
+                      <sc-for list="{{ p.acts }}" as="a" hint-placeholder-count="5">
+                        <button onClick="{{ a.tap }}" aria-label="{{ a.label }}" style="{{ a.pill }}"><i class="{{ a.ic.cls }}" style="font-size:18px">{{ a.ic.lig }}</i><sc-if value="{{ a.primary }}" hint-placeholder-val="{{ false }}"><span>{{ a.label }}</span></sc-if></button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ p.isLift }}" hint-placeholder-val="{{ false }}">
+                    <div style="{{ p.menu }}">
+                      <sc-for list="{{ p.acts }}" as="a" hint-placeholder-count="5">
+                        <button onClick="{{ a.tap }}" style="{{ a.row }}"><sc-if value="{{ p.isAndroid }}" hint-placeholder-val="{{ false }}"><i class="{{ a.ic.cls }}" style="font-size:22px;color:var(--ink2)">{{ a.ic.lig }}</i></sc-if><span style="flex:1;text-align:left">{{ a.label }}</span><sc-if value="{{ p.isIos }}" hint-placeholder-val="{{ true }}"><i class="{{ a.ic.cls }}" style="font-size:19px">{{ a.ic.lig }}</i></sc-if></button>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ p.isPost }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;inset:0;z-index:6;background:var(--bg);display:flex;flex-direction:column">
+                      <div style="height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0;font-size:16px;font-weight:600;color:var(--ink)"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><i class="{{ p.i.wifi.cls }}" style="font-size:16px">{{ p.i.wifi.lig }}</i><i class="{{ p.i.batt.cls }}" style="font-size:20px">{{ p.i.batt.lig }}</i></span></div>
+                      <div style="flex:none;position:relative;display:flex;align-items:center;gap:12px;padding:6px 18px 13px;border-bottom:1px solid var(--rule);background:var(--surface)">
+                        <button onClick="{{ p.back }}" aria-label="Back" style="width:32px;height:32px;flex:none;border:1px solid var(--rule);border-radius:50%;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><i class="{{ p.i.back.cls }}" style="font-size:16px">{{ p.i.back.lig }}</i></button>
+                        <div style="flex:1"></div>
+                        <div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 64px;text-align:center;pointer-events:none;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">Post</div>
+                      </div>
+                      <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column">
+                        <div style="padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--surface);border-bottom:1px solid var(--rule)">
+                          <div style="display:flex;align-items:center;gap:12px">
+                            <span role="img" aria-label="Ines Whitlock" style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/avatars/notionists/_ines_photog.social.svg')"></span>
+                            <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px"><span style="font-size:15px;font-weight:600;color:var(--ink)">Ines Whitlock</span><span style="display:flex;align-items:baseline;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:12px"><a href="#" onClick="{{ p.noop }}" style="color:var(--accentInk);text-decoration:none">@ines@photog.social</a><span style="color:var(--ink2)">· 9 Mar</span></span></div>
+                          </div>
+                          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink2)">Article · grainandfixer.standard.site</span>
+                          <div style="font-family:Newsreader,serif;font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-0.015em;color:var(--ink);text-wrap:pretty">A darkroom in a rented flat, five years in</div>
+                          <img src="assets/media/Darkroom.avif" alt="A red-lit darkroom with trays and an enlarger" style="width:100%;height:170px;object-fit:cover;display:block;border-radius:14px">
+                          <div style="font-family:Newsreader,serif;font-size:17px;line-height:1.55;color:var(--ink)">The flat came with a bathroom too small to stand in with the door closed. It is the only room with a water supply and no window, so it is where everything gets printed.</div>
+                        </div>
+                        <div style="padding:14px 16px;display:flex;gap:12px;background:var(--surface);border-bottom:1px solid var(--rule)">
+                          <span role="img" aria-label="Della Nwankwo" style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/avatars/notionists/_della_photog.social.svg')"></span>
+                          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:1px"><span style="font-size:15px;font-weight:600;color:var(--ink)">Della Nwankwo</span><span style="display:flex;align-items:baseline;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:12px"><a href="#" onClick="{{ p.noop }}" style="color:var(--accentInk);text-decoration:none">@della@photog.social</a><span style="color:var(--ink2)">· 2h</span></span></div><div style="font-size:15px;line-height:1.4;color:var(--ink)">The blackout panel alone is worth it. Foam tape on the edges is the bit everyone skips.</div></div>
+                        </div>
+                      </div>
+                      <div style="{{ p.composer }}">
+                        <span role="img" aria-label="You" style="width:34px;height:34px;border-radius:50%;flex:none;background:url('memoji/dame.png') center 62% / 84% no-repeat, #c9d6e4"></span>
+                        <div style="flex:1;min-width:0;height:40px;border-radius:999px;border:1.5px solid var(--accentInk);background:var(--surface);display:flex;align-items:center;padding:0 14px;font-size:15px;color:var(--ink2)"><span style="width:1.5px;height:18px;background:var(--accentInk);margin-right:2px"></span>Reply to Ines Whitlock</div>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <div style="{{ p.island }}"></div>
+                </div>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.05em;text-transform:uppercase;color:#6f6a60">{{ p.caption }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+    <sc-for list="{{ t.desks }}" as="o" hint-placeholder-count="0">
+      <div id="{{ o.id }}" style="display:flex;flex-direction:column;gap:20px">
+        <div style="display:flex;align-items:flex-start;gap:12px;max-width:860px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;line-height:1;background:#16150f;color:#fffefb;padding:8px 11px;border-radius:7px;flex:none">{{ o.id }}</span>
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+            <span style="font-size:22px;font-weight:600;line-height:1.15">{{ o.name }}</span>
+            <span style="font-size:15px;line-height:1.4;color:#6f6a60;text-wrap:pretty">{{ o.desc }}</span>
+          </div>
+        </div>
+        <div style="{{ o.wrap }}">
+          <sc-for list="{{ o.wins }}" as="d" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+              <div style="{{ d.win }}">
+                <sc-if value="{{ d.hasStatus }}" hint-placeholder-val="{{ false }}"><div style="{{ d.statusStyle }}"><span style="white-space:pre">{{ d.clock }}</span><span style="display:flex;gap:6px;align-items:center"><i class="{{ d.i.wifi.cls }}" style="font-size:15px">{{ d.i.wifi.lig }}</i><i class="{{ d.i.batt.cls }}" style="font-size:19px">{{ d.i.batt.lig }}</i></span></div></sc-if>
+                <sc-if value="{{ d.hasTitle }}" hint-placeholder-val="{{ true }}"><div style="{{ d.titleBar }}">
+                  <sc-if value="{{ d.isMac }}" hint-placeholder-val="{{ true }}"><div style="position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#ff5f57"></span><span style="width:12px;height:12px;border-radius:50%;background:#febc2e"></span><span style="width:12px;height:12px;border-radius:50%;background:#28c840"></span></div></sc-if>
+                  <span style="{{ d.titleText }}">Paper</span>
+                  <sc-if value="{{ d.isWin }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;right:0;top:0;bottom:0;display:flex"><span style="width:46px;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:16px">remove</i></span><span style="width:46px;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:14px">crop_square</i></span><span style="width:46px;display:flex;align-items:center;justify-content:center"><i class="material-symbols-rounded" style="font-size:16px">close</i></span></div></sc-if>
+                </div></sc-if>
+                <div style="{{ d.grid }}">
+                  <sc-if value="{{ d.hasNav }}" hint-placeholder-val="{{ true }}"><div style="{{ d.navStyle }}">
+                    <span style="font-family:Newsreader,serif;font-size:28px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);padding:0 12px 14px">Paper</span>
+                    <sc-for list="{{ d.nav }}" as="g" hint-placeholder-count="3">
+                      <div style="{{ g.style }}">
+                        <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="4">
+                          <div style="{{ r.style }}"><i class="{{ r.ic.cls }}" style="{{ r.icStyle }}">{{ r.ic.lig }}</i><span style="flex:1;font-size:15px;font-weight:600">{{ r.label }}</span><sc-if value="{{ r.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="flex:none;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#c8412a;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:11px;display:flex;align-items:center;justify-content:center">{{ r.badge }}</span></sc-if></div>
+                        </sc-for>
+                      </div>
+                    </sc-for>
+                  </div></sc-if>
+                  <div style="display:flex;flex-direction:column;min-height:0;background:var(--surface);border-right:1px solid var(--rule)">
+                    <sc-if value="{{ d.isTimeline }}" hint-placeholder-val="{{ true }}">
+                      <div style="padding:18px 20px 14px;font-family:Newsreader,serif;font-size:28px;font-weight:600;letter-spacing:-0.02em;color:var(--ink);border-bottom:1px solid var(--rule)">Home</div>
+                      <div style="padding:16px 20px;display:flex;gap:12px;border-bottom:1px solid var(--rule)">
+                        <span role="img" aria-label="Della Nwankwo" style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/avatars/notionists/_della_photog.social.svg')"></span>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+                          <div style="display:flex;flex-direction:column;align-items:flex-start;gap:1px"><span style="font-size:15px;font-weight:600;color:var(--ink)">Della Nwankwo</span><span style="display:flex;align-items:baseline;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:12px"><a href="#" onClick="{{ d.noop }}" style="color:var(--accentInk);text-decoration:none">@della@photog.social</a><span style="color:var(--ink2)">· 2h</span></span></div>
+                          <div style="font-size:15px;line-height:1.4;color:var(--ink)">Best thing I have read on small-space darkrooms. The blackout panel alone is worth it.</div>
+                          <div onMouseEnter="{{ d.hovOn }}" onMouseLeave="{{ d.hovOff }}" onClick="{{ d.cardClick }}" onPointerDown="{{ d.lpDown }}" onPointerUp="{{ d.lpCancel }}" onPointerLeave="{{ d.lpCancel }}" onContextMenu="{{ d.noop }}" title="{{ d.cardTitle }}" style="position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--rule);background:var(--surface);cursor:pointer">
+                            <img src="assets/media/Darkroom.avif" alt="A red-lit darkroom with trays and an enlarger" style="width:100%;height:200px;object-fit:cover;display:block">
+                            <div style="padding:10px 12px;display:flex;flex-direction:column;gap:3px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink2)">grainandfixer.standard.site</span><span style="font-size:15px;font-weight:600;line-height:1.3;color:var(--ink)">A darkroom in a rented flat, five years in</span></div>
+                            <sc-if value="{{ d.hasPeekBtn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ d.peekBtn }}" style="{{ d.peekBtnStyle }}"><i class="{{ d.i.eye.cls }}" style="font-size:16px">{{ d.i.eye.lig }}</i><span>Peek</span></button></sc-if>
+                          </div>
+                        </div>
+                      </div>
+                      <div style="padding:16px 20px;display:flex;gap:12px;border-bottom:1px solid var(--rule)">
+                        <span role="img" aria-label="Priya Raman" style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/avatars/micah/_priyaraman.photo.svg')"></span>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:1px"><span style="font-size:15px;font-weight:600;color:var(--ink)">Priya Raman</span><span style="display:flex;align-items:baseline;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:12px"><a href="#" onClick="{{ d.noop }}" style="color:var(--accentInk);text-decoration:none">@priyaraman.photo</a><span style="color:var(--ink2)">· 3h</span></span></div><div style="font-size:15px;line-height:1.4;color:var(--ink)">Old light and the power station, on expired Portra. Rated at 100 and it held.</div></div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ d.isPost }}" hint-placeholder-val="{{ false }}">
+                      <div style="flex:none;position:relative;display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--rule)">
+                        <button onClick="{{ d.back }}" aria-label="Back" style="width:32px;height:32px;flex:none;border:1px solid var(--rule);border-radius:50%;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><i class="{{ d.i.back.cls }}" style="font-size:16px">{{ d.i.back.lig }}</i></button>
+                        <div style="flex:1"></div>
+                        <div style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0 64px;text-align:center;pointer-events:none;font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.015em;color:var(--ink)">Post</div>
+                      </div>
+                      <div style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column">
+                        <div style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--rule)">
+                          <div style="display:flex;align-items:center;gap:12px"><span role="img" aria-label="Ines Whitlock" style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/avatars/notionists/_ines_photog.social.svg')"></span><div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px"><span style="font-size:15px;font-weight:600;color:var(--ink)">Ines Whitlock</span><span style="display:flex;align-items:baseline;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:12px"><a href="#" onClick="{{ d.noop }}" style="color:var(--accentInk);text-decoration:none">@ines@photog.social</a><span style="color:var(--ink2)">· 9 Mar</span></span></div></div>
+                          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink2)">Article · grainandfixer.standard.site</span>
+                          <div style="font-family:Newsreader,serif;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-0.015em;color:var(--ink);text-wrap:pretty">A darkroom in a rented flat, five years in</div>
+                          <img src="assets/media/Darkroom.avif" alt="A red-lit darkroom with trays and an enlarger" style="width:100%;height:220px;object-fit:cover;display:block;border-radius:14px">
+                          <div style="font-family:Newsreader,serif;font-size:17px;line-height:1.55;color:var(--ink)">The flat came with a bathroom too small to stand in with the door closed. It is the only room with a water supply and no window, so it is where everything gets printed.</div>
+                        </div>
+                        <div style="padding:16px 20px;display:flex;gap:12px;border-bottom:1px solid var(--rule)">
+                          <span role="img" aria-label="Della Nwankwo" style="width:40px;height:40px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/avatars/notionists/_della_photog.social.svg')"></span>
+                          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><div style="display:flex;flex-direction:column;align-items:flex-start;gap:1px"><span style="font-size:15px;font-weight:600;color:var(--ink)">Della Nwankwo</span><span style="display:flex;align-items:baseline;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:12px"><a href="#" onClick="{{ d.noop }}" style="color:var(--accentInk);text-decoration:none">@della@photog.social</a><span style="color:var(--ink2)">· 2h</span></span></div><div style="font-size:15px;line-height:1.4;color:var(--ink)">The blackout panel alone is worth it. Foam tape on the edges is the bit everyone skips.</div></div>
+                        </div>
+                      </div>
+                      <div style="flex:none;display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--rule)">
+                        <span role="img" aria-label="You" style="width:34px;height:34px;border-radius:50%;flex:none;background:url('memoji/dame.png') center 62% / 84% no-repeat, #c9d6e4"></span>
+                        <div style="flex:1;min-width:0;height:40px;border-radius:999px;border:1.5px solid var(--accentInk);display:flex;align-items:center;padding:0 14px;font-size:15px;color:var(--ink2)"><span style="width:1.5px;height:18px;background:var(--accentInk);margin-right:2px"></span>Reply to Ines Whitlock</div>
+                      </div>
+                    </sc-if>
+                  </div>
+                  <div></div>
+                  <div style="{{ d.scrimD }}" onClick="{{ d.close }}"></div>
+                  <div style="{{ d.panel }}" role="dialog" aria-label="Link peek">
+                    <div style="flex:none;display:flex;align-items:center;gap:12px;padding:16px 20px 0">
+                      <span style="width:34px;height:34px;border-radius:9px;flex:none;background:#16150f;color:#fffefb;display:flex;align-items:center;justify-content:center;font-family:Newsreader,serif;font-size:15px;font-weight:600">G&amp;F</span>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:600;color:var(--ink)">Grain &amp; Fixer</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">grainandfixer.standard.site · 9 min read</span></div>
+                      <div style="{{ d.segWrap }}"><sc-for list="{{ d.segs }}" as="s" hint-placeholder-count="2"><button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button></sc-for></div>
+                      <sc-if value="{{ d.hasPanelX }}" hint-placeholder-val="{{ true }}"><button onClick="{{ d.close }}" aria-label="Close peek" title="Close (Esc)" style="width:32px;height:32px;flex:none;border:1px solid var(--rule);border-radius:50%;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><i class="{{ d.i.x.cls }}" style="font-size:16px">{{ d.i.x.lig }}</i></button></sc-if>
+                    </div>
+                    <div style="flex:none;padding:14px 20px 0;display:flex;flex-direction:column;gap:12px">
+                      <div style="font-family:Newsreader,serif;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-0.015em;color:var(--ink);text-wrap:pretty">A darkroom in a rented flat, five years in</div>
+                      <sc-if value="{{ d.showSummary }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:var(--tint);border:1px solid var(--hair)">
+                        <span style="display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--accentInk)"><i class="{{ d.i.spark.cls }}" style="font-size:14px">{{ d.i.spark.lig }}</i>Summary</span>
+                        <span style="font-size:14.5px;line-height:1.42;color:var(--ink);text-wrap:pretty">Ines Whitlock prints in a windowless bathroom with kit that packs away in ninety seconds. Film goes to a lab; only paper is processed at home. She lists the parts and the two things she would do differently.</span>
+                      </div></sc-if>
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <span style="display:flex;flex:none"><span role="img" aria-label="Della Nwankwo" style="width:24px;height:24px;border-radius:50%;background:center/cover no-repeat url('assets/avatars/notionists/_della_photog.social.svg');box-shadow:0 0 0 2px var(--surface)"></span><span role="img" aria-label="Priya Raman" style="width:24px;height:24px;border-radius:50%;background:center/cover no-repeat url('assets/avatars/micah/_priyaraman.photo.svg');margin-left:-7px;box-shadow:0 0 0 2px var(--surface)"></span><span role="img" aria-label="Ines Whitlock" style="width:24px;height:24px;border-radius:50%;background:center/cover no-repeat url('assets/avatars/notionists/_ines_photog.social.svg');margin-left:-7px;box-shadow:0 0 0 2px var(--surface)"></span></span>
+                        <span style="font-size:13.5px;line-height:1.35;color:var(--ink2);text-wrap:pretty"><b style="font-weight:600;color:var(--ink)">Della Nwankwo</b> and <b style="font-weight:600;color:var(--ink)">Priya Raman</b> shared this. Discussed in 3 threads you follow.</span>
+                      </div>
+                    </div>
+                    <div style="{{ d.headActs }}">
+                      <sc-for list="{{ d.acts }}" as="a" hint-placeholder-count="5">
+                        <button onClick="{{ a.tap }}" style="border:none;background:transparent;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;color:var(--ink)"><span style="{{ a.disc }}"><i class="{{ a.ic.cls }}" style="font-size:21px">{{ a.ic.lig }}</i></span><span style="font-size:12px;line-height:1.2;text-align:center;color:var(--ink2)">{{ a.label }}</span></button>
+                      </sc-for>
+                    </div>
+                    <div style="flex:1;min-height:0;overflow-y:auto;border-top:1px solid var(--hair);margin-top:12px" onScroll="{{ d.onScroll }}">
+                      <sc-if value="{{ d.isReader }}" hint-placeholder-val="{{ true }}">
+                        <div style="padding:18px 24px 32px;display:flex;flex-direction:column;gap:14px;font-family:Newsreader,serif;font-size:18px;line-height:1.6;color:var(--ink);max-width:640px">
+                          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Reader view · Ines Whitlock · 9 Mar</span>
+                          <p style="margin:0;font-style:italic;color:var(--ink2)">Nothing in it is permanent, and that is the whole design. The parts list, the mistakes, and one compromise.</p>
+                          <p style="margin:0">The flat came with a bathroom too small to stand in with the door closed. It is the only room with a water supply and no window, so it is where everything gets printed.</p>
+                          <p style="margin:0">Nothing in here is fixed to the building. The enlarger lives on a shelf that comes down in ninety seconds, and the trays stack inside each other.</p>
+                          <p style="margin:0">Blackout is a single panel of corrugated plastic cut to the door frame, with foam tape on the edges. It goes up before every session and leans behind the wardrobe after.</p>
+                          <p style="margin:0">Film goes to a lab. Developing at home meant chemistry in the kitchen, and the smell reached the neighbours. Paper is the only thing processed here.</p>
+                          <p style="margin:0">If I started again I would buy the smaller enlarger first and skip the second safelight. One is plenty in a room this size.</p>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ d.isLive }}" hint-placeholder-val="{{ false }}">
+                        <div style="margin:16px 18px 24px;border-radius:12px;overflow:hidden;border:1px solid var(--rule);background:#fbfaf6;color:#1b1a17;font-family:Georgia,serif">
+                          <div style="height:30px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#ecebe6;border-bottom:1px solid #dad8d0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#57544c"><i class="{{ d.i.lock.cls }}" style="font-size:11px">{{ d.i.lock.lig }}</i>grainandfixer.standard.site/darkroom</div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #e5e3dc"><span style="font-size:15px;font-weight:700;letter-spacing:0.12em">GRAIN &amp; FIXER</span><span style="font-family:-apple-system,sans-serif;font-size:11px;color:#6b685f">Subscribe</span></div>
+                          <img src="assets/media/Darkroom.avif" alt="A red-lit darkroom with trays and an enlarger" style="width:100%;height:220px;object-fit:cover;display:block">
+                          <div style="padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px"><span style="font-size:22px;font-weight:700;line-height:1.2">A darkroom in a rented flat, five years in</span><span style="font-family:-apple-system,sans-serif;font-size:11.5px;color:#6b685f">By Ines Whitlock · 9 March</span><span style="font-size:15px;line-height:1.5">The flat came with a bathroom too small to stand in with the door closed. It is the only room with a water supply and no window, so it is where everything gets printed.</span><span style="font-size:15px;line-height:1.5">Nothing in here is fixed to the building. The enlarger lives on a shelf that comes down in ninety seconds…</span></div>
+                        </div>
+                      </sc-if>
+                    </div>
+                    <div style="{{ d.dock }}">
+                      <sc-for list="{{ d.acts }}" as="a" hint-placeholder-count="5">
+                        <button onClick="{{ a.tap }}" style="border:none;background:transparent;cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;color:var(--ink)"><span style="{{ a.discSm }}"><i class="{{ a.ic.cls }}" style="font-size:19px">{{ a.ic.lig }}</i></span><span style="font-size:11px;line-height:1.2;text-align:center;color:var(--ink2)">{{ a.label }}</span></button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+                <sc-if value="{{ d.hasRail }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;top:0;right:0;bottom:0;width:58px;display:flex;flex-direction:column;align-items:center;gap:16px;padding:12px 0 18px;z-index:25;background:var(--bg)">
+                    <span style="width:30px;height:74px;border-radius:16px;background:#000;display:flex;justify-content:center;padding-top:10px"><span style="width:10px;height:10px;border-radius:50%;background:#1b2230"></span></span>
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+                      <span style="font-size:13px;font-weight:600;font-variant-numeric:tabular-nums">9:41</span>
+                      <span style="width:40px;height:40px;border-radius:50%;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><i class="{{ d.i.wifi.cls }}" style="font-size:12px;line-height:1">{{ d.i.wifi.lig }}</i><i class="{{ d.i.batt.cls }}" style="font-size:17px;line-height:1">{{ d.i.batt.lig }}</i></span>
+                    </div>
+                    <sc-if value="{{ d.railBack }}" hint-placeholder-val="{{ false }}"><button onClick="{{ d.close }}" aria-label="Close peek" style="width:44px;height:44px;border-radius:50%;border:none;background:var(--surface);color:var(--accentInk);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)"><i class="{{ d.i.x.cls }}" style="font-size:20px;font-weight:600;line-height:1">{{ d.i.x.lig }}</i></button></sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ d.hasHinge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:0;bottom:0;left:calc(50% - 22px);width:44px;z-index:30;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,0,0,.07) 35%,rgba(0,0,0,.15) 50%,rgba(0,0,0,.07) 65%,transparent)"></span></sc-if>
+              </div>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.05em;text-transform:uppercase;color:#6f6a60">{{ d.caption }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</sc-for>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;aiOn&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Final&quot;}}">
+class Component extends DCLogic {
+  state = {};
+  ico(os, name, fill) { const M = window.PAPER_ICON_MAP || {}, e = M[name]; if (!e) return { cls: '', lig: '' }; return os === 'ios' ? { cls: 'f7-icons', lig: (fill && e[1]) || e[0] } : { cls: 'material-symbols-rounded', lig: e[2] }; }
+  componentDidMount() { this._esc = (e) => { if (e.key === 'Escape') this.setState(x => { const n = {}; ['D', 'E', 'T', 't', 'F', 'f'].forEach(k => ['ios', 'android'].forEach(o => { n[k + o] = { ...(x[k + o] || {}), closed: true, docked: false }; })); return n; }); }; window.addEventListener('keydown', this._esc); if (!window.PAPER_ICON_MAP) this._ip = setInterval(() => { if (window.PAPER_ICON_MAP) { clearInterval(this._ip); this.forceUpdate(); } }, 120); }
+  componentWillUnmount() { window.removeEventListener('keydown', this._esc); clearInterval(this._ip); }
+  phone(dir, os) {
+    const ios = os === 'ios', key = dir + os, s = this.state[key] || {}, set = (patch) => this.setState(x => ({ [key]: { ...(x[key] || {}), ...patch } }));
+    const mode = s.mode || 'reader', full = !!s.full, closed = !!s.closed, dy = s.dy || 0, dragging = !!s.dragging, hide = closed ? { display: 'none' } : {}, W = ios ? 402 : 412, H = ios ? 874 : 915;
+    const ic = (n) => this.ico(os, n), accent = '#9a4a2c';
+    const noAi = 'dDTF'.indexOf(dir) >= 0, isCard = dir === 'a', isSheet = dir === 'b' || noAi, isLift = dir === 'c', canDock = !isCard && !isLift, docked = canDock && !!s.docked;
+    const pal = { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#6f6a60', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--tint': '#f7f3e9', '--accentInk': accent };
+    const font = ios ? "-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif" : "'Roboto Flex',Roboto,system-ui,sans-serif";
+    const segs = [['reader', 'Reader'], ['live', 'Live']].map(([k, l]) => ({ label: l, pick: () => set({ mode: k }),
+      style: { border: 'none', cursor: 'pointer', font: 'inherit', fontSize: '13px', fontWeight: 600, height: '28px', padding: '0 12px', borderRadius: ios ? '8px' : '999px', background: mode === k ? (ios ? '#fffefb' : '#e9dccf') : 'transparent', color: '#16150f', boxShadow: mode === k && ios ? '0 1px 3px rgba(0,0,0,.14)' : 'none' } }));
+    const flash = (k) => { set({ [k]: true }); setTimeout(() => set({ [k]: false }), 1400); };
+    const acts = [
+      ['book-open-text', 'Open in Reader', true, () => flash('opened')],
+      ['arrow-up-right', dir === 'D' || dir === 'E' ? 'Open in browser' : ios ? 'Open in Safari' : 'Open in browser', false, () => {}],
+      ['bookmark-simple', s.saved ? 'Saved' : 'Save', false, () => set({ saved: !s.saved })],
+      ['chat-teardrop-text', 'Reply', false, () => set({ post: true, closed: true, docked: false, full: false })],
+      ['link', s.copied ? 'Copied' : 'Copy link', false, () => flash('copied')]
+    ].map(([n, label, primary, tap], i) => {
+      const on = (n === 'bookmark-simple' && s.saved) || (n === 'link' && s.copied) || (primary && s.opened);
+      const icon = n === 'bookmark-simple' && s.saved ? (ios ? { cls: 'f7-icons', lig: 'bookmark_fill' } : { cls: 'material-symbols-rounded', lig: 'bookmark' }) : n === 'link' && s.copied ? ic('check') : ic(n);
+      return { label, primary, tap, ic: icon,
+        discSm: { width: '40px', height: '40px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: primary ? accent : on ? '#e9dccf' : 'var(--tint)', color: primary ? '#fffefb' : on ? accent : 'var(--ink)', border: primary ? 'none' : '1px solid var(--hair)' },
+        disc: { width: '50px', height: '50px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: primary ? accent : on ? '#e9dccf' : 'var(--tint)', color: primary ? '#fffefb' : on ? accent : 'var(--ink)', border: primary ? 'none' : '1px solid var(--hair)' },
+        pill: { height: '44px', minWidth: '44px', padding: primary ? '0 16px' : '0', borderRadius: '999px', border: 'none', cursor: 'pointer', font: 'inherit', fontSize: '14.5px', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '7px', background: primary ? accent : on ? '#e9dccf' : 'transparent', color: primary ? '#fffefb' : on ? accent : '#16150f', flex: primary ? '1' : 'none' },
+        row: { display: 'flex', alignItems: 'center', gap: ios ? '10px' : '14px', width: '100%', height: ios ? '44px' : '48px', padding: ios ? '0 16px' : '0 16px', border: 'none', borderTop: ios && i ? '0.5px solid rgba(60,60,67,.2)' : 'none', background: 'transparent', cursor: 'pointer', font: 'inherit', fontSize: ios ? '17px' : '15px', color: on ? accent : '#16150f', fontWeight: primary && !ios ? 600 : 400 } };
+    });
+    const R = ios ? 47 : 30;
+    const scrim = { ...hide, position: 'absolute', inset: 0, background: isSheet ? 'rgba(22,21,15,.28)' : 'rgba(22,21,15,.34)', backdropFilter: isSheet ? 'none' : 'blur(' + (isLift ? 18 : 10) + 'px)', WebkitBackdropFilter: isSheet ? 'none' : 'blur(' + (isLift ? 18 : 10) + 'px)' };
+    const surfBase = { ...hide, position: 'absolute', zIndex: 2, background: 'var(--surface)', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 18px 50px rgba(22,21,15,.28), 0 1px 3px rgba(22,21,15,.2)' };
+    let surf;
+    if (isCard) surf = { ...surfBase, left: '10px', right: '10px', top: '112px', bottom: '96px', borderRadius: ios ? '26px' : '28px' };
+    else if (isSheet) surf = { ...surfBase, left: 0, right: 0, bottom: 0, top: full ? '58px' : Math.round(H * 0.3) + 'px', borderRadius: ios ? '22px 22px 0 0' : '28px 28px 0 0', transform: 'translateY(' + Math.max(dy, -80) + 'px)', transition: dragging ? 'none' : 'top .32s cubic-bezier(.2,.8,.2,1), transform .26s cubic-bezier(.2,.8,.2,1)' };
+    else surf = { ...surfBase, left: '16px', right: '16px', top: '110px', height: ios ? '470px' : '492px', borderRadius: ios ? '14px' : '20px' };
+    return {
+      caption: (ios ? 'Native iOS' : 'Native Android') + (noAi ? ' · AI off' : '') + (s.post ? ' · post' : closed ? ' · closed, long-press the link' : isSheet ? (full ? ' · full detent' : ' · medium detent') : ''),
+      isPost: !!s.post, back: () => set({ post: false }), open: () => set({ closed: false, docked: false, post: false }), st: s, set,
+      close: () => set({ closed: true, docked: false, full: false }),
+      lpDown: () => { clearTimeout(this['_lp' + key]); if (closed && !s.post) this['_lp' + key] = setTimeout(() => set({ closed: false, full: false, docked: false }), 450); },
+      lpCancel: () => clearTimeout(this['_lp' + key]),
+      gDown: (e) => { e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); this._g = { y: e.clientY, key }; set({ dragging: true, dy: 0 }); },
+      gMove: (e) => { if (!this._g || this._g.key !== key) return; set({ dy: e.clientY - this._g.y }); },
+      gUp: (e) => { if (!this._g || this._g.key !== key) return; const d = e.clientY - this._g.y; this._g = null;
+        if (Math.abs(d) < 6) set({ dragging: false, dy: 0, full: !full });
+        else if (d < -40) set({ dragging: false, dy: 0, full: true });
+        else if (d > 60 && full) set({ dragging: false, dy: 0, full: false });
+        else if (d > 60) { set({ dragging: false, dy: H }); setTimeout(() => set({ closed: true, dy: 0, docked: false }), 260); }
+        else set({ dragging: false, dy: 0 }); },
+      composer: { flex: 'none', display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px ' + (ios ? '30px' : '16px'), borderTop: '1px solid var(--rule)', background: 'var(--surface)' },
+      // actions dock to the bottom bar once the article scrolls, with or without the AI summary
+      showSummary: !noAi, hasDock: canDock,
+      onScroll: canDock ? (e) => { const y = e.currentTarget.scrollTop; if (y > 12 && !s.docked) set({ docked: true }); else if (y <= 0 && s.docked) set({ docked: false }); } : undefined,
+      headActs: { display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', gap: '4px', padding: docked ? '0 10px' : '14px 10px 4px', flex: 'none', maxHeight: docked ? '0px' : '110px', opacity: docked ? 0 : 1, overflow: 'hidden', transition: 'max-height .26s ease, opacity .18s ease, padding .26s ease' },
+      dock: { flex: 'none', display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', gap: '4px', padding: docked ? ('10px 10px ' + (ios ? '30px' : '18px')) : ('0 10px 0'), maxHeight: docked ? '130px' : '0px', opacity: docked ? 1 : 0, overflow: 'hidden', background: ios ? 'rgba(255,254,251,.94)' : 'var(--surface)', borderTop: docked ? '1px solid var(--hair)' : '0 solid transparent', boxShadow: docked ? '0 -6px 18px rgba(22,21,15,.06)' : 'none', transition: 'max-height .26s ease, opacity .2s ease, padding .26s ease' },
+      isCard, isSheet, isLift, isIos: ios, isAndroid: !ios, isReader: mode === 'reader', isLive: mode === 'live', headSeg: !isCard, segs, acts, noop: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+      i: { wifi: ic('wifi-high'), batt: ic('battery-full'), dots: ic('dots-three'), x: ic('x'), expand: ic('book-open-text'), back: ic('arrow-left'), spark: ic('sparkle'), lock: ic('lock') },
+      bezel: { width: W + 20 + 'px', height: H + 20 + 'px', padding: '10px', borderRadius: R + 10 + 'px', background: '#0c0b0a', boxShadow: '0 24px 60px rgba(30,25,18,.3)', flex: 'none' },
+      screen: { ...pal, position: 'relative', width: W + 'px', height: H + 'px', borderRadius: R + 'px', overflow: 'hidden', background: 'var(--bg)', fontFamily: font, color: 'var(--ink)' },
+      island: ios ? { position: 'absolute', top: '11px', left: '50%', transform: 'translateX(-50%)', width: '124px', height: '36px', borderRadius: '20px', background: '#000', zIndex: 20 } : { position: 'absolute', top: '14px', left: '50%', transform: 'translateX(-50%)', width: '13px', height: '13px', borderRadius: '50%', background: '#000', zIndex: 20 },
+      linkCard: { borderRadius: '14px', overflow: 'hidden', border: '1px solid var(--rule)', background: 'var(--surface)' },
+      scrim,
+      surf,
+      bodyWrap: { flex: 1, minHeight: 0, overflowY: isLift ? 'hidden' : 'auto', borderTop: isSheet ? '1px solid var(--hair)' : 'none', marginTop: isSheet ? '12px' : '4px' },
+      segWrap: { display: 'flex', padding: '2px', borderRadius: ios ? '10px' : '999px', background: ios ? 'rgba(118,118,128,.14)' : 'transparent', border: ios ? 'none' : '1px solid #cfc6bb', flex: 'none' },
+      cardBar: { ...hide, position: 'absolute', left: '14px', right: '14px', top: '62px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 3 },
+      roundBtn: { width: '40px', height: '40px', borderRadius: '50%', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,254,251,.86)', color: '#16150f', boxShadow: '0 2px 8px rgba(0,0,0,.12)' },
+      cardActs: { ...hide, position: 'absolute', left: '14px', right: '14px', bottom: ios ? '30px' : '22px', height: '56px', padding: '6px', borderRadius: '999px', display: 'flex', alignItems: 'center', gap: '2px', background: ios ? 'rgba(255,254,251,.88)' : '#fffefb', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)', boxShadow: '0 10px 30px rgba(22,21,15,.22)', zIndex: 3 },
+      menu: { ...hide, position: 'absolute', left: '16px', width: ios ? '250px' : '240px', top: (ios ? 592 : 614) + 'px', borderRadius: ios ? '14px' : '16px', overflow: 'hidden', background: ios ? 'rgba(250,249,246,.9)' : '#fffefb', backdropFilter: 'blur(24px)', WebkitBackdropFilter: 'blur(24px)', boxShadow: '0 12px 40px rgba(22,21,15,.25)', padding: ios ? '0' : '6px 0', zIndex: 3 },
+      grabber: { width: ios ? '36px' : '32px', height: ios ? '5px' : '4px', borderRadius: '3px', background: ios ? 'rgba(60,60,67,.3)' : '#8a8275' },
+      detentLabel: full ? 'Drag down to shrink' : 'Drag up to expand, down to close'
+    };
+  }
+  desk(os, kind, ai) {
+    kind = kind || 'desk';
+    const isDesk = kind === 'desk', isTab = kind === 'tab', isFold = kind === 'fold';
+    const dir = isDesk ? (ai ? 'E' : 'D') : isTab ? (ai ? 't' : 'T') : (ai ? 'f' : 'F');
+    const p = this.phone(dir, os), s = p.st, set = p.set, mac = os === 'ios', closed = !!s.closed, docked = !!s.docked;
+    const pal = { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#6f6a60', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--tint': '#f7f3e9', '--chip': '#efebe3', '--accentInk': '#9a4a2c' };
+    const nav = [
+      [['home', 'Home', 'house'], [0, 'Clips', 'play-circle'], [0, 'Feeds', 'squares-four'], [0, 'Activity', 'bell', '4'], [0, 'Profile', 'user']],
+      [[0, 'Chat', 'chat-teardrop-dots', '9+'], [0, 'Saved', 'bookmark-simple'], [0, 'Lists', 'list-dashes'], [0, 'Starter packs', 'users-three'], [0, 'Labelers', 'shield-check']],
+      [[0, 'Settings', 'gear']]
+    ].map((rows, gi) => ({ style: { display: 'flex', flexDirection: 'column', marginTop: gi ? '9px' : '2px', paddingTop: gi ? '9px' : 0, borderTop: gi ? '1px solid var(--hair)' : 'none' },
+      rows: rows.map(([id, label, icon, badge]) => { const on = !!id; return { label, badge: badge || '', hasBadge: !!badge, ic: this.ico(os, icon, on), icStyle: { fontSize: '20px', fontVariationSettings: on && !mac ? "'FILL' 1" : undefined },
+        style: { display: 'flex', alignItems: 'center', gap: '14px', padding: '11px 12px', borderRadius: '11px', cursor: 'pointer', background: on ? 'var(--chip)' : 'transparent', color: on ? 'var(--accentInk)' : 'var(--ink2)' } }; }) }));
+    const isDuo = isFold && mac, ipad = isTab && mac;
+    const dim = isDesk ? [1280, 800] : isTab ? (mac ? [1194, 834] : [1280, 800]) : (mac ? [951, 669] : [762, 802]);
+    const half = Math.round(dim[0] / 2);
+    const cols = isDesk ? '248px 600px minmax(0,1fr)' : isTab ? (mac ? '310px 540px minmax(0,1fr)' : '240px 600px minmax(0,1fr)') : (closed ? 'minmax(0,1fr) 0px' : half + 'px minmax(0,1fr)');
+    const pw = isDesk ? 560 : isTab ? (mac ? 520 : 560) : 0;
+    const dev = isDesk ? (mac ? 'PWA · macOS' : 'PWA · Windows') : isTab ? (mac ? 'iPad Pro 11 · landscape' : 'Android tablet · landscape') : (mac ? 'iPhone Duo · book' : 'Pixel Fold · book');
+    const frame = isDesk ? null : ipad ? [20, '#1b1b1d', 26, ', 0 0 0 21.5px #3a3a3d'] : isTab ? [12, '#0c0b0a', 20, ''] : isDuo ? [10, '#0c0b0a', 25, ''] : [9, '#0c0b0a', 22, ''];
+    const hint = isDesk ? 'hover the link card, press Peek' : 'long-press the link card';
+    const font = isDesk ? (mac ? "-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif" : "'Segoe UI Variable','Segoe UI',system-ui,sans-serif") : (mac ? "-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif" : "Roboto,system-ui,sans-serif");
+    const panelBase = { position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5, display: 'flex', flexDirection: 'column', background: 'var(--surface)', transform: closed ? 'translateX(105%)' : 'translateX(0)', transition: 'transform .3s cubic-bezier(.2,.8,.2,1)' };
+    return { ...p, nav, isMac: mac && isDesk, isWin: !mac && isDesk, isTimeline: !s.post,
+      hasTitle: isDesk, hasStatus: !isDesk && !isDuo, hasNav: !isFold, hasHinge: isFold, hasPeekBtn: isDesk, hasRail: isDuo, railBack: isDuo && !closed, hasPanelX: !isDuo,
+      clock: ipad ? '9:41   Tue 3 Nov' : '9:41',
+      statusStyle: { flex: 'none', height: ipad ? '24px' : '34px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: ipad ? '0 22px' : '0 16px', fontSize: ipad ? '13.5px' : '14px', fontWeight: 600, background: 'var(--bg)', color: 'var(--ink)' },
+      navStyle: ipad ? { display: 'flex', flexDirection: 'column', margin: '10px', padding: '16px 12px', borderRadius: '28px', background: 'rgba(255,254,251,.72)', backdropFilter: 'blur(20px) saturate(1.8)', WebkitBackdropFilter: 'blur(20px) saturate(1.8)', border: '0.5px solid rgba(22,21,15,.08)', boxShadow: '0 8px 30px rgba(22,21,15,.10), 0 1px 2px rgba(22,21,15,.06)' } : { display: 'flex', flexDirection: 'column', padding: '18px 12px', borderRight: '1px solid var(--rule)', background: 'var(--surface)' },
+      showSummary: !!ai, wrap: { display: 'flex', flexDirection: isFold ? 'row' : 'column', flexWrap: 'wrap', gap: isFold ? '56px' : '40px', alignItems: 'flex-start' },
+      lpDown: isDesk ? undefined : p.lpDown, lpCancel: isDesk ? undefined : p.lpCancel,
+      cardTitle: isDesk ? 'Click to open in Reader. Shift-click to peek.' : 'Tap to open in Reader. Long-press to peek.',
+      grid: { position: 'relative', flex: 1, minHeight: 0, marginRight: isDuo ? '58px' : 0, display: 'grid', gridTemplateColumns: cols, background: 'var(--bg)', overflow: 'hidden', transition: 'grid-template-columns .3s cubic-bezier(.2,.8,.2,1)' },
+      caption: dev + (ai ? ' · AI on' : ' · AI off') + (s.post ? ' · post' : closed ? ' · closed · ' + hint : ' · peek open'),
+      win: { ...pal, position: 'relative', width: dim[0] + 'px', height: dim[1] + 'px', borderRadius: isDesk ? (mac ? '12px' : '8px') : frame[2] + 'px', overflow: 'hidden', display: 'flex', flexDirection: 'column', background: 'var(--bg)', boxShadow: isDesk ? '0 24px 60px rgba(30,25,18,.28), 0 0 0 1px rgba(0,0,0,.12)' : '0 0 0 ' + frame[0] + 'px ' + frame[1] + frame[3] + ', 0 30px 70px rgba(22,21,15,.26)', margin: isDesk ? 0 : (frame[0] + 2) + 'px', fontFamily: font, color: 'var(--ink)', flex: 'none' },
+      titleBar: { position: 'relative', flex: 'none', height: mac ? '38px' : '34px', display: 'flex', alignItems: 'center', justifyContent: mac ? 'center' : 'flex-start', padding: mac ? 0 : '0 14px', background: mac ? '#ebe8e1' : 'var(--surface)', borderBottom: '1px solid var(--rule)', color: 'var(--ink)' },
+      titleText: { fontSize: mac ? '13px' : '12px', fontWeight: mac ? 600 : 400 },
+      hovOn: () => set({ hov: true }), hovOff: () => set({ hov: false }),
+      cardClick: (e) => { if (e.shiftKey) p.open(); },
+      peekBtn: (e) => { e.stopPropagation(); p.open(); },
+      peekBtnStyle: { position: 'absolute', top: '10px', right: '10px', height: '32px', padding: '0 12px', borderRadius: '999px', border: 'none', cursor: 'pointer', font: 'inherit', fontSize: '13px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(22,21,15,.78)', color: '#fffefb', opacity: s.hov ? 1 : 0, transition: 'opacity .15s ease', pointerEvents: s.hov ? 'auto' : 'none' },
+      scrimD: { position: 'absolute', inset: 0, zIndex: 4, background: 'rgba(22,21,15,.22)', opacity: closed || isFold ? 0 : 1, pointerEvents: closed || isFold ? 'none' : 'auto', transition: 'opacity .2s ease' },
+      // HIG: sheets slide clear of the folding region when partially folded; keep the panel edge and its controls off the curve
+      panel: isFold ? { ...panelBase, left: (half + 22) + 'px', borderLeft: '1px solid var(--rule)', borderRadius: '14px 0 0 14px', boxShadow: '-10px 0 30px rgba(22,21,15,.12)', overflow: 'hidden' } : { ...panelBase, width: pw + 'px', borderLeft: '1px solid var(--rule)', boxShadow: '-18px 0 50px rgba(22,21,15,.18)' },
+      headActs: { ...p.headActs, padding: docked ? '0 20px' : '16px 20px 4px' },
+      dock: { ...p.dock, padding: docked ? '12px 20px 14px' : '0 20px' },
+      i: { ...p.i, eye: this.ico(os, 'eye') }
+    };
+  }
+  renderVals() {
+    const O = [
+      ['1a', 'Floating card', 'Closest to Arc. The page floats over a blurred timeline with a small toolbar above it and an action bar below. Close with the X or by tapping outside; the book button opens the full Reader.'],
+      ['1b', 'Bottom sheet', 'Opens at a medium detent so the post you pressed stays visible above. Drag the grabber up to go full screen, down to close. Actions sit in one row under the summary. The summary only shows when AI is turned on in Settings.'],
+      ['1c', 'Lift in place', 'Uses each platform\u2019s own long-press preview. The preview rises from the link with the actions as a system menu underneath, the way iOS context menus and Android previews already work.']
+    ];
+    const mk = (list) => list.map(([id, name, desc, dir]) => ({ id, name, desc, phones: [this.phone(dir || id[1], 'ios'), this.phone(dir || id[1], 'android')] }));
+    const ai = !!this.props.aiOn;
+    return { turns: [
+      { label: 'Turn 4 · Link peek, final', title: ai ? 'AI turned on in Settings' : 'AI off by default', desc: 'Link peek ships with AI off: the 2a sheet with no summary and the scroll-to-dock action bar, on every device. When someone turns AI on in Settings, the same peek adds the summary under the title (1b). Use the AI on tweak to see that state.',
+        options: mk([['4a', ai ? 'Phone, AI on (1b)' : 'Phone, AI off (2a)', ai ? 'Bottom sheet with the summary under the title.' : 'Bottom sheet, no summary. Actions dock to the bottom once you scroll.', ai ? 'b' : 'd']]),
+        desks: [
+          { id: '4b', name: ai ? 'Desktop PWA, AI on' : 'Desktop PWA, AI off', desc: 'Right-side panel. Hover a link card and press Peek, or Shift-click it.', wins: [this.desk('ios', 'desk', ai), this.desk('android', 'desk', ai)] },
+          { id: '4c', name: ai ? 'Tablet, AI on' : 'Tablet, AI off', desc: 'Same panel over a dimmed timeline.', wins: [this.desk('ios', 'tab', ai), this.desk('android', 'tab', ai)] },
+          { id: '4d', name: ai ? 'iPhone Duo and Pixel Fold, AI on' : 'iPhone Duo and Pixel Fold, AI off', desc: 'Peek fills the right half, clear of the folding region.', wins: [this.desk('ios', 'fold', ai), this.desk('android', 'fold', ai)] }
+        ] },
+      { label: 'Turn 3 · Link peek, tablet and foldable', title: '1b and 2a on iPad, Android tablet and foldables', desc: 'Long-press a link card to peek; a plain tap still opens Reader. On tablets the sheet becomes the same right-side panel as desktop, over a dimmed timeline. On an open foldable the peek takes the right half of the screen, so the timeline stays usable on the left. AI on shows the summary (1b); AI off drops it and docks the actions to the bottom once you scroll (2a). Close with the X, Esc on a keyboard, or by tapping outside the panel on tablets.', options: [],
+        desks: [
+          { id: '3a', name: 'Tablet, AI on (1b)', desc: 'iPad uses Paper\u2019s floating glass sidebar and 24px status bar. Panel over the timeline, summary under the title, actions in one row.', wins: [this.desk('ios', 'tab', true), this.desk('android', 'tab', true)] },
+          { id: '3b', name: 'Tablet, AI off (2a)', desc: 'Same panel without the summary. Scroll the article and the actions move to a fixed bar at the bottom of the panel.', wins: [this.desk('ios', 'tab', false), this.desk('android', 'tab', false)] },
+          { id: '3c', name: 'iPhone Duo and Pixel Fold, AI on (1b)', desc: 'iPhone Duo and Pixel Fold in book posture, as in Onboarding. On iPhone Duo the status sits in the right rail with the island, and the rail\u2019s round button closes the peek. Peek fills the right half, starting just past the folding region so no control sits on the curve (per Apple\u2019s iPhone Duo guidance); closing it gives the timeline the full width again.', wins: [this.desk('ios', 'fold', true), this.desk('android', 'fold', true)] },
+          { id: '3d', name: 'iPhone Duo and Pixel Fold, AI off (2a)', desc: 'Right pane without the summary, with the scroll-to-dock action bar.', wins: [this.desk('ios', 'fold', false), this.desk('android', 'fold', false)] }
+        ] },
+      { label: 'Turn 2 · Link peek, AI off', title: 'Bottom sheet without the summary', desc: 'For people who have AI turned off in Settings. Same sheet as 1b with no summary. Scroll the article and the action row moves to a fixed bar at the bottom of the sheet; scroll back to the top and it returns under the header. Drag the grabber up for full screen, down to close. Reply closes the peek and opens the post.', options: mk([['2a', 'Bottom sheet, AI off', 'Header shows the source, title and who shared it. Actions start under the header, then dock to the bottom once you scroll.', 'd']]),
+        desks: [{ id: '2b', name: 'Desktop PWA, side panel', desc: 'The bottom sheet becomes a side panel on the right. Hover a link card and press Peek, or Shift-click it; a plain click still opens Reader. Close with the X, Esc, or by clicking outside. Reply closes the panel and opens the post in the timeline column.', wins: [this.desk('ios'), this.desk('android')] }] },
+      { desks: [], label: 'Turn 1 · Link peek', title: 'Peek at a link without leaving the timeline', desc: 'Long-press any link to peek. A plain tap still opens the full Reader. Works on link cards, inline links, profile links, standard.site articles, messages, and bio hashtags and mentions. Each direction is shown on native iOS and native Android; the PWAs follow the same platform styling. Tap Reader / Live, Save and Copy to try them.', options: mk(O) }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<style>body{margin:0;background:#ded9cf;font-family:'IBM Plex Sans',system-ui,sans-serif}a{color:#16150f}a:hover{color:#6f6a60}</style>
+</helmet>
+<section style="padding:48px;display:flex;flex-direction:column;gap:44px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#6f6a60">Search &amp; Explore · Gist-style cards in Paper type and palette</span><a href="Search Explore Research.dc.html" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase">Research →</a></div>
+    <div style="font-family:Newsreader,serif;font-size:36px;font-weight:600;letter-spacing:-0.02em;color:#16150f">The magnifier opens Explore.</div>
+    <div style="font-size:15px;line-height:1.55;color:#16150f;text-wrap:pretty">Landing puts your tags and feeds first, then trends across Paper, Mastodon, Bluesky and Lemmy, each with a one-line summary, Hot / New, a count and its networks. Tapping a trend or searching opens a story: Summary (only when AI summaries are on), Top posts, Photos &amp; video, News, Groups, People and Related tags. Cards take Gist’s shape: image on top, a text area tinted from the image, a source line underneath. The list button or “Swipe up” opens the full results with tabs and filter chips. Every screen is interactive.</div>
+  </div>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="3">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:6px;max-width:900px">
+        <div style="display:flex;align-items:baseline;gap:14px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;background:#16150f;color:#fffefb;padding:2px 9px;border-radius:999px">{{ row.n }}</span><span style="font-family:Newsreader,serif;font-size:30px;font-weight:600;letter-spacing:-0.02em;color:#16150f">{{ row.title }}</span></div>
+        <div style="font-size:14px;line-height:1.5;color:#6f6a60;text-wrap:pretty">{{ row.why }}</div>
+      </div>
+      <div style="display:flex;flex-wrap:nowrap;width:max-content;gap:40px;align-items:flex-start">
+        <sc-for list="{{ row.frames }}" as="fr" hint-placeholder-count="3">
+          <div id="{{ fr.id }}" style="display:flex;flex-direction:column;gap:10px;width:402px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;background:#16150f;color:#fffefb;padding:2px 8px;border-radius:999px">{{ fr.id }}</span><span style="font-size:13px;font-weight:600;color:#16150f">{{ fr.title }}</span></div>
+            <div style="font-size:12.5px;line-height:1.45;color:#6f6a60;text-wrap:pretty;min-height:56px">{{ fr.note }}</div>
+            <dc-import name="Explore Screen" os="{{ fr.os }}" surface="{{ fr.surface }}" density="{{ fr.density }}" paging="{{ fr.paging }}" ai="{{ fr.ai }}" trend="{{ fr.trend }}" hint-size="402px,874px"></dc-import>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  ROWS = [
+    ['1', 'Landing density', 'Same content at three densities. Tap any trend to open its story.', [
+      ['1a', 'ios', 'Compact list', 'Numbered rows with a thumbnail. Most trends per screen.', 'landing', 'list', 'story'],
+      ['1b', 'ios', 'Cards', 'Gist card per trend: image, tinted text area, networks.', 'landing', 'cards', 'story'],
+      ['1c', 'ios', 'Magazine', 'Full-bleed image with text over it, paged sideways.', 'landing', 'magazine', 'story'],
+      ['1d', 'android', 'Compact list', 'As 1a.', 'landing', 'list', 'story'],
+      ['1e', 'android', 'Cards', 'As 1b.', 'landing', 'cards', 'story'],
+      ['1f', 'android', 'Magazine', 'As 1c.', 'landing', 'magazine', 'story']]],
+    ['2', 'Paging', 'The three paging options from the form, side by side, on a search for “Boxing Day dip” with AI summaries on.', [
+      ['2a', 'ios', 'Full-screen story', 'Swipe sideways between pages. The progress bar shows each page; the current one shows its type icon. Tap a segment to jump.', 'story', 'cards', 'story', true],
+      ['2b', 'ios', 'Vertical scroll', 'The same cards stacked; no paging.', 'story', 'cards', 'scroll', true],
+      ['2c', 'ios', 'Landing scrolls, results page', 'Magazine landing scrolls as normal; tapping a trend opens the paged story.', 'landing', 'magazine', 'hybrid', true]]],
+    ['3', 'Full results', 'Reached from the list button or “Swipe up”. Tabs for each result type and filter chips instead of typed operators.', [
+      ['3a', 'ios', 'AI summaries off (default)', 'No summary; results start with posts.', 'list', 'cards', 'story', false],
+      ['3b', 'ios', 'AI summaries on', 'A short summary card with numbered sources sits above the results; tap it for the full summary page.', 'list', 'cards', 'story', true],
+      ['3c', 'ios', 'Topic: storm surge', 'A trend opened as a story, AI off: starts on Top posts.', 'story', 'cards', 'story', false, 'surge']]]
+  ];
+  renderVals() {
+    return { rows: this.ROWS.map(([n, title, why, fs]) => ({ n, title, why, frames: fs.map(([id, os, t, note, surface, density, paging, ai, trend]) => ({ id, os, title: t, note, surface, density, paging, ai: ai !== false && ai !== undefined ? true : (ai === undefined ? false : false), trend: trend || 'dip' })) })) };
+  }
+}
+</script>
+</body>
+</html>

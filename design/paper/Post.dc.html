@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@keyframes pkIn { from { opacity: 0; transform: translateY(8px) scale(.9) } to { opacity: 1; transform: none } }
+@keyframes pkPop { from { opacity: 0; transform: scale(.4) } to { opacity: 1; transform: none } }
+@keyframes pSheet { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.fs::-webkit-scrollbar { display: none }
+.fs { scrollbar-width: none }
+</style>
+</helmet>
+<div onClick="{{ tapPost }}" style="{{ rootStyle }}">
+  <sc-if value="{{ hasRepost }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:6px;padding:12px 20px 0 64px;margin-bottom:-6px;color:var(--ink2);min-width:0">
+      <i class="{{ ic.repeat.cls }}" style="font-size:13px;flex:none">{{ ic.repeat.lig }}</i>
+      <div data-stop="1" onClick="{{ tapRepostUser }}" style="{{ repostAvStyle }}"></div>
+      <span style="font-size:11.5px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span data-stop="1" onClick="{{ tapRepostUser }}" style="cursor:pointer;color:var(--ink2)">{{ repostName }}</span> reposted</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasCtx }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;padding-top:14px">
+      <sc-for list="{{ ctx }}" as="cx" hint-placeholder-count="1">
+        <sc-if value="{{ cx.isPost }}" hint-placeholder-val="{{ true }}">
+          <div data-stop="1" onClick="{{ cx.tap }}" style="display:flex;gap:10px;padding:0 20px;cursor:pointer">
+            <div style="width:34px;flex:none;display:flex;flex-direction:column;align-items:center">
+              <div data-stop="1" onClick="{{ cx.tapUser }}" style="{{ cx.avatarStyle }}"></div>
+              <div style="flex:1;width:2px;min-height:10px;margin-top:4px;background:var(--rule);border-radius:1px"></div>
+            </div>
+            <div style="flex:1;min-width:0;padding-bottom:14px;display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;align-items:baseline;gap:5px;min-width:0;padding-top:8px">
+                <span data-stop="1" onClick="{{ cx.tapUser }}" style="font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-0.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;cursor:pointer">{{ cx.name }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;color:var(--accentIco,var(--accent));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 2 auto;min-width:0"><span>{{ cx.id.core }}</span><span style="font-weight:400">{{ cx.id.tail }}</span></span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.018em;color:var(--ink2);flex:none;margin-left:auto;font-variant-numeric:tabular-nums">{{ cx.when }}</span>
+              </div>
+              <div style="font-family:var(--postBody,Newsreader,serif);font-size:15.5px;line-height:1.42;color:var(--ink);text-wrap:pretty;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">{{ cx.text }}</div>
+              <div style="{{ cx.imgStyle }}"></div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ cx.isGap }}" hint-placeholder-val="{{ false }}">
+          <div data-stop="1" onClick="{{ cx.tap }}" style="display:flex;align-items:center;gap:10px;padding:0 20px;min-height:44px;margin-top:-14px;cursor:pointer">
+            <div style="width:34px;flex:none;align-self:stretch;display:flex;justify-content:center"><div style="width:0;border-left:2px dotted var(--rule)"></div></div>
+            <span style="font-size:12.5px;font-weight:600;color:var(--accentIco,var(--accent))">{{ cx.gapLabel }}</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.027em;text-transform:uppercase;color:var(--ink2)">{{ cx.gapCount }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ cx.isHidden }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:10px;padding:0 20px">
+            <div style="width:34px;flex:none;display:flex;flex-direction:column;align-items:center">
+              <div style="width:34px;height:34px;border-radius:50%;flex:none;background:var(--chip);display:flex;align-items:center;justify-content:center;color:var(--ink2)"><i class="{{ ic.eyeSlash.cls }}" style="font-size:15px">{{ ic.eyeSlash.lig }}</i></div>
+              <div style="flex:1;width:2px;min-height:10px;margin-top:4px;background:var(--rule);border-radius:1px"></div>
+            </div>
+            <div style="flex:1;min-width:0;padding:7px 0 14px;display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:13px;font-weight:700;color:var(--ink2)">{{ cx.hiddenLabel }}</span>
+              <span style="font-size:12px;line-height:1.4;color:var(--ink2);text-wrap:pretty">{{ cx.hiddenSub }}</span>
+            </div>
+          </div>
+        </sc-if>
+      </sc-for>
+      <div style="display:flex;padding:0 20px;height:14px;margin-bottom:-14px"><div style="width:34px;display:flex;justify-content:center"><div style="width:2px;background:var(--rule);border-radius:1px"></div></div></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasGroup }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" onClick="{{ tapGroup }}" style="display:flex;align-items:center;gap:8px;padding:14px 20px 0;margin-bottom:-2px;cursor:pointer;min-width:0">
+      <span style="{{ grpTileStyle }}"></span>
+      <span style="font-size:12.5px;font-weight:700;letter-spacing:-0.005em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">{{ grp.name }}</span>
+      <sc-if value="{{ grpHasReason }}" hint-placeholder-val="{{ false }}"><span style="{{ grpReasonStyle }}">{{ grp.reason }}</span></sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ p.via }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;padding:12px 20px 0 64px;margin-bottom:-6px">
+      <button data-stop="1" onClick="{{ tapVia }}" aria-label="{{ viaAria }}" style="display:flex;align-items:center;gap:5px;min-height:24px;padding:0 10px 0 8px;border:none;background:var(--chip, rgba(128,122,111,.14));border-radius:999px;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--ink2)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3.5 11.2V5.5a2 2 0 0 1 2-2h5.7a2 2 0 0 1 1.4.6l7.6 7.6a2.4 2.4 0 0 1 0 3.4l-5.3 5.3a2.4 2.4 0 0 1-3.4 0l-7.4-7.6a2 2 0 0 1-.6-1.6Z"></path><circle cx="8.3" cy="8.3" r="1.6"></circle></svg>
+        <span>{{ viaName }}</span>
+      </button>
+    </div>
+  </sc-if>
+
+  <div style="display:flex;align-items:center;gap:10px;padding:14px 20px 0">
+    <div data-stop="1" onClick="{{ tapUser }}" style="{{ avatarStyle }}"></div>
+    <div style="{{ headStyle }}">
+      <span style="display:flex;align-items:baseline;gap:5px;min-width:0;max-width:100%;flex:0 1 auto">
+      <span data-stop="1" onClick="{{ tapUser }}" style="font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-0.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;cursor:pointer">{{ p.name }}</span>
+      <sc-if value="{{ p.verified }}" hint-placeholder-val="{{ false }}">
+        <i class="{{ ic.seal.cls }}" style="font-size:12px;color:var(--accentIco,var(--accent));flex:none;align-self:center">{{ ic.seal.lig }}</i>
+      </sc-if>
+      </span>
+      <span data-stop="1" onClick="{{ tapUser }}" style="{{ idStyle }}"><span>{{ id.core }}</span><span style="{{ idTailStyle }}">{{ id.tail }}</span></span>
+    </div>
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.018em;color:var(--ink2);flex:none;align-self:flex-start;padding-top:3px;font-variant-numeric:tabular-nums">{{ p.when }}</span>
+    <sc-if value="{{ p.kicker }}" hint-placeholder-val="{{ false }}">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.045em;text-transform:uppercase;color:var(--ink2);border:1px solid var(--rule);border-radius:999px;padding:3px 7px;flex:none">{{ p.kicker }}</span>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ hasReplyTo }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:5px;padding:5px 20px 0 64px;color:var(--ink2);font-size:11.5px;font-weight:600;min-width:0">
+      <i class="{{ ic.reply.cls }}" style="font-size:12px;flex:none">{{ ic.reply.lig }}</i>
+      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Reply to <span data-stop="1" onClick="{{ tapReplyTo }}" style="cursor:pointer">{{ replyToName }}</span></span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasTitle }}" hint-placeholder-val="{{ false }}">
+    <div style="padding:11px 20px 0;font-family:Newsreader,serif;font-size:20px;font-weight:600;line-height:1.22;letter-spacing:-0.015em;color:var(--ink);text-wrap:pretty">{{ p.title }}</div>
+  </sc-if>
+
+  <sc-if value="{{ covered }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" style="{{ coverStyle }}">
+      <div style="{{ coverHeadStyle }}">
+        <i class="{{ coverIcon.cls }}" style="font-size:15px">{{ coverIcon.lig }}</i>
+        <span style="{{ coverNameStyle }}">{{ coverName }}</span>
+      </div>
+      <div style="{{ coverDescStyle }}">{{ coverDesc }}</div>
+      <div style="{{ coverByStyle }}">{{ coverBy }}</div>
+      <div style="{{ coverRowStyle }}">
+        <button data-stop="1" onClick="{{ reveal }}" style="{{ coverShowStyle }}">Show post</button>
+        <button data-stop="1" onClick="{{ openLabel }}" style="{{ coverWhyStyle }}">Why?</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasCw }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ cwWrapStyle }}">
+      <span style="{{ cwChipStyle }}"><i class="{{ cwChipIcon.cls }}" style="font-size:11px">{{ cwChipIcon.lig }}</i>{{ cwChip }}</span>
+      <div style="{{ cwLineStyle }}">{{ cwLine }}</div>
+      <button data-stop="1" onClick="{{ toggleCw }}" style="{{ cwBtnStyle }}">{{ cwBtnLabel }}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasLabelChip }}" hint-placeholder-val="{{ false }}">
+    <button data-stop="1" onClick="{{ openLabel }}" style="{{ labelChipStyle }}"><i class="{{ coverIcon.cls }}" style="font-size:11px">{{ coverIcon.lig }}</i>{{ coverName }}</button>
+  </sc-if>
+
+  <sc-if value="{{ hasText }}" hint-placeholder-val="{{ true }}">
+    <div style="{{ textStyle }}">
+      <sc-for list="{{ runs }}" as="rn" hint-placeholder-count="2"><span onClick="{{ rn.tap }}" style="{{ rn.style }}">{{ rn.text }}<sc-if value="{{ rn.kids }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ rn.kids }}" as="rk" hint-placeholder-count="1"><span onClick="{{ rk.tap }}" aria-label="{{ rk.label }}" style="{{ rk.style }}">{{ rk.text }}</span></sc-for></sc-if></span></sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasSpoilRuns }}" hint-placeholder-val="{{ false }}">
+    <button data-stop="1" onClick="{{ spoilAll }}" style="{{ hideAgainStyle }}"><i class="{{ spoilAllIcon.cls }}" style="font-size:12px">{{ spoilAllIcon.lig }}</i>{{ spoilAllLabel }}</button>
+  </sc-if>
+
+  <sc-if value="{{ isEmoji }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ bigEmojiStyle }}"><sc-for list="{{ bigGlyphs }}" as="bg" hint-placeholder-count="1"><span style="{{ bg.style }}">{{ bg.e }}</span></sc-for></div>
+  </sc-if>
+
+  <sc-if value="{{ isPhoto }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ photoStyle }}">
+      <sc-if value="{{ awVeil }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ awReveal }}" style="{{ awVeilStyle }}">
+          <span style="{{ awChipStyle }}"><i class="{{ awChipIcon.cls }}" style="font-size:14px;color:#f0c35a">{{ awChipIcon.lig }}</i>{{ awChip }}</span>
+          <div style="{{ awBoxStyle }}">
+            <i class="{{ ic.warning.cls }}" style="font-size:16px;color:#fffefb;margin-top:2px;flex:none">{{ ic.warning.lig }}</i>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;line-height:1.35;color:#fffefb;text-wrap:pretty">{{ awLead }}</span><span style="{{ awSubjStyle }}">{{ awSubject }}</span></span>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ awShown }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Hide again" onClick="{{ awHide }}" style="{{ awHideStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:15px">{{ eyeIcon.lig }}</i></button>
+      </sc-if>
+      <sc-if value="{{ altBadgeOn }}" hint-placeholder-val="{{ true }}">
+        <button data-stop="1" aria-label="Image description" onClick="{{ openAlt }}" style="{{ altBtnStyle }}">ALT</button>
+      </sc-if>
+      <sc-if value="{{ altSheetOpen }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ closeAlt }}" style="{{ altOverStyle }}">
+          <div style="{{ altOverHeadStyle }}">
+            <span style="{{ altOverKickerStyle }}">Image description</span>
+            <i class="{{ ic.x.cls }}" style="font-size:14px">{{ ic.x.lig }}</i>
+          </div>
+          <div style="{{ altOverBodyStyle }}">{{ altText }}</div>
+          <span style="{{ altOverFootStyle }}">tap to close</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ senVeil }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" onClick="{{ toggleSen }}" style="{{ senVeilStyle }}">
+          <span style="{{ senPillStyle }}"><i class="{{ senIcon.cls }}" style="font-size:14px">{{ senIcon.lig }}</i>{{ senLabel }}</span>
+          <span style="{{ senTapStyle }}">tap to reveal</span>
+        </button>
+      </sc-if>
+      <sc-if value="{{ senShownNow }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Hide media again" onClick="{{ toggleSen }}" style="{{ reVeilStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:15px">{{ eyeIcon.lig }}</i></button>
+      </sc-if>
+      <sc-if value="{{ mediaHidden }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ reveal }}" style="{{ mediaVeilStyle }}">
+          <span style="{{ mediaChipStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:13px">{{ eyeIcon.lig }}</i>{{ coverName }}</span>
+          <span style="{{ mediaByStyle }}">{{ coverBy }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ labMediaShown }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Hide media again" onClick="{{ rehide }}" style="{{ reVeilStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:15px">{{ eyeIcon.lig }}</i></button>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ altCutlineOn }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" style="{{ altCutStyle }}">
+      <button data-stop="1" aria-label="Show image description on the photo" onClick="{{ openAlt }}" style="{{ altTagStyle }}">ALT</button>
+      <span style="{{ altBodyStyle }}">{{ altText }}</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isCarousel }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ carWrapStyle }}">
+      <sc-if value="{{ awVeil }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ awReveal }}" style="{{ awVeilStyle }}">
+          <span style="{{ awChipStyle }}"><i class="{{ awChipIcon.cls }}" style="font-size:14px;color:#f0c35a">{{ awChipIcon.lig }}</i>{{ awChip }}</span>
+          <div style="{{ awBoxStyle }}">
+            <i class="{{ ic.warning.cls }}" style="font-size:16px;color:#fffefb;margin-top:2px;flex:none">{{ ic.warning.lig }}</i>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;line-height:1.35;color:#fffefb;text-wrap:pretty">{{ awLead }}</span><span style="{{ awSubjStyle }}">{{ awSubject }}</span></span>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ awShown }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Hide again" onClick="{{ awHide }}" style="{{ awHideStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:15px">{{ eyeIcon.lig }}</i></button>
+      </sc-if>
+      <div class="fs" onScroll="{{ onShotScroll }}" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2px">
+        <sc-for list="{{ shots }}" as="s" hint-placeholder-count="3">
+          <div style="{{ s.style }}"></div>
+        </sc-for>
+      </div>
+      <span style="position:absolute;top:9px;right:11px;background:rgba(12,11,9,.7);color:#fffefb;border-radius:999px;padding:3px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.027em;font-variant-numeric:tabular-nums">{{ shotCount }}</span>
+      <sc-if value="{{ altBadgeOn }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Image description" onClick="{{ openAlt }}" style="position:absolute;left:11px;bottom:9px;z-index:3;border:1px solid rgba(255,255,255,.28);background:rgba(12,11,9,.66);color:#fffefb;border-radius:5px;padding:3px 7px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.059em">ALT</button>
+      </sc-if>
+      <sc-if value="{{ altSheetOpen }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ closeAlt }}" style="{{ altOverStyle }}">
+          <div style="{{ altOverHeadStyle }}">
+            <span style="{{ altOverKickerStyle }}">Image description</span>
+            <i class="{{ ic.x.cls }}" style="font-size:14px">{{ ic.x.lig }}</i>
+          </div>
+          <div style="{{ altOverBodyStyle }}">{{ altText }}</div>
+          <span style="{{ altOverFootStyle }}">tap to close</span>
+        </div>
+      </sc-if>
+      <div style="position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:5px">
+        <sc-for list="{{ shotDots }}" as="d" hint-placeholder-count="3">
+          <span style="{{ d.style }}"></span>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isGif }}" hint-placeholder-val="{{ false }}">
+    <div style="{{ gifStyle }}">
+      <sc-if value="{{ awVeil }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ awReveal }}" style="{{ awVeilStyle }}">
+          <span style="{{ awChipStyle }}"><i class="{{ awChipIcon.cls }}" style="font-size:14px;color:#f0c35a">{{ awChipIcon.lig }}</i>{{ awChip }}</span>
+          <div style="{{ awBoxStyle }}">
+            <i class="{{ ic.warning.cls }}" style="font-size:16px;color:#fffefb;margin-top:2px;flex:none">{{ ic.warning.lig }}</i>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;line-height:1.35;color:#fffefb;text-wrap:pretty">{{ awLead }}</span><span style="{{ awSubjStyle }}">{{ awSubject }}</span></span>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ awShown }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Hide again" onClick="{{ awHide }}" style="{{ awHideStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:15px">{{ eyeIcon.lig }}</i></button>
+      </sc-if>
+      <span style="position:absolute;left:11px;bottom:10px;display:flex;align-items:center;gap:6px;background:rgba(12,11,9,.74);color:#fffefb;border-radius:5px;padding:3px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.059em">GIF</span>
+      <span style="position:absolute;right:11px;bottom:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;text-transform:uppercase;color:rgba(255,255,255,.72)">{{ p.glabel }}</span>
+      <span style="position:absolute;left:11px;top:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.045em;text-transform:uppercase;color:rgba(255,255,255,.55)">loops</span>
+      <sc-if value="{{ altBadgeOn }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Image description" onClick="{{ openAlt }}" style="position:absolute;right:11px;top:10px;z-index:3;border:1px solid rgba(255,255,255,.28);background:rgba(12,11,9,.66);color:#fffefb;border-radius:5px;padding:3px 7px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.059em">ALT</button>
+      </sc-if>
+      <sc-if value="{{ altSheetOpen }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ closeAlt }}" style="{{ altOverStyle }}">
+          <div style="{{ altOverHeadStyle }}">
+            <span style="{{ altOverKickerStyle }}">Image description</span>
+            <i class="{{ ic.x.cls }}" style="font-size:14px">{{ ic.x.lig }}</i>
+          </div>
+          <div style="{{ altOverBodyStyle }}">{{ altText }}</div>
+          <span style="{{ altOverFootStyle }}">tap to close</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ mediaHidden }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ reveal }}" style="{{ mediaVeilStyle }}">
+          <span style="{{ mediaChipStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:13px">{{ eyeIcon.lig }}</i>{{ coverName }}</span>
+          <span style="{{ mediaByStyle }}">{{ coverBy }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ labMediaShown }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Hide media again" onClick="{{ rehide }}" style="{{ reVeilStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:15px">{{ eyeIcon.lig }}</i></button>
+      </sc-if>
+      <sc-if value="{{ senVeil }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" onClick="{{ toggleSen }}" style="{{ senVeilStyle }}">
+          <span style="{{ senPillStyle }}"><i class="{{ senIcon.cls }}" style="font-size:14px">{{ senIcon.lig }}</i>{{ senLabel }}</span>
+          <span style="{{ senTapStyle }}">tap to reveal</span>
+        </button>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isVideo }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" onClick="{{ toggleVideo }}" style="{{ videoStyle }}">
+      <sc-if value="{{ awVeil }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ awReveal }}" style="{{ awVeilStyle }}">
+          <span style="{{ awChipStyle }}"><i class="{{ awChipIcon.cls }}" style="font-size:14px;color:#f0c35a">{{ awChipIcon.lig }}</i>{{ awChip }}</span>
+          <div style="{{ awBoxStyle }}">
+            <i class="{{ ic.warning.cls }}" style="font-size:16px;color:#fffefb;margin-top:2px;flex:none">{{ ic.warning.lig }}</i>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;line-height:1.35;color:#fffefb;text-wrap:pretty">{{ awLead }}</span><span style="{{ awSubjStyle }}">{{ awSubject }}</span></span>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ awShown }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Hide again" onClick="{{ awHide }}" style="{{ awHideStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:15px">{{ eyeIcon.lig }}</i></button>
+      </sc-if>
+      <sc-if value="{{ hasVideoSrc }}" hint-placeholder-val="{{ false }}">
+        <video ref="{{ vref }}" src="{{ p.video }}" poster="{{ p.vposter }}" onTimeUpdate="{{ onVideoTime }}" onError="{{ onVideoError }}" loop="{{ true }}" muted="{{ vMuted }}" playsInline="{{ true }}" preload="none" style="{{ videoElStyle }}"></video>
+      </sc-if>
+      <sc-if value="{{ videoIdle }}" hint-placeholder-val="{{ true }}">
+        <span style="width:56px;height:56px;border-radius:50%;background:rgba(12,11,9,.52);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;color:#fffefb">
+          <i class="{{ ic.play.cls }}" style="font-size:22px;margin-left:2px">{{ ic.play.lig }}</i>
+        </span>
+      </sc-if>
+      <sc-if value="{{ videoLive }}" hint-placeholder-val="{{ false }}">
+        <span style="position:absolute;left:11px;top:10px;display:flex;align-items:center;gap:5px;background:rgba(12,11,9,.7);border-radius:999px;padding:4px 9px;color:#fffefb;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.045em;text-transform:uppercase">
+          <span style="width:5px;height:5px;border-radius:50%;background:#e8674a"></span>Playing
+        </span>
+        <span style="position:absolute;right:11px;top:10px;background:rgba(12,11,9,.7);border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:4px 9px;color:#fffefb;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em">{{ muteLabel }}</span>
+      </sc-if>
+      <sc-if value="{{ canPip }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Pop out video" onClick="{{ popOut }}" style="position:absolute;right:11px;bottom:38px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(12,11,9,.62);backdrop-filter:blur(4px);color:#fffefb;cursor:pointer;display:flex;align-items:center;justify-content:center">
+          <i class="{{ ic.pip.cls }}" style="font-size:16px">{{ ic.pip.lig }}</i>
+        </button>
+      </sc-if>
+      <span style="position:absolute;right:11px;bottom:14px;background:rgba(12,11,9,.72);color:#fffefb;border-radius:4px;padding:2px 6px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-variant-numeric:tabular-nums">{{ p.dur }}</span>
+      <sc-if value="{{ altBadgeOn }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Image description" onClick="{{ openAlt }}" style="position:absolute;left:11px;bottom:40px;z-index:3;border:1px solid rgba(255,255,255,.28);background:rgba(12,11,9,.66);color:#fffefb;border-radius:5px;padding:3px 7px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.059em">ALT</button>
+      </sc-if>
+      <sc-if value="{{ altSheetOpen }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ closeAlt }}" style="{{ altOverStyle }}">
+          <div style="{{ altOverHeadStyle }}">
+            <span style="{{ altOverKickerStyle }}">Image description</span>
+            <i class="{{ ic.x.cls }}" style="font-size:14px">{{ ic.x.lig }}</i>
+          </div>
+          <div style="{{ altOverBodyStyle }}">{{ altText }}</div>
+          <span style="{{ altOverFootStyle }}">tap to close</span>
+        </div>
+      </sc-if>
+      <span style="position:absolute;left:11px;bottom:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;text-transform:uppercase;color:rgba(255,255,255,.7)">{{ p.vlabel }}</span>
+      <span style="position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18)"><span style="{{ scrubStyle }}"></span></span>
+      <sc-if value="{{ mediaHidden }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ reveal }}" style="{{ mediaVeilStyle }}">
+          <span style="{{ mediaChipStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:13px">{{ eyeIcon.lig }}</i>{{ coverName }}</span>
+          <span style="{{ mediaByStyle }}">{{ coverBy }}</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ labMediaShown }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Hide media again" onClick="{{ rehide }}" style="{{ reVeilStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:15px">{{ eyeIcon.lig }}</i></button>
+      </sc-if>
+      <sc-if value="{{ senVeil }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" onClick="{{ toggleSen }}" style="{{ senVeilStyle }}">
+          <span style="{{ senPillStyle }}"><i class="{{ senIcon.cls }}" style="font-size:14px">{{ senIcon.lig }}</i>{{ senLabel }}</span>
+          <span style="{{ senTapStyle }}">tap to reveal</span>
+        </button>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isLink }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ linkTap }}" onPointerDown="{{ peekPress.down }}" onPointerUp="{{ peekPress.up }}" onPointerLeave="{{ peekPress.up }}" onContextMenu="{{ peekPress.ctx }}" style="{{ linkCardStyle }}">
+      <div style="{{ linkImgStyle }}"></div>
+      <div style="{{ linkFadeStyle }}"></div>
+      <div style="position:relative;z-index:1;margin-top:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:6px">
+          <i class="{{ ic.globe.cls }}" style="font-size:11px;color:rgba(255,254,251,.86)">{{ ic.globe.lig }}</i>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.041em;text-transform:uppercase;color:rgba(255,254,251,.86)">{{ p.link.domain }}</span>
+        </div>
+        <div style="font-family:var(--sys,-apple-system,Roboto,sans-serif);font-size:21px;line-height:1.2;font-weight:700;color:#fffefb;letter-spacing:-0.015em;text-wrap:pretty">{{ p.link.title }}</div>
+        <sc-if value="{{ showLinkDesc }}" hint-placeholder-val="{{ true }}"><div style="font-size:14px;line-height:1.42;color:rgba(255,254,251,.82);text-wrap:pretty">{{ p.link.desc }}</div></sc-if>
+        <sc-if value="{{ hasByName }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;line-height:1.45;color:rgba(255,254,251,.82)">By <span style="font-weight:600;color:#fffefb">{{ p.link.byline }}</span></div></sc-if>
+      </div>
+      <sc-if value="{{ awVeil }}" hint-placeholder-val="{{ false }}">
+        <div data-stop="1" onClick="{{ awReveal }}" style="{{ awVeilStyle }}">
+          <span style="{{ awChipStyle }}"><i class="{{ awChipIcon.cls }}" style="font-size:14px;color:#f0c35a">{{ awChipIcon.lig }}</i>{{ awChip }}</span>
+          <div style="{{ awBoxStyle }}">
+            <i class="{{ ic.warning.cls }}" style="font-size:16px;color:#fffefb;margin-top:2px;flex:none">{{ ic.warning.lig }}</i>
+            <span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14px;line-height:1.35;color:#fffefb;text-wrap:pretty">{{ awLead }}</span><span style="{{ awSubjStyle }}">{{ awSubject }}</span></span>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ awShown }}" hint-placeholder-val="{{ false }}">
+        <button data-stop="1" aria-label="Hide again" onClick="{{ awHide }}" style="{{ awHideStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:15px">{{ eyeIcon.lig }}</i></button>
+      </sc-if>
+    </div>
+      <sc-if value="{{ hasCreator }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ linkCrWrapStyle }}">
+          <sc-for list="{{ creators }}" as="cr" hint-placeholder-count="1">
+            <div style="{{ cr.rowStyle }}">
+              <div style="{{ cr.avStyle }}"></div>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px;min-width:0">
+                  <span style="flex:0 0 auto;max-width:100%;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-0.008em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cr.name }}</span>
+                  <sc-if value="{{ cr.verified }}" hint-placeholder-val="{{ true }}">
+                    <i class="{{ ic.globe.cls }}" style="font-size:12px;color:var(--ink2);flex:none">{{ ic.globe.lig }}</i>
+                  </sc-if>
+                  <span style="{{ cr.kickerStyle }}">{{ cr.kicker }}</span>
+                </div>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.014em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cr.sub }}</span>
+                <sc-if value="{{ cr.hasStatus }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;line-height:1.35;color:var(--ink2);text-wrap:pretty">{{ cr.status }}</span></sc-if>
+              </div>
+              <button data-stop="1" aria-label="{{ cr.followLabel }}" onClick="{{ cr.follow }}" style="{{ cr.btnStyle }}"><i class="{{ cr.followIcon.cls }}" style="font-size:16px">{{ cr.followIcon.lig }}</i></button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ isArticle }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ artTap }}" onPointerDown="{{ peekPress.down }}" onPointerUp="{{ peekPress.up }}" onPointerLeave="{{ peekPress.up }}" onContextMenu="{{ peekPress.ctx }}" style="margin:11px 0 0;border-top:1px solid var(--hair);cursor:pointer;-webkit-touch-callout:none;user-select:none">
+      <sc-if value="{{ isPubArt }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:11px 20px 11px;display:flex;align-items:center;gap:9px">
+          <span style="{{ artPubChipStyle }}"><i class="{{ ic.bookOpen.cls }}" style="font-size:12px">{{ ic.bookOpen.lig }}</i>{{ p.article.pub }}</span>
+          <span style="flex:1;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.018em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.article.host }}</span>
+          <button data-stop="1" onClick="{{ artSubTap }}" aria-label="{{ artSubLabel }}" style="{{ artSubStyle }}"><i class="{{ artSubIcon.cls }}" style="font-size:12px">{{ artSubIcon.lig }}</i>{{ artSubLabel }}</button>
+        </div>
+      </sc-if>
+      <div style="{{ artImgStyle }}"></div>
+      <div style="padding:13px 20px 3px;display:flex;flex-direction:column;gap:7px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--accentIco,var(--accent))">{{ p.article.kicker }}</span>
+        <div style="font-family:Newsreader,serif;font-size:22px;line-height:1.2;font-weight:600;color:var(--ink);letter-spacing:-0.02em;text-wrap:pretty">{{ p.article.title }}</div>
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.023em;color:var(--ink2)">{{ p.article.byline }} · {{ p.article.read }}</div>
+      </div>
+      <div style="padding:0 20px">
+      <sc-if value="{{ hasCreator }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ crWrapStyle }}">
+          <sc-for list="{{ creators }}" as="cr" hint-placeholder-count="1">
+            <div style="{{ cr.rowStyle }}">
+              <div style="{{ cr.avStyle }}"></div>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                <div style="display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px;min-width:0">
+                  <span style="flex:0 0 auto;max-width:100%;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-0.008em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cr.name }}</span>
+                  <sc-if value="{{ cr.verified }}" hint-placeholder-val="{{ true }}">
+                    <i class="{{ ic.globe.cls }}" style="font-size:12px;color:var(--ink2);flex:none">{{ ic.globe.lig }}</i>
+                  </sc-if>
+                  <span style="{{ cr.kickerStyle }}">{{ cr.kicker }}</span>
+                </div>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.014em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ cr.sub }}</span>
+                <sc-if value="{{ cr.hasStatus }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;line-height:1.35;color:var(--ink2);text-wrap:pretty">{{ cr.status }}</span></sc-if>
+              </div>
+              <button data-stop="1" aria-label="{{ cr.followLabel }}" onClick="{{ cr.follow }}" style="{{ cr.btnStyle }}"><i class="{{ cr.followIcon.cls }}" style="font-size:16px">{{ cr.followIcon.lig }}</i></button>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isQuote }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:11px 20px 0;border:1px solid var(--rule);border-radius:13px;overflow:hidden;background:var(--tint);cursor:pointer">
+      <div style="padding:11px 13px 11px;display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;align-items:baseline;gap:6px;min-width:0">
+          <div data-stop="1" onClick="{{ tapQuoteUser }}" style="{{ quoteAvatarStyle }}"></div>
+          <span data-stop="1" onClick="{{ tapQuoteUser }}" style="align-self:center;font-size:11.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;flex:0 1 auto">{{ p.quote.name }}</span>
+          <span data-stop="1" onClick="{{ tapQuoteUser }}" style="{{ quoteIdStyle }}"><span>{{ quoteId.core }}</span><span style="{{ idTailStyle }}">{{ quoteId.tail }}</span></span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2);white-space:nowrap;flex:none;margin-left:auto">{{ p.quote.when }}</span>
+        </div>
+        <div style="font-family:var(--postBody,Newsreader,serif);font-size:14px;line-height:1.42;color:var(--ink);text-wrap:pretty">{{ p.quote.text }}</div>
+      </div>
+      <div style="{{ quoteThumbStyle }}"></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isVidEmbed }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" style="{{ em.wrapStyle }}">
+      <div style="{{ em.barStyle }}">
+        <span style="{{ em.dotStyle }}"></span>
+        <span style="{{ em.labelStyle }}">{{ em.label }}</span>
+        <span style="{{ em.hostStyle }}">{{ em.host }}</span>
+        <span style="{{ em.hintStyle }}">{{ em.hint }}</span>
+      </div>
+      <div onClick="{{ em.load }}" style="{{ em.frameStyle }}">
+        <sc-if value="{{ em.live }}" hint-placeholder-val="{{ false }}">
+          <iframe src="{{ em.src }}" title="{{ em.title }}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen="{{ true }}" frameBorder="0" style="{{ em.iframeStyle }}"></iframe>
+        </sc-if>
+        <sc-if value="{{ em.idle }}" hint-placeholder-val="{{ true }}">
+          <span style="{{ em.playStyle }}"><i class="{{ ic.play.cls }}" style="font-size:19px;margin-left:2px">{{ ic.play.lig }}</i></span>
+          <span style="{{ em.durStyle }}">{{ em.dur }}</span>
+        </sc-if>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 12px 11px">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ink);text-wrap:pretty">{{ em.title }}</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.023em;color:var(--ink2);margin-top:3px">{{ em.sub }}</div>
+        </div>
+        <i class="{{ ic.globe.cls }}" style="font-size:13px;color:var(--ink2);flex:none">{{ ic.globe.lig }}</i>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isAudEmbed }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" style="{{ em.audWrapStyle }}">
+      <sc-if value="{{ em.live }}" hint-placeholder-val="{{ false }}">
+        <iframe src="{{ em.src }}" title="{{ em.title }}" allow="autoplay; encrypted-media; clipboard-write" frameBorder="0" style="{{ em.audFrameStyle }}"></iframe>
+      </sc-if>
+
+      <sc-if value="{{ em.isGlass }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ em.load }}" style="{{ em.glassGroundStyle }}">
+          <div style="{{ em.glassBlurStyle }}"></div>
+          <div style="{{ em.glassCardStyle }}">
+            <div style="{{ em.glassArtStyle }}"></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:12px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:-0.01em">{{ em.kicker }}</span>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="flex:1;min-width:0;font-size:15.5px;font-weight:700;color:#fff;letter-spacing:-0.02em;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ em.title }}</span>
+                <sc-if value="{{ em.explicit }}" hint-placeholder-val="{{ false }}">
+                  <span style="{{ em.eBadgeLight }}">E</span>
+                </sc-if>
+              </div>
+              <span style="font-size:12.5px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:-0.01em">{{ em.sub }}</span>
+            </div>
+            <div style="flex:none;display:flex;align-items:center;gap:14px;padding-right:4px">
+              <i class="{{ ic.plus.cls }}" style="font-size:20px;color:#fff">{{ ic.plus.lig }}</i>
+              <i class="{{ em.glassPlayIcon.cls }}" style="{{ em.glassPlayStyle }}">{{ em.glassPlayIcon.lig }}</i>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ em.isCombo }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ em.load }}" style="{{ em.comboGroundStyle }}">
+          <div style="{{ em.glassBlurStyle }}"></div>
+          <div style="{{ em.comboCardStyle }}">
+            <div style="{{ em.comboArtStyle }}"></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="flex:1;min-width:0;font-size:14.5px;font-weight:700;color:#fff;letter-spacing:-0.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ em.title }}</span>
+                <sc-if value="{{ em.explicit }}" hint-placeholder-val="{{ false }}">
+                  <span style="{{ em.eBadgeLight }}">E</span>
+                </sc-if>
+              </div>
+              <span style="font-size:12.5px;color:rgba(255,255,255,.78);letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ em.comboSub }}</span>
+              <div style="display:flex;align-items:center;gap:4px;margin-top:4px">
+                <i class="{{ ic.apple.cls }}" style="font-size:12px;color:rgba(255,255,255,.82)">{{ ic.apple.lig }}</i>
+                <span style="font-size:11.5px;font-weight:500;color:rgba(255,255,255,.82)">Music</span>
+              </div>
+            </div>
+            <div style="flex:none;display:flex;align-items:center;gap:8px">
+              <span style="{{ em.glassAddStyle }}"><i class="{{ ic.plus.cls }}" style="font-size:15px">{{ ic.plus.lig }}</i></span>
+              <span style="{{ em.comboPlayStyle }}"><i class="{{ em.glassPlayIcon.cls }}" style="font-size:16px;margin-left:2px">{{ em.glassPlayIcon.lig }}</i></span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ em.isClassic }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ em.load }}" style="{{ em.classicCardStyle }}">
+          <div style="{{ em.classicArtStyle }}"></div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="font-size:14px;font-weight:700;color:{{ em.classicInk }};letter-spacing:-0.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ em.title }}</span>
+            <span style="font-size:12.5px;font-weight:400;color:{{ em.classicInk2 }};letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ em.sub }}</span>
+          </div>
+          <span style="{{ em.classicPlayStyle }}"><i class="{{ em.glassPlayIcon.cls }}" style="font-size:16px;margin-left:2px">{{ em.glassPlayIcon.lig }}</i></span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ em.isBrand }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ em.load }}" style="{{ em.brandCardStyle }}">
+          <div style="{{ em.brandBlurStyle }}"></div>
+          <div style="{{ em.brandVeilStyle }}"></div>
+          <div style="position:relative;display:flex;align-items:center;gap:12px;padding:12px">
+            <div style="{{ em.brandArtStyle }}"></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:14px;font-weight:800;color:#fff;letter-spacing:-0.01em;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ em.title }}</span>
+              <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.76);letter-spacing:-0.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ em.sub }}</span>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:5px">
+                <span style="{{ em.previewPillStyle }}">Preview · {{ em.dur }}</span>
+                <sc-if value="{{ em.explicit }}" hint-placeholder-val="{{ true }}">
+                  <span style="{{ em.eBadgeDark }}">E</span>
+                </sc-if>
+              </div>
+            </div>
+            <div style="flex:none;display:flex;align-items:center;gap:9px;color:#fff">
+              <i class="{{ ic.plus.cls }}" style="font-size:19px;opacity:.9">{{ ic.plus.lig }}</i>
+              <i class="{{ ic.dots.cls }}" style="font-size:19px;opacity:.9">{{ ic.dots.lig }}</i>
+              <span style="{{ em.brandPlayStyle }}"><i class="{{ ic.play.cls }}" style="font-size:16px;margin-left:2px">{{ ic.play.lig }}</i></span>
+            </div>
+          </div>
+          <span style="{{ em.brandMarkStyle }}">{{ em.label }}</span>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSocEmbed }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" style="{{ em.socWrapStyle }}">
+      <div style="{{ em.barStyle }}">
+        <span style="{{ em.dotStyle }}"></span>
+        <span style="{{ em.labelStyle }}">{{ em.label }}</span>
+        <span style="{{ em.hostStyle }}">{{ em.host }}</span>
+      </div>
+      <div style="padding:11px 13px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="{{ em.socAvatarStyle }}"></div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ em.name }}</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">{{ em.handle }} · {{ em.when }}</div>
+          </div>
+        </div>
+        <div style="font-family:Newsreader,serif;font-size:14.5px;line-height:1.44;color:var(--ink);opacity:.94;text-wrap:pretty">{{ em.text }}</div>
+        <sc-if value="{{ em.hasImg }}" hint-placeholder-val="{{ false }}">
+          <div style="{{ em.socImgStyle }}"></div>
+        </sc-if>
+        <div style="display:flex;align-items:center;gap:13px;padding-top:2px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums">
+          <sc-for list="{{ em.counts }}" as="c" hint-placeholder-count="3">
+            <span style="display:flex;align-items:center;gap:5px"><i class="{{ c.icon.cls }}" style="font-size:12px">{{ c.icon.lig }}</i>{{ c.n }}</span>
+          </sc-for>
+          <span style="{{ em.openStyle }}">{{ em.openLabel }}</span>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isPoll }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:11px 20px 0;display:flex;flex-direction:column;gap:6px">
+      <sc-for list="{{ pollOpts }}" as="o" hint-placeholder-count="4">
+        <button onClick="{{ o.vote }}" style="{{ o.style }}">
+          <span style="{{ o.fillStyle }}"></span>
+          <span style="position:relative;flex:1;text-align:left;font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ o.label }}</span>
+          <span style="{{ o.pctStyle }}">{{ o.pct }}</span>
+        </button>
+      </sc-for>
+      <div style="display:flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.032em;text-transform:uppercase;color:var(--ink2);padding-top:2px">
+        <span>{{ pollTotal }}</span><span>·</span><span>{{ p.poll.left }}</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isAudio }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" style="margin:11px 20px 0;border:1px solid var(--rule);border-radius:16px;background:var(--surface);padding:12px 14px 12px 12px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button data-stop="1" onClick="{{ audToggle }}" aria-label="{{ audAria }}" style="width:44px;height:44px;flex:none;border:none;border-radius:50%;background:var(--accentIco);color:#fffefb;display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="{{ audIcon.cls }}" style="font-size:18px">{{ audIcon.lig }}</i></button>
+        <div style="flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:2px" aria-hidden="true">
+          <sc-for list="{{ audBars }}" as="b" hint-placeholder-count="42">
+            <span style="{{ b.style }}"></span>
+          </sc-for>
+        </div>
+        <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;text-transform:uppercase;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:34px;text-align:right">{{ audTime }}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;text-transform:uppercase;color:var(--ink2)"><i class="{{ ic.wave.cls }}" style="font-size:12px">{{ ic.wave.lig }}</i>{{ p.audio.label }}</span>
+        <button data-stop="1" onClick="{{ audTxToggle }}" aria-expanded="{{ audTxOn }}" style="margin-left:auto;min-height:30px;display:flex;align-items:center;gap:5px;border:1px solid var(--rule);background:transparent;border-radius:999px;padding:4px 10px;cursor:pointer;color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;text-transform:uppercase"><i class="{{ ic.cc.cls }}" style="font-size:12px">{{ ic.cc.lig }}</i>{{ audTxLabel }}</button>
+      </div>
+      <sc-if value="{{ audTxOn }}" hint-placeholder-val="{{ false }}">
+        <div style="padding-top:10px;border-top:1px solid var(--hair);font-size:13px;line-height:1.55;color:var(--ink);text-wrap:pretty">{{ p.audio.transcript }}</div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isScore }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:11px 20px 0;border:1px solid var(--rule);border-radius:16px;background:var(--surface);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--hair)">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;text-transform:uppercase;color:var(--ink2)">{{ p.score.league }}</span>
+        <span style="margin-left:auto;display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;text-transform:uppercase;color:{{ scTone }};font-weight:500"><span style="width:7px;height:7px;border-radius:50%;background:{{ scTone }}"></span>{{ scStatus }}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:16px 14px 14px">
+        <div style="display:flex;align-items:center;gap:9px;min-width:0">
+          <span style="{{ scHomeBadge }}">{{ p.score.home.short }}</span>
+          <span style="font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.score.home.name }}</span>
+        </div>
+        <sc-if value="{{ scSee }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;align-items:baseline;gap:8px;font-family:Newsreader,serif;font-size:32px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;color:var(--ink)">
+            <span style="{{ scHomeNum }}">{{ p.score.home.score }}</span><span style="font-size:20px;color:var(--ink2)">–</span><span style="{{ scAwayNum }}">{{ p.score.away.score }}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ scHidden }}" hint-placeholder-val="{{ false }}">
+          <button data-stop="1" onClick="{{ scReveal }}" style="min-height:44px;border:1px dashed var(--rule);background:var(--chip);border-radius:10px;padding:6px 12px;cursor:pointer;color:var(--ink);font-family:inherit;font-size:12.5px;font-weight:600">Score hidden<br><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2);font-weight:400">Tap to show</span></button>
+        </sc-if>
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:9px;min-width:0">
+          <span style="font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.score.away.name }}</span>
+          <span style="{{ scAwayBadge }}">{{ p.score.away.short }}</span>
+        </div>
+      </div>
+      <sc-if value="{{ scSee }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 14px 12px">
+        <sc-for list="{{ scLines }}" as="ln" hint-placeholder-count="2">
+          <span style="font-size:12px;color:var(--ink2)">{{ ln.who }} <span style="font-family:'IBM Plex Mono',monospace;font-size:11px">{{ ln.what }}</span></span>
+        </sc-for>
+      </div></sc-if>
+      <button data-stop="1" onClick="{{ scOpen }}" style="width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border:none;border-top:1px solid var(--hair);background:transparent;cursor:pointer;text-align:left;color:var(--ink)">
+        <i class="{{ ic.live.cls }}" style="font-size:14px;color:#c23a2b">{{ ic.live.lig }}</i>
+        <span style="font-size:13px;font-weight:600">{{ scOpenLabel }}</span>
+        <span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.036em;text-transform:uppercase;color:var(--ink2)">{{ p.score.updated }}</span>
+        <i class="{{ ic.chev.cls }}" style="font-size:12px;color:var(--ink2)">{{ ic.chev.lig }}</i>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isThreadRun }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:10px 20px 0;display:flex;flex-direction:column">
+      <sc-if value="{{ trOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:12px;padding:2px 0 12px 14px;border-left:2px solid var(--rule)">
+          <sc-for list="{{ trParts }}" as="tp" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;text-transform:uppercase;color:var(--ink2)">{{ tp.n }}</span>
+              <span style="font-family:Newsreader,serif;font-size:16.5px;line-height:1.42;color:var(--ink);text-wrap:pretty">{{ tp.text }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <button data-stop="1" onClick="{{ trToggle }}" aria-expanded="{{ trOpen }}" style="align-self:flex-start;min-height:34px;display:flex;align-items:center;gap:7px;border:1px solid var(--rule);background:transparent;border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;text-transform:uppercase;font-weight:500"><i class="{{ ic.thread.cls }}" style="font-size:13px">{{ ic.thread.lig }}</i>{{ trLabel }}<i class="{{ trCaret.cls }}" style="font-size:11px;color:var(--ink2)">{{ trCaret.lig }}</i></button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isCode }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:11px 20px 0;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:#14161a">
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid rgba(255,255,255,.09)">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#c9d3de">{{ p.code.file }}</span>
+        <span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#8b95a3;border:1px solid rgba(255,255,255,.14);border-radius:3px;padding:2px 5px">{{ p.code.lang }}</span>
+      </div>
+      <div style="padding:9px 0 10px">
+        <sc-for list="{{ codeLines }}" as="ln" hint-placeholder-count="5">
+          <div style="display:flex;gap:10px;padding:0 11px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#6b7684;flex:none;width:12px;text-align:right;line-height:1.7">{{ ln.n }}</span>
+            <span style="{{ ln.style }}">{{ ln.text }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="padding:8px 11px 9px;border-top:1px solid rgba(255,255,255,.09);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.027em;color:#8b95a3">{{ p.code.repo }}</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ labHideOn }}" hint-placeholder-val="{{ false }}">
+    <button data-stop="1" onClick="{{ rehide }}" style="{{ hideAgainStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:12px">{{ eyeIcon.lig }}</i>{{ labHideLabel }}</button>
+  </sc-if>
+
+  <sc-if value="{{ hideAgainOn }}" hint-placeholder-val="{{ false }}">
+    <button data-stop="1" onClick="{{ hideAgain }}" style="{{ hideAgainStyle }}"><i class="{{ eyeIcon.cls }}" style="font-size:12px">{{ eyeIcon.lig }}</i>{{ hideAgainLabel }}</button>
+  </sc-if>
+
+  <div style="padding:12px 20px 13px;display:flex;flex-direction:column;gap:10px">
+    <sc-if value="{{ footTag.on }}" hint-placeholder-val="{{ false }}"><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="{{ footTag.style }}">{{ footTag.label }}</span><sc-if value="{{ footTag.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ footTag.note }}</span></sc-if></span></sc-if>
+    <sc-if value="{{ biasSlot.on }}" hint-placeholder-val="{{ false }}"><span title="{{ biasSlot.detail }}" style="{{ biasSlot.style }}">{{ biasSlot.label }}</span></sc-if>
+    <div style="{{ actRowStyle }}">
+      <button data-stop="1" onClick="{{ tapReply }}" aria-label="Reply" style="{{ actBtnStyle }}">
+        <i class="{{ ic.reply.cls }}" style="font-size:17px">{{ ic.reply.lig }}</i>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-variant-numeric:tabular-nums">{{ p.replies }}</span>
+      </button>
+      <button data-stop="1" onClick="{{ openBoost }}" aria-label="Repost or quote" style="{{ boostBtnStyle }}">
+        <i class="{{ ic.repeat.cls }}" style="font-size:17px">{{ ic.repeat.lig }}</i>
+        <sc-if value="{{ hasBoosts }}" hint-placeholder-val="{{ true }}">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-variant-numeric:tabular-nums">{{ boostCount }}</span>
+        </sc-if>
+      </button>
+      <button data-stop="1" onClick="{{ likePress.tap }}" onPointerDown="{{ likePress.down }}" onPointerUp="{{ likePress.up }}" onPointerLeave="{{ likePress.up }}" onContextMenu="{{ likePress.ctx }}" aria-label="Like. Hold for reactions" title="Tap to like, hold for reactions" style="{{ heartBtnStyle }}">
+        <sc-if value="{{ hasMine }}" hint-placeholder-val="{{ false }}"><span style="{{ mineEmojiStyle }}">{{ mineEmoji }}</span></sc-if>
+        <sc-if value="{{ noMine }}" hint-placeholder-val="{{ true }}"><i class="{{ heartIcon.cls }}" style="font-size:17px">{{ heartIcon.lig }}</i></sc-if>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-variant-numeric:tabular-nums">{{ reactTotal }}</span>
+      </button>
+      <sc-if value="{{ voteArrows }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:0">
+          <button data-stop="1" onClick="{{ voteDown }}" aria-label="Downvote" style="{{ voteDownStyle }}"><i class="{{ voteDownIc.cls }}" style="font-size:17px;display:block;transform:rotate(180deg)">{{ voteDownIc.lig }}</i></button>
+          <span style="{{ voteScoreStyle }}">{{ voteScore }}</span>
+          <button data-stop="1" onClick="{{ voteUp }}" aria-label="Upvote" style="{{ voteUpStyle }}"><i class="{{ voteUpIc.cls }}" style="font-size:17px;display:block">{{ voteUpIc.lig }}</i></button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ voteScoreOnly }}" hint-placeholder-val="{{ false }}">
+        <span aria-label="Score" style="{{ voteScoreStyle }}">{{ voteScore }}</span>
+      </sc-if>
+      <button data-stop="1" onClick="{{ toggleSave }}" aria-label="Bookmark" style="{{ saveBtnStyle }}">
+        <i class="{{ saveIcon.cls }}" style="font-size:17px">{{ saveIcon.lig }}</i>
+      </button>
+      <button data-stop="1" onClick="{{ openMore }}" aria-label="{{ moreAria }}" style="{{ moreBtnStyle }}">
+        <sc-if value="{{ voteInMenu }}" hint-placeholder-val="{{ false }}"><span style="{{ voteScoreStyle }}">{{ voteScore }}</span></sc-if>
+        <i class="{{ ic.dotsThree.cls }}" style="font-size:19px">{{ ic.dotsThree.lig }}</i>
+      </button>
+    </div>
+  </div>
+
+  <sc-if value="{{ hasPeeks }}" hint-placeholder-val="{{ false }}">
+    <div class="fs" style="display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;padding:0 12px 14px;margin-top:-4px">
+      <sc-for list="{{ peeks }}" as="pk" hint-placeholder-count="2">
+        <div data-stop="1" onClick="{{ pk.tap }}" style="{{ pk.style }}">
+          <span style="display:flex;align-items:center;gap:7px;min-width:0"><span style="{{ pk.avStyle }}"></span><span style="font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pk.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2);flex:none">{{ pk.when }}</span></span>
+          <span style="font-size:14px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty">{{ pk.text }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" onClick="{{ closeSheet }}" style="position:absolute;inset:0;z-index:9;background:rgba(18,15,11,.3)"></div>
+    <div data-stop="1" style="{{ sheetStyle }}">
+      <sc-if value="{{ voteSheet }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--hair)">
+          <span style="flex:1;font-size:14px;font-weight:500;color:var(--ink)">Vote</span>
+          <button onClick="{{ voteDown }}" aria-label="Downvote" style="{{ voteDownPill }}"><i class="{{ voteDownIc.cls }}" style="font-size:17px;display:block;transform:rotate(180deg)">{{ voteDownIc.lig }}</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-variant-numeric:tabular-nums">{{ voteDowns }}</span></button>
+          <span style="{{ voteScoreBig }}">{{ voteScore }}</span>
+          <button onClick="{{ voteUp }}" aria-label="Upvote" style="{{ voteUpPill }}"><i class="{{ voteUpIc.cls }}" style="font-size:17px;display:block">{{ voteUpIc.lig }}</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-variant-numeric:tabular-nums">{{ voteUps }}</span></button>
+        </div>
+      </sc-if>
+      <sc-for list="{{ sheetRows }}" as="r" hint-placeholder-count="2">
+        <button onClick="{{ r.tap }}" style="{{ r.style }}">
+          <i class="{{ r.icon.cls }}" style="font-size:17px;color:{{ r.ink }};flex:none">{{ r.icon.lig }}</i>
+          <span style="font-size:14px;font-weight:500;color:{{ r.ink }}">{{ r.label }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ pickerOpen }}" hint-placeholder-val="{{ false }}">
+    <div data-stop="1" onClick="{{ closePicker }}" style="position:absolute;inset:0;z-index:8"></div>
+    <div style="{{ pickerStyle }}">
+      <sc-for list="{{ pickerKeys }}" as="k" hint-placeholder-count="6">
+        <button onClick="{{ k.tap }}" style="{{ k.style }}">{{ k.e }}</button>
+      </sc-for>
+      <span style="width:1px;height:22px;background:var(--rule);flex:none"></span>
+      <button onClick="{{ pickerMore }}" style="border:none;background:none;cursor:pointer;color:var(--ink2);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.036em;padding:0 4px">MORE</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:330,&quot;height&quot;:560},&quot;p&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;ic&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;},&quot;os&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;ios&quot;,&quot;android&quot;],&quot;default&quot;:&quot;ios&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;autoplay&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;postMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;flat&quot;,&quot;cards&quot;],&quot;default&quot;:&quot;flat&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;votes&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;off&quot;,&quot;on&quot;,&quot;paused&quot;],&quot;default&quot;:&quot;off&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;onOpen&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;() =&gt; void&quot;}}">
+class Component extends DCLogic {
+  componentWillUnmount() { clearInterval(this._aud); if (this._audEl) { this._audEl.pause(); this._audEl = null; } }
+  audEl(a) {
+    if (this._audEl) return this._audEl;
+    const el = new Audio();
+    el.preload = 'none';
+    el.src = (a.src.aac && !el.canPlayType('audio/webm; codecs="opus"')) ? a.src.aac : a.src.opus;
+    el.ontimeupdate = () => this.setState({ audT: el.currentTime });
+    el.onplay = () => this.setState({ audPlay: true });
+    el.onpause = () => this.setState({ audPlay: false });
+    el.onended = () => this.setState({ audPlay: false, audT: a.secs });
+    return (this._audEl = el);
+  }
+  newKindVals(p, ic) {
+    const a = p.audio || { bars: [], secs: 0, dur: '' };
+    const t = this.state.audT || 0, playing = !!this.state.audPlay;
+    const frac = a.secs ? t / a.secs : 0;
+    const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    const sc = p.score || { home: {}, away: {} };
+    const badge = (c) => ({ flex: 'none', minWidth: '36px', height: '24px', padding: '0 6px', borderRadius: '6px', background: c || 'var(--chip)', color: '#fffefb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: 600, letterSpacing: '0.04em', boxSizing: 'border-box' });
+    const lead = (sc.home.score || 0) - (sc.away.score || 0);
+    const parts = p.parts || [], total = parts.length + 1, trOpen = !!this.state.trOpen;
+    return {
+      audBars: (a.bars || []).map((v, i, arr) => ({ style: { flex: 1, minWidth: '2px', height: Math.round(v * 100) + '%', borderRadius: '2px', background: (i + 0.5) / arr.length <= frac ? 'var(--accentIco)' : 'var(--rule)', transition: 'background .15s linear' } })),
+      audTime: playing || t ? fmt(t) : a.dur,
+      audIcon: playing ? (ic.pause || {}) : (ic.play || {}),
+      audAria: playing ? 'Pause voice note' : 'Play voice note, ' + a.dur,
+      audToggle: (e) => { if (e && e.stopPropagation) e.stopPropagation();
+        if (a.src) { const el = this.audEl(a); if (playing) el.pause(); else { if (el.ended || t >= a.secs) el.currentTime = 0; el.play().catch(() => {}); } return; }
+        if (playing) { clearInterval(this._aud); this.setState({ audPlay: false }); return; }
+        if (t >= a.secs) this.setState({ audT: 0 });
+        this.setState({ audPlay: true });
+        clearInterval(this._aud);
+        this._aud = setInterval(() => this.setState(s => { const n = (s.audT || 0) + 0.25; if (n >= a.secs) { clearInterval(this._aud); return { audT: a.secs, audPlay: false }; } return { audT: n }; }), 250); },
+      audTxOn: !!this.state.audTx, audTxLabel: this.state.audTx ? 'Hide transcript' : 'Transcript',
+      audTxToggle: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(s => ({ audTx: !s.audTx })); },
+      scSee: !((this.props.prefs || {}).hideScores) || !!((this.props.prefs || {}).liveReveal || {})[sc.event] || !!this.state.scShow,
+      scHidden: !!((this.props.prefs || {}).hideScores) && !((this.props.prefs || {}).liveReveal || {})[sc.event] && !this.state.scShow,
+      scReveal: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ scShow: true }); },
+      scOpen: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.props.onLive && this.props.onLive(sc.event); },
+      scLines: (sc.lines || []).map(([who, what]) => ({ who, what })),
+      scStatus: sc.status === 'Final' ? 'Final' : (sc.status || '') + ' · ' + (sc.clock || ''), scTone: sc.status === 'Final' ? 'var(--ink2)' : '#c23a2b', scOpenLabel: sc.status === 'Final' ? 'Open event' : 'Open live event',
+      scHomeBadge: badge(sc.home.color), scAwayBadge: badge(sc.away.color),
+      scHomeNum: { color: lead < 0 ? 'var(--ink2)' : 'var(--ink)' }, scAwayNum: { color: lead > 0 ? 'var(--ink2)' : 'var(--ink)' },
+      trOpen, trParts: parts.map((text, i) => ({ n: (i + 2) + '/' + total, text })),
+      trLabel: trOpen ? 'Hide thread' : '1/' + total + ' · Show ' + parts.length + ' more',
+      trCaret: trOpen ? (ic.caretUp || {}) : (ic.caretDown || {}),
+      trToggle: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(s => ({ trOpen: !s.trOpen })); }
+    };
+  }
+  state = { labShow: false, cwOpen: null, senShow: null, spoilOn: {}, altSheet: false, sheet: null, boosted: false, shot: 0, picker: false, mine: null, playing: null, saved: false, muted: true, vote: null, prog: 0, frame: false, crOn: {}, audOn: false };
+
+  // brand chrome per embed source. mode picks the shell: video frame, audio card, or a
+  // natively rendered fediverse/atproto post (their own embeds are text-only anyway).
+  EMB = {
+    youtube: { label: 'YouTube', color: '#ff0033', mode: 'video' },
+    peertube: { label: 'PeerTube', color: '#f1680d', mode: 'video' },
+    vimeo: { label: 'Vimeo', color: '#19b7ea', mode: 'video' },
+    loops: { label: 'Loops', color: '#8b5cf6', mode: 'video' },
+    spotify: { label: 'Spotify', color: '#1db954', mode: 'audio', aud: 'brand', tint: '#1b4a55', bg: 'linear-gradient(135deg,#153224,#0f1a14)', edge: 'rgba(29,185,84,.34)' },
+    applemusic: { label: 'Apple Music', color: '#fa2d48', mode: 'audio', aud: 'combo', bg: 'linear-gradient(135deg,#2a1620,#160f13)', edge: 'rgba(250,45,72,.3)' },
+    bluesky: { label: 'Bluesky', color: '#1185fe', mode: 'social' },
+    mastodon: { label: 'Mastodon', color: '#6364ff', mode: 'social' }
+  };
+
+  // handles arrive in two shapes: ActivityPub user@host (two @) and ATProto, where the
+  // handle IS a domain (one @). the part that identifies the account stays at full
+  // strength; a host that only says "which server" is dimmed so it reads as a suffix.
+  PDS = ['bsky.social', 'paper.social', 'paper.art', 'papersns.social', 'blacksky.app', 'bsky.brid.gy', 'bsky.team'];
+
+  parseId(raw) {
+    const h = String(raw || '').replace(/^@+/, '');
+    if (!h) return { core: '', tail: '' };
+    const at = h.indexOf('@');
+    if (at > -1) return { core: '@' + h.slice(0, at), tail: h.slice(at) };
+    const host = this.PDS.find(d => h.length > d.length + 1 && h.endsWith('.' + d));
+    return host ? { core: '@' + h.slice(0, h.length - host.length - 1), tail: '.' + host } : { core: '@' + h, tail: '' };
+  }
+
+  // reposts are not seeded per post, so derive a stable count from the reply count
+  // rather than inventing a field on every record
+  // a plain like is ❤️; seed it from the other reactions so it leads every post
+  withHeart(r) { if (r.some(([e]) => e === '❤️')) return r; const s = r.reduce((a, [, n]) => a + n, 0); return s ? [['❤️', Math.max(2, Math.round(s * 1.5))], ...r] : r; }
+  // tap likes or unlikes; press-and-hold (or right-click) opens the reaction picker
+  pressFns(mine, set, open) {
+    return {
+      tap: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this._lp) { this._lp = false; return; } set(mine || '❤️'); },
+      down: () => { clearTimeout(this._lpT); this._lp = false; this._lpT = setTimeout(() => { this._lp = true; open(); }, 420); },
+      up: () => clearTimeout(this._lpT),
+      ctx: (e) => { if (e && e.preventDefault) e.preventDefault(); clearTimeout(this._lpT); this._lp = true; open(); }
+    };
+  }
+  boosts(p) {
+    const r = Number(p.replies) || 0;
+    return r ? Math.max(1, Math.round(r * 1.6)) : 0;
+  }
+
+  emojiFont() {
+    return this.props.os === 'android'
+      ? '"Noto Color Emoji","Noto Emoji",Roboto,sans-serif'
+      : '"Apple Color Emoji","SF Pro Text",sans-serif';
+  }
+
+  // Noto 3D artwork behind the glyph; the host's Android frame switches it on via --e3dsize / --e3dcolor
+  e3d(ch) {
+    const cps = Array.from(String(ch || '')).map(c => c.codePointAt(0)).filter(cp => cp !== 0xfe0f).map(cp => cp.toString(16)).join('_');
+    if (!cps) return {};
+    return { backgroundImage: "url('assets/emoji3d/emoji_u" + cps + ".webp')", backgroundSize: 'var(--e3dsize, 0 0)', backgroundRepeat: 'no-repeat', backgroundPosition: 'center', color: 'var(--e3dcolor, currentColor)' };
+  }
+
+  vref = React.createRef();
+
+  isPlaying() {
+    if (this.state.playing != null) return this.state.playing;
+    // real clips wait for a tap: two feeds are mounted at once, so autoplay would
+    // start both downloads in parallel and neither would survive it
+    return (this.props.p || {}).video ? false : this.props.autoplay !== false;
+  }
+
+  syncVideo() {
+    const el = this.vref.current;
+    if (!el) return;
+    el.muted = this.state.muted;
+    const on = this.isPlaying();
+    if (!on) { if (!el.paused) el.pause(); return; }
+    if (el.error) { el.load(); }
+    else if (!el.paused) return;
+    const r = el.play();
+    if (r && r.catch) r.catch(() => this.setState({ playing: false, prog: 0 }));
+  }
+
+  componentDidMount() { this.syncVideo(); }
+  componentDidUpdate() { this.syncVideo(); }
+
+  renderVals() {
+    const p = this.props.p || { name: 'Ruthie Dunlap', handle: '@ruthie', avatar: 'assets/avatars/adventurer/Ruthie_Dunlap.svg', when: '12m', kind: 'photo',
+      runs: [{ text: 'Found this enlarger at the club sale. It needs a new lamp, and I already love it.' }], shots: ['assets/media/Kuruks_Medium_format_Anlarger.avif'],
+      sensitive: true, sensitiveReason: 'a cluttered bench', alt: 'A medium-format enlarger on a darkroom bench.', replies: 4, reacts: [['❤️', 31]] };
+    const viaVals = { viaName: p.via ? String(p.via).replace(/^#/, '') : '', tapVia: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.props.onVia && this.props.onVia(); }, viaAria: p.via ? 'Open ' + p.via + '. Shown because you follow this tag' : '' };
+    const ic = this.props.ic || {};
+    const kind = p.kind || 'text';
+    // feed context: who reposted it, and the thread it replies into (root, gap, parent)
+    const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
+    const open = (e) => { stop(e); this.props.onOpen && this.props.onOpen(); };
+    const ctxSrc = [];
+    if (p.parent && p.root) ctxSrc.push({ ...p.root, _k: p.root.state ? 'hidden' : 'post' });
+    if (p.parent && p.root && p.gap) ctxSrc.push({ _k: 'gap', n: p.gap });
+    if (p.parent) ctxSrc.push({ ...p.parent, _k: p.parent.state ? 'hidden' : 'post' });
+    const ctxVals = {
+      hasRepost: !!p.repostBy,
+      repostName: p.repostBy ? (p.repostBy.you ? 'You' : p.repostBy.name) : '',
+      repostAvStyle: { width: '18px', height: '18px', flex: 'none', borderRadius: '50%', background: (p.repostBy && p.repostBy.avatar) || 'var(--chip)', backgroundSize: 'cover', backgroundPosition: 'center', boxShadow: 'inset 0 0 0 1px var(--rule)', cursor: 'pointer' },
+      tapRepostUser: (e) => { stop(e); const r = p.repostBy || {}; if (!r.you && this.props.onUser) this.props.onUser(r.handle, r.name); },
+      hasCtx: ctxSrc.length > 0,
+      hasReplyTo: !!p.replyTo && !p.parent,
+      replyToName: p.replyTo ? (p.replyTo.name || p.replyTo.handle) : '',
+      tapReplyTo: (e) => { stop(e); const r = p.replyTo || {}; if (this.props.onUser) this.props.onUser(r.handle, r.name); },
+      ctx: ctxSrc.map(c => ({
+        isPost: c._k === 'post', isGap: c._k === 'gap', isHidden: c._k === 'hidden',
+        name: c.name || '', when: c.when || '', text: c.text || '', id: this.parseId(c.handle),
+        gapLabel: 'View full thread', gapCount: c.n ? c.n + (c.n === 1 ? ' more reply' : ' more replies') : '',
+        hiddenLabel: c.state === 'blocked' ? 'Blocked post' : c.state === 'deleted' ? 'Deleted post' : 'Post unavailable',
+        hiddenSub: c.state === 'blocked' ? 'You blocked this account. The reply below is shown without it.' : c.state === 'deleted' ? 'The author removed this post.' : 'This post is private or from a server you can\u2019t reach.',
+        avatarStyle: { width: '34px', height: '34px', borderRadius: '50%', flex: 'none', background: c.avatar || 'var(--chip)', boxShadow: 'inset 0 0 0 1px var(--rule)', cursor: 'pointer' },
+        imgStyle: { marginTop: '6px', width: '100%', height: '120px', borderRadius: '10px', background: c.img ? "center/cover no-repeat url('" + c.img + "')" : 'transparent', display: c.img ? 'block' : 'none' },
+        tap: open,
+        tapUser: (e) => { stop(e); if (this.props.onUser) this.props.onUser(c.handle, c.name); }
+      }))
+    };
+    const ef = this.emojiFont();
+    const shots = p.shots || [];
+    const seeded = this.withHeart(p.reacts || []);
+    const ctl = typeof this.props.onReact === 'function';
+    const saveCtl = typeof this.props.onSave === 'function', boostCtl = typeof this.props.onBoost === 'function';
+    const isSaved = saveCtl ? !!this.props.mySaved : this.state.saved;
+    const isBoosted = boostCtl ? !!this.props.myBoost : this.state.boosted;
+    const mine = ctl ? (this.props.myReact || null) : this.state.mine;
+    const setMine = (e) => { if (ctl) this.props.onReact(mine === e ? null : e); else this.setState(s => ({ mine: s.mine === e ? null : e })); };
+    const playing = this.isPlaying();
+
+    const chipBase = { display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer', borderRadius: '999px', padding: '4px 9px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontVariantNumeric: 'tabular-nums' };
+    const counts = seeded.map(([e, n]) => [e, n + (mine === e ? 1 : 0)]);
+    if (mine && !counts.some(([e]) => e === mine)) counts.push([mine, 1]);
+    const total = counts.reduce((a, [, n]) => a + n, 0);
+
+    const vm = this.props.votes || 'off', gMenu = !!p.group && this.props.groupVotes !== 'inline', voteArrows = !gMenu && (vm === 'on' || !!p.group), voteScoreOnly = !voteArrows && !gMenu && vm === 'paused';
+    const actBtn = { border: '1px solid transparent', background: 'none', padding: voteArrows ? '5px 6px' : '5px 9px', borderRadius: '999px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ink2)', fontFamily: 'inherit', transition: 'color .16s ease, border-color .16s ease, background .16s ease' };
+    // each action confirms itself in its own hue, so the ring alone tells you what you did
+    const L = this.props.dark ? [0.62, 0.63, 0.60] : [0.52, 0.52, 0.50];
+    const HUE = { boost: 'oklch(' + L[0] + ' 0.17 292)', react: 'oklch(' + L[1] + ' 0.19 32)', save: 'oklch(' + L[2] + ' 0.15 250)' };
+    const armed = (k) => ({ ...actBtn, color: HUE[k], borderColor: HUE[k], background: 'color-mix(in oklab, ' + HUE[k] + ' 9%, transparent)' });
+
+    // moderation label from a subscribed labeler: 'content' collapses the post body,
+    // 'media' blurs the picture, 'none' is informational and only adds a chip
+    const lab = p.label || null;
+    const labShown = !!this.state.labShow;
+    const covered = !!lab && lab.blurs === 'content' && !labShown;
+    const mediaHidden = !!lab && lab.blurs === 'media' && !labShown;
+    const alertHue = this.props.dark ? '#d98a4e' : '#a2571f';
+
+    // author-set warnings, distinct from labeler labels: the poster writes the line,
+    // the reader opens it. Defaults come from the reader's own settings.
+    const prefs = this.props.prefs || {};
+    const cwKind = p.cwKind || 'cw';
+    const cw = p.cw ? String(p.cw) : '';
+    const cwOpen = this.state.cwOpen == null ? !!prefs.expandCw : !!this.state.cwOpen;
+    const gated = !!cw && !cwOpen;
+    const aw = ['photo', 'carousel', 'gif', 'video', 'link'].indexOf(kind) > -1 && (!!cw || !!p.sensitive);
+    const MR = this.props.os === 'android' ? '28px' : '24px';
+    const senShown = this.state.senShow == null ? !!prefs.revealMedia : !!this.state.senShow;
+    const senVeil = !!p.sensitive && !senShown && !aw;
+    const awOpen = (!cw || cwOpen) && (!p.sensitive || senShown), awVeil = aw && !awOpen;
+    const senReason = p.sensitiveReason || (cwKind === 'spoiler' ? 'spoiler' : 'sensitive');
+    const amber = this.props.dark ? '#d9a468' : '#a2571f';
+    const amberBg = this.props.dark ? 'rgba(200,138,74,.14)' : 'rgba(162,87,31,.08)';
+    const amberLine = this.props.dark ? 'rgba(200,138,74,.42)' : 'rgba(162,87,31,.34)';
+
+    const eb = p.embed || {};
+    const meta = this.EMB[eb.platform] || {};
+    const brand = meta.color || 'var(--accent)';
+    // brand hue stays on dots and fills; as text it is lifted toward ink on dark grounds
+    // white play glyph on a brand fill needs 3:1 (HIG non-text): darken the fill only as far as that takes
+    const brandFill = (() => {
+      const h = String(meta.color || '').replace('#', ''); if (h.length !== 6) return brand;
+      let c = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16));
+      const lum = (v) => { const l = v.map(x => x / 255).map(x => x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4)); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
+      let k = 0; while (1.05 / (lum(c) + .05) < 3.1 && k < 40) { c = c.map(x => Math.round(x * 0.96)); k++; }
+      return '#' + c.map(x => x.toString(16).padStart(2, '0')).join('');
+    })();
+    const brandInk = this.props.dark ? 'color-mix(in oklab, ' + brand + ' 55%, var(--ink))' : brand;
+    const mode = meta.mode || '';
+    const audMode = meta.aud || (mode === 'audio' ? 'classic' : '');
+    const emLive = !!(this.state.frame && eb.src);
+    const cardEdge = { margin: '11px 20px 0', border: '1px solid var(--rule)', borderRadius: '10px', overflow: 'hidden' };
+    const monoTag = { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.059em', textTransform: 'uppercase' };
+
+    const PB = window.PaperBias, biasOf = (r) => r ? { on: true, label: r.label, detail: r.detail, style: { ...PB.chip(r, 'var(--chip)', this.props.dark ? '#c9c2b6' : '#5f5a50'), alignSelf: 'flex-start' } } : { on: false };
+        const HU = this.props.dark ? ['oklch(0.72 0.17 45)', 'oklch(0.72 0.13 250)'] : ['oklch(0.55 0.18 40)', 'oklch(0.52 0.15 255)'];
+    const vv = this.state.vote || 0, vBase = p.score != null ? p.score : (String(p.handle || '') + String(p.when || '') + String(p.replies || '')).split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 80 + 4;
+    const shiftIc = (fill) => this.props.os === 'android' ? { cls: 'material-symbols-rounded' + (fill ? ' msf' : ''), lig: 'shift' } : { cls: 'f7-icons', lig: fill ? 'shift_fill' : 'shift' };
+    const vBtn = (on, hue) => ({ border: 'none', background: 'none', padding: '5px', borderRadius: '999px', cursor: 'pointer', display: 'flex', alignItems: 'center', color: on ? hue : 'var(--ink2)' });
+    const setVote = (n) => (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(s => ({ vote: (s.vote || 0) === n ? 0 : n })); };
+    const cards = this.props.postMode === 'cards', lt = (p.link && p.link.tint) || '#26313a';
+    const awT = kind === 'link' ? lt : '#1d2226', awSen = String(senReason).charAt(0).toUpperCase() + String(senReason).slice(1);
+        return {
+      ...viaVals,
+      hasGroup: !!(p.group && p.group.name), grp: p.group && p.group.name ? p.group : { name: '', reason: '' }, grpHasReason: !!(p.group && p.group.reason),
+      grpTileStyle: { width: '22px', height: '22px', flex: 'none', borderRadius: '7px', background: (p.group && p.group.tile) || 'var(--chip)' },
+      grpReasonStyle: { flex: 'none', marginLeft: 'auto', fontFamily: "'IBM Plex Mono',monospace", fontSize: '10.5px', letterSpacing: '0.045em', textTransform: 'uppercase', whiteSpace: 'nowrap', color: p.group && p.group.hot ? 'var(--accentIco,var(--accent))' : 'var(--ink2)' },
+      tapGroup: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (p.group && p.group.tap) p.group.tap(); },
+      hasTitle: !!p.title,
+      hasPeeks: !!(p.peeks && p.peeks.length),
+      peeks: (p.peeks || []).map(k => ({ name: k[1], when: k[2], text: k[3],
+        tap: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.props.onOpen) this.props.onOpen(); },
+        avStyle: { width: '20px', height: '20px', flex: 'none', borderRadius: '50%', background: k[4] || 'var(--chip)' },
+        style: { flex: 'none', width: '76%', scrollSnapAlign: 'start', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '6px', padding: '11px 14px 12px', borderRadius: '18px', background: 'var(--chip)', cursor: 'pointer' } })),
+      rootStyle: cards
+        ? { background: 'color-mix(in oklab, var(--tint, var(--surface)) 45%, var(--bg, var(--surface)))', display: 'flex', flexDirection: 'column', position: 'relative', cursor: 'pointer', margin: '0 10px', borderRadius: this.props.os === 'android' ? '32px' : '34px', boxShadow: '0 12px 30px rgba(12,10,8,.22)', paddingTop: '4px' }
+        : { background: 'var(--surface)', display: 'flex', flexDirection: 'column', position: 'relative', cursor: 'pointer' },
+      textStyle: { padding: '9px 20px 0', fontFamily: 'var(--postBody,Newsreader,serif)', fontSize: 'var(--postBodySize,16.5px)', lineHeight: 1.42, color: 'var(--ink)', letterSpacing: '-0.005em', textWrap: 'pretty', ...(awVeil && !!cw ? { filter: 'blur(7px)', userSelect: 'none', cursor: 'pointer' } : {}), transition: 'filter .35s ease' },
+      carWrapStyle: { position: 'relative', margin: '11px 12px 0', borderRadius: MR, overflow: 'hidden' },
+      linkCardStyle: { position: 'relative', margin: '11px 12px 0', minHeight: '380px', borderRadius: MR, overflow: 'hidden', background: lt, display: 'flex', flexDirection: 'column', cursor: 'pointer', WebkitTouchCallout: 'none', userSelect: 'none', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.08)' },
+      linkFadeStyle: { position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent 30%, ' + lt + 'cc 52%, ' + lt + ' 68%)' },
+      linkCrWrapStyle: { margin: '8px 12px 0', border: '1px solid var(--rule)', borderRadius: '16px', overflow: 'hidden', background: 'var(--surface)' },
+      awVeil, awShown: aw && awOpen,
+      awReveal: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ cwOpen: true, senShow: true }); },
+      awHide: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ cwOpen: false, senShow: false, altSheet: false }); },
+      awChip: cwKind === 'spoiler' ? 'Spoiler' : (cw && p.sensitive ? 'Content warning · ' + awSen : (p.sensitive ? 'Sensitive' : 'Content warning')),
+      awChipIcon: cwKind === 'spoiler' ? (ic.warningDiamond || ic.warning || {}) : (ic.warning || {}),
+      awLead: cw || 'This media may show', awSubject: p.cwSubject || (p.sensitive ? awSen : 'Tap to show'),
+      awVeilStyle: { position: 'absolute', inset: 0, zIndex: 5, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '14px', cursor: 'pointer', backdropFilter: 'blur(22px) saturate(.85)', WebkitBackdropFilter: 'blur(22px) saturate(.85)', background: 'linear-gradient(180deg, rgba(12,11,9,.12) 0%, ' + awT + '99 55%, ' + awT + 'f2 100%)' },
+      awChipStyle: { position: 'absolute', top: '12px', left: '12px', display: 'inline-flex', alignItems: 'center', gap: '7px', padding: '6px 11px', borderRadius: '999px', background: 'rgba(12,11,9,.5)', color: '#fffefb', fontSize: '13px', fontWeight: 600 },
+      awBoxStyle: { display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '11px 13px', borderRadius: '12px', border: '2px solid #e9d9b8', background: 'rgba(12,11,9,.42)' },
+      awSubjStyle: { fontSize: '14px', lineHeight: 1.35, fontWeight: 600, color: '#f3dfb4' },
+      awHideStyle: { position: 'absolute', top: '10px', right: '10px', zIndex: 4, width: '32px', height: '32px', borderRadius: '50%', border: '1px solid rgba(255,255,255,.24)', background: 'rgba(12,11,9,.5)', color: '#fffefb', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 },
+      actRowStyle: { display: 'flex', alignItems: 'center', gap: voteArrows ? '2px' : '9px', marginLeft: voteArrows ? '-6px' : '-9px', color: 'var(--ink2)' },
+      voteArrows, voteScoreOnly, voteScore: String(vBase + vv),
+      voteUp: setVote(1), voteDown: setVote(-1), voteUpIc: shiftIc(vv === 1), voteDownIc: shiftIc(vv === -1),
+      voteUpStyle: vBtn(vv === 1, HU[0]), voteDownStyle: vBtn(vv === -1, HU[1]),
+      voteInMenu: gMenu, voteSheet: gMenu && this.state.sheet === 'more', moreAria: gMenu ? 'More, including votes' : 'More',
+      voteUps: String(Math.round(vBase * 1.2) + 2 + (vv === 1 ? 1 : 0)), voteDowns: String(Math.round(vBase * 1.2) + 2 - vBase + (vv === -1 ? 1 : 0)),
+      voteUpPill: { ...vBtn(vv === 1, HU[0]), gap: '5px', padding: '5px 8px', fontFamily: 'inherit', background: vv === 1 ? 'color-mix(in oklab, ' + HU[0] + ' 10%, transparent)' : 'none' },
+      voteDownPill: { ...vBtn(vv === -1, HU[1]), gap: '5px', padding: '5px 8px', fontFamily: 'inherit', background: vv === -1 ? 'color-mix(in oklab, ' + HU[1] + ' 10%, transparent)' : 'none' },
+      voteScoreBig: { minWidth: '28px', textAlign: 'center', fontFamily: "'IBM Plex Mono',monospace", fontSize: '13px', fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: vv === 1 ? HU[0] : vv === -1 ? HU[1] : 'var(--ink)' },
+      voteScoreStyle: { minWidth: '18px', textAlign: 'center', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: vv ? 600 : 400, fontVariantNumeric: 'tabular-nums', color: vv === 1 ? HU[0] : vv === -1 ? HU[1] : 'var(--ink2)', padding: voteScoreOnly ? '0 6px' : 0 },
+      id: this.parseId(p.handle),
+      idStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.005em', fontWeight: 400, color: 'var(--accentIco,var(--accent))', cursor: 'pointer', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: '0 2 auto', minWidth: 0, maxWidth: '100%', cursor: 'pointer' },
+      idTailStyle: { fontWeight: 400, color: 'inherit' },
+      ...ctxVals,
+      p: { ...p, runs: p.runs || [], link: p.link || {}, quote: p.quote || {}, poll: p.poll || {}, code: p.code || {}, article: p.article || {} },
+      ic,
+      hasText: !covered && (!gated || aw) && kind !== 'emoji' && !!(p.runs && p.runs.length),
+      isEmoji: !covered && !gated && kind === 'emoji', isPhoto: !covered && (!gated || aw) && kind === 'photo', isCarousel: !covered && (!gated || aw) && kind === 'carousel',
+      isGif: !covered && (!gated || aw) && kind === 'gif', isVideo: !covered && (!gated || aw) && kind === 'video',
+      isLink: !covered && (!gated || aw) && kind === 'link', isArticle: !covered && !gated && kind === 'article', isQuote: !covered && !gated && kind === 'quote',
+      isPoll: !covered && !gated && kind === 'poll',
+      isAudio: !covered && !gated && kind === 'audio', isScore: !covered && !gated && kind === 'score', isThreadRun: !covered && !gated && kind === 'thread',
+      ...this.newKindVals(p, ic), isCode: !covered && !gated && kind === 'code',
+      isVidEmbed: !covered && !gated && kind === 'embed' && mode === 'video',
+      isAudEmbed: !covered && !gated && kind === 'embed' && mode === 'audio',
+      isSocEmbed: !covered && !gated && kind === 'embed' && mode === 'social',
+
+      hasCw: !!cw && !covered && !aw,
+      cwLine: cw,
+      cwChip: cwKind === 'spoiler'
+        ? 'Spoiler' + (p.cwSubject ? ' · ' + p.cwSubject : '')
+        : (p.sensitive ? 'Warning · 1 sensitive photo' : 'Content warning'),
+      cwChipStyle: { display: 'inline-flex', alignItems: 'center', gap: '5px', alignSelf: 'flex-start', background: amberBg, border: '1px solid ' + amberLine, borderRadius: '999px', padding: '4px 9px', color: amber, fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.059em', textTransform: 'uppercase' },
+      cwChipIcon: cwKind === 'spoiler' ? (ic.warningDiamond || ic.warning || {}) : (ic.warning || {}),
+      cwLineStyle: { fontFamily: 'Newsreader,serif', fontSize: '16.5px', lineHeight: 1.4, color: 'var(--ink)', letterSpacing: '-0.005em', textWrap: 'pretty' },
+      cwBtnLabel: cwOpen ? 'Show less' : 'Show more',
+      cwBtnStyle: { alignSelf: 'flex-start', border: '1px solid var(--rule)', background: 'transparent', borderRadius: '8px', padding: '6px 12px', cursor: 'pointer', color: 'var(--ink)', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: 600, letterSpacing: '0.036em', textTransform: 'uppercase' },
+      toggleCw: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ cwOpen: !cwOpen }); },
+      cwWrapStyle: { padding: '9px 20px 0', display: 'flex', flexDirection: 'column', gap: '9px' },
+      hideAgainOn: !!cw && cwOpen && !aw,
+      hideAgainStyle: { alignSelf: 'flex-start', margin: '11px 20px 0', display: 'flex', alignItems: 'center', gap: '6px', border: 'none', background: 'none', padding: 0, cursor: 'pointer', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.054em', textTransform: 'uppercase', color: 'var(--ink2)' },
+      hideAgain: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ cwOpen: false, senShow: false }); },
+      hideAgainLabel: cwKind === 'spoiler' ? 'Hide spoiler again' : 'Hide post again',
+
+      senVeil,
+      senShownNow: !!p.sensitive && senShown && !aw,
+      senVeilStyle: { position: 'absolute', inset: 0, border: 'none', padding: 0, backdropFilter: 'blur(20px) saturate(.75)', WebkitBackdropFilter: 'blur(20px) saturate(.75)', background: 'rgba(12,11,9,.22)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', fontFamily: 'inherit' },
+      senPillStyle: { display: 'flex', alignItems: 'center', gap: '7px', background: 'rgba(12,11,9,.66)', border: '1px solid rgba(255,255,255,.22)', borderRadius: '999px', padding: '8px 14px', color: '#fffefb', fontSize: '12.5px', fontWeight: 600 },
+      senTapStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.054em', textTransform: 'uppercase', color: 'rgba(255,255,255,.8)' },
+      senLabel: (cwKind === 'spoiler' ? 'Spoiler · ' : 'Sensitive · ') + senReason,
+      senIcon: cwKind === 'spoiler' ? (ic.warningDiamond || ic.warning || {}) : (ic.warning || {}),
+      reVeilStyle: { position: 'absolute', top: '9px', left: '10px', width: '30px', height: '30px', borderRadius: '50%', border: '1px solid rgba(255,255,255,.24)', background: 'rgba(12,11,9,.6)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', color: '#fffefb', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 },
+      toggleSen: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ senShow: !senShown }); },
+
+      altBadgeOn: !!p.alt && !prefs.altAlways && !awVeil,
+      altCutlineOn: ['photo', 'carousel', 'gif', 'video'].indexOf(kind) > -1 && !!p.alt && !!prefs.altAlways && !covered && !gated && !senVeil && !mediaHidden,
+      altText: p.alt || '',
+      altBtnStyle: { position: 'absolute', left: '11px', bottom: '10px', zIndex: 3, border: '1px solid rgba(255,255,255,.28)', background: 'rgba(12,11,9,.66)', color: '#fffefb', borderRadius: '5px', padding: '3px 7px', cursor: 'pointer', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: 600, letterSpacing: '0.059em' },
+      altCutStyle: { padding: '9px 20px 0', display: 'flex', gap: '8px', alignItems: 'flex-start' },
+      altTagStyle: { flex: 'none', background: 'none', cursor: 'pointer', font: 'inherit', lineHeight: 'normal', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.059em', color: 'var(--ink2)', border: '1px solid var(--rule)', borderRadius: '3px', padding: '2px 5px', marginTop: '3px' },
+      altBodyStyle: { flex: 1, fontFamily: 'Newsreader,serif', fontStyle: 'italic', fontSize: '13.5px', lineHeight: 1.44, color: 'var(--ink2)', textWrap: 'pretty' },
+      altSheetOpen: !!this.state.altSheet,
+      openAlt: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ altSheet: true }); },
+      closeAlt: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ altSheet: false }); },
+      altOverStyle: { position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '58%', zIndex: 6, background: 'linear-gradient(0deg, rgba(12,11,9,.9) 0%, rgba(12,11,9,.78) 74%, rgba(12,11,9,0) 100%)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)', padding: '16px 15px 12px', display: 'flex', flexDirection: 'column', gap: '7px', cursor: 'pointer', animation: 'pkIn .18s ease both', overflowY: 'auto' },
+      altOverHeadStyle: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'rgba(255,254,251,.72)' },
+      altOverKickerStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.059em', textTransform: 'uppercase' },
+      altOverBodyStyle: { fontFamily: 'Newsreader,serif', fontSize: '14px', lineHeight: 1.45, color: '#fffefb', textWrap: 'pretty' },
+      altOverFootStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.054em', textTransform: 'uppercase', color: 'rgba(255,254,251,.5)' },
+
+      covered,
+      coverName: lab ? lab.name : '',
+      coverDesc: lab ? lab.desc : '',
+      coverBy: lab ? 'Labeled by ' + lab.by : '',
+      coverIcon: (lab && lab.severity === 'inform' ? (ic.info || {}) : (ic.warning || {})),
+      coverStyle: { margin: '11px 20px 3px', border: '1px solid var(--rule)', borderRadius: '13px', background: 'var(--tint)', padding: '13px 14px', display: 'flex', flexDirection: 'column', gap: '9px' },
+      coverHeadStyle: { display: 'flex', alignItems: 'center', gap: '8px', color: alertHue },
+      coverNameStyle: { fontSize: '13.5px', fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.005em' },
+      coverDescStyle: { fontSize: '11.5px', lineHeight: 1.5, color: 'var(--ink2)', textWrap: 'pretty' },
+      coverByStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.041em', textTransform: 'uppercase', color: 'var(--ink2)' },
+      coverRowStyle: { display: 'flex', alignItems: 'center', gap: '8px' },
+      coverShowStyle: { border: '1px solid var(--rule)', background: 'var(--surface)', color: 'var(--ink)', borderRadius: '999px', padding: '6px 13px', cursor: 'pointer', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: 600, letterSpacing: '0.036em', textTransform: 'uppercase' },
+      coverWhyStyle: { border: 'none', background: 'none', padding: 0, cursor: 'pointer', color: 'var(--accentIco,var(--accent))', fontSize: '11.5px', fontWeight: 600 },
+      reveal: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ labShow: true }); },
+      openLabel: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.props.onLabel) this.props.onLabel(lab); },
+
+      mediaHidden,
+      labHideOn: !!lab && labShown && lab.blurs === 'content',
+      labMediaShown: !!lab && labShown && lab.blurs === 'media',
+      labHideLabel: 'Hide post again',
+      rehide: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ labShow: false }); },
+      mediaVeilStyle: { position: 'absolute', inset: 0, backdropFilter: 'blur(22px) saturate(.8)', WebkitBackdropFilter: 'blur(22px) saturate(.8)', background: 'rgba(12,11,9,.18)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '9px', cursor: 'pointer' },
+      mediaChipStyle: { display: 'flex', alignItems: 'center', gap: '7px', background: 'rgba(12,11,9,.62)', border: '1px solid rgba(255,255,255,.22)', color: '#fffefb', borderRadius: '999px', padding: '7px 13px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: 600, letterSpacing: '0.036em', textTransform: 'uppercase' },
+      mediaByStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.027em', color: 'rgba(255,254,251,.72)' },
+      eyeIcon: ic.eyeSlash || ic.warning || {},
+
+      hasLabelChip: !!lab && (labShown || lab.blurs === 'chip'),
+      labelChipStyle: { display: 'flex', alignItems: 'center', gap: '5px', flex: 'none', alignSelf: 'flex-start', margin: '10px 20px 0', border: '1px solid var(--rule)', background: 'none', borderRadius: '999px', padding: '4px 9px', cursor: 'pointer', color: 'var(--ink2)', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.041em', textTransform: 'uppercase' },
+
+      runs: (p.runs || []).map((r, i) => {
+        const kid = (k, j) => {
+          if (!k.spoil) return { text: k.text, style: k.style, tap: k.tap, label: k.label };
+          const key = i + '.' + j, on = key in (this.state.spoilOn || {}) ? !!this.state.spoilOn[key] : !!prefs.revealSpoil;
+          return { text: k.text, style: { ...k.style, ...(on ? { background: 'color-mix(in oklab, var(--accent) 14%, transparent)', borderRadius: '3px', padding: '0 2px', cursor: 'pointer' } : { background: 'var(--ink)', color: 'transparent', borderRadius: '3px', padding: '0 2px', cursor: 'pointer' }) },
+            tap: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(st => ({ spoilOn: { ...(st.spoilOn || {}), [key]: !on } })); } };
+        };
+        if (r.kids) return { text: r.text, style: r.style, tap: r.tap, kids: r.kids.map(kid) };
+        if (!r.spoil) return { text: r.text, style: r.style, tap: r.tap, label: r.label };
+        const on = i in (this.state.spoilOn || {}) ? !!this.state.spoilOn[i] : !!prefs.revealSpoil;
+        return {
+          text: r.text,
+          style: on
+            ? { background: 'color-mix(in oklab, var(--accent) 14%, transparent)', borderRadius: '3px', padding: '0 2px', cursor: 'pointer' }
+            : { background: 'var(--ink)', color: 'transparent', borderRadius: '3px', padding: '0 2px', cursor: 'pointer' },
+          tap: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(st => ({ spoilOn: { ...(st.spoilOn || {}), [i]: !on } })); }
+        };
+      }),
+      hasSpoilRuns: (p.runs || []).some(r => r.spoil || (r.kids && r.kids.some(k => k.spoil))),
+      spoilAllLabel: (() => {
+        const idx = (p.runs || []).flatMap((r, i) => r.kids ? r.kids.map((k, j) => k.spoil ? i + '.' + j : null).filter(x => x != null) : (r.spoil ? [i] : []));
+        const open = idx.filter(i => (i in (this.state.spoilOn || {}) ? this.state.spoilOn[i] : !!prefs.revealSpoil));
+        return open.length === idx.length ? 'Hide all spoilers' : 'Reveal all · ' + (idx.length - open.length) + ' hidden';
+      })(),
+      spoilAllIcon: ic.eyeSlash || {},
+      spoilAll: (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const idx = (p.runs || []).flatMap((r, i) => r.kids ? r.kids.map((k, j) => k.spoil ? i + '.' + j : null).filter(x => x != null) : (r.spoil ? [i] : []));
+        const allOpen = idx.every(i => (i in (this.state.spoilOn || {}) ? this.state.spoilOn[i] : !!prefs.revealSpoil));
+        this.setState(st => { const n = { ...(st.spoilOn || {}) }; idx.forEach(i => { n[i] = !allOpen; }); return { spoilOn: n }; });
+      },
+
+      tapReply: (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (this.props.onReply) this.props.onReply();
+        else if (this.props.onOpen) this.props.onOpen();
+      },
+      tapPost: (e) => {
+        if (e.target.closest('button, a, iframe, video, textarea, [data-stop]')) return;
+        if (awVeil) { this.setState({ cwOpen: true, senShow: true }); return; }
+        if (gated || covered) return;
+        if (this.props.onOpen) this.props.onOpen();
+      },
+
+      em: {
+        label: meta.label || '', host: eb.host || '', title: eb.title || '', sub: eb.sub || '',
+        dur: eb.dur || '', src: eb.src || '', live: emLive, idle: !emLive,
+        name: eb.name || '', handle: eb.handle || '', when: eb.when || '', text: eb.text || '',
+        hasImg: !!eb.img,
+        hint: eb.src ? (emLive ? 'playing' : 'tap to play') : 'opens in app',
+        openLabel: 'Open in ' + (meta.label || '') + ' ↗',
+        load: () => {
+          if (eb.src) this.setState({ frame: true, audOn: true });
+          else if (eb.href) window.open(eb.href, '_blank', 'noopener');
+        },
+
+        wrapStyle: { ...cardEdge, background: 'var(--surface)' },
+        socWrapStyle: { ...cardEdge, background: 'var(--tint)' },
+        barStyle: { display: 'flex', alignItems: 'center', gap: '7px', padding: '8px 11px', borderBottom: '1px solid var(--hair)' },
+        dotStyle: { width: '7px', height: '7px', borderRadius: '2px', flex: 'none', background: brand },
+        labelStyle: { ...monoTag, color: brandInk },
+        hostStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.023em', color: 'var(--ink2)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+        hintStyle: { ...monoTag, fontSize: '11px', letterSpacing: '0.045em', color: 'var(--ink2)', marginLeft: 'auto', flex: 'none' },
+
+        frameStyle: { position: 'relative', width: '100%', aspectRatio: eb.ratio || '16 / 9', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', overflow: 'hidden', background: eb.thumb ? "center/cover no-repeat url('" + eb.thumb + "')" : 'repeating-linear-gradient(102deg,#3a3f47 0 15px,#31353c 15px 30px)' },
+        iframeStyle: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, display: 'block' },
+        playStyle: { width: '52px', height: '36px', borderRadius: '8px', background: brandFill, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 12px rgba(0,0,0,.4)' },
+        durStyle: { position: 'absolute', right: '9px', bottom: '9px', background: 'rgba(12,11,9,.82)', color: '#fff', borderRadius: '3px', padding: '2px 5px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontVariantNumeric: 'tabular-nums' },
+
+        comboGroundStyle: { position: 'relative', padding: '10px', background: 'linear-gradient(150deg,#7d8794,#5d6672)' },
+        comboCardStyle: {
+          position: 'relative', display: 'flex', alignItems: 'center', gap: '12px', padding: '11px', borderRadius: '16px',
+          background: 'rgba(255,255,255,.2)', backdropFilter: 'blur(28px) saturate(1.7)', WebkitBackdropFilter: 'blur(28px) saturate(1.7)',
+          border: '1px solid rgba(255,255,255,.3)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.46), 0 8px 22px rgba(0,0,0,.2)'
+        },
+        comboArtStyle: { width: '56px', height: '56px', flex: 'none', borderRadius: '8px', background: eb.art ? "center/cover no-repeat url('" + eb.art + "')" : 'rgba(255,255,255,.2)', boxShadow: '0 3px 10px rgba(0,0,0,.32)' },
+        comboSub: (eb.sub || '') + (eb.dur ? ' · ' + eb.dur : ''),
+        comboPlayStyle: { width: '36px', height: '36px', flex: 'none', borderRadius: '50%', background: brandFill, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 3px 12px rgba(250,45,72,.4)' },
+
+        audWrapStyle: audMode === 'brand'
+          ? { margin: '11px 20px 0', borderRadius: '10px', overflow: 'hidden', cursor: 'pointer' }
+          : audMode === 'classic'
+            ? { margin: '11px 20px 0', borderRadius: '14px', overflow: 'hidden', cursor: 'pointer' }
+            : { margin: '11px 20px 0', borderRadius: audMode === 'combo' ? '20px' : '22px', overflow: 'hidden', cursor: 'pointer' },
+        audMode, isGlass: !emLive && audMode === 'glass', isClassic: !emLive && audMode === 'classic', isBrand: !emLive && audMode === 'brand', isCombo: !emLive && audMode === 'combo',
+        kicker: eb.date || (meta.label || ''),
+        markLabel: meta.label === 'Apple Music' ? 'Music' : (meta.label || 'Audio'),
+        explicit: !!eb.explicit,
+
+        glassGroundStyle: { position: 'relative', padding: '10px', background: 'linear-gradient(150deg,#6f7f8f,#59636f)' },
+        glassBlurStyle: { position: 'absolute', inset: '-30%', background: eb.art ? "center/cover no-repeat url('" + eb.art + "')" : 'none', filter: 'blur(34px) saturate(1.5)', opacity: 0.62 },
+        glassCardStyle: {
+          position: 'relative', display: 'flex', alignItems: 'center', gap: '13px', padding: '11px', borderRadius: '18px',
+          background: 'rgba(255,255,255,.16)', backdropFilter: 'blur(26px) saturate(1.8)', WebkitBackdropFilter: 'blur(26px) saturate(1.8)',
+          border: '1px solid rgba(255,255,255,.32)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.42), 0 8px 24px rgba(0,0,0,.22)'
+        },
+        glassArtStyle: { width: '66px', height: '66px', flex: 'none', borderRadius: '11px', background: eb.art ? "center/cover no-repeat url('" + eb.art + "')" : 'rgba(255,255,255,.2)', boxShadow: '0 3px 10px rgba(0,0,0,.3)' },
+        glassAddStyle: { width: '34px', height: '34px', flex: 'none', borderRadius: '50%', background: 'rgba(255,255,255,.26)', border: '1px solid rgba(255,255,255,.34)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' },
+        glassPlayIcon: this.state.audOn ? (ic.pause || ic.play || {}) : (ic.play || {}),
+        glassPlayStyle: { fontSize: '25px', color: '#fff', cursor: 'pointer', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,.3))' },
+        eBadgeLight: { flex: 'none', fontSize: '9px', fontWeight: 700, lineHeight: 1, padding: '3px 4px', borderRadius: '3px', background: 'rgba(255,255,255,.34)', color: '#fff' },
+        eBadgeDark: { flex: 'none', fontSize: '9px', fontWeight: 700, lineHeight: 1, padding: '3px 4px', borderRadius: '3px', background: 'rgba(255,255,255,.28)', color: '#fff' },
+
+        classicCardStyle: { display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 13px', background: 'var(--chip)' },
+        classicInk: 'var(--ink)',
+        classicInk2: 'var(--ink2)',
+        classicArtStyle: { width: '54px', height: '54px', flex: 'none', borderRadius: '6px', background: eb.art ? "center/cover no-repeat url('" + eb.art + "')" : 'rgba(0,0,0,.12)', boxShadow: '0 2px 7px rgba(0,0,0,.22)' },
+        classicPlayStyle: { width: '34px', height: '34px', flex: 'none', borderRadius: '50%', background: brandFill, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 8px rgba(0,0,0,.2)' },
+
+        brandCardStyle: { position: 'relative', overflow: 'hidden', background: meta.tint || '#1b4a55' },
+        brandBlurStyle: { position: 'absolute', inset: '-28%', background: eb.art ? "center/cover no-repeat url('" + eb.art + "')" : 'none', filter: 'blur(30px) saturate(1.7)', opacity: 0.55 },
+        brandVeilStyle: { position: 'absolute', inset: 0, background: 'linear-gradient(105deg,' + (meta.tint || '#1b4a55') + 'e6,' + (meta.tint || '#1b4a55') + '99)' },
+        brandArtStyle: { width: '68px', height: '68px', flex: 'none', borderRadius: '5px', background: eb.art ? "center/cover no-repeat url('" + eb.art + "')" : 'rgba(255,255,255,.18)', boxShadow: '0 3px 12px rgba(0,0,0,.36)' },
+        previewPillStyle: { flex: 'none', fontSize: '9.5px', fontWeight: 700, letterSpacing: '0.02em', padding: '3px 7px', borderRadius: '4px', background: '#fff', color: meta.tint || '#1b4a55' },
+        brandPlayStyle: { width: '36px', height: '36px', flex: 'none', borderRadius: '50%', background: '#fff', color: meta.tint || '#153224', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 2px 10px rgba(0,0,0,.28)' },
+        brandMarkStyle: { position: 'absolute', right: '11px', top: '9px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.054em', textTransform: 'uppercase', color: 'rgba(255,255,255,.78)' },
+
+        audFrameStyle: { width: '100%', height: '152px', border: 0, display: 'block' },
+        artStyle: { width: '58px', height: '58px', borderRadius: '5px', flex: 'none', background: eb.art ? "center/cover no-repeat url('" + eb.art + "')" : 'repeating-linear-gradient(45deg,#3b4a42 0 6px,#32403a 6px 12px)' },
+        barFillStyle: { display: 'block', width: '38%', height: '100%', borderRadius: '999px', background: brand },
+        audPlayStyle: { width: '34px', height: '34px', borderRadius: '50%', flex: 'none', background: 'rgba(255,255,255,.14)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fffefb' },
+
+        socAvatarStyle: { width: '26px', height: '26px', borderRadius: '50%', flex: 'none', background: eb.avatar || 'var(--chip)', boxShadow: 'inset 0 0 0 1px var(--rule)' },
+        socImgStyle: { width: '100%', aspectRatio: '16 / 10', borderRadius: '6px', background: eb.img ? "center/cover no-repeat url('" + eb.img + "')" : 'var(--chip)' },
+        openStyle: { ...monoTag, fontSize: '11px', letterSpacing: '0.041em', color: brandInk, marginLeft: 'auto', flex: 'none' },
+        counts: (eb.counts || []).map(([key, n]) => ({ n: String(n), icon: (key === 'like' ? (ic.heart || {}) : key === 'boost' ? (ic.share || {}) : (ic.reply || {})) }))
+      },
+
+      hasCreator: !covered && !!(p.creator && p.creator.length),
+      noCreator: !(p.creator && p.creator.length),
+      footTag: p.footTag ? { on: true, label: p.footTag.label, note: p.footTag.note || '', hasNote: !!p.footTag.note, style: { alignSelf: 'flex-start', flex: 'none', padding: '1px 6px', borderRadius: '999px', border: '1px solid ' + (p.footTag.color || 'var(--grpEdge)'), background: 'var(--chip)', color: 'var(--ink2)', fontFamily: "'IBM Plex Mono', monospace", fontSize: '10px', lineHeight: 1.2, letterSpacing: '0.08em', textTransform: 'uppercase', whiteSpace: 'nowrap' } } : { on: false },
+      biasSlot: biasOf(PB && (PB.byHandle(p.handle) || (p.link && (p.trending || p.popular) ? PB.byDomain(p.link.domain) : null))),
+      headStyle: (this.props.handleLayout || 'stacked') === 'stacked' ? { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '1px' } : { flex: 1, minWidth: 0, display: 'flex', alignItems: 'baseline', gap: '5px' },
+      hasByName: !(p.creator && p.creator.length) && !!(p.link && p.link.byline),
+      showLinkDesc: !(p.creator && p.creator.length) && !(p.link && p.link.byline),
+      crWrapStyle: { marginTop: '11px', borderTop: '1px solid var(--rule)', background: 'var(--tint)', display: 'flex', flexDirection: 'column' },
+      creators: (p.creator || []).map((c, i) => {
+        const locked = c.locked != null ? !!c.locked : (/^@[^@]+@/.test(c.handle || '') && ['ines', 'dana'].indexOf((c.handle || '').replace(/^@/, '').split('@')[0]) > -1);
+        const fy = !!c.followsYou;
+        const st0 = this.state.crOn[i] != null ? this.state.crOn[i] : (c.following ? 2 : 0);
+        const step = st0 === true ? 2 : st0 === false ? 0 : st0;
+        const next = step === 0 ? (locked ? 1 : 2) : 0;
+        const mutual = step === 2 && fy;
+        const dk = !!this.props.dark;
+        const tone = step === 1 ? 'oklch(' + (dk ? 0.82 : 0.55) + ' 0.135 72)' : 'oklch(' + (dk ? 0.78 : 0.505) + ' 0.132 150)';
+        const tint = 'color-mix(in oklab, ' + tone + ' ' + (dk ? '24%' : '13%') + ', transparent)';
+        const followIcon = step === 1 ? (ic.hourglassF || ic.hourglass || {}) : mutual ? (ic.users || {}) : step === 2 ? (ic.userCheck || {}) : (ic.userPlus || {});
+        const label = step === 1 ? 'Cancel follow request' : step === 2 ? 'Unfollow' : locked ? 'Request to follow' : (fy ? 'Follow back' : 'Follow');
+        return {
+          followIcon,
+          followLabel: label, followText: label,
+          name: c.name, verified: c.verified !== false,
+          kicker: i === 0 ? 'author' : 'co-author',
+          kickerStyle: { flex: 'none', padding: '1px 6px', borderRadius: '999px', border: '1px solid var(--accent)', background: 'var(--chip)', color: this.props.dark ? '#c9c2b6' : '#5f5a50', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', lineHeight: 1.2, letterSpacing: '0.036em', textTransform: 'uppercase' },
+          sub: c.handle,
+          status: [c.verified === false ? 'Added by ' + ((c.addedBy || p.name || '').split(' ')[0]) : '', mutual ? 'Mutuals' : fy ? 'Follows you' : '', step === 1 ? 'Request pending' : locked && step === 0 ? 'Approves followers' : ''].filter(Boolean).join(' · '),
+          hasStatus: c.verified === false || fy || locked,
+          pending: c.verified === false,
+          addedBy: 'Added by ' + ((c.addedBy || p.name || '').split(' ')[0]),
+          rowStyle: { display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 12px', borderTop: i ? '1px solid var(--hair)' : 'none' },
+          avStyle: { width: '32px', height: '32px', flex: 'none', borderRadius: '50%', background: c.avatar || 'var(--chip)', border: '1px solid var(--rule)' },
+          btnStyle: { flex: 'none', width: '38px', height: '38px', padding: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '1px solid ' + (step ? tone : 'var(--rule)'), background: step ? tint : 'var(--surface)', color: step ? tone : 'var(--ink)', transition: 'background .18s ease, color .18s ease, border-color .18s ease' },
+          follow: (e) => {
+            e.stopPropagation();
+            this.setState(st => ({ crOn: { ...st.crOn, [i]: next } }));
+            clearTimeout((this._ap || {})[i]);
+            if (next === 1 && c.approves) { this._ap = this._ap || {}; this._ap[i] = setTimeout(() => this.setState(st => st.crOn[i] === 1 ? { crOn: { ...st.crOn, [i]: 2 } } : null), 2600); }
+          }
+        };
+      }),
+
+      linkImgStyle: { position: 'absolute', left: 0, right: 0, top: 0, height: '72%', background: p.link && p.link.img ? "center/cover no-repeat url('" + p.link.img + "')" : 'repeating-linear-gradient(40deg,#6b7981 0 12px,#5c6970 12px 24px)' },
+      isPubArt: !!(p.article && p.article.pub),
+      artTap: (e) => { if (this._pk) { this._pk = false; if (e && e.stopPropagation) e.stopPropagation(); return; } if (this.props.onArticle) this.props.onArticle(); else if (this.props.onOpen) this.props.onOpen(); },
+      linkTap: (e) => { if (this._pk) { this._pk = false; if (e && e.stopPropagation) e.stopPropagation(); } },
+      // long-press a link or article card to peek; a plain tap keeps its normal behaviour
+      peekPress: {
+        down: () => { clearTimeout(this._pkT); this._pk = false; if (!this.props.onPeek) return; this._pkT = setTimeout(() => { this._pk = true; this.props.onPeek(); }, 450); },
+        up: () => clearTimeout(this._pkT),
+        ctx: (e) => { if (!this.props.onPeek) return; if (e && e.preventDefault) e.preventDefault(); clearTimeout(this._pkT); this._pk = true; this.props.onPeek(); }
+      },
+      artSubTap: () => { if (this.props.onArtSub) this.props.onArtSub(); },
+      artSubLabel: this.props.artSubbed ? 'Subscribed' : 'Subscribe',
+      artSubIcon: this.props.artSubbed ? (ic.check || {}) : (ic.plus || {}),
+      artPubChipStyle: { flex: 'none', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12.5px', fontWeight: 700, color: 'var(--ink)', letterSpacing: '-0.008em' },
+      artSubStyle: { flex: 'none', display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 10px', borderRadius: '999px', cursor: 'pointer',
+        border: '1px solid ' + (this.props.artSubbed ? 'var(--rule)' : 'var(--accentFill, var(--accent))'), background: this.props.artSubbed ? 'transparent' : 'var(--accentFill, var(--accent))',
+        color: this.props.artSubbed ? 'var(--ink2)' : '#fffefb', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.036em', textTransform: 'uppercase' },
+
+      artImgStyle: { width: '100%', height: '176px', background: p.article && p.article.img ? "center/cover no-repeat url('" + p.article.img + "')" : 'var(--chip)' },
+
+      quoteAvatarStyle: { width: '19px', height: '19px', borderRadius: '50%', flex: 'none', alignSelf: 'center', background: (p.quote && p.quote.avatar) || 'var(--chip)', cursor: 'pointer' },
+      quoteId: this.parseId((p.quote || {}).handle),
+      quoteIdStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: 400, color: 'var(--accentIco,var(--accent))', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: '0 2 auto', minWidth: 0 },
+      tapUser: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (this.props.onUser) this.props.onUser(p.handle || '@' + String(p.name || '').toLowerCase().replace(/[^a-z]+/g, '') + '.paper.social', p.name); },
+      tapQuoteUser: (e) => { if (e && e.stopPropagation) e.stopPropagation(); const q = p.quote || {}; if (this.props.onUser) this.props.onUser(q.handle, q.name); },
+      quoteThumbStyle: { width: '100%', height: '150px', background: p.quote && p.quote.img ? "center/cover no-repeat url('" + p.quote.img + "')" : 'transparent', display: p.quote && p.quote.img ? 'block' : 'none' },
+
+      pollOpts: ((p.poll || {}).opts || []).map(([label, pct], i) => {
+        const voted = this.state.vote != null;
+        const on = this.state.vote === i;
+        const shown = voted ? (on ? pct + 4 : pct) : pct;
+        return {
+          label, pct: voted ? shown + '%' : '',
+          vote: () => this.setState(s => ({ vote: s.vote === i ? null : i })),
+          style: { position: 'relative', display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden', cursor: 'pointer', border: '1px solid ' + (on ? 'var(--accent)' : 'var(--rule)'), borderRadius: '8px', padding: '9px 11px', background: 'transparent', fontFamily: 'inherit' },
+          fillStyle: { position: 'absolute', left: 0, top: 0, bottom: 0, width: voted ? shown + '%' : '0%', background: on ? 'color-mix(in oklab, var(--accent) 18%, transparent)' : 'var(--chip)', transition: 'width .34s cubic-bezier(.32,.72,0,1)' },
+          pctStyle: { position: 'relative', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontVariantNumeric: 'tabular-nums', color: on ? 'var(--accent)' : 'var(--ink2)', flex: 'none' }
+        };
+      }),
+      pollTotal: this.state.vote != null ? ((p.poll || {}).total || 0) + 1 + ' votes' : ((p.poll || {}).total || 0) + ' votes',
+
+      codeLines: ((p.code || {}).lines || []).map(([text, tone], i) => ({
+        n: String(i + 1), text,
+        style: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', lineHeight: 1.7, whiteSpace: 'pre', color: tone === 'k' ? '#c98bdb' : tone === 's' ? '#8fd39a' : tone === 'c' ? '#8b95a3' : tone === 'f' ? '#7fb3e8' : '#c9d3de' }
+      })),
+
+      avatarStyle: { width: '34px', height: '34px', borderRadius: '50%', flex: 'none', background: p.avatar, boxShadow: 'inset 0 0 0 1px var(--rule)', cursor: 'pointer' },
+
+      bigEmojiStyle: { padding: '6px 20px 2px', fontFamily: ef, fontSize: '46px', lineHeight: 1.18, letterSpacing: '0.04em' },
+      bigGlyphs: (() => { let g; try { g = Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(String(p.big || '')), x => x.segment); } catch (e) { g = Array.from(String(p.big || '')); } return g.map(e => ({ e, style: /\s/.test(e) ? {} : { ...this.e3d(e), display: 'inline-block' } })); })(),
+
+      photoStyle: { position: 'relative', overflow: 'hidden', margin: '11px 12px 0', borderRadius: MR, aspectRatio: '1 / 1', background: shots[0] ? "center/cover no-repeat url('" + shots[0] + "')" : 'var(--chip)' },
+      altBadge: { position: 'absolute', left: '11px', bottom: '10px', background: 'rgba(12,11,9,.66)', color: 'rgba(255,255,255,.9)', borderRadius: '4px', padding: '2px 6px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.05em' },
+
+      shots: shots.map(u => ({ style: { flex: 'none', width: '100%', aspectRatio: '1 / 1', scrollSnapAlign: 'start', background: "center/cover no-repeat url('" + u + "')" } })),
+      shotCount: (this.state.shot + 1) + ' / ' + shots.length,
+      shotDots: shots.map((_, i) => ({ style: { width: i === this.state.shot ? '15px' : '5px', height: '5px', borderRadius: '999px', background: i === this.state.shot ? '#fffefb' : 'rgba(255,255,255,.5)', transition: 'width .2s ease' } })),
+      onShotScroll: (e) => {
+        const el = e.currentTarget, i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+        if (i !== this.state.shot) this.setState({ shot: i });
+      },
+
+      gifStyle: { position: 'relative', overflow: 'hidden', margin: '11px 12px 0', borderRadius: MR, aspectRatio: '1 / 1', background: p.gif ? "center/cover no-repeat url('" + p.gif + "')" : 'repeating-linear-gradient(38deg,#5d6a62 0 14px,#4e5a53 14px 28px)' },
+
+      videoStyle: { position: 'relative', overflow: 'hidden', margin: '11px 12px 0', borderRadius: MR, aspectRatio: '1 / 1', background: p.vposter ? "center/cover no-repeat url('" + p.vposter + "')" : 'repeating-linear-gradient(120deg,#4c5560 0 15px,#414a54 15px 30px)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', overflow: 'hidden' },
+      hasVideoSrc: !!p.video,
+      canPip: !!p.video && !!this.props.onPip,
+      popOut: (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        const el = this.vref.current;
+        this.props.onPip({
+          src: p.video, poster: p.vposter, name: p.name, handle: p.handle,
+          dur: p.dur, muted: this.state.muted, t: el ? el.currentTime : 0
+        });
+        this.setState({ playing: false });
+      },
+      videoElStyle: { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: playing ? 1 : 0, transition: 'opacity .25s ease' },
+      vref: this.vref,
+      vMuted: this.state.muted,
+      videoIdle: !playing, videoLive: playing,
+      muteLabel: this.state.muted ? 'MUTED · TAP' : 'SOUND ON',
+      scrubStyle: { display: 'block', height: '100%', width: (p.video ? (this.state.prog || 0) : (playing ? 34 : 0)) + '%', background: 'var(--accent)', transition: 'width .2s linear' },
+      onVideoError: () => this.setState({ playing: false, prog: 0 }),
+      onVideoTime: (e) => {
+        const el = e.currentTarget;
+        if (!el.duration) return;
+        const pct = Math.round((el.currentTime / el.duration) * 100);
+        if (pct !== this.state.prog) this.setState({ prog: pct });
+      },
+      toggleVideo: () => {
+        if (this.isPlaying()) this.setState(s => ({ muted: !s.muted }));
+        else this.setState({ playing: true });
+      },
+
+      hasChips: counts.length > 0,
+      chips: counts.map(([e, n]) => {
+        const on = mine === e;
+        return {
+          emoji: e, count: String(n),
+          emojiStyle: { ...this.e3d(e), fontFamily: ef, fontSize: '12.5px', lineHeight: 1 },
+          tap: () => setMine(e),
+          style: { ...chipBase, border: '1px solid ' + (on ? 'var(--accent)' : 'var(--rule)'), background: on ? 'color-mix(in oklab, var(--accent) 10%, transparent)' : 'transparent', color: on ? 'var(--accent)' : 'var(--ink2)' }
+        };
+      }),
+
+      reactTotal: String(total),
+      heartIcon: mine ? (ic.heartF || ic.heart) : (ic.heart || {}),
+      hasMine: !!mine, noMine: !mine, mineEmoji: mine || '',
+      mineEmojiStyle: { ...this.e3d(mine), fontFamily: ef, fontSize: '16px', lineHeight: 1, width: '17px', textAlign: 'center' },
+      heartBtnStyle: { ...(mine ? armed('react') : actBtn), userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'manipulation' },
+      actBtnStyle: actBtn,
+      saveIcon: isSaved ? (ic.saveF || ic.save) : (ic.save || {}),
+      saveBtnStyle: isSaved ? armed('save') : actBtn,
+      toggleSave: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (saveCtl) this.props.onSave(!isSaved); else this.setState(s => ({ saved: !s.saved })); },
+      moreBtnStyle: { ...actBtn, marginLeft: 'auto', padding: gMenu ? '5px 4px 5px 8px' : '5px 4px', color: gMenu && vv ? (vv === 1 ? HU[0] : HU[1]) : 'var(--ink2)' },
+
+      // one control, two intents: a bare repost is the tap-through, a quote hands the post
+      // to the composer — so the sheet carries both instead of two crowded glyphs
+      boostCount: String(this.boosts(p) + (isBoosted ? 1 : 0)),
+      hasBoosts: this.boosts(p) > 0 || isBoosted,
+      boostBtnStyle: isBoosted ? armed('boost') : actBtn,
+      openBoost: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ sheet: 'boost' }); },
+      openMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ sheet: 'more' }); },
+      closeSheet: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ sheet: null }); },
+      sheetOpen: !!this.state.sheet,
+      sheetStyle: {
+        position: 'absolute', left: '10px', right: '10px', bottom: '10px', zIndex: 10,
+        background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: '16px',
+        boxShadow: '0 20px 44px rgba(20,16,12,.26)', overflow: 'hidden',
+        display: 'flex', flexDirection: 'column', animation: 'pSheet .18s ease both'
+      },
+      sheetRows: (this.state.sheet === 'boost'
+        ? [
+            { label: isBoosted ? 'Undo repost' : 'Repost', icon: ic.repeat || {}, on: isBoosted,
+              act: () => { if (boostCtl) this.props.onBoost(!isBoosted); else this.setState(s => ({ boosted: !s.boosted })); } },
+            { label: 'Quote', icon: ic.quotes || {}, act: () => { if (this.props.onQuote) this.props.onQuote(); } }
+          ]
+        : [
+            { label: 'Share', icon: ic.share || {}, act: () => {} },
+            { label: 'Copy link', icon: ic.link || ic.share || {}, act: () => {} },
+            { label: 'Mute this thread', icon: ic.bellSlash || ic.bell || {}, act: () => {} },
+            { label: 'Report post', icon: ic.warning || ic.info || {}, act: () => {}, danger: true }
+          ]
+      ).map((r, i) => ({
+        label: r.label, icon: r.icon,
+        ink: r.danger ? '#c0503c' : (r.on ? 'var(--accent)' : 'var(--ink)'),
+        tap: (e) => { if (e && e.stopPropagation) e.stopPropagation(); r.act(); this.setState({ sheet: null }); },
+        style: { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 16px', border: 'none',
+          borderTop: i ? '1px solid var(--hair)' : 'none', background: 'transparent', cursor: 'pointer',
+          textAlign: 'left', fontFamily: 'inherit' }
+      })),
+
+      pickerOpen: this.state.picker,
+      likePress: this.pressFns(mine, setMine, () => this.setState({ picker: true })),
+      openPicker: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(s => ({ picker: !s.picker })); },
+      closePicker: () => this.setState({ picker: false }),
+      pickerMore: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ picker: false, sheet: 'more' }); },
+      pickerStyle: { position: 'absolute', left: '14px', bottom: '48px', zIndex: 9, display: 'flex', alignItems: 'center', gap: '2px', background: 'var(--surface)', border: '1px solid var(--rule)', borderRadius: '999px', padding: '5px 8px', boxShadow: '0 8px 26px rgba(20,16,10,.22), 0 1px 3px rgba(0,0,0,.14)', animation: 'pkIn .16s cubic-bezier(.32,.72,0,1) both' },
+      pickerKeys: ['❤️', '🌊', '👏', '🤔', '🥹', '🔥', '🫡'].map((e, i) => ({
+        e,
+        tap: () => { this.setState({ picker: false }); setMine(e); },
+        style: { border: 'none', backgroundColor: mine === e ? 'var(--chip)' : 'transparent', ...this.e3d(e), cursor: 'pointer', borderRadius: '50%', width: '30px', height: '30px', padding: 0, fontFamily: this.emojiFont(), fontSize: '19px', lineHeight: 1, animation: 'pkPop .2s cubic-bezier(.34,1.56,.64,1) ' + (i * 22) + 'ms both' }
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

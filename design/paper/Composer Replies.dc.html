@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-07.css" rel="stylesheet">
+<meta name="design_doc_mode" content="canvas">
+<style>
+body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#9a4a2c;text-decoration:none}a:hover{color:#7d3a20}
+</style>
+</helmet>
+
+<div style="min-height:100vh;padding:34px 30px 60px;display:flex;flex-direction:column;gap:26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+
+  <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+    <span style="font-family:Newsreader,serif;font-size:25px;font-weight:600;color:#16150f;letter-spacing:-0.018em">Reply composer</span>
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.1em;color:#857f74;text-transform:uppercase">three entry points, same composer</span>
+  </div>
+
+  <div style="display:flex;gap:34px;align-items:flex-start">
+
+    <sc-for list="{{ screens }}" as="s" hint-placeholder-count="3">
+      <div data-screen-label="{{ s.label }}" style="display:flex;flex-direction:column;gap:11px;flex:none;width:412px;contain:layout paint">
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#857f74">{{ s.kicker }}</span>
+          <span style="font-size:12.5px;line-height:1.5;color:#5d574c;text-wrap:pretty">{{ s.blurb }}</span>
+        </div>
+        <div style="position:relative;width:412px">
+          <dc-import name="Composer" chrome="{{ false }}" mode="{{ s.mode }}" hint-size="412px,1080px" style="width:412px;flex:none"></dc-import>
+          <div onClick="{{ s.activate }}" style="{{ s.shieldStyle }}">
+            <span style="{{ s.hintStyle }}" style-hover="opacity:1">Click to interact</span>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const SCREENS = [
+  ['New post', '01 · new post', 'Opened from the compose button. No parent, no seeded text.'],
+  ['Reply', '02 · reply', "Opened from a post's reply icon. The parent sits above the draft; the draft starts empty."],
+  ['Reply with mentions', '03 · reply with mentions', 'The parent tagged other accounts, so the author and every tagged handle come in as mentions already typed.']
+];
+
+class Component extends DCLogic {
+  state = { live: -1 };
+
+  renderVals() {
+    const live = this.state.live;
+    return {
+      screens: SCREENS.map(([mode, kicker, blurb], i) => ({
+        mode, kicker, blurb, label: mode,
+        activate: () => this.setState({ live: i }),
+        shieldStyle: live === i
+          ? { display: 'none' }
+          : { position: 'absolute', inset: 0, zIndex: 6, cursor: 'pointer', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: '0 0 18px' },
+        hintStyle: {
+          fontFamily: "'IBM Plex Mono',monospace", fontSize: '8.5px', letterSpacing: '0.13em',
+          textTransform: 'uppercase', color: '#fffefb', background: 'rgba(22,21,15,.55)',
+          padding: '5px 10px', borderRadius: '999px', opacity: 0, transition: 'opacity .15s ease'
+        }
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

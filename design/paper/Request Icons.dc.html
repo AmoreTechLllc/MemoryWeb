@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-03.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_bold/style.css">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_fill/style.css">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<link rel="stylesheet" href="assets/icons/iconoir_7.10.1_css/iconoir.css">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<style>body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif}a{color:#1d1c1a}a:hover{color:#5a564e}.material-symbols-rounded{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;-webkit-font-feature-settings:'liga';font-feature-settings:'liga'}</style>
+</helmet>
+<div style="max-width:880px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:20px;color:#1d1c1a">
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74">Follow requests · Accept / Decline</span>
+    <h1 style="margin:0;font-family:Newsreader,serif;font-size:32px;font-weight:600;letter-spacing:-0.02em">Request icons.</h1>
+    <p style="margin:0;font-size:15px;line-height:1.45;color:#5a564e;max-width:620px;text-wrap:pretty">Each row shows the pair at Paper's 38px button size: idle, then Accept tapped (green), then Decline tapped (red). The first row is the version I rejected as muddy.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;background:#f7f5f0;border-radius:16px;overflow:hidden">
+    <div style="display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:12px;padding:12px 20px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74;border-bottom:1px solid #e2ded5">
+      <span>Set</span><span>Idle</span><span>Accepted</span><span>Declined</span>
+    </div>
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="9">
+      <div style="display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid #e2ded5">
+        <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+          <span style="font-size:15px;font-weight:600">{{ r.set }}</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:#857f74;overflow-wrap:anywhere">{{ r.names }}</span>
+          <sc-if value="{{ r.tag }}" hint-placeholder-val="{{ false }}"><span style="{{ r.tagStyle }}">{{ r.tag }}</span></sc-if>
+        </div>
+        <sc-for list="{{ r.states }}" as="s" hint-placeholder-count="3">
+          <div style="display:flex;gap:8px">
+            <span style="{{ s.okStyle }}"><i class="{{ r.okCls }}" style="font-size:18px;line-height:1">{{ r.okLig }}</i></span>
+            <span style="{{ s.noStyle }}"><i class="{{ r.noCls }}" style="font-size:18px;line-height:1">{{ r.noLig }}</i></span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const green = 'oklch(0.505 0.132 150)', red = 'oklch(0.55 0.19 27)';
+    const tint = c => 'color-mix(in oklab, ' + c + ' 13%, transparent)';
+    const b = (c) => ({ width: '38px', height: '38px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid ' + (c || '#d6d1c6'), background: c ? tint(c) : '#fffefb', color: c || '#1d1c1a' });
+    const states = [{ okStyle: b(), noStyle: b() }, { okStyle: b(green), noStyle: b() }, { okStyle: b(), noStyle: b(red) }];
+    const R = [
+      ['Framework7 · person badge (tried)', 'person_crop_circle_badge_checkmark / _xmark', 'f7-icons', 'person_crop_circle_badge_checkmark', 'f7-icons', 'person_crop_circle_badge_xmark', 'Rejected: muddy'],
+      ['Framework7 · check / x (current iOS)', 'checkmark_alt / xmark', 'f7-icons', 'checkmark_alt', 'f7-icons', 'xmark', 'In use'],
+      ['Material Rounded · check / close (current Android)', 'check / close', 'material-symbols-rounded', 'check', 'material-symbols-rounded', 'close', 'In use'],
+      ['Iconoir · check / xmark', 'check / xmark', 'iconoir-check', '', 'iconoir-xmark', ''],
+      ['Iconoir · person', 'user-badge-check / user-xmark', 'iconoir-user-badge-check', '', 'iconoir-user-xmark', ''],
+      ['Phosphor · check / x (bold)', 'ph-bold check / x', 'ph-bold ph-check', '', 'ph-bold ph-x', ''],
+      ['Phosphor · person', 'user-check / user-minus', 'ph ph-user-check', '', 'ph ph-user-minus', ''],
+      ['Phosphor · circled (fill)', 'check-circle / x-circle', 'ph-fill ph-check-circle', '', 'ph-fill ph-x-circle', '']
+    ];
+    return {
+      rows: R.map(([set, names, okCls, okLig, noCls, noLig, tag]) => ({
+        set, names, okCls, okLig, noCls, noLig, tag: tag || '', states,
+        tagStyle: { alignSelf: 'flex-start', marginTop: '4px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '10px', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '2px 7px', borderRadius: '999px', border: '1px solid ' + (tag === 'In use' ? green : red), color: tag === 'In use' ? green : red }
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

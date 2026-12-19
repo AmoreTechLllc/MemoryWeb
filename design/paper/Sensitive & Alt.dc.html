@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-14.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_fill/style.css">
+<style>
+body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#9a4a2c;text-decoration:none}a:hover{color:#7d3a20}
+@keyframes sSheet{from{transform:translateY(101%)}to{transform:translateY(0)}}
+@keyframes sFade{from{opacity:0}to{opacity:1}}
+</style>
+</helmet>
+
+<div style="padding:26px 22px 54px;display:flex;flex-direction:column;gap:18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:1000px">
+
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.13em;text-transform:uppercase;color:#857f74">Settled · 1A throughout</span>
+    <span style="font-family:Newsreader,serif;font-size:25px;font-weight:600;color:#16150f;letter-spacing:-0.018em">Warnings, sensitive media, spoilers, alt text</span>
+  </div>
+
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <button onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
+    </sc-for>
+  </div>
+
+  <span style="font-size:12.5px;line-height:1.55;color:#5d574d;max-width:660px;text-wrap:pretty">{{ blurb }}</span>
+
+  <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+
+    <div style="width:280px;flex:none;display:flex;flex-direction:column;gap:9px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.1em;background:#16150f;color:#f2f0ea;border-radius:4px;padding:3px 6px">1A</span>
+        <span style="font-family:Newsreader,serif;font-size:15.5px;font-weight:600;color:#16150f;letter-spacing:-0.012em">{{ title }}</span>
+      </div>
+
+      <div style="position:relative;background:#191817;border:1px solid #2c2a27;border-radius:14px;overflow:hidden">
+
+        <sc-if value="{{ isCw }}" hint-placeholder-val="{{ true }}">
+          <div style="padding:13px 15px 14px;display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:center;gap:9px">
+              <div style="width:30px;height:30px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/media/Darkroom.avif')"></div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12.5px;font-weight:700;color:#f1ede6">Mara Okonjo</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.05em;color:#918b81;margin-top:2px">@mara.paper · 2h</div>
+              </div>
+            </div>
+            <div>
+              <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(200,138,74,.14);border:1px solid rgba(200,138,74,.42);border-radius:999px;padding:4px 9px;color:#d9a468;font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.13em;text-transform:uppercase">
+                <i class="ph-fill ph-warning" style="font-size:11px"></i>Content warning
+              </span>
+            </div>
+            <div style="font-family:Newsreader,serif;font-size:15.5px;line-height:1.4;color:#f1ede6;letter-spacing:-0.005em;text-wrap:pretty">Long thread about my grandfather's funeral</div>
+            <button onClick="{{ cw.tap }}" style="{{ cwBtn }}">{{ cw.label }}</button>
+            <sc-if value="{{ cw.open }}" hint-placeholder-val="{{ false }}">
+              <div style="font-family:Newsreader,serif;font-size:15.5px;line-height:1.44;color:#f1ede6;opacity:.92;text-wrap:pretty;animation:sFade .2s ease both">He kept every negative he ever shot in a biscuit tin. We found forty years of the same back garden in there.</div>
+            </sc-if>
+            <div style="display:flex;gap:22px;color:#918b81;font-size:14px;padding-top:1px">
+              <i class="ph ph-arrow-bend-up-left"></i><i class="ph ph-repeat"></i><i class="ph ph-heart"></i><i class="ph ph-arrow-up"></i>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isMedia }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:13px 0 14px;display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:center;gap:9px;padding:0 15px">
+              <div style="width:30px;height:30px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/media/Workbench.avif')"></div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12.5px;font-weight:700;color:#f1ede6">Tomasz Reid</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.05em;color:#918b81;margin-top:2px">@tomasz · 5h</div>
+              </div>
+            </div>
+            <div style="padding:0 15px;font-family:Newsreader,serif;font-size:15.5px;line-height:1.4;color:#f1ede6;text-wrap:pretty">Second-degree from the fixer tray. Healing fine, don't panic.</div>
+            <div style="position:relative;width:100%;aspect-ratio:4 / 3;overflow:hidden;background:#0c0b09">
+              <div style="{{ media.layer }}"></div>
+              <sc-if value="{{ media.hidden }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ media.tap }}" style="position:absolute;inset:0;border:none;background:rgba(12,11,9,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;padding:0">
+                  <span style="display:flex;align-items:center;gap:7px;background:rgba(12,11,9,.66);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:8px 14px;color:#fffefb;font-size:12.5px;font-weight:600">
+                    <i class="ph-fill ph-warning" style="font-size:14px"></i>Sensitive · injury
+                  </span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,.8)">tap to reveal</span>
+                </button>
+              </sc-if>
+              <sc-if value="{{ media.shown }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ media.tap }}" style="position:absolute;top:9px;left:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(12,11,9,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fffefb;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">
+                  <i class="ph ph-eye-slash" style="font-size:15px"></i>
+                </button>
+              </sc-if>
+            </div>
+            <div style="display:flex;gap:22px;color:#918b81;font-size:14px;padding:1px 15px 0">
+              <i class="ph ph-arrow-bend-up-left"></i><i class="ph ph-repeat"></i><i class="ph ph-heart"></i><i class="ph ph-arrow-up"></i>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isSpoiler }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:13px 0 14px;display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:center;gap:9px;padding:0 15px">
+              <div style="width:30px;height:30px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/media/Darkroom.avif')"></div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12.5px;font-weight:700;color:#f1ede6">Mara Okonjo</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.05em;color:#918b81;margin-top:2px">@mara.paper · 2h</div>
+              </div>
+            </div>
+            <div style="padding:0 15px">
+              <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(200,138,74,.14);border:1px solid rgba(200,138,74,.42);border-radius:999px;padding:4px 9px;color:#d9a468;font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.13em;text-transform:uppercase">
+                <i class="ph-fill ph-warning-diamond" style="font-size:11px"></i>Spoiler · NASCAR
+              </span>
+            </div>
+            <div style="padding:0 15px;font-family:Newsreader,serif;font-size:15.5px;line-height:1.4;color:#f1ede6;letter-spacing:-0.005em;text-wrap:pretty">Darlington, final ten laps</div>
+            <div style="padding:0 15px">
+              <button onClick="{{ spoil.tap }}" style="{{ cwBtn }}">{{ spoil.label }}</button>
+            </div>
+            <sc-if value="{{ spoil.open }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:9px;animation:sFade .2s ease both">
+                <div style="padding:0 15px;font-family:Newsreader,serif;font-size:15.5px;line-height:1.44;color:#f1ede6;opacity:.92;text-wrap:pretty">Larson held the bottom groove for twelve laps and nobody had an answer for it.</div>
+                <div style="position:relative;width:100%;aspect-ratio:4 / 3;overflow:hidden;background:#0c0b09">
+                  <div style="{{ spoilMedia.layer }}"></div>
+                  <sc-if value="{{ spoilMedia.hidden }}" hint-placeholder-val="{{ true }}">
+                    <button onClick="{{ spoilMedia.tap }}" style="position:absolute;inset:0;border:none;background:rgba(12,11,9,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;padding:0">
+                      <span style="display:flex;align-items:center;gap:7px;background:rgba(12,11,9,.66);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:8px 14px;color:#fffefb;font-size:12.5px;font-weight:600">
+                        <i class="ph-fill ph-warning-diamond" style="font-size:14px"></i>Spoiler · finish photo
+                      </span>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,.8)">tap to reveal</span>
+                    </button>
+                  </sc-if>
+                  <sc-if value="{{ spoilMedia.shown }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ spoilMedia.tap }}" style="position:absolute;top:9px;left:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(12,11,9,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fffefb;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">
+                      <i class="ph ph-eye-slash" style="font-size:15px"></i>
+                    </button>
+                  </sc-if>
+                </div>
+                <button onClick="{{ spoil.reset }}" style="align-self:flex-start;margin:0 15px;display:flex;align-items:center;gap:6px;border:none;background:none;padding:0;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.12em;text-transform:uppercase;color:#918b81">
+                  <i class="ph ph-eye-slash" style="font-size:12px"></i>Hide spoiler again
+                </button>
+              </div>
+            </sc-if>
+            <div style="display:flex;gap:22px;color:#918b81;font-size:14px;padding:1px 15px 0">
+              <i class="ph ph-arrow-bend-up-left"></i><i class="ph ph-repeat"></i><i class="ph ph-heart"></i><i class="ph ph-arrow-up"></i>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isInline }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:13px 15px 14px;display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:center;gap:9px">
+              <div style="width:30px;height:30px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/media/Darkroom.avif')"></div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12.5px;font-weight:700;color:#f1ede6">Mara Okonjo</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.05em;color:#918b81;margin-top:2px">@mara.paper · 40m</div>
+              </div>
+            </div>
+            <div style="font-family:Newsreader,serif;font-size:15.5px;line-height:1.52;color:#f1ede6;letter-spacing:-0.005em;text-wrap:pretty">
+              <sc-for list="{{ segments }}" as="s" hint-placeholder-count="7">
+                <span onClick="{{ s.tap }}" style="{{ s.style }}">{{ s.text }}</span>
+              </sc-for>
+            </div>
+            <button onClick="{{ revealAll.tap }}" style="{{ revealAll.style }}">
+              <i class="{{ revealAll.icon }}" style="font-size:12px"></i>{{ revealAll.label }}
+            </button>
+            <div style="display:flex;gap:22px;color:#918b81;font-size:14px;padding-top:1px">
+              <i class="ph ph-arrow-bend-up-left"></i><i class="ph ph-repeat"></i><i class="ph ph-heart"></i><i class="ph ph-arrow-up"></i>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isBoth }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:13px 0 14px;display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:center;gap:9px;padding:0 15px">
+              <div style="width:30px;height:30px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/media/Workbench.avif')"></div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12.5px;font-weight:700;color:#f1ede6">Tomasz Reid</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.05em;color:#918b81;margin-top:2px">@tomasz · 5h</div>
+              </div>
+            </div>
+            <div style="padding:0 15px">
+              <span style="display:inline-flex;align-items:center;gap:5px;background:rgba(200,138,74,.14);border:1px solid rgba(200,138,74,.42);border-radius:999px;padding:4px 9px;color:#d9a468;font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.13em;text-transform:uppercase">
+                <i class="ph-fill ph-warning" style="font-size:11px"></i>Warning · 1 sensitive photo
+              </span>
+            </div>
+            <div style="padding:0 15px;font-family:Newsreader,serif;font-size:15.5px;line-height:1.4;color:#f1ede6;letter-spacing:-0.005em;text-wrap:pretty">Darkroom accident, burn photo</div>
+            <div style="padding:0 15px">
+              <button onClick="{{ both.tap }}" style="{{ cwBtn }}">{{ both.label }}</button>
+            </div>
+            <sc-if value="{{ both.open }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:9px;animation:sFade .2s ease both">
+                <div style="padding:0 15px;font-family:Newsreader,serif;font-size:15.5px;line-height:1.44;color:#f1ede6;opacity:.92;text-wrap:pretty">Second-degree from the fixer tray. Healing fine, don't panic.</div>
+                <div style="position:relative;width:100%;aspect-ratio:4 / 3;overflow:hidden;background:#0c0b09">
+                  <div style="{{ bothMedia.layer }}"></div>
+                  <sc-if value="{{ bothMedia.hidden }}" hint-placeholder-val="{{ true }}">
+                    <button onClick="{{ bothMedia.tap }}" style="position:absolute;inset:0;border:none;background:rgba(12,11,9,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-family:inherit;padding:0">
+                      <span style="display:flex;align-items:center;gap:7px;background:rgba(12,11,9,.66);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:8px 14px;color:#fffefb;font-size:12.5px;font-weight:600">
+                        <i class="ph-fill ph-warning" style="font-size:14px"></i>Sensitive · injury
+                      </span>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,.8)">tap to reveal</span>
+                    </button>
+                  </sc-if>
+                  <sc-if value="{{ bothMedia.shown }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ bothMedia.tap }}" style="position:absolute;top:9px;left:10px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(12,11,9,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fffefb;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0">
+                      <i class="ph ph-eye-slash" style="font-size:15px"></i>
+                    </button>
+                  </sc-if>
+                </div>
+                <button onClick="{{ both.reset }}" style="align-self:flex-start;margin:0 15px;display:flex;align-items:center;gap:6px;border:none;background:none;padding:0;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.12em;text-transform:uppercase;color:#918b81">
+                  <i class="ph ph-eye-slash" style="font-size:12px"></i>Hide post again
+                </button>
+              </div>
+            </sc-if>
+            <div style="display:flex;gap:22px;color:#918b81;font-size:14px;padding:1px 15px 0">
+              <i class="ph ph-arrow-bend-up-left"></i><i class="ph ph-repeat"></i><i class="ph ph-heart"></i><i class="ph ph-arrow-up"></i>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isAlt }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:13px 0 14px;display:flex;flex-direction:column;gap:9px">
+            <div style="display:flex;align-items:center;gap:9px;padding:0 15px">
+              <div style="width:30px;height:30px;border-radius:50%;flex:none;background:center/cover no-repeat url('assets/media/Dark_room.avif')"></div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12.5px;font-weight:700;color:#f1ede6">Priya Raman</div>
+                <div style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.05em;color:#918b81;margin-top:2px">@priya.r · 1d</div>
+              </div>
+            </div>
+            <div style="position:relative;width:100%;aspect-ratio:4 / 3;background:center/cover no-repeat url('assets/media/Old_Dungeness_Lighthouse.avif')">
+              <sc-if value="{{ altBadgeOn }}" hint-placeholder-val="{{ true }}">
+                <button onClick="{{ alt.tap }}" style="{{ altBtn }}">ALT</button>
+              </sc-if>
+            </div>
+            <sc-if value="{{ altCutlineOn }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:0 15px;display:flex;gap:8px;align-items:flex-start;animation:sFade .2s ease both">
+                <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;color:#918b81;border:1px solid #34312d;border-radius:3px;padding:2px 5px;margin-top:2px">ALT</span>
+                <span style="flex:1;font-family:Newsreader,serif;font-style:italic;font-size:13px;line-height:1.44;color:#a8a29a;text-wrap:pretty">The old Dungeness lighthouse at dusk, shingle in the foreground, the power station lit behind it.</span>
+              </div>
+            </sc-if>
+            <div style="display:flex;gap:22px;color:#918b81;font-size:14px;padding:2px 15px 0">
+              <i class="ph ph-arrow-bend-up-left"></i><i class="ph ph-repeat"></i><i class="ph ph-heart"></i><i class="ph ph-arrow-up"></i>
+            </div>
+          </div>
+          <sc-if value="{{ alt.open }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ alt.tap }}" style="position:absolute;inset:0;background:rgba(8,7,6,.6);z-index:20;animation:sFade .2s ease both;cursor:pointer"></div>
+            <div style="position:absolute;left:0;right:0;bottom:0;z-index:21;background:#1f1d1a;border-top:1px solid #34312d;border-radius:14px 14px 0 0;padding:14px 15px 18px;display:flex;flex-direction:column;gap:9px;animation:sSheet .26s cubic-bezier(.22,.9,.3,1) both">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.13em;text-transform:uppercase;color:#918b81">Image description</span>
+                <button onClick="{{ alt.tap }}" style="border:none;background:none;color:#918b81;font-size:16px;cursor:pointer;padding:0;display:flex"><i class="ph ph-x"></i></button>
+              </div>
+              <div style="font-family:Newsreader,serif;font-size:14.5px;line-height:1.48;color:#f1ede6;text-wrap:pretty">The old Dungeness lighthouse at dusk, shingle in the foreground, the power station lit behind it.</div>
+            </div>
+          </sc-if>
+        </sc-if>
+
+      </div>
+      <span style="font-size:11.5px;line-height:1.5;color:#5d574d;text-wrap:pretty">{{ note }}</span>
+    </div>
+
+    <div style="width:280px;flex:none;display:flex;flex-direction:column;gap:9px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.1em;background:transparent;border:1px solid #c9c3b8;color:#5d574d;border-radius:4px;padding:3px 6px">SETTINGS</span>
+        <span style="font-family:Newsreader,serif;font-size:15.5px;font-weight:600;color:#16150f;letter-spacing:-0.012em">{{ panelTitle }}</span>
+      </div>
+
+      <div style="background:#1c1b19;border:1px solid #2c2a27;border-radius:14px;padding:15px 16px 16px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:7px">
+          <i class="{{ panelIcon }}" style="font-size:14px;color:#918b81"></i>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:#918b81">{{ panelCrumb }}</span>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+          <div style="{{ r.wrap }}">
+            <div style="flex:1;display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:13px;font-weight:600;color:#f1ede6;letter-spacing:-0.005em">{{ r.label }}</span>
+              <span style="font-size:11px;line-height:1.45;color:#918b81;text-wrap:pretty">{{ r.hint }}</span>
+            </div>
+            <div onClick="{{ r.tap }}" style="{{ r.track }}">
+              <span style="{{ r.knob }}"></span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size:11.5px;line-height:1.5;color:#5d574d;text-wrap:pretty">{{ panelNote }}</span>
+    </div>
+
+    <sc-if value="{{ isInline }}" hint-placeholder-val="{{ false }}">
+      <div style="width:280px;flex:none;display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.1em;background:transparent;border:1px solid #c9c3b8;color:#5d574d;border-radius:4px;padding:3px 6px">COMPOSER</span>
+          <span style="font-family:Newsreader,serif;font-size:15.5px;font-weight:600;color:#16150f;letter-spacing:-0.012em">Select, then tap the eye</span>
+        </div>
+        <div style="background:#191817;border:1px solid #2c2a27;border-radius:14px;padding:14px 15px 15px;display:flex;flex-direction:column;gap:11px">
+          <div style="position:relative;font-family:Newsreader,serif;font-size:14.5px;line-height:1.55;color:#f1ede6;text-wrap:pretty">Saw the restoration print last night. The keeper is <span style="background:rgba(154,74,44,.5);border-radius:2px;padding:0 1px">Marguerite</span>, and she rigged the lamp herself.
+            <span style="position:absolute;right:0;bottom:-42px;display:flex;align-items:center;gap:2px;background:#f2f0ea;border-radius:8px;padding:4px;box-shadow:0 6px 18px rgba(0,0,0,.35)">
+              <span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:5px;color:#5d574d;font-size:14px;font-weight:700;font-family:Newsreader,serif">B</span>
+              <span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:5px;color:#5d574d;font-size:14px;font-style:italic;font-family:Newsreader,serif">I</span>
+              <span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:5px;background:#16150f;color:#f2f0ea;font-size:14px"><i class="ph-fill ph-eye-closed"></i></span>
+            </span>
+          </div>
+          <div style="height:34px"></div>
+          <div style="border-top:1px solid #26241f;padding-top:10px;display:flex;flex-direction:column;gap:6px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:#7d776e">Sends as</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.5;color:#a8a29a;word-break:break-word">…it’s <span style="color:#d9a468">||Marguerite||</span>, and…</span>
+          </div>
+        </div>
+        <div style="background:#f2f0ea;border:1px solid #c9c3b8;border-radius:12px;padding:12px 13px 13px;display:flex;flex-direction:column;gap:8px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:#857f74">Syntax</span>
+          <sc-for list="{{ syntax }}" as="s" hint-placeholder-count="4">
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <span style="font-size:10.5px;color:#5d574d">{{ s.what }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;line-height:1.4;color:#16150f;word-break:break-word">{{ s.code }}</span>
+            </div>
+          </sc-for>
+          <span style="font-size:10.5px;line-height:1.45;color:#857f74;text-wrap:pretty">No spaces inside the pipes unless you mean to hide them.</span>
+        </div>
+        <span style="font-size:11.5px;line-height:1.5;color:#5d574d;text-wrap:pretty">Same double-pipe syntax Discord uses, so anyone who already types it gets it for free. Typing the pipes by hand works too; the toolbar is for people who don't know the syntax.</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showComposer }}" hint-placeholder-val="{{ false }}">
+      <div style="width:280px;flex:none;display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.1em;background:transparent;border:1px solid #c9c3b8;color:#5d574d;border-radius:4px;padding:3px 6px">COMPOSER</span>
+          <span style="font-family:Newsreader,serif;font-size:15.5px;font-weight:600;color:#16150f;letter-spacing:-0.012em">{{ composerTitle }}</span>
+        </div>
+        <div style="background:#191817;border:1px solid #2c2a27;border-radius:14px;padding:14px 15px 15px;display:flex;flex-direction:column;gap:11px">
+          <div style="display:flex;gap:7px">
+            <button onClick="{{ composer.tapCw }}" style="{{ composer.cwChip }}"><i class="ph ph-warning" style="font-size:12px"></i>CW</button>
+            <sc-if value="{{ composer.spoilerChipOn }}" hint-placeholder-val="{{ true }}">
+              <button onClick="{{ composer.tapSpoiler }}" style="{{ composer.spoilerChip }}"><i class="ph ph-warning-diamond" style="font-size:12px"></i>Spoiler</button>
+            </sc-if>
+            <button onClick="{{ composer.tapSensitive }}" style="{{ composer.sensitiveChip }}"><i class="ph ph-eye-slash" style="font-size:12px"></i>Sensitive</button>
+          </div>
+          <div style="{{ composer.fieldStyle }}">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:#c88a4a">{{ composer.fieldLabel }}</span>
+            <span style="font-family:Newsreader,serif;font-size:14px;line-height:1.35;color:#f1ede6">{{ composer.fieldValue }}</span>
+          </div>
+          <div style="font-family:Newsreader,serif;font-size:14.5px;line-height:1.44;color:#cfc9c0;text-wrap:pretty">{{ composer.body }}</div>
+          <div style="position:relative;height:64px;border-radius:9px;overflow:hidden;background:#0c0b09">
+            <div style="{{ composer.thumbLayer }}"></div>
+            <span style="{{ composer.thumbTag }}">{{ composer.thumbLabel }}</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:1px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:0.12em;text-transform:uppercase;color:#7d776e">{{ composer.state }}</span>
+            <span style="background:#9a4a2c;color:#fffefb;border-radius:999px;padding:6px 14px;font-size:11.5px;font-weight:600">Post</span>
+          </div>
+        </div>
+        <span style="font-size:11.5px;line-height:1.5;color:#5d574d;text-wrap:pretty">{{ composerNote }}</span>
+      </div>
+    </sc-if>
+
+  </div>
+
+  <div style="border-top:1px solid #c9c3b8;padding-top:10px;display:flex;flex-direction:column;gap:5px;max-width:660px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:#857f74">Shared rules</span>
+    <span style="font-size:12px;line-height:1.55;color:#5d574d;text-wrap:pretty">Everything reveals on tap and hides again on tap; nothing stays revealed after a reload. A caution chip rides above the warning line whenever a post is gated, so it reads as gated while scrolling — amber triangle for a content warning, amber diamond for a spoiler. When a post carries both a warning and sensitive media, the warning gates the whole post and the media stays veiled underneath: revealing the photo is a second, deliberate tap. Spoilers work at two scales: the whole-post gate for a post that is entirely about the thing, and inline redaction for one line in an otherwise safe post.</span>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;blurStrength&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:26,&quot;min&quot;:8,&quot;max&quot;:44,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Sensitive media&quot;}}">
+class Component extends DCLogic {
+  state = { demo: 'cw', open: {}, altAlways: false, markAll: false, revealDefault: false, warnNoAlt: true, composer: 'spoiler' };
+
+  toggle(k) { this.setState(s => ({ open: { ...s.open, [k]: !s.open[k] } })); }
+  flip(k) { this.setState(s => ({ [k]: !s[k], open: {} })); }
+
+  photo(file, w) {
+    return "center/cover no-repeat url('assets/media/" + String(file).replace(/[^\w.-]+/g, '_').replace(/\.(jpe?g|png)$/i, '.avif').replace(/^(Muybridge|Newtons_cradle|Rotating_earth|Lighthouse|Beach_sea_wave)(.*)\.gif$/i, '$1$2.webp').replace(/^(Waves-1013354.*)\.webm$/i, '$1.mp4').replace(/\.webm$/i, (globalThis.__vext = globalThis.__vext || (typeof document !== 'undefined' && document.createElement('video').canPlayType('video/webm; codecs="vp9, opus"') === 'probably' ? '.webm' : '.mp4'))) + "?width=" + (w || 900) + "')";
+  }
+
+  veil(shown, blur) {
+    return {
+      position: 'absolute', inset: '-' + (blur + 10) + 'px',
+      background: this.photo('Photographic printing BW 645.jpg', 900),
+      filter: shown ? 'none' : 'blur(' + blur + 'px) saturate(.72)',
+      transform: shown ? 'none' : 'scale(1.03)',
+      transition: 'filter .32s ease, transform .32s ease'
+    };
+  }
+
+  gate(key, shownLabel, hiddenLabel, def) {
+    const on = key in this.state.open ? !!this.state.open[key] : !!def;
+    return { open: on, label: on ? shownLabel : hiddenLabel, tap: () => this.setState(s => ({ open: { ...s.open, [key]: !on } })) };
+  }
+
+  media(key, blur, def) {
+    const on = key in this.state.open ? !!this.state.open[key] : !!def;
+    return {
+      shown: on, hidden: !on, layer: this.veil(on, blur),
+      tap: () => this.setState(s => ({ open: { ...s.open, [key]: !on } }))
+    };
+  }
+
+  row(key, label, hint, on, live) {
+    return {
+      label, hint,
+      wrap: { display: 'flex', alignItems: 'flex-start', gap: '12px', opacity: live ? 1 : 0.55 },
+      tap: live ? () => this.flip(key) : undefined,
+      track: {
+        width: '40px', height: '24px', flex: 'none', borderRadius: '999px', padding: '3px',
+        background: on ? '#9a4a2c' : '#2c2a27', display: 'flex',
+        justifyContent: on ? 'flex-end' : 'flex-start',
+        cursor: live ? 'pointer' : 'default', transition: 'background .2s ease'
+      },
+      knob: {
+        width: '18px', height: '18px', borderRadius: '50%',
+        background: on ? '#fffefb' : '#918b81',
+        boxShadow: on ? '0 1px 3px rgba(0,0,0,.3)' : 'none'
+      }
+    };
+  }
+
+  chip(active, tint) {
+    return {
+      display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer', fontFamily: 'inherit',
+      border: '1px solid ' + (active ? (tint ? 'rgba(200,138,74,.5)' : '#4a453f') : '#2f2c29'),
+      background: active ? (tint ? 'rgba(200,138,74,.16)' : '#252320') : 'transparent',
+      color: active ? (tint ? '#d9a468' : '#e4dfd7') : '#7d776e',
+      borderRadius: '999px', padding: '6px 11px', fontSize: '10.5px', fontWeight: 600
+    };
+  }
+
+  renderVals() {
+    const demo = this.state.demo;
+    const always = !!this.state.altAlways;
+    const blur = Math.round(this.props.blurStrength ?? 26);
+    const modeKey = demo === 'media' ? 'composerMedia' : 'composer';
+    const mode = (demo === 'media' ? (this.state.composerMedia || 'none') : (this.state.composer || 'none'));
+    const setMode = v => this.setState({ [modeKey]: v });
+    const autoSpoil = !!this.state.revealSpoilers;
+    const parts = [
+      ['Saw the restoration print last night. The keeper\u2019s name starts with ', 0],
+      ['M', 1],
+      [' \u2014 fine, it\u2019s ', 0],
+      ['Marguerite', 1],
+      [', and she ', 0],
+      ['rigged the lamp herself', 1],
+      [' \u2014 which is why the beam stutters in the opening shot. ', 0],
+      ['The last reel replays that scene from the cliff, in silence, and it lands like a gut punch.', 1],
+      [' Still thinking about it.', 0]
+    ];
+    const segs = parts.map(([text, isSpoil], i) => {
+      const key = 'seg' + i;
+      const on = key in this.state.open ? !!this.state.open[key] : autoSpoil;
+      if (!isSpoil) return { text, style: {} };
+      return {
+        text,
+        tap: () => this.setState(s => ({ open: { ...s.open, [key]: !on } })),
+        style: {
+          borderRadius: '4px', padding: '1px 3px',
+          cursor: on ? 'text' : 'pointer',
+          background: on ? 'rgba(241,237,230,.07)' : '#8b857b',
+          color: on ? '#f1ede6' : 'transparent',
+          userSelect: on ? 'auto' : 'none',
+          WebkitBoxDecorationBreak: 'clone', boxDecorationBreak: 'clone',
+          transition: 'background .12s ease, color .12s ease'
+        }
+      };
+    });
+    const spoilSegs = segs.filter((_, i) => parts[i][1]);
+    const hiddenCount = spoilSegs.filter(s => s.style.color === 'transparent').length;
+    const allShown = hiddenCount === 0;
+    const expand = !!this.state.expandCw;
+    const reveal = !!this.state.revealDefault && !this.state.veilStrangers;
+
+    const titles = {
+      cw: 'Warning line, then Show more',
+      media: 'Veil with a centred pill',
+      spoiler: 'Spoiler chip gates the post',
+      both: 'Chip, warning, then a veiled photo',
+      inline: 'Redact a letter, a word, a sentence',
+      alt: always ? 'Cutline under the photo' : 'Badge opens a sheet'
+    };
+    const notes = {
+      cw: 'The warning is ordinary text with a Show more / Show less button under it. A caution chip sits above it so the post reads as gated mid-scroll.',
+      media: 'Blur plus a centred pill naming the reason. Once open, an eye-slash button top-left puts the veil back.',
+      spoiler: 'Same 1A mechanics as a content warning, but the chip and pill carry the spoiler diamond and the subject, so a scroller knows to look away without reading the line.',
+      both: 'The chip counts the sensitive media so the cost of tapping is legible. Open the warning and the photo is there but still veiled — reveal is a second tap.',
+      inline: 'Four spans here at four scales: one letter, one word, a phrase, a whole sentence. Each reveals on its own tap and stays revealed, so one careless tap can\u2019t spoil the rest. The footer counts what is still hidden.',
+      alt: always
+        ? 'Toggle on: the description prints under the photo as a cutline, no tap needed, and the ALT badge comes off the image.'
+        : 'Default. The ALT badge sits on the photo; tapping it raises the description in a sheet. Tap the scrim or the × to close.'
+    };
+    const blurbs = {
+      cw: 'A text post the author flagged. 1A: warning line, Show more, caution chip above it.',
+      media: 'A photo marked sensitive. Tap to reveal, tap the eye to veil it again. Posting side gets a switch that marks all your own media sensitive.',
+      spoiler: 'A spoiler is a content warning plus sensitive media, set together and badged distinctly. One composer control does both.',
+      both: 'One post carrying a content warning and a sensitive photo. The warning gates everything; the photo stays veiled under it.',
+      inline: 'Phanpy and Mastodon only gate a whole post. Discord hides any span of text behind ||double pipes||, down to one word. This tab adds the second scale: a redaction you can tap word by word, alongside the whole-post gate we already have.',
+      alt: 'Settled on 1A: an ALT badge that opens a sheet. Accessibility gets a switch that turns every description into a printed cutline instead.'
+    };
+
+    const panels = {
+      cw: {
+        title: 'Reading preferences', crumb: 'Settings › Reading', icon: 'ph ph-book-open',
+        note: 'Filters stay out of scope for now; this panel is only about how a gated post behaves when it reaches you. Flip the switch to see the post change.',
+        rows: [
+          this.row('expandCw', 'Expand content warnings by default', 'Post bodies open on arrival. The caution chip stays.', expand, true),
+          this.row('x1', 'Keep a post expanded after reload', 'Off means every warning re-gates itself when the timeline refreshes.', false, false)
+        ]
+      },
+      media: {
+        title: 'Media preferences', crumb: 'Settings › Media', icon: 'ph ph-image',
+        note: 'Top switch is about your own posts, the other two about what reaches you. Veiling unfollowed accounts wins over Reveal by default \u2014 Tomasz isn\u2019t someone you follow, so his photo stays covered.',
+        rows: [
+          this.row('markAll', 'Mark all media as sensitive', 'Every photo, GIF and video you attach goes out veiled, without you having to remember.', this.state.markAll, true),
+          this.row('veilStrangers', 'Veil media from accounts you don\u2019t follow', 'Their photos arrive behind the veil even when the poster didn\u2019t mark them sensitive.', this.state.veilStrangers, true),
+          this.row('revealDefault', 'Reveal sensitive media by default', 'Skips the veil on other people\u2019s photos, GIFs and video.', reveal, true)
+        ]
+      },
+      spoiler: {
+        title: 'Media preferences', crumb: 'Settings › Media', icon: 'ph ph-image',
+        note: 'A spoiler post is a warning plus sensitive media, so it obeys both switches: expanding warnings opens the text, revealing media unveils the photo.',
+        rows: [
+          this.row('expandCw', 'Expand content warnings by default', 'Opens the spoiler text on arrival.', expand, true),
+          this.row('revealDefault', 'Reveal sensitive media by default', 'Unveils the finish photo underneath.', reveal, true)
+        ]
+      },
+      both: {
+        title: 'Media preferences', crumb: 'Settings › Media', icon: 'ph ph-image',
+        note: 'Revealing media by default does not open the warning: the post still gates, the photo behind it just arrives unveiled. Both switches are live here.',
+        rows: [
+          this.row('expandCw', 'Expand content warnings by default', 'Opens the body; the photo keeps its own veil.', expand, true),
+          this.row('revealDefault', 'Reveal sensitive media by default', 'Skips the veil on other people\u2019s photos, GIFs and video.', reveal, true)
+        ]
+      },
+      inline: {
+        title: 'Reading preferences', crumb: 'Settings › Reading', icon: 'ph ph-book-open',
+        note: 'Discord offers the same escape hatch for people who don\u2019t care about being spoiled. Off is the default; revealing one block never reveals the others.',
+        rows: [
+          this.row('revealSpoilers', 'Reveal hidden text automatically', 'Inline spoilers arrive open. Whole-post warnings are unaffected.', autoSpoil, true),
+          this.row('x2', 'Keep spoilers revealed after reload', 'Off means a post you already read re-hides itself on the next visit.', false, false)
+        ]
+      },
+      alt: {
+        title: 'Accessibility', crumb: 'Settings › Accessibility', icon: 'ph ph-person-arms-spread',
+        note: 'Flip the top switch to see the post on the left change.',
+        rows: [
+          this.row('altAlways', 'Always show alt text', 'Image descriptions print under every photo instead of sitting behind the ALT badge.', always, true),
+          this.row('warnNoAlt', 'Warn me if I post without alt text', 'Composer asks once before the post goes out.', this.state.warnNoAlt, true)
+        ]
+      }
+    };
+    const panel = panels[demo];
+
+    const composerCw = mode === 'cw' || mode === 'spoiler';
+    const composerSensitive = mode === 'sensitive' || mode === 'spoiler' || this.state.markAll;
+
+    return {
+      isCw: demo === 'cw', isMedia: demo === 'media', isSpoiler: demo === 'spoiler',
+      isBoth: demo === 'both', isAlt: demo === 'alt', isInline: demo === 'inline',
+      segments: segs,
+      syntax: [
+        { what: 'One letter', code: 'starts with ||S||.' },
+        { what: 'One word', code: 'the villain is ||Palpatine||.' },
+        { what: 'A phrase', code: 'my take: ||the ending was a dream||.' },
+        { what: 'Separate spans', code: '||first clue||, then ||second clue||.' },
+        { what: 'The whole post', code: '||Everything here is hidden.||' }
+      ],
+      revealAll: {
+        tap: () => this.setState(s => {
+          const next = { ...s.open };
+          segs.forEach((_, i) => { next['seg' + i] = !allShown; });
+          return { open: next };
+        }),
+        icon: allShown ? 'ph ph-eye-closed' : 'ph ph-eye',
+        label: allShown ? 'Hide all spoilers' : 'Reveal all · ' + hiddenCount + ' hidden',
+        style: {
+          alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: '6px',
+          border: 'none', background: 'none', padding: 0, cursor: 'pointer',
+          fontFamily: "'IBM Plex Mono',monospace", fontSize: '8.5px',
+          letterSpacing: '0.12em', textTransform: 'uppercase', color: '#918b81'
+        }
+      },
+      showComposer: demo === 'spoiler' || demo === 'media',
+      composerTitle: demo === 'media' ? 'What you attach' : 'One control, both effects',
+      composerNote: demo === 'media'
+        ? 'Mark all media as sensitive lands here: the attachment goes out veiled without you tapping Sensitive, and the chip stays on so you can see why.'
+        : 'Spoiler is a preset, not a fourth mechanism: it writes the warning line and flips media to sensitive in one tap, and labels both with the diamond so a scroller can tell a spoiler from a distressing photo. CW and Sensitive stay available on their own.',
+      title: titles[demo], note: notes[demo], blurb: blurbs[demo],
+      panelTitle: panel.title, panelCrumb: panel.crumb, panelIcon: panel.icon,
+      panelNote: panel.note, rows: panel.rows,
+
+      tabs: [['cw', 'Content warning'], ['media', 'Sensitive photo'], ['spoiler', 'Spoiler'], ['inline', 'Inline spoiler'], ['both', 'Both at once'], ['alt', 'Alt text']].map(([id, label]) => ({
+        label,
+        pick: () => this.setState({ demo: id }),
+        style: {
+          border: '1px solid ' + (demo === id ? 'transparent' : '#c9c3b8'),
+          background: demo === id ? '#16150f' : 'transparent',
+          color: demo === id ? '#f2f0ea' : '#5d574d',
+          borderRadius: '999px', padding: '7px 14px', cursor: 'pointer',
+          fontFamily: "'IBM Plex Mono',monospace", fontSize: '9.5px', letterSpacing: '0.1em', textTransform: 'uppercase'
+        }
+      })),
+
+      cwBtn: {
+        alignSelf: 'flex-start', border: '1px solid #3d3934', background: 'transparent',
+        borderRadius: '7px', padding: '6px 12px', cursor: 'pointer', color: '#e4dfd7',
+        fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase'
+      },
+
+      cw: this.gate('cw', 'Show less', 'Show more', expand),
+      media: this.media('media', blur, reveal),
+      spoil: Object.assign(this.gate('spoiler', 'Show less', 'Show more', expand), {
+        reset: () => this.setState(s => ({ open: { ...s.open, spoiler: false, spoilerMedia: false } }))
+      }),
+      spoilMedia: this.media('spoilerMedia', blur, reveal),
+      both: Object.assign(this.gate('both', 'Show less', 'Show more', expand), {
+        reset: () => this.setState(s => ({ open: { ...s.open, both: false, bothMedia: false } }))
+      }),
+      bothMedia: this.media('bothMedia', blur, reveal),
+
+      altBadgeOn: !always, altCutlineOn: always,
+      alt: { open: !!this.state.open.alt, tap: () => this.toggle('alt') },
+      altBtn: {
+        position: 'absolute', left: '10px', bottom: '10px', zIndex: 3,
+        border: '1px solid rgba(255,255,255,.28)', background: 'rgba(12,11,9,.66)', color: '#fffefb',
+        opacity: this.state.open.alt ? 0 : 1, pointerEvents: this.state.open.alt ? 'none' : 'auto',
+        transition: 'opacity .18s ease', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+        borderRadius: '5px', padding: '4px 8px', cursor: 'pointer',
+        fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', letterSpacing: '0.13em'
+      },
+
+      composer: {
+        tapCw: () => setMode(mode === 'cw' ? 'none' : 'cw'),
+        tapSpoiler: () => setMode(mode === 'spoiler' ? 'none' : 'spoiler'),
+        tapSensitive: () => setMode(mode === 'sensitive' ? 'none' : 'sensitive'),
+        body: demo === 'media'
+          ? "Second-degree from the fixer tray. Healing fine, don't panic."
+          : 'Larson held the bottom groove for twelve laps and nobody had an answer for it.',
+        cwChip: this.chip(mode === 'cw', false),
+        spoilerChipOn: demo !== 'media',
+        spoilerChip: this.chip(mode === 'spoiler', true),
+        sensitiveChip: this.chip(composerSensitive, false),
+        fieldStyle: {
+          display: composerCw ? 'flex' : 'none', flexDirection: 'column', gap: '4px',
+          border: '1px solid rgba(200,138,74,.36)', background: 'rgba(200,138,74,.08)',
+          borderRadius: '8px', padding: '8px 10px'
+        },
+        fieldLabel: mode === 'spoiler' ? 'Spoiler for' : 'Warning',
+        fieldValue: mode === 'spoiler'
+          ? 'NASCAR · Darlington, final ten laps'
+          : demo === 'media' ? 'Darkroom accident, burn photo' : 'Darlington, final ten laps',
+        thumbLayer: this.veil(!composerSensitive, 18),
+        thumbLabel: composerSensitive ? (mode === 'spoiler' ? 'Spoiler' : 'Sensitive') : 'Visible',
+        thumbTag: {
+          position: 'absolute', top: '8px', left: '9px', display: 'flex', alignItems: 'center',
+          background: 'rgba(12,11,9,.66)', border: '1px solid rgba(255,255,255,.2)',
+          backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', borderRadius: '999px',
+          padding: '4px 8px', color: composerSensitive ? '#d9a468' : '#fffefb',
+          fontFamily: "'IBM Plex Mono',monospace", fontSize: '8px', letterSpacing: '0.13em', textTransform: 'uppercase'
+        },
+        state: mode === 'spoiler'
+          ? 'spoiler · text gated, media veiled'
+          : mode === 'cw' ? 'warning · text gated'
+          : composerSensitive ? 'media veiled' : 'nothing gated'
+      }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

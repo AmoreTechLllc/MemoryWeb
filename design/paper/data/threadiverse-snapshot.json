@@ -1,0 +1,1114 @@
+{
+ "source": "https://catalog.catodon.rocks",
+ "fetched_at": "2026-12-07T19:16:31.574Z",
+ "note": "Snapshot from the Threadiverse Catalog API. Moderators fetched from each server’s public API where available. Bonfire groups added by hand from their public group pages (groups are not in the catalog and do not federate yet).",
+ "items": [
+  {
+   "handle": "!analog@lemmy.world",
+   "name": "analog",
+   "title": "Film Photography",
+   "instance": "lemmy.world",
+   "software": "lemmy",
+   "topic": "Photography",
+   "description": "Please remember to tag your posts with the camera, film, and lens used.",
+   "subscribers": 3243,
+   "active_week": 1,
+   "posts": 565,
+   "comments": 762,
+   "last_activity_at": "2026-11-03T15:52:09Z",
+   "tags": [
+    "photography",
+    "film-tv"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://lemmy.world/pictrs/image/0de5a812-4116-488f-897e-6bf217a0e720.png",
+   "web_url": "https://lemmy.world/c/analog",
+   "moderators": [
+    {
+     "handle": "@zzpza@lemmy.world",
+     "name": "zzpza",
+     "avatar": "https://lemmy.world/pictrs/image/e740c935-27e5-4a9d-a3fc-2e7c2d6501cc.mp4"
+    },
+    {
+     "handle": "@notbythehairofmychyn@lemmy.world",
+     "name": "notbythehairofmychyn",
+     "avatar": null
+    },
+    {
+     "handle": "@xnedski@lemmy.world",
+     "name": "xnedski",
+     "avatar": null
+    },
+    {
+     "handle": "@Elengale@lemmy.world",
+     "name": "Elengale",
+     "avatar": "https://lemmy.world/pictrs/image/c0bf6f90-42b8-466e-b0cc-749e10915782.png"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "key": "tv_analog_lemmy"
+  },
+  {
+   "handle": "!photography@piefed.social",
+   "name": "photography",
+   "title": "Photography",
+   "instance": "piefed.social",
+   "software": "piefed",
+   "topic": "Photography",
+   "description": "",
+   "subscribers": 1408,
+   "active_week": 271,
+   "posts": 139,
+   "comments": 115,
+   "last_activity_at": "2026-12-07T16:44:36Z",
+   "tags": [
+    "photography"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://media.piefed.social/communities/Nk/y6/Nky6PhXdDtRLn6O.jpg",
+   "web_url": "https://piefed.social/c/photography",
+   "moderators": [
+    {
+     "handle": "@rimu@piefed.social",
+     "name": "Rimu",
+     "avatar": "https://media.piefed.social/users/C4/hJ/C4hJKFqG6fqezqf.jpg"
+    }
+   ],
+   "moderators_source": "piefed-api",
+   "key": "tv_photography_piefed"
+  },
+  {
+   "handle": "!photography@fedia.io",
+   "name": "photography",
+   "title": "Photography",
+   "instance": "fedia.io",
+   "software": "mbin",
+   "topic": "Photography",
+   "description": "All things photography. Share your own original photos, your questions, your inspiration.",
+   "subscribers": 1323,
+   "active_week": null,
+   "posts": 22120,
+   "comments": 18997,
+   "last_activity_at": "2026-11-24T05:51:10Z",
+   "tags": [
+    "photography"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": null,
+   "web_url": "https://fedia.io/m/photography",
+   "moderators": [],
+   "moderators_source": null,
+   "key": "tv_photography_fedia"
+  },
+  {
+   "handle": "!hiking@lemmy.world",
+   "name": "hiking",
+   "title": "Hiking",
+   "instance": "lemmy.world",
+   "software": "lemmy",
+   "topic": "Hiking",
+   "description": "",
+   "subscribers": 2281,
+   "active_week": 1,
+   "posts": 100,
+   "comments": 330,
+   "last_activity_at": null,
+   "tags": [
+    "nature"
+   ],
+   "languages": [],
+   "icon_url": null,
+   "web_url": "https://lemmy.world/c/hiking",
+   "moderators": [],
+   "moderators_source": "lemmy-api",
+   "key": "tv_hiking_lemmy"
+  },
+  {
+   "handle": "!science@lemmy.world",
+   "name": "science",
+   "title": "science",
+   "instance": "lemmy.world",
+   "software": "lemmy",
+   "topic": "Science",
+   "description": "A community to post scientific articles, news, and civil discussion.\n\ndart board;; [science bs](https://midwest.social/c/science)\n\nrule #1: be kind\n\n[lemmy.world rules](https://legal.lemmy.world/tos/)",
+   "subscribers": 29827,
+   "active_week": 1464,
+   "posts": 4084,
+   "comments": 40273,
+   "last_activity_at": "2026-11-10T18:22:49Z",
+   "tags": [
+    "science"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://lemmy.world/pictrs/image/e39f7de0-87ef-4c0a-afe7-97cfc40ed9da.webp",
+   "web_url": "https://lemmy.world/c/science",
+   "moderators": [
+    {
+     "handle": "@laverabe@lemmy.world",
+     "name": "laverabe",
+     "avatar": null
+    },
+    {
+     "handle": "@m3t00@lemmy.world",
+     "name": "m3t00🌎🇺🇦",
+     "avatar": "https://lemmy.world/pictrs/image/74e0e72f-ae27-4623-8c00-6cedc7b3ce1f.jpeg"
+    },
+    {
+     "handle": "@Joleee@lemmy.world",
+     "name": "Joleee",
+     "avatar": null
+    },
+    {
+     "handle": "@DeadPand@midwest.social",
+     "name": "DeadPand",
+     "avatar": null
+    },
+    {
+     "handle": "@laverabe@lemmy.zip",
+     "name": "laverabe",
+     "avatar": null
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "key": "tv_science_lemmy"
+  },
+  {
+   "handle": "!diy@beehaw.org",
+   "name": "diy",
+   "title": "Do It Yourself",
+   "instance": "beehaw.org",
+   "software": "lemmy",
+   "topic": "Making",
+   "description": "Make it, Fix it, Renovate it, Rehabilitate it -  as long as you’ve done some part of it yourself, share!\n\nEspecially for gardening related or specific do-it-yourself projects, see also the [Nature and Gardening](https://beehaw.org/c/greenspace) community. For more creative-minded projects, see also the [Creative](https://beehaw.org/c/creative) community.\n\n---\n\nThis community's icon was made by Aaron Schneider, under the [CC-BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).",
+   "subscribers": 9042,
+   "active_week": 55,
+   "posts": 237,
+   "comments": 1836,
+   "last_activity_at": "2026-12-07T14:34:35Z",
+   "tags": [
+    "diy",
+    "gardening"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://beehaw.org/pictrs/image/847a7f32-d140-4db8-9fd1-ea26da513063.png",
+   "web_url": "https://beehaw.org/c/diy",
+   "moderators": [
+    {
+     "handle": "@Gaywallet@beehaw.org",
+     "name": "Gaywallet (they/it)",
+     "avatar": "https://beehaw.org/pictrs/image/e11b4d06-f4e4-494e-8349-d006f8b3e956.png"
+    },
+    {
+     "handle": "@alyaza@beehaw.org",
+     "name": "alyaza [they/she]",
+     "avatar": "https://beehaw.org/pictrs/image/018439e1-9b4d-4100-9ed1-78b4fa2cd68c.png"
+    },
+    {
+     "handle": "@circularfish@beehaw.org",
+     "name": "circularfish",
+     "avatar": "https://beehaw.org/pictrs/image/b9714f4a-6c8d-4fde-8159-13073b58e322.jpeg"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "key": "tv_diy_beehaw"
+  },
+  {
+   "handle": "!woodworking@lemmy.ca",
+   "name": "woodworking",
+   "title": "Woodworking",
+   "instance": "lemmy.ca",
+   "software": "lemmy",
+   "topic": "Making",
+   "description": "A handmade home for woodworkers and admirers of woodworkers. Our community icon is submitted by [@inquanto@lemmy.world](https://lemmy.world/u/inquanto), winner of the Christmas 2025 gift contest with a lovely series of hardwood cutting boards.",
+   "subscribers": 9218,
+   "active_week": 180,
+   "posts": 612,
+   "comments": 6411,
+   "last_activity_at": "2026-12-04T18:49:59Z",
+   "tags": [
+    "diy"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://sh.itjust.works/pictrs/image/7c1d6365-e164-4a9b-abc5-8df6fac7d1a2.jpeg",
+   "web_url": "https://lemmy.ca/c/woodworking",
+   "moderators": [
+    {
+     "handle": "@NataliePortland@lemmy.ca",
+     "name": "NataliePortland",
+     "avatar": "https://lemmy.ca/pictrs/image/895c4b26-f224-4d99-a634-e1420be9ab4c.jpeg"
+    },
+    {
+     "handle": "@captain_aggravated@sh.itjust.works",
+     "name": "Captain Aggravated",
+     "avatar": "https://sh.itjust.works/pictrs/image/4912a506-a99f-4779-a5f9-3d3d63822215.jpeg"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "key": "tv_woodworking_lemmy"
+  },
+  {
+   "handle": "!sewingrepairing@sh.itjust.works",
+   "name": "sewingrepairing",
+   "title": "Sewing, Repairing and Reducing Waste",
+   "instance": "sh.itjust.works",
+   "software": "lemmy",
+   "topic": "Making",
+   "description": "A place to share ideas, knowledge and creations with textiles.  The focus is on reducing waste, whether that be sewing from the scraps left from other projects, using the end of rolls and remnants, or repairing and remaking finished pieces.",
+   "subscribers": 2944,
+   "active_week": 186,
+   "posts": 66,
+   "comments": 329,
+   "last_activity_at": "2026-12-04T20:05:33Z",
+   "tags": [
+    "diy"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://sh.itjust.works/pictrs/image/80caa0a7-f588-485b-a94d-7f11b36fb454.jpeg",
+   "web_url": "https://sh.itjust.works/c/sewingrepairing",
+   "moderators": [
+    {
+     "handle": "@BrightFadedDog@sh.itjust.works",
+     "name": "BrightFadedDog",
+     "avatar": "https://sh.itjust.works/pictrs/image/be385d27-4790-4ec3-ab2c-de35f1b19cd2.jpeg"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "key": "tv_sewingrepairing_sh"
+  },
+  {
+   "handle": "!gardening@lemmy.world",
+   "name": "gardening",
+   "title": "Gardening",
+   "instance": "lemmy.world",
+   "software": "lemmy",
+   "topic": "Gardening",
+   "description": "**Your Ultimate Gardening Guide.**\n\n**Rules**\n\n1. Be respectful and inclusive.\n2. No harassment, hate speech, or trolling.\n3. Engage in constructive discussions.\n4. Share relevant content.\n5. Follow guidelines and moderators' instructions.\n6. Use appropriate language and tone.\n7. Report violations.\n8. Foster a continuous learning environment.\n\n---",
+   "subscribers": 6991,
+   "active_week": 280,
+   "posts": 854,
+   "comments": 7909,
+   "last_activity_at": "2026-11-10T18:42:51Z",
+   "tags": [
+    "gardening"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://lemmy.world/pictrs/image/10bbd270-bdb3-44f4-86fb-08ae957e571a.png",
+   "web_url": "https://lemmy.world/c/gardening",
+   "moderators": [
+    {
+     "handle": "@scarabic@lemmy.world",
+     "name": "scarabic",
+     "avatar": null
+    },
+    {
+     "handle": "@sabbah@lemmy.world",
+     "name": "sabbah",
+     "avatar": "https://lemmy.world/pictrs/image/2ea17784-0c94-4587-9cf9-16eb60f9e6f5.jpeg"
+    },
+    {
+     "handle": "@ManamaKhan@lemmy.world",
+     "name": "ManamaKhan",
+     "avatar": "https://lemmy.world/pictrs/image/ddb1b91d-6ab2-43c6-babd-e4ea2ecf44aa.png"
+    },
+    {
+     "handle": "@Spacebar@lemmy.world",
+     "name": "SpaceBar",
+     "avatar": "https://lemmy.world/pictrs/image/8aff9e83-f725-4912-9b37-3eaf97570d35.png"
+    },
+    {
+     "handle": "@Bitswap@lemmy.world",
+     "name": "Bitswap",
+     "avatar": null
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "key": "tv_gardening_lemmy"
+  },
+  {
+   "handle": "!cooking@lemmy.world",
+   "name": "cooking",
+   "title": "Cooking",
+   "instance": "lemmy.world",
+   "software": "lemmy",
+   "topic": "Food",
+   "description": "![Lemmy](https://img.shields.io/lemmy/cooking%40lemmy.world?style=for-the-badge&amp%3Blogo=lemmy&amp%3Blabel=Total+Subscribers&amp%3Bcolor=cyan)\n\n## Welcome to LW Cooking, a community for discussing all things related to food and cooking! We want this to be a place for members to feel safe to discuss and share everything they love about the culinary arts. Please feel free to take part and help our community grow!\n\nTaken a nice photo of your creation? We highly encourage sharing with our friends over at [!foodporn@lemmy.world](https://lemmy.world/c/foodporn).\n\n---\n\nPosts in this community must be food/cooking related. Recipes for dishes you've made and post picture of are encouraged but are not a requirement. Posts of food you are enjoyed or just think like food are welcomed as well. \n\nPosts can optionally be tagged. We would like the use and number of tags to grow organically. Feel free to use a tag that isn't listed if you think it makes sense to do so. We encourage using tags to help organize and make browsing easier, but you don't have to use them if you don't want to. \n\n### TAGS:  \n* [QUESTION] - For questions about cooking.  \n* [RECIPE} - Share a recipe of your own, or link one.  \n* [MEME] - Food related meme or funny post.  \n* [DISCUSSION] - For general culinary discussion.  \n* [TIP] - Helpful cooking tips.  \n\n### FORMAT:\n\n    [QUESTION] What are your favorite spices to use in soups?\n\n---\n\n### Other Cooking Communities:\n\n[!bbq@lemmy.world](https://lemmy.world/c/bbq)  - Lemmy.world's home for BBQ.\n\n[!foodporn@lemmy.world](https://lemmy.world/c/foodporn)  - Showcasing your best culinary creations.\n\n[!sousvide@lemmy.world](https://lemmy.world/c/sousvide)  - All things sous vide precision cooking.\n\n[!koreanfood@lemmy.world](https://lemmy.world/c/koreanfood)  - Celebrating Korean cuisine!\n\n---\n\nWhile posting and commenting in this community, you must abide by the Lemmy.World Terms of Service: \nhttps://legal.lemmy.world/tos/\n\n1) Posts or comments that are homophobic",
+   "subscribers": 11487,
+   "active_week": 1145,
+   "posts": 1489,
+   "comments": 20480,
+   "last_activity_at": "2026-11-10T18:31:50Z",
+   "tags": [
+    "food"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://lemmy.world/pictrs/image/4508ce49-c276-4988-8d69-10c582e1bee9.png",
+   "web_url": "https://lemmy.world/c/cooking",
+   "moderators": [
+    {
+     "handle": "@DimFisher@lemmy.world",
+     "name": "Dimi Fisher",
+     "avatar": "https://lemmy.world/pictrs/image/3f75ce7d-7674-43ec-ab1a-4a078d70afac.jpeg"
+    },
+    {
+     "handle": "@FauxPseudo@lemmy.world",
+     "name": "FauxPseudo ",
+     "avatar": "https://lemmy.world/pictrs/image/30d276b9-33f7-4847-918f-d2cad265cc46.jpeg"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "key": "tv_cooking_lemmy"
+  },
+  {
+   "handle": "!bicycles@lemmy.ca",
+   "name": "bicycles",
+   "title": "Bicycles",
+   "instance": "lemmy.ca",
+   "software": "lemmy",
+   "topic": "Cycling",
+   "description": "# Welcome to [!bicycles@lemmy.ca](/c/bicycles@lemmy.ca)\n\nA place to share our love of all things with two wheels and pedals. This is an inclusive, non-judgemental community. All types of cyclists are accepted here; whether you're a commuter, a roadie, a MTB enthusiast, a fixie freak, a crusty xbiking hoarder, in the middle of an epic across-the-world bicycle tour, or any other type of cyclist!\n\n____________________________________________________________________\n\n**Community Rules**\n\n* No bigotry - including racism, sexism, ableism, homophobia, transphobia, or xenophobia.\n\n* Be respectful. Everyone should feel welcome here.\n\n* No porn.\n\n* No ads / spamming.\n\n* *Ride bikes*\n\n________________________________________\n\n**Other cycling-related communities**\n\n* [!bikewrench@lemmy.world](/c/bikewrench@lemmy.world)\n\n* [!micromobility@lemmy.world](/c/micromobility@lemmy.world)\n\n* [!bikecommuting@lemmy.ml](/c/bikecommuting@lemmy.ml)",
+   "subscribers": 6625,
+   "active_week": 58,
+   "posts": 600,
+   "comments": 5985,
+   "last_activity_at": "2026-12-05T18:53:02Z",
+   "tags": [
+    "vehicles"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://lemmy.ca/pictrs/image/fe312eaa-01f1-4d5a-a51d-69b48c129dfd.jpeg",
+   "web_url": "https://lemmy.ca/c/bicycles",
+   "moderators": [
+    {
+     "handle": "@Evkob@lemmy.ca",
+     "name": "Evkob (they/them)",
+     "avatar": "https://lemmy.ca/pictrs/image/72c05572-ea55-4946-9bed-87a456135f97.jpeg"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "key": "tv_bicycles_lemmy"
+  },
+  {
+   "handle": "!movies@piefed.social",
+   "name": "movies",
+   "title": "movies",
+   "instance": "piefed.social",
+   "software": "piefed",
+   "topic": "Film",
+   "description": "A community about movies and cinema.  \r\n\r\nRelated communities:  \r\n- !television@piefed.social  \r\n- !homevideo@feddit.uk  \r\n- !mediareviews@lemmy.world  \r\n- !casualconversation@piefed.social  \r\n\r\n## Rules  \r\n\r\n1. Be civil  \r\n2. No discrimination or prejudice of any kind  \r\n3. Do not spam  \r\n4. Stay on topic  \r\n5. These rules will evolve as this community grows  \r\n\r\nNo posts or comments will be removed without an explanation from mods.",
+   "subscribers": 4215,
+   "active_week": 2018,
+   "posts": 3813,
+   "comments": 17076,
+   "last_activity_at": "2026-12-07T16:44:40Z",
+   "tags": [
+    "film-tv"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://media.piefed.social/communities/aK/jV/aKjVCu5ImS3JIry.webp",
+   "web_url": "https://piefed.social/c/movies",
+   "moderators": [
+    {
+     "handle": "@atomicpoet@piefed.social",
+     "name": "atomicpoet",
+     "avatar": "https://media.piefed.social/users/KP/fj/KPfjTcSWz9aXopR.jpg"
+    },
+    {
+     "handle": "@TheImpressiveX@piefed.social",
+     "name": "TheImpressiveX",
+     "avatar": "https://media.piefed.social/users/AN/zh/ANzh7QAZDEha1eM.png"
+    },
+    {
+     "handle": "@BoozeOrWater@piefed.social",
+     "name": "BoozeOrWater",
+     "avatar": null
+    },
+    {
+     "handle": "@doug@lemmy.today",
+     "name": "doug",
+     "avatar": "https://media.piefed.social/users/jB/9U/jB9UzbeRRHw5C1E.jpg"
+    }
+   ],
+   "moderators_source": "piefed-api",
+   "popular": true,
+   "key": "tv_movies_piefed"
+  },
+  {
+   "handle": "!programmer_humor@programming.dev",
+   "name": "programmer_humor",
+   "title": "Programmer Humor",
+   "instance": "programming.dev",
+   "software": "lemmy",
+   "topic": "Humor",
+   "description": "Welcome to Programmer Humor!\n\nThis is a place where you can post jokes, memes, humor, etc. related to programming!\n\nFor sharing awful code theres also  [Programming Horror](https://programming.dev/c/programming_horror).\n\n## Rules\n- Keep content in english\n- No advertisements\n- Posts must be related to programming or programmer topics\n  - If the mod doesn't find it funny, you're banned. Ha-ha!... For real: do not use the community for \"statements\". There are other places for such content. Keep it chill and funny.",
+   "subscribers": 34429,
+   "active_week": 4626,
+   "posts": 2687,
+   "comments": 108358,
+   "last_activity_at": "2026-12-07T17:32:35Z",
+   "tags": [
+    "humor",
+    "programming"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://programming.dev/pictrs/image/170721ad-9010-470f-a4a4-ead95f51f13b.png",
+   "web_url": "https://programming.dev/c/programmer_humor",
+   "moderators": [
+    {
+     "handle": "@anzo@programming.dev",
+     "name": "adr1an",
+     "avatar": "https://programming.dev/pictrs/image/5476d11d-432d-4557-848b-6a2e5b5bcf1e.jpeg"
+    },
+    {
+     "handle": "@Feyter@programming.dev",
+     "name": "Feyter",
+     "avatar": null
+    },
+    {
+     "handle": "@BurningTurtle@programming.dev",
+     "name": "BurningTurtle",
+     "avatar": "https://programming.dev/pictrs/image/89cd515f-611e-466c-b3de-c85046b5aefe.png"
+    },
+    {
+     "handle": "@pylapp@programming.dev",
+     "name": "Pierre-Yves Lapersonne",
+     "avatar": "https://programming.dev/pictrs/image/894a0591-40fa-4e1e-a206-4a3e13740ad5.png"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "popular": true,
+   "key": "tv_programmer_humor_programming"
+  },
+  {
+   "handle": "!bsd@billboard.bsd.cafe",
+   "name": "bsd",
+   "title": "BSD",
+   "instance": "billboard.bsd.cafe",
+   "software": "nodebb",
+   "topic": "Tech",
+   "description": "The main counter - pair your favorite BSD with good conversation. \nPick your flavor below.",
+   "subscribers": null,
+   "active_week": null,
+   "posts": 29,
+   "comments": 63,
+   "last_activity_at": "2026-12-06T19:09:35Z",
+   "tags": [
+    "open-source"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": null,
+   "web_url": "https://billboard.bsd.cafe/category/5/bsd",
+   "moderators": [],
+   "moderators_source": null,
+   "key": "tv_bsd_billboard"
+  },
+  {
+   "handle": "!scuola@poliverso.org",
+   "name": "scuola",
+   "title": "Scuola - Gruppo Forum",
+   "instance": "poliverso.org",
+   "software": "friendica",
+   "topic": "Education",
+   "description": "Forum sulla scuola (e sul software libero nella scuola) basato sul software #Friendica.\nI gruppi forum, nascono come supporto per gli utenti dell'instanza mastodon poliversity.it ma sono aperti a tutti gli account mastodon e non mastodon. Per utilizzare questo gruppo forum:\n1 - devi seguire questo account (se non vuoi perderti nessun messaggio puoi attivare la campanellina delle notifiche). Ora già puoi seguire tutte le conversazioni future!\n2 - per creare un thread, devi inviare un messaggio (non un messaggio di risposta ma un messaggio nuovo!) menzionando questo account e lui lo ricondividerà in modo che tutti coloro che lo seguono potranno leggere il tuo thread\n3 - ricorda che potrai vedere i messaggi inviati al forum solo dal momento in cui l'avrai \"seguito\"\n4 - se vuoi conoscere i gruppi esistenti, puoi trovare la lista dei gruppi già creati proprio qui: poliverso.org/display/0477a01e…\n5 - se ti servono altre informazioni sui gruppi o se vuoi che ne venga creato uno su un argomento in particolare, puoi chiedere a @groupmaster@poliverso.org o a @forum@poliverso.org\n6 - ricorda che esistono anche i gruppi #lemmy: se hai un account mastodon, anche se non puoi creare un nuovo thread su lemmy, puoi seguire e interagire con tutte le comunità lemmy di feddit.it/communities\n#scuola #istruzione #italian #fedi22 #gruppi #forum #gup #guppe",
+   "subscribers": 368,
+   "active_week": null,
+   "posts": null,
+   "comments": null,
+   "last_activity_at": "2026-12-06T00:00:00Z",
+   "tags": [],
+   "languages": [
+    "it"
+   ],
+   "icon_url": "https://poliverso.org/photo/contact/320/0477a01e-1062-5d81-f102-918194464458?ts=1786786148",
+   "web_url": "https://poliverso.org/~scuola",
+   "moderators": [],
+   "moderators_source": null,
+   "key": "tv_scuola_poliverso"
+  },
+  {
+   "handle": "!bedreteknologi@gjer.no",
+   "name": "bedreteknologi",
+   "title": "Bedre teknologi",
+   "instance": "gjer.no",
+   "software": "mobilizon",
+   "topic": "Tech",
+   "description": "En forening for alle som befinner seg i Agder som er opptatt av fri, åpen og etisk programvare, maskinvare og kommunikasjon.\nGå til nettsiden vår!",
+   "subscribers": 4,
+   "active_week": null,
+   "posts": null,
+   "comments": null,
+   "last_activity_at": null,
+   "tags": [],
+   "languages": [],
+   "icon_url": "https://gjer.no/media/d083f9782f8de9e17fd6744aec7187f70c6278d23dd51f3d8c17e2c2e03b6898.png?name=bedreteknologi.png",
+   "web_url": "https://gjer.no/@bedreteknologi",
+   "moderators": [],
+   "moderators_source": null,
+   "key": "tv_bedreteknologi_gjer"
+  },
+  {
+   "handle": "&Feedback_on_Bonfire@campground.bonfire.cafe",
+   "name": "Feedback_on_Bonfire",
+   "title": "Feedback on Bonfire",
+   "instance": "campground.bonfire.cafe",
+   "software": "bonfire",
+   "topic": "Community",
+   "description": "Feedback on Bonfire. Constructive feedback please.",
+   "subscribers": 81,
+   "active_week": null,
+   "posts": null,
+   "comments": null,
+   "last_activity_at": null,
+   "tags": [],
+   "languages": [
+    "en"
+   ],
+   "icon_url": null,
+   "web_url": "https://campground.bonfire.cafe/group/Feedback_on_Bonfire",
+   "priv": "Public",
+   "priv_note": "Anyone can join, read and post; federated",
+   "moderators": [
+    {
+     "handle": "@mayel@campground.bonfire.cafe",
+     "name": "Mayel",
+     "avatar": null
+    },
+    {
+     "handle": "@ivan@campground.bonfire.cafe",
+     "name": "ivan minutillo",
+     "avatar": null
+    }
+   ],
+   "moderators_source": "bonfire-group-page",
+   "key": "tv_feedback_on_bonfire_campground"
+  },
+  {
+   "handle": "&FOSSil@campground.bonfire.cafe",
+   "name": "FOSSil",
+   "title": "FOSSil",
+   "instance": "campground.bonfire.cafe",
+   "software": "bonfire",
+   "topic": "Community",
+   "description": "Test group for sharing free open source software I love. If you love FOSS and want to be part of the group, request to join. The posts should be visible publicly, but only members post.",
+   "subscribers": 1,
+   "active_week": null,
+   "posts": null,
+   "comments": null,
+   "last_activity_at": null,
+   "tags": [],
+   "languages": [
+    "en"
+   ],
+   "icon_url": null,
+   "web_url": "https://campground.bonfire.cafe/group/FOSSil",
+   "priv": "Approval",
+   "priv_note": "Anyone can request to join; a moderator approves",
+   "moderators": [],
+   "moderators_source": null,
+   "key": "tv_fossil_campground"
+  },
+  {
+   "handle": "&Federation_Members_TEST@demo.bonfire.cafe",
+   "name": "Federation_Members_TEST",
+   "title": "Federation Members TEST",
+   "instance": "demo.bonfire.cafe",
+   "software": "bonfire",
+   "topic": "Community",
+   "description": "Testing how a private group might work out for us.",
+   "subscribers": 1,
+   "active_week": null,
+   "posts": null,
+   "comments": null,
+   "last_activity_at": null,
+   "tags": [],
+   "languages": [
+    "en"
+   ],
+   "icon_url": null,
+   "web_url": "https://demo.bonfire.cafe/group/Federation_Members_TEST",
+   "priv": "Approval",
+   "priv_note": "Anyone can request to join; a moderator approves",
+   "moderators": [
+    {
+     "handle": "@marenbunk@demo.bonfire.cafe",
+     "name": "maren-bunk",
+     "avatar": null
+    },
+    {
+     "handle": "@mayel@demo.bonfire.cafe",
+     "name": "mayel",
+     "avatar": null
+    }
+   ],
+   "moderators_source": "bonfire-group-page",
+   "key": "tv_federation_members_test_demo"
+  },
+  {
+   "handle": "&AI_Signals@bonfire.notanother.pizza",
+   "name": "AI_Signals",
+   "title": "AI Signals",
+   "instance": "bonfire.notanother.pizza",
+   "software": "bonfire",
+   "topic": "Community",
+   "description": "The professional community for deep learning, applied AI and meaningful exchange. aisignals.org.uk",
+   "subscribers": 2,
+   "active_week": null,
+   "posts": null,
+   "comments": null,
+   "last_activity_at": null,
+   "tags": [],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://bonfire.notanother.pizza/files/redir/local/data/uploads/01M2B2D94WDQ7M3GRW1WV0F20M/icons/01M2DPTKF6E01FVA1KN2CXYHQG.jpg",
+   "web_url": "https://bonfire.notanother.pizza/group/AI_Signals",
+   "priv": "Private",
+   "priv_note": "Only members can read content; not federated",
+   "moderators": [
+    {
+     "handle": "@hugh@bonfire.notanother.pizza",
+     "name": "Hugh Evans",
+     "avatar": null
+    }
+   ],
+   "moderators_source": "bonfire-group-page",
+   "key": "tv_ai_signals_bonfire"
+  },
+  {
+   "handle": "&notanother_pizza@bonfire.notanother.pizza",
+   "name": "notanother_pizza",
+   "title": "notanother.pizza",
+   "instance": "bonfire.notanother.pizza",
+   "software": "bonfire",
+   "topic": "Community",
+   "description": "notanother.pizza is a community for community organisers born out of a desire to share resources and make it easier for organisers to find collaborators. We host events featuring talks and hackathons / co-working.",
+   "subscribers": 2,
+   "active_week": null,
+   "posts": null,
+   "comments": null,
+   "last_activity_at": null,
+   "tags": [],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://bonfire.notanother.pizza/files/redir/local/data/uploads/01M2B2D94WDQ7M3GRW1WV0F20M/icons/01M2DPPJ1N8Y7QJMKK0FGBAQ5J.png",
+   "web_url": "https://bonfire.notanother.pizza/group/notanother_pizza",
+   "priv": "Private",
+   "priv_note": "Only members can read content; not federated",
+   "moderators": [
+    {
+     "handle": "@hugh@bonfire.notanother.pizza",
+     "name": "Hugh Evans",
+     "avatar": null
+    }
+   ],
+   "moderators_source": "bonfire-group-page",
+   "key": "tv_notanother_pizza_bonfire"
+  },
+  {
+   "handle": "&U_Sch_ne_Schenkprojekte_TEST@campground.bonfire.cafe",
+   "name": "U_Sch_ne_Schenkprojekte_TEST",
+   "title": "U-Schöne Schenkprojekte (TEST)",
+   "instance": "campground.bonfire.cafe",
+   "software": "bonfire",
+   "topic": "Community",
+   "description": "Die Schenkprojekte in Urtenen-Schönbühl sind hier versammelt und informieren gemeinsam.",
+   "subscribers": 1,
+   "active_week": null,
+   "posts": null,
+   "comments": null,
+   "last_activity_at": null,
+   "tags": [],
+   "languages": [
+    "en"
+   ],
+   "icon_url": null,
+   "web_url": "https://campground.bonfire.cafe/group/U_Sch_ne_Schenkprojekte_TEST",
+   "priv": "Hidden",
+   "priv_note": "Only moderators can add members",
+   "moderators": [],
+   "moderators_source": null,
+   "key": "tv_u_sch_ne_schenkprojekte_test_campground"
+  },
+  {
+   "handle": "!pcgaming@lemmy.ca",
+   "name": "pcgaming",
+   "title": "PC Gaming",
+   "instance": "lemmy.ca",
+   "software": "lemmy",
+   "topic": "Gaming",
+   "description": "For PC gaming news and discussion.\n[PCGamingWiki](https://www.pcgamingwiki.com/wiki/Home)\n\n***Rules:***\n\n0. Be Respectful.\n1. No Spam or Porn.\n2. No Advertising.\n3. No Memes.\n4. No Tech Support.\n5. No questions about buying/building computers.\n6. No game suggestions, friend requests, surveys, or begging.\n7. No Let's Plays, streams, highlight reels/montages, random videos or shorts.\n8. No off-topic posts/comments, within reason.\n9. Use the original source, no clickbait titles, no duplicates. \n(Submissions should be from the original source if possible, unless from paywalled or non-english sources.\nIf the title is clickbait or lacks context you may **lightly** edit the title.)",
+   "subscribers": 16131,
+   "active_week": 2589,
+   "posts": 9080,
+   "comments": 83510,
+   "last_activity_at": "2026-12-07T19:01:46Z",
+   "tags": [
+    "gaming",
+    "technology"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://lemmy.ca/pictrs/image/7b0211f0-7266-4e13-9d26-8c3e6126af62.png",
+   "web_url": "https://lemmy.ca/c/pcgaming",
+   "moderators": [
+    {
+     "handle": "@EXiLExJD@lemmy.ca",
+     "name": "EXiLE",
+     "avatar": "https://lemmy.ca/pictrs/image/b7bf7c5a-6d1d-465b-a170-fc9f2f3b449f.png"
+    },
+    {
+     "handle": "@UncleBadTouch@lemmy.ca",
+     "name": "Uncle",
+     "avatar": "https://lemmy.ca/pictrs/image/930e2da0-df3c-499e-8c31-4df4c8193b7e.jpeg"
+    },
+    {
+     "handle": "@KairuByte@lemmy.dbzer0.com",
+     "name": "KairuByte",
+     "avatar": "https://lemmy.dbzer0.com/pictrs/image/5765e0a4-8f36-4804-afff-118c5f708a61.jpeg"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "popular": true,
+   "key": "tv_pcgaming_lemmy"
+  },
+  {
+   "handle": "!technology@beehaw.org",
+   "name": "technology",
+   "title": "Technology",
+   "instance": "beehaw.org",
+   "software": "lemmy",
+   "topic": "Tech",
+   "description": "A nice place to discuss rumors, happenings, innovations, and challenges in the technology sphere. We also welcome discussions on the intersections of technology and society. If it’s technological news or discussion of technology, it probably belongs here.\n\nRemember the overriding ethos on Beehaw: Be(e) Nice. Each user you encounter here is a person, and should be treated with kindness (even if they’re wrong, or use a Linux distro you don’t like). Personal attacks will not be tolerated. \n\n\nSubcommunities on Beehaw:\n- [Free and Open Source Software](https://beehaw.org/c/foss)\n- [Programming](https://beehaw.org/c/programming)\n- [Operating Systems](https://beehaw.org/c/operating_systems)\n\n\n---\n\nThis community's icon was made by Aaron Schneider, under the [CC-BY-NC-SA 4.0 license](https://creativecommons.org/licenses/by-nc-sa/4.0/).",
+   "subscribers": 43972,
+   "active_week": 848,
+   "posts": 6523,
+   "comments": 108166,
+   "last_activity_at": "2026-12-07T14:34:35Z",
+   "tags": [
+    "technology",
+    "open-source"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://beehaw.org/pictrs/image/c0e83ceb-b7e5-41b4-9b76-bfd152dd8d00.png",
+   "web_url": "https://beehaw.org/c/technology",
+   "moderators": [
+    {
+     "handle": "@remington@beehaw.org",
+     "name": "Chris Remington",
+     "avatar": "https://beehaw.org/pictrs/image/d29a8a53-296f-4e0f-a703-0593eb119d02.png"
+    },
+    {
+     "handle": "@alyaza@beehaw.org",
+     "name": "alyaza [they/she]",
+     "avatar": "https://beehaw.org/pictrs/image/018439e1-9b4d-4100-9ed1-78b4fa2cd68c.png"
+    },
+    {
+     "handle": "@TheRtRevKaiser@beehaw.org",
+     "name": "TheRtRevKaiser",
+     "avatar": "https://beehaw.org/pictrs/image/5f0f1a7e-e520-4a62-b464-b1aba28deb79.png"
+    },
+    {
+     "handle": "@gyrfalcon@beehaw.org",
+     "name": "gyrfalcon",
+     "avatar": "https://beehaw.org/pictrs/image/7f05ae6d-de58-4c86-b638-d5b71bbb0608.png"
+    },
+    {
+     "handle": "@rs5th@beehaw.org",
+     "name": "rs5th",
+     "avatar": "https://beehaw.org/pictrs/image/3af2f375-a68f-4580-b628-14b0ec484235.png"
+    },
+    {
+     "handle": "@coldredlight@beehaw.org",
+     "name": "coldredlight",
+     "avatar": null
+    },
+    {
+     "handle": "@SemioticStandard@beehaw.org",
+     "name": "Leigh",
+     "avatar": "https://beehaw.org/pictrs/image/06ec5bae-c9d3-4889-b0fe-f090c6f6130f.jpeg"
+    },
+    {
+     "handle": "@TheRtRevKaiser@kbin.social",
+     "name": "TheRtRevKaiser",
+     "avatar": null
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "popular": true,
+   "key": "tv_technology_beehaw"
+  },
+  {
+   "handle": "!linux@programming.dev",
+   "name": "linux",
+   "title": "Linux",
+   "instance": "programming.dev",
+   "software": "lemmy",
+   "topic": "Tech",
+   "description": "A community for everything relating to the GNU/Linux operating system (except the memes!)\n\nAlso, check out:\n- !linux_memes@programming.dev\n- !linuxphones@lemmy.ca\n- our [Matrix group chat](https://matrix.to/#/#p.d-linux:matrix.org)\n- !reactos@programming.dev\n\n> Original icon base courtesy of lewing@isc.tamu.edu and [The GIMP](https://isc.tamu.edu/~lewing/gimp/)",
+   "subscribers": 15638,
+   "active_week": 837,
+   "posts": 5563,
+   "comments": 48073,
+   "last_activity_at": "2026-12-07T17:32:35Z",
+   "tags": [
+    "open-source"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://programming.dev/pictrs/image/028151d2-3692-416d-a8eb-9d3d4cc18b41.png",
+   "web_url": "https://programming.dev/c/linux",
+   "moderators": [
+    {
+     "handle": "@Ategon@programming.dev",
+     "name": "Ategon",
+     "avatar": "https://programming.dev/pictrs/image/8c68e034-020a-4513-9567-574c26f76a9d.png"
+    },
+    {
+     "handle": "@anzo@programming.dev",
+     "name": "adr1an",
+     "avatar": "https://programming.dev/pictrs/image/5476d11d-432d-4557-848b-6a2e5b5bcf1e.jpeg"
+    },
+    {
+     "handle": "@dwraf_of_ignorance@programming.dev",
+     "name": "dwraf_of_ignorance",
+     "avatar": "https://programming.dev/pictrs/image/93890605-e61d-4ede-988c-708db6833734.jpeg"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "popular": true,
+   "key": "tv_linux_programming"
+  },
+  {
+   "handle": "!games@sh.itjust.works",
+   "name": "games",
+   "title": "Games",
+   "instance": "sh.itjust.works",
+   "software": "lemmy",
+   "topic": "Gaming",
+   "description": "Video game news oriented community. No NanoUFO is not a bot :)\n\n**Posts.**\n1. News oriented content (general reviews, previews or retrospectives allowed).\n2. Broad discussion posts (preferably not only about a specific game).\n3. No humor/memes etc..\n4. No affiliate links\n5. No advertising.\n6. No clickbait, editorialized, sensational titles. State the game in question in the title. No all caps.\n7. No self promotion.\n8. No duplicate posts, newer post will be deleted unless there is more discussion in one of the posts.\n9. No politics.\n\n**Comments.**\n1. No personal attacks.\n2. Obey instance rules.\n3. No low effort comments(one or two words, emoji etc..)\n4. Please use spoiler tags for spoilers.\n\nMy goal is just to have a community where people can go and see what new game news is out for the day and comment on it.\n\n**Other communities:**\n\n[Beehaw.org gaming](https://sh.itjust.works/c/gaming@beehaw.org )\n\n[Lemmy.ml gaming](https://sh.itjust.works/c/gaming@lemmy.ml)\n\n[lemmy.ca pcgaming](https://sh.itjust.works/c/pcgaming@lemmy.ca)",
+   "subscribers": 26726,
+   "active_week": 611,
+   "posts": 14213,
+   "comments": 108377,
+   "last_activity_at": "2026-12-06T20:11:11Z",
+   "tags": [
+    "gaming",
+    "humor"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://sh.itjust.works/pictrs/image/045a2049-eb61-4960-88ba-97e7f1ffbf31.jpeg",
+   "web_url": "https://sh.itjust.works/c/games",
+   "moderators": [
+    {
+     "handle": "@nanoUFO@sh.itjust.works",
+     "name": "nanoUFO",
+     "avatar": "https://sh.itjust.works/pictrs/image/10d69fd8-8eed-4c18-ac42-e78d67ed3dda.jpeg"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "popular": false,
+   "key": "tv_games_sh"
+  },
+  {
+   "handle": "!android@lemdro.id",
+   "name": "android",
+   "title": "Android",
+   "instance": "lemdro.id",
+   "software": "lemmy",
+   "topic": "Tech",
+   "description": "**The new home of /r/Android on Lemmy and the Fediverse!**\n\nAndroid news, reviews, tips, and discussions about rooting, tutorials, and apps. \n\n🔗Universal Link: !android@lemdro.id\n\n----\n\n💡**Content Philosophy:**\n\nContent which benefits the community (news, rumours, and discussions) is generally allowed and is valued over content which benefits only the individual (technical questions, help buying/selling, rants, self-promotion, etc.) which will be removed if it's in violation of the rules.\n\n----\n\nSupport, technical, or app related questions belong in:\n!askandroid@lemdro.id\n\nFor fresh communities, lemmy apps, and instance updates: !lemdroid@lemdro.id \n\n💬[Matrix Chat](https://matrix.to/#/#lem.general:matrix.org)\n\n💬[Telegram channels / chats](https://t.me/AndroidPortal)\n\n📰Our communities below\n\n----\n\n### Rules\n\n1. **Stay on topic**:\nAll posts should be related to the Android OS or ecosystem.\n\n\n2. **No support questions, recommendation requests, rants, or bug reports**:\nPosts must benefit the community rather than the individual. Please post to !askandroid@lemdro.id. \n\n3. **Describe images/videos, no memes**:\nPlease include a text description when sharing images or videos. Post memes to !androidmemes@lemdro.id.\n\n4. **No self-promotion spam**:\nActive community members can post their apps if they answer any questions in the comments. Please do not post links to your own website, YouTube, blog content, or communities.\n\n5. **No reposts or rehosted content**:\nShare only the original source of an article, unless it's not available in English or requires logging in (like Twitter). Avoid reposting the same topic from other sources. \n\n6. **No editorializing titles**:\nYou can add the author or website's name if helpful, but keep article titles unchanged.\n\n7. **No piracy or unverified APKs**:\nDo not share links or direct people to pirated content or unverified APKs, which may contain malicious code. \n\n8. **No unauthorized polls, bots, or giveaways**:\nDo not create polls, use bots, ",
+   "subscribers": 22437,
+   "active_week": 916,
+   "posts": 4735,
+   "comments": 52257,
+   "last_activity_at": "2026-12-07T14:07:21Z",
+   "tags": [
+    "technology"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://lemdro.id/pictrs/image/6d56629c-a7b1-465d-8b58-ad77926e3a41.png",
+   "web_url": "https://lemdro.id/c/android",
+   "moderators": [
+    {
+     "handle": "@ijeff@lemdro.id",
+     "name": "ijeff",
+     "avatar": "https://lemdro.id/pictrs/image/8fba15bd-cbbe-402e-a086-b4bdfdd86c42.png"
+    },
+    {
+     "handle": "@ladfrombrad@lemdro.id",
+     "name": "ladfrombrad 🇬🇧",
+     "avatar": "https://lemdro.id/pictrs/image/aeee190e-813e-4296-867c-84ae93aa20ff.jpeg"
+    },
+    {
+     "handle": "@Paradox@lemdro.id",
+     "name": "Paradox",
+     "avatar": "https://lemdro.id/pictrs/image/65c0e7a1-a8f2-47c3-b775-e87fe463ad98.png"
+    },
+    {
+     "handle": "@multimoon@lemdro.id",
+     "name": "multimoon",
+     "avatar": null
+    },
+    {
+     "handle": "@mikestevens@lemdro.id",
+     "name": "Mike Stevens 🇦🇺 S23U",
+     "avatar": "https://lemdro.id/pictrs/image/d3452b54-1178-472b-8547-b4ac2ce6b6af.jpeg"
+    },
+    {
+     "handle": "@Devgard@lemmy.world",
+     "name": "Devgard",
+     "avatar": null
+    },
+    {
+     "handle": "@limerod@reddthat.com",
+     "name": "limerod",
+     "avatar": "https://reddthat.com/pictrs/image/8fb39189-c4c2-4ec8-946c-2a67eea08521.jpeg"
+    },
+    {
+     "handle": "@Netrunner@lemdro.id",
+     "name": "Netrunner",
+     "avatar": null
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "popular": true,
+   "key": "tv_android_lemdro"
+  },
+  {
+   "handle": "!wholesome@reddthat.com",
+   "name": "wholesome",
+   "title": "Wholesome",
+   "instance": "reddthat.com",
+   "software": "lemmy",
+   "topic": "Humor",
+   "description": "We’re here to help you have a better day! For all wholesome and heartwarming content including memes, news stories, etc. \n\n*We chose Reddthat specifically because no downvotes are allowed. Negative comments will be removed.*\n\nPlease see our twinned community for more wholesome joy...\n\n!dadforaminute@lemmy.world \n!superbowl@lemmy.world\n\nRules:\n1) Be wholesome. Trolling, passive aggressive, nasty comments aren't allowed. \n2) No politics. It's not wholesome. \n3) Don't hate on ANY groups. Racist, transphobic, ableist etc comments aren't allowed. \n\n# Positive Communities of Lemmy:\n- !goodnewseveryone@piefed.social\n- !motivationalmemes@reddthat.com\n- !OptimistsUnite@reddthat.com\n- !positivity@lemmy.today",
+   "subscribers": 4907,
+   "active_week": 1056,
+   "posts": 1553,
+   "comments": 7420,
+   "last_activity_at": "2026-12-07T17:50:33Z",
+   "tags": [],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://reddthat.com/pictrs/image/35887f81-d1a4-4b79-b557-7704049b8693.webp",
+   "web_url": "https://reddthat.com/c/wholesome",
+   "moderators": [
+    {
+     "handle": "@01010101011@reddthat.com",
+     "name": "01010101011",
+     "avatar": null
+    },
+    {
+     "handle": "@reddthat@reddthat.com",
+     "name": "Red",
+     "avatar": "https://reddthat.com/pictrs/image/4f6241f3-2ad5-474f-9c61-39c2c190f12e.jpeg"
+    },
+    {
+     "handle": "@Blaze@reddthat.com",
+     "name": "Blaze",
+     "avatar": "https://reddthat.com/pictrs/image/71fed4dc-27d8-4a90-954b-aa82bc200e54.jpeg"
+    },
+    {
+     "handle": "@LadyButterfly@reddthat.com",
+     "name": "Lady Butterfly she/her",
+     "avatar": "https://reddthat.com/pictrs/image/c5fd1ee7-4371-4df3-a8de-60ce9df329fa.png"
+    },
+    {
+     "handle": "@LadyButterfly@piefed.blahaj.zone",
+     "name": "LadyButterfly she/her",
+     "avatar": "https://piefed.cdn.blahaj.zone/users/A8/lf/A8lfWGNeoJHt5fT.png"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "popular": true,
+   "key": "tv_wholesome_reddthat"
+  },
+  {
+   "handle": "!fediverse@lemmy.world",
+   "name": "fediverse",
+   "title": "Fediverse",
+   "instance": "lemmy.world",
+   "software": "lemmy",
+   "topic": "Tech",
+   "description": "A community to talk about the Fediverse and all it's related services using ActivityPub (Mastodon, Lemmy, Mbin, etc).\n\nIf you wanted to get help with moderating your own community then head over to [!moderators@lemmy.world](https://lemmy.world/c/moderators)!\n\n## Rules\n- Posts must be on topic.\n- Be respectful of others.\n- Cite the sources used for graphs and other statistics.\n- Follow the general [Lemmy.world rules](https://lemmy.world/legal).\n\n**Learn more** at these websites: [Join The Fediverse Wiki](https://joinfediverse.wiki/), [Fediverse.info](https://fediverse.info/), [Wikipedia Page](https://en.wikipedia.org/wiki/Fediverse), [The Federation Info (Stats)](https://the-federation.info/), [FediDB (Stats)](https://fedidb.org/), [Sub Rehab (Reddit Migration)](https://sub.rehab/)",
+   "subscribers": 44865,
+   "active_week": 2175,
+   "posts": 3433,
+   "comments": 116775,
+   "last_activity_at": "2026-11-10T18:22:49Z",
+   "tags": [
+    "fediverse"
+   ],
+   "languages": [
+    "en"
+   ],
+   "icon_url": "https://lemmy.world/pictrs/image/eb9cfeb5-4eb5-4b1b-a75c-8d9e04c3f856.png",
+   "web_url": "https://lemmy.world/c/fediverse",
+   "moderators": [
+    {
+     "handle": "@ruud@lemmy.world",
+     "name": "Ruud",
+     "avatar": "https://lemmy.world/pictrs/image/2f75baeb-34c1-4a8b-8d1e-bc0a52b47a62.png"
+    },
+    {
+     "handle": "@Xylinna@lemmy.world",
+     "name": "Xilly",
+     "avatar": "https://lemmy.world/pictrs/image/99fdbd8c-89a6-4cce-82d3-d98c6cd833b7.png"
+    },
+    {
+     "handle": "@MrCenny@lemmy.world",
+     "name": "MrCenny",
+     "avatar": "https://lemmy.world/pictrs/image/dbb85844-9c30-4335-ae02-59b71db87643.jpeg"
+    },
+    {
+     "handle": "@TragicNotCute@lemmy.world",
+     "name": "TragicNotCute",
+     "avatar": "https://lemmy.world/pictrs/image/74d26a0b-d195-4185-bfca-ac00c8a448ac.jpeg"
+    },
+    {
+     "handle": "@automodbeta@lemmy.world",
+     "name": "AutoMod - Beta",
+     "avatar": "https://lemmy.world/pictrs/image/1d30632c-3491-4a3f-960d-05e39523d393.png"
+    }
+   ],
+   "moderators_source": "lemmy-api",
+   "popular": true,
+   "key": "tv_fediverse_lemmy"
+  }
+ ]
+}

@@ -1,0 +1,206 @@
+{
+ "fetched": "2026-11-16T21:26:38.505Z",
+ "source": "https://api.fedidb.org/v1/popular-accounts",
+ "accounts": [
+  {
+   "rank": 1,
+   "name": "Mastodon",
+   "username": "Mastodon",
+   "webfinger": "@Mastodon@mastodon.social",
+   "url": "https://mastodon.social/@Mastodon",
+   "avatar": "assets/fedidb/mastodon-mastodon.social.png",
+   "followers": 878839,
+   "bio": "Our mission is to connect the world through thriving online communities. This is the primary account for the Mastodon project. For technical software updates, follow @MastodonEngineering For news and updates on the Mastodon servers that we operate (like this one!), follow @staff"
+  },
+  {
+   "rank": 2,
+   "name": "Pixelfed",
+   "username": "pixelfed",
+   "webfinger": "@pixelfed@pixelfed.social",
+   "url": "https://pixelfed.social/pixelfed",
+   "avatar": "assets/fedidb/pixelfed-pixelfed.social.png",
+   "followers": 435254,
+   "bio": "A fresh take on photo sharing, powered by ActivityPub federation. https://pixelfed.org"
+  },
+  {
+   "rank": 3,
+   "name": "Eugen Rochko",
+   "username": "Gargron",
+   "webfinger": "@Gargron@mastodon.social",
+   "url": "https://mastodon.social/@Gargron",
+   "avatar": "assets/fedidb/gargron-mastodon.social.png",
+   "followers": 381402,
+   "bio": "Executive Strategy & Product Advisor of @Mastodon . Film photography, prog metal, Dota 2. Likes all things analog. Luddite."
+  },
+  {
+   "rank": 4,
+   "name": "Robert Reich",
+   "username": "rbreich",
+   "webfinger": "@rbreich@masto.ai",
+   "url": "https://masto.ai/@rbreich",
+   "avatar": "assets/fedidb/rbreich-masto.ai.jpg",
+   "followers": 303469,
+   "bio": "Berkeley professor, former Secretary of Labor. Co-founder of Inequality Media. Sign up for updates, analysis and drawings: http://robertreich.substack.com"
+  },
+  {
+   "rank": 5,
+   "name": "Fedi.Tips",
+   "username": "FediTips",
+   "webfinger": "@FediTips@social.growyourown.services",
+   "url": "https://social.growyourown.services/@FediTips",
+   "avatar": "assets/fedidb/feditips-social.growyourown.services.png",
+   "followers": 234686,
+   "bio": "Posting tips and answering questions about how to use Mastodon and the Fediverse 🙂 There are lots of guides on my site at https://fedi.tips . If you can't find your answer @ or DM me, there's no such thing as a silly question! I am a volunteer, you can buy me a coffee at https://ko-fi.com/fedithing or become a patron at https://liberapay.com/FediThing Maintained by @FediThing , banner artwork is by @posiputt 🎂 Account originally joined mstdn.social on 16th Nov 2020"
+  },
+  {
+   "rank": 6,
+   "name": "Ars Technica",
+   "username": "arstechnica",
+   "webfinger": "@arstechnica@mastodon.social",
+   "url": "https://mastodon.social/@arstechnica",
+   "avatar": "assets/fedidb/arstechnica-mastodon.social.png",
+   "followers": 234360,
+   "bio": "Original news, reviews, analysis of tech trends, and expert advice on the most fundamental aspects of tech. Official Ars Technica account. 🟠"
+  },
+  {
+   "rank": 7,
+   "name": "Jan Böhmermann 🤨",
+   "username": "janboehm",
+   "webfinger": "@janboehm@edi.social",
+   "url": "https://edi.social/@janboehm",
+   "avatar": "assets/fedidb/janboehm-edi.social.jpg",
+   "followers": 212911,
+   "bio": "(Parody) // 🇪🇺 / from the motherland of fun and laughter / ZDF Magazin Royale / fest & flauschig bei Spotify / hotline +49 30 959997666 / ❤️✊😉"
+  },
+  {
+   "rank": 8,
+   "name": "Taylor Lorenz",
+   "username": "taylorlorenz",
+   "webfinger": "@taylorlorenz@mastodon.social",
+   "url": "https://mastodon.social/@taylorlorenz",
+   "avatar": "assets/fedidb/taylorlorenz-mastodon.social.png",
+   "followers": 189270,
+   "bio": "Technology and online culture journalist and content creator. I write User Magazine, a newsletter about how the internet is reshaping politics, culture, and business. https://www.usermag.co"
+  },
+  {
+   "rank": 9,
+   "name": "ProPublica",
+   "username": "ProPublica",
+   "webfinger": "@ProPublica@newsie.social",
+   "url": "https://newsie.social/@ProPublica",
+   "avatar": "assets/fedidb/propublica-newsie.social.png",
+   "followers": 188818,
+   "bio": "The official Mastodon page for ProPublica. Pursuing stories with moral force."
+  },
+  {
+   "rank": 10,
+   "name": "stux⚡️",
+   "username": "stux",
+   "webfinger": "@stux@mstdn.social",
+   "url": "https://mstdn.social/@stux",
+   "avatar": "assets/fedidb/stux-mstdn.social.png",
+   "followers": 167564,
+   "bio": "From the Netherlands 🇳🇱 Social media needs to be fun, safe and secure again. Our team and I are working hard to keep that possible here for you♥️"
+  },
+  {
+   "rank": 11,
+   "name": "European Commission",
+   "username": "EUCommission",
+   "webfinger": "@EUCommission@ec.social-network.europa.eu",
+   "url": "https://ec.social-network.europa.eu/@EUCommission",
+   "avatar": "assets/fedidb/eucommission-ec.social-network.europa.eu.png",
+   "followers": 164719,
+   "bio": "News and information from the European Commission. A project to foster our presence in the fediverse and support our commitment to European social media platforms based on open source technology. 🇪🇺 Official Mastodon account as verified by the official EU domain in our server’s address ( https://europa.eu )."
+  },
+  {
+   "rank": 12,
+   "name": "Der Postillon 📯",
+   "username": "derpostillon",
+   "webfinger": "@derpostillon@mastodon.social",
+   "url": "https://mastodon.social/@derpostillon",
+   "avatar": "assets/fedidb/derpostillon-mastodon.social.png",
+   "followers": 156535,
+   "bio": "Ehrliche Nachrichten - unabhängig, schnell, seit 1845"
+  },
+  {
+   "rank": 13,
+   "name": "Molly White",
+   "username": "molly0xfff",
+   "webfinger": "@molly0xfff@hachyderm.io",
+   "url": "https://hachyderm.io/@molly0xfff",
+   "avatar": "assets/fedidb/molly0xfff-hachyderm.io.jpg",
+   "followers": 134272,
+   "bio": "crypto researcher & critic, software engineer, wikipedian • @web3isgreat creator • newsletter: https://www.citationneeded.news/ she/her • :QueerCat_Bisexual:"
+  },
+  {
+   "rank": 14,
+   "name": "dansup",
+   "username": "dansup",
+   "webfinger": "@dansup@pixelfed.social",
+   "url": "https://pixelfed.social/dansup",
+   "avatar": "assets/fedidb/dansup-pixelfed.social.jpg",
+   "followers": 125334,
+   "bio": "Hi, I'm the developer behind @Pixelfed ! #pixelfed #photography #nature #dogs #fedi22 #dev"
+  },
+  {
+   "rank": 15,
+   "name": "War and Peas 🧿",
+   "username": "warandpeas",
+   "webfinger": "@warandpeas@mastodon.social",
+   "url": "https://mastodon.social/@warandpeas",
+   "avatar": "assets/fedidb/warandpeas-mastodon.social.jpg",
+   "followers": 123798,
+   "bio": "Comics"
+  },
+  {
+   "rank": 16,
+   "name": "nixCraft 🐧",
+   "username": "nixCraft",
+   "webfinger": "@nixCraft@mastodon.social",
+   "url": "https://mastodon.social/@nixCraft",
+   "avatar": "assets/fedidb/nixcraft-mastodon.social.jpg",
+   "followers": 122945,
+   "bio": "Enjoy Linux & Unix-like systems, open-source software, and programming? Into Sysadmin & DevOps? Follow us to make the most of your IT career! Discover new tools, IT news, and apps daily, plus a dose of humor."
+  },
+  {
+   "rank": 17,
+   "name": "Electronic Frontier Foundation",
+   "username": "eff",
+   "webfinger": "@eff@mastodon.social",
+   "url": "https://mastodon.social/@eff",
+   "avatar": "assets/fedidb/eff-mastodon.social.png",
+   "followers": 121892,
+   "bio": "We're the Electronic Frontier Foundation. We're a nonprofit that fights for your privacy and free speech online. Find all of EFF's social media accounts at eff.org/social."
+  },
+  {
+   "rank": 18,
+   "name": "BrianKrebs",
+   "username": "briankrebs",
+   "webfinger": "@briankrebs@infosec.exchange",
+   "url": "https://infosec.exchange/@briankrebs",
+   "avatar": "assets/fedidb/briankrebs-infosec.exchange.png",
+   "followers": 118097,
+   "bio": "Independent investigative journalist. Covers cybercrime, security, privacy. Author of 'Spam Nation,' a NYT bestseller. Former Washington Post reporter, '95-'09. Signal: briankrebs.07 krebsonsecurity @ gmail .com Linkedin: https://www.linkedin.com/in/bkrebs"
+  },
+  {
+   "rank": 19,
+   "name": "Auschwitz Memorial",
+   "username": "auschwitzmuseum",
+   "webfinger": "@auschwitzmuseum@mastodon.world",
+   "url": "https://mastodon.world/@auschwitzmuseum",
+   "avatar": "assets/fedidb/auschwitzmuseum-mastodon.world.jpg",
+   "followers": 115166,
+   "bio": "Former German Nazi concentration & extermination camp Auschwitz. Official account at Mastodon. You can also find us on: FB: http://facebook.com/auschwitzmemorial IN: http://instagram.com/auschwitzmemorial TT: http://twitter.com/AuschwitzMuseum #museum #memorial #NeverForget #NeverAgainIsNow #histodons #fedi22 #Remember #facts Themes: #Auschwitz #Holocaust #Shoah #antisemitism #WorldWar2 #ww2 #memory #history #Nazis #genocide #museums"
+  },
+  {
+   "rank": 20,
+   "name": "Ivory by Tapbots",
+   "username": "ivory",
+   "webfinger": "@ivory@tapbots.social",
+   "url": "https://tapbots.social/@ivory",
+   "avatar": "assets/fedidb/ivory-tapbots.social.png",
+   "followers": 113081,
+   "bio": "A Mastodon Client for iOS & Mac. We try our best to answer questions here, but sometimes are unable to. We generally don’t see mentions on weekends and holidays. Get stickers and other Ivory/Tapbots goods here: https://cottonbureau.com/people/tapbots"
+  }
+ ]
+}
