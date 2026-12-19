@@ -15,6 +15,7 @@ const platform = getPlatform();
 const f7params = {
   name: "Paper",
   theme: platform === "ios" ? ("ios" as const) : ("md" as const),
+  colors: { primary: "#6364ff" },
   routes,
 };
 

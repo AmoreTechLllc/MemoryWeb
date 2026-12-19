@@ -1,15 +1,14 @@
-/* Framework7's CSS goes in the lowest layer, so our Tailwind classes always win over it */
-@layer framework7, theme, base, components, utilities;
+/* Framework7 sits above Tailwind's reset (base), or the reset strips its components' spacing.
+   Our Tailwind classes (utilities) still win over it. */
+@layer theme, base, framework7, components, utilities;
 @import "framework7/css/bundle" layer(framework7);
 @import "tailwindcss";
 @import "./typeScale.css";
 
-@layer base {
-  /* Framework7 makes every button 100% wide. Ours size themselves. */
-  button {
-    width: auto;
-  }
+/* dark: classes follow the theme picked in Paper, not the device setting */
+@custom-variant dark (&:where(.dark, .dark *));
 
+@layer components {
   /* Framework7 paints its own page colours. Use ours instead. */
   .page,
   .page-content,
@@ -27,6 +26,26 @@
   .edge-to-edge-screen,
   .edge-to-edge-screen > .page-content {
     background-color: var(--surface);
+  }
+
+  /* Framework7 makes every button 100% wide and gives paragraphs margins. Ours set their own. */
+  button:not(.button) {
+    width: auto;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  /* Tailwind's `block` and Framework7's <Block> share this class name. Tailwind's meaning wins,
+     so don't use <Block>. */
+  .block {
+    position: static;
+    z-index: auto;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
   }
 }
 
@@ -109,29 +128,6 @@ html[data-label-floor="on"] [class*="text-[8px]"], html[data-label-floor="on"] [
 }
 
 /* Dark theme (Velvet Black) */
-.dim {
-  --bg: #191c22;
-  --surface: #242830;
-  --ink: #f3f1ed;
-  --ink2: #b3b4ba;
-  --rule: #3b414c;
-  --hair: #2e333c;
-  --chip: #30353f;
-  --tint: #20242c;
-  --bar: #20242b;
-  --bar-ios: rgba(25, 28, 34, 0.88);
-  --kbplate: #292d36;
-  --key: #343943;
-  --keyalt: #252932;
-  --accent-ico: color-mix(in oklab, var(--accent) 55%, var(--ink));
-  --glass-bg: rgba(36, 40, 48, 0.6);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --pill-ios: rgba(255, 255, 255, 0.12);
-  --pill-md: rgba(241, 237, 230, 0.12);
-  --follow: oklch(0.78 0.132 150);
-  --pending: oklch(0.82 0.135 72);
-}
-
 .dark {
   --bg: #101114;
   --surface: #131418;
@@ -157,6 +153,32 @@ html[data-label-floor="on"] [class*="text-[8px]"], html[data-label-floor="on"] [
   --pending: oklch(0.82 0.135 72);
   --follow-bg: color-mix(in oklab, var(--follow) 24%, transparent);
   --pending-bg: color-mix(in oklab, var(--pending) 24%, transparent);
+}
+
+/* Dim theme. Sits on top of .dark, so it must come after it. */
+.dim {
+  --bg: #191c22;
+  --surface: #242830;
+  --ink: #f3f1ed;
+  --ink2: #b3b4ba;
+  --rule: #3b414c;
+  --hair: #2e333c;
+  --chip: #30353f;
+  --tint: #20242c;
+  --bar: #20242b;
+  --bar-ios: rgba(25, 28, 34, 0.88);
+  --kbplate: #292d36;
+  --key: #343943;
+  --keyalt: #252932;
+  --accent-ico: color-mix(in oklab, var(--accent) 55%, var(--ink));
+  --glass-bg: rgba(36, 40, 48, 0.6);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --pill-ios: rgba(255, 255, 255, 0.12);
+  --pill-md: rgba(241, 237, 230, 0.12);
+  --follow: oklch(0.78 0.132 150);
+  --pending: oklch(0.82 0.135 72);
+  --follow-bg: color-mix(in oklab, var(--follow) 13%, transparent);
+  --pending-bg: color-mix(in oklab, var(--pending) 13%, transparent);
 }
 
 /* Lets you write classes like bg-bg, text-ink, border-rule */

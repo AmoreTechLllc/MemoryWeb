@@ -1,0 +1,52 @@
+/* Paper's look on Framework7's components. See docs/framework7-spec.md. */
+.framework7-root {
+  --f7-theme-color: var(--accent);
+  --f7-text-color: var(--ink);
+  --f7-bars-bg-color: var(--bg);
+  --f7-bars-text-color: var(--ink);
+  --f7-bars-link-color: var(--ink);
+  --f7-bars-border-color: var(--rule);
+  --f7-navbar-title-font-weight: 600;
+  --f7-list-item-border-color: var(--hair);
+  --f7-list-item-footer-text-color: var(--ink2);
+  --f7-list-item-after-text-color: var(--ink2);
+  --f7-toggle-active-bg-color: var(--accent);
+  --f7-toggle-inactive-bg-color: var(--rule);
+  --f7-sheet-bg-color: var(--surface);
+  --f7-panel-bg-color: var(--surface);
+  --f7-dialog-bg-color: var(--surface);
+  --f7-dialog-text-color: var(--ink);
+  --f7-actions-bg-color: var(--surface);
+  --f7-actions-button-text-color: var(--ink);
+  --f7-toast-bg-color: var(--ink);
+  --f7-toast-text-color: var(--bg);
+  --f7-searchbar-input-bg-color: var(--chip);
+  --f7-searchbar-placeholder-color: var(--ink2);
+  --f7-message-sent-bg-color: var(--accent);
+  --f7-message-received-bg-color: var(--chip);
+  --f7-message-received-text-color: var(--ink);
+  --f7-badge-bg-color: #c8412a;
+  --f7-fab-bg-color: var(--accent);
+  --f7-fab-text-color: #fffefb;
+  --f7-segmented-strong-bg-color: var(--chip);
+}
+
+.ios .framework7-root {
+  --f7-sheet-border-radius: 34px;
+  --f7-sheet-push-border-radius: 34px;
+  --f7-glass-bg-color: var(--glass-bg);
+  --f7-tabbar-link-active-color: var(--accent-ico);
+  --f7-tabbar-link-inactive-color: var(--ink2);
+}
+
+.md .framework7-root {
+  --f7-sheet-border-radius: 28px;
+  --f7-sheet-push-border-radius: 28px;
+  --f7-input-item-bg-color: var(--chip);
+  --f7-tabbar-link-active-color: var(--ink);
+  --f7-tabbar-link-inactive-color: var(--ink2);
+  --f7-tabbar-link-active-icon-bg-color: var(--pill-md);
+  --f7-tabbar-icons-height: 66px;
+  --f7-toolbar-bg-color: var(--bar);
+  --f7-toggle-active-border-color: var(--accent);
+}
