@@ -89,6 +89,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const checkingCode = useRef(false);
   // Preference saves run one after another, so a later choice is never overwritten by an earlier save.
   const preferenceSaves = useRef<Promise<unknown>>(Promise.resolve());
+  const safetySaves = useRef<Promise<unknown>>(Promise.resolve());
   const [language, setLanguage] = useState("English");
   const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
   const [suggestionResult, setSuggestionResult] = useState<{ key: string; accounts: FollowableSuggestion[]; failed: boolean } | null>(null);
@@ -189,7 +190,13 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   // Saving never holds the person up; a failure is shown and every choice can be changed in Settings later.
   const saveChoices = (withSafety: boolean) => {
     const saves: Promise<unknown>[] = [savePreferencesInOrder(preferencesPayload())];
-    if (withSafety) saves.push(saveSafetyChoices({ sensitiveMedia: mediaMode, keywordFilters }));
+    if (withSafety) {
+      // Queued like preference saves: going back and changing the choice can't be undone by an older save.
+      const choices = { sensitiveMedia: mediaMode, keywordFilters };
+      const save = safetySaves.current.catch(() => undefined).then(() => saveSafetyChoices(choices));
+      safetySaves.current = save;
+      saves.push(save);
+    }
     void Promise.allSettled(saves).then((results) => {
       const first = results[0];
       const hashtagsMissed = first?.status === "fulfilled" && (first.value as { hashtagsFollowed?: boolean | null })?.hashtagsFollowed === false;
@@ -615,7 +622,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               <section className="mb-5 flex flex-col gap-3 rounded-[14px] bg-surface p-4">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1"><p className="font-serif text-[20px] font-medium tracking-[-0.01em]">{feedMeterLabel}{feedFollowCount > 0 && ` · ${feedFollowCount} following`}</p><p className="mt-0.5 text-[13px] leading-[1.4] text-ink2">{feedMeterSub}</p></div>
-                  {canFollowAllSuggested && suggestions.length > 0 && <button type="button" onClick={() => setSelectedPeople(suggestions.map((person) => person.actorUri))} className="shrink-0 rounded-full border border-accent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-accent">Follow all</button>}
+                  {canFollowAllSuggested && suggestions.length > 0 && <button type="button" onClick={() => setSelectedPeople([...new Set([...followedPeople, ...suggestions.map((person) => person.actorUri)])])} className="shrink-0 rounded-full border border-accent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-accent">Follow all</button>}
                 </div>
                 <div className="flex gap-1" role="progressbar" aria-label="Timeline activity" aria-valuemin={0} aria-valuemax={3} aria-valuenow={feedLevel}>{[0, 1, 2].map((level) => <span key={level} className={`h-1 flex-1 rounded-full ${level < feedLevel ? "bg-accent" : "bg-rule"}`} />)}</div>
               </section>
@@ -627,10 +634,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
                 {suggestions.map((person) => {
                   const label = person.name || person.handle || new URL(person.actorUri).hostname;
                   const selected = selectedPeople.includes(person.actorUri);
-                  return <button key={person.actorUri} type="button" aria-pressed={selected} onClick={() => toggle(person.actorUri, selectedPeople, setSelectedPeople)} className={`${choiceClass} min-h-[54px] ${selected ? "border-accent" : ""}`}>
+                  // A follow already sent can't be taken back here (onboarding has no unfollow), so it stays on.
+                  const alreadyFollowed = followedPeople.includes(person.actorUri);
+                  return <button key={person.actorUri} type="button" aria-pressed={selected} disabled={alreadyFollowed} onClick={() => toggle(person.actorUri, selectedPeople, setSelectedPeople)} className={`${choiceClass} min-h-[54px] ${selected ? "border-accent" : ""}`}>
                     <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-chip font-serif font-semibold">{person.avatarUrl ? <img src={person.avatarUrl} alt="" className="h-full w-full object-cover"/> : label.split(" ").map((part) => part[0]).join("").slice(0, 2)}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{label}</span>{(person.handle || person.note) && <span className="block truncate text-[12px] text-ink2">{person.note || person.handle}</span>}</span>
-                    <span className="text-[12px] font-semibold text-accent">{selected ? "Following" : "Follow"}</span>
+                    <span className="text-[12px] font-semibold text-accent">{alreadyFollowed ? "Followed" : selected ? "Following" : "Follow"}</span>
                   </button>;
                 })}
                 {suggestions.length > 0 && <p className="mt-3 text-center text-[13px] text-ink2">Your timeline starts with {selectedPeople.length} follows.</p>}
