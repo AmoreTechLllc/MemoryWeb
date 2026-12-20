@@ -61,7 +61,9 @@ export function confirmEmailCode(code: string) {
 }
 
 export function saveOnboardingPreferences(preferences: OnboardingPreferences) {
-  return apiRequest<OnboardingPreferences & { completedAt: string | null }>("onboarding/preferences", {
+  // hashtagsFollowed: true when the interests' hashtags were followed, false when the Pod didn't take them
+  // (the next save with the yes tries again), null when there were none to follow.
+  return apiRequest<OnboardingPreferences & { completedAt: string | null; hashtagsFollowed?: boolean | null }>("onboarding/preferences", {
     method: "PUT",
     body: JSON.stringify(preferences),
   });

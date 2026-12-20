@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
 import { signIn, signUp } from "../../lib/api/auth";
@@ -83,6 +83,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   // The person's answer to following their interests' hashtags, for the interests they saw when asked.
   const [tagConsent, setTagConsent] = useState<{ key: string; follow: boolean } | null>(null);
   const [tagConsentOpen, setTagConsentOpen] = useState(false);
+  // Where the person goes once they answer the hashtag question: on from the interests step, or on from the feed step.
+  const [tagConsentFrom, setTagConsentFrom] = useState<"interests" | "feed">("interests");
+  // A code check in flight: the auto-check and the Verify button never send the same code twice.
+  const checkingCode = useRef(false);
+  // Preference saves run one after another, so a later choice is never overwritten by an earlier save.
+  const preferenceSaves = useRef<Promise<unknown>>(Promise.resolve());
   const [language, setLanguage] = useState("English");
   const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
   const [suggestionResult, setSuggestionResult] = useState<{ key: string; accounts: FollowableSuggestion[]; failed: boolean } | null>(null);
@@ -115,7 +121,11 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const suggestions = currentResult?.accounts ?? [];
   const suggestionsState = !suggestionKey ? "ready" : !currentResult ? "loading" : currentResult.failed ? "failed" : "ready";
   const interestTags = [...new Set(selectedInterests.flatMap((id) => interestOptions?.find((item) => item.id === id)?.tags ?? []))];
-  const answerTagConsent = (follow: boolean) => { setTagConsent({ key: suggestionKey, follow }); setTagConsentOpen(false); setStep("home"); };
+  const answerTagConsent = (follow: boolean) => {
+    setTagConsent({ key: suggestionKey, follow });
+    setTagConsentOpen(false);
+    if (tagConsentFrom === "feed") { followSelected(); setStep("safety"); } else setStep("home");
+  };
   const canFollowAllSuggested = suggestions.some((person) => !selectedPeople.includes(person.actorUri));
 
   useEffect(() => {
@@ -168,12 +178,22 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     },
   });
 
+  // Queued behind any earlier preference save, so the last choices made are the ones kept.
+  const savePreferencesInOrder = (preferences: OnboardingPreferences) => {
+    const save = preferenceSaves.current.catch(() => undefined).then(() => saveOnboardingPreferences(preferences));
+    preferenceSaves.current = save;
+    return save;
+  };
+  const hashtagNotice = "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next.";
+
   // Saving never holds the person up; a failure is shown and every choice can be changed in Settings later.
   const saveChoices = (withSafety: boolean) => {
-    const saves: Promise<unknown>[] = [saveOnboardingPreferences(preferencesPayload())];
+    const saves: Promise<unknown>[] = [savePreferencesInOrder(preferencesPayload())];
     if (withSafety) saves.push(saveSafetyChoices({ sensitiveMedia: mediaMode, keywordFilters }));
     void Promise.allSettled(saves).then((results) => {
-      setSaveNotice(results.some((result) => result.status === "rejected") ? "Some of your choices didn’t save. You can set them again in Settings." : "");
+      const first = results[0];
+      const hashtagsMissed = first?.status === "fulfilled" && (first.value as { hashtagsFollowed?: boolean | null })?.hashtagsFollowed === false;
+      setSaveNotice(results.some((result) => result.status === "rejected") ? "Some of your choices didn’t save. You can set them again in Settings." : hashtagsMissed ? hashtagNotice : "");
     });
   };
 
@@ -206,8 +226,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const afterNotify = (off: boolean) => {
     const next = off ? { replies: false, followers: false, requests: false, likes: false } : notificationPrefs;
     if (off) turnNotificationsOff();
-    void saveOnboardingPreferences({ ...preferencesPayload(), notifications: next })
-      .then(() => setSaveNotice(""))
+    void savePreferencesInOrder({ ...preferencesPayload(), notifications: next })
+      .then((saved) => setSaveNotice(saved?.hashtagsFollowed === false ? hashtagNotice : ""))
       .catch(() => setSaveNotice("Your notification choices didn’t save. You can set them again in Settings."));
     setStep("touches");
   };
@@ -217,6 +237,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     setHandle(""); setPassword(""); setEmail(""); setNewPassword(""); setUsername(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setPhotoFile(null); setHeaderFile(null); setCode("");
     setCodeStatus("idle"); setCodeMessage(""); setMaskedEmail("");
     setLanguage("English"); setSelectedRegions([]); setSelectedInterests([]); setSelectedPeople([]); setFollowedPeople([]); setSuggestionResult(null); setSaveNotice("");
+    setTagConsent(null); setTagConsentOpen(false); setTagConsentFrom("interests");
     setNotificationPrefs({ replies: true, followers: true, requests: false, likes: false });
     setMediaMode("blur"); setWarningMode("collapsed"); setKeywordFilters([]); setKeywordDraft("");
     setSafetyPrefs({ approveFollowers: false, followBack: true, quiet: false, directMessages: false, quotePosts: true });
@@ -266,7 +287,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     }
   };
   const submitCode = async () => {
-    if (code.length !== 6 || codeStatus === "checking") return;
+    if (code.length !== 6 || checkingCode.current) return;
+    checkingCode.current = true;
     setCodeStatus("checking");
     setCodeMessage("");
     try {
@@ -280,6 +302,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       setCode("");
       setCodeStatus("failed");
       setCodeMessage(errorText(error, "That code didn’t work. Try again."));
+    } finally {
+      checkingCode.current = false;
     }
   };
   const submitSignUp = async () => {
@@ -340,7 +364,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     verify: `Enter the 6-digit code sent to ${maskedEmail || email || "your email"}.`,
     profile: "Your photo, header, name and bio make up your profile. Your name and handle appear next to everything you post.",
     interests: "Paper uses your topics, language and region to suggest people to follow.", feed: selectedInterests.length ? "People suggested for your interests. You can unfollow anyone later." : "Pick a few topics. Suggestions update as you go.",
-    safety: "Decide what reaches you and who can reach you. These apply across networks.", notify: "Choose what Paper may tell you about. Your phone asks for permission next.", touches: "Pick how Paper looks. You can change it later in Settings.",
+    safety: "Decide what reaches you and who can reach you.", notify: "Choose what Paper may tell you about. Your phone asks for permission next.", touches: "Pick how Paper looks. You can change it later in Settings.",
     done: mode === "new" ? "Your account is ready. Your posts reach the ATmosphere and the fediverse." : `Signed in as ${handle}. Your timeline is ready.`,
   };
 
@@ -360,14 +384,18 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       case "signin": continueSignIn(); break;
       case "password": void submitSignIn(); break;
       case "interests":
-        if (selectedInterests.length && interestTags.length && tagConsent?.key !== suggestionKey) setTagConsentOpen(true);
+        if (selectedInterests.length && interestTags.length && tagConsent?.key !== suggestionKey) { setTagConsentFrom("interests"); setTagConsentOpen(true); }
         else setStep("home");
         break;
       case "home": setStep("profile"); break;
       case "profile": setStep("account"); break;
       case "account": void submitSignUp(); break;
       case "verify": void submitCode(); break;
-      case "feed": followSelected(); setStep("safety"); break;
+      case "feed":
+        // Topics picked here get the same hashtag question as on the interests step.
+        if (selectedInterests.length && interestTags.length && tagConsent?.key !== suggestionKey) { setTagConsentFrom("feed"); setTagConsentOpen(true); }
+        else { followSelected(); setStep("safety"); }
+        break;
       case "safety": saveChoices(true); setStep("notify"); break;
       case "notify":
         if (Object.values(notificationPrefs).some(Boolean)) setNotificationPrompt(true);
@@ -626,10 +654,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               <section className="flex flex-col gap-1 rounded-[14px] bg-surface p-4"><p className="mb-1 text-[13px] font-semibold">Requests</p>
                 <label className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs.approveFollowers} onChange={(event) => setSafetyPrefs((current) => ({ ...current, approveFollowers: event.target.checked }))} className="accent-accent"/><span>Approve new followers</span></label>
                 {safetyPrefs.approveFollowers && <label className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs.followBack} onChange={(event) => setSafetyPrefs((current) => ({ ...current, followBack: event.target.checked }))} className="accent-accent"/><span>Follow back when I approve</span></label>}
+                <p className="text-[12px] leading-[1.4] text-ink2">Follower approval is saved now and switches on in a later update.</p>
                 <p className="border-t border-rule pt-3 text-[12px] leading-[1.4] text-ink2">Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account, and block or mute anyone from the post menu.</p>
               </section>
               <section className="flex flex-col gap-1 rounded-[14px] bg-surface p-4"><p className="mb-1 text-[13px] font-semibold">Who can reach you</p>
                 {([["quiet", "Filter notifications from accounts newer than 30 days"], ["directMessages", "Only people you follow can message you"], ["quotePosts", "Let people quote your posts"]] as const).map(([key, label]) => <label key={key} className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs[key]} onChange={(event) => setSafetyPrefs((current) => ({ ...current, [key]: event.target.checked }))} className="accent-accent"/><span>{label}</span></label>)}
+                <p className="text-[12px] leading-[1.4] text-ink2">Message and quote limits are saved now and switch on in a later update.</p>
               </section>
             </div>}
             {step === "notify" && <div className="flex flex-col gap-2">
