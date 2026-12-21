@@ -52,9 +52,11 @@ function load(accountId: number) {
   earlyAsks.clear();
   resolved.clear();
   publish();
+  // Only the newest load may publish: switching A to B and back to A starts a new load for A.
+  const loadGeneration = generation;
   const request: Promise<void> = apiRequest<ApiBookmark[]>("bookmarks")
     .then((rows) => {
-      if (loadedFor !== accountId || !Array.isArray(rows)) return;
+      if (loadGeneration !== generation || !Array.isArray(rows)) return;
       const next = new Map<string, string>();
       // The API lists oldest first.
       for (const row of [...rows].reverse()) {
@@ -78,7 +80,7 @@ function load(accountId: number) {
     })
     .catch(() => {
       // Signed out or unreachable: the bookmark buttons start empty and the next account change tries again.
-      if (loadedFor === accountId) loadedFor = null;
+      if (loadGeneration === generation) loadedFor = null;
     })
     .finally(() => {
       // Only this account's own list ends its wait; an older account's late answer leaves the newer wait in place.
