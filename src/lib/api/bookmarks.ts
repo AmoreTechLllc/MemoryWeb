@@ -48,6 +48,7 @@ function load(accountId: number) {
   generation += 1;
   saved = new Map();
   confirmed.clear();
+  latestAsk.clear();
   resolved.clear();
   publish();
   loading = apiRequest<ApiBookmark[]>("bookmarks")
@@ -59,11 +60,18 @@ function load(accountId: number) {
         const uri = row.atUri ?? row.objectUri;
         if (uri) {
           next.set(uri, row.source);
+          // A request that went through since the list was asked for knows better than the list.
           if (!confirmed.has(uri)) confirmed.set(uri, true);
         }
       }
-      // Keep anything saved while the list was loading.
-      for (const [uri, source] of saved) if (!next.has(uri)) next.set(uri, source);
+      // A post saved or unsaved while the list was loading keeps what the user chose, not the list's older answer.
+      for (const uri of latestAsk.keys()) {
+        if (saved.has(uri)) {
+          if (!next.has(uri)) next.set(uri, saved.get(uri) ?? "activitypods");
+        } else {
+          next.delete(uri);
+        }
+      }
       saved = next;
       publish();
     })

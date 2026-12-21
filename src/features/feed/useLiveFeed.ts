@@ -11,6 +11,8 @@ export type LiveFeedState = {
   loadingMore: boolean;
   error?: string;
   moreError?: string;
+  /** Which request moreError came from, so Try again repeats that one: a pull to refresh, or the next page. */
+  moreErrorFrom?: "refresh" | "more";
 };
 
 const LOADING: LiveFeedState = { status: "loading", posts: [], cursor: null, loadingMore: false };
@@ -70,7 +72,7 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
     if (!tab || !key || !current || current.status !== "ready" || !current.cursor || inFlight.current.has(key)) return;
     const cursor = current.cursor;
     inFlight.current.add(key);
-    setFeeds((all) => ({ ...all, [key]: { ...all[key], loadingMore: true, moreError: undefined } }));
+    setFeeds((all) => ({ ...all, [key]: { ...all[key], loadingMore: true, moreError: undefined, moreErrorFrom: undefined } }));
     fetchFeedPage(tab, cursor)
       .then((page) => {
         setFeeds((all) => {
@@ -85,7 +87,7 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
           ...all,
           [key]: isSignedOut(error)
             ? { ...LOADING, status: "signed-out", error: feedErrorText(error) }
-            : { ...all[key], loadingMore: false, moreError: feedErrorText(error) },
+            : { ...all[key], loadingMore: false, moreError: feedErrorText(error), moreErrorFrom: "more" },
         }));
       })
       .finally(() => inFlight.current.delete(key));
@@ -106,7 +108,7 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
       .catch((error: unknown) => {
         setFeeds((all) => {
           const state = all[key];
-          if (!isSignedOut(error) && state?.status === "ready") return { ...all, [key]: { ...state, moreError: feedErrorText(error) } };
+          if (!isSignedOut(error) && state?.status === "ready") return { ...all, [key]: { ...state, moreError: feedErrorText(error), moreErrorFrom: "refresh" } };
           return { ...all, [key]: { ...LOADING, status: isSignedOut(error) ? "signed-out" : "error", error: feedErrorText(error) } };
         });
       })

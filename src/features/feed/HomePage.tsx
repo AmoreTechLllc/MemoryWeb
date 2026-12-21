@@ -161,7 +161,7 @@ export default function HomePage() {
           ) : liveState.moreError ? (
             <div className="flex flex-col items-center gap-2">
               <p className="text-[13px] text-ink2">{liveState.moreError}</p>
-              <button type="button" onClick={liveState.cursor ? loadMore : () => refresh()} className="rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink">Try again</button>
+              <button type="button" onClick={liveState.moreErrorFrom === "more" && liveState.cursor ? loadMore : () => refresh()} className="rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink">Try again</button>
             </div>
           ) : liveState.cursor ? (
             <button type="button" onClick={loadMore} className="rounded-full border border-rule px-4 py-2 text-[13px] font-semibold text-ink">Load more</button>
