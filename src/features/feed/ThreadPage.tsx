@@ -382,6 +382,8 @@ type LiveThreadState = {
   loadingMore: boolean;
   error?: string;
   moreError?: string;
+  /** Which request moreError came from, so Try again repeats that one: a first-page read, or older replies. */
+  moreErrorFrom?: "refresh" | "more";
 };
 
 function mergeReplies(first: Reply[], rest: Reply[]) {
@@ -408,12 +410,13 @@ function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThread
     pages: keepOlder ? state.pages : 1,
     refreshing: page.refreshing,
     error: undefined,
+    ...(state.moreErrorFrom === "refresh" ? { moreError: undefined, moreErrorFrom: undefined } : {}),
   };
 }
 
-function threadError(state: LiveThreadState, error: unknown): LiveThreadState {
+function threadError(state: LiveThreadState, error: unknown, from: "refresh" | "more"): LiveThreadState {
   if (error instanceof MemoryApiRequestError && error.status === 401) return { ...state, status: "signed-out", loadingMore: false };
-  return state.status === "ready" ? { ...state, moreError: feedErrorText(error), loadingMore: false } : { ...state, status: "error", error: feedErrorText(error), loadingMore: false };
+  return state.status === "ready" ? { ...state, moreError: feedErrorText(error), moreErrorFrom: from, loadingMore: false } : { ...state, status: "error", error: feedErrorText(error), loadingMore: false };
 }
 
 function initialThreadState(uri: string): LiveThreadState {
@@ -456,7 +459,7 @@ function useLiveThread(uri: string, accountId: number | null) {
         }
       })
       .catch((error: unknown) => {
-        if (!cancelled) setState((current) => threadError(current, error));
+        if (!cancelled) setState((current) => threadError(current, error, "refresh"));
       });
     return () => {
       cancelled = true;
@@ -468,7 +471,7 @@ function useLiveThread(uri: string, accountId: number | null) {
     if (inFlight.current || !state.cursor) return;
     const cursor = state.cursor;
     inFlight.current = true;
-    setState((current) => ({ ...current, loadingMore: true, moreError: undefined }));
+    setState((current) => ({ ...current, loadingMore: true, moreError: undefined, moreErrorFrom: undefined }));
     fetchThreadPage(uri, cursor)
       .then((page) => {
         setState((current) => current.cursor !== cursor ? { ...current, loadingMore: false } : {
@@ -479,7 +482,7 @@ function useLiveThread(uri: string, accountId: number | null) {
           loadingMore: false,
         });
       })
-      .catch((error: unknown) => setState((current) => threadError(current, error)))
+      .catch((error: unknown) => setState((current) => threadError(current, error, "more")))
       .finally(() => {
         inFlight.current = false;
       });
@@ -491,10 +494,10 @@ function useLiveThread(uri: string, accountId: number | null) {
       return;
     }
     inFlight.current = true;
-    setState((current) => (current.status === "ready" ? { ...current, moreError: undefined } : { ...current, status: "loading", error: undefined }));
+    setState((current) => (current.status === "ready" ? { ...current, moreError: undefined, moreErrorFrom: undefined } : { ...current, status: "loading", error: undefined }));
     fetchThreadPage(uri)
       .then((page) => setState((current) => withFirstPage(current, page)))
-      .catch((error: unknown) => setState((current) => threadError(current, error)))
+      .catch((error: unknown) => setState((current) => threadError(current, error, "refresh")))
       .finally(() => {
         inFlight.current = false;
         done?.();
@@ -521,7 +524,7 @@ function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
             loading: state.loadingMore || (state.status === "loading" && state.replies.length === 0),
             // A failed first page (the post itself shown from the feed's copy) offers Try again too.
             error: state.moreError ?? (state.status === "error" ? state.error ?? "Can't load the replies." : undefined),
-            onLoadMore: (state.moreError && !state.cursor) || state.status === "error" ? () => refresh() : loadMore,
+            onLoadMore: state.status === "error" || (state.moreError && (state.moreErrorFrom !== "more" || !state.cursor)) ? () => refresh() : loadMore,
           }}
         />
       ) : state.status === "loading" ? (
