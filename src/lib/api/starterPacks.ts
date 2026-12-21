@@ -64,18 +64,27 @@ export async function viewStarterPack(uri: string) {
   return result.data;
 }
 
-/** What to show for a pack's people, 50 at a time; someone who can't be shown just now is left out. */
+/**
+ * What to show for a pack's people, 50 at a time. A batch that fails doesn't take the others with it: its ids come
+ * back in `missing`, so the screen can say so and ask again for just those.
+ */
 export async function packPeople(ids: string[]) {
   const unique = [...new Set(ids)];
   const people: PackPerson[] = [];
+  const missing: string[] = [];
   for (let start = 0; start < unique.length; start += PEOPLE_BATCH) {
-    const result = await apiRequest<{ data: PackPerson[] }>("starter-packs/people", {
-      method: "POST",
-      body: JSON.stringify({ accounts: unique.slice(start, start + PEOPLE_BATCH) }),
-    });
-    people.push(...(Array.isArray(result.data) ? result.data : []));
+    const batch = unique.slice(start, start + PEOPLE_BATCH);
+    try {
+      const result = await apiRequest<{ data: PackPerson[] }>("starter-packs/people", {
+        method: "POST",
+        body: JSON.stringify({ accounts: batch }),
+      });
+      people.push(...(Array.isArray(result.data) ? result.data : []));
+    } catch {
+      missing.push(...batch);
+    }
   }
-  return people;
+  return { people, missing };
 }
 
 /** Public packs about the saved interests (or the ones given), from curators who asked to be found. */

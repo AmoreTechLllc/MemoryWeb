@@ -91,6 +91,8 @@ function Header({ onBack, title, right }: { onBack: () => void; title?: string; 
 function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
   const [pack, setPack] = useState<StarterPackView | null>(null);
   const [people, setPeople] = useState<Map<string, PackPerson>>(new Map());
+  const [missing, setMissing] = useState<string[]>([]);
+  const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("People");
   const [followed, setFollowed] = useState<Set<string>>(new Set());
@@ -107,12 +109,27 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
       .then(async (view) => {
         if (!live) return;
         setPack(view);
-        const shown = await packPeople([view.curator, ...view.members.map((member) => member.id)]).catch(() => [] as PackPerson[]);
-        if (live) setPeople(new Map(shown.map((person) => [person.id, person])));
+        const shown = await packPeople([view.curator, ...view.members.map((member) => member.id)]);
+        if (!live) return;
+        setPeople(new Map(shown.people.map((person) => [person.id, person])));
+        setMissing(shown.missing);
       })
       .catch((reason) => { if (live) setError(errorText(reason)); });
     return () => { live = false; };
   }, [uri]);
+
+  // Ask again only for the people who couldn't be shown; the ones already shown stay.
+  const retryMissing = async () => {
+    setRetrying(true);
+    const shown = await packPeople(missing);
+    setPeople((current) => {
+      const next = new Map(current);
+      for (const person of shown.people) next.set(person.id, person);
+      return next;
+    });
+    setMissing(shown.missing);
+    setRetrying(false);
+  };
 
   // The order Paper's design and Bluesky use; Feeds shows only when the pack bundles feeds.
   const tabs: Tab[] = pack?.feeds.length ? ["People", "Feeds", "Posts"] : ["People", "Posts"];
@@ -190,6 +207,12 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
       <div role="tablist" aria-label="Starter pack contents" className="flex gap-2 border-b border-rule px-5">
         {tabs.map((item) => <button key={item} type="button" role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={`flex-1 border-b-2 py-2.75 font-mono text-[11px] uppercase tracking-[0.045em] ${tab === item ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-ink2"}`}>{item}</button>)}
       </div>
+      {tab === "People" && missing.length > 0 && (
+        <div role="status" className="flex items-center gap-3 border-b border-rule bg-surface px-5 py-3 text-[12.5px] text-ink2">
+          <span className="min-w-0 flex-1">{missing.length === 1 ? "1 person couldn't be loaded." : `${missing.length} people couldn't be loaded.`}</span>
+          <button type="button" disabled={retrying} onClick={() => void retryMissing()} className="shrink-0 rounded-full border border-rule px-3 py-1 font-semibold text-ink disabled:opacity-70">{retrying ? "Trying…" : "Try again"}</button>
+        </div>
+      )}
       {tab === "People" && (
         <div className="flex flex-col gap-px border-b border-rule bg-rule">
           {pack.members.map(({ id }) => {
