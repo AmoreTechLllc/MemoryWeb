@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<style>body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#16150f}a{color:#16150f}a:hover{color:#6f6a60}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 16px 20px;box-sizing:border-box">
+  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 20px">
+    <div style="display:flex;align-items:baseline;gap:10px">
+      <span style="font-family:Newsreader,serif;font-size:23px;font-weight:600;letter-spacing:-0.015em">Paper</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.045em;color:#6f6a60;text-transform:uppercase">all platforms · stacked handle</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#6f6a60">Native look</span>
+      <div style="display:flex;gap:2px;padding:3px;border-radius:11px;background:rgba(22,21,15,.07)">
+        <sc-for list="{{ lookOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      </div>
+    </div>
+  </div>
+  <div style="{{ rowOuter }}">
+    <div style="{{ rowInner }}">
+      <sc-for list="{{ cols }}" as="c" hint-placeholder-count="4">
+        <div style="display:flex;flex-direction:column;gap:10px;width:460px;flex:none">
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;line-height:1;background:#16150f;color:#fffefb;padding:8px 11px;border-radius:7px;flex:none">{{ c.badge }}</span>
+            <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+              <span style="font-size:22px;font-weight:600;line-height:1.15">{{ c.title }}</span>
+              <a href="{{ c.href }}" target="_top" style="font-size:15px;line-height:1.3;color:#6f6a60">{{ c.file }}</a>
+            </div>
+          </div>
+          <iframe src="{{ c.src }}" title="{{ c.title }}" style="width:460px;height:1050px;border:none;border-radius:18px;background:#dedad2;display:block"></iframe>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { look: 'stock', vw: 1600, vh: 1000 };
+  componentDidMount() { this._rs = () => this.setState({ vw: window.innerWidth, vh: window.innerHeight }); this._rs(); window.addEventListener('resize', this._rs); }
+  componentWillUnmount() { window.removeEventListener('resize', this._rs); }
+  renderVals() {
+    const st = this.state, lk = st.look;
+    const cols = [
+      ['A', 'Native iOS', 'Paper iOS v3.dc.html', '?embed=1&look=' + lk],
+      ['B', 'PWA iOS', 'Paper v3.dc.html', '?embed=ios'],
+      ['C', 'PWA Android', 'Paper v3.dc.html', '?embed=android'],
+      ['D', 'Native Android', 'Paper Android.dc.html', '?embed=1&look=' + lk]
+    ].map(([badge, title, file, q]) => ({ badge, title, file, href: './' + encodeURI(file), src: './' + encodeURI(file) + q }));
+    const W = 4 * 460 + 3 * 28, H = 1050 + 52;
+    const scale = Math.max(0.25, Math.min(1, (st.vw - 32) / W, (st.vh - 90) / H));
+    const seg = (on) => ({ border: 'none', borderRadius: '8px', padding: '6px 12px', font: 'inherit', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer', background: on ? '#fffefb' : 'transparent', color: '#16150f', boxShadow: on ? '0 1px 2px rgba(0,0,0,.12)' : 'none' });
+    return {
+      cols,
+      lookOpts: [['stock', 'Stock'], ['paper', 'Paper']].map(([k, l]) => ({ label: l, style: seg(lk === k), pick: () => this.setState({ look: k }) })),
+      rowOuter: { width: W * scale + 'px', height: H * scale + 'px', flex: 'none' },
+      rowInner: { width: W + 'px', height: H + 'px', transform: 'scale(' + scale + ')', transformOrigin: '0 0', display: 'flex', gap: '28px', alignItems: 'flex-start' }
+    };
+  }
+}
+</script>
+</body>
+</html>

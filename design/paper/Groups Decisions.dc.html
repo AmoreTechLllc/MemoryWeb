@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<style>body{margin:0;background:#ded9cf;font-family:'IBM Plex Sans',system-ui,sans-serif}a{color:#16150f}a:hover{color:#6f6a60}</style>
+</helmet>
+<section style="padding:48px;display:flex;flex-direction:column;gap:44px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:880px">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#6f6a60">Groups · decisions · iOS</div><a href="Group Threads Compare.dc.html" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:underline">All rows 0–5 →</a></div>
+    <div style="font-family:Newsreader,serif;font-size:36px;font-weight:600;letter-spacing:-0.02em;color:#16150f">Overlapping screens, side by side.</div>
+    <div style="font-size:15px;line-height:1.55;color:#16150f;text-wrap:pretty">One thread model for all group types. Defaults so far: 1k Home with Pin to Home, the side panel, and the new Discover groups. Each section below puts the options for one decision next to the default they overlap with. iOS only; Android mirrors each screen in Group Threads Compare. Catch-up for new members (2d) folds into whichever conversation model you pick.</div>
+  </div>
+  <sc-for list="{{ secs }}" as="sec" hint-placeholder-count="5">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:6px;max-width:880px">
+        <div style="display:flex;align-items:baseline;gap:14px"><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;background:#16150f;color:#fffefb;padding:2px 9px;border-radius:999px">{{ sec.n }}</span><span style="font-family:Newsreader,serif;font-size:30px;font-weight:600;letter-spacing:-0.02em;color:#16150f">{{ sec.q }}</span></div>
+        <div style="font-size:14px;line-height:1.5;color:#6f6a60;text-wrap:pretty">{{ sec.why }}</div>
+      </div>
+      <div style="display:flex;flex-wrap:nowrap;width:max-content;gap:40px;align-items:flex-start">
+        <sc-for list="{{ sec.frames }}" as="fr" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:10px;width:402px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="{{ fr.badge }}">{{ fr.id }}</span><span style="font-size:13px;font-weight:600;color:#16150f">{{ fr.title }}</span><span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#6f6a60;text-transform:uppercase;letter-spacing:0.05em">{{ fr.tag }}</span></div>
+            <div style="font-size:12.5px;line-height:1.45;color:#6f6a60;text-wrap:pretty;min-height:56px">{{ fr.note }}</div>
+            <sc-if value="{{ fr.isFrame }}" hint-placeholder-val="{{ false }}"><iframe src="{{ fr.src }}" title="{{ fr.title }}" style="width:402px;height:874px;border:0;display:block;border-radius:48px;overflow:hidden;background:transparent"></iframe></sc-if>
+            <sc-if value="{{ fr.isNew }}" hint-placeholder-val="{{ true }}"><dc-import name="Group Threads Screen" os="ios" surface="{{ fr.surface }}" variant="{{ fr.variant }}" hint-size="402px,874px"></dc-import></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { n: 0 };
+  componentDidMount() { this._t = setInterval(() => this.setState(s => { if (s.n > 12) clearInterval(this._t); return { n: s.n + 1 }; }), 900); }
+  componentWillUnmount() { clearInterval(this._t); }
+  SECS = [
+    ['A', 'Conversation · chosen', 'Decided: the Now post card with the Phanpy tree from 2i and 2j, for every group type. Old screens stay below for reference. One model for all means Lemmy, PieFed and ATProto posts open in the same screen as Paper threads. 2i keeps a root post with a folding reply tree, which maps directly onto their posts. 2j is a titled chat; federated posts would show their body as the first message.', [
+      ['pick', 'A1', 'Chosen · titled post', 'Paper v3 now: the Now post card, then the Phanpy tree. Author follow-up first (OP, Thread 2/2), OP tags, new dots and a new count, branches over three replies fold into a faces pill, Expand all, Reply in a branch with the branch shown above the composer.', '&group=swim&gthread=0'],
+      ['pick', 'A2', 'Chosen · microblog post', 'Same screen for a post without a title (Mastodon, Bluesky, Facebook style).', '&group=swim&gthread=1'],
+      ['now', 'Now', 'Post thread now', 'Shipping group post with nested replies.', '&group=swim&gthread=0&gthreads=old'],
+      ['new', '2i', 'Post + Phanpy tree', 'Root post, OP follow-up numbered, branches over three replies fold into a faces pill.', '2', 'e'],
+      ['new', '2j', 'Titled chat + Phanpy', 'Subject and messages, same folding, OP tags and new dots. ⋯ opens Rename and Pin.', '2', 'f'],
+      ['new', '2d', 'Catch-up (folds in)', 'Shown for reference: the banner and “you joined here” marker that would move into the chosen model.', '2', 'd']]],
+    ['B', 'Thread list · chosen', 'Decided: the group page as today on top, with 1b thread cards ordered by 1c (New for you first, filters). Old screens stay below for reference.', [
+      ['pick', 'B1', 'Chosen · group page', 'Paper v3 now: the group page top half as today, then Threads. Filters (All, Unread, Discussions, Posts, Started by you, Pinned); All shows every thread. New for you first, then Today, Yesterday, Earlier. Each thread is a card: titled threads lead with the title, microblog posts with the text. Since your last visit is folded into New for you.', '&group=swim'],
+      ['now', 'Now', 'Group page now', 'Posts and discussions in one feed, no thread list.', '&group=swim&gthreads=old'],
+      ['new', '1a', 'Mail-style list', 'Subject, unread dot, preview, counts, day separators.', '1', 'a'],
+      ['new', '1b', 'Thread cards', 'One card per thread, faces and a new-count pill.', '1', 'b'],
+      ['new', '1c', 'New for you first', 'Filters on top, new threads lead.', '1', 'c'],
+      ['new', '1d', 'Pinned chips, swipe', 'Pinned threads as chips, swipe for Pin, Rename, Mark read.', '1', 'd']]],
+    ['C', 'Side panel · 1c with 3a rows', 'Chosen: the 1c side panel (opened from the list button in 1k), each group row in 3a’s style: latest thread, last message, and how many threads have new messages. Groups whose threads are all inactive fade. Open 1k’s side panel to try it; tap a row to open the group. 3c’s strip does what Pin to Home does. 3a/3b are richer versions of 1k’s Your groups cards. 3d overlaps Replies to you. If any of these are worth keeping, they’d become changes to 1k or the side panel, not a separate tab.', [
+      ['gh', '1k', 'Default · Home', 'Pin to Home strip, Home, then Your groups.', '1k'],
+      ['gh', '1c', 'Chosen · side panel', '1c with 3a rows. Pin to Home on the right of each row.', '1c'],
+      ['new', '3a', 'Mail-style groups', 'Latest thread per group, count of threads with new messages.', '3', 'a'],
+      ['new', '3b', 'Groups with top threads', 'Two busiest threads per group card.', '3', 'b'],
+      ['new', '3c', 'Strip and threads', 'Same job as Pin to Home.', '3', 'c'],
+      ['new', '3d', 'Your threads first', 'Close to Replies to you.', '3', 'd']]],
+    ['D', 'New thread · chosen', 'Decided: Paper’s compose, opened from a group, with the group shown in place of the audience pill. Optional Title: with a title it posts as a discussion, without one as a post. Typing a title lists similar threads in the group (5d). A saved draft can be restored (5j). Row 4 (Home cards) was dropped; 1k already covers it. 5i is now part of the reply composer: replying in a group shows the thread, who gets notified, and an option to start a new thread instead.', [
+      ['pick', 'D1', 'Chosen · new thread', 'Opened from Dungeness Swimmers. Try typing a title such as “Boxing Day lifts” to see similar threads; Restore brings back the draft.', '&group=swim&gcompose=1'],
+      ['new', '5a', 'Subject and message', 'Subject required, then message.', '5', 'a'],
+      ['new', '5b', 'Message first', 'First line becomes the subject.', '5', 'b'],
+      ['new', '5d', 'Similar threads', 'Matches appear as you type the subject.', '5', 'd'],
+      ['new', '5j', 'Drafts and thread parts', 'Add-on to any of the above.', '5', 'f'],
+      ['new', '5i', 'Reply with context', 'Belongs with Conversation.', '5', 'e']]]
+  ];
+  renderVals() {
+    let k = 0; const gate = (src) => (k++ < this.state.n ? src : 'about:blank');
+    const dark = { fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', fontWeight: 600, background: '#16150f', color: '#fffefb', padding: '2px 8px', borderRadius: '999px' };
+    const light = { ...dark, background: 'transparent', color: '#16150f', outline: '1px solid #16150f' };
+    return { secs: this.SECS.map(([n, q, why, fs]) => ({ n, q, why, frames: fs.map(f => {
+      const [kind, id, title, note] = f;
+      if (kind === 'pick') return { id, title, note, tag: 'Chosen', badge: { ...dark, background: 'oklch(0.505 0.132 150)' }, isFrame: true, isNew: false, src: gate('Paper v3.dc.html?embed=ios&ob=off&tab=groups&gmode=member' + f[4]) };
+      if (kind === 'new') return { id, title, note, tag: 'Option', badge: dark, isFrame: false, isNew: true, surface: f[4], variant: f[5] };
+      const src = kind === 'now' ? 'Paper v3.dc.html?embed=ios&ob=off&tab=groups&gmode=member' + f[4] : 'Groups Home Compare.dc.html?only=' + f[4];
+      return { id, title, note, tag: kind === 'now' ? 'Shipping' : 'Default', badge: light, isFrame: true, isNew: false, src: gate(src) };
+    }) })) };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<style>body{margin:0;background:#dedad2;font-family:'Hanken Grotesk',sans-serif;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}a{color:#9a4a2c;text-decoration:none}a:hover{color:#7d3a20}</style>
+</helmet>
+<section style="padding:48px;display:flex;flex-direction:column;gap:36px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:880px">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#6f6a60">Group threads · experiment · after Wavelength</div><a href="Groups Home Compare.dc.html" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#16150f;text-decoration:underline">Groups Home detail →</a></div>
+    <div style="font-size:15px;line-height:1.55;color:#16150f;text-wrap:pretty">Wavelength (2022–2024) put threads between groups and messages: group, then threads, then the conversation. Its thread list became a Mail-style list (subject, unread dot, who started it, a preview, total and unread counts, last activity, day separators) after the first version, which showed cards pairing a thread’s first and latest messages. New members received recent history from other members. What it lacked was a sense of purpose and lifecycle for threads, so these screens add pinning, renaming and inactive threads after two weeks. Everything uses Paper’s type, palette, icons and card shapes.</div>
+    <div style="font-size:13.5px;line-height:1.55;color:#6f6a60;text-wrap:pretty">Applies to all groups. Paper groups can use any thread model. Lemmy, PieFed and future ATProto groups map a thread to their posts, so they use the post with replies model (<a href="#2b">2b</a>). Each row shows iOS (a–d) then Android (e–h). <a href="#1a">1</a> thread list · <a href="#2a">2</a> conversation · <a href="#3a">3</a> Groups tab · <a href="#4a">4</a> Groups Home · <a href="#5a">5</a> new thread. Rows 2 and 5 add two Phanpy-inspired screens each (<a href="#2i">2i–2l</a>, <a href="#5i">5i–5l</a>): the author’s self-replies marked OP and numbered, branches that fold into a faces pill once they pass three replies, replying inside a branch, a visible list of who gets notified, pop-out compose, and draft recovery. Row 0 is where the Groups page stands today, for reference: the shipping tab for members and new users, the Groups Home options (GH 1a–1l) and the vote placement options (GH 2a–2d), from Groups Home Compare, none chosen yet. Rows 1 and 2 open with the shipping screen (Now) they would replace.</div>
+  </div>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="5">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:baseline;gap:14px"><span style="font-family:Newsreader,serif;font-size:30px;font-weight:600;letter-spacing:-0.02em;color:#16150f">{{ row.label }}</span><span style="font-size:14px;color:#6f6a60">{{ row.sub }}</span></div>
+      <div style="display:flex;flex-wrap:nowrap;width:max-content;gap:40px;align-items:flex-start">
+        <sc-for list="{{ row.frames }}" as="fr" hint-placeholder-count="8">
+          <div id="{{ fr.id }}" style="display:flex;flex-direction:column;gap:10px;width:402px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;background:#16150f;color:#fffefb;padding:2px 8px;border-radius:999px">{{ fr.id }}</span><span style="font-size:13px;font-weight:600;color:#16150f">{{ fr.title }}</span><span style="margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#6f6a60;text-transform:uppercase;letter-spacing:0.05em">{{ fr.osLabel }}</span></div>
+            <div style="font-size:12.5px;line-height:1.45;color:#6f6a60;text-wrap:pretty;min-height:74px">{{ fr.note }}</div>
+            <sc-if value="{{ fr.isRef }}" hint-placeholder-val="{{ false }}"><iframe src="{{ fr.src }}" title="{{ fr.title }}" style="width:402px;height:874px;border:0;display:block;border-radius:48px;background:transparent"></iframe></sc-if>
+            <sc-if value="{{ fr.isNow }}" hint-placeholder-val="{{ false }}"><iframe src="{{ fr.src }}" title="{{ fr.title }}" style="width:402px;height:874px;border:0;display:block;border-radius:48px;overflow:hidden;background:transparent"></iframe></sc-if>
+            <sc-if value="{{ fr.isNew }}" hint-placeholder-val="{{ true }}"><dc-import name="Group Threads Screen" os="{{ fr.os }}" surface="{{ fr.surface }}" variant="{{ fr.variant }}" hint-size="402px,874px"></dc-import></sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  ROWS = [
+    ['1', 'Thread list', 'Inside a group', [
+      ['Mail-style list', 'Wavelength’s revised list in Paper type: subject, unread dot, who started it, first-message preview, total and new counts, last activity. Pinned on top, day separators, inactive threads folded at the bottom (tap to open).'],
+      ['Thread cards', 'Each thread in its own card, matching Cards mode. Faces show who is talking and the new count sits in an accent pill. Inactive threads collapse into one card.'],
+      ['New for you first', 'Filters across the top (tap them). Threads with new messages lead, the rest follow by day. Inactive threads stay listed, greyed, and posting in one reopens it.'],
+      ['Pinned chips, swipe actions', 'Pinned threads become chips above the list. Swipe a row for Pin, Rename and Mark read (shown on Saturday 9am dip). Day separators are centred labels.']]],
+    ['2', 'Conversation', 'The three thread models, plus catch-up', [
+      ['Post, replies as chat', 'The thread is a post. Replies read as chat, oldest at the top and newest by the composer. A divider marks where you left off.'],
+      ['Post, reply tree', 'Today’s Paper model: the post, then replies with inline votes. The divider and a 5 new pill carry your place. Lemmy, PieFed and ATProto groups use this.'],
+      ['Titled topic, chat only', 'Closest to Wavelength: no root post, just a subject and messages. The ⋯ button opens Rename and Pin (try both).'],
+      ['Catch-up for new members', 'You joined today. History from before you joined loads with a banner to start from the beginning or jump to the latest, and a marker where you came in.']]],
+    ['3', 'Groups tab', 'The list of your groups', [
+      ['Mail-style groups', 'Each group shows its latest thread and how many threads have new messages. A group with only inactive threads fades.'],
+      ['Groups with top threads', 'Each group card lists its two busiest threads, so you can open a thread straight from the tab.'],
+      ['Strip and threads', 'Tap a group in the strip to list its threads underneath. Groups and threads share one screen, like Wavelength’s sidebar on Mac.'],
+      ['Your threads first', 'Threads you have posted in, across all groups, come first. Groups follow as a compact list.']]],
+    ['4', 'Groups Home', 'How threads feed into Home', [
+      ['Threads you’re in', 'A new section above Highlights for threads you have posted in that have new messages.'],
+      ['New threads', 'Threads started since your last visit, as a carousel. Sits after Highlights.'],
+      ['Pick up where you left off', 'The last message you read, then the first one you haven’t. Wavelength’s early cards paired the first and latest messages instead, which was hard to follow without the middle.'],
+      ['Active now as threads', 'Active now lists live threads with who is there. A footer links to threads that went quiet this week.']]],
+    ['5', 'New thread', 'Starting a conversation', [
+      ['Subject and message', 'Subject is required, then the first message. Moderators can pin when posting.'],
+      ['Message first', 'Type in the group’s composer. The first line becomes the subject, editable before sending. The least effort, as in Wavelength.'],
+      ['Chat or post', 'Choose whether replies read as chat or as a post with replies, and when the thread winds down. Both are tappable.'],
+      ['Similar threads', 'As you type a subject, matching threads appear, including inactive ones you can reopen. Keeps one topic in one thread.']]]
+  ];
+  REF = [['now-ios', 'ios', 'Now', 'Shipping Groups tab (Member), unchanged: Your groups, Catch up, Your feed.'], ['now-new-ios', 'ios', 'Now · new user', 'Shipping Groups tab before joining any group, unchanged.'], ['1a', 'ios', 'Home · sections', 'Replaces Catch up and Your feed with Featured, Highlights, Active now, Replies to you, Say hello.'], ['1b', 'ios', 'Home · per-group digest', 'Same content as one card per group, newest first.'], ['1c', 'ios', 'Home · pinned in drawer', 'Home pinned above your groups in the drawer.'], ['1d', 'ios', 'Home · full screen', 'House button in the header opens Home as its own screen.'], ['1e', 'ios', 'Home · new user preview', 'Groups for you, then highlights with join buttons.'], ['1k', 'ios', 'Home · combined', '1a, 1b and 1d together. Home above Your groups; digest cards then highlights in one carousel; replies and Say hello paged two at a time.'],
+    ['now-android', 'android', 'Now', 'Shipping Groups tab (Member), unchanged.'], ['now-new-android', 'android', 'Now · new user', 'As above, Android.'], ['1f', 'android', 'Home · sections', 'As 1a.'], ['1g', 'android', 'Home · per-group digest', 'As 1b.'], ['1h', 'android', 'Home · pinned in drawer', 'As 1c.'], ['1i', 'android', 'Home · full screen', 'As 1d.'], ['1j', 'android', 'Home · new user preview', 'As 1e.'], ['1l', 'android', 'Home · combined', 'As 1k.'],
+    ['2a', 'ios', 'Votes in ⋯', 'Group-post votes inside the ⋯ button (default).'], ['2b', 'ios', 'Votes inline', 'Settings → Groups → Votes on group posts: Inline.'], ['2c', 'android', 'Votes in ⋯', 'As 2a.'], ['2d', 'android', 'Votes inline', 'As 2b.']];
+  EXTRA = { '2': [['Phanpy · nested, semi-collapsible', 'Blends 2b with Phanpy’s thread page. The author’s own follow-up sits first with an OP tag and Thread 2/2. Branches with 3 or fewer replies open; longer ones fold into a faces pill (tap). Expand all at the top. Inline votes as on other replies.'], ['Titled chat · Phanpy nesting', '2c’s titled chat with 2i’s Phanpy treatment. Kwame’s follow-up sits second with an OP tag and Thread 2/2. Branches with 3 or fewer replies open; longer ones fold into a faces pill (tap). Expand all at the top, new dots on unread. ⋯ keeps Rename and Pin. Reply inside a branch; the bar above the composer shows where it goes.']],
+    '5': [['Phanpy · reply with context', 'The message you’re replying to stays on top. Notifies lists who gets a mention, tap to drop one. Pop out keeps the draft while you scroll. Off topic? Start a new thread from the reply, linked both ways.'], ['Phanpy · draft recovery and thread parts', 'Unsent draft from last time comes back on top (Restore or Discard). Write the thread in numbered parts, like Phanpy’s Thread 1/X. Add to thread appends a part.']] };
+  NOW = { '1': ['Group page now', 'Shipping group page (Dungeness Swimmers): posts and discussions in one feed, no thread list.', '&group=swim&gthreads=old'], '2': ['Post thread now', 'Shipping group post with nested replies, opened from the group feed.', '&group=swim&gthread=0&gthreads=old'] };
+  state = { n: 0 };
+  componentDidMount() { this._t = setInterval(() => this.setState(s => { if (s.n >= 40) clearInterval(this._t); return { n: s.n + 1 }; }), 900); }
+  componentWillUnmount() { clearInterval(this._t); }
+  renderVals() {
+    let k = 0; const gate = (src) => (k++ < this.state.n ? src : 'about:blank');
+    const ref0 = { label: '0. Groups page now', sub: 'From Groups Home Compare · not yet chosen', frames: this.REF.map(([id, os, title, note]) => ({ id: id === 'now-ios' ? 'Now' : id === 'now-android' ? 'Now ' : id === 'now-new-ios' ? 'Now new' : id === 'now-new-android' ? 'Now new ' : 'GH ' + id, os, osLabel: os === 'ios' ? 'iOS' : 'Android', title, note, isRef: true, isNow: false, isNew: false, src: 'Groups Home Compare.dc.html?only=' + id })) };
+    const ref = { ...ref0, frames: ref0.frames.map(f => ({ ...f, src: gate(f.src) })) };
+    const now = (os, n) => gate('Paper v3.dc.html?embed=' + os + '&ob=off&tab=groups&gmode=member' + this.NOW[n][2]);
+    return { rows: [ref].concat(this.ROWS.map(([n, label, sub, vs]) => ({ label: n + '. ' + label, sub, frames: ['ios', 'android'].flatMap((os, oi) => (this.NOW[n] ? [{ id: 'Now' + (oi ? ' ' : '') + ' ' + n, os, osLabel: os === 'ios' ? 'iOS' : 'Android', title: this.NOW[n][0], note: this.NOW[n][1], isRef: false, isNow: true, isNew: false, src: now(os, n) }] : []).concat(vs.concat(this.EXTRA[n] || []).map(([title, note], vi) => ({ id: n + (vi < 4 ? 'abcdefgh'[oi * 4 + vi] : 'ijkl'[oi * 2 + vi - 4]), os, osLabel: os === 'ios' ? 'iOS' : 'Android', surface: n, variant: 'abcdef'[vi], title, note, isRef: false, isNow: false, isNew: true })))) }))) };
+  }
+}
+</script>
+</body>
+</html>

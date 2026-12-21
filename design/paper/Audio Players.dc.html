@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-03.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_fill/style.css">
+<style>
+  body { margin: 0; background: #f6f4ef; }
+  a { color: #9a4a2c; }
+  a:hover { color: #7d3a20; }
+</style>
+</helmet>
+
+<section style="display:flex;flex-direction:column;gap:20px;padding:34px 32px 46px;font-family:-apple-system,'SF Pro Text','Helvetica Neue',system-ui,sans-serif;max-width:1560px">
+  <div style="display:flex;flex-direction:column;gap:7px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:#8b8479">Turn 1 · audio embeds</span>
+    <h1 style="margin:0;font-family:Newsreader,serif;font-size:31px;font-weight:600;color:#16150f;letter-spacing:-0.022em">Audio players</h1>
+    <p style="margin:0;max-width:620px;font-size:13.5px;line-height:1.55;color:#5f5a51;text-wrap:pretty">Four shells at post width. In the app: <a href="#1c">1c</a> is Apple Music, <a href="#1b">1b</a> is every other audio source, <a href="#1d">1d</a> is Spotify. <a href="#1a">1a</a> is kept here as the reference it came from. Tapping swaps in the real platform iframe.</p>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+    <div id="1a" style="display:flex;flex-direction:column;gap:11px;width:392px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:0.1em;padding:3px 7px;border-radius:4px;background:#16150f;color:#f6f4ef">1A</span>
+        <span style="font-size:12.5px;font-weight:600;color:#16150f;letter-spacing:-0.01em">Apple Music · Liquid Glass</span>
+      </div>
+      <div style="position:relative;padding:22px 16px;border-radius:16px;overflow:hidden;background:linear-gradient(150deg,#6f7f8f,#59636f)">
+        <div style="position:absolute;inset:-30%;background:center/cover no-repeat url('assets/media/Dungeness_Old_Light_and_Power_Station_-_geograph.org.uk_-_731248.avif');filter:blur(34px) saturate(1.5);opacity:.62"></div>
+        <div style="position:relative;display:flex;align-items:center;gap:13px;padding:11px;border-radius:18px;background:rgba(255,255,255,.16);backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.42), 0 8px 24px rgba(0,0,0,.22)">
+          <div style="width:66px;height:66px;flex:none;border-radius:11px;background:center/cover no-repeat url('assets/media/Dungeness_Old_Light_and_Power_Station_-_geograph.org.uk_-_731248.avif');box-shadow:0 3px 10px rgba(0,0,0,.3)"></div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="font-size:12px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:-0.01em">Nov 8, 2024</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="flex:1;min-width:0;font-size:15.5px;font-weight:700;color:#fff;letter-spacing:-0.02em;line-height:1.2">Low Water</span>
+              <span style="flex:none;font-size:9px;font-weight:700;line-height:1;padding:3px 4px;border-radius:3px;background:rgba(255,255,255,.34);color:#fff">E</span>
+            </div>
+            <span style="font-size:12.5px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:-0.01em">9 Songs</span>
+          </div>
+          <div style="flex:none;display:flex;align-items:center;gap:14px;padding-right:4px">
+            <i class="ph ph-plus" style="font-size:20px;color:#fff"></i>
+            <i class="ph-fill ph-play" style="font-size:25px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.3))"></i>
+          </div>
+        </div>
+        <div style="position:relative;margin-top:10px;display:flex;align-items:center;gap:13px;padding:11px;border-radius:18px;background:rgba(255,255,255,.16);backdrop-filter:blur(26px) saturate(1.8);-webkit-backdrop-filter:blur(26px) saturate(1.8);border:1px solid rgba(255,255,255,.32);box-shadow:inset 0 1px 0 rgba(255,255,255,.42), 0 8px 24px rgba(0,0,0,.22)">
+          <div style="width:66px;height:66px;flex:none;border-radius:11px;background:center/cover no-repeat url('assets/media/Dungeness_Old_Light_and_Power_Station_-_geograph.org.uk_-_731248.avif');box-shadow:0 3px 10px rgba(0,0,0,.3)"></div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+            <span style="font-size:12px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:-0.01em">Now playing</span>
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="flex:1;min-width:0;font-size:15.5px;font-weight:700;color:#fff;letter-spacing:-0.02em;line-height:1.2">Low Water</span>
+              <span style="flex:none;font-size:9px;font-weight:700;line-height:1;padding:3px 4px;border-radius:3px;background:rgba(255,255,255,.34);color:#fff">E</span>
+            </div>
+            <span style="font-size:12.5px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:-0.01em">Ana Roux</span>
+          </div>
+          <div style="flex:none;display:flex;align-items:center;gap:14px;padding-right:4px">
+            <i class="ph ph-plus" style="font-size:20px;color:#fff"></i>
+            <i class="ph-fill ph-pause" style="font-size:25px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.3))"></i>
+          </div>
+        </div>
+      </div>
+      <p style="margin:0;font-size:12px;line-height:1.5;color:#6c665d;text-wrap:pretty">Glass sits on a blurred crop of the artwork, so the card takes its colour from the album instead of the app. Controls are bare white glyphs as in the Apple mini player — no filled circle. Second card is the playing state: play becomes pause.</p>
+    </div>
+
+    <div id="1b" style="display:flex;flex-direction:column;gap:11px;width:392px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:0.1em;padding:3px 7px;border-radius:4px;background:#16150f;color:#f6f4ef">1B</span>
+        <span style="font-size:12.5px;font-weight:600;color:#16150f;letter-spacing:-0.01em">Generic audio · Apple classic</span>
+      </div>
+      <div style="padding:22px 16px;border-radius:16px;background:#fffefb;border:1px solid #e4e0d8">
+        <div style="display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:14px;background:#e9e9ed">
+          <div style="width:54px;height:54px;flex:none;border-radius:6px;background:center/cover no-repeat url('assets/media/Dungeness_old_lighthouse_interior_-_geograph.org.uk_-_428394.avif');box-shadow:0 2px 7px rgba(0,0,0,.22)"></div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <span style="font-size:14px;font-weight:700;color:#111114;letter-spacing:-0.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">I Know What It's Like</span>
+            <span style="font-size:12.5px;color:rgba(17,17,20,.55);letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Jeff Tweedy</span>
+          </div>
+          <span style="width:34px;height:34px;flex:none;border-radius:50%;background:#16150f;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2)"><i class="ph-fill ph-play" style="font-size:16px;margin-left:2px"></i></span>
+        </div>
+      </div>
+      <p style="margin:0;font-size:12px;line-height:1.5;color:#6c665d;text-wrap:pretty">Chosen for every non-Apple, non-Spotify audio source. Flat plate, no colour borrowed from the art, no Apple Music mark — the play button takes the platform's own brand colour.</p>
+    </div>
+
+    <div id="1c" style="display:flex;flex-direction:column;gap:11px;width:392px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:0.1em;padding:3px 7px;border-radius:4px;background:#9a4a2c;color:#fffefb">1C</span>
+        <span style="font-size:12.5px;font-weight:600;color:#16150f;letter-spacing:-0.01em">Combined · glass plate, classic body</span>
+      </div>
+      <div style="position:relative;padding:22px 16px;border-radius:16px;overflow:hidden;background:linear-gradient(150deg,#7d8794,#5d6672)">
+        <div style="position:absolute;inset:-30%;background:center/cover no-repeat url('assets/media/Dungeness_Old_Light_and_Power_Station_-_geograph.org.uk_-_731248.avif');filter:blur(36px) saturate(1.4);opacity:.55"></div>
+        <div style="position:relative;display:flex;align-items:center;gap:12px;padding:11px;border-radius:16px;background:rgba(255,255,255,.2);backdrop-filter:blur(28px) saturate(1.7);-webkit-backdrop-filter:blur(28px) saturate(1.7);border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.46), 0 8px 22px rgba(0,0,0,.2)">
+          <div style="width:56px;height:56px;flex:none;border-radius:8px;background:center/cover no-repeat url('assets/media/Dungeness_Old_Light_and_Power_Station_-_geograph.org.uk_-_731248.avif');box-shadow:0 3px 10px rgba(0,0,0,.32)"></div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="flex:1;min-width:0;font-size:14.5px;font-weight:700;color:#fff;letter-spacing:-0.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Low Water</span>
+              <span style="flex:none;font-size:9px;font-weight:700;line-height:1;padding:3px 4px;border-radius:3px;background:rgba(255,255,255,.32);color:#fff">E</span>
+            </div>
+            <span style="font-size:12.5px;color:rgba(255,255,255,.78);letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Ana Roux · 9 songs · 41:18</span>
+            <div style="display:flex;align-items:center;gap:4px;margin-top:4px">
+              <i class="ph-fill ph-apple-logo" style="font-size:12px;color:rgba(255,255,255,.82)"></i>
+              <span style="font-size:11.5px;font-weight:500;color:rgba(255,255,255,.82)">Music</span>
+            </div>
+          </div>
+          <div style="flex:none;display:flex;align-items:center;gap:8px">
+            <span style="width:32px;height:32px;flex:none;border-radius:50%;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.32);display:flex;align-items:center;justify-content:center;color:#fff"><i class="ph ph-plus" style="font-size:15px"></i></span>
+            <span style="width:36px;height:36px;flex:none;border-radius:50%;background:#fa2d48;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 12px rgba(250,45,72,.4)"><i class="ph-fill ph-play" style="font-size:16px;margin-left:2px"></i></span>
+          </div>
+        </div>
+      </div>
+      <p style="margin:0;font-size:12px;line-height:1.5;color:#6c665d;text-wrap:pretty">Glass plate and album-tinted ground from 1a, with the classic title/artist stack, the Apple Music mark and the red play button. Add and play both present, play weighted.</p>
+    </div>
+
+    <div id="1d" style="display:flex;flex-direction:column;gap:11px;width:392px">
+      <div style="display:flex;align-items:center;gap:9px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:500;letter-spacing:0.1em;padding:3px 7px;border-radius:4px;background:#16150f;color:#f6f4ef">1D</span>
+        <span style="font-size:12.5px;font-weight:600;color:#16150f;letter-spacing:-0.01em">Spotify · after Discord</span>
+      </div>
+      <div style="padding:22px 16px;border-radius:16px;background:#fffefb;border:1px solid #e4e0d8">
+        <div style="position:relative;border-radius:10px;overflow:hidden;background:#1b4a55">
+          <div style="position:absolute;inset:-28%;background:center/cover no-repeat url('assets/media/Shingle_Beach_at_Dungeness_-_geograph.org.uk_-_776778.avif');filter:blur(30px) saturate(1.7);opacity:.55"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(105deg,#1b4a55e6,#1b4a5599)"></div>
+          <div style="position:relative;display:flex;align-items:center;gap:12px;padding:12px">
+            <div style="width:68px;height:68px;flex:none;border-radius:5px;background:center/cover no-repeat url('assets/media/Shingle_Beach_at_Dungeness_-_geograph.org.uk_-_776778.avif');box-shadow:0 3px 12px rgba(0,0,0,.36)"></div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:14px;font-weight:800;color:#fff;letter-spacing:-0.01em;line-height:1.2">Shingle (Slow Version)</span>
+              <span style="font-size:12px;font-weight:600;color:rgba(255,255,255,.76);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Ana Roux · Low Water EP</span>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:5px">
+                <span style="flex:none;font-size:9.5px;font-weight:700;letter-spacing:0.02em;padding:3px 7px;border-radius:4px;background:#fff;color:#1b4a55">Preview · 3:42</span>
+                <span style="flex:none;font-size:9px;font-weight:700;line-height:1;padding:3px 4px;border-radius:3px;background:rgba(255,255,255,.28);color:#fff">E</span>
+              </div>
+            </div>
+            <div style="flex:none;display:flex;align-items:center;gap:9px;color:#fff">
+              <i class="ph ph-plus" style="font-size:19px;opacity:.9"></i>
+              <i class="ph-fill ph-dots-three" style="font-size:19px;opacity:.9"></i>
+              <span style="width:36px;height:36px;flex:none;border-radius:50%;background:#fff;color:#1b4a55;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.28)"><i class="ph-fill ph-play" style="font-size:16px;margin-left:2px"></i></span>
+            </div>
+          </div>
+          <span style="position:absolute;right:11px;top:9px;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,.78)">Spotify</span>
+        </div>
+      </div>
+      <p style="margin:0;font-size:12px;line-height:1.5;color:#6c665d;text-wrap:pretty">Discord's full-bleed brand card, with two changes: the ground is the artwork blurred under a tint rather than one flat colour, and the Preview pill states the length so the 30-second clip is not a surprise.</p>
+    </div>
+
+  </div>
+
+  <div style="margin-top:6px;padding-top:16px;border-top:1px solid #e4e0d8;font-size:12.5px;line-height:1.6;color:#5f5a51;max-width:660px;text-wrap:pretty">
+    Wired into the app: <a href="#1c">1c</a> for Apple Music, <a href="#1b">1b</a> for every other audio source, <a href="#1d">1d</a> for Spotify. The play glyph becomes pause once playing in all three.
+  </div>
+</section>
+</x-dc>
+</body>
+</html>

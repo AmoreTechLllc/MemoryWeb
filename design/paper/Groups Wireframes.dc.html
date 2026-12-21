@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#f0eee9;font-family:system-ui,sans-serif}a{color:#1a1a1a}a:hover{color:#c81d33}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55);max-width:300px}.dv-card{max-width:100%;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5)}</style>
+</helmet>
+<section class="dv-turn" id="t1">
+  <div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Groups tab landing and group home</span></div>
+  <p style="margin:0 0 18px;font:13px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.6);max-width:760px;text-wrap:pretty">Low-fi structure only. Row one is a new user with no groups: Discover is the landing, and every pick says why. Row two is someone already in groups, built from your references. Row three is inside a group, blending posts and titled discussions.</p>
+
+  <div style="font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.45);margin:6px 0 12px">New user · no groups yet</div>
+  <div class="dv-opts">
+    <div class="dv-opt" id="1a">
+      <div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Discover shelves. Popular, friends and interests each get their own row.</div>
+      <div class="dv-card" style="width:300px;border-radius:28px;border:1.5px solid #1a1a1a;font-family:Kalam,cursive;color:#1a1a1a">
+        <div style="padding:18px 16px 14px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:26px;font-weight:700">Groups</span><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">+</span></div>
+          <div style="border:1.5px solid #1a1a1a;border-radius:99px;padding:6px 12px;font-size:13px;color:rgba(0,0,0,.5)">Search groups, communities, servers</div>
+          <div style="font-size:15px;font-weight:700">Popular right now</div>
+          <div style="display:flex;gap:10px;overflow:hidden">
+            <div style="flex:none;width:200px;height:150px;border-radius:24px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px);display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px;box-sizing:border-box;gap:2px">
+              <span style="font-size:11px;border:1px solid #c81d33;color:#c81d33;border-radius:99px;padding:0 7px;align-self:flex-start;background:#fff">Popular this week</span>
+              <span style="font-size:16px;font-weight:700">Film Photography</span><span style="font-size:11px">12.4k members · Paper</span>
+            </div>
+            <div style="flex:none;width:60px;height:150px;border-radius:24px 0 0 24px;border:1.5px solid #1a1a1a;border-right:0;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div>
+          </div>
+          <div style="font-size:15px;font-weight:700">Your friends are here</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:10px;align-items:center"><span style="width:40px;height:40px;border-radius:12px;border:1.5px solid #1a1a1a;flex:none"></span><div style="flex:1;min-width:0;line-height:1.2"><div style="font-size:14px;font-weight:700">Coastal Kent</div><div style="font-size:11px;display:flex;align-items:center;gap:4px"><span style="display:flex"><span style="width:14px;height:14px;border-radius:50%;background:#1a1a1a"></span><span style="width:14px;height:14px;border-radius:50%;background:#888;margin-left:-5px"></span></span>Mara + 2 friends</div></div><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 10px;font-size:12px">Join</span></div>
+            <div style="display:flex;gap:10px;align-items:center"><span style="width:40px;height:40px;border-radius:12px;border:1.5px solid #1a1a1a;flex:none"></span><div style="flex:1;min-width:0;line-height:1.2"><div style="font-size:14px;font-weight:700">Gym Rats</div><div style="font-size:11px">Wayne is a member · lemmy.world</div></div><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 10px;font-size:12px">Join</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:700">Based on your interests</span><span style="font-size:11px;text-decoration:underline">Edit</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px"><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 9px;background:#1a1a1a;color:#fff">Photography</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 9px">NBA</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 9px">Anime</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 9px">Fitness</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div style="height:90px;border-radius:18px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div>
+            <div style="height:90px;border-radius:18px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div>
+          </div>
+        </div>
+        <div style="border-top:1.5px solid #1a1a1a;padding:10px 18px;display:flex;justify-content:space-between;font-size:12px"><span>Home</span><span>Explore</span><span style="font-weight:700;text-decoration:underline">Groups</span><span>Activity</span><span>Me</span></div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1b">
+      <div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Interests first. Pick a few topics up top and the page fills in below; the reason sits on each card.</div>
+      <div class="dv-card" style="width:300px;border-radius:28px;border:1.5px solid #1a1a1a;font-family:Kalam,cursive;color:#1a1a1a">
+        <div style="padding:18px 16px 14px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:26px;font-weight:700">Groups</span><span style="display:flex;gap:8px"><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px">⌕</span><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">+</span></span></div>
+          <div style="border:1.5px dashed #1a1a1a;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:16px;font-weight:700;line-height:1.15">You're not in any groups yet</div>
+            <div style="font-size:12px;line-height:1.3">Pick what you're into and we'll find groups on Paper, Lemmy, Bonfire and Mastodon.</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px"><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 9px;background:#1a1a1a;color:#fff">Photography ✓</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 9px;background:#1a1a1a;color:#fff">NBA ✓</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 9px">Anime</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 9px">Cooking</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 9px">+ more</span></div>
+          </div>
+          <div style="font-size:15px;font-weight:700">Picked for you</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="border-radius:24px;border:1.5px solid #1a1a1a;overflow:hidden">
+              <div style="height:96px;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div>
+              <div style="padding:8px 12px 10px;display:flex;flex-direction:column;gap:3px">
+                <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:700">The Darkroom</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 10px;font-size:12px">Join</span></div>
+                <div style="font-size:11px;color:#c81d33">● Because you picked Photography</div>
+                <div style="font-size:11px">3.1k members · Paper · Public</div>
+              </div>
+            </div>
+            <div style="border-radius:24px;border:1.5px solid #1a1a1a;overflow:hidden">
+              <div style="height:70px;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div>
+              <div style="padding:8px 12px 10px;display:flex;flex-direction:column;gap:3px">
+                <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:15px;font-weight:700">r/nba-style · NBA</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 10px;font-size:12px">Join</span></div>
+                <div style="font-size:11px;color:#c81d33">● 4 friends are members</div>
+                <div style="font-size:11px">48k · PieFed · Public</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:12px;text-decoration:underline;align-self:center">Or start your own group</div>
+        </div>
+        <div style="border-top:1.5px solid #1a1a1a;padding:10px 18px;display:flex;justify-content:space-between;font-size:12px"><span>Home</span><span>Explore</span><span style="font-weight:700;text-decoration:underline">Groups</span><span>Activity</span><span>Me</span></div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1c">
+      <div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>One list with filters. For you / Popular / Friends / Interests, compact rows with the reason as the second line.</div>
+      <div class="dv-card" style="width:300px;border-radius:28px;border:1.5px solid #1a1a1a;font-family:Kalam,cursive;color:#1a1a1a">
+        <div style="padding:18px 16px 14px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:26px;font-weight:700">Discover groups</span><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">+</span></div>
+          <div style="border:1.5px solid #1a1a1a;border-radius:99px;padding:6px 12px;font-size:13px;color:rgba(0,0,0,.5)">Search or paste a group address</div>
+          <div style="display:flex;gap:6px;font-size:12px"><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 10px;background:#1a1a1a;color:#fff">For you</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 10px">Popular</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 10px">Friends</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 10px">Interests</span></div>
+          <div style="display:flex;flex-direction:column;gap:0">
+            <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed #1a1a1a"><span style="width:46px;height:46px;border-radius:14px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;min-width:0;line-height:1.2"><div style="font-size:14px;font-weight:700">Black Nerds Forever</div><div style="font-size:11px;color:#c81d33">Mara and 2 friends are members</div><div style="font-size:11px">Paper · 8.2k · Private</div></div><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 8px;font-size:11px">Ask</span></div>
+            <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed #1a1a1a"><span style="width:46px;height:46px;border-radius:14px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;min-width:0;line-height:1.2"><div style="font-size:14px;font-weight:700">Film Photography</div><div style="font-size:11px;color:#c81d33">Popular this week</div><div style="font-size:11px">Paper · 12.4k · Public</div></div><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 8px;font-size:11px">Join</span></div>
+            <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed #1a1a1a"><span style="width:46px;height:46px;border-radius:14px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;min-width:0;line-height:1.2"><div style="font-size:14px;font-weight:700">Animei</div><div style="font-size:11px;color:#c81d33">Matches Anime</div><div style="font-size:11px">Bonfire · 640 · Public</div></div><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 8px;font-size:11px">Join</span></div>
+            <div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed #1a1a1a"><span style="width:46px;height:46px;border-radius:14px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;min-width:0;line-height:1.2"><div style="font-size:14px;font-weight:700">technology</div><div style="font-size:11px;color:#c81d33">Popular on the fediverse</div><div style="font-size:11px">Lemmy · lemmy.world · 92k</div></div><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 8px;font-size:11px">Join</span></div>
+            <div style="display:flex;gap:10px;align-items:center;padding:9px 0"><span style="width:46px;height:46px;border-radius:14px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;min-width:0;line-height:1.2"><div style="font-size:14px;font-weight:700">HIIT Crew</div><div style="font-size:11px;color:#c81d33">Wayne is a member</div><div style="font-size:11px">Paper · 210 · Approval</div></div><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 8px;font-size:11px">Ask</span></div>
+          </div>
+        </div>
+        <div style="border-top:1.5px solid #1a1a1a;padding:10px 18px;display:flex;justify-content:space-between;font-size:12px"><span>Home</span><span>Explore</span><span style="font-weight:700;text-decoration:underline">Groups</span><span>Activity</span><span>Me</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.45);margin:34px 0 12px">Member · already in groups</div>
+  <div class="dv-opts">
+    <div class="dv-opt" id="1d">
+      <div class="dv-olabel"><a class="dv-oid" href="#1d">1d</a>Shelf from your reference. "Your groups / 4" image carousel, then catch-up, then a Discover row so it never dead-ends.</div>
+      <div class="dv-card" style="width:300px;border-radius:28px;border:1.5px solid #1a1a1a;font-family:Kalam,cursive;color:#1a1a1a">
+        <div style="padding:18px 16px 14px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:26px;font-weight:700">Groups</span><span style="display:flex;gap:8px"><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px">⌕</span><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">+</span></span></div>
+          <div style="font-size:15px;font-weight:700">Your groups <span style="font-weight:400;opacity:.5">/ 4</span></div>
+          <div style="display:flex;gap:10px;overflow:hidden">
+            <div style="flex:none;width:210px;height:230px;border-radius:30px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px);display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;box-sizing:border-box">
+              <span style="align-self:flex-end;background:#c81d33;color:#fff;border-radius:99px;padding:0 8px;font-size:11px">5 new</span>
+              <div style="display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,.85);border-radius:12px;padding:6px 8px"><span style="font-size:16px;font-weight:700">Animei</span><span style="font-size:11px">2 new discussions · 1 reply to you</span></div>
+            </div>
+            <div style="flex:none;width:50px;height:230px;border-radius:30px 0 0 30px;border:1.5px solid #1a1a1a;border-right:0;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div>
+          </div>
+          <div style="font-size:15px;font-weight:700">Catch up</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+            <div style="display:flex;justify-content:space-between;border-bottom:1px dashed #1a1a1a;padding-bottom:5px"><span><b>Best 35mm for beginners?</b><br>Film Photography · 14 replies</span><span style="color:#c81d33">+6</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px dashed #1a1a1a;padding-bottom:5px"><span><b>Announcement: new mods</b><br>HIIT Crew · pinned</span><span style="color:#c81d33">new</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:700">Discover more</span><span style="font-size:11px;text-decoration:underline">See all</span></div>
+          <div style="display:flex;gap:8px"><div style="flex:1;height:60px;border-radius:16px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div><div style="flex:1;height:60px;border-radius:16px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div></div>
+        </div>
+        <div style="border-top:1.5px solid #1a1a1a;padding:10px 18px;display:flex;justify-content:space-between;font-size:12px"><span>Home</span><span>Explore</span><span style="font-weight:700;text-decoration:underline">Groups</span><span>Activity</span><span>Me</span></div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1e">
+      <div class="dv-olabel"><a class="dv-oid" href="#1e">1e</a>Combined feed (the forum reference). Group avatars as a switcher strip; one feed mixing posts and titled discussions from all your groups.</div>
+      <div class="dv-card" style="width:300px;border-radius:28px;border:1.5px solid #1a1a1a;font-family:Kalam,cursive;color:#1a1a1a">
+        <div style="padding:18px 16px 14px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:26px;font-weight:700">Groups</span><span style="display:flex;gap:8px"><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px">⌕</span><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">+</span></span></div>
+          <div style="display:flex;gap:10px;overflow:hidden;font-size:10px;text-align:center">
+            <div style="display:flex;flex-direction:column;gap:3px;align-items:center"><span style="width:44px;height:44px;border-radius:14px;border:1.5px solid #1a1a1a;background:#1a1a1a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">All</span>All</div>
+            <div style="display:flex;flex-direction:column;gap:3px;align-items:center"><span style="width:44px;height:44px;border-radius:14px;border:2px solid #c81d33;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span>Animei</div>
+            <div style="display:flex;flex-direction:column;gap:3px;align-items:center"><span style="width:44px;height:44px;border-radius:14px;border:2px solid #c81d33;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span>HIIT</div>
+            <div style="display:flex;flex-direction:column;gap:3px;align-items:center"><span style="width:44px;height:44px;border-radius:14px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span>Film</div>
+            <div style="display:flex;flex-direction:column;gap:3px;align-items:center"><span style="width:44px;height:44px;border-radius:14px;border:1.5px dashed #1a1a1a;display:flex;align-items:center;justify-content:center;font-size:16px">+</span>Find</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;border:1.5px solid #1a1a1a;border-radius:99px;padding:5px 10px"><span style="width:22px;height:22px;border-radius:50%;background:#1a1a1a"></span><span style="font-size:12px;color:rgba(0,0,0,.5)">Post or start a discussion…</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;border-bottom:1px dashed #1a1a1a;padding-bottom:10px">
+            <div style="display:flex;gap:8px;align-items:center"><span style="width:30px;height:30px;border-radius:9px;border:1.5px solid #1a1a1a"></span><div style="line-height:1.15"><div style="font-size:13px;font-weight:700">Black Nerds Forever</div><div style="font-size:10px">Nani Chanel · 5h · 🔒 private</div></div></div>
+            <div style="height:80px;border-radius:16px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div>
+            <div style="font-size:11px;display:flex;gap:12px"><span>▲ 95 ▼</span><span>💬 236</span></div>
+          </div>
+          <div style="border:1.5px solid #1a1a1a;border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;gap:3px">
+            <div style="font-size:10px;display:flex;gap:6px"><span style="border:1px solid #1a1a1a;border-radius:99px;padding:0 6px">Question</span>Gym Rats · lemmy.world</div>
+            <div style="font-size:14px;font-weight:700;line-height:1.15">Boiled chicken, Greek yogurt and rice. What's missing?</div>
+            <div style="font-size:10px">41 replies · <span style="color:#c81d33">8 new</span> · last 12m</div>
+          </div>
+        </div>
+        <div style="border-top:1.5px solid #1a1a1a;padding:10px 18px;display:flex;justify-content:space-between;font-size:12px"><span>Home</span><span>Explore</span><span style="font-weight:700;text-decoration:underline">Groups</span><span>Activity</span><span>Me</span></div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1f">
+      <div class="dv-olabel"><a class="dv-oid" href="#1f">1f</a>Catch-up first (from your recap). "Since you were last here" summary, conversations you follow, then your groups as rows with unread counts.</div>
+      <div class="dv-card" style="width:300px;border-radius:28px;border:1.5px solid #1a1a1a;font-family:Kalam,cursive;color:#1a1a1a">
+        <div style="padding:18px 16px 14px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:26px;font-weight:700">Groups</span><span style="display:flex;gap:8px"><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px">⌕</span><span style="width:34px;height:34px;border:1.5px solid #1a1a1a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px">+</span></span></div>
+          <div style="border:1.5px solid #1a1a1a;border-radius:20px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;position:relative">
+            <span style="position:absolute;top:6px;right:10px;font-size:13px">×</span>
+            <div style="font-size:15px;font-weight:700">Since you were last here</div>
+            <div style="font-size:12px;line-height:1.35">• 6 conversations have new replies<br>• 2 announcements<br>• 3 new discussions in Animei</div>
+            <div style="font-size:12px;text-decoration:underline">Catch up</div>
+          </div>
+          <div style="font-size:15px;font-weight:700">Following</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12px">
+            <div style="display:flex;justify-content:space-between;border-bottom:1px dashed #1a1a1a;padding-bottom:5px"><span><b>Best 35mm for beginners?</b><br>Film Photography · 14</span><span style="color:#c81d33">+6</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px dashed #1a1a1a;padding-bottom:5px"><span><b>Winter arc programme</b><br>HIIT Crew · 22</span><span style="color:#c81d33">+3</span></div>
+          </div>
+          <div style="font-size:15px;font-weight:700">Your groups <span style="font-weight:400;opacity:.5">/ 4</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:10px;align-items:center"><span style="width:38px;height:38px;border-radius:12px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;line-height:1.15"><div style="font-size:14px;font-weight:700">Animei</div><div style="font-size:10px">Bonfire · Public</div></div><span style="background:#c81d33;color:#fff;border-radius:99px;padding:0 7px;font-size:11px">5</span></div>
+            <div style="display:flex;gap:10px;align-items:center"><span style="width:38px;height:38px;border-radius:12px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;line-height:1.15"><div style="font-size:14px;font-weight:700">HIIT Crew</div><div style="font-size:10px">Paper · Approval to join</div></div><span style="background:#c81d33;color:#fff;border-radius:99px;padding:0 7px;font-size:11px">2</span></div>
+            <div style="display:flex;gap:10px;align-items:center"><span style="width:38px;height:38px;border-radius:12px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;line-height:1.15"><div style="font-size:14px;font-weight:700">Gym Rats</div><div style="font-size:10px">Lemmy · lemmy.world</div></div></div>
+          </div>
+        </div>
+        <div style="border-top:1.5px solid #1a1a1a;padding:10px 18px;display:flex;justify-content:space-between;font-size:12px"><span>Home</span><span>Explore</span><span style="font-weight:700;text-decoration:underline">Groups</span><span>Activity</span><span>Me</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:rgba(0,0,0,.45);margin:34px 0 12px">Inside a group · blended</div>
+  <div class="dv-opts">
+    <div class="dv-opt" id="1g">
+      <div class="dv-olabel"><a class="dv-oid" href="#1g">1g</a>Cover + one blended stream. Posts and discussion cards in one list; "Since your last visit" sits under the header and can be dismissed.</div>
+      <div class="dv-card" style="width:300px;border-radius:28px;border:1.5px solid #1a1a1a;font-family:Kalam,cursive;color:#1a1a1a">
+        <div style="height:120px;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px);border-bottom:1.5px solid #1a1a1a;position:relative"><span style="position:absolute;top:12px;left:14px;width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid #1a1a1a;display:flex;align-items:center;justify-content:center;font-size:14px">‹</span></div>
+        <div style="padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="line-height:1.15"><div style="font-size:22px;font-weight:700">HIIT Crew</div><div style="font-size:11px">Paper group · paper.social · Approval to join</div><div style="font-size:11px;display:flex;align-items:center;gap:4px;margin-top:3px"><span style="display:flex"><span style="width:14px;height:14px;border-radius:50%;background:#1a1a1a"></span><span style="width:14px;height:14px;border-radius:50%;background:#888;margin-left:-5px"></span></span>210 members · Wayne + 1 friend</div></div><span style="flex:none;border:1.5px solid #1a1a1a;border-radius:99px;padding:2px 10px;font-size:12px;background:#1a1a1a;color:#fff">Joined ✓</span></div>
+          <div style="display:flex;gap:6px;font-size:12px"><span style="border-bottom:2px solid #1a1a1a;font-weight:700">All</span><span>Discussions</span><span>Media</span><span>Events</span><span>About</span></div>
+          <div style="border:1.5px dashed #c81d33;border-radius:16px;padding:8px 10px;font-size:12px;line-height:1.3;position:relative"><span style="position:absolute;top:4px;right:8px">×</span><b>Since your last visit</b><br>2 new discussions · 9 replies to threads you follow · 1 announcement</div>
+          <div style="border:1.5px solid #1a1a1a;border-radius:18px;padding:8px 10px;display:flex;flex-direction:column;gap:3px">
+            <div style="font-size:10px;display:flex;gap:6px"><span style="border:1px solid #1a1a1a;border-radius:99px;padding:0 6px">📌 Announcement</span>mods</div>
+            <div style="font-size:14px;font-weight:700">January challenge sign-ups</div>
+            <div style="font-size:10px">32 replies · <span style="color:#c81d33">4 new</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;gap:8px;align-items:center"><span style="width:26px;height:26px;border-radius:50%;background:#888"></span><div style="font-size:12px;line-height:1.1"><b>Mara</b><br><span style="font-size:10px">2h · post</span></div></div>
+            <div style="font-size:12px">Hit 40 burpees unbroken today 🎉</div>
+            <div style="height:70px;border-radius:14px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 6px,#f3f1ec 6px 12px)"></div>
+            <div style="font-size:11px;display:flex;gap:12px"><span>♡ 18</span><span>▲ 12 ▼</span><span>💬 4</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1h">
+      <div class="dv-olabel"><a class="dv-oid" href="#1h">1h</a>Board up top. Pinned and active discussions as cards with category filters; the casual post stream continues below.</div>
+      <div class="dv-card" style="width:300px;border-radius:28px;border:1.5px solid #1a1a1a;font-family:Kalam,cursive;color:#1a1a1a">
+        <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:10px;align-items:center"><span style="font-size:16px">‹</span><span style="width:46px;height:46px;border-radius:14px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;line-height:1.15"><div style="font-size:18px;font-weight:700">Film Photography</div><div style="font-size:10px">Paper · Public · 12.4k</div></div><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 9px;font-size:12px">Joined</span></div>
+          <div style="display:flex;gap:5px;font-size:11px;flex-wrap:wrap"><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 8px;background:#1a1a1a;color:#fff">All</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 8px">Question</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 8px">Discussion</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 8px">Guide</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 8px">#35mm</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div style="border:1.5px solid #1a1a1a;border-radius:16px;padding:7px 8px;display:flex;flex-direction:column;gap:3px"><span style="font-size:9px">📌 Guide</span><span style="font-size:12px;font-weight:700;line-height:1.1">Start here: rules + FAQ</span><span style="font-size:9px">read</span></div>
+            <div style="border:1.5px solid #1a1a1a;border-radius:16px;padding:7px 8px;display:flex;flex-direction:column;gap:3px"><span style="font-size:9px">Question</span><span style="font-size:12px;font-weight:700;line-height:1.1">Best 35mm for beginners?</span><span style="font-size:9px;color:#c81d33">14 · 6 new</span></div>
+            <div style="border:1.5px solid #1a1a1a;border-radius:16px;padding:7px 8px;display:flex;flex-direction:column;gap:3px"><span style="font-size:9px">Discussion</span><span style="font-size:12px;font-weight:700;line-height:1.1">Portra price hike again</span><span style="font-size:9px">51</span></div>
+            <div style="border:1.5px dashed #1a1a1a;border-radius:16px;padding:7px 8px;display:flex;align-items:center;justify-content:center;font-size:11px">All 214 discussions →</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;border:1.5px solid #1a1a1a;border-radius:99px;padding:5px 10px"><span style="width:20px;height:20px;border-radius:50%;background:#1a1a1a"></span><span style="font-size:12px;color:rgba(0,0,0,.5)">Share something…</span><span style="margin-left:auto;font-size:10px;border:1px solid #1a1a1a;border-radius:99px;padding:0 6px">Post ▾</span></div>
+          <div style="font-size:13px;font-weight:700">Latest posts</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px"><div style="aspect-ratio:1;border-radius:10px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></div><div style="aspect-ratio:1;border-radius:10px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></div><div style="aspect-ratio:1;border-radius:10px;border:1.5px solid #1a1a1a;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dv-opt" id="1i">
+      <div class="dv-olabel"><a class="dv-oid" href="#1i">1i</a>Remote community (Lemmy, PieFed, Mbin). Same blended layout, but the header says where it lives and a one-line note says what works differently.</div>
+      <div class="dv-card" style="width:300px;border-radius:28px;border:1.5px solid #1a1a1a;font-family:Kalam,cursive;color:#1a1a1a">
+        <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:10px;align-items:center"><span style="font-size:16px">‹</span><span style="width:46px;height:46px;border-radius:14px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span><div style="flex:1;line-height:1.15"><div style="font-size:18px;font-weight:700">Gym Rats</div><div style="font-size:10px">!gymrats@lemmy.world</div></div><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:1px 9px;font-size:12px">Join</span></div>
+          <div style="display:flex;gap:6px;font-size:10px;flex-wrap:wrap"><span style="border:1px solid #1a1a1a;border-radius:99px;padding:0 6px">Lemmy community</span><span style="border:1px solid #1a1a1a;border-radius:99px;padding:0 6px">Public</span><span style="border:1px solid #1a1a1a;border-radius:99px;padding:0 6px">Mods on lemmy.world</span></div>
+          <div style="border:1.5px dashed #1a1a1a;border-radius:14px;padding:6px 9px;font-size:11px;line-height:1.3">ⓘ Hosted on Lemmy. Everything here is public, posts need a title, and reactions show as votes. <u>What's different</u></div>
+          <div style="display:flex;gap:6px;font-size:11px;align-items:center"><span>Sort:</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 8px;background:#1a1a1a;color:#fff">Hot</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 8px">New</span><span style="border:1.5px solid #1a1a1a;border-radius:99px;padding:0 8px">Top</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:8px;border-bottom:1px dashed #1a1a1a;padding-bottom:8px"><div style="display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1"><span>▲</span><b>412</b><span>▼</span></div><div style="flex:1;line-height:1.2"><div style="font-size:13px;font-weight:700">Boiled chicken, Greek yogurt and rice. What's missing?</div><div style="font-size:10px">Masni Erni · 9h · 41 comments</div></div><span style="width:44px;height:44px;border-radius:10px;border:1.5px solid #1a1a1a;flex:none;background:repeating-linear-gradient(45deg,#e6e3dc 0 4px,#f3f1ec 4px 8px)"></span></div>
+            <div style="display:flex;gap:8px;border-bottom:1px dashed #1a1a1a;padding-bottom:8px"><div style="display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1"><span>▲</span><b>88</b><span>▼</span></div><div style="flex:1;line-height:1.2"><div style="font-size:13px;font-weight:700">Deload weeks: how often?</div><div style="font-size:10px">k_rho@piefed.social · 1d · 23 comments</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="dv-next">Try next: "new users get <a class="dv-oid" href="#1a">1a</a>, members get <a class="dv-oid" href="#1d">1d</a> with the feed from <a class="dv-oid" href="#1e">1e</a> below" · "<a class="dv-oid" href="#1g">1g</a> with the board from <a class="dv-oid" href="#1h">1h</a>" · "wireframe Discover, Member list and Rules next"</p>
+</section>
+</x-dc>
+</body>
+</html>

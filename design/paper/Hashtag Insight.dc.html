@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-07.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_regular/style.css">
+<link rel="stylesheet" href="assets/icons/_phosphor-icons_web_2.1.1_src_fill/style.css">
+<meta name="design_doc_mode" content="canvas">
+<style>
+body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#9a4a2c;text-decoration:none}
+a:hover{color:#7d3a20}
+.fs::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+
+<section style="padding:36px 34px 40px;display:flex;flex-direction:column;gap:26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#16150f;border-bottom:1px solid #cdc7bb">
+
+  <div style="display:flex;flex-direction:column;gap:7px;max-width:780px">
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <span style="font-family:Newsreader,serif;font-size:27px;font-weight:600;letter-spacing:-0.02em">Cool ramps</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.13em;text-transform:uppercase;color:#857f74">turn 3 · no warm top tier</span>
+    </div>
+    <span style="font-size:13px;line-height:1.55;color:#5d574c;text-wrap:pretty">Same rule as turn 2: pips carry the level, colour only tints the filled ones. These three stay cool throughout, which sits calmer on a light ground and in dark mode, and keeps the warm rust reserved for links and tags. Each is tuned a shade deeper than the equivalent system colour so it holds 4.5:1 on paper.</span>
+  </div>
+
+  <div style="display:flex;gap:20px;flex-wrap:wrap">
+    <sc-for list="{{ coolRamps }}" as="r" hint-placeholder-count="3">
+      <div id="{{ r.id }}" style="background:#fffefb;border:1px solid #ddd8ce;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:13px;width:372px">
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span style="{{ badgeStyle }}">{{ r.id }}</span>
+            <span style="font-size:13px;font-weight:600;letter-spacing:-0.01em">{{ r.name }}</span>
+          </div>
+          <span style="font-size:11.5px;line-height:1.5;color:#5d574c;text-wrap:pretty">{{ r.note }}</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <sc-for list="{{ r.levels }}" as="l" hint-placeholder-count="4">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;background:#f7f3e9;border-radius:13px">
+              <div style="{{ l.markStyle }}">
+                <sc-for list="{{ l.bars }}" as="b" hint-placeholder-count="4">
+                  <span style="{{ b.style }}"></span>
+                </sc-for>
+              </div>
+              <span style="font-size:10.5px;font-weight:600;color:#3f3a31;letter-spacing:-0.005em;text-align:center">{{ l.name }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.06em;color:#918b81">{{ l.range }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#918b81">Row · pill · meter</span>
+          <sc-for list="{{ r.rows }}" as="row" hint-placeholder-count="2">
+            <div style="{{ row.rowStyle }}">
+              <span style="flex:1;min-width:0;font-size:14px;font-weight:600;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.tag }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#807a6f;letter-spacing:0.03em">{{ row.uses }}</span>
+              <div style="{{ row.markStyle }}">
+                <sc-for list="{{ row.bars }}" as="b" hint-placeholder-count="4">
+                  <span style="{{ b.style }}"></span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:2px">
+            <sc-for list="{{ r.pills }}" as="p" hint-placeholder-count="2">
+              <div style="{{ p.chipStyle }}">
+                <span style="font-size:12.5px;font-weight:600;letter-spacing:-0.01em">{{ p.tag }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">{{ p.uses }}</span>
+                <div style="{{ p.markStyle }}">
+                  <sc-for list="{{ p.bars }}" as="b" hint-placeholder-count="4">
+                    <span style="{{ b.style }}"></span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;background:#f7f3e9;border:1px solid #ece8e0;margin-top:2px">
+            <span style="font-size:13px;font-weight:600;letter-spacing:-0.01em">#ai</span>
+            <div style="flex:1;height:4px;border-radius:2px;background:#e4dfd4;overflow:hidden">
+              <div style="{{ r.meterStyle }}"></div>
+            </div>
+            <div style="{{ r.meterMarkStyle }}">
+              <sc-for list="{{ r.meterBars }}" as="b" hint-placeholder-count="4">
+                <span style="{{ b.style }}"></span>
+              </sc-for>
+            </div>
+          </div>
+          <div style="{{ r.darkStyle }}">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#8b8b90">Dark</span>
+            <div style="flex:1"></div>
+            <sc-for list="{{ r.darkLevels }}" as="l" hint-placeholder-count="4">
+              <div style="{{ l.markStyle }}">
+                <sc-for list="{{ l.bars }}" as="b" hint-placeholder-count="4">
+                  <span style="{{ b.style }}"></span>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+</section>
+
+<section style="padding:36px 34px 40px;display:flex;flex-direction:column;gap:26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#16150f;border-bottom:1px solid #cdc7bb">
+
+  <div style="display:flex;flex-direction:column;gap:7px;max-width:780px">
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <span style="font-family:Newsreader,serif;font-size:27px;font-weight:600;letter-spacing:-0.02em">Colour as second cue</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.13em;text-transform:uppercase;color:#857f74">turn 2 · pip ramps</span>
+    </div>
+    <span style="font-size:13px;line-height:1.55;color:#5d574c;text-wrap:pretty">Geometry still carries the level: four pips, filled to the tier. Colour only ever tints the filled pips, so the mark survives greyscale and colour-blind modes. Three ramps below, each shown at tile, row and pill size. No blue at the top tier, and the word Popular is gone from the rows.</span>
+  </div>
+
+  <div style="display:flex;gap:20px;flex-wrap:wrap">
+    <sc-for list="{{ ramps }}" as="r" hint-placeholder-count="3">
+      <div id="{{ r.id }}" style="background:#fffefb;border:1px solid #ddd8ce;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:13px;width:372px">
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span style="{{ badgeStyle }}">{{ r.id }}</span>
+            <span style="font-size:13px;font-weight:600;letter-spacing:-0.01em">{{ r.name }}</span>
+          </div>
+          <span style="font-size:11.5px;line-height:1.5;color:#5d574c;text-wrap:pretty">{{ r.note }}</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <sc-for list="{{ r.levels }}" as="l" hint-placeholder-count="4">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;background:#f7f3e9;border-radius:13px">
+              <div style="{{ l.markStyle }}">
+                <sc-for list="{{ l.bars }}" as="b" hint-placeholder-count="4">
+                  <span style="{{ b.style }}"></span>
+                </sc-for>
+              </div>
+              <span style="font-size:10.5px;font-weight:600;color:#3f3a31;letter-spacing:-0.005em;text-align:center">{{ l.name }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.06em;color:#918b81">{{ l.range }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#918b81">Row · pill · meter</span>
+          <sc-for list="{{ r.rows }}" as="row" hint-placeholder-count="2">
+            <div style="{{ row.rowStyle }}">
+              <span style="flex:1;min-width:0;font-size:14px;font-weight:600;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ row.tag }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#807a6f;letter-spacing:0.03em">{{ row.uses }}</span>
+              <div style="{{ row.markStyle }}">
+                <sc-for list="{{ row.bars }}" as="b" hint-placeholder-count="4">
+                  <span style="{{ b.style }}"></span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:2px">
+            <sc-for list="{{ r.pills }}" as="p" hint-placeholder-count="2">
+              <div style="{{ p.chipStyle }}">
+                <span style="font-size:12.5px;font-weight:600;letter-spacing:-0.01em">{{ p.tag }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">{{ p.uses }}</span>
+                <div style="{{ p.markStyle }}">
+                  <sc-for list="{{ p.bars }}" as="b" hint-placeholder-count="4">
+                    <span style="{{ b.style }}"></span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;background:#f7f3e9;border:1px solid #ece8e0;margin-top:2px">
+            <span style="font-size:13px;font-weight:600;letter-spacing:-0.01em">#ai</span>
+            <div style="flex:1;height:4px;border-radius:2px;background:#e4dfd4;overflow:hidden">
+              <div style="{{ r.meterStyle }}"></div>
+            </div>
+            <div style="{{ r.meterMarkStyle }}">
+              <sc-for list="{{ r.meterBars }}" as="b" hint-placeholder-count="4">
+                <span style="{{ b.style }}"></span>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+</section>
+
+<section style="padding:36px 34px 70px;display:flex;flex-direction:column;gap:30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#16150f">
+
+  <div style="display:flex;flex-direction:column;gap:7px;max-width:760px">
+    <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+      <span style="font-family:Newsreader,serif;font-size:27px;font-weight:600;letter-spacing:-0.02em">Hashtag insight</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.13em;text-transform:uppercase;color:#857f74">optional · settings · composer</span>
+    </div>
+    <span style="font-size:13px;line-height:1.55;color:#5d574c;text-wrap:pretty">Four placements for the same data: typeahead from recent and trending tags, global use count, and popularity shown as a quiet mark rather than a word. Three candidate scales sit above; the placements all use the pips. Reference anything by id in chat.</span>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:13px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#857f74">Popularity scale</span>
+      <div style="flex:1;height:1px;background:#cdc7bb"></div>
+    </div>
+    <div style="display:flex;gap:20px;flex-wrap:wrap">
+      <sc-for list="{{ scales }}" as="s" hint-placeholder-count="2">
+        <div id="{{ s.id }}" style="background:#fffefb;border:1px solid #ddd8ce;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:13px;min-width:330px">
+          <div style="display:flex;align-items:center;gap:9px">
+            <span style="{{ badgeStyle }}">{{ s.id }}</span>
+            <span style="font-size:13px;font-weight:600;letter-spacing:-0.01em">{{ s.name }}</span>
+            <sc-if value="{{ s.tag }}" hint-placeholder-val="{{ true }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.11em;text-transform:uppercase;color:#5d574c;border:1px solid #cdc7bb;border-radius:5px;padding:2px 6px">{{ s.tag }}</span></sc-if>
+          </div>
+          <div style="display:flex;gap:8px">
+            <sc-for list="{{ s.levels }}" as="l" hint-placeholder-count="4">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 4px;background:#f7f3e9;border-radius:13px">
+                <div style="{{ l.markStyle }}">
+                  <sc-if value="{{ l.isBars }}" hint-placeholder-val="{{ true }}">
+                    <sc-for list="{{ l.bars }}" as="b" hint-placeholder-count="4">
+                      <span style="{{ b.style }}"></span>
+                    </sc-for>
+                  </sc-if>
+                  <sc-if value="{{ l.isRing }}" hint-placeholder-val="{{ false }}">
+                    <span style="{{ l.ringStyle }}"></span>
+                  </sc-if>
+                </div>
+                <span style="font-size:10.5px;font-weight:600;color:#3f3a31;letter-spacing:-0.005em;text-align:center">{{ l.name }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.06em;color:#918b81">{{ l.range }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#918b81">In a suggestion row</span>
+            <sc-for list="{{ s.samples.rows }}" as="r" hint-placeholder-count="2">
+              <div style="{{ r.rowStyle }}">
+                <span style="flex:1;min-width:0;font-size:14px;font-weight:600;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.tag }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#807a6f;letter-spacing:0.03em">{{ r.uses }}</span>
+                <div style="{{ r.markStyle }}">
+                  <sc-for list="{{ r.bars }}" as="b" hint-placeholder-count="4">
+                    <span style="{{ b.style }}"></span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;padding-top:2px">
+              <sc-for list="{{ s.samples.chips }}" as="c" hint-placeholder-count="2">
+                <div style="{{ c.chipStyle }}">
+                  <span style="font-size:12.5px;font-weight:600;letter-spacing:-0.01em">{{ c.tag }}</span>
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">{{ c.uses }}</span>
+                  <div style="{{ c.markStyle }}">
+                    <sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="4">
+                      <span style="{{ b.style }}"></span>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#857f74">Placement</span>
+    <div style="flex:1;height:1px;background:#cdc7bb"></div>
+  </div>
+
+  <div style="display:flex;gap:26px;align-items:flex-start">
+
+    <div id="1a" data-screen-label="Vertical typeahead" style="display:flex;flex-direction:column;gap:12px;flex:none;width:372px">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <span style="{{ badgeStyle }}">1a</span>
+          <span style="font-size:13.5px;font-weight:600;letter-spacing:-0.01em">Vertical typeahead</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.11em;text-transform:uppercase;color:#5d574c;border:1px solid #cdc7bb;border-radius:5px;padding:2px 6px">Settings option</span>
+        </div>
+        <span style="font-size:12px;line-height:1.5;color:#5d574c;text-wrap:pretty">Rises from the keyboard as soon as # is typed. Recent tags first, then trending. Count and mark sit on each row.</span>
+      </div>
+
+      <div style="{{ frameStyle }}">
+        <div style="padding:14px 16px 10px;display:flex;flex-direction:column;gap:3px;border-bottom:1px solid #ece8e0">
+          <span style="font-family:Newsreader,serif;font-size:19px;line-height:1.4;letter-spacing:-0.005em"><span style="color:#9a4a2c;font-weight:600">#ai</span><span style="{{ caretStyle }}"></span></span>
+        </div>
+
+        <div style="padding:11px 12px 9px;display:flex;flex-direction:column;gap:2px;background:#f7f3e9;border-top:1px solid #ece8e0">
+          <div style="display:flex;align-items:center;gap:7px;padding:0 4px 7px">
+            <i class="ph ph-clock-counter-clockwise" style="font-size:11px;color:#807a6f"></i>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#807a6f">Recently used</span>
+          </div>
+          <sc-for list="{{ recentRows }}" as="r" hint-placeholder-count="2">
+            <div style="{{ rowStyle }}">
+              <span style="flex:1;min-width:0;font-size:14px;font-weight:600;color:#16150f;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.tag }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#807a6f;letter-spacing:0.03em">{{ r.uses }}</span>
+              <div style="{{ r.markStyle }}">
+                <sc-for list="{{ r.bars }}" as="b" hint-placeholder-count="4">
+                  <span style="{{ b.style }}"></span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <div style="display:flex;align-items:center;gap:7px;padding:11px 4px 7px">
+            <i class="ph-fill ph-flame" style="font-size:11px;color:#9a4a2c"></i>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#807a6f">Trending now</span>
+          </div>
+          <sc-for list="{{ trendRows }}" as="r" hint-placeholder-count="3">
+            <div style="{{ rowStyle }}">
+              <span style="flex:1;min-width:0;font-size:14px;font-weight:600;color:#16150f;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.tag }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#807a6f;letter-spacing:0.03em">{{ r.uses }}</span>
+              <div style="{{ r.markStyle }}">
+                <sc-for list="{{ r.bars }}" as="b" hint-placeholder-count="4">
+                  <span style="{{ b.style }}"></span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="flex:1"></div>
+        <div style="{{ kbStubStyle }}">keyboard</div>
+      </div>
+    </div>
+
+    <div id="1b" data-screen-label="Horizontal strip" style="display:flex;flex-direction:column;gap:12px;flex:none;width:372px">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <span style="{{ badgeStyle }}">1b</span>
+          <span style="font-size:13.5px;font-weight:600;letter-spacing:-0.01em">Horizontal strip</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.11em;text-transform:uppercase;color:#fffefb;background:#9a4a2c;border-radius:5px;padding:3px 6px">Default</span>
+        </div>
+        <span style="font-size:12px;line-height:1.5;color:#5d574c;text-wrap:pretty">One scrolling row on the keyboard's accessory shelf. Never covers the draft; each pill carries its own count and mark.</span>
+      </div>
+
+      <div style="{{ frameStyle }}">
+        <div style="padding:14px 16px 12px;display:flex;flex-direction:column;gap:3px">
+          <span style="font-family:Newsreader,serif;font-size:19px;line-height:1.4;letter-spacing:-0.005em">Three rolls of expired Portra, all of it unrepeatable. <span style="color:#9a4a2c;font-weight:600">#ai</span><span style="{{ caretStyle }}"></span></span>
+        </div>
+        <div style="flex:1"></div>
+        <div class="fs" style="display:flex;gap:7px;padding:9px 12px;overflow-x:auto;background:#f7f3e9;border-top:1px solid #ece8e0">
+          <sc-for list="{{ stripPills }}" as="p" hint-placeholder-count="4">
+            <div style="{{ p.pillStyle }}">
+              <span style="font-size:13px;font-weight:600;color:#16150f;letter-spacing:-0.01em;white-space:nowrap">{{ p.tag }}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:#807a6f">{{ p.uses }}</span>
+              <div style="{{ p.markStyle }}">
+                <sc-for list="{{ p.bars }}" as="b" hint-placeholder-count="4">
+                  <span style="{{ b.style }}"></span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="{{ kbStubStyle }}">keyboard</div>
+      </div>
+    </div>
+
+    <div id="1c" data-screen-label="Insight card" style="display:flex;flex-direction:column;gap:12px;flex:none;width:372px">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <span style="{{ badgeStyle }}">1c</span>
+          <span style="font-size:13.5px;font-weight:600;letter-spacing:-0.01em">Insight card</span>
+        </div>
+        <span style="font-size:12px;line-height:1.5;color:#5d574c;text-wrap:pretty">A read-out under the draft covering every tag in the post. No suggestions here, so it pairs with 1a or 1b rather than replacing them.</span>
+      </div>
+
+      <div style="{{ frameStyle }}">
+        <div style="padding:14px 16px 12px;display:flex;flex-direction:column;gap:3px">
+          <span style="font-family:Newsreader,serif;font-size:19px;line-height:1.4;letter-spacing:-0.005em">Three rolls of expired Portra, all of it unrepeatable. <span style="color:#9a4a2c;font-weight:600">#ai</span> <span style="color:#9a4a2c;font-weight:600">#darkroom</span><span style="{{ caretStyle }}"></span></span>
+        </div>
+        <div style="margin:0 14px 14px;border:1px solid #ddd8ce;border-radius:18px;background:#fffefb;padding:13px 14px;display:flex;flex-direction:column;gap:11px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="ph ph-chart-bar" style="font-size:13px;color:#9a4a2c"></i>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#807a6f">Hashtag insight</span>
+            <div style="flex:1;height:1px;background:#ece8e0"></div>
+          </div>
+          <sc-for list="{{ cardRows }}" as="r" hint-placeholder-count="2">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;align-items:baseline;gap:8px">
+                <span style="flex:1;min-width:0;font-size:14px;font-weight:600;letter-spacing:-0.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.tag }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#807a6f">{{ r.uses }}</span>
+                <div style="{{ r.markStyle }}">
+                  <sc-for list="{{ r.bars }}" as="b" hint-placeholder-count="4">
+                    <span style="{{ b.style }}"></span>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="height:3px;border-radius:2px;background:#ece8e0;overflow:hidden">
+                <div style="{{ r.fillStyle }}"></div>
+              </div>
+            </div>
+          </sc-for>
+          <span style="font-size:11px;line-height:1.45;color:#807a6f;text-wrap:pretty">Counts come from public posts this server knows about.</span>
+        </div>
+        <div style="flex:1"></div>
+        <div style="{{ kbStubStyle }}">keyboard</div>
+      </div>
+    </div>
+
+    <div id="1d" data-screen-label="Tag sheet" style="display:flex;flex-direction:column;gap:12px;flex:none;width:372px">
+      <div style="display:flex;flex-direction:column;gap:5px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <span style="{{ badgeStyle }}">1d</span>
+          <span style="font-size:13.5px;font-weight:600;letter-spacing:-0.01em">Tag sheet</span>
+        </div>
+        <span style="font-size:12px;line-height:1.5;color:#5d574c;text-wrap:pretty">Opened deliberately from the # tool. Good for browsing and bulk-adding, poor as a typing aid — best kept as a secondary route.</span>
+      </div>
+
+      <div style="{{ frameStyle }}">
+        <div style="padding:12px 16px 8px;opacity:.4;display:flex;flex-direction:column;gap:3px">
+          <span style="font-family:Newsreader,serif;font-size:19px;line-height:1.4">Three rolls of expired Portra.</span>
+        </div>
+        <div style="flex:1"></div>
+        <div style="background:#fffefb;border-top:1px solid #ddd8ce;border-radius:22px 22px 0 0;padding:13px 14px 14px;display:flex;flex-direction:column;gap:11px;box-shadow:0 -14px 34px rgba(22,21,15,.07)">
+          <div style="display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:11px;background:#f2f0ea;border:1px solid #ece8e0">
+            <i class="ph ph-hash" style="font-size:13px;color:#807a6f"></i>
+            <span style="font-size:13px;color:#807a6f">Search or add a tag</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:7px">
+              <i class="ph-fill ph-flame" style="font-size:11px;color:#9a4a2c"></i>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#807a6f">Trending</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <sc-for list="{{ sheetTrending }}" as="c" hint-placeholder-count="4">
+                <div style="{{ c.chipStyle }}">
+                  <span style="font-size:12.5px;font-weight:600;color:#16150f;letter-spacing:-0.01em">{{ c.tag }}</span>
+                  <div style="{{ c.markStyle }}">
+                    <sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="4">
+                      <span style="{{ b.style }}"></span>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:7px">
+              <i class="ph ph-clock-counter-clockwise" style="font-size:11px;color:#807a6f"></i>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:0.13em;text-transform:uppercase;color:#807a6f">Recently used</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <sc-for list="{{ sheetRecent }}" as="c" hint-placeholder-count="6">
+                <div style="{{ c.chipStyle }}">
+                  <span style="font-size:12.5px;font-weight:600;color:#16150f;letter-spacing:-0.01em">{{ c.tag }}</span>
+                  <div style="{{ c.markStyle }}">
+                    <sc-for list="{{ c.bars }}" as="b" hint-placeholder-count="4">
+                      <span style="{{ b.style }}"></span>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="align-self:center;width:168px;background:#f2f0ea;border-radius:16px;padding:3px;display:flex;flex-direction:column;gap:3px">
+            <div style="display:flex;align-items:center;justify-content:center;height:26px;border-radius:999px;background:#fffefb;color:#9a4a2c;font-size:12.5px;font-weight:600;letter-spacing:-0.01em">Add 2 tags</div>
+            <div style="display:flex;align-items:center;justify-content:center;height:26px;border-radius:999px;background:#fffefb;color:#807a6f;font-size:12.5px;letter-spacing:-0.01em">Clear recents</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:11px;max-width:560px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#857f74">Settings entry</span>
+      <div style="flex:1;height:1px;background:#cdc7bb"></div>
+    </div>
+    <div style="background:#fffefb;border:1px solid #ddd8ce;border-radius:20px;padding:15px 17px;display:flex;align-items:flex-start;gap:14px">
+      <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:14px;font-weight:600;letter-spacing:-0.01em">Hashtag insight</span>
+        <span style="font-size:12px;line-height:1.5;color:#5d574c;text-wrap:pretty">Suggest tags as you type and show how widely each one is used. Turning this off removes suggestions and counts from the composer.</span>
+      </div>
+      <div style="flex:none;width:44px;height:27px;border-radius:999px;background:#9a4a2c;padding:3px;display:flex;justify-content:flex-end">
+        <div style="width:21px;height:21px;border-radius:50%;background:#fffefb"></div>
+      </div>
+    </div>
+    <div style="background:#fffefb;border:1px solid #ddd8ce;border-radius:20px;padding:15px 17px;display:flex;align-items:center;gap:14px">
+      <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:14px;font-weight:600;letter-spacing:-0.01em">Suggestion style</span>
+        <span style="font-size:12px;line-height:1.5;color:#5d574c;text-wrap:pretty">Strip keeps the draft visible. List shows more tags at once.</span>
+      </div>
+      <div style="flex:none;display:flex;gap:3px;padding:3px;border-radius:11px;background:#f2f0ea">
+        <span style="padding:5px 11px;border-radius:8px;background:#fffefb;color:#16150f;font-size:12px;font-weight:600;letter-spacing:-0.01em">Strip</span>
+        <span style="padding:5px 11px;border-radius:8px;color:#807a6f;font-size:12px;letter-spacing:-0.01em">List</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1680,&quot;height&quot;:1080}}">
+const ACCENT = '#9a4a2c';
+const LEVELS = [
+  ['Quiet', 'under 50', 1],
+  ['Warming', '50 – 500', 2],
+  ['Popular', '500 – 5K', 3],
+  ['Everywhere', '5K plus', 4]
+];
+const MARK = '#5d574c';
+const MARK_OFF = '#d6d0c4';
+
+const RECENT = [['#ai', '7.9K uses', 4], ['#aiResearch', '39 uses', 1]];
+const TREND = [['#openai', '703 uses', 3], ['#aiMaze', '70 uses', 2], ['#aiVideo', '35 uses', 1]];
+const CARD = [['#ai', '7.9K uses', 4], ['#darkroom', '212 uses', 2]];
+const SHEET_T = [['#windowFriday', 4], ['#fensterFreitag', 3], ['#mow4', 2]];
+const SHEET_R = [['#ai', 4], ['#darkroom', 2], ['#portra', 2], ['#atproto', 3]];
+
+class Component extends DCLogic {
+  dots(level, size) {
+    const d = size === 'sm' ? 4 : 5;
+    return [0, 1, 2, 3].map(i => ({
+      style: {
+        width: d + 'px', height: d + 'px', borderRadius: '50%', flex: 'none',
+        background: i < level ? MARK : 'transparent',
+        boxShadow: i < level ? 'none' : 'inset 0 0 0 1px ' + MARK_OFF
+      }
+    }));
+  }
+
+  bars(level, size) {
+    const h = size === 'sm' ? [4, 6, 8, 10] : [5, 7.5, 10, 12.5];
+    const w = size === 'sm' ? '2px' : '2.5px';
+    return h.map((height, i) => ({
+      style: {
+        width: w, height: height + 'px', borderRadius: '1.25px', flex: 'none',
+        background: i < level ? MARK : MARK_OFF
+      }
+    }));
+  }
+
+  rings(level) {
+    return [0, 1, 2, 3].filter(i => i < level).map(i => {
+      const size = 3.5 + i * 4.8;
+      return {
+        style: {
+          position: 'absolute', left: '50%', top: '50%', width: size + 'px', height: size + 'px',
+          marginLeft: (-size / 2) + 'px', marginTop: (-size / 2) + 'px', borderRadius: '50%',
+          background: i === 0 ? MARK : 'transparent',
+          border: i === 0 ? 'none' : '1px solid rgba(93,87,76,' + (0.5 - i * 0.1) + ')'
+        }
+      };
+    });
+  }
+
+  mark(level, size, kind) {
+    if (kind === 'bars') return { bars: this.bars(level, size), markStyle: { flex: 'none', display: 'flex', alignItems: 'flex-end', gap: '1.5px' } };
+    if (kind === 'rings') return { bars: this.rings(level), markStyle: { flex: 'none', position: 'relative', width: '20px', height: '18px' } };
+    return {
+      bars: this.dots(level, size),
+      markStyle: { flex: 'none', display: 'flex', alignItems: 'center', gap: size === 'sm' ? '2.5px' : '3px' }
+    };
+  }
+
+  coloured(level, size, ramp) {
+    const d = size === 'sm' ? 4 : 5;
+    const c = ramp[level - 1];
+    return {
+      bars: [0, 1, 2, 3].map(i => ({
+        style: {
+          width: d + 'px', height: d + 'px', borderRadius: '50%', flex: 'none',
+          background: i < level ? c : 'transparent',
+          boxShadow: i < level ? 'none' : 'inset 0 0 0 1px ' + MARK_OFF
+        }
+      })),
+      markStyle: { flex: 'none', display: 'flex', alignItems: 'center', gap: size === 'sm' ? '2.5px' : '3px' }
+    };
+  }
+
+  ramp(id, name, note, ramp) {
+    const rowStyle = { display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 11px', borderRadius: '12px', background: '#f7f3e9', border: '1px solid #ece8e0' };
+    const chipStyle = { display: 'flex', alignItems: 'center', gap: '7px', flex: 'none', padding: '6px 11px', borderRadius: '999px', background: '#f7f3e9', border: '1px solid #ece8e0' };
+    const top = ramp[3];
+    return {
+      id, name, note,
+      levels: LEVELS.map(([lname, range, lv]) => {
+        const m = this.coloured(lv, 'lg', ramp);
+        return { name: lname, range, bars: m.bars, markStyle: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', height: '14px' } };
+      }),
+      rows: [['#ai', '7.9K uses', 4], ['#aiResearch', '39 uses', 1]].map(([tag, uses, lv]) => ({
+        tag, uses, rowStyle, ...this.coloured(lv, 'lg', ramp)
+      })),
+      pills: [['#openai', '703', 3], ['#aiMaze', '70', 2]].map(([tag, uses, lv]) => ({
+        tag, uses, chipStyle, ...this.coloured(lv, 'sm', ramp)
+      })),
+      meterStyle: { width: '88%', height: '100%', borderRadius: '2px', background: 'linear-gradient(90deg,' + ramp[1] + ',' + ramp[2] + ' 55%,' + top + ')' },
+      meterBars: this.coloured(4, 'sm', ramp).bars,
+      meterMarkStyle: this.coloured(4, 'sm', ramp).markStyle
+    };
+  }
+
+  samples(kind) {
+    const rowStyle = { display: 'flex', alignItems: 'center', gap: '10px', padding: '8px 11px', borderRadius: '12px', background: '#fffefb', border: '1px solid #ece8e0' };
+    const chipStyle = { display: 'flex', alignItems: 'center', gap: '7px', flex: 'none', padding: '6px 11px', borderRadius: '999px', background: '#fffefb', border: '1px solid #ddd8ce' };
+    return {
+      rows: [['#ai', '7.9K uses', 4], ['#aiResearch', '39 uses', 1]].map(([tag, uses, lv]) => ({
+        tag, uses, rowStyle, ...this.mark(lv, 'lg', kind)
+      })),
+      chips: [['#openai', '703', 3], ['#aiMaze', '70', 2]].map(([tag, uses, lv]) => ({
+        tag, uses, chipStyle, ...this.mark(lv, 'sm', kind)
+      }))
+    };
+  }
+
+  renderVals() {
+    const rowStyle = { display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 11px', borderRadius: '12px', background: '#fffefb', border: '1px solid #ece8e0' };
+    const pill = { display: 'flex', alignItems: 'center', gap: '7px', flex: 'none', padding: '7px 12px', borderRadius: '999px', background: '#fffefb', border: '1px solid #ddd8ce' };
+    const chip = { display: 'flex', alignItems: 'center', gap: '7px', flex: 'none', padding: '7px 12px', borderRadius: '999px', background: '#f7f3e9', border: '1px solid #ece8e0' };
+
+    return {
+      badgeStyle: { fontFamily: "'IBM Plex Mono',monospace", fontSize: '9px', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#fffefb', background: '#16150f', padding: '3px 7px', borderRadius: '6px' },
+      frameStyle: { width: '372px', height: '470px', display: 'flex', flexDirection: 'column', background: '#f2f0ea', border: '1px solid #cdc7bb', borderRadius: '24px', overflow: 'hidden' },
+      caretStyle: { display: 'inline-block', width: '2px', height: '17px', marginLeft: '1px', background: ACCENT, verticalAlign: '-3px' },
+      kbStubStyle: { flex: 'none', height: '58px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#d5d0c6', borderTop: '1px solid #c6c0b4', fontFamily: "'IBM Plex Mono',monospace", fontSize: '8px', letterSpacing: '0.16em', textTransform: 'uppercase', color: '#7a746a' },
+      rowStyle,
+
+      coolRamps: [
+        ['3a', 'System cool · settings option', 'Grey, teal, green, deep indigo. Closest to the platform palette; indigo carries the top tier so nothing reads as a warning or a link.', ['#8a8a8f', '#2f8f8b', '#3c8a53', '#3f43a8'], ['#98989d', '#4fd0c7', '#4fd07a', '#7d80ff']],
+        ['3b', 'One hue, four depths · default', 'A single teal deepening with reach. The quietest system to read at a glance, and the easiest to keep consistent across surfaces.', ['#a9b4b2', '#77a6a3', '#3e8b87', '#14605d'], ['#5c6b6a', '#3f8f8b', '#3fb8b2', '#7ff0e6']],
+        ['3c', 'Grey until it matters', 'Neutral grey through the first three tiers, one cool signal at the top. Colour becomes information rather than decoration.', ['#a3a099', '#807d76', '#5b5852', '#3f43a8'], ['#6b6b70', '#8e8e93', '#c4c4c9', '#8b8dff']]
+      ].map(([id, name, note, light, dark]) => ({
+        ...this.ramp(id, name, note, light),
+        darkStyle: { display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 12px', borderRadius: '12px', background: '#1b1b1e', marginTop: '2px' },
+        darkLevels: LEVELS.map(([, , lv]) => {
+          const m = this.coloured(lv, 'lg', dark);
+          return { bars: m.bars.map(b => ({ style: { ...b.style, boxShadow: b.style.background === 'transparent' ? 'inset 0 0 0 1px #3a3a3e' : 'none' } })), markStyle: m.markStyle };
+        })
+      })),
+
+      ramps: [
+        this.ramp('2a', 'Cool to warm', 'Stone, teal, moss, gold. Reads as rising intensity and stays clear of the rust accent, so the mark never competes with links and tags.', ['#8d877c', '#3d7b74', '#5e7c38', '#b5842a']),
+        this.ramp('2b', 'In family', 'Stone, slate, the rust accent, gold. Uses a colour already in the app at the third tier, which keeps the palette tight but ties popularity to the interactive colour.', ['#8d877c', '#6a7787', ACCENT, '#b5842a']),
+        this.ramp('2c', 'Ink until it matters', 'Ink at every tier, gold only at the top. Quietest of the three: colour appears solely when a tag is genuinely everywhere.', ['#7c766b', '#5d574c', '#3a352d', '#b5842a'])
+      ],
+
+      scales: [
+        {
+          id: 'S1', name: 'Pips — default', tag: 'Default', samples: this.samples('dots'),
+          levels: LEVELS.map(([name, range, lv]) => ({
+            name, range, isBars: true, isRing: false,
+            bars: this.dots(lv, 'lg'),
+            markStyle: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', height: '14px' }
+          }))
+        },
+        {
+          id: 'S2', name: 'Bar meter', tag: '', samples: this.samples('bars'),
+          levels: LEVELS.map(([name, range, lv]) => ({
+            name, range, isBars: true, isRing: false,
+            bars: this.bars(lv, 'lg'),
+            markStyle: { display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: '1.5px', height: '14px' }
+          }))
+        },
+        {
+          id: 'S3', name: 'Reach rings', tag: 'Settings option', samples: this.samples('rings'),
+          levels: LEVELS.map(([name, range, lv]) => ({
+            name, range, isBars: true, isRing: false,
+            bars: this.rings(lv),
+            markStyle: { position: 'relative', height: '20px', width: '22px' }
+          }))
+        }
+      ],
+
+      recentRows: RECENT.map(([tag, uses, lv]) => ({ tag, uses, ...this.mark(lv, 'lg') })),
+      trendRows: TREND.map(([tag, uses, lv]) => ({ tag, uses, ...this.mark(lv, 'lg') })),
+      stripPills: [...RECENT, ...TREND].map(([tag, uses, lv]) => ({
+        tag, uses: uses.replace(' uses', ''), pillStyle: pill, ...this.mark(lv, 'sm')
+      })),
+      cardRows: CARD.map(([tag, uses, lv]) => ({
+        tag, uses, ...this.mark(lv, 'lg'),
+        fillStyle: { width: (lv * 25) + '%', height: '100%', borderRadius: '2px', background: ACCENT }
+      })),
+      sheetTrending: SHEET_T.map(([tag, lv]) => ({ tag, chipStyle: chip, ...this.mark(lv, 'sm') })),
+      sheetRecent: SHEET_R.map(([tag, lv]) => ({ tag, chipStyle: chip, ...this.mark(lv, 'sm') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

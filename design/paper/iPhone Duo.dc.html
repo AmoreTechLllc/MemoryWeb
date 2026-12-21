@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-15.css" rel="stylesheet">
+<style>body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;color:#16150f}a{color:#9a4a2c;text-decoration:none}a:hover{color:#16150f}</style>
+</helmet>
+<section id="5" style="padding:56px 64px 80px;display:flex;flex-direction:column;gap:32px;border-bottom:1px solid #cbc5ba">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Turn 5 · Native iOS · Checked against Apple's iPhone Duo guidelines (9 Sep 2026)</span>
+    <h1 style="margin:0;font-family:Newsreader,serif;font-size:44px;font-weight:600;letter-spacing:-0.02em;line-height:1.05">Every screen, every inner layout</h1>
+    <p style="margin:0;font-size:17px;line-height:1.5;color:#4a463e;text-wrap:pretty">Compose in the rail (1a) is now the default on the outer display; floating compose (1i) stays as the alternative. Pick a screen below to see it closed, closed in landscape, and in each of the three open layouts. 5c, 5d and 5e are the options for the default open layout. Onboarding here uses Paper's in-app onboarding, which already stops at the rail; Onboarding Guided doesn't have a Duo layout yet.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;max-width:1240px">
+    <div style="display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:16px;background:#fffefb;border:1px solid #ddd8ce">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#9a4a2c">Fixed after the check</span>
+      <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.45;text-wrap:pretty">
+        <span>Back now sits at the top of the rail, above compose, when a thread or feed is pushed on the outer display or in Split View. Apple reserves the top of the vertical axis for Back and Close.</span>
+        <span>Closed landscape (678 × 466) added. It stays compact width with tabs in the rail; when Back appears, compose moves into overflow so all six tabs stay visible, as Apple asks for navigation-focused apps.</span>
+        <span>Timeline + thread: fully open, the timeline pane is narrower than the thread; partially folded, both panes are equal halves, matching the Notes example.</span>
+        <span>1h's description claimed Apple guidance for tabletop that the page doesn't give. It now cites the split arrangement, which stacks views vertically when the area is taller than wide.</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:16px;background:#fffefb;border:1px solid #ddd8ce">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#2f5d50">What the guidelines say about the three open layouts</span>
+      <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.45;text-wrap:pretty">
+        <span><a href="#5c">5c</a> Sidebar: Apple keeps tabs in the side rail in open landscape for continuity with the outer display. A sidebar moves them, and folding into book pose (5f) swaps the sidebar for a thread pane, a large change.</span>
+        <span><a href="#5d">5d</a> Timeline + thread: Apple's own pattern (Mail, Notes) shows one more level of hierarchy on the inner display. Folding keeps the same two panes and only evens their widths.</span>
+        <span><a href="#5e">5e</a> Two columns: allowed (an even column count divides cleanly at the fold), but book pose still has to switch to timeline + thread.</span>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Screen</span>
+    <div style="display:flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:11px;background:rgba(22,21,15,.07)">
+      <sc-for list="{{ screens5 }}" as="s" hint-placeholder-count="8"><button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button></sc-for>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+    <sc-for list="{{ frames5 }}" as="f" hint-placeholder-count="6">
+      <div id="{{ f.id }}" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:flex-start;gap:12px;max-width:{{ f.maxW }}">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;line-height:1;background:#16150f;color:#fffefb;padding:7px 10px;border-radius:7px;flex:none">{{ f.id }}</span>
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+            <span style="font-size:20px;font-weight:600;line-height:1.15">{{ f.name }}</span>
+            <span style="font-size:14.5px;line-height:1.4;color:#6f6a60;text-wrap:pretty">{{ f.desc }}</span>
+          </div>
+        </div>
+        <iframe src="{{ f.src }}" loading="lazy" title="{{ f.name }}" style="{{ f.frame }}"></iframe>
+      </div>
+    </sc-for>
+  </div>
+</section>
+<section id="4" style="padding:56px 64px 80px;display:flex;flex-direction:column;gap:32px;border-bottom:1px solid #cbc5ba">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Turn 4 · Web app · Safari on iPhone Duo</span>
+    <h1 style="margin:0;font-family:Newsreader,serif;font-size:44px;font-weight:600;letter-spacing:-0.02em;line-height:1.05">Paper v3 in Safari, every pose</h1>
+    <p style="margin:0;font-size:17px;line-height:1.5;color:#4a463e;text-wrap:pretty">Sized to the viewports WebKit published for Safari 27.1. Closed, Safari moves its controls to a column on the right; the page does not extend behind them, and Safari fills that column with the page's background colour. Open, Safari's tab bar sits at the top. Paper keeps its phone layout up to 600 px and centres that column on wider screens. Safari can only report the fold when the Device Posture and Viewport Segments feature flags are on, so 4f is an extra and every other frame works without it.</p>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+    <sc-for list="{{ wFrames }}" as="f" hint-placeholder-count="5">
+      <div id="{{ f.id }}" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:flex-start;gap:12px;max-width:{{ f.maxW }}">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;line-height:1;background:#16150f;color:#fffefb;padding:7px 10px;border-radius:7px;flex:none">{{ f.id }}</span>
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+            <span style="font-size:20px;font-weight:600;line-height:1.15">{{ f.name }}</span>
+            <span style="font-size:14.5px;line-height:1.4;color:#6f6a60;text-wrap:pretty">{{ f.desc }}</span>
+          </div>
+        </div>
+        <iframe src="{{ f.src }}" loading="lazy" title="{{ f.name }}" style="{{ f.frame }}"></iframe>
+      </div>
+    </sc-for>
+    <div id="4f" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:flex-start;gap:12px;max-width:951px">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;line-height:1;background:#16150f;color:#fffefb;padding:7px 10px;border-radius:7px;flex:none">4f</span>
+        <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+          <span style="font-size:20px;font-weight:600;line-height:1.15">Book pose, feature flags on</span>
+          <span style="font-size:14.5px;line-height:1.4;color:#6f6a60;text-wrap:pretty">951 × 585. With horizontal-viewport-segments: 2, the timeline fills the left segment and the thread the right, each sized with env(viewport-segment-width). With the flags off, Safari shows 4d instead.</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:1px;background:#8c867b;width:951px;box-shadow:0 18px 50px rgba(30,25,18,.22)">
+        <iframe src="Paper v3.dc.html?embed=ios&amp;ob=off&amp;web=1&amp;vw=475&amp;vh=585&amp;chrome=top0" loading="lazy" title="Book pose, left segment" style="width:475px;height:620px;border:none;display:block"></iframe>
+        <iframe src="Paper v3.dc.html?embed=ios&amp;ob=off&amp;web=1&amp;vw=475&amp;vh=585&amp;chrome=top0&amp;screen=thread" loading="lazy" title="Book pose, right segment" style="width:475px;height:620px;border:none;display:block"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="3a" style="padding:56px 64px 64px;display:flex;flex-direction:column;gap:28px;border-bottom:1px solid #cbc5ba">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Turn 3 · Checklist</span>
+    <h1 style="margin:0;font-family:Newsreader,serif;font-size:44px;font-weight:600;letter-spacing:-0.02em;line-height:1.05">Paper iOS on iPhone Duo</h1>
+    <p style="margin:0;font-size:17px;line-height:1.5;color:#4a463e;text-wrap:pretty">iPhone Duo runs the same native app as iPhone and iPad, so every screen is there. What differed were places where the app checked for "iPhone" specifically, and full-screen layers that didn't know about the side rail. Frames below now use Apple Music red (#FA243C), which is also added to the Accent swatches in all three apps.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;max-width:1240px">
+    <div style="display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:16px;background:#fffefb;border:1px solid #ddd8ce">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#9a4a2c">Fixed</span>
+      <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.45;text-wrap:pretty">
+        <span>Dynamic Island and Live Activities were hidden on Duo. They now sit at the top of the rail, grow downward when a Live Activity starts, and expand on tap.</span>
+        <span>Thread, chat, pushed pages, sheets and compose slid under the rail on the outer display and in Split View. They now stop at the rail.</span>
+        <span>Picture-in-picture could park under the rail. It now stays clear of it.</span>
+        <span>Link peek on the outer display moves its controls into its own vertical bar.</span>
+        <span>Pose and inner-layout pickers added to the Paper iOS v3 toolbar, next to Device.</span>
+        <span>The frame label read "(iPad)" on Duo.</span>
+        <span>Onboarding stops at the rail, and the rail hides tabs and compose until it's finished.</span>
+        <span>Lock Screen and Home Screen get the Duo status column (island, clock, Wi-Fi, battery) on the right edge instead of an iPad top bar.</span>
+        <span>Tabletop pose added (1h), also in the toolbar's Pose picker.</span>
+        <span>Keyboard in compose on the outer display: checked. It follows the compose sheet, which now stops at the rail.</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:16px;background:#fffefb;border:1px solid #ddd8ce">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#2f5d50">Same as iPhone and iPad</span>
+      <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.45;text-wrap:pretty">
+        <span>Home, stories and hero, Thread, Link peek, Profile, Explore, Groups, Clips, Feeds, Chat, Activity.</span>
+        <span>Settings, including AI summaries, Appearance, Moderation and Reader.</span>
+        <span>Posts: reactions, saves, reposts, alt text, content warnings, labels, live scores.</span>
+      </div>
+    </div>
+  </div>
+</section>
+<section style="padding:56px 64px 80px;display:flex;flex-direction:column;gap:32px;border-bottom:1px solid #cbc5ba">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Turn 2 · Native Android · Pixel Fold</span>
+    <h1 style="margin:0;font-family:Newsreader,serif;font-size:44px;font-weight:600;letter-spacing:-0.02em;line-height:1.05">The same poses on Pixel Fold</h1>
+    <p style="margin:0;font-size:17px;line-height:1.5;color:#4a463e;text-wrap:pretty">Android's equivalent, following Material's large-screen layouts rather than Apple's side rail. Closed uses the normal bottom navigation bar. Open uses the navigation rail on the left; 2b, 2c and 2d are the same three timeline options as on iPhone Duo. Half-opened in book posture, the timeline sits left of the hinge and the thread right, with nothing interactive across it. In split screen, Paper keeps its bottom bar at compact width next to Chrome.</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Screen</span>
+    <div style="display:flex;gap:2px;padding:3px;border-radius:11px;background:rgba(22,21,15,.07)">
+      <sc-for list="{{ screens }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button></sc-for>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+    <sc-for list="{{ aFrames }}" as="f" hint-placeholder-count="6">
+      <div id="{{ f.id }}" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:flex-start;gap:12px;max-width:{{ f.maxW }}">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;line-height:1;background:#16150f;color:#fffefb;padding:7px 10px;border-radius:7px;flex:none">{{ f.id }}</span>
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+            <span style="font-size:20px;font-weight:600;line-height:1.15">{{ f.name }}</span>
+            <span style="font-size:14.5px;line-height:1.4;color:#6f6a60;text-wrap:pretty">{{ f.desc }}</span>
+          </div>
+        </div>
+        <iframe src="{{ f.src }}" loading="lazy" title="{{ f.name }}" style="{{ f.frame }}"></iframe>
+      </div>
+    </sc-for>
+  </div>
+</section>
+<section style="padding:56px 64px 80px;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Turn 1 · Native iOS · iPhone Duo</span>
+    <h1 style="margin:0;font-family:Newsreader,serif;font-size:44px;font-weight:600;letter-spacing:-0.02em;line-height:1.05">Paper on iPhone Duo, every pose</h1>
+    <p style="margin:0;font-size:17px;line-height:1.5;color:#4a463e;text-wrap:pretty">Built to Apple's iPhone Duo guidance. Closed, and open in landscape, the tab bar, compose and status move to a rail on the right edge. Open in portrait keeps horizontal bars. Partially folded, the timeline sits left of the fold and the thread right, with nothing interactive on the curve. In Split View, Paper's controls move to its outer (left) edge. 1b, 1c and 1d are the three timeline options for the open inner display, side by side so you can pick one. Each frame is live.</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#6f6a60">Screen</span>
+    <div style="display:flex;gap:2px;padding:3px;border-radius:11px;background:rgba(22,21,15,.07)">
+      <sc-for list="{{ screens }}" as="s" hint-placeholder-count="4"><button onClick="{{ s.pick }}" style="{{ s.style }}">{{ s.label }}</button></sc-for>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:56px;align-items:flex-start">
+    <sc-for list="{{ frames }}" as="f" hint-placeholder-count="8">
+      <div id="{{ f.id }}" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:flex-start;gap:12px;max-width:{{ f.maxW }}">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;line-height:1;background:#16150f;color:#fffefb;padding:7px 10px;border-radius:7px;flex:none">{{ f.id }}</span>
+          <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+            <span style="font-size:20px;font-weight:600;line-height:1.15">{{ f.name }}</span>
+            <span style="font-size:14.5px;line-height:1.4;color:#6f6a60;text-wrap:pretty">{{ f.desc }}</span>
+          </div>
+        </div>
+        <iframe src="{{ f.src }}" loading="lazy" title="{{ f.name }}" style="{{ f.frame }}"></iframe>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { screen: 'home', s5: 'home', live: 1 };
+  componentDidMount() { this._lt = setInterval(() => this.setState(s => s.live >= 40 ? (clearInterval(this._lt), null) : { live: s.live + 1 }), 1400); }
+  componentWillUnmount() { clearInterval(this._lt); }
+  _gate(list, start) { return list.map((f, i) => (start + i) < this.state.live ? f : { ...f, src: 'about:blank' }); }
+  renderVals() {
+    const sc = this.state.screen;
+    const q = sc === 'profile' ? '&tab=profile' : sc === 'groups' ? '&tab=groups' : sc === 'thread' ? '&screen=thread' : sc === 'peek' ? '&screen=peek' : '';
+    const F = [
+      ['1a', 'Closed, outer display', '466 × 678 pt. Tab bar, compose, status and Dynamic Island in the right rail; the timeline gets the full height.', 'closed', '', [466, 678]],
+      ['1i', 'Closed \u00b7 floating compose', '466 \u00d7 678 pt. Tabs, status and Dynamic Island in the right rail; compose floats over the timeline, bottom right, clear of the rail. Alternative; 1a is the default.', 'closed', '', [466, 678], 'float'],
+      ['1b', 'Open landscape · sidebar', 'Tab bar becomes a sidebar, as Apple suggests for information-dense apps. Status and compose sit in a slim right rail.', 'openL', 'sidebar', [951, 669]],
+      ['1c', 'Open landscape · timeline + thread', 'Split view: the timeline on the left, the selected post\u2019s thread on the right. Tabs in the right rail.', 'openL', 'split', [951, 669]],
+      ['1d', 'Open landscape · two columns', 'The timeline reflows into two columns on the wide inner display. Tabs in the right rail.', 'openL', 'twocol', [951, 669]],
+      ['1e', 'Open portrait', '669 × 951 pt. The one pose where Apple keeps horizontal bars, so Paper uses its tablet tab bar at the top.', 'openP', '', [669, 951]],
+      ['1f', 'Book, partially folded', 'Timeline left of the fold, thread right. The thread pane and link peek start past the folding region, so no control sits on the curve.', 'book', '', [951, 669]],
+      ['1g', 'Split View with Safari', 'Paper on the left half at compact width, so its controls move to the left edge. Safari keeps its rail on the right.', 'split', '', [951, 669]],
+      ['1h', 'Tabletop, partially folded', 'Seated like a laptop. Reading stays above the fold; the thread, tab bar and compose move to the stable lower half, following Apple\u2019s split arrangement, which stacks views vertically when the area is taller than wide.', 'table', '', [669, 951]]
+    ];
+    const A = [
+      ['2a', 'Closed, outer display', '412 × 797 dp. Compact width, so the standard bottom navigation bar.', 'closed', '', [412, 797]],
+      ['2b', 'Open · navigation rail', 'Expanded width: the navigation rail on the left, one timeline column.', 'open', 'rail', [794, 820]],
+      ['2c', 'Open · timeline + thread', 'Material list-detail: the timeline beside the selected post\u2019s thread.', 'open', 'split', [794, 820]],
+      ['2d', 'Open · two columns', 'The timeline reflows into two columns beside the rail.', 'open', 'twocol', [794, 820]],
+      ['2e', 'Book posture, half-opened', 'Timeline left of the hinge, thread right. The thread pane and link peek start past the hinge.', 'book', '', [794, 820]],
+      ['2f', 'Split screen with Chrome', 'Paper on the left half at compact width keeps its bottom bar.', 'split', '', [794, 820]]
+    ];
+    const qa = sc === 'profile' ? '&tab=profile' : q;
+    const W = [
+      ['4a', 'Closed, portrait', '382 × 580. Paper\u2019s tabs and compose move to a rail on the right edge, matching the native app; Safari\u2019s own controls sit in the column beyond it, filled with Paper\u2019s background.', 382, 580, 'side'],
+      ['4g', 'Closed, portrait · floating compose', '382 × 580. Tabs in the right rail; compose stays a floating button over the timeline, bottom right.', 382, 580, 'side', 'float'],
+      ['4b', 'Closed, landscape', '594 × 368. Same right rail for Paper\u2019s tabs, Safari\u2019s controls beyond it.', 594, 368, 'side'],
+      ['4h', 'Closed, landscape · floating compose', '594 × 368. Tabs in the right rail; compose floats over the timeline.', 594, 368, 'side', 'float'],
+      ['4c', 'Open, portrait', '669 × 867. Safari\u2019s tab bar at the top; Paper\u2019s 600 px column centred.', 669, 867, 'top'],
+      ['4d', 'Open, landscape', '951 × 585. Same centred column. This is also the book pose when the feature flags are off.', 951, 585, 'top'],
+      ['4e', 'Split View, one of two windows', '385 × 571. Phone layout next to another app.', 385, 571, 'top']
+    ];
+    const s5 = this.state.s5;
+    const Q5 = { groups: '&tab=groups', home: '', thread: '&screen=thread', settings: '&tab=settings', chat: '&tab=messages', activity: '&tab=activity', compose: '&screen=compose', onb: '&screen=onb', profile: '&tab=profile' }[s5] || '';
+    const F5 = [
+      ['5a', 'Closed, portrait', '466 \u00d7 678 pt. Default: compose in the rail.', 'closed', '', [466, 678]],
+      ['5b', 'Closed, landscape', '678 \u00d7 466 pt. Still compact width; tabs, status and island in the rail.', 'closedL', '', [678, 466]],
+      ['5c', 'Open landscape \u00b7 sidebar', 'Option A for the default open layout. Tabs and compose in the right rail, as on the outer display; the sidebar keeps the rest of Paper\u2019s destinations.', 'openL', 'sidebar', [951, 669]],
+      ['5d', 'Open landscape \u00b7 timeline + thread', 'Option B. Timeline pane 44% wide, thread beside it.', 'openL', 'split', [951, 669]],
+      ['5g', 'Open landscape \u00b7 timeline + thread, after Back', 'Option B once Back is tapped in the thread pane: the selection clears and the pane waits for the next post. The tabs stay in the rail.', 'openL', 'split', [951, 669], '&sel=none'],
+      ['5e', 'Open landscape \u00b7 two columns', 'Option C. The timeline reflows into two columns.', 'openL', 'twocol', [951, 669]],
+      ['5f', 'Book, partially folded', 'What any of the three becomes when folded: equal panes either side of the fold.', 'book', '', [951, 669]]
+    ];
+    const out = {
+      screens5: [['home', 'Home'], ['groups', 'Groups'], ['thread', 'Thread'], ['compose', 'Compose'], ['chat', 'Chat'], ['activity', 'Activity'], ['settings', 'Settings'], ['profile', 'Profile'], ['onb', 'Onboarding']].map(([k, l]) => ({ label: l, pick: () => this.setState({ s5: k }),
+        style: { border: 'none', cursor: 'pointer', font: 'inherit', fontSize: '14px', fontWeight: 600, height: '32px', padding: '0 14px', borderRadius: '8px', background: s5 === k ? '#fffefb' : 'transparent', color: '#16150f', boxShadow: s5 === k ? '0 1px 3px rgba(0,0,0,.14)' : 'none' } })),
+      frames5: F5.map(([id, name, desc, pose, inner, s, extra]) => { const w = s[0] + 72, h = s[1] + 72;
+        return { id, name, desc, maxW: w + 'px', src: 'Paper iOS v3.dc.html?embed=1&ob=off&look=paper&accent=fa243c&device=duo&pose=' + pose + (inner ? '&inner=' + inner : '') + (extra && s5 !== 'thread' ? extra : '') + Q5,
+          frame: { width: w + 'px', height: h + 'px', border: 'none', background: 'transparent', display: 'block' } }; }),
+      wFrames: W.map(([id, name, desc, w, h, chrome, fab]) => { const fw = w + (chrome === 'side' ? 60 : 0), fh = h + (chrome === 'top' ? 35 : 0);
+        return { id, name, desc, maxW: fw + 'px', src: 'Paper v3.dc.html?embed=ios&ob=off&web=1&vw=' + w + '&vh=' + h + '&chrome=' + chrome + (fab ? '&fab=' + fab : '') + (sc === 'groups' ? '&tab=groups&gmode=member' : ''),
+          frame: { width: fw + 'px', height: fh + 'px', border: 'none', display: 'block', boxShadow: '0 18px 50px rgba(30,25,18,.22)' } }; }),
+      aFrames: A.map(([id, name, desc, pose, inner, s]) => {
+        const w = s[0] + 24 + 48, h = s[1] + 24 + 48;
+        return { id, name, desc, maxW: w + 'px',
+          src: 'Paper Android.dc.html?embed=1&ob=off&look=paper&accent=fa243c&device=fold&pose=' + pose + (inner ? '&inner=' + inner : '') + qa,
+          frame: { width: w + 'px', height: h + 'px', border: 'none', background: 'transparent', display: 'block' } };
+      }),
+      screens: [['home', 'Home'], ['groups', 'Groups'], ['thread', 'Thread'], ['peek', 'Link peek'], ['profile', 'Profile']].map(([k, l]) => ({ label: l, pick: () => this.setState({ screen: k }),
+        style: { border: 'none', cursor: 'pointer', font: 'inherit', fontSize: '14px', fontWeight: 600, height: '32px', padding: '0 14px', borderRadius: '8px', background: sc === k ? '#fffefb' : 'transparent', color: '#16150f', boxShadow: sc === k ? '0 1px 3px rgba(0,0,0,.14)' : 'none' } })),
+      frames: F.map(([id, name, desc, pose, inner, s, fab]) => {
+        const w = s[0] + 24 + 48, h = s[1] + 24 + 48;
+        return { id, name, desc, maxW: w + 'px',
+          src: 'Paper iOS v3.dc.html?embed=1&ob=off&look=paper&accent=fa243c&device=duo&pose=' + pose + (inner ? '&inner=' + inner : '') + (fab ? '&fab=' + fab : '') + q,
+          frame: { width: w + 'px', height: h + 'px', border: 'none', background: 'transparent', display: 'block' } };
+      })
+    };
+    out.frames5 = this._gate(out.frames5, 0); out.wFrames = this._gate(out.wFrames, 7); out.frames = this._gate(out.frames, 14); out.aFrames = this._gate(out.aFrames, 23);
+    return out;
+  }
+}
+</script>
+</body>
+</html>

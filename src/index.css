@@ -5,6 +5,9 @@
 @import "tailwindcss";
 @import "./typeScale.css";
 
+/* The prototypes in design/ are for reference, so their classes stay out of the app */
+@source not "../design";
+
 /* dark: classes follow the theme picked in Paper, not the device setting */
 @custom-variant dark (&:where(.dark, .dark *));
 

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="assets/fonts/gf-19.css" rel="stylesheet">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<style>body{margin:0;background:#dedad2;font-family:'Hanken Grotesk',sans-serif;-webkit-font-smoothing:antialiased}*{box-sizing:border-box}a{color:#9a4a2c;text-decoration:none}a:hover{color:#7d3a20}.msf{font-variation-settings:'FILL' 1}.fs{scrollbar-width:none}.fs::-webkit-scrollbar{display:none}</style>
+</helmet>
+<section style="{{ secStyle }}">
+  <sc-if value="{{ notOnly }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:8px;max-width:860px">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#6f6a60">Groups Home · experiment · Member</div><a href="Group Threads Compare.dc.html" style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#16150f;text-decoration:underline">Sections 0–5: Group threads →</a></div>
+    <div style="font-size:15px;line-height:1.5;color:#16150f;text-wrap:pretty">Discord's Server Home (beta, phased out March 2023) gave one server a digest: Highlights of top unread messages, Active Now for live conversations, and messages moderators could feature for 1, 3 or 7 days. Here it spans every group you're in. Read items hide, mods can feature, and you can mute a group from Home. <a href="#1a">1a</a> and <a href="#1b">1b</a> replace Catch up and Your feed on the Groups tab, <a href="#1c">1c</a> pins Home to the top of the groups drawer, and <a href="#1d">1d</a> opens it full screen from the header. <a href="#1e">1e</a> is the preview new users get, with discovery built in: your interests, then Groups for you from friends, Popular and those interests, then highlights from the same three sources. Android repeats the set as <a href="#1f">1f</a> to <a href="#1j">1j</a>. <a href="#1k">1k</a> and <a href="#1l">1l</a> combine 1a, 1b and 1d: Home first, then Your groups. <a href="#2a">2a</a> to <a href="#2d">2d</a> compare votes inside the ⋯ button against Paper's inline arrows.</div>
+  </div></sc-if>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="2">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <sc-if value="{{ notOnly }}" hint-placeholder-val="{{ true }}"><div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#6f6a60">{{ row.label }}</div></sc-if>
+      <div style="display:flex;flex-wrap:nowrap;width:max-content;gap:40px;align-items:flex-start">
+        <sc-for list="{{ row.frames }}" as="fr" hint-placeholder-count="6">
+          <div id="{{ fr.id }}" style="display:flex;flex-direction:column;gap:10px;width:402px">
+            <sc-if value="{{ notOnly }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:8px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;background:#16150f;color:#fffefb;padding:2px 8px;border-radius:999px">{{ fr.badge }}</span><span style="font-size:13px;font-weight:600;color:#16150f">{{ fr.title }}</span></div>
+            <div style="font-size:12.5px;line-height:1.45;color:#6f6a60;text-wrap:pretty;min-height:56px">{{ fr.note }}</div></sc-if>
+            <div style="{{ fr.frameStyle }}">
+              <sc-if value="{{ fr.isCurrent }}" hint-placeholder-val="{{ false }}">
+                <iframe src="{{ fr.src }}" title="Current Groups tab" style="width:100%;height:100%;border:0;display:block"></iframe>
+              </sc-if>
+              <sc-if value="{{ fr.isMock }}" hint-placeholder-val="{{ true }}">
+                <div class="fs" onWheel="{{ stopWheel }}" style="position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-bottom:96px">
+                  <div style="{{ fr.statusStyle }}"><span>9:41</span><span style="display:flex;gap:4px;align-items:center"><sc-for list="{{ fr.statusIcons }}" as="si" hint-placeholder-count="2"><i class="{{ si.cls }}" style="{{ si.style }}">{{ si.lig }}</i></sc-for></span></div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 14px">
+                    <button onClick="{{ fr.drawerOpen }}" aria-label="Your groups" style="{{ chipBtn }}"><i class="{{ fr.ic.list.cls }}" style="font-size:18px">{{ fr.ic.list.lig }}</i></button>
+                    <span style="flex:1;min-width:0;font-family:Newsreader,serif;font-size:30px;font-weight:600;letter-spacing:-0.025em;color:var(--ink)">Groups.</span>
+                    <sc-if value="{{ fr.hasHomeBtn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ fr.fullOpen }}" aria-label="Home" style="{{ fr.homeBtnStyle }}"><i class="{{ fr.ic.house.cls }}" style="font-size:17px">{{ fr.ic.house.lig }}</i><sc-if value="{{ fr.hasUnread }}" hint-placeholder-val="{{ true }}"><span style="{{ unreadDot }}"></span></sc-if></button></sc-if>
+                    <button aria-label="Add group" style="{{ chipBtn }}"><i class="{{ fr.ic.plus.cls }}" style="font-size:17px">{{ fr.ic.plus.lig }}</i></button>
+                  </div>
+                  <sc-if value="{{ fr.showIntro }}" hint-placeholder-val="{{ true }}"><div style="padding:0 20px 14px;font-size:14px;line-height:1.45;color:var(--ink2);text-wrap:pretty">{{ fr.intro }}</div></sc-if>
+                  <sc-if value="{{ fr.showYours }}" hint-placeholder-val="{{ true }}"><section aria-label="Your groups" style="margin-bottom:26px">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px 12px"><span style="font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Your groups.</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;font-size:11px;color:var(--ink2)">4 groups</span></div>
+                    <div class="fs" style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 2px;scroll-padding:0 20px">
+                      <sc-for list="{{ fr.yours }}" as="g" hint-placeholder-count="2">
+                        <div style="{{ g.cardStyle }}">
+                          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,13,11,0) 38%,rgba(14,13,11,.78) 100%)"></div>
+                          <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><span style="padding:4px 9px;border-radius:999px;background:rgba(14,13,11,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:#fffefb;white-space:nowrap">{{ g.tag }}</span><sc-if value="{{ g.hasNew }}" hint-placeholder-val="{{ false }}"><span style="{{ g.newStyle }}">{{ g.n }} new</span></sc-if></div>
+                          <div style="position:absolute;left:18px;right:18px;bottom:16px;display:flex;flex-direction:column;gap:3px">
+                            <span style="font-family:Newsreader,serif;font-size:24px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:#fffefb">{{ g.name }}</span>
+                            <span style="font-size:13px;line-height:1.35;color:rgba(255,254,251,.86)">{{ g.line1 }}</span>
+                            <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:rgba(255,254,251,.7)">{{ g.line2 }}</span>
+                            <span style="display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:rgba(255,254,251,.7)"><i class="{{ g.privIcon.cls }}" style="font-size:12px">{{ g.privIcon.lig }}</i>{{ g.privText }}</span>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </section></sc-if>
+                  <sc-if value="{{ fr.showStrip }}" hint-placeholder-val="{{ false }}">
+                  <div class="fs" style="display:flex;gap:12px;overflow-x:auto;padding:8px 16px 22px;margin-top:-8px">
+                    <sc-for list="{{ fr.strip }}" as="g" hint-placeholder-count="4">
+                      <div role="link" onClick="{{ g.open }}" style="flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer">
+                        <span style="{{ g.tileStyle }}"><sc-if value="{{ g.hasNew }}" hint-placeholder-val="{{ false }}"><span style="{{ g.badgeStyle }}">{{ g.n }}</span></sc-if></span>
+                        <span style="width:100%;text-align:center;font-size:11.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  </sc-if>
+                  <sc-if value="{{ fr.showFeed }}" hint-placeholder-val="{{ true }}">
+                    <sc-if value="{{ fr.notInView }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:10px;padding:0 20px 16px">
+                      <span style="{{ fr.homeBadge }}"><i class="{{ fr.ic.house.cls }}" style="font-size:16px">{{ fr.ic.house.lig }}</i></span>
+                      <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+                        <span style="font-family:Newsreader,serif;font-size:26px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:var(--ink)">Home.</span>
+                        <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ fr.homeMeta }}</span>
+                      </span>
+                    </div></sc-if>
+                    <dc-import name="Groups Home Feed" os="{{ fr.os }}" mode="{{ fr.mode }}" on-view="{{ fr.setView }}" votes="{{ fr.votes }}" hint-size="100%,1600px"></dc-import>
+                  </sc-if>
+                  <sc-if value="{{ fr.showYoursAfter }}" hint-placeholder-val="{{ false }}"><section aria-label="Your groups" style="margin-bottom:26px">
+                    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px 12px"><span style="font-family:Newsreader,serif;font-size:22px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Your groups.</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;font-size:11px;color:var(--ink2)">4 groups</span></div>
+                    <div class="fs" style="display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 2px;scroll-padding:0 20px">
+                      <sc-for list="{{ fr.yours }}" as="g" hint-placeholder-count="2">
+                        <div style="{{ g.cardStyle }}">
+                          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,13,11,0) 38%,rgba(14,13,11,.78) 100%)"></div>
+                          <div style="position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><span style="padding:4px 9px;border-radius:999px;background:rgba(14,13,11,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:#fffefb;white-space:nowrap">{{ g.tag }}</span><sc-if value="{{ g.hasNew }}" hint-placeholder-val="{{ false }}"><span style="{{ g.newStyle }}">{{ g.n }} new</span></sc-if></div>
+                          <div style="position:absolute;left:18px;right:18px;bottom:16px;display:flex;flex-direction:column;gap:3px">
+                            <span style="font-family:Newsreader,serif;font-size:24px;font-weight:600;letter-spacing:-0.02em;line-height:1.1;color:#fffefb">{{ g.name }}</span>
+                            <span style="font-size:13px;line-height:1.35;color:rgba(255,254,251,.86)">{{ g.line1 }}</span>
+                            <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:rgba(255,254,251,.7)">{{ g.line2 }}</span>
+                            <span style="display:flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:rgba(255,254,251,.7)"><i class="{{ g.privIcon.cls }}" style="font-size:12px">{{ g.privIcon.lig }}</i>{{ g.privText }}</span>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </section></sc-if>
+                  <sc-if value="{{ fr.showStandIn }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin:0 16px;padding:22px 18px;border-radius:var(--carR);border:1px dashed var(--rule);display:flex;flex-direction:column;gap:6px">
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Current page</span>
+                      <span style="font-size:14px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Your groups, Catch up and Your feed stay as they are. Home lives in the drawer.</span>
+                      <button onClick="{{ fr.drawerOpen }}" style="{{ ghostBtn }}">Open the drawer</button>
+                    </div>
+                  </sc-if>
+                </div>
+                <div style="{{ fr.tabBarStyle }}">
+                  <sc-for list="{{ fr.tabs }}" as="t" hint-placeholder-count="6"><span aria-label="{{ t.label }}" style="{{ t.style }}"><sc-if value="{{ t.isAvatar }}" hint-placeholder-val="{{ false }}"><span style="{{ t.avatarStyle }}"></span></sc-if><sc-if value="{{ t.isGlyph }}" hint-placeholder-val="{{ true }}"><i class="{{ t.icon.cls }}" style="font-size:23px">{{ t.icon.lig }}</i></sc-if><sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="{{ t.badgeStyle }}">9+</span></sc-if></span></sc-for>
+                </div>
+
+                <sc-if value="{{ fr.drawerOn }}" hint-placeholder-val="{{ false }}">
+                  <div onClick="{{ fr.drawerClose }}" style="position:absolute;inset:0;z-index:20;background:rgba(14,13,11,.38)"></div>
+                  <div style="{{ fr.drawerStyle }}">
+                    <div style="{{ fr.statusSpacer }}"></div>
+                    <div style="flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px">
+                      <span style="font-family:Newsreader,serif;font-size:26px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Groups.</span>
+                      <button onClick="{{ fr.drawerClose }}" aria-label="Close panel" style="width:30px;height:30px;flex:none;border:1px solid var(--rule);border-radius:50%;background:transparent;color:var(--ink2);display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="{{ fr.ic.x.cls }}" style="font-size:13px">{{ fr.ic.x.lig }}</i></button>
+                    </div>
+                    <div class="fs" style="flex:1;min-height:0;overflow-y:auto">
+                      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:0 18px 18px">
+                        <sc-for list="{{ fr.drawerTiles }}" as="t" hint-placeholder-count="4">
+                          <button onClick="{{ t.go }}" style="{{ t.style }}"><i class="{{ t.icon.cls }}" style="font-size:19px">{{ t.icon.lig }}</i><span style="font-size:14px;font-weight:600;letter-spacing:-0.01em">{{ t.label }}</span></button>
+                        </sc-for>
+                      </div>
+                      <button onClick="{{ fr.homeFromDrawer }}" style="{{ fr.homeRowStyle }}">
+                        <span style="{{ fr.homeTileStyle }}"><i class="{{ fr.ic.house.cls }}" style="font-size:20px">{{ fr.ic.house.lig }}</i></span>
+                        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left">
+                          <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:var(--ink)">Home</span>
+                          <span style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden"><span style="{{ unreadDotStatic }}"></span>9 new across 4 groups</span>
+                        </span>
+                        <span style="width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--ink)"><i class="{{ fr.ic.pin.cls }}" style="font-size:16px">{{ fr.ic.pin.lig }}</i></span>
+                      </button>
+                      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px">
+                        <span style="font-family:Newsreader,serif;font-size:20px;font-weight:600;letter-spacing:-0.02em;color:var(--ink)">Your groups.</span>
+                        <span style="width:34px;height:34px;margin-right:-6px;display:flex;align-items:center;justify-content:center;color:var(--ink)"><i class="{{ fr.ic.search.cls }}" style="font-size:17px">{{ fr.ic.search.lig }}</i></span>
+                      </div>
+                      <sc-for list="{{ fr.drawerRows }}" as="d" hint-placeholder-count="4">
+                        <div role="link" onClick="{{ d.open }}" style="{{ d.rowStyle }}">
+                          <span style="{{ d.tileStyle }}"></span>
+                          <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                            <span style="display:flex;align-items:baseline;gap:8px;min-width:0"><span style="flex:1;min-width:0;font-size:15px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.name }}</span><span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink2)">{{ d.when }}</span></span>
+                            <span style="font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.thread }}</span>
+                            <span style="font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.last }}</span>
+                            <span style="{{ d.metaStyle }}"><sc-if value="{{ d.unread }}" hint-placeholder-val="{{ false }}"><span style="{{ unreadDotStatic }}"></span></sc-if><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ d.sub }}</span></span>
+                          </span>
+                          <button onClick="{{ d.togglePin }}" aria-label="{{ d.pinAria }}" title="{{ d.pinAria }}" style="{{ d.pinStyle }}"><i class="{{ d.pin.cls }}" style="font-size:16px">{{ d.pin.lig }}</i></button>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ fr.hasGroupFrame }}" hint-placeholder-val="{{ false }}">
+                  <iframe src="{{ fr.groupSrc }}" title="Group" style="{{ fr.groupFrameStyle }}"></iframe>
+                  <sc-if value="{{ fr.groupLoading }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;z-index:41;background:var(--bg);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Opening group</div></sc-if>
+                </sc-if>
+                <sc-if value="{{ fr.fullOn }}" hint-placeholder-val="{{ false }}">
+                  <div class="fs" style="{{ fr.fullStyle }}">
+                    <div style="{{ fr.statusStyle }}"><span>9:41</span><span style="display:flex;gap:4px;align-items:center"><sc-for list="{{ fr.statusIcons }}" as="si" hint-placeholder-count="2"><i class="{{ si.cls }}" style="{{ si.style }}">{{ si.lig }}</i></sc-for></span></div>
+                    <div style="display:flex;align-items:center;gap:10px;padding:6px 16px 6px">
+                      <button onClick="{{ fr.fullClose }}" style="{{ backPill }}"><i class="{{ fr.ic.back.cls }}" style="font-size:16px">{{ fr.ic.back.lig }}</i>Groups</button>
+                      <span style="flex:1"></span>
+                      <button aria-label="Home settings" style="{{ chipBtn }}"><i class="{{ fr.ic.gear.cls }}" style="font-size:17px">{{ fr.ic.gear.lig }}</i></button>
+                    </div>
+                    <div style="padding:8px 20px 4px;display:flex;flex-direction:column;gap:4px">
+                      <span style="font-family:Newsreader,serif;font-size:34px;font-weight:600;letter-spacing:-0.025em;line-height:1.05;color:var(--ink)">Home.</span>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">4 groups · 9 new · 13 replying now</span>
+                    </div>
+                    <div style="height:18px"></div>
+                    <dc-import name="Groups Home Feed" os="{{ fr.os }}" mode="{{ fr.fullMode }}" on-view="{{ fr.setView }}" votes="{{ fr.votes }}" hint-size="100%,1600px"></dc-import>
+                  </div>
+                </sc-if>
+              </sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { gReady: {}, grp: {}, pins: { '1k': ['swim', 'darkroom'], '1l': ['swim', 'darkroom'] }, inView: {}, drawer: { '1c': true, '1h': true }, full: { '1d': true, '1i': true }, home: {} };
+  ICON = { x: ['xmark', 'close'], shield: ['checkmark_shield', 'verified_user'], sparkle: ['sparkles', 'auto_awesome'], clips: ['play_circle', 'play_circle'], feeds: ['square_grid_2x2', 'grid_view'], chat: ['ellipses_bubble', 'chat'], list: ['menu', 'menu'], plus: ['plus', 'add'], house: ['house_fill', 'home'], pin: ['pin_fill', 'push_pin'], gear: ['gear_alt', 'settings'], back: ['chevron_left', 'arrow_back'], search: ['search', 'search'], users: ['person_2_fill', 'group'], bell: ['bell', 'notifications'], person: ['person_crop_circle', 'account_circle'], lock: ['lock_fill', 'lock'], globe: ['globe', 'public'] };
+  ic(os, n, fill) { const e = this.ICON[n]; return os === 'android' ? { cls: 'material-symbols-rounded' + (fill ? ' msf' : ''), lig: e[1] } : { cls: 'f7-icons', lig: e[0] }; }
+  PAL = { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#807a6f', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--tint': '#f7f3e9', '--chip': '#e8e4db', '--accentIco': '#9a4a2c' };
+  LATEST = { swim: ['Wetsuit or skins for January?', 'Fen: Best tip in this thread.', '09:58', 3, 13], darkroom: ['Best 35mm for someone starting out?', 'Sofia: There\u2019s an AE-1 at the market on Saturday.', '08:30', 2, 8], coastsci: ['January survey dates are up', 'Tamsin: Reply with the date that suits you.', 'Yesterday', 0, 0], analog: ['Portra 400 price rise, again', 'k_rho: Gold 200 in good light is fine.', '11:02', 1, 12], cold: ['Ice mile training plan', 'No messages in 3 weeks', '3 wks', 0, 0, true] };
+  MINE = [['swim', 'Dungeness Swimmers', 'denge-shingle', 3], ['darkroom', 'The Darkroom', 'grain-and-fixer', 3], ['coastsci', 'Kent Coast Science', 'tide-flats', 1], ['analog', 'Film Photography', 'proof-wall', 1]];
+  YN = { swim: ['Paper', 'Approval to join', 'lock', '412 members · Paper', '2 new discussions · Kwame replied to you', 5], darkroom: ['Paper', 'Public', 'globe', '3.1k members · Paper', 'Portra price thread is busy again', 2], coastsci: ['Paper', 'Public', 'globe', '860 members · Paper', 'Survey dates for January are up', 0], analog: ['Lemmy', 'Public', 'globe', '24k members · lemmy.world', '9 new posts since this morning', 9] };
+  NEWU = [['swim', 'Dungeness Swimmers', 'denge-shingle'], ['studio', 'Studio Hours', 'paper-studio'], ['market', 'Harbour Market', 'paper-market'], ['darkroom', 'The Darkroom', 'grain-and-fixer']];
+  frame(os, id, kind, votes) {
+    const ios = os === 'ios', st = this.state, pal = this.PAL;
+    const tile = (img, sz, r) => ({ position: 'relative', width: sz, height: sz, flex: 'none', borderRadius: r, background: "center/cover no-repeat url('assets/banners/" + img + ".avif'), var(--chip)" });
+    const comb = kind === 'combined', pins = st.pins[id] || ['swim', 'darkroom'];
+    const drawerOn = (kind === 'drawer' || comb) && !!st.drawer[id], fullOn = (kind === 'full' || kind === 'combined') && !!st.full[id], homeChosen = kind === 'drawer' && !!st.home[id];
+    const META = {
+      current: ['Current', 'Shipping Groups tab in Member mode, unchanged. Your groups, Catch up, Your feed.'],
+      currentNew: ['Current · new user', 'Shipping Groups tab for someone who has joined no groups yet, unchanged.'],
+      sections: ['Home on the Groups tab · sections', 'Replaces Catch up and Your feed. Featured, Highlights, Active now, Replies to you, Say hello. Tap a highlight to open it; once read it hides from Home.'],
+      digest: ['Home on the Groups tab · per-group digest', 'Same content grouped into one card per group, newest first. Mute a group with the bell; it moves to Muted from Home.'],
+      drawer: ['Pinned Home row in the drawer', 'Home sits pinned above your groups in the drawer. Tap it to swap the Groups page for Home.'],
+      full: ['Full screen from the header', 'The house button opens Home as its own screen, and the Groups tab lands there. Back returns to the current page.'],
+      combined: ['Combined · Home first', 'Blends 1a, 1b and 1d. Home leads the Groups tab and Your groups follows it. Highlights opens with one digest card per group, then the highlights, in one carousel. Featured is a carousel of posts mods have pinned across your groups. Each digest line opens its destination: Featured and highlights open the post, Active now opens the live thread, Reply to you opens the reply in context, New members opens the member list with Wave and Follow. Replies to you and Say hello page two at a time. The house button still opens Home full screen. Pin to Home: groups you pin show as a strip under the header, in pin order. Tap a pinned group to open it (the group page as today, with a back arrow in place of the close button). Pin or unpin from the side panel (list button), where pinned groups sort to the top. Unpin them all and the strip disappears. Discover groups in the side panel opens Groups for you (friends, popular, interests) and a Directory of every group and community, A–Z, filtered by topic or search.'],
+      preview: ['New user preview · discovery built in', 'Groups for you tagged Friends, Popular or one of your interests, then highlights from all three with join buttons.']
+    }[kind];
+    const VT = votes === 'inline' ? ['Votes inline', 'Paper\u2019s group-post row: down, score and up sit between like and bookmark. The \u22ef sheet keeps Share, Copy link and Mute.'] : votes === 'menu' ? ['Votes in the \u22ef button', 'Score shows beside the dots and takes the vote colour once you vote. Up and down, with their counts, live at the top of the \u22ef sheet.'] : null;
+    return {
+      votes: votes || 'menu', id, badge: kind === 'current' ? 'Now' : kind === 'currentNew' ? 'Now · new' : id, title: VT ? VT[0] : META[0], note: VT ? VT[1] : META[1], os, mode: kind === 'digest' ? 'digest' : kind === 'preview' ? 'preview' : kind === 'combined' ? 'combined' : 'sections', fullMode: kind === 'combined' ? 'combined' : 'sections',
+      isCurrent: kind === 'current' || kind === 'currentNew', isMock: kind !== 'current' && kind !== 'currentNew', src: 'Paper v3.dc.html?embed=' + os + '&ob=off&tab=groups&gmode=' + (kind === 'currentNew' ? 'new' : 'member'),
+      frameStyle: { ...pal, '--carR': ios ? '34px' : '32px', position: 'relative', width: '402px', height: '874px', background: pal['--bg'], borderRadius: ios ? '48px' : '36px', overflow: 'hidden', boxShadow: '0 1px 0 rgba(0,0,0,.04), 0 18px 40px rgba(20,18,14,.14)', fontFamily: ios ? "'Hanken Grotesk',-apple-system,sans-serif" : "'Hanken Grotesk',Roboto,sans-serif" },
+      statusStyle: { height: ios ? '54px' : '40px', padding: ios ? '18px 32px 0' : '12px 24px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '15px', fontWeight: 600, color: pal['--ink'] },
+      statusSpacer: { height: ios ? '54px' : '40px' },
+      statusIcons: (ios ? [['wifi', '16px'], ['battery_100', '27px']] : [['wifi', '16px'], ['signal_cellular_4_bar', '16px'], ['battery_full', '16px']]).map(([l, s]) => ({ cls: ios ? 'f7-icons' : 'material-symbols-rounded msf', lig: l, style: { fontSize: s, lineHeight: 1 } })),
+      drawerTiles: [['Manage groups', 'shield'], ['Discover groups', 'sparkle'], ['Create group', 'plus'], ['Settings', 'gear']].map(([l, n]) => ({ label: l, go: l === 'Discover groups' && kind === 'combined' ? () => { this.setState(s => ({ drawer: { ...s.drawer, [id]: false }, grp: { ...s.grp, [id]: '__discover' } })); if (this.state.gReady[id]) this.sendGroup(id, '__discover'); } : undefined, icon: this.ic(os, n), style: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '14px', padding: '13px 13px 12px', borderRadius: ios ? '16px' : '18px', border: '1px solid ' + pal['--rule'], background: 'transparent', color: pal['--ink'], fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' } })),
+      ic: { x: this.ic(os, 'x'), search: this.ic(os, 'search'), list: this.ic(os, 'list'), plus: this.ic(os, 'plus'), house: this.ic(os, 'house', true), pin: this.ic(os, 'pin', true), gear: this.ic(os, 'gear'), back: this.ic(os, 'back') },
+      hasHomeBtn: kind === 'full' || kind === 'combined', hasUnread: true,
+      homeBtnStyle: { position: 'relative', width: '38px', height: '38px', flex: 'none', borderRadius: '50%', border: 'none', padding: 0, background: pal['--ink'], color: pal['--bg'], display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
+      intro: kind === 'preview' ? 'Communities on Paper, Lemmy, PieFed, Mbin and Bonfire. Join a few to get started.' : 'Groups you belong to, and what changed since you last looked. Joining a group never adds it to Home unless you choose.',
+      strip: pins.map(g => this.MINE.find(m => m[0] === g)).map(([gid, name, img, n]) => ({ name, open: () => { this.setState(s => ({ grp: { ...s.grp, [id]: gid } })); if (this.state.gReady[id]) this.sendGroup(id, gid); }, n: String(n), hasNew: !!n, tileStyle: tile(img, '64px', ios ? '18px' : '20px'),
+        badgeStyle: { position: 'absolute', top: '-4px', right: '-4px', minWidth: '20px', height: '20px', padding: '0 5px', borderRadius: '999px', background: pal['--accentIco'], color: '#fffefb', fontSize: '11px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 0 2px ' + pal['--bg'] } })),
+      showIntro: !comb && !st.inView[id], hasGroupFrame: comb, groupSrc: 'Paper v3.dc.html?embed=' + os + '&ob=off&tab=groups&gmode=member&nox=1', groupLoading: !!st.grp[id] && !st.gReady[id],
+      groupFrameStyle: { position: 'absolute', inset: 0, zIndex: 40, width: '100%', height: '100%', border: 0, display: 'block', background: pal['--bg'], visibility: st.grp[id] ? 'visible' : 'hidden', pointerEvents: st.grp[id] ? 'auto' : 'none' },
+      showYours: kind !== 'preview' && kind !== 'combined' && !st.inView[id], showYoursAfter: kind === 'combined' && !st.inView[id], notInView: !st.inView[id], setView: (v) => this.setState(s => s.inView[id] === v ? null : ({ inView: { ...s.inView, [id]: v } })), showStrip: comb && pins.length > 0 && !st.inView[id],
+      yours: this.MINE.map(([gid, name, img]) => { const y = this.YN[gid]; return { name, tag: y[0], privText: y[1], privIcon: this.ic(os, y[2]), line2: y[3], line1: y[4], n: String(y[5]), hasNew: !!y[5], newStyle: { flex: 'none', padding: '4px 9px', borderRadius: '999px', background: pal['--accentIco'], color: '#fffefb', fontFamily: "'IBM Plex Mono',monospace", fontSize: '10px', fontWeight: 600, letterSpacing: '0.05em', textTransform: 'uppercase' }, cardStyle: { position: 'relative', flex: 'none', width: '78%', height: '300px', scrollSnapAlign: 'start', borderRadius: 'var(--carR)', overflow: 'hidden', background: "center/cover no-repeat url('assets/banners/" + img + ".avif'), var(--chip)" } }; }),
+      homeMeta: kind === 'preview' ? 'Friends \u00b7 Popular \u00b7 Interests' : '4 groups \u00b7 9 new \u00b7 13 replying now',
+      homeBadge: { width: '38px', height: '38px', flex: 'none', borderRadius: ios ? '11px' : '12px', background: pal['--ink'], color: pal['--bg'], display: 'flex', alignItems: 'center', justifyContent: 'center' },
+      showFeed: kind !== 'drawer' || homeChosen, showStandIn: kind === 'drawer' && !homeChosen,
+      tabBarStyle: { position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 10, height: ios ? '84px' : '80px', padding: ios ? '8px 18px 26px' : '10px 18px 18px', display: 'flex', justifyContent: 'space-around', alignItems: 'flex-start', background: 'color-mix(in oklab, ' + pal['--bg'] + ' 92%, transparent)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', borderTop: '1px solid ' + pal['--hair'] },
+      tabs: [['house', 'Home'], ['users', 'Groups'], ['clips', 'Clips'], ['feeds', 'Feeds'], ['chat', 'Chat'], ['', 'Profile']].map(([n, l]) => ({ label: l, isAvatar: !n, isGlyph: !!n, hasBadge: l === 'Chat', icon: n ? this.ic(os, n, l === 'Groups') : null,
+        avatarStyle: { width: '26px', height: '26px', borderRadius: '50%', background: "center/cover no-repeat url('memoji/dame.png'), " + pal['--chip'] },
+        badgeStyle: { position: 'absolute', top: '-4px', left: '15px', minWidth: '20px', height: '17px', padding: '0 5px', borderRadius: '999px', background: pal['--accentIco'], color: '#fffefb', fontSize: '10.5px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 0 2px ' + pal['--bg'] },
+        style: { position: 'relative', width: '44px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: l === 'Groups' ? pal['--ink'] : pal['--ink2'] } })),
+      drawerOn, drawerOpen: () => this.setState(s => ({ drawer: { ...s.drawer, [id]: true } })), drawerClose: () => this.setState(s => ({ drawer: { ...s.drawer, [id]: false } })),
+      homeFromDrawer: comb ? () => this.setState(s => ({ drawer: { ...s.drawer, [id]: false } })) : () => this.setState(s => ({ drawer: { ...s.drawer, [id]: false }, home: { ...s.home, [id]: true } })),
+      drawerStyle: { position: 'absolute', top: 0, bottom: 0, left: 0, width: '84%', maxWidth: '320px', zIndex: 21, background: pal['--surface'], borderRight: '1px solid ' + pal['--rule'], boxShadow: '10px 0 44px rgba(0,0,0,.18)', display: 'flex', flexDirection: 'column' },
+      homeRowStyle: { width: 'calc(100% - 12px)', margin: '0 6px', display: 'flex', alignItems: 'center', gap: '12px', padding: '9px 6px 9px 12px', border: 'none', borderRadius: ios ? '18px' : '20px', background: homeChosen ? pal['--chip'] : 'color-mix(in oklab, ' + pal['--tint'] + ' 45%, ' + pal['--bg'] + ')', fontFamily: 'inherit', cursor: 'pointer' },
+      homeTileStyle: { width: '46px', height: '46px', flex: 'none', borderRadius: ios ? '12px' : '14px', background: pal['--ink'], color: pal['--bg'], display: 'flex', alignItems: 'center', justifyContent: 'center' },
+      drawerRows: (comb ? pins.map(g => this.MINE.find(m => m[0] === g)).concat(this.MINE.filter(m => pins.indexOf(m[0]) < 0)) : this.MINE).concat([['cold', 'Cold Water Club', 'paper-frost', 0]]).map(([gid, name, img, n]) => { const on = comb ? pins.indexOf(gid) > -1 : (gid === 'swim' || gid === 'darkroom'); return {
+        pinAria: on ? 'Unpin from Home' : 'Pin to Home',
+        togglePin: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (!comb) return; this.setState(s => { const p = s.pins[id] || []; return { pins: { ...s.pins, [id]: p.indexOf(gid) > -1 ? p.filter(x => x !== gid) : p.concat(gid) } }; }); }, name, ...(() => { const L = this.LATEST[gid] || ['', '', '', 0, 0, false], nt = L[3]; return { thread: L[0], last: L[1], when: L[2], unread: nt > 0,
+          sub: L[5] ? 'All threads inactive' : nt ? nt + ' with new \u00b7 ' + L[4] + ' messages' : 'Up to date',
+          metaStyle: { display: 'flex', alignItems: 'center', gap: '6px', marginTop: '1px', fontFamily: "'IBM Plex Mono',monospace", fontSize: '10.5px', fontWeight: nt ? 600 : 400, color: nt ? pal['--accentIco'] : pal['--ink2'], whiteSpace: 'nowrap', overflow: 'hidden' },
+          rowStyle: { display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '10px 12px 10px 18px', borderTop: '1px solid ' + pal['--hair'], opacity: L[5] ? 0.55 : 1, cursor: 'pointer' },
+          open: comb ? () => { this.setState(s => ({ drawer: { ...s.drawer, [id]: false }, grp: { ...s.grp, [id]: gid } })); if (this.state.gReady[id]) this.sendGroup(id, gid); } : undefined }; })(),
+        tileStyle: { ...tile(img, '46px', ios ? '12px' : '14px'), marginTop: '2px' }, pin: this.ic(os, 'pin', on),
+        pinStyle: { width: '40px', height: '40px', flex: 'none', border: 'none', padding: 0, background: 'none', cursor: comb ? 'pointer' : 'default', display: 'flex', alignItems: 'center', justifyContent: 'center', color: on ? pal['--ink'] : pal['--ink2'] } }; }),
+      fullOn, fullOpen: () => this.setState(s => ({ full: { ...s.full, [id]: true } })), fullClose: () => this.setState(s => ({ full: { ...s.full, [id]: false } })),
+      fullStyle: { position: 'absolute', inset: 0, zIndex: 30, background: pal['--bg'], overflowY: 'auto', overflowX: 'hidden', paddingBottom: '40px' }
+    };
+  }
+  sendGroup(fid, gid) { const host = document.getElementById(fid), fr = host && host.querySelector('iframe[title="Group"]'); if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: 'paper-open-group', id: gid }, '*'); }
+  componentDidMount() { this._msg = (e) => { const t = e.data && e.data.type; if (t !== 'paper-group-back' && t !== 'paper-ready') return; const fr = [...document.querySelectorAll('iframe')].find(x => x.contentWindow === e.source); const host = fr && fr.closest('[id]'); if (!host) return; const fid = host.id;
+    if (t === 'paper-group-back') this.setState(s => ({ grp: { ...s.grp, [fid]: null } }));
+    else { this.setState(s => ({ gReady: { ...s.gReady, [fid]: true } })); if (this.state.grp[fid]) this.sendGroup(fid, this.state.grp[fid]); } }; window.addEventListener('message', this._msg); }
+  componentWillUnmount() { window.removeEventListener('message', this._msg); }
+  renderVals() {
+    const kinds = ['current', 'currentNew', 'sections', 'digest', 'drawer', 'full', 'preview', 'combined'];
+    const ids = { ios: ['now-ios', 'now-new-ios', '1a', '1b', '1c', '1d', '1e', '1k'], android: ['now-android', 'now-new-android', '1f', '1g', '1h', '1i', '1j', '1l'] };
+    const pillBase = { display: 'inline-flex', alignItems: 'center', gap: '6px', height: '38px', padding: '0 14px 0 10px', borderRadius: '999px', border: 'none', background: this.PAL['--chip'], color: this.PAL['--ink'], fontFamily: 'inherit', fontSize: '15px', fontWeight: 600, cursor: 'pointer' };
+    const only = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('only') : null;
+    let rows = [{ label: 'Votes · in the \u22ef button vs inline', frames: [this.frame('ios', '2a', 'sections', 'menu'), this.frame('ios', '2b', 'sections', 'inline'), this.frame('android', '2c', 'sections', 'menu'), this.frame('android', '2d', 'sections', 'inline')] }].concat(['ios', 'android'].map(os => ({ label: os === 'ios' ? 'iOS' : 'Android', frames: kinds.map((k, i) => this.frame(os, ids[os][i], k)) })));
+    if (only) rows = rows.map(r => ({ ...r, frames: r.frames.filter(f => f.id === only) })).filter(r => r.frames.length).slice(0, 1);
+    return {
+      rows, notOnly: !only, secStyle: only ? { padding: 0, display: 'flex', flexDirection: 'column', background: 'transparent' } : { padding: '48px', display: 'flex', flexDirection: 'column', gap: '28px' },
+      chipBtn: { width: '38px', height: '38px', flex: 'none', borderRadius: '50%', border: 'none', padding: 0, background: this.PAL['--chip'], color: this.PAL['--ink'], display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
+      ghostBtn: { alignSelf: 'flex-start', marginTop: '6px', height: '36px', padding: '0 14px', borderRadius: '999px', border: '1px solid ' + this.PAL['--rule'], background: 'transparent', color: this.PAL['--ink'], fontFamily: 'inherit', fontSize: '13.5px', fontWeight: 600, cursor: 'pointer' },
+      backPill: pillBase, stopWheel: (e) => e.stopPropagation(),
+      unreadDot: { position: 'absolute', top: '1px', right: '1px', width: '10px', height: '10px', borderRadius: '50%', background: this.PAL['--accentIco'], boxShadow: '0 0 0 2px ' + this.PAL['--bg'] },
+      unreadDotStatic: { width: '8px', height: '8px', flex: 'none', borderRadius: '50%', background: this.PAL['--accentIco'] }
+    };
+  }
+}
+</script>
+</body>
+</html>

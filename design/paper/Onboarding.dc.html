@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="assets/fonts/gf-13.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/icons/framework7-icons_5.0.5_css/framework7-icons.css">
+<link href="assets/fonts/gf-09.css" rel="stylesheet">
+<style>
+body{margin:0;background:#dedad2;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#6364ff;text-decoration:none}a:hover{color:#4f50d6}
+input{font:inherit;color:inherit}
+input::placeholder{color:var(--ink2);opacity:.8}
+.fs::-webkit-scrollbar{width:0;height:0}
+.fs{scrollbar-width:none}
+.msf{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+@keyframes fFade{from{opacity:0}to{opacity:1}}
+@keyframes fRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fSheet{from{transform:translateY(101%)}to{transform:translateY(0)}}
+@keyframes fPop{from{opacity:0;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+</style>
+</helmet>
+<sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><section id="turn-2" style="padding:44px 0 0;display:flex;flex-direction:column;gap:0;border-bottom:1px solid #d8d3c9">
+  <div style="display:flex;align-items:center;gap:10px;padding:0 40px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74">
+    <span style="background:#16150f;color:#f4f1ea;border-radius:6px;padding:3px 8px">2a</span>
+    <span>Turn 2 · Guided flow, four chapters. Compare with <a href="#turn-1">turn 1</a> below</span>
+  </div>
+  <dc-import id="2a" name="Onboarding Guided" hint-size="100%,1100px"></dc-import>
+</section></sc-if>
+<section id="turn-1" style="{{ secStyle }}">
+  <sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;max-width:1720px">
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:640px">
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <span style="font-family:Newsreader,serif;font-size:26px;font-weight:600;letter-spacing:-0.015em">Paper</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74">Onboarding · turn 1</span>
+      </div>
+      <p style="margin:0;font-size:14px;line-height:1.5;color:#5d584f;text-wrap:pretty">Every option uses the Setup Assistant pane: one glyph, a title, a short explanation, and a single primary action at the bottom. Controls follow each platform: on iOS, Back sits top-left and the main button runs full width; on Android, the layout follows the Material setup wizard. The options differ in how people get in. Each phone is clickable, and the chips under it jump to any step.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;background:#cec9bf;border-radius:9px;padding:2px">
+        <sc-for list="{{ devOpts }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      </div>
+      <div style="display:flex;background:#cec9bf;border-radius:9px;padding:2px">
+        <sc-for list="{{ osOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      </div>
+      <div style="display:flex;background:#cec9bf;border-radius:9px;padding:2px">
+        <sc-for list="{{ themeOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      </div>
+    </div>
+  </div></sc-if>
+  <div style="display:flex;flex-wrap:wrap;gap:44px;align-items:flex-start">
+    <sc-for list="{{ phones }}" as="p" hint-placeholder-count="4">
+      <div id="{{ p.oid }}" style="{{ p.wrapStyle }}">
+        <sc-if value="{{ p.full }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:6px;min-height:78px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <a href="{{ p.href }}" style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;background:#16150f;color:#f2f0ea;border-radius:6px;padding:3px 7px">{{ p.oid }}</a>
+            <span style="font-size:16px;font-weight:600">{{ p.otitle }}</span>
+          </div>
+          <div style="font-size:13px;line-height:1.45;color:#5d584f;text-wrap:pretty">{{ p.odesc }}</div>
+        </div></sc-if>
+        <div style="{{ p.bezelStyle }}">
+          <div style="{{ p.screenStyle }}">
+            <div style="{{ p.statusStyle }}">
+              <span style="font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums">9:41</span>
+              <sc-if value="{{ p.hasIsland }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000"></span></sc-if>
+              <span style="display:flex;align-items:center;gap:5px">
+                <sc-if value="{{ p.isIos }}" hint-placeholder-val="{{ true }}"><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-label="Signal"><rect x="0" y="7" width="3" height="4" rx="0.8"></rect><rect x="4.7" y="4.8" width="3" height="6.2" rx="0.8"></rect><rect x="9.4" y="2.4" width="3" height="8.6" rx="0.8"></rect><rect x="14" y="0" width="3" height="11" rx="0.8"></rect></svg></sc-if>
+                <i class="{{ p.stIco.cls }}" style="font-size:16px;line-height:1">{{ p.stIco.lig }}</i>
+                <sc-if value="{{ p.isAndroid }}" hint-placeholder-val="{{ false }}"><i class="material-symbols-rounded msf" aria-label="Signal" style="font-size:16px;line-height:1">signal_cellular_4_bar</i></sc-if>
+                <i class="{{ p.stBat.cls }}" style="{{ p.stBatStyle }}">{{ p.stBat.lig }}</i>
+              </span>
+            </div>
+            <div style="flex:none;height:var(--navH);display:flex;align-items:center;padding:0 var(--navPad)">
+              <sc-if value="{{ p.canBack }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ p.back }}" aria-label="Back" style="{{ p.navBackStyle }}"><i class="{{ p.backIco.cls }}" style="{{ p.backIcoStyle }}">{{ p.backIco.lig }}</i><sc-if value="{{ p.isIos }}" hint-placeholder-val="{{ true }}"><span>Back</span></sc-if></button>
+              </sc-if>
+            </div>
+            <div class="fs" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding-top:var(--padTop);padding-left:max(0px,calc((100% - 560px) / 2));padding-right:max(0px,calc((100% - 560px) / 2))">
+              <sc-if value="{{ p.hasHead }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;align-items:var(--hAlign);text-align:var(--tAlign);gap:var(--hGap);padding:var(--hPad);animation:fRise .35s ease both">
+                  <sc-if value="{{ p.headIsIcon }}" hint-placeholder-val="{{ false }}"><i class="{{ p.headIcon.cls }}" style="font-size:var(--glyph);line-height:1;color:var(--accentIco);margin-bottom:var(--glyphGap)">{{ p.headIcon.lig }}</i></sc-if>
+                  <sc-if value="{{ p.headIsAv }}" hint-placeholder-val="{{ false }}"><div style="{{ p.headAv.box }}"><sc-if value="{{ p.headAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.headAv.img }}" alt="" style="{{ p.headAv.imgStyle }}"></sc-if><sc-if value="{{ p.headAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.headAv.letterStyle }}">{{ p.headAv.letter }}</span></sc-if></div></sc-if>
+                  <sc-if value="{{ p.hasStep }}" hint-placeholder-val="{{ false }}"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ p.step }}</span></sc-if>
+                  <div style="font-size:var(--tSize);line-height:1.15;font-weight:var(--tW);letter-spacing:var(--tTrack);text-wrap:balance">{{ p.title }}</div>
+                  <div style="font-size:var(--bodyS);line-height:1.35;color:var(--ink2);text-wrap:pretty;max-width:320px">{{ p.desc }}</div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isHello }}" hint-placeholder-val="{{ false }}">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:120px 28px 12px;text-align:center">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:18px">
+                    <div style="font-family:Newsreader,serif;font-style:italic;font-size:78px;line-height:1.05;letter-spacing:-0.03em;min-height:84px">{{ p.helloWord }}</div>
+                    <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink2)">Paper.</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+                    <button onClick="{{ p.helloGo }}" aria-label="Get started" style="width:60px;height:60px;border-radius:50%;border:none;background:var(--accent);color:#fffefb;display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="{{ p.arrow.cls }}" style="font-size:24px;line-height:1">{{ p.arrow.lig }}</i></button>
+                    <span style="font-size:13px;color:var(--ink2)">Get started</span>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isMast }}" hint-placeholder-val="{{ false }}">
+                <div style="flex:1;display:flex;flex-direction:column;padding:36px 26px 4px;gap:18px">
+                  <div style="display:flex;justify-content:space-between;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:7px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink)"><span>{{ p.masthead.date }}</span><span>No. 1</span></div>
+                  <div style="font-family:Newsreader,serif;font-size:92px;font-weight:600;line-height:.9;letter-spacing:-0.04em;text-align:center;padding:10px 0 4px">Paper.</div>
+                  <div style="border-top:1px solid var(--rule)"></div>
+                  <div style="font-family:Newsreader,serif;font-size:24px;line-height:1.25;letter-spacing:-0.01em;text-wrap:pretty">Read Bluesky and the fediverse together, from the accounts you already have or a new one on papersns.social.</div>
+                  <div style="margin-top:auto;display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <div style="display:flex;align-items:center;gap:12px;padding:11px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 68px) 1px, var(--surface)"><div style="{{ p.masthead.avP.box }}"><span style="{{ p.masthead.avP.letterStyle }}">P</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">Paper</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.03em;color:var(--ink2)">papersns.social</span></div></div>
+                    <div style="display:flex;align-items:center;gap:12px;padding:11px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 68px) 1px, var(--surface)"><div style="{{ p.masthead.avB.box }}"><img src="brand/bluesky-white.svg" alt="" style="{{ p.masthead.avB.imgStyle }}"></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">The ATmosphere</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.03em;color:var(--ink2)">Bluesky · Blacksky · any PDS</span></div></div>
+                    <div style="display:flex;align-items:center;gap:12px;padding:11px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 68px) 1px, var(--surface)"><div style="{{ p.masthead.avM.box }}"><img src="brand/mastodon-white.svg" alt="" style="{{ p.masthead.avM.imgStyle }}"></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">The Fediverse</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.03em;color:var(--ink2)">Mastodon and compatible servers</span></div></div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isBwel }}" hint-placeholder-val="{{ false }}">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:150px 24px 4px;text-align:center;gap:16px">
+                  <div style="{{ p.wmAv.box }}"><span style="{{ p.wmAv.letterStyle }}">P</span></div>
+                  <div style="font-family:Newsreader,serif;font-size:40px;font-weight:600;letter-spacing:-0.025em;line-height:1">Paper.</div>
+                  <div style="font-size:16px;line-height:1.45;color:var(--ink2);max-width:270px;text-wrap:pretty">The ATmosphere and the fediverse, in one reading list.</div>
+                  <div style="margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:8px">
+                    <button onClick="{{ p.toCreate }}" style="height:var(--btnH);min-width:200px;padding:0 32px;border:none;border-radius:999px;background:var(--accent);color:#fffefb;font-size:var(--btnS);font-weight:var(--btnW);cursor:pointer">Create account</button>
+                    <button onClick="{{ p.toSignIn }}" style="height:var(--btnH);min-width:200px;padding:0 32px;border:none;border-radius:999px;background:var(--chip);color:var(--ink);font-size:var(--btnS);font-weight:var(--btnW);cursor:pointer">Sign in</button>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isMwel }}" hint-placeholder-val="{{ false }}">
+                <div style="flex:1;display:flex;flex-direction:column;padding:60px 24px 4px;gap:14px">
+                  <div style="font-family:Newsreader,serif;font-size:44px;font-weight:600;letter-spacing:-0.03em;line-height:1;text-align:center">Paper.</div>
+                  <div style="font-size:15px;line-height:1.45;color:var(--ink2);text-align:center;text-wrap:pretty;padding:0 12px">Every account lives on a home server. Start on ours, or choose another one.</div>
+                  <div style="margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px">
+                    <button onClick="{{ p.toCreate }}" style="height:var(--btnH);min-width:220px;padding:0 32px;border:none;border-radius:999px;background:var(--accent);color:#fffefb;font-size:var(--btnS);font-weight:var(--btnW);cursor:pointer">Join papersns.social</button>
+                    <button onClick="{{ p.toPick }}" style="height:var(--btnH);min-width:220px;padding:0 32px;border:1px solid var(--rule);border-radius:999px;background:transparent;color:var(--ink);font-size:var(--btnS);font-weight:var(--btnW);cursor:pointer">Pick another home</button>
+                    <div style="display:flex;align-items:center;gap:10px;color:var(--ink2);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase"><span style="flex:1;height:1px;background:var(--rule)"></span>Already have an account<span style="flex:1;height:1px;background:var(--rule)"></span></div>
+                    <div style="display:flex;gap:12px;align-self:stretch">
+                      <button onClick="{{ p.toLearn }}" style="flex:1;height:var(--btnH);border:none;background:none;color:var(--accentIco);font-size:var(--btnS);font-weight:var(--btnW);cursor:pointer">Learn more</button>
+                      <button onClick="{{ p.toSignIn }}" style="flex:1;height:var(--btnH);border:none;background:none;color:var(--accentIco);font-size:var(--btnS);font-weight:var(--btnW);cursor:pointer">Sign in</button>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isHome }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:24px 18px 0;display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                  <sc-for list="{{ p.nets }}" as="n" hint-placeholder-count="3">
+                    <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:14px;padding:12px 16px;border:none;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 74px) 1px, var(--surface);color:var(--ink);text-align:left;cursor:pointer;font-family:inherit;min-height:68px">
+                      <div style="{{ n.av.box }}"><sc-if value="{{ n.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ n.av.img }}" alt="" style="{{ n.av.imgStyle }}"></sc-if><sc-if value="{{ n.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ n.av.letterStyle }}">{{ n.av.letter }}</span></sc-if></div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:var(--bodyS)">{{ n.title }}</span><span style="font-size:var(--subS);color:var(--ink2)">{{ n.sub }}</span></div>
+                      <i class="{{ n.chev.cls }}" style="font-size:14px;font-weight:600;color:var(--ink2);opacity:.55">{{ n.chev.lig }}</i>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isId }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:24px 18px 0;display:flex;flex-direction:column;gap:12px">
+                  <input value="{{ p.idv }}" onChange="{{ p.setIdv }}" placeholder="Handle or email" autocapitalize="none" spellcheck="false" style="height:54px;padding:0 16px;border:var(--fieldB);border-radius:var(--fieldR);background:var(--fieldBg);font-size:var(--bodyS);outline:none">
+                  <div style="display:flex;align-items:center;gap:10px;padding:0 4px;min-height:36px;animation:fFade .3s ease">
+                    <sc-if value="{{ p.detHas }}" hint-placeholder-val="{{ true }}"><div style="{{ p.detAv.box }}"><sc-if value="{{ p.detAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.detAv.img }}" alt="" style="{{ p.detAv.imgStyle }}"></sc-if><sc-if value="{{ p.detAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.detAv.letterStyle }}">{{ p.detAv.letter }}</span></sc-if></div></sc-if>
+                    <div style="display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-size:13px;font-weight:600">{{ p.detLabel }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.02em;color:var(--ink2)">{{ p.detSub }}</span></div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isBack }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;align-items:center;gap:26px">
+                  <sc-if value="{{ p.backFedi }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size:13px;color:var(--ink2);text-align:center;text-wrap:pretty;max-width:280px">You’ll confirm on {{ p.backHost }}, then come straight back to Paper.</span>
+                  </sc-if>
+                  <sc-if value="{{ p.backPwShow }}" hint-placeholder-val="{{ true }}">
+                    <div ref="{{ p.shakeRef }}" style="position:relative;width:100%;max-width:300px">
+                      <input type="password" value="{{ p.bpw }}" onChange="{{ p.setBpw }}" onKeyDown="{{ p.bpwKey }}" placeholder="Password" style="width:100%;box-sizing:border-box;height:48px;padding:0 52px 0 18px;border:{{ p.bFieldB }};border-radius:999px;background:var(--fieldBg);font-size:var(--bodyS);outline:none;text-align:center">
+                      <button onClick="{{ p.bpwGo }}" aria-label="Sign in" style="position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer"><i class="{{ p.bpwArrow.cls }}" style="font-size:16px;line-height:1">{{ p.bpwArrow.lig }}</i></button>
+                    </div>
+                    <sc-if value="{{ p.bFailed }}" hint-placeholder-val="{{ false }}"><span style="margin-top:-16px;font-size:13px;color:#b3261e">Incorrect password. Try again.</span></sc-if>
+                    <sc-if value="{{ p.bHint }}" hint-placeholder-val="{{ false }}"><span style="margin-top:-20px;font-size:13px;color:var(--ink2)">Hint: harbour + tides, one word</span></sc-if>
+                  </sc-if>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%">
+                    <span style="font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Recent accounts</span>
+                    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px">
+                      <sc-for list="{{ p.recent }}" as="r" hint-placeholder-count="3">
+                        <button onClick="{{ r.tap }}" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:none;padding:0;cursor:pointer;font-family:inherit;color:var(--ink)">
+                          <div style="{{ r.ring }}"><div style="{{ r.face.box }}"></div><div style="position:absolute;right:0;bottom:0;border:2px solid var(--bg);border-radius:50%;display:flex"><div style="{{ r.badge.box }}"><sc-if value="{{ r.badge.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ r.badge.img }}" alt="" style="{{ r.badge.imgStyle }}"></sc-if><sc-if value="{{ r.badge.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ r.badge.letterStyle }}">{{ r.badge.letter }}</span></sc-if></div></div></div>
+                          <span style="{{ r.nameStyle }}">{{ r.name }}</span>
+                        </button>
+                      </sc-for>
+                      <button onClick="{{ p.otherAcct }}" style="display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:none;padding:0;cursor:pointer;font-family:inherit;color:var(--ink2)">
+                        <div style="padding:5px"><span style="width:56px;height:56px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center"><i class="{{ p.plusIco.cls }}" style="font-size:20px;color:var(--ink)">{{ p.plusIco.lig }}</i></span></div>
+                        <span style="font-size:12px">Other</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isPw }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;gap:12px">
+                  <div style="align-self:center;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--chip)"><div style="{{ p.whoAv.box }}"><sc-if value="{{ p.whoAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.whoAv.img }}" alt="" style="{{ p.whoAv.imgStyle }}"></sc-if><sc-if value="{{ p.whoAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.whoAv.letterStyle }}">{{ p.whoAv.letter }}</span></sc-if></div><span style="font-size:14px;font-weight:500">{{ p.who }}</span></div>
+                  <input type="password" value="{{ p.pw }}" onChange="{{ p.setPw }}" placeholder="Password" style="height:54px;padding:0 16px;border:var(--fieldB);border-radius:var(--fieldR);background:var(--fieldBg);font-size:var(--bodyS);outline:none">
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isCode }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:24px 18px 0;display:flex;flex-direction:column;gap:10px">
+                  <input value="{{ p.code }}" onChange="{{ p.setCode }}" maxlength="6" inputmode="numeric" placeholder="000000" style="height:64px;text-align:center;border:var(--fieldB);border-radius:var(--fieldR);background:var(--fieldBg);font-family:'IBM Plex Mono',monospace;font-size:28px;letter-spacing:0.4em;padding-left:0.4em;outline:none">
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isAccounts }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;gap:18px">
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <sc-for list="{{ p.accts }}" as="a" hint-placeholder-count="1">
+                      <div style="display:flex;align-items:center;gap:12px;padding:11px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 72px) 1px, var(--surface);animation:fRise .3s ease both">
+                        <div style="position:relative;flex:none"><div style="{{ a.face.box }}"></div><div style="position:absolute;right:-4px;bottom:-3px;border:2px solid var(--surface);border-radius:50%;display:flex"><div style="{{ a.badge.box }}"><sc-if value="{{ a.badge.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ a.badge.img }}" alt="" style="{{ a.badge.imgStyle }}"></sc-if><sc-if value="{{ a.badge.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ a.badge.letterStyle }}">{{ a.badge.letter }}</span></sc-if></div></div></div>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ a.name }}</span><span style="font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ a.handle }}</span></div>
+                        <i class="{{ a.check.cls }}" style="{{ a.checkStyle }}">{{ a.check.lig }}</i>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">Add another</span>
+                    <div style="display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                      <sc-for list="{{ p.addRows }}" as="n" hint-placeholder-count="3">
+                        <button onClick="{{ n.go }}" style="display:flex;align-items:center;gap:12px;padding:8px 16px;border:none;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 60px) 1px, var(--surface);color:var(--ink);text-align:left;cursor:pointer;font-family:inherit;min-height:52px">
+                          <div style="{{ n.av.box }}"><sc-if value="{{ n.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ n.av.img }}" alt="" style="{{ n.av.imgStyle }}"></sc-if><sc-if value="{{ n.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ n.av.letterStyle }}">{{ n.av.letter }}</span></sc-if></div>
+                          <span style="flex:1;font-size:var(--bodyS)">{{ n.title }}</span>
+                          <i class="{{ n.plus.cls }}" style="font-size:18px;color:var(--accentIco)">{{ n.plus.lig }}</i>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isRules }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                  <sc-for list="{{ p.rules }}" as="r" hint-placeholder-count="5">
+                    <div style="display:flex;gap:14px;padding:12px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 52px) 1px, var(--surface)">
+                      <span style="flex:none;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--accentIco);padding-top:2px">{{ r.n }}</span>
+                      <span style="font-size:var(--bodyS);line-height:1.35;text-wrap:pretty">{{ r.t }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isAcct }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;gap:14px">
+                  <button onClick="{{ p.openHost }}" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:var(--groupB);border-radius:var(--groupR);background:var(--surface);color:var(--ink);cursor:pointer;font-family:inherit;text-align:left;min-height:var(--rowH)">
+                    <div style="{{ p.hostAv.box }}"><sc-if value="{{ p.hostAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.hostAv.img }}" alt="" style="{{ p.hostAv.imgStyle }}"></sc-if><sc-if value="{{ p.hostAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.hostAv.letterStyle }}">{{ p.hostAv.letter }}</span></sc-if></div>
+                    <div style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Hosted on</span><span style="font-size:15px;font-weight:600">{{ p.hostName }}</span></div>
+                    <span style="font-size:15px;color:var(--accentIco);font-weight:500">Change</span>
+                  </button>
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <label style="display:flex;align-items:center;gap:12px;padding:0 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface)"><span style="width:92px;flex:none;font-size:var(--bodyS)">Email</span><input value="{{ p.email }}" onChange="{{ p.setEmail }}" placeholder="name@example.com" style="flex:1;min-width:0;border:none;background:none;font-size:var(--bodyS);outline:none;text-align:right"></label>
+                    <label style="display:flex;align-items:center;gap:12px;padding:0 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface)"><span style="width:92px;flex:none;font-size:var(--bodyS)">Password</span><input type="password" value="{{ p.npw }}" onChange="{{ p.setNpw }}" placeholder="8 characters or more" style="flex:1;min-width:0;border:none;background:none;font-size:var(--bodyS);outline:none;text-align:right"></label>
+                    <label style="display:flex;align-items:center;gap:12px;padding:0 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface)"><span style="width:92px;flex:none;font-size:var(--bodyS)">Birth date</span><input type="date" value="{{ p.dob }}" onChange="{{ p.setDob }}" style="flex:1;min-width:0;border:none;background:none;font-size:var(--bodyS);outline:none;text-align:right"></label>
+                  </div>
+                  <p style="margin:0;padding:0 4px;font-size:13px;line-height:1.45;color:var(--ink2);text-wrap:pretty">By continuing you agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isHandle }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;gap:12px">
+                  <label style="display:flex;align-items:center;height:54px;padding:0 16px;border:var(--fieldB);border-radius:var(--fieldR);background:var(--fieldBg);font-size:var(--bodyS);gap:2px">
+                    <span style="color:var(--ink2)">@</span>
+                    <input value="{{ p.handle }}" onChange="{{ p.setHandle }}" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0;border:none;background:none;font-size:17px;outline:none">
+                    <span style="color:var(--ink2);flex:none">{{ p.suffix }}</span>
+                  </label>
+                  <div style="display:flex;flex-direction:column;gap:10px;padding:0 4px;min-height:24px">
+                    <sc-if value="{{ p.hAvail }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:6px;font-size:14px"><i class="{{ p.okIco.cls }}" style="{{ p.okStyle }}">{{ p.okIco.lig }}</i>{{ p.hFull }} is available</span></sc-if>
+                    <sc-if value="{{ p.hTaken }}" hint-placeholder-val="{{ false }}">
+                      <span style="font-size:14px;color:#b3261e">{{ p.hFull }} is taken. Try one of these:</span>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{ p.sugg }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.tap }}" style="{{ s.style }}">{{ s.label }}</button></sc-for></div>
+                    </sc-if>
+                    <sc-if value="{{ p.hInvalid }}" hint-placeholder-val="{{ false }}"><span style="font-size:14px;color:#b3261e">Use 3 to 20 letters, numbers or hyphens.</span></sc-if>
+                    <span style="font-size:13px;color:var(--ink2);line-height:1.45">You can switch to your own domain later in Settings.</span>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isVerify }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:24px 18px 0">
+                  <input value="{{ p.vcode }}" onChange="{{ p.setVcode }}" maxlength="6" inputmode="numeric" placeholder="000000" style="width:100%;height:64px;text-align:center;border:var(--fieldB);border-radius:var(--fieldR);background:var(--fieldBg);font-family:'IBM Plex Mono',monospace;font-size:28px;letter-spacing:0.4em;padding-left:0.4em;outline:none">
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isMreg }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:20px 18px 0;display:flex;flex-direction:column;gap:10px">
+                  <input value="{{ p.name }}" onChange="{{ p.setName }}" placeholder="Display name" style="height:50px;padding:0 16px;border:none;border-radius:10px;background:var(--chip);font-size:16px;outline:none">
+                  <label style="display:flex;align-items:center;height:50px;padding:0 16px;border-radius:10px;background:var(--chip);font-size:16px;gap:2px"><span style="color:var(--ink2)">@</span><input value="{{ p.handle }}" onChange="{{ p.setHandle }}" placeholder="username" autocapitalize="none" style="flex:1;min-width:0;border:none;background:none;font-size:16px;outline:none"><span style="color:var(--ink2)">{{ p.srvSuffix }}</span></label>
+                  <sc-if value="{{ p.hTaken }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="font-size:13px;color:#b3261e">Taken. Try</span><sc-for list="{{ p.sugg }}" as="s" hint-placeholder-count="3"><button onClick="{{ s.tap }}" style="{{ s.style }}">{{ s.label }}</button></sc-for></div></sc-if>
+                  <input value="{{ p.email }}" onChange="{{ p.setEmail }}" placeholder="Email" style="height:50px;padding:0 16px;border:none;border-radius:10px;background:var(--chip);font-size:16px;outline:none">
+                  <input type="password" value="{{ p.npw }}" onChange="{{ p.setNpw }}" placeholder="Password" style="height:50px;padding:0 16px;border:none;border-radius:10px;background:var(--chip);font-size:16px;outline:none;margin-top:8px">
+                  <input type="password" value="{{ p.npw2 }}" onChange="{{ p.setNpw2 }}" placeholder="Confirm password" style="height:50px;padding:0 16px;border:none;border-radius:10px;background:var(--chip);font-size:16px;outline:none">
+                  <span style="font-size:13px;color:var(--ink2);padding:0 4px">Your password needs at least 8 characters.</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isProfile }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;align-items:center;gap:20px">
+                  <button onClick="{{ p.photoTap }}" aria-label="Choose a photo" style="{{ p.photoStyle }}">
+                    <sc-if value="{{ p.noPhoto }}" hint-placeholder-val="{{ true }}"><i class="{{ p.cam.cls }}" style="font-size:26px;color:var(--ink2)">{{ p.cam.lig }}</i><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Add photo</span></sc-if>
+                  </button>
+                  <input value="{{ p.name }}" onChange="{{ p.setName }}" placeholder="Display name" style="width:100%;height:54px;padding:0 16px;border:var(--fieldB);border-radius:var(--fieldR);background:var(--fieldBg);font-size:var(--bodyS);text-align:center;outline:none">
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isInterests }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:16px 18px 0;display:flex;flex-wrap:wrap;gap:7px;justify-content:center">
+                  <sc-for list="{{ p.interests }}" as="t" hint-placeholder-count="12"><button onClick="{{ t.tap }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isPeople }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:20px 18px 12px;display:flex;flex-direction:column;gap:10px">
+                  <span style="padding:0 16px;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">{{ p.packHead }}</span>
+                  <sc-for list="{{ p.packs }}" as="k" hint-placeholder-count="2">
+                    <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:var(--groupB);border-radius:var(--groupR);background:var(--surface)">
+                      <div style="display:flex;flex:none"><sc-for list="{{ k.faces }}" as="f" hint-placeholder-count="3"><span style="{{ f.style }}"></span></sc-for></div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-family:Newsreader,serif;font-size:17px;font-weight:600;letter-spacing:-0.01em">{{ k.name }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink2)">{{ k.meta }}</span><span style="font-size:12px;color:var(--ink2);text-wrap:pretty">{{ k.why }}</span></div>
+                      <button onClick="{{ k.tap }}" style="{{ k.btnStyle }}">{{ k.btn }}</button>
+                    </div>
+                  </sc-for>
+                  <span style="padding:10px 16px 0;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">People</span>
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <sc-for list="{{ p.people }}" as="u" hint-placeholder-count="4">
+                      <div style="display:flex;align-items:center;gap:12px;padding:10px 14px 10px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 72px) 1px, var(--surface)">
+                        <div style="{{ u.face.box }}"></div>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ u.name }}</span><span style="font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ u.handle }}</span><span style="font-size:12px;color:var(--ink2);text-wrap:pretty">{{ u.why }}</span></div>
+                        <button aria-label="{{ u.label }}" onClick="{{ u.tap }}" style="{{ u.style }}"><i class="{{ u.icon.cls }}" style="font-size:16px">{{ u.icon.lig }}</i></button>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isTopics }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:20px 18px 12px;display:flex;flex-direction:column;gap:10px">
+                  <sc-for list="{{ p.topics }}" as="g" hint-placeholder-count="3">
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                      <span style="padding:6px 16px 0;font-size:13px;text-transform:var(--secCase);color:var(--secInk);font-weight:var(--secW)">{{ g.sec }}</span>
+                      <div style="display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                        <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+                          <div style="display:flex;align-items:center;gap:12px;padding:10px 14px 10px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 72px) 1px, var(--surface)">
+                            <div style="flex:none;width:44px;height:44px;border-radius:12px;background:var(--chip);color:var(--accentIco);display:flex;align-items:center;justify-content:center"><i class="{{ r.icon.cls }}" style="font-size:20px;line-height:1">{{ r.icon.lig }}</i></div>
+                            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.name }}</span><span style="font-size:13px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.meta }}</span><span style="font-size:12px;color:var(--ink2);text-wrap:pretty">{{ r.why }}</span></div>
+                            <button onClick="{{ r.tap }}" style="{{ r.btnStyle }}">{{ r.btn }}</button>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isNotify }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                  <sc-for list="{{ p.notif }}" as="n" hint-placeholder-count="3">
+                    <div style="display:flex;align-items:center;gap:12px;padding:0 16px;min-height:var(--rowH);background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface)">
+                      <span style="flex:1;font-size:var(--bodyS)">{{ n.label }}</span>
+                      <button onClick="{{ n.tap }}" aria-label="{{ n.label }}" style="{{ n.track }}"><span style="{{ n.knob }}"></span></button>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isDone }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                  <sc-for list="{{ p.accts }}" as="a" hint-placeholder-count="1">
+                    <div style="display:flex;align-items:center;gap:12px;padding:10px 16px;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 72px) 1px, var(--surface)">
+                      <div style="{{ a.face.box }}"></div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ a.name }}</span><span style="font-size:13px;color:var(--ink2)">{{ a.handle }}</span></div>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink2)">{{ a.net }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isEnd }}" hint-placeholder-val="{{ false }}">
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:repeating-linear-gradient(135deg, var(--bg) 0 10px, var(--hair) 10px 20px)">
+                  <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Paper v3 home timeline opens here</span>
+                  <button onClick="{{ p.endRestart }}" style="border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer">Restart flow</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isPick }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:18px 18px 12px;display:flex;flex-direction:column;gap:10px">
+                  <label style="display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:12px;background:var(--chip)"><i class="{{ p.searchIco.cls }}" style="font-size:16px;color:var(--ink2)">{{ p.searchIco.lig }}</i><input value="{{ p.q }}" onChange="{{ p.setQ }}" placeholder="Search or enter a server" autocapitalize="none" style="flex:1;min-width:0;border:none;background:none;font-size:16px;outline:none"></label>
+                  <div style="display:flex;gap:6px"><sc-for list="{{ p.filters }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.tap }}" style="{{ f.style }}">{{ f.label }}</button></sc-for></div>
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <sc-for list="{{ p.servers }}" as="s" hint-placeholder-count="5">
+                      <button onClick="{{ s.tap }}" style="display:flex;align-items:center;gap:12px;padding:11px 16px;border:none;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 68px) 1px, var(--surface);color:var(--ink);text-align:left;cursor:pointer;font-family:inherit">
+                        <div style="{{ s.av.box }}"><sc-if value="{{ s.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ s.av.img }}" alt="" style="{{ s.av.imgStyle }}"></sc-if><sc-if value="{{ s.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ s.av.letterStyle }}">{{ s.av.letter }}</span></sc-if></div>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ s.d }}</span><span style="font-size:13px;color:var(--ink2);line-height:1.35">{{ s.desc }}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;text-transform:uppercase;color:var(--ink2)">{{ s.kind }}</span></div>
+                        <i class="{{ s.tick.cls }}" style="{{ s.tickStyle }}">{{ s.tick.lig }}</i>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isMlogin }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;gap:10px">
+                  <label style="display:flex;align-items:center;gap:8px;height:52px;padding:0 16px;border:var(--fieldB);border-radius:var(--fieldR);background:var(--fieldBg)">
+                    <i class="{{ p.searchIco.cls }}" style="font-size:16px;color:var(--ink2)">{{ p.searchIco.lig }}</i>
+                    <input value="{{ p.q }}" onChange="{{ p.setQ }}" placeholder="Server domain" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" style="flex:1;min-width:0;border:none;background:none;font-size:var(--bodyS);outline:none">
+                  </label>
+                  <sc-if value="{{ p.acHas }}" hint-placeholder-val="{{ false }}">
+                    <div class="fs" style="display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px;mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 48px),transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 48px),transparent);animation:fFade .2s ease">
+                      <sc-for list="{{ p.ac }}" as="s" hint-placeholder-count="5"><button onClick="{{ s.tap }}" style="{{ s.style }}">{{ s.d }}</button></sc-for>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ p.acNone }}" hint-placeholder-val="{{ true }}">
+                    <span style="height:38px;display:flex;align-items:center;padding:0 4px;font-size:var(--subS);font-style:italic;color:var(--ink2)">{{ p.acHint }}</span>
+                  </sc-if>
+                  <sc-if value="{{ p.acCleaned }}" hint-placeholder-val="{{ false }}">
+                    <span style="padding:0 4px;font-size:13px;color:var(--ink2)">{{ p.acCleanNote }}</span>
+                  </sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isBchoose }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:24px 18px 0;display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                  <sc-for list="{{ p.saved }}" as="a" hint-placeholder-count="1">
+                    <button onClick="{{ a.tap }}" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border:none;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 72px) 1px, var(--surface);color:var(--ink);text-align:left;cursor:pointer;font-family:inherit">
+                      <div style="position:relative;flex:none"><div style="{{ a.face.box }}"></div><div style="position:absolute;right:-4px;bottom:-3px;border:2px solid var(--surface);border-radius:50%;display:flex"><div style="{{ a.badge.box }}"><span style="{{ a.badge.letterStyle }}">P</span></div></div></div>
+                      <div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ a.name }}</span><span style="font-size:13px;color:var(--ink2)">{{ a.handle }}</span></div>
+                      <i class="{{ a.chev.cls }}" style="font-size:14px;font-weight:600;color:var(--ink2);opacity:.55">{{ a.chev.lig }}</i>
+                    </button>
+                  </sc-for>
+                  <button onClick="{{ p.otherTap }}" style="display:flex;align-items:center;gap:12px;padding:12px 16px;border:none;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 72px) 1px, var(--surface);color:var(--ink);text-align:left;cursor:pointer;font-family:inherit;min-height:68px">
+                    <span style="width:44px;height:44px;border-radius:50%;background:var(--chip);display:flex;align-items:center;justify-content:center;flex:none"><i class="{{ p.plusIco.cls }}" style="font-size:18px">{{ p.plusIco.lig }}</i></span>
+                    <span style="flex:1;font-size:15px;font-weight:600">Other account</span>
+                  </button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isBlogin }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:22px 18px 0;display:flex;flex-direction:column;gap:12px">
+                  <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border:var(--groupB);border-radius:var(--groupR);background:var(--surface)">
+                    <div style="{{ p.detAv.box }}"><sc-if value="{{ p.detAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.detAv.img }}" alt="" style="{{ p.detAv.imgStyle }}"></sc-if><sc-if value="{{ p.detAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.detAv.letterStyle }}">{{ p.detAv.letter }}</span></sc-if></div>
+                    <div style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0"><span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">Hosting provider</span><span style="font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.detSub }}</span></div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                    <input value="{{ p.idv }}" onChange="{{ p.setIdv }}" placeholder="Username or email address" autocapitalize="none" spellcheck="false" style="height:var(--rowH);padding:0 16px;border:none;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 16px) 1px, var(--surface);font-size:var(--bodyS);outline:none">
+                    <input type="password" value="{{ p.pw }}" onChange="{{ p.setPw }}" placeholder="Password" style="height:var(--rowH);padding:0 16px;border:none;background:var(--surface);font-size:var(--bodyS);outline:none">
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{ p.hasBar }}" hint-placeholder-val="{{ true }}">
+              <div style="{{ p.barStyle }}">
+                <sc-if value="{{ p.hasPrimary }}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{ p.primaryRun }}" style="{{ p.primaryStyle }}">{{ p.primary }}</button>
+                </sc-if>
+                <sc-if value="{{ p.hasLink }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ p.linkRun }}" style="{{ p.linkStyle }}">{{ p.link }}</button>
+                </sc-if>
+              </div>
+            </sc-if>
+            <div style="{{ p.homeBarStyle }}"><span style="{{ p.homeIndStyle }}"></span></div>
+            <sc-if value="{{ p.ovAny }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ p.ovClose }}" style="position:absolute;inset:0;z-index:20;background:rgba(10,9,8,.42);animation:fFade .2s ease"></div>
+            </sc-if>
+            <sc-if value="{{ p.ovAlertOauth }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;height:fit-content;z-index:21;width:270px;border-radius:14px;background:var(--surface);overflow:hidden;text-align:center;animation:fPop .22s ease both">
+                <div style="padding:19px 16px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:17px;font-weight:600;line-height:1.3">{{ p.oauthTitle }}</span><span style="font-size:13px;line-height:1.4">This lets the app and website share information about you.</span></div>
+                <div style="display:flex;border-top:1px solid var(--rule)"><button onClick="{{ p.ovClose }}" style="flex:1;height:44px;border:none;border-right:1px solid var(--rule);background:none;color:var(--accentIco);font-size:17px;cursor:pointer">Cancel</button><button onClick="{{ p.oauthGo }}" style="flex:1;height:44px;border:none;background:none;color:var(--accentIco);font-size:17px;font-weight:600;cursor:pointer">Continue</button></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ p.ovOauth }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:0;right:0;bottom:0;top:58px;z-index:21;border-radius:var(--sheetR) var(--sheetR) 0 0;background:#fff;color:#16150f;display:flex;flex-direction:column;overflow:hidden;animation:fSheet .32s cubic-bezier(.2,.8,.2,1) both">
+                <div style="flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#f2f2f4;border-bottom:1px solid #ddd">
+                  <button onClick="{{ p.ovClose }}" style="border:none;background:none;cursor:pointer;color:#0a7aff;font-size:17px;padding:0;min-height:44px">Cancel</button>
+                  <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-size:14px;color:#333"><i class="{{ p.lockIco.cls }}" style="font-size:12px">{{ p.lockIco.lig }}</i>{{ p.oauthHost }}</div>
+                  <span style="width:52px"></span>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 26px 20px;text-align:center;font-family:system-ui,sans-serif">
+                  <div style="{{ p.oauthAv.box }}"><sc-if value="{{ p.oauthAv.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ p.oauthAv.img }}" alt="" style="{{ p.oauthAv.imgStyle }}"></sc-if><sc-if value="{{ p.oauthAv.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ p.oauthAv.letterStyle }}">{{ p.oauthAv.letter }}</span></sc-if></div>
+                  <div style="font-size:21px;font-weight:700">Authorize Paper</div>
+                  <div style="font-size:14px;line-height:1.45;color:#555">Signed in as <b>{{ p.oauthUser }}</b>. Paper is asking to use this account.</div>
+                  <div style="width:100%;text-align:left;border:1px solid #e3e3e6;border-radius:10px;display:flex;flex-direction:column">
+                    <div style="padding:11px 14px;border-bottom:1px solid #e3e3e6;font-size:14px"><b>Read</b> <span style="color:#666">your timeline, profile and lists</span></div>
+                    <div style="padding:11px 14px;border-bottom:1px solid #e3e3e6;font-size:14px"><b>Write</b> <span style="color:#666">posts, replies and follows</span></div>
+                    <div style="padding:11px 14px;font-size:14px"><b>Push</b> <span style="color:#666">notifications to this device</span></div>
+                  </div>
+                  <div style="margin-top:auto;width:100%;display:flex;flex-direction:column;gap:8px">
+                    <button onClick="{{ p.oauthAllow }}" style="height:46px;border:none;border-radius:8px;background:#6364ff;color:#fff;font-size:16px;font-weight:600;cursor:pointer">Authorize</button>
+                    <button onClick="{{ p.ovClose }}" style="height:46px;border:none;border-radius:8px;background:none;color:#6364ff;font-size:16px;font-weight:600;cursor:pointer">Deny</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ p.ovNotify }}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{ p.isIos }}" hint-placeholder-val="{{ true }}">
+                <div style="position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;height:fit-content;z-index:21;width:270px;border-radius:14px;background:var(--surface);overflow:hidden;text-align:center;animation:fPop .22s ease both">
+                  <div style="padding:19px 16px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-size:17px;font-weight:600;line-height:1.3">{{ p.notifyTitle }}</span><span style="font-size:13px;line-height:1.4">Notifications may include alerts, sounds and icon badges. You can change this in Settings.</span></div>
+                  <div style="display:flex;border-top:1px solid var(--rule)"><button onClick="{{ p.notifyAllow }}" style="flex:1;height:44px;border:none;border-right:1px solid var(--rule);background:none;color:var(--accentIco);font-size:17px;cursor:pointer">Don’t Allow</button><button onClick="{{ p.notifyAllow }}" style="flex:1;height:44px;border:none;background:none;color:var(--accentIco);font-size:17px;font-weight:600;cursor:pointer">Allow</button></div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p.isAndroid }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;left:24px;right:24px;top:0;bottom:0;margin:auto 0;height:fit-content;z-index:21;border-radius:28px;background:var(--surface);padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;animation:fPop .22s ease both">
+                  <i class="material-symbols-rounded" style="font-size:24px;color:var(--accentIco)">notifications</i>
+                  <span style="font-size:22px;line-height:1.3">{{ p.notifyTitle }}</span>
+                  <div style="width:100%;display:flex;flex-direction:column;gap:8px"><button onClick="{{ p.notifyAllow }}" style="height:44px;border:none;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;font-weight:500;cursor:pointer">Allow</button><button onClick="{{ p.notifyAllow }}" style="height:44px;border:none;border-radius:999px;background:var(--chip);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer">Don’t allow</button></div>
+                </div>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{ p.ovHost }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:0;right:0;bottom:0;z-index:21;border-radius:var(--sheetR) var(--sheetR) 0 0;background:var(--surface);padding:10px 18px 34px;display:flex;flex-direction:column;gap:14px;animation:fSheet .3s cubic-bezier(.2,.8,.2,1) both">
+                <span style="align-self:center;width:36px;height:5px;border-radius:3px;background:var(--rule)"></span>
+                <div style="display:flex;flex-direction:column;gap:4px;text-align:center"><span style="font-family:Newsreader,serif;font-size:22px;font-weight:600">Choose a host</span><span style="font-size:13px;color:var(--ink2)">Your handle and posts live here. You can move later.</span></div>
+                <div style="display:flex;flex-direction:column;background:var(--surface);border:var(--groupB);border-radius:var(--groupR);clip-path:inset(0 0 1px 0 round var(--groupR))">
+                  <sc-for list="{{ p.hosts }}" as="h" hint-placeholder-count="3">
+                    <button onClick="{{ h.tap }}" style="display:flex;align-items:center;gap:12px;padding:11px 16px;border:none;background:linear-gradient(var(--sep),var(--sep)) no-repeat right bottom / calc(100% - 68px) 1px, var(--surface);color:var(--ink);text-align:left;cursor:pointer;font-family:inherit">
+                      <div style="{{ h.av.box }}"><sc-if value="{{ h.av.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ h.av.img }}" alt="" style="{{ h.av.imgStyle }}"></sc-if><sc-if value="{{ h.av.hasLetter }}" hint-placeholder-val="{{ false }}"><span style="{{ h.av.letterStyle }}">{{ h.av.letter }}</span></sc-if></div>
+                      <div style="display:flex;flex-direction:column;gap:1px"><span style="font-size:15px;font-weight:600">{{ h.h }}</span><span style="font-size:13px;color:var(--ink2)">{{ h.sub }}</span></div>
+                      <i class="{{ h.tick.cls }}" style="{{ h.tickStyle }}">{{ h.tick.lig }}</i>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ p.ovLearn }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:0;right:0;bottom:0;z-index:21;border-radius:var(--sheetR) var(--sheetR) 0 0;background:var(--surface);padding:10px 24px 40px;display:flex;flex-direction:column;gap:16px;animation:fSheet .3s cubic-bezier(.2,.8,.2,1) both">
+                <span style="align-self:center;width:36px;height:5px;border-radius:3px;background:var(--rule)"></span>
+                <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:Newsreader,serif;font-size:22px;font-weight:600">What is Paper?</span><span style="font-size:15px;line-height:1.5;color:var(--ink2)">A reader for two open networks. Bluesky and its neighbours make up the ATmosphere; Mastodon and its neighbours make up the fediverse. Paper shows both in one timeline.</span></div>
+                <div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:Newsreader,serif;font-size:22px;font-weight:600">What is a home?</span><span style="font-size:15px;line-height:1.5;color:var(--ink2)">The server that keeps your account and sets its rules. Whichever you pick, you can follow and talk to people on any other.</span></div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+        <sc-if value="{{ p.full }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ p.lanes }}" as="ln" hint-placeholder-count="2">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#857f74;width:58px">{{ ln.name }}</span>
+              <sc-for list="{{ ln.steps }}" as="st" hint-placeholder-count="6"><button onClick="{{ st.jump }}" style="{{ st.style }}">{{ st.label }}</button></sc-for>
+            </div>
+          </sc-for>
+          <button onClick="{{ p.restart }}" style="align-self:flex-start;border:none;background:none;padding:4px 0;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:#6364ff">Restart</button>
+        </div></sc-if>
+      </div>
+    </sc-for>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;os&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;ios&quot;, &quot;android&quot;], &quot;default&quot;: &quot;ios&quot;, &quot;tsType&quot;: &quot;'ios' | 'android'&quot;}, &quot;dark&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;}}">
+class Component extends DCLogic {
+  state = { os: null, dark: null, ph: {}, hello: 0 };
+  FLOWS = {
+    a: { wel: 'hello', style: 'apple', t: 'Setup Assistant, “Hello” welcome', d: 'macOS structure end to end. A cycling greeting opens on a Home pane with one row for each network. The handle field works out the network as you type.' },
+    b: { wel: 'mast', style: 'apple', t: 'Setup Assistant, masthead welcome', d: 'The same flow, opening on an editorial masthead that shows all three networks before anyone has to choose.' },
+    c: { wel: 'bwel', style: 'bsky', t: 'Two doors (Bluesky)', d: 'Create account and Sign in split on the first screen. Sign-in starts from accounts saved on the device. Sign-up asks for two grouped steps, then the profile.' },
+    d: { wel: 'mwel', style: 'masto', t: 'Home first (Mastodon)', d: 'Join papersns.social in one tap, or pick another home. Sign-in works like Phanpy: one server field with fuzzy suggestions that accepts a full @handle or URL, and a button that names the server it will open.' }
+  };
+  LANES = {
+    apple: [['Sign in', ['welcome', 'home', 'id', 'pw', 'code', 'accounts', 'notify', 'done']], ['Create', ['welcome', 'home', 'rules', 'acct', 'handle', 'verify', 'profile', 'interests', 'people', 'topics', 'notify', 'done']], ['Return', ['back', 'done']]],
+    bsky: [['Sign in', ['welcome', 'bchoose', 'blogin', 'accounts', 'notify', 'done']], ['Create', ['welcome', 'rules', 'acct', 'handle', 'verify', 'profile', 'interests', 'people', 'topics', 'notify', 'done']], ['Return', ['back', 'done']]],
+    masto: [['Sign in', ['welcome', 'mlogin', 'accounts', 'notify', 'done']], ['Create', ['welcome', 'pick', 'rules', 'mreg', 'verify', 'profile', 'interests', 'people', 'topics', 'notify', 'done']], ['Return', ['back', 'done']]]
+  };
+  LBL = { back: 'Welcome back', welcome: 'Welcome', home: 'Home', id: 'Handle', pw: 'Password', code: 'Code', accounts: 'Accounts', notify: 'Alerts', done: 'Done', rules: 'Rules', acct: 'Account', handle: 'Username', verify: 'Verify', profile: 'Profile', interests: 'Interests', people: 'People', topics: 'Feeds', bchoose: 'Saved', blogin: 'Form', mlogin: 'Server', pick: 'Pick home', mreg: 'Register', noacct: 'No account' };
+  ICON_MAP = {"hash":["number",null,"tag"],"list-dashes":["list_bullet",null,"format_list_bulleted"],"user":["person","person_fill","person"],"user-plus":["person_badge_plus","person_badge_plus_fill","person_add"],"user-check":["person_crop_circle_badge_checkmark","person_crop_circle_badge_checkmark","how_to_reg"],"users":["person_2","person_2_fill","group"],"lock":["lock","lock_fill","lock"],"at":["at","at","alternate_email"],"bell":["bell","bell_fill","notifications"],"globe-simple":["globe",null,"language"],"envelope-simple":["envelope","envelope_fill","mail"],"shield-check":["checkmark_shield","checkmark_shield_fill","verified_user"],"sparkle":["sparkles","sparkles","auto_awesome"],"check":["checkmark",null,"check"],"check-circle":["checkmark_circle","checkmark_circle_fill","check_circle"],"caret-right":["chevron_right",null,"chevron_right"],"caret-left":["chevron_left",null,"arrow_back"],"caret-down":["chevron_down","chevron_down","keyboard_arrow_down"],"arrow-right":["arrow_right",null,"arrow_forward"],"x":["xmark",null,"close"],"camera-rotate":["camera_rotate","camera_rotate_fill","flip_camera_ios"],"magnifying-glass":["search",null,"search"],"plus":["plus",null,"add"],"hourglass":["hourglass","hourglass","hourglass_top"],"lock-fill":["lock_fill","lock_fill","lock"],"wifi-high":["wifi",null,"wifi"],"battery-full":["battery_100",null,"battery_full"]};
+  icoCls(os, name, fill) { const e = this.ICON_MAP[name]; if (!e) return ''; if (os === 'ios') return 'f7-icons'; return 'material-symbols-rounded' + (fill ? ' msf' : ''); }
+  icoLig(os, name, fill) { const e = this.ICON_MAP[name]; if (!e) return ''; if (os === 'ios') return (fill && e[1]) ? e[1] : e[0]; return e[2]; }
+  ico(os, name, fill) { return { cls: this.icoCls(os, name, fill), lig: this.icoLig(os, name, fill) }; }
+
+  NAMES = { mara: 'Mara Okonjo', leticia: 'Leticia Gonzales', mikeoneal: 'Michael O’Neal', ines: 'Ines Whitlock' };
+  FACES = { mara: 'notionists', leticia: 'personas', mikeoneal: 'avataaars', ines: 'notionists', ada: 'lorelei' };
+  faceUrl(style, seed) { return 'assets/avatars/' + style + '/' + String(seed).replace(/[^\w.-]+/g, '_') + '.svg'; }
+  av(kind, n, x) {
+    x = x || {};
+    const box = { width: n + 'px', height: n + 'px', flex: 'none', borderRadius: x.tile ? Math.round(n * 0.23) + 'px' : '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' };
+    if (kind === 'paper') return { box: { ...box, background: 'var(--accent, #6364ff)' }, hasLetter: true, letter: 'P', letterStyle: { fontFamily: 'Newsreader,serif', fontWeight: 600, fontSize: Math.round(n * 0.62) + 'px', color: '#fffefb', lineHeight: 1, marginTop: -Math.round(n * 0.05) + 'px' } };
+    if (kind === 'bsky') return { box: { ...box, background: '#0a7aff' }, hasImg: true, img: 'brand/bluesky-white.svg', imgStyle: { width: Math.round(n * 0.56) + 'px', display: 'block' } };
+    if (kind === 'masto') return { box: { ...box, background: '#6364ff' }, hasImg: true, img: 'brand/mastodon-white.svg', imgStyle: { width: Math.round(n * 0.56) + 'px', display: 'block', marginTop: Math.round(n * 0.06) + 'px' } };
+    if (kind === 'face') return { box: { ...box, background: "#e8e2d6 center/cover no-repeat url('" + x.url + "')" } };
+    const L = { blacksky: ['B', '#16150f'], coast: ['C', '#2f6f8f'], photog: ['P', '#6a4f8a'] }[kind] || [x.ch || '?', x.bg || '#807a6f'];
+    return { box: { ...box, background: L[1] }, hasLetter: true, letter: L[0], letterStyle: { fontWeight: 600, fontSize: Math.round(n * 0.44) + 'px', color: '#fff', lineHeight: 1 } };
+  }
+  detect(v) {
+    const s = (v || '').trim().toLowerCase();
+    if (!s) return { kind: null, sub: 'A handle like name.bsky.social, @name@server or your email' };
+    const fm = s.match(/^@([^@\s]+)@([a-z0-9-]+(\.[a-z0-9-]+)+)$/);
+    if (fm) { const h = fm[2]; const mast = { 'mastodon.social': 1, 'coast.social': 1, 'photog.social': 1 }[h];
+      return { kind: 'fedi', host: h, avKind: h === 'coast.social' ? 'coast' : h === 'photog.social' ? 'photog' : 'masto', label: 'Fediverse', sub: h + (mast ? ' · Mastodon server' : ' · fediverse server'), known: true, handle: s }; }
+    const em = s.match(/^([^@\s]+)@([a-z0-9-]+(\.[a-z0-9-]+)+)$/);
+    if (em) return { kind: 'email', host: 'papersns.social', avKind: 'paper', label: 'Email address', sub: 'Paper will look up the account it belongs to', known: s === 'mara@maraokonjo.com', handle: s };
+    const h = s.replace(/^@/, '');
+    if (s.startsWith('@') && h.includes('@')) return { kind: null, sub: 'Keep typing the server, like @' + h.split('@')[0] + '@mastodon.social' };
+    if (!h.includes('.') || /\.$/.test(h)) return { kind: null, sub: 'Add the rest, like ' + h.replace(/\.$/, '') + '.bsky.social' };
+    if (/\.(paper\.social|paper\.art|papersns\.social)$/.test(h)) return { kind: 'paper', host: h.replace(/^[^.]+\./, ''), avKind: 'paper', label: 'Paper', sub: h.replace(/^[^.]+\./, '') + ' · ATmosphere and fediverse', known: h.startsWith('mara'), handle: h };
+    if (h.endsWith('.bsky.social')) return { kind: 'atmo', host: 'bsky.social', avKind: 'bsky', label: 'Bluesky', sub: 'bsky.social · ATmosphere', known: true, handle: h, code: true };
+    if (h.endsWith('.blacksky.app')) return { kind: 'atmo', host: 'blacksky.app', avKind: 'blacksky', label: 'Blacksky', sub: 'blacksky.app · ATmosphere', known: true, handle: h };
+    return { kind: 'atmo', host: h, avKind: 'bsky', label: 'ATmosphere', sub: h + ' · your own domain', known: true, handle: h };
+  }
+  shakeRefs = {};
+  shakeRef(id) { return this.shakeRefs[id] || (this.shakeRefs[id] = React.createRef()); }
+  tryBack(id) { const d = this.P(id); if (!(d.bpw || '').length) return;
+    if (d.bpw === 'harbourtides') return this.go(id, 'done', { bfail: 0 });
+    this.up(id, x => ({ bfail: (x.bfail || 0) + 1, bpw: '' }));
+    const el = this.shakeRefs[id] && this.shakeRefs[id].current;
+    if (el && el.animate) el.animate([0, -14, 12, -10, 8, -5, 3, 0].map(x => ({ transform: 'translateX(' + x + 'px)' })), { duration: 480, easing: 'ease-out' }); }
+  RECENT = { apple: ['mara.paper.social', '@ines@photog.social', 'leticia.bsky.social'], bsky: ['leticia.bsky.social', 'mara.paper.social'], masto: ['@mara@mastodon.social', '@ines@photog.social', 'mara.paper.social'] };
+  LAST = ['2 days ago', 'last week', '3 weeks ago'];
+  acctOf(v) {
+    const det = this.detect(v), raw = (det.handle || v).replace(/^@/, '');
+    const local = raw.split(/[@.]/)[0];
+    const handle = det.kind === 'fedi' ? '@' + raw : '@' + raw;
+    return { key: handle, name: this.NAMES[local] || (local.charAt(0).toUpperCase() + local.slice(1)), handle, url: this.faceUrl(this.FACES[local] || 'notionists', handle), netKind: det.avKind || 'paper', netLabel: det.label || 'Paper' };
+  }
+  SERVERS = [
+    { d: 'papersns.social', av: 'paper', kind: 'ATmosphere + fediverse', desc: 'Run by the Paper team. Your posts reach both networks.', login: 'mara.paper.social', owner: 'the Paper team' },
+    { d: 'bsky.social', av: 'bsky', kind: 'ATmosphere', desc: 'Bluesky’s own host.', login: 'leticia.bsky.social', owner: 'Bluesky' },
+    { d: 'blacksky.app', av: 'blacksky', kind: 'ATmosphere', desc: 'Community-run host with its own moderation.', login: 'mikeoneal.blacksky.app', owner: 'Blacksky' },
+    { d: 'mastodon.social', av: 'masto', kind: 'Fediverse', desc: 'The flagship Mastodon server.', login: '@mara@mastodon.social', owner: 'Mastodon gGmbH' },
+    { d: 'coast.social', av: 'coast', kind: 'Fediverse', desc: 'Coastal towns, tides and harbours.', login: '@mara@coast.social', owner: 'its volunteer admins' },
+    { d: 'photog.social', av: 'photog', kind: 'Fediverse', desc: 'Photographers and darkroom people.', login: '@ines@photog.social', owner: 'its volunteer admins' }
+  ];
+  INSTANCES = ['mastodon.social', 'papersns.social', 'bsky.social', 'mstdn.social', 'mastodon.online', 'mastodon.world', 'mas.to', 'infosec.exchange', 'hachyderm.io', 'fosstodon.org', 'techhub.social', 'universeodon.com', 'mstdn.jp', 'blacksky.app', 'social.vivaldi.net', 'mastodon.art', 'tech.lgbt', 'sfba.social', 'toot.community', 'mastodon.scot', 'aus.social', 'mastodon.ie', 'photog.social', 'coast.social'];
+  cleanQ(q) { return (q || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '').replace(/^@?[^@]+@/, '').trim(); }
+  fz(q, s) { const i = s.indexOf(q), li = Math.max(0, this.INSTANCES.indexOf(s)); if (i > -1) return 1000 - i * 10 - li; let j = 0, gaps = 0, last = -1; for (let k = 0; k < s.length && j < q.length; k++) { if (s[k] === q[j]) { if (last > -1) gaps += k - last - 1; last = k; j++; } } return j === q.length ? 100 - gaps * 3 : -1; }
+  autoc(q) {
+    const raw = (q || '').trim(), c = this.cleanQ(raw);
+    const looks = /[^\s\/\\]+\.[^\s\/\\]+/.test(c) && !/[\s\/\\@]/.test(c);
+    const list = c ? this.instances().map(s => [s, this.fz(c, s)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 10).map(x => x[0]) : [];
+    return { c, list, sel: looks ? c : (list[0] || null), cleaned: !!c && c !== raw.toLowerCase(), acct: /^@?[^@\s]+@/.test(raw) ? raw.replace(/^@?/, '@').toLowerCase() : null };
+  }
+  loginAt(id, host, q) { if (!host) return; const s = this.SERVERS.find(x => x.d === host), ac = this.autoc(q); this.up(id, { lastServer: host }); this.oauth(id, host, ac.acct && this.cleanQ(q) === host ? ac.acct : s ? s.login : '@mara@' + host); }
+  INTERESTS = ['Photography', 'Local news', 'Science', 'Books', 'TV & Film', 'Music', 'Sports', 'Food', 'Climate', 'Design', 'Politics', 'Art', 'Tech', 'NBA', 'NFL', 'Parenting', 'Anime', 'AI', 'World News', 'Apple', 'Console Gaming', 'PC Gaming', 'Open Source', 'K-Pop', 'Entertainment', 'Fashion', 'Leisure & Travel', 'Fitness', 'Mental Health', 'Pets & Wildlife'];
+  SUG = {
+    'Photography': ['Priya Raman|@priyaraman.photo|micah', 'Photography|by @bsky.art', 'Analog Darkroom|2.4K members', '#Photography|1.2K posts today', 'Della Nwankwo|@della@photog.social|notionists|1'],
+    'Local news': ['Sam Idris|@sam.harbourreview.org|avataaars', 'Harbour Local|by Harbour Review', 'Harbour Neighbours|860 members', '#LocalNews|3.4K posts today'],
+    'Science': ['Steve Haroz|@steveharoz.com|adventurer', 'Science|by Bossett', 'Field Notes|3.9K members', '#AcademicSky|640 posts today'],
+    'Books': ['Dana Whitfield|@dana@writing.exposed|open-peeps', 'BookSky|by Clarabelle', 'Book Club Weekly|5.1K members', '#BookSky|2.8K posts today'],
+    'TV & Film': ['Robert Daniels|@812filmreviews.com|avataaars', 'Screen Talk|by @marcusbell.bsky.social', 'Midnight Movie Club|4.2K members', '#FilmSky|5.6K posts today'],
+    'Music': ['Aya Mori|@aya@musician.social|notionists', 'New Releases|by @aya@musician.social', 'Vinyl Diggers|6.3K members', '#NowPlaying|12K posts today'],
+    'Sports': ['Josh Landon|@joshlandon.bsky.social|adventurer', 'Live Scores|by Paper Sports', 'Sunday League|2.1K members', '#Matchday|8.9K posts today'],
+    'Food': ['Greer Jackson|@food.greerjacksonbooks.com|micah', 'Weeknight Cooking|by @nadia@cooking.social', 'Sourdough Starters|7.4K members', '#FoodSky|3.1K posts today'],
+    'Climate': ['Elin Berg|@elinberg.bsky.social|open-peeps', 'Climate Desk|by @elinberg.bsky.social', 'Climate Action Now|9.8K members', '#ClimateCrisis|4.4K posts today'],
+    'Design': ['Theo Park|@theopark.paper.art|avataaars', 'Type & Layout|by @theopark.paper.art', 'Design Critique|3.3K members', '#TypeDesign|920 posts today'],
+    'Politics': ['Ruth Adeyemi|@ruth@journa.host|notionists', 'Politics Now|by @ruth@journa.host', 'Policy Wonks|2.7K members', '#Politics|15K posts today'],
+    'Art': ['Hana Kim|@hanakim.art|micah', 'Artists: Trending|by @bsky.art', 'Sketchbook Circle|5.5K members', '#SciArt|6.2K posts today'],
+    'Tech': ['Omar Siddiqui|@omar@hachyderm.io|adventurer', 'Tech News|by @omar@hachyderm.io', 'Indie Web|4.6K members', '#Tech|9.1K posts today'],
+    'NBA': ['Kelly Dwyer|@kdonhoops.com|avataaars', 'NBA Tonight|by @jalenbrooks.bsky.social', 'Hoops Talk|11K members', '#NBA|22K posts today', 'Nicole Auerbach|@nauerbach.com|notionists'],
+    'NFL': ['Cody Ramirez|@codyramirez.papersns.social|adventurer', 'NFL Sundays|by @codyramirez.papersns.social', 'Fantasy Football|8.2K members', '#NFL|19K posts today'],
+    'Parenting': ['Maya Lindqvist|@maya@parent.social|notionists', 'Parenting Notes|by @maya@parent.social', 'New Parents|6.8K members', '#Parenting|1.9K posts today'],
+    'Anime': ['Ryanarchy|@ryanarchy.co.uk|micah', 'Anime This Season|by @ren.bsky.social', 'Anime Watch Club|9.4K members', '#Anime|14K posts today'],
+    'AI': ['Sofia Petrov|@sofia@sigmoid.social|open-peeps', 'AI Research|by @sofia@sigmoid.social', 'Machine Learning Lab|7.1K members', '#AI|11K posts today'],
+    'World News': ['Daniel Osei|@danielosei.paper.social|avataaars', 'World Headlines|by Paper News', 'Global Affairs|5.9K members', '#WorldNews|18K posts today'],
+    'Apple': ['Marques Brownlee|@mkbhd.com|micah', 'Apple News Feed|by @graceliu.bsky.social', 'Mac Users|8.7K members', '#Apple|7.3K posts today'],
+    'Console Gaming': ['Tyler Nash|@tyler@gamedev.place|adventurer', 'Console Gaming|by @tyler@gamedev.place', 'PlayStation & Xbox|10K members', '#Gaming|16K posts today'],
+    'PC Gaming': ['Ivan Kovac|@ivankovac.papersns.social|avataaars', 'PC Gaming|by @ivankovac.papersns.social', 'PC Builders|7.6K members', '#PCGaming|6.4K posts today'],
+    'Open Source': ['Freya Holm|@freya@fosstodon.org|open-peeps', 'Open Source Weekly|by @freya@fosstodon.org', 'FOSS Contributors|5.2K members', '#OpenSource|3.7K posts today'],
+    'K-Pop': ['Minji Seo|@minjiseo.bsky.social|micah', 'K-Pop Daily|by @minjiseo.bsky.social', 'K-Pop Stans|13K members', '#KPop|25K posts today'],
+    'Entertainment': ['Chloe Martin|@chloemartin.paper.art|notionists', 'Entertainment Now|by @chloemartin.paper.art', 'Pop Culture Club|6.1K members', '#Entertainment|9.8K posts today'],
+    'Fashion': ['Amara Diallo|@amara@fashion.social|micah', 'Style Feed|by @amara@fashion.social', 'Thrift & Style|4.9K members', '#Fashion|5.2K posts today'],
+    'Leisure & Travel': ['The Man in Seat 61|@seatsixtyone.bsky.social|adventurer', 'Travel Diaries|by @lucaromano.bsky.social', 'Backpackers|8.3K members', '#Travel|7.7K posts today'],
+    'Fitness': ['Zoe Carter|@zoecarter.paper.social|open-peeps', 'Fitness Feed|by @zoecarter.paper.social', 'Running Club|6.6K members', '#Fitness|4.8K posts today'],
+    'Mental Health': ['Sam Okafor|@samokafor@mastodon.social|notionists', 'Mental Health Matters|by @samokafor@mastodon.social', 'Wellbeing Circle|5.4K members', '#MentalHealth|2.6K posts today'],
+    'Pets & Wildlife': ['Olivia Hart|@oliviahart.bsky.social|micah', 'Pets & Wildlife|by @oliviahart.bsky.social', 'Dog Walkers|9.1K members', '#CatsOfPaper|6.9K posts today']
+  };
+  PACKS_BY = { 'Photography': ['Jonas’ Photography Inspiration Hub', ''], 'Local news': ['Local journalists, outlets & news', ''], 'Science': ['Astronomy community', ''], 'Books': ['Book lovers, authors and publishers', ''], 'TV & Film': ['Film Critic Starter Pack', '@tyburr.bsky.social', 12], 'Music': ['Music Writers', ''], 'Sports': ['Sports on Bluesky', '@joshlandon.bsky.social'], 'Food': ['Pro Food Writers', ''], 'Climate': ['Climate Solutions experts', ''], 'Design': ['UX', ''], 'Politics': ['Reputable journalists on Bluesky', ''], 'Art': ['Dark Surrealists', ''], 'Tech': ['Starter pack for developers', ''], 'NBA': ['A NBA/Basketball Starter Pack', '@mikevorkunov.bsky.social'], 'NFL': ['Fantasy Football & NFL Draft', ''], 'Parenting': ['Parenting, Caretaking, Gender', ''], 'Anime': ['Retro Anime Artists', ''], 'AI': ['Conversational AI', ''], 'World News': ['Reputable journalists on Bluesky', ''], 'Apple': ['Apple Developers', '@mergesort.me'], 'Console Gaming': ['Ultimate Gaming Starter Pack', ''], 'PC Gaming': ['Modern and Retro Gaming Mags', ''], 'Open Source': ['Linux & Open Source', ''], 'K-Pop': ['Scholars of K-Media and Korean Pop Culture', ''], 'Entertainment': ['Podcasters who produce the good stuff', ''], 'Fashion': ['Fashion, Dress, and Textile Histories', '@robyneerica.bsky.social', 59], 'Leisure & Travel': ['Europe Travel', '@tripsnek.com', 11], 'Fitness': ['Coaches & runners', 'Zoe Carter'], 'Mental Health': ['Mental Health/Neurodivergent Friendly', '', 12], 'Pets & Wildlife': ['The Ultimate Cat & Animal Lovers Pack', ''] };
+  DEF_INTS = ['Photography', 'Local news', 'Science', 'Books'];
+  COLL = { 'Photography': 'Fediverse photographers', 'Local news': 'Local newsrooms', 'Science': 'Scientists on Mastodon', 'Books': 'Bookstodon', 'TV & Film': 'Film & TV people', 'Music': 'Musicians on the fediverse', 'Sports': 'Sports fans', 'Food': 'Cooks & food writers', 'Climate': 'Climate voices', 'Design': 'Designers', 'Politics': 'Politics & policy', 'Art': 'Mastoart', 'Tech': 'Tech people', 'NBA': 'Basketball', 'NFL': 'Football', 'Parenting': 'Parents', 'Anime': 'Anime & manga', 'AI': 'AI researchers', 'World News': 'World news', 'Apple': 'Apple & Mac folks', 'Console Gaming': 'Console gamers', 'PC Gaming': 'PC gamers', 'Open Source': 'FOSS maintainers', 'K-Pop': 'K-Pop fans', 'Entertainment': 'Pop culture', 'Fashion': 'Fashion & style', 'Leisure & Travel': 'Travel', 'Fitness': 'Fitness', 'Mental Health': 'Mental health', 'Pets & Wildlife': 'Pets & wildlife' };
+  MCOLL = { 'Photography': ['Foto e Video su Mastodon', '@foto@mastodon.uno', 58, ['@mattiagiovanetti@mastodon.uno', '@saveriophoto@mastodon.uno']],
+    'Tech': ['Tech News', '@vidrir@gamepad.club', 10, ['@arstechnica@mastodon.social', '@verge@mastodon.social']],
+    'Console Gaming': ['Tech News', '@vidrir@gamepad.club', 10, ['@boilingsteam@mastodon.cloud', '@techmeme@techhub.social']],
+    'Open Source': ['Slop-free FOSS', '@catsalad@infosec.exchange', 59, ['@codeberg@social.anoxinon.de', '@forgejo@floss.social']],
+    'World News': ['EU & International Medias', '@viacampesinabe@mastodon.social', 140, ['@mediapart@mediapart.social', '@disclose@mastodon.social']],
+    'Politics': ['Technocritique francophone', '@deltasupernova@framapiaf.org', 6, ['@eff@mastodon.social', '@laquadrature@mamot.fr']],
+    'Art': ['Zine Makers', '@soapdisch@mastodon.art', 51, ['@bearina@sunny.garden', '@randomgaygirl@mastodon.social']],
+    'Design': ['Zine Makers', '@soapdisch@mastodon.art', 51, ['@bearina@sunny.garden', '@jenni@nrw.social']],
+    'Music': ['Mastodon Creative Musicians and Music Lovers', 'Randulo.com', null, ['musicians-1', 'musicians-2']],
+    'Leisure & Travel': ['Travel and Tourism Connections on Mastodon', 'Michel - Travel Notes', null, ['travel-1', 'travel-2']],
+    'Food': ['Società, viaggi, costumi, cibo', '@vanityfair@mastodon.uno', 35, ['@ricette@mastodon.uno', '@lemillericette@mastodon.uno']],
+    'Fitness': ['RandoVelo', '@randovelo@mastodon.social', 97, ['@molembike@mastodon.social', '@randovelo@pixelfed.social']],
+    'Sports': ['Calcio', '@calcio@mastodon.uno', 29, ['@calcioestero@mastodon.uno', '@nazionalecalcio@mastodon.uno']],
+    'Entertainment': ['Ultimate Comic Book Starter Pack', 'VIKINGS vs SAMURAI', null, ['comics-1', 'comics-2']],
+    'Science': ['Biodiversity, Natural Science & Research', 'WiNoDa Knowledge Lab', null, ['winoda-1', 'winoda-2']],
+    'Books': ['Cultura', '@cultura@mastodon.uno', 56, ['@libri@mastodon.uno', '@morsidilibri@mastodon.uno']],
+    'Anime': ['Webcomic Artists', '', null, ['webcomics-1', 'webcomics-2']],
+    'Local news': ['Mikronytt', '@gauteweb@mikrobloggen.no', 8, ['@nyheter@mikrobloggen.no', '@slips@mikrobloggen.no']],
+    'Climate': ['Agroecology • Peasant Agriculture', '@viacampesinabe@mastodon.social', 31, ['@ecvc@climatejustice.global', '@defendingundrop@mastodon.social']] };
+  MCOLL_X = { 'AI': ['The Forkiverse Top Accounts', '', null, ['forkiverse-1', 'forkiverse-2']], 'Apple': ['Key People/Accounts To Follow On The Fediverse', '', null, ['keypeople-1', 'keypeople-2']] };
+  MPEOPLE = { 'Photography': ['Pixelfed|@pixelfed@pixelfed.social', 'National Geographic|@NationalGeographic@flipboard.com'], 'Tech': ['The Verge|@theverge@flipboard.com', 'TechCrunch|@Techcrunch@flipboard.com', 'Engadget|@Engadget@flipboard.com', 'Ars Technica|@arstechnica@mastodon.social'],
+    'Science': ['National Geographic|@NationalGeographic@flipboard.com', 'Popular Science|@PopularScience@flipboard.com'], 'Pets & Wildlife': ['National Geographic|@NationalGeographic@flipboard.com'], 'Design': ['Dwell|@Dwell@flipboard.com'],
+    'Local news': ['Flipboard News Desk|@thenewsdesk@flipboard.com', 'USA TODAY|@USAToday@flipboard.com'], 'NBA': ['Basketball Network|@BasketballNet@flipboard.com', 'Kelly Dwyer on Hoops|@index@kdonhoops.com', 'Last Night, In Basketball|@jadubin5@lastnightinbasketball.com'],
+    'NFL': ['Bleacher Nation|@BleacherNation@flipboard.com'], 'Apple': ['CNET|@cnet@flipboard.com', 'The Verge|@theverge@flipboard.com'], 'Entertainment': ['HuffPost|@huffingtonpost@flipboard.com'], 'Console Gaming': ['Boiling Steam|@boilingsteam@mastodon.cloud'], 'PC Gaming': ['Boiling Steam|@boilingsteam@mastodon.cloud'],
+    'Open Source': ['Mastodon|@Mastodon@mastodon.social', 'Codeberg|@codeberg@social.anoxinon.de', 'Forgejo|@forgejo@floss.social'], 'World News': ['BBC News|@BBCNews@flipboard.com', 'NPR|@npr@flipboard.com', 'The New York Times|@newyorktimes@flipboard.com', 'Mediapart|@mediapart@mediapart.social'], 'Politics': ['Flipboard Politics Desk|@ElectionCentral@flipboard.com', 'CNN|@CNN@flipboard.com', 'EFF|@eff@mastodon.social'], 'Art': ['soapdisch|@soapdisch@mastodon.art'],
+    'Leisure & Travel': ['Bob the Traveler|@bobthetraveler@mastodon.world'], 'Fitness': ['RandoVelo|@randovelo@mastodon.social'], 'Sports': ['Bleacher Nation|@BleacherNation@flipboard.com', 'Basketball Network|@BasketballNet@flipboard.com'], 'Books': ['Cultura|@cultura@mastodon.uno'],  'AI': ['Techmeme|@techmeme@techhub.social'] };
+  MGROUPS = { 'Photography': ['Photography|@photography@fedigroups.social · FediGroups', 'Photography Channel|@photography@newsmast.community · Newsmast', 'Photography|@photography@lemmy.world · Lemmy · 7.35K'],
+    'Books': ['Bookstodon|@bookstodon@fedigroups.social · FediGroups', 'Libraries|@Libraries@fedigroups.social · FediGroups', 'Books|@books@lemmy.world · Lemmy'],
+    'Music': ['Music Feed|@music@newsmast.community · Newsmast', 'Electronic Music|@electronicmusic@fedigroups.social · FediGroups', 'Punk|@punk@fedigroups.social · FediGroups'],
+    'K-Pop': ['K-Pop|@kpop@fedigroups.social · FediGroups', 'K-Drama|@kdrama@fedigroups.social · FediGroups'],
+    'Anime': ['Anime|@anime@ani.social · Lemmy', 'Manga|@manga@ani.social · Lemmy', 'Anime Blogger Group|@animeblogging@fedigroups.social · FediGroups'],
+    'NBA': ['NBA|@nba@lemmy.world · Lemmy'], 'NFL': ['NFL|@nfl@lemmy.world · Lemmy · 5.15K', 'NFL|@nfl@fanaticus.social · Lemmy'],
+    'Sports': ['Football Channel|@football@newsmast.community · Newsmast', 'Formula 1|@formula1@lemmy.world · Lemmy', 'Esports|@esport@fedigroups.social · FediGroups'],
+    'TV & Film': ['Movies|@movies@lemmy.world · Lemmy', 'Television|@television@lemmy.world · Lemmy', 'Doctor Who|@DoctorWho@fedigroups.social · FediGroups'],
+    'Entertainment': ['Television|@television@lemmy.world · Lemmy', 'Comic Strips|@comicstrips@lemmy.world · Lemmy'],
+    'Climate': ['Environment Channel|@environment@newsmast.community · Newsmast'], 'Science': ['Science|@science@lemmy.world · Lemmy'],
+    'Tech': ['Technology|@technology@lemmy.world · Lemmy'], 'AI': ['Technology|@technology@lemmy.world · Lemmy'], 'Apple': ['Technology|@technology@lemmy.world · Lemmy'],
+    'Open Source': ['Open Source|@opensource@lemmy.ml · Lemmy', 'Linux|@linux@lemmy.ml · Lemmy'],
+    'World News': ['World News|@world@lemmy.world · Lemmy'], 'Politics': ['Politics|@politics@lemmy.world · Lemmy'], 'Local news': ['News|@news@lemmy.world · Lemmy'],
+    'Console Gaming': ['Games|@games@lemmy.world · Lemmy', 'Patient Gamers|@patientgamers@sh.itjust.works · Lemmy'], 'PC Gaming': ['PC Master Race|@pcmasterrace@lemmy.world · Lemmy', 'Patient Gamers|@patientgamers@sh.itjust.works · Lemmy'],
+    'Pets & Wildlife': ['Cats|@cat@lemmy.world · Lemmy', 'Bats|@bats@lemmy.world · Lemmy'],
+    'Mental Health': ['Actually ADHD|@actuallyadhd@fedigroups.social · FediGroups', 'Autistics|@autistics@fedigroups.social · FediGroups', '3 Good Things|@3goodthings@fedigroups.social · FediGroups'],
+    'Fitness': ['Paddleboarding|@paddleboarding@fedigroups.social · FediGroups'], 'Art': ['Crafters|@crafters@fedigroups.social · FediGroups', 'Comic Strips|@comicstrips@lemmy.world · Lemmy'],
+    'Fashion': ['Crafters|@crafters@fedigroups.social · FediGroups', 'Crochet|@crochet@fedigroups.social · FediGroups'] };
+  isFedi(h) { return h.split('@').length > 2 || /\.(paper\.social|paper\.art|papersns\.social)$/.test(h); }
+  net(F, d) { if (F.style === 'bsky') return 'bsky'; if (F.style !== 'masto') return 'paper';
+    const k = (this.srvOf(d.server || 'papersns.social')).kind;
+    return k === 'ATmosphere' ? 'bsky' : k === 'Fediverse' ? 'masto' : 'paper'; }
+  sugFor(d, net) { const masto = net === 'masto'; const picked = this.INTERESTS.filter(t => (d.ints || {})[t]), ints = picked.length ? picked : this.DEF_INTS;
+    const sp = r => r.split('|'), people = [], f = [], g = [], h = [];
+    ints.forEach(t => { const [p, fd, gr, tg, extra] = this.SUG[t] || []; if (!p) return;
+      (masto ? this.MPEOPLE[t] || [] : []).forEach((x, i) => { const [n, hd] = sp(x); people.push([n, hd, ['micah', 'notionists', 'avataaars', 'adventurer', 'open-peeps'][(t.length + i) % 5], false, t]); });
+      [p, extra].filter(Boolean).forEach(x => { const [n, hd, st, lk] = sp(x); if (!masto || this.isFedi(hd)) people.push([n, hd, st, !!lk, t]); });
+      f.push([...sp(fd), t]); if (net === 'bsky' || !this.MGROUPS[t]) g.push([...sp(gr), t]); else this.MGROUPS[t].forEach(x => g.push([...sp(x), t])); h.push([...sp(tg), t]); });
+    const styles = ['micah', 'notionists', 'avataaars', 'adventurer', 'open-peeps'];
+    const packs = ints.slice(0, 3).map((t, i) => { const P = this.PACKS_BY[t] || [t + ' voices', 'Paper']; const lead = sp((this.SUG[t] || [])[0] || 'x|@paper|micah');
+      return [P[0], P[1], P[2] || 8 + ((t.length * 7 + i * 5) % 24), [[lead[2], lead[1]], [styles[(i + 1) % 5], '@' + t.toLowerCase().replace(/[^a-z]/g, '') + '1.paper.art'], [styles[(i + 3) % 5], '@' + t.toLowerCase().replace(/[^a-z]/g, '') + '2.papersns.social']], t]; });
+    const colls = ints.slice(0, 3).map((t, i) => { const lead = sp((this.SUG[t] || [])[0] || 'x|@paper|micah'), hd = lead[1].split('@').length > 2 ? lead[1] : '@' + t.toLowerCase().replace(/[^a-z]/g, '') + '@mastodon.social', slug = t.toLowerCase().replace(/[^a-z]/g, '');
+      const M = this.MCOLL[t] || this.MCOLL_X[t]; if (M) return [M[0], M[1], M[2], [[styles[i % 5], M[1]], [styles[(i + 2) % 5], M[3][0]], [styles[(i + 4) % 5], M[3][1]]], t, 'Collection'];
+      return [this.COLL[t] || t, hd, 10 + ((t.length * 5 + i * 7) % 30), [[lead[2], lead[1]], [styles[(i + 2) % 5], '@' + slug + '@mastodon.social'], [styles[(i + 4) % 5], '@' + slug + '@mas.to']], t, 'Collection']; });
+    packs.forEach(p => p.push('Starter pack'));
+    const mixed = net === 'paper' ? packs.flatMap((p, i) => [p, colls[i]]).filter(Boolean).slice(0, 4) : net === 'masto' ? colls : packs;
+    const topics = [['Feeds', 'list-dashes', 'Follow', 'Following', f.slice(0, 4)], ['Groups', 'users', 'Join', 'Joined', g.slice(0, 4)], ['Hashtags', 'hash', 'Follow', 'Following', h.slice(0, 4)]];
+    return { packs: mixed, packHead: { paper: 'Starter packs & collections', bsky: 'Starter packs', masto: 'Collections' }[net], people: people.slice(0, 8), topics: net === 'masto' ? topics.slice(1) : topics };
+  }
+  PACKS = [['Harbour reporters', 'Harbour Review', 12, [['avataaars', '@sam.harbourreview.org'], ['open-peeps', '@waynetsai@thelongshore.org'], ['open-peeps', '@dana@writing.exposed']]], ['Film photographers', 'Della Nwankwo', 18, [['notionists', '@della@photog.social'], ['micah', '@priyaraman.photo'], ['notionists', '@ines@photog.social']]]];
+  HELLO = ['hello', 'bonjour', 'hola', 'ciao', 'olá', 'hallo', 'merhaba', 'hej', 'こんにちは', 'привет'];
+
+  defData(id) {
+    const ap = this.FLOWS[id].style === 'apple';
+    return { stack: ['welcome'], idv: ap ? 'leticia.bsky.social' : '', net: 'atmo', pw: 'harbourtides', code: '482107', accts: [], host: 'papersns.social', email: 'ada@mensah.studio', npw: 'tidetables', npw2: 'tidetables', dob: '1994-03-14', handle: 'ada', name: 'Ada Mensah', photo: false, ints: { 'Photography': true, 'Local news': true }, fol: {}, packs: {}, notif: { r: true, f: true, l: false }, overlay: null, server: null, q: '', filter: 'All', mode: 'in', oauthHost: null, oauthLogin: null, vcode: '' };
+  }
+  P(id) { return this.state.ph[id] || this.defData(id); }
+  up(id, patch) { this.setState(s => { const cur = s.ph[id] || this.defData(id); const n = typeof patch === 'function' ? patch(cur) : patch; return { ph: { ...s.ph, [id]: { ...cur, ...n } } }; }); }
+  go(id, k, extra) { this.up(id, d => ({ ...(extra || {}), stack: [...d.stack, k], overlay: null })); }
+  back(id) { this.up(id, d => ({ stack: d.stack.length > 1 ? d.stack.slice(0, -1) : d.stack, overlay: null })); }
+  jump(id, lane, i) {
+    const st = this.FLOWS[id].style, path = this.LANES[st][lane][1].slice(0, i + 1);
+    this.up(id, d => { const x = { stack: path, overlay: null, mode: lane === 1 ? 'new' : 'in' };
+      if (path.includes('accounts') && !d.accts.length) x.accts = [this.acctOf(d.idv || 'leticia.bsky.social')];
+      if (path.includes('blogin') && !d.idv) x.idv = 'mara.paper.social';
+      return x; });
+  }
+  addAcct(id, v) { this.up(id, d => ({ accts: d.accts.some(a => a.key === this.acctOf(v).key) ? d.accts : [...d.accts, this.acctOf(v)], stack: [...d.stack, 'accounts'], overlay: null })); }
+  oauth(id, host, login) { const ios = this.os() === 'ios'; this.up(id, { overlay: ios ? 'alertOauth' : 'oauth', oauthHost: host, oauthLogin: login }); }
+  signIn(id, d) { const det = this.detect(d.idv); if (det.kind === 'fedi') return this.oauth(id, det.host, det.handle); if (det.code) return this.go(id, 'code'); this.addAcct(id, d.idv); }
+  dev() { return this.state.device || this.props.device || 'phone'; }
+  os() { return this.state.os || this.props.os || 'ios'; }
+  theme() { const t = this.state.theme || this.props.theme; return t === 'dim' || t === 'dark' ? t : (this.state.dark != null ? this.state.dark : this.props.dark) ? 'dark' : 'light'; }
+  dark() { return this.theme() !== 'light'; }
+  // Paper v3 palettes: Dim = Editorial Ink, Dark = Velvet Black
+  PAL = { light: { '--bg': '#f2f0ea', '--surface': '#fffefb', '--ink': '#16150f', '--ink2': '#807a6f', '--rule': '#ddd8ce', '--hair': '#ece8e0', '--chip': '#e9e5dc' },
+    dim: { '--bg': '#191c22', '--surface': '#242830', '--ink': '#f3f1ed', '--ink2': '#b3b4ba', '--rule': '#3b414c', '--hair': '#2e333c', '--chip': '#30353f' },
+    dark: { '--bg': '#101114', '--surface': '#131418', '--ink': '#f2efe9', '--ink2': '#a4a6ad', '--rule': '#2e3038', '--hair': '#212329', '--chip': '#1f2126' } };
+  handleState(d) {
+    const h = (d.handle || '').trim().toLowerCase(), valid = /^[a-z0-9]([a-z0-9-]{1,18})[a-z0-9]$/.test(h);
+    const taken = ['ada', 'mara', 'sam', 'news', 'paper'].includes(h);
+    return { h, valid, taken, avail: valid && !taken, sugg: taken ? [h + 'mensah', h + '-m', h + 'reads'] : [] };
+  }
+  componentDidMount() { const b = !!this.props.bare; if (!b || +this.props.step === 0) this._t = setInterval(() => this.setState(s => ({ hello: (s.hello || 0) + 1 })), 1900); if (!b) this.loadInstances(); this.seed(); }
+  componentDidUpdate(pp) { const p = this.props; if (pp.lane !== p.lane || pp.step !== p.step || pp.flow !== p.flow) this.seed(); }
+  seed() { const p = this.props; if (!p.bare || p.lane == null || p.step == null) return; const id = p.flow || 'a'; this.setState(s => ({ ph: { ...s.ph, [id]: this.defData(id) } }), () => this.jump(id, +p.lane, +p.step)); }
+  // like Phanpy: server suggestions come from the joinmastodon.org directory (largest first), cached for a day
+  loadInstances() {
+    const KEY = 'paper-onboarding-instances-v2', DAY = 864e5;
+    try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.t < DAY && c.list.length) return this.setState({ jm: c.list }); } catch (e) {}
+    fetch('https://api.joinmastodon.org/servers').then(r => r.json()).then(rows => {
+      const list = rows.filter(r => r && r.domain).sort((a, b) => (b.total_users || 0) - (a.total_users || 0)).map(r => ({ d: r.domain.toLowerCase(), u: r.total_users || 0, desc: (r.description || '').trim() }));
+      if (!list.length) return; this.setState({ jm: list });
+      try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), list })); } catch (e) {}
+    }).catch(() => {});
+  }
+  srvOf(dm) { const s = this.SERVERS.find(x => x.d === dm); if (s) return s; if (!dm) return this.SERVERS[0];
+    const j = (this.state.jm || []).find(x => x.d === dm), n = j && j.u ? (j.u >= 1000 ? Math.round(j.u / 100) / 10 + 'K' : j.u) + ' people' : '';
+    return { d: dm, av: 'letter', ch: dm.charAt(0).toUpperCase(), kind: 'Fediverse', desc: [j && j.desc ? (j.desc.length > 90 ? j.desc.slice(0, 88).trim() + '…' : j.desc) : 'A Mastodon server.', n].filter(Boolean).join(' · '), login: '@mara@' + dm, owner: dm }; }
+  instances() { const jm = (this.state.jm || []).map(x => x.d); if (!jm.length) return this.INSTANCES; const own = ['papersns.social', 'bsky.social', 'blacksky.app', 'photog.social', 'coast.social'];
+    return [...own, ...jm.filter(d => !own.includes(d)), ...this.INSTANCES.filter(d => !own.includes(d) && !jm.includes(d))]; }
+  componentWillUnmount() { clearInterval(this._t); }
+
+  phone(id, os, ios, dark, pal, green, amber) {
+    const F = this.FLOWS[id], d = this.P(id), k = d.stack[d.stack.length - 1];
+    const lanes = this.LANES[F.style].map(([name, steps], li) => ({ name, steps: steps.map((s, i) => {
+      const on = s === k && (li === 1 ? d.mode === 'new' : d.mode !== 'new' || s === 'welcome');
+      return { label: s === 'topics' && this.net(F, d) === 'masto' ? 'Hashtags' : this.LBL[s], jump: () => this.jump(id, li, i), style: { border: '1px solid ' + (on ? '#16150f' : '#c4beb2'), background: on ? '#16150f' : 'transparent', color: on ? '#f2f0ea' : '#5d584f', borderRadius: '999px', padding: '3px 9px', fontSize: '11.5px', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' } };
+    }) }));
+    const sc = this.screen(id, F, d, k, os, ios, dark, green, amber);
+    const dv = this.dev(), ph = dv === 'phone', desk = dv === 'desktop';
+    const DIM = { phone: [ios ? 374 : 378, ios ? 790 : 798, ios ? 50 : 34, ios ? 11 : 9, ios ? 40 : 26, '0px'], fold: [720, 820, 30, 9, 22, '24px'], tablet: [820, 1100, 36, 14, 22, '72px'], desktop: [1180, 760, 12, 1, 11, '56px'] }[dv];
+    const base = {
+      wrapStyle: { display: 'flex', flexDirection: 'column', gap: '14px', width: (Math.max(DIM[0], 378) + 4) + 'px' }, hasIsland: ios && ph,
+      oid: '1' + id, href: '#1' + id, otitle: F.t, odesc: F.d, lanes, restart: () => this.up(id, () => this.defData(id)), isIos: ios, isAndroid: !ios,
+      bezelStyle: { position: 'relative', flex: 'none', width: DIM[0] + 'px', height: DIM[1] + 'px', borderRadius: DIM[2] + 'px', background: desk ? '#8a847a' : '#0c0b0a', padding: DIM[3] + 'px', boxShadow: '0 24px 60px rgba(30,25,18,.3), 0 2px 6px rgba(0,0,0,.28)' },
+      screenStyle: { ...pal, '--font': ios ? "-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif" : "Roboto,system-ui,sans-serif", '--btnH': ios ? '40px' : '40px', '--groupR': ios ? '12px' : '16px', '--sheetR': ios ? '14px' : '28px', '--groupB': 'none', '--sep': pal['--rule'], '--rowH': ios ? '44px' : '56px',
+        '--bodyS': ios ? '17px' : '16px', '--subS': ios ? '15px' : '14px', '--btnS': ios ? '17px' : '14px', '--btnW': ios ? 600 : 500,
+        '--tSize': ios ? '32px' : '32px', '--tW': ios ? 700 : 400, '--tTrack': ios ? '0.01em' : '0', '--hAlign': ios ? 'center' : 'flex-start', '--tAlign': ios ? 'center' : 'left',
+        '--hGap': ios ? '10px' : '14px', '--hPad': ios ? '8px 26px 4px' : '12px 24px 4px', '--glyph': ios ? '58px' : '34px', '--glyphGap': ios ? '6px' : '4px',
+        '--navH': ios ? '44px' : '56px', '--navPad': ios ? '8px' : '4px',
+        '--fieldB': ios ? 'none' : '1px solid ' + pal['--ink2'], '--fieldR': ios ? '12px' : '4px', '--fieldBg': ios ? pal['--surface'] : 'transparent',
+        '--secCase': ios ? 'uppercase' : 'none', '--secInk': ios ? pal['--ink2'] : pal['--accentIco'], '--secW': ios ? 400 : 500, '--padTop': DIM[5], fontFamily: 'var(--font)', position: 'absolute', inset: DIM[3] + 'px', borderRadius: DIM[4] + 'px', overflow: 'hidden', background: pal['--bg'], color: pal['--ink'], display: 'flex', flexDirection: 'column' },
+      statusStyle: { flex: 'none', height: ios ? '50px' : '34px', display: desk ? 'none' : 'flex', alignItems: ios ? 'flex-end' : 'center', justifyContent: 'space-between', padding: ios ? '0 30px 5px 34px' : '0 16px', position: 'relative', zIndex: 5 },
+      stIco: this.ico(os, 'wifi-high', true), stBat: this.ico(os, 'battery-full', true), stBatStyle: { fontSize: ios ? '25px' : '16px', lineHeight: 1 },
+      homeBarStyle: { flex: 'none', height: desk ? '16px' : ios ? '21px' : '18px', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+      homeIndStyle: { width: ios ? '134px' : '108px', height: ios ? '5px' : '4px', borderRadius: '3px', background: pal['--ink'], opacity: desk ? 0 : ios ? 1 : 0.5 }
+    };
+    return { ...base, ...sc };
+  }
+  screen(id, F, d, k, os, ios, dark, green, amber) {
+    const det = this.detect(d.idv), hs = this.handleState(d), st = F.style;
+    const srv = this.srvOf(d.server || 'papersns.social');
+    const I = (n, f) => ({ headIsIcon: true, headIcon: this.ico(os, n, f) });
+    const A = (kind, n, x) => ({ headIsAv: true, headAv: this.av(kind, n || 72, x) });
+    const idTitle = { paper: 'Sign in with Paper', atmo: 'Sign in to the ATmosphere', fedi: 'Sign in to the Fediverse' }[d.net] || 'Sign in';
+    const first = (d.name || 'there').split(' ')[0];
+    const rec = this.RECENT[st].map(v => ({ v, ...this.acctOf(v), fedi: this.detect(v).kind === 'fedi', host: (this.detect(v).host || '') }));
+    const rs = rec[d.rsel || 0] || rec[0];
+    const H = {
+      back: { ...A('face', 104, { url: rs.url }), title: rs.name, desc: rs.handle + ' · last signed in ' + this.LAST[d.rsel || 0] },
+      home: { ...A('paper', 72, { tile: true }), title: 'Sign in', desc: 'Use an account you already have. You can add more afterwards.' },
+      id: { ...A(det.avKind || (d.net === 'fedi' ? 'masto' : d.net === 'atmo' ? 'bsky' : 'paper'), 72), title: idTitle, desc: 'Enter your handle or email. Paper works out where your account lives.' },
+      noacct: { ...I('magnifying-glass'), title: 'No account found', desc: 'Nothing on papersns.social matches “' + d.idv.trim() + '”. You can create a new account instead.' },
+      pw: { ...I('lock'), title: 'Enter your password', desc: 'For ' + (det.handle ? '@' + det.handle.replace(/^@/, '') : 'your account') + ' on ' + (det.host || 'papersns.social') + '.' },
+      code: { ...I('envelope-simple'), title: 'Check your email', desc: (det.label || 'Your host') + ' sent a sign-in code to l•••@gmail.com.' },
+      accounts: { ...I('users'), title: 'Your accounts', desc: 'Paper reads all of them in one timeline. Add another now or later in Settings.' },
+      rules: { ...I('shield-check'), title: 'A few ground rules', desc: srv.d + ' is moderated by ' + srv.owner + '. These apply to everyone it hosts.' },
+      acct: { ...I('user'), title: 'Your account', desc: 'Only you see this. Your email is used to sign in and to recover the account.', step: st === 'bsky' ? 'Step 1 of 2' : '' },
+      handle: { ...I('at'), title: 'Choose a username', desc: 'This is your handle on the ATmosphere and the fediverse.', step: st === 'bsky' ? 'Step 2 of 2' : '' },
+      verify: { ...I('envelope-simple'), title: 'Confirm your email', desc: 'Enter the 6-digit code sent to ' + d.email + '.' },
+      mreg: { ...A(srv.av, 64), title: 'Join ' + srv.d, desc: 'Your handle will be @' + (hs.h || 'name') + '@' + srv.d + '.' },
+      profile: { title: 'Your profile', desc: 'People see this next to everything you post.' },
+      interests: { ...I('sparkle'), title: 'What are your interests?', desc: 'Pick a few. Paper uses them to suggest feeds, groups, hashtags and people.' },
+      people: { ...I('user-plus'), title: 'People to follow', desc: 'Based on what you picked. You can unfollow anyone later.' },
+      topics: { ...I('list-dashes'), title: this.net(F, d) === 'masto' ? 'Groups and hashtags' : 'Feeds, groups and hashtags', desc: 'Based on your interests. Follow a few to fill your home timeline.' },
+      notify: { ...I('bell'), title: 'Notifications', desc: 'Choose what Paper may tell you about. You can change this per account later.' },
+      done: { ...I('check-circle', true), title: d.mode === 'new' ? 'Welcome, ' + first : 'You’re all set', desc: d.mode === 'new' ? 'Your account is ready. Your first posts reach the ATmosphere and the fediverse.' : 'Your timeline is ready, built from ' + Math.max(1, d.accts.length) + (d.accts.length > 1 ? ' accounts.' : ' account.') },
+      pick: { ...I('globe-simple'), title: 'Pick a home', desc: 'Your home hosts your account and sets its rules. You can follow anyone, anywhere.' },
+      mlogin: { ...I('globe-simple'), title: 'Sign in', desc: 'Type your server, or paste your whole handle.' },
+      bchoose: { ...A('paper', 72, { tile: true }), title: 'Sign in', desc: 'Choose an account on this device.' },
+      blogin: { ...I('user'), title: 'Sign in', desc: 'Enter your username and password.' }
+    }[k];
+    const go = (s, x) => () => this.go(id, s, x);
+    const rec2 = this.RECENT[st].map(v => this.detect(v)), rsd = rec2[d.rsel || 0] || rec2[0];
+    const B = {
+      welcome: F.wel === 'mast' ? { primary: 'Continue', on: true, run: go('home'), noBack: true } : { noBar: true },
+      home: { link: 'New to Paper? Create an account', linkRun: go('rules', { mode: 'new' }) },
+      id: { primary: 'Continue', on: !!det.kind, run: () => { if (!det.known) return this.go(id, 'noacct'); if (det.kind === 'fedi') return this.oauth(id, det.host, det.handle); this.go(id, 'pw'); }, link: d.net === 'paper' ? 'Create a Paper account' : '', linkRun: go('rules', { mode: 'new' }) },
+      noacct: { primary: 'Create account', on: true, run: go('rules', { mode: 'new', email: det.kind === 'email' ? d.idv.trim() : d.email }), link: 'Try a different handle', linkRun: () => this.back(id) },
+      pw: { primary: 'Sign in', on: d.pw.length > 0, run: () => det.code ? this.go(id, 'code') : this.addAcct(id, d.idv), link: 'Forgot password?', linkRun: () => {} },
+      code: { primary: 'Confirm', on: d.code.length === 6, run: () => this.addAcct(id, d.idv), link: 'Send a new code', linkRun: () => {} },
+      accounts: { primary: 'Continue', on: true, run: go('notify') },
+      back: rsd.kind === 'fedi' ? { primary: 'Continue with ' + rsd.host, on: true, run: go('done'), link: 'Use another account', linkRun: go(st === 'bsky' ? 'bchoose' : st === 'masto' ? 'mlogin' : 'home', { mode: 'in' }) }
+        : { primary: 'Sign in', on: (d.bpw || '').length > 0, run: () => this.tryBack(id), link: 'Use another account', linkRun: go(st === 'bsky' ? 'bchoose' : st === 'masto' ? 'mlogin' : 'home', { mode: 'in' }) },
+      rules: { primary: 'I agree', on: true, run: go(st === 'masto' ? 'mreg' : 'acct', { mode: 'new' }), link: 'Privacy policy', linkRun: () => {} },
+      acct: { primary: 'Continue', on: /.+@.+\..+/.test(d.email) && d.npw.length >= 8 && !!d.dob, run: go('handle') },
+      handle: { primary: 'Continue', on: hs.avail, run: go('verify') },
+      verify: { primary: 'Confirm', on: (d.vcode || '').length === 6, run: go('profile'), link: 'Send a new code', linkRun: () => {} },
+      mreg: { primary: 'Continue', on: hs.avail && /.+@.+\..+/.test(d.email) && d.npw.length >= 8 && d.npw === d.npw2, run: go('verify') },
+      profile: { primary: 'Continue', on: !!d.name.trim(), run: go('interests'), link: 'Set up later', linkRun: go('interests') },
+      interests: { primary: 'Continue', on: true, run: go('people'), link: 'Skip', linkRun: go('people') },
+      people: { primary: 'Continue', on: true, run: go('topics'), link: 'Skip', linkRun: go('topics') },
+      topics: { primary: 'Continue', on: true, run: go('notify'), link: 'Skip', linkRun: go('notify') },
+      notify: { primary: 'Allow notifications', on: true, run: () => this.up(id, { overlay: 'alertNotify' }), link: 'Not now', linkRun: go('done') },
+      done: { primary: 'Start reading', on: true, run: go('end'), noBack: true },
+      end: { noBar: true },
+      pick: { primary: 'Continue', on: !!d.server, run: go('rules', { mode: 'new' }) },
+      mlogin: (() => { const ac = this.autoc(d.q); return { primary: ac.sel ? 'Continue with ' + ac.sel : 'Continue', on: !!ac.sel, run: () => this.loginAt(id, ac.sel, d.q), link: 'Don’t have an account? Create one', linkRun: go('pick', { mode: 'new', server: null, q: '' }) }; })(),
+      bchoose: {},
+      blogin: { primary: 'Sign in', on: !!det.kind && d.pw.length > 0, run: () => this.signIn(id, d), link: 'Forgot password?', linkRun: () => {} }
+    }[k] || {};
+    const h = H || {};
+    return {
+      hasHead: !!H, headIsIcon: !!h.headIsIcon, headIsAv: !!h.headIsAv, headIcon: h.headIcon || { cls: '', lig: '' }, headAv: h.headAv || {},
+      title: h.title || '', desc: h.desc || '', hasStep: !!h.step, step: h.step || '',
+      hasBar: !B.noBar && (!!B.primary || !!B.link), canBack: !B.noBar && !B.noBack && d.stack.length > 1, back: () => this.back(id),
+      hasPrimary: !!B.primary, primary: B.primary || '', primaryRun: () => { if (B.on && B.run) B.run(); },
+      navBackStyle: ios ? { display: 'flex', alignItems: 'center', gap: '3px', border: 'none', background: 'none', color: 'var(--accentIco)', fontSize: '17px', cursor: 'pointer', padding: '0 8px 0 0', minHeight: '44px', fontFamily: 'inherit' } : { width: '48px', height: '48px', borderRadius: '50%', border: 'none', background: 'none', color: 'var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' },
+      backIco: this.ico(os, 'caret-left'), backIcoStyle: { fontSize: ios ? '22px' : '24px', fontWeight: ios ? 600 : 400, lineHeight: 1 },
+      barStyle: ios ? { flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0', padding: '4px max(24px, calc((100% - 512px) / 2)) 0', ...(k === 'interests' ? { marginBottom: '-14px', position: 'relative', zIndex: 1 } : {}) } : { flex: 'none', display: 'flex', flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: '8px', padding: '6px max(24px, calc((100% - 512px) / 2)) 4px', ...(k === 'interests' ? { marginBottom: '-10px', position: 'relative', zIndex: 1 } : {}) },
+      linkStyle: ios ? { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--accentIco)', fontSize: '17px', fontFamily: 'inherit', minHeight: '40px', padding: '0 16px' } : { border: 'none', background: 'none', cursor: 'pointer', color: 'var(--accentIco)', fontSize: '14px', fontWeight: 500, fontFamily: 'inherit', height: '40px', padding: '0 12px', borderRadius: '20px', marginLeft: '-12px' },
+      primaryStyle: { flex: 'none', width: 'auto', minWidth: ios ? '160px' : '0', padding: ios ? '0 32px' : '0 24px', height: 'var(--btnH)', border: 'none', borderRadius: '999px', background: 'var(--accent)', color: '#fffefb', fontSize: 'var(--btnS)', fontWeight: 'var(--btnW)', fontFamily: 'inherit', cursor: B.on ? 'pointer' : 'default', opacity: B.on ? 1 : 0.4, transition: 'opacity .2s' },
+      hasLink: !!B.link, link: B.link || '', linkRun: B.linkRun || (() => {}),
+      ...this.body(id, F, d, k, os, ios, dark, green, amber, det, hs, srv)
+    };
+  }
+  body(id, F, d, k, os, ios, dark, green, amber, det, hs, srv) {
+    const set = (f) => (e) => { const v = e.target.value; this.up(id, { [f]: v }); };
+    const is = {}; ['back', 'home', 'id', 'noacct', 'pw', 'code', 'accounts', 'rules', 'acct', 'handle', 'verify', 'mreg', 'profile', 'interests', 'people', 'topics', 'notify', 'done', 'end', 'pick', 'mlogin', 'bchoose', 'blogin'].forEach(s => is['is' + s.charAt(0).toUpperCase() + s.slice(1)] = k === s);
+    const wel = k === 'welcome';
+    const NETS = [['paper', 'Sign in with Paper', 'papersns.social or your own domain', 'mara.paper.social'], ['atmo', 'Sign in to the ATmosphere', 'Bluesky, Blacksky and other hosts', 'leticia.bsky.social'], ['fedi', 'Sign in to the Fediverse', 'Mastodon and compatible servers', '@mara@coast.social']];
+    const ALT = { paper: 'maraokonjo.com', atmo: 'mikeoneal.blacksky.app', fedi: '@ines@photog.social' };
+    const avk = { paper: 'paper', atmo: 'bsky', fedi: 'masto' };
+    const have = (v) => d.accts.some(a => a.key === this.acctOf(v).key);
+    const nets = NETS.map(([key, t, sub, pre]) => ({ title: t, sub, av: this.av(avk[key], 44), chev: this.ico(os, 'caret-right'), go: () => this.go(id, 'id', { net: key, idv: pre, mode: 'in' }) }));
+    const addRows = NETS.map(([key, t, sub, pre]) => ({ title: t.replace('Sign in', 'Add an account').replace('with Paper', 'on Paper'), av: this.av(avk[key], 32), plus: this.ico(os, 'plus'), go: () => F.style === 'masto' ? this.go(id, 'mlogin', { q: d.lastServer || '' }) : this.go(id, 'id', { net: key, idv: have(pre) ? ALT[key] : pre }) }));
+    const accts = d.accts.map(a => ({ name: a.name, handle: a.handle, net: a.netLabel, face: this.av('face', 44, { url: a.url }), badge: this.av(a.netKind, 20), check: this.ico(os, 'check-circle', true), checkStyle: { fontSize: '22px', color: green, marginLeft: 'auto' } }));
+    const chip = (on) => ({ border: '1px solid ' + (on ? 'var(--accentIco)' : 'var(--rule)'), background: on ? 'var(--accent)' : 'var(--surface)', color: on ? '#fffefb' : 'var(--ink)', borderRadius: '999px', padding: '8px 14px', fontSize: '14px', fontWeight: 500, fontFamily: 'inherit', cursor: 'pointer', transition: 'background .15s,color .15s' });
+    const ctl = (on) => ({ flex: 'none', padding: '7px 12px', borderRadius: '999px', cursor: 'pointer', border: '1px solid ' + (on ? 'var(--accentIco)' : 'var(--rule)'), background: on ? 'var(--accent)' : 'transparent', color: on ? '#fffefb' : 'var(--ink2)', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.036em', textTransform: 'uppercase' });
+    const net = this.net(this.FLOWS[id], d), sug = this.sugFor(d, net);
+    const people = sug.people.map(([name, handle, style, lk, why]) => { const on = !!d.fol[handle], ink = lk ? amber : green, tint = 'color-mix(in oklab, ' + ink + ' ' + (dark ? '24%' : '13%') + ', transparent)';
+      return { name, handle, why: 'Suggested due to interest in ' + why, face: this.av('face', 44, { url: this.faceUrl(style, handle) }), label: on ? (lk ? 'Cancel follow request' : 'Unfollow') : (lk ? 'Request to follow' : 'Follow'), icon: this.ico(os, on ? (lk ? 'hourglass' : 'user-check') : 'user-plus', on),
+        tap: () => this.up(id, x => ({ fol: { ...x.fol, [handle]: !x.fol[handle] } })), style: { flex: 'none', width: '38px', height: '38px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: '1px solid ' + (on ? ink : 'var(--rule)'), background: on ? tint : 'var(--surface)', color: on ? ink : 'var(--ink)', transition: 'background .18s ease, color .18s ease, border-color .18s ease' } }; });
+    const topics = sug.topics.map(([sec, icn, a, b, rows]) => ({ sec, rows: rows.map(([name, meta, why]) => { const key = sec + name, on = !!(d.tops || {})[key];
+      return { name, meta, why: 'Suggested due to interest in ' + why, icon: this.ico(os, icn), btn: on ? b : a, btnStyle: ctl(on), tap: () => this.up(id, x => ({ tops: { ...(x.tops || {}), [key]: !(x.tops || {})[key] } })) }; }) }));
+    const packs = sug.packs.map(([name, by, n, faces, why, kind]) => { const on = !!d.packs[name]; return { name, meta: [net === 'paper' ? kind : '', n ? n + ' people' : '', by ? 'by ' + by : ''].filter(Boolean).join(' · '), why: 'Suggested due to interest in ' + why, faces: faces.map(([s, h], i) => ({ style: { width: '30px', height: '30px', borderRadius: '50%', border: '2px solid var(--surface)', marginLeft: i ? '-9px' : '0', background: "#e8e2d6 center/cover url('" + this.faceUrl(s, h) + "')" } })), btn: kind === 'Collection' && net === 'masto' ? 'View' : on ? 'Following' : 'Follow all', btnStyle: ctl(on && !(kind === 'Collection' && net === 'masto')), tap: () => this.up(id, x => ({ packs: { ...x.packs, [name]: !x.packs[name] } })) }; });
+    const sw = (on) => ios
+      ? { track: { flex: 'none', width: '51px', height: '31px', borderRadius: '16px', background: on ? '#34c759' : 'var(--chip)', position: 'relative', transition: 'background .2s', border: 'none', cursor: 'pointer', padding: 0 }, knob: { position: 'absolute', top: '2px', left: on ? '22px' : '2px', width: '27px', height: '27px', borderRadius: '50%', background: '#fff', boxShadow: '0 2px 6px rgba(0,0,0,.2)', transition: 'left .2s' } }
+      : { track: { flex: 'none', width: '52px', height: '32px', borderRadius: '16px', background: on ? 'var(--accent)' : 'var(--chip)', border: on ? 'none' : '2px solid var(--ink2)', position: 'relative', transition: 'background .2s', cursor: 'pointer', padding: 0 }, knob: { position: 'absolute', top: on ? '4px' : '6px', left: on ? '24px' : '6px', width: on ? '24px' : '16px', height: on ? '24px' : '16px', borderRadius: '50%', background: on ? '#fff' : 'var(--ink2)', transition: 'all .2s' } };
+    const notif = [['r', 'Replies and mentions'], ['f', 'New followers'], ['l', 'Likes and reposts']].map(([key, label]) => ({ label, ...sw(d.notif[key]), tap: () => this.up(id, x => ({ notif: { ...x.notif, [key]: !x.notif[key] } })) }));
+    const q = this.cleanQ(d.q);
+    const fil = d.filter || 'All', looks = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(q);
+    const pool = q ? [...this.SERVERS.map(x => x.d), ...this.instances().filter(x => !this.SERVERS.some(y => y.d === x))] : this.SERVERS.map(x => x.d);
+    let doms = pool.map(x => [x, q ? this.fz(q, x) : 1]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    if (looks && !doms.includes(q)) doms = [q, ...doms];
+    const servers = doms.map(x => this.srvOf(x)).filter(s => fil === 'All' || s.kind.includes(fil)).slice(0, q ? 10 : 99).map(s => { const on = d.server === s.d; return { d: s.d, kind: s.kind, desc: s.desc, av: s.av === 'letter' ? this.av('x', 40, { ch: s.ch, bg: '#5d58c8' }) : this.av(s.av, 40), on, tick: this.ico(os, 'check-circle', true), tickStyle: { fontSize: '22px', color: 'var(--accentIco)', flex: 'none', opacity: on ? 1 : 0 }, tap: () => this.up(id, { server: s.d }) }; });
+    const filters = ['All', 'ATmosphere', 'Fediverse'].map(f => ({ label: f, style: ctl(d.filter === f), tap: () => this.up(id, { filter: f }) }));
+    const suffix = '.' + d.host;
+    const rules = ['Treat people as people. No harassment, threats or hate.', 'Put a content warning on sensitive media and spoilers.', 'No spam or scams. Automated accounts carry the bot label.', 'Don’t impersonate anyone. Parody accounts say so in their name.', 'Posts here also reach Bluesky and the fediverse, and other servers keep their own copies.'].map((t, i) => ({ n: '0' + (i + 1), t }));
+    const saved = [{ name: 'Mara Okonjo', handle: '@mara.paper.social', face: this.av('face', 44, { url: this.faceUrl('notionists', '@mara.paper.social') }), badge: this.av('paper', 20), chev: this.ico(os, 'caret-right'), tap: () => this.go(id, 'blogin', { idv: 'mara.paper.social', mode: 'in' }) }];
+    const ov = d.overlay, oh = this.SERVERS.find(s => s.d === d.oauthHost) || { d: d.oauthHost || '', av: 'masto' };
+    const word = this.HELLO[(this.state.hello || 0) % this.HELLO.length];
+    return {
+      ...is, isHello: wel && F.wel === 'hello', isMast: wel && F.wel === 'mast', isBwel: wel && F.wel === 'bwel', isMwel: wel && F.wel === 'mwel',
+      helloWord: React.createElement('span', { key: word, style: { display: 'inline-block', animation: 'fFade .9s ease both' } }, word),
+      helloGo: () => this.go(id, 'home'), arrow: this.ico(os, 'arrow-right'),
+      masthead: { date: 'Tuesday 13 October 2026', avP: this.av('paper', 40), avB: this.av('bsky', 40), avM: this.av('masto', 40) },
+      wmAv: this.av('paper', 88, { tile: true }),
+      toCreate: () => this.go(id, 'rules', { mode: 'new', server: 'papersns.social' }), toSignIn: () => this.go(id, F.style === 'bsky' ? 'bchoose' : 'mlogin', { mode: 'in', q: d.lastServer || '' }),
+      toPick: () => this.go(id, 'pick', { mode: 'new', server: null }), toLearn: () => this.up(id, { overlay: 'learn' }),
+      nets, addRows, accts, hasAccts: accts.length > 0,
+      idv: d.idv, setIdv: set('idv'), detAv: this.av(det.avKind || 'paper', 22), detHas: !!det.kind, detLabel: det.kind ? det.label : 'Waiting for a handle', detSub: det.sub || '',
+      pw: d.pw, setPw: set('pw'), who: (det.handle ? '@' + det.handle.replace(/^@/, '') : ''), whoAv: this.av(det.avKind || 'paper', 22), code: d.code, setCode: set('code'), vcode: d.vcode, setVcode: set('vcode'),
+      rules, email: d.email, setEmail: set('email'), npw: d.npw, setNpw: set('npw'), npw2: d.npw2, setNpw2: set('npw2'), dob: d.dob, setDob: set('dob'),
+      hostName: d.host, hostAv: this.av(d.host === 'bsky.social' ? 'bsky' : d.host === 'blacksky.app' ? 'blacksky' : 'paper', 28), openHost: () => this.up(id, { overlay: 'host' }), caret: this.ico(os, 'caret-down'),
+      handle: d.handle, setHandle: (e) => this.up(id, { handle: e.target.value.toLowerCase().replace(/\s/g, '') }), suffix, srvSuffix: '@' + srv.d,
+      hTaken: hs.taken && hs.valid, hAvail: hs.avail, hInvalid: !hs.valid && hs.h.length > 0, hFull: hs.h + suffix,
+      sugg: hs.sugg.map(s => ({ label: s, style: chip(false), tap: () => this.up(id, { handle: s }) })), okIco: this.ico(os, 'check-circle', true), okStyle: { fontSize: '17px', color: green },
+      name: d.name, setName: set('name'), photo: d.photo, noPhoto: !d.photo, photoTap: () => this.up(id, x => ({ photo: !x.photo })), cam: this.ico(os, 'camera-rotate'),
+      photoStyle: { width: '112px', height: '112px', borderRadius: '50%', border: 'none', padding: 0, cursor: 'pointer', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '4px', color: 'var(--ink2)', background: d.photo ? "#e8e2d6 center/cover url('" + this.faceUrl('lorelei', d.name || 'ada') + "')" : 'repeating-linear-gradient(135deg, var(--chip) 0 8px, var(--hair) 8px 16px)' },
+      interests: this.INTERESTS.map(t => ({ label: t, style: chip(!!d.ints[t]), tap: () => this.up(id, x => ({ ints: { ...x.ints, [t]: !x.ints[t] } })) })),
+      people, packs, notif, topics, packHead: sug.packHead,
+      q: d.q, setQ: set('q'), servers, filters, searchIco: this.ico(os, 'magnifying-glass'),
+      ...(() => { const ac = this.autoc(d.q); return {
+        ac: ac.list.map((s, i) => ({ d: s, tap: () => this.loginAt(id, s, d.q), style: { flex: 'none', height: '38px', padding: '0 14px', borderRadius: '999px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '15px', whiteSpace: 'nowrap', border: '1px solid ' + (s === ac.sel ? 'var(--accentIco)' : 'var(--rule)'), background: s === ac.sel ? 'color-mix(in oklab, var(--accent) 12%, var(--surface))' : 'var(--surface)', color: 'var(--ink)', fontWeight: s === ac.sel ? 600 : 400 } })),
+        acHas: ac.list.length > 0, acNone: ac.list.length === 0, acHint: ac.c ? 'No match. Paper will try ' + (ac.sel || ac.c) + ' directly.' : 'e.g. “mastodon.social”',
+        acCleaned: ac.cleaned, acCleanNote: 'Looking up ' + ac.c + (ac.acct ? ', the server in ' + ac.acct : '') };
+      })(),
+      saved, otherTap: () => this.go(id, 'blogin', { idv: 'leticia.bsky.social', mode: 'in' }), plusIco: this.ico(os, 'plus'),
+      recent: this.RECENT[F.style].map((v, i) => { const a = this.acctOf(v), on = i === (d.rsel || 0);
+        return { name: a.name.split(' ')[0], face: this.av('face', 56, { url: a.url }), badge: this.av(a.netKind, 20), tap: () => this.up(id, { rsel: i, bpw: '', bfail: 0 }),
+          ring: { position: 'relative', flex: 'none', padding: '3px', borderRadius: '50%', border: '2px solid ' + (on ? 'var(--accentIco)' : 'transparent'), transition: 'border-color .15s' }, nameStyle: { fontSize: '12px', fontWeight: on ? 600 : 400, color: on ? 'var(--ink)' : 'var(--ink2)', maxWidth: '72px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }; }),
+      backPwShow: this.detect(this.RECENT[F.style][d.rsel || 0] || '').kind !== 'fedi', backFedi: this.detect(this.RECENT[F.style][d.rsel || 0] || '').kind === 'fedi', backHost: this.detect(this.RECENT[F.style][d.rsel || 0] || '').host || '',
+      bpw: d.bpw || '', setBpw: e => this.up(id, { bpw: e.target.value }), bpwGo: () => this.tryBack(id), bpwKey: e => { if (e.key === 'Enter') this.tryBack(id); }, shakeRef: this.shakeRef(id),
+      bFailed: (d.bfail || 0) > 0, bHint: (d.bfail || 0) >= 3, bFieldB: (d.bfail || 0) > 0 ? '1.5px solid #b3261e' : 'var(--fieldB)', bpwArrow: this.ico(os, 'arrow-right'),
+      otherAcct: () => this.go(id, F.style === 'bsky' ? 'bchoose' : F.style === 'masto' ? 'mlogin' : 'home', { mode: 'in' }),
+      endRestart: () => this.up(id, () => this.defData(id)),
+      ovAlertOauth: ov === 'alertOauth', ovOauth: ov === 'oauth', ovNotify: ov === 'alertNotify', ovHost: ov === 'host', ovLearn: ov === 'learn', ovAny: !!ov,
+      ovClose: () => this.up(id, { overlay: null }),
+      oauthTitle: '“Paper” Wants to Use “' + oh.d + '” to Sign In', oauthHost: oh.d, oauthAv: this.av(oh.av, 56), lockIco: this.ico(os, 'lock-fill', true), xIco: this.ico(os, 'x'),
+      oauthGo: () => this.up(id, { overlay: 'oauth' }), oauthAllow: () => this.addAcct(id, d.oauthLogin), oauthUser: this.acctOf(d.oauthLogin || 'mara.paper.social').handle,
+      notifyTitle: ios ? '“Paper” Would Like to Send You Notifications' : 'Allow Paper to send you notifications?', notifyAllow: () => this.go(id, 'done'),
+      hosts: [['papersns.social', 'paper', 'ATmosphere and fediverse. Run by Paper.'], ['bsky.social', 'bsky', 'ATmosphere. Run by Bluesky.'], ['blacksky.app', 'blacksky', 'ATmosphere. Community-run.']].map(([h, a, sub]) => ({ h, sub, av: this.av(a, 36), on: d.host === h, tick: this.ico(os, 'check', false), tickStyle: { fontSize: '20px', color: 'var(--accentIco)', opacity: d.host === h ? 1 : 0, marginLeft: 'auto' }, tap: () => this.up(id, { host: h, overlay: null }) })),
+      sheetR: ios ? '14px' : '28px'
+    };
+  }
+  renderVals() {
+    const os = this.os(), ios = os === 'ios', dark = this.dark();
+    const accent = '#6364ff';
+    const theme = this.theme(), pal = { ...this.PAL[theme] };
+    pal['--accent'] = accent;
+    pal['--accentIco'] = dark ? 'color-mix(in oklab, ' + accent + ' 55%, ' + pal['--ink'] + ')' : accent;
+    const green = dark ? '#5fae7f' : '#2f7d4f', amber = 'oklch(' + (dark ? 0.82 : 0.55) + ' 0.135 72)';
+    const seg = (on) => ({ border: 'none', cursor: 'pointer', borderRadius: '7px', padding: '6px 12px', fontSize: '12.5px', fontWeight: 600, fontFamily: 'inherit', background: on ? '#fffefb' : 'transparent', color: on ? '#16150f' : '#5d584f', boxShadow: on ? '0 1px 2px rgba(0,0,0,.12)' : 'none' });
+    const full = !this.props.bare;
+    const phones = (full ? ['a', 'b', 'c', 'd'] : [this.props.flow || 'a']).map(id => ({ ...this.phone(id, os, ios, dark, pal, green, amber), full }));
+    return {
+      full, secStyle: full ? { minHeight: '100vh', padding: '44px 40px 80px', display: 'flex', flexDirection: 'column', gap: '30px', fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: '#16150f' } : { display: 'flex', fontFamily: "-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif", color: '#16150f' },
+      devOpts: [['phone', 'Phone'], ['fold', 'Foldable'], ['tablet', 'Tablet'], ['desktop', 'Desktop']].map(([k, l]) => ({ label: l, pick: () => this.setState({ device: k }), style: seg(this.dev() === k) })),
+      osOpts: [['ios', 'iOS'], ['android', 'Android']].map(([k, l]) => ({ label: l, pick: () => this.setState({ os: k }), style: seg(os === k) })),
+      themeOpts: [['light', 'Light'], ['dim', 'Dim'], ['dark', 'Dark']].map(([k, l]) => ({ label: l, pick: () => this.setState({ theme: k, dark: null }), style: seg(theme === k) })),
+      phones
+    };
+  }
+}
+</script>
+</body>
+</html>

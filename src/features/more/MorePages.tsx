@@ -9,7 +9,7 @@ import { useBackLayer } from "../../lib/backButton";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { posts } from "../../mocks/posts";
-import { designAvatar, designFavicon, designPhoto } from "../../lib/designAssets";
+import { designAvatar, designFavicon } from "../../lib/designAssets";
 import { getPlatform } from "../../lib/platform";
 import { useTheme } from "../../theme/themeContext";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource, toggleLivePulseSourceVisibility } from "../../lib/livePulse";
@@ -109,22 +109,6 @@ function EmptyState({ icon, title, detail, action }: { icon: string; title: stri
       {action}
     </div>
   );
-}
-
-const PACK_FEED_DETAILS: Record<string, { by: string | null; kind: string; photo: string; description: string }> = {
-  "Quiet Posters": { by: "@why.bsky.team", kind: "skyfeed.xyz", photo: "paper-bench", description: "Posts from people who write rarely and at length. No reposts, no quote dunks, nothing that has been boosted more than twice." },
-  Discover: { by: "@bsky.app", kind: "discover.bsky.app", photo: "paper-discover", description: "The default algorithmic feed. Popular posts from across the network, tuned by what you have opened and replied to." },
-  "Harbour Watch": { by: null, kind: "paper.social", photo: "paper-harbour", description: "My own feed: every filing, hearing and cost revision on the harbour redevelopment, plus the people who cover it." },
-  "Expired Film": { by: "@della.paper", kind: "surf.social", photo: "paper-enlarger", description: "Rolls past their date, pushed and pulled. Proofs and contact sheets welcome, gear talk is not." },
-  Discourse: { by: "@bossett.social", kind: "bossett.social", photo: "paper-discourse", description: "Whatever the network is arguing about today, ranked by how many people replied rather than how many liked." },
-  "Fediverse Newswire": { by: "@wedistribute.org", kind: "surf.social", photo: "paper-newswire", description: "Reporting on Mastodon, Bluesky and the wider fediverse, from a newsroom that only covers the fediverse." },
-  Mutuals: { by: "@skyfeed.xyz", kind: "skyfeed.xyz", photo: "paper-mutuals", description: "Only people who follow you back. Small, slow and quiet by design." },
-};
-
-function feedLikes(name: string) {
-  let hash = 0;
-  for (const character of name) hash = (hash * 31 + character.charCodeAt(0)) % 90000;
-  return (400 + hash % 31000).toLocaleString("en-GB");
 }
 
 function safeLocalStorageGet(key: string, fallback: string) {
@@ -327,109 +311,6 @@ function ReaderSettingsPage({ onBack, settings, toggleSetting }: { onBack: () =>
       </>}
     </div>
   </SettingsOverlay>;
-}
-
-export function PacksPage() {
-  const ios = getPlatform() === "ios";
-  const packs = [
-    { id: "harbour", name: "Harbour, in order", by: "Wayne Tsai", handle: "@waynetsai@thelongshore.org", pic: "harbour-pack", desc: "Everyone who has actually read the filings, plus the two feeds that carry the hearings. Start here if you moved to the town this year and cannot work out who is arguing with whom.", members: [["Wayne Tsai", "@waynetsai@thelongshore.org", "Covering the harbour redevelopment since the first consultation. Longshore Review. Filings, not vibes.", ["Follows you"]], ["Harbour Review", "@harbourreview.org", "Local paper, four staff, 111 years old. Council meetings, planning, tides.", ["Verified domain"]], ["Kent Shoreline", "@kentshoreline.org", "Coastal erosion monitoring across east Kent. Data, photographs, and the occasional strong opinion about groynes.", []], ["Sam Idris", "@sam.harbourreview.org", "Reporter at Harbour Review. Send me your council papers.", ["Follows you"]], ["Dana Ferreira", "@dana@writing.exposed", "Writes long about small places. Currently: what happens to a fishing fleet after the fleet goes.", []]], feeds: ["Harbour Watch", "Fediverse Newswire"] },
-    { id: "film", name: "Film, developed at home", by: "Della Nwankwo", handle: "@della@photog.social", pic: "film-pack", desc: "Darkroom people who post process, not gear. Chemistry questions get answered here, usually within the hour, usually correctly.", members: [["Della Nwankwo", "@della@photog.social", "Expired stock, pushed two. I run the Expired Film feed. Ask me about Rodinal.", []], ["Priya Raman", "@priyaraman.photo", "Portraits on 120. Darkroom in a converted bathroom. Prints available, slowly.", ["Follows you"]], ["Mara Okonjo", "@mara.paper.social", "Coast, shingle, early light. Mostly Tri-X. Occasionally right about the tide times.", []], ["Theo Ruiz", "@theoruiz.dev", "Building a film scanner that does not cost four thousand pounds. Progress posts on Sundays.", []], ["Tomasz Reid", "@tomaszreid.bsky.social", "Half-frame, full grain. I develop in the kitchen and my flatmate has stopped complaining.", []]], feeds: ["Expired Film", "Quiet Posters"] },
-    { id: "coast", name: "The coast at 5am", by: "Mara Okonjo", handle: "@mara.paper.social", pic: "coast-pack", desc: "Tide tables, shingle, and the people who are already out there when the light arrives. Quiet feed. Nobody here is trying to go viral.", members: [["Mara Okonjo", "@mara.paper.social", "Coast, shingle, early light. Mostly Tri-X. Occasionally right about the tide times.", []], ["Kent Shoreline", "@kentshoreline.org", "Coastal erosion monitoring across east Kent. Data, photographs, and strong opinions about groynes.", []], ["Leticia Gonzales", "@leticia.bsky.social", "Sea swimming all year. Water temperature posted daily whether you asked or not.", ["Follows you"]], ["Tomasz Reid", "@tomaszreid.bsky.social", "Half-frame, full grain. Out at Dungeness most Saturdays.", []]], feeds: ["Quiet Posters", "Mutuals"] },
-    { id: "sport", name: "Sport, argued properly", by: "Rosa Beltr\u00e1n", handle: "@rosab@hoops.social", pic: "sport-pack", desc: "Long arguments about short games. Nobody here posts highlights without context, and the block list is maintained.", members: [["Rosa Beltr\u00e1n", "@rosab@hoops.social", "Basketball, mostly the boring parts. Box scores and rotations.", []], ["Kenji Alvarez", "@kenji.bsky.social", "I watch every game so you do not have to, then complain about it at length.", ["Follows you"]], ["Ruthie Dunlap", "@ruthie@slam.social", "Women\u2019s game first. Newsletter on Thursdays.", []], ["DeShawn Carter", "@deshawn.bsky.social", "Coaching youth ball. Tactics threads, no hot takes.", []]], feeds: ["Discourse", "Discover"] },
-  ] as const;
-  const { values: followedPeople, toggle: togglePerson } = useStoredSet("paper-pack-followed-people");
-  const { values: followedFeeds, toggle: toggleFeed } = useStoredSet("paper-followed-feeds");
-  const { values: followedPacks, toggle: togglePack } = useStoredSet("paper-followed-packs");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"People" | "Feeds" | "Posts">("People");
-  const [query, setQuery] = useState("");
-  const selected = packs.find((pack) => pack.id === selectedId);
-  useBackLayer(!!selected, () => setSelectedId(null));
-  const matches = packs.filter((pack) => `${pack.name} ${pack.desc} ${pack.by} ${pack.members.map((member) => `${member[0]} ${member[1]}`).join(" ")}`.toLowerCase().includes(query.trim().toLowerCase()));
-  const setPackFollowing = (pack: (typeof packs)[number], force?: boolean) => {
-    const shouldFollow = force ?? !followedPacks.includes(pack.id);
-    pack.members.forEach((member) => {
-      const isFollowing = followedPeople.includes(member[1]);
-      if (isFollowing !== shouldFollow) togglePerson(member[1]);
-    });
-    const packIsFollowed = followedPacks.includes(pack.id);
-    if (packIsFollowed !== shouldFollow) togglePack(pack.id);
-  };
-
-  if (selected) {
-    const allFollowing = selected.members.every((member) => followedPeople.includes(member[1]));
-    const packPosts = posts.filter((post) => selected.members.some(([name, handle]) => post.author.name === name || post.author.handle === handle)).slice(0, 4);
-    return (
-      <Screen ownHeader>
-        <header className="sticky top-0 z-20 bg-bg px-3.5 pb-2.5">
-          <div aria-hidden="true" className={ios ? "h-12.5" : "h-8.5"} />
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setSelectedId(null)} aria-label="Back to starter packs" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rule bg-transparent"><Icon name="arrow-left" size={16} /></button>
-            <span className="min-w-0 flex-1" />
-            <button type="button" onClick={() => setPackFollowing(selected, !allFollowing)} className={`rounded-full border px-3.25 py-1.5 text-[12px] font-semibold ${allFollowing ? "border-rule bg-transparent text-ink2" : "border-accent bg-accent text-white"}`}>{allFollowing ? "Following all" : "Follow all"}</button>
-            <button type="button" aria-label="More pack options" className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="dots-three" size={17} /></button>
-          </div>
-        </header>
-        <div className="px-5 pb-4 pt-1.5">
-          <div className="flex items-end gap-3.5">
-            <div className="h-16 w-16 shrink-0 rounded-[15px] border border-rule bg-cover bg-center shadow-lg" style={{ backgroundImage: `url("${designPhoto(selected.pic, 220)}")` }} />
-            <div className="min-w-0 flex-1 pb-0.5"><h1 className="font-serif text-[26px] font-bold leading-[1.1] tracking-[-0.022em]">{selected.name}</h1><p className="mt-1.25 font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">Starter pack by {selected.handle}</p></div>
-          </div>
-          <p className="mt-3.25 text-[13.5px] leading-normal text-ink/90">{selected.desc}</p>
-        </div>
-        <div role="tablist" aria-label="Starter pack contents" className="flex gap-2 border-b border-rule px-5">{(["People", "Feeds", "Posts"] as const).map((item) => <button key={item} type="button" role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={`flex-1 border-b-2 py-2.75 font-mono text-[11px] uppercase tracking-[0.045em] ${tab === item ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-ink2"}`}>{item}</button>)}</div>
-        {tab === "People" ? (
-          <div className="flex flex-col gap-px border-b border-rule bg-rule">{selected.members.map(([name, handle, bio, badges]) => {
-            const following = followedPeople.includes(handle);
-            return <article key={handle} className="border-b border-hair bg-surface px-5 py-3.5"><div className="flex items-start gap-3"><Avatar name={name} src={designAvatar(handle)} size={42} /><div className="min-w-0 flex-1"><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><h2 className="truncate text-[14.5px] font-semibold tracking-[-0.01em]">{name}</h2><p className="mt-0.5 truncate font-mono text-[11px] text-ink2">{handle}</p></div><button type="button" aria-pressed={following} onClick={() => togglePerson(handle)} className={`shrink-0 rounded-full border px-3.25 py-1.5 text-[12px] font-semibold ${following ? "border-rule bg-transparent text-ink2" : "border-accent bg-accent text-white"}`}>{following ? "Following" : "Follow"}</button></div>{badges.length > 0 && <div className="ml-0 mt-2.25 flex flex-wrap gap-1.5">{badges.map((badge) => <span key={badge} className="rounded-[5px] bg-chip px-1.75 py-0.75 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-ink2">{badge}</span>)}</div>}<p className="mt-2 text-[13px] leading-normal text-ink/85">{bio}</p></div></div></article>;
-          })}</div>
-        ) : (
-          tab === "Feeds" ? <div className="flex flex-col">
-          {selected.feeds.map((feed) => {
-            const following = followedFeeds.includes(feed);
-            const details = PACK_FEED_DETAILS[feed];
-            const likes = feedLikes(feed);
-            const description = details.description;
-            return <article key={feed} className="border-b border-hair bg-surface px-5 py-3.5"><div className="flex items-start gap-3"><span className="h-10.5 w-10.5 flex-none rounded-[11px] border border-rule bg-cover bg-center" style={{ backgroundImage: `url("${designPhoto(details.photo, 140)}")` }} /><div className="min-w-0 flex-1"><div className="flex items-start gap-3"><div className="min-w-0 flex-1"><h2 className="text-[14.5px] font-semibold tracking-[-0.01em]">{feed}</h2><p className="mt-0.5 font-mono text-[11px] text-ink2">Feed by {details.by ?? "you"}</p></div><button type="button" onClick={() => toggleFeed(feed)} className={`shrink-0 rounded-full border px-3.25 py-1.5 text-[12px] font-semibold ${following ? "border-rule bg-transparent text-ink2" : "border-ink bg-ink text-bg"}`}>{following ? "Unpin feed" : "Pin feed"}</button></div><p className="mt-2 text-[13px] leading-normal text-ink/85">{description}</p><p className="mt-1.75 font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">{details.kind} · liked by {likes} people</p></div></div></article>;
-          })}
-          </div> : packPosts.length ? <div className="flex flex-col gap-px border-y border-rule bg-rule">{packPosts.map((post) => <PostCard key={post.id} post={post} onOpen={() => go(`/post/${post.id}/`)} />)}</div> : <EmptyState icon="chat-teardrop-text" title="No posts in this pack" detail="Posts from people in this pack will appear here." />
-        )}
-        <div className="px-5 pb-8 pt-4.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">{selected.members.length} accounts · {selected.feeds.length} feeds · updated 2 days ago</div>
-      </Screen>
-    );
-  }
-
-  return (
-    <Screen ownHeader>
-      <header className="sticky top-0 z-20 bg-bg px-3.5 pb-2.5">
-        <div aria-hidden="true" className={ios ? "h-12.5" : "h-8.5"} />
-        <div className="flex items-center gap-3"><button type="button" onClick={() => goBack("/")} aria-label="Back" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rule bg-transparent"><Icon name="arrow-left" size={16} /></button><h2 className="text-[15px] font-bold tracking-[-0.01em]">Starter packs</h2></div>
-      </header>
-      <div className="border-b border-rule px-5 pb-4 pt-0.5">
-        <h1 className="font-serif text-[31px] font-semibold leading-tight tracking-tight">Starter packs</h1>
-        <p className="mt-2 text-[13.5px] leading-relaxed">A pack is a list someone keeps by hand: the accounts and feeds they would hand a newcomer. Follow the whole thing, or open it and take what you want.</p>
-        <label className="mt-3.5 flex h-9.5 items-center gap-2 rounded-full bg-chip px-3.25 text-ink2"><Icon name="magnifying-glass" size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search packs by topic or person" className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink2" /></label>
-      </div>
-      <div>
-        {matches.map((pack) => {
-          const allFollowing = followedPacks.includes(pack.id);
-          return <article key={pack.id} onClick={() => { setSelectedId(pack.id); setTab("People"); }} className="cursor-pointer border-b border-rule px-5 py-4">
-            <div className="flex items-start gap-3.25">
-              <span className="h-13 w-13 flex-none rounded-[13px] border border-rule bg-cover bg-center" style={{ backgroundImage: `url("${designPhoto(pack.pic, 180)}")` }} />
-              <span className="min-w-0 flex-1"><span className="block font-serif text-[20px] font-semibold leading-[1.15] tracking-[-0.018em]">{pack.name}</span><span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">Starter pack by {pack.by}</span></span>
-            </div>
-            <p className="mt-2.5 text-[13.5px] leading-normal text-ink/90">{pack.desc}</p>
-            <div className="mt-3.25 flex items-center gap-2.75">
-              <span className="flex flex-row-reverse pl-2.25">{pack.members.slice(0, 4).map(([name, handle]) => <span key={handle} className="-ml-2.25 grid h-6 w-6 place-items-center overflow-hidden rounded-full border-2 border-bg"><Avatar name={name} src={designAvatar(handle)} size={24}/></span>)}</span>
-              <span className="min-w-0 flex-1 truncate text-[12px] text-ink2">{pack.members.length} accounts · {pack.feeds.length} feeds</span>
-              <button type="button" onClick={(event) => { event.stopPropagation(); setPackFollowing(pack); }} className={`shrink-0 rounded-full border px-3.5 py-1.75 text-[12.5px] font-semibold tracking-[-0.005em] ${allFollowing ? "border-rule bg-transparent text-ink2" : "border-accent bg-accent text-white"}`}>{allFollowing ? "Following" : "Follow all"}</button>
-            </div>
-          </article>;
-        })}
-        {matches.length === 0 && <p className="bg-surface px-5 py-8 text-center text-sm text-ink2">No starter packs match that search.</p>}
-      </div>
-    </Screen>
-  );
 }
 
 export function LabelersPage() {

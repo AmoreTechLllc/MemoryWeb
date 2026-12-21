@@ -12,7 +12,8 @@ import NewMessagePage from "./features/messages/NewMessagePage";
 import ConversationPage from "./features/messages/ConversationPage";
 import ComposePage from "./features/composer/ComposePage";
 import ProfilePage from "./features/profile/ProfilePage";
-import { ConnectionsPage, LabelersPage, ListsPage, PacksPage, SettingsPage } from "./features/more/MorePages";
+import { ConnectionsPage, LabelersPage, ListsPage, SettingsPage } from "./features/more/MorePages";
+import { PacksPage } from "./features/packs/PacksPage";
 import KeywordFiltersPage from "./features/more/KeywordFiltersPage";
 import SearchPage from "./features/search/SearchPage";
 
