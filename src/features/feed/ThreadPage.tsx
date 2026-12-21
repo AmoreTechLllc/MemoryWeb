@@ -265,7 +265,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
         {post.thread.length > 0 ? (
           <div className="flex flex-col gap-px border-y border-rule bg-rule">
-            {post.thread.map((r, i) => r.id ? <LiveReply key={r.id} reply={r} /> : (
+            {post.thread.map((r, i) => r.id ? <LiveReply key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}`} reply={r} /> : (
               (() => { const relationship = replyRelationships[r.who] ?? "none"; const followed = relationship !== "none"; const mutual = relationship === "mutual"; const highlightStyle = relationshipHighlight === "glow" && followed ? { filter: `drop-shadow(0 0 5px ${mutual ? "#4d79d8" : "var(--follow)"})` } : undefined; const highlightClass = relationshipHighlight === "border" ? (mutual ? "ring-[2px] ring-offset-2 ring-offset-surface ring-[#4d79d8]" : followed ? "ring-[2px] ring-offset-2 ring-offset-surface ring-follow" : "") : ""; return <div key={i} className="bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-[9px]">
                   <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />

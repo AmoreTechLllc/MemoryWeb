@@ -233,8 +233,15 @@ function remember(posts: Post[]) {
   }
 }
 
-// Viewer details (liked, reposted) belong to the account that loaded them.
-if (typeof window !== "undefined") window.addEventListener(SESSION_CHANGE_EVENT, () => remembered.clear());
+// Viewer details (liked, reposted) belong to the account that loaded them. The generation counts
+// session changes, so a response asked for by an earlier account is never remembered.
+let rememberedGeneration = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener(SESSION_CHANGE_EVENT, () => {
+    rememberedGeneration += 1;
+    remembered.clear();
+  });
+}
 
 export function rememberedPost(uri: string): Post | undefined {
   return remembered.get(uri);
@@ -247,10 +254,11 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE) });
   if (tab.mode) query.set("mode", tab.mode);
   if (tab.source) query.set("source", tab.source);
+  const askedIn = rememberedGeneration;
   const result = record(await apiRequest<unknown>(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];
   const posts = items.map(toPost).filter((post): post is Post => post !== null);
-  remember(posts);
+  if (askedIn === rememberedGeneration) remember(posts);
   const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
   return { posts, nextCursor };
 }
