@@ -130,18 +130,20 @@ export async function toggleLiveBookmark(post: Post): Promise<void> {
   // What the user asked for is the opposite of what they saw when they tapped (or of their last tap
   // while the list was still loading).
   const wanted = !(earlyAsks.get(uri) ?? saved.has(uri));
+  // The account this tap belongs to. A tap never acts on, or reads the pending taps of, an account signed in later.
+  const startedIn = generation;
   // Until the account's list has arrived, a post can look unsaved while the API has it: wait for the list,
   // so the state to go back to on a refusal is the API's, not a guess.
   if (loading) {
     earlyAsks.set(uri, wanted);
     await loading;
+    if (startedIn !== generation) return; // signed in as someone else meanwhile: their list cleared this tap
     if (earlyAsks.get(uri) !== wanted) return; // a later tap while loading decides instead
     earlyAsks.delete(uri);
   }
   // With nothing in flight, what shows is what the API has: remember it as the state to go back to.
   if (!queues.has(uri) && !confirmed.has(uri)) confirmed.set(uri, saved.has(uri));
   const ask = ++askCounter;
-  const startedIn = generation;
   latestAsk.set(uri, ask);
   show(uri, wanted, post);
 
