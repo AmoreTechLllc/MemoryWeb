@@ -65,6 +65,9 @@ export type Reply = {
   handle?: string
   avatar?: string
   html?: string
+  /** Live replies only: a content warning; the reply's text stays hidden until revealed. */
+  cw?: string
+  cwKind?: string
 }
 
 export type Post = {

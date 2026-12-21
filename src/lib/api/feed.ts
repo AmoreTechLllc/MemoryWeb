@@ -264,6 +264,8 @@ export function toReply(post: Post): Reply {
     when: post.when,
     text: post.text,
     html: post.live?.html,
+    cw: post.cw,
+    cwKind: post.cwKind,
   };
 }
 

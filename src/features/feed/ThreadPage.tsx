@@ -289,7 +289,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
               </div>; })()
             ))}
           </div>
-        ) : moreReplies?.loading ? null : (
+        ) : moreReplies?.loading || moreReplies?.error ? null : (
           <p className="px-5 pb-2 text-sm text-ink2">No replies yet.</p>
         )}
 
@@ -325,8 +325,13 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
   );
 }
 
-/** A reply from the Memory API: its author, time and (sanitized) text. */
+/** A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one. */
 function LiveReply({ reply }: { reply: Reply }) {
+  const expandWarnings = useSettingEnabled("expand-cw");
+  const revealSpoilers = useSettingEnabled("reveal-spoilers");
+  const autoReveal = !reply.cw || expandWarnings || (reply.cwKind === "spoiler" && revealSpoilers);
+  const [revealed, setRevealed] = useState(autoReveal);
+  const shown = revealed || autoReveal;
   return (
     <div className="bg-surface px-5 py-3.5">
       <div className="flex items-center gap-[9px]">
@@ -337,7 +342,15 @@ function LiveReply({ reply }: { reply: Reply }) {
         </span>
         <span className="font-mono text-[11px] text-ink2">{reply.when}</span>
       </div>
-      {reply.html ? (
+      {reply.cw && (
+        <div className="mt-2.5 flex items-center gap-2">
+          <span className="min-w-0 flex-1 text-[13px] text-ink2">{reply.cw}</span>
+          <button type="button" aria-expanded={shown} onClick={() => setRevealed((value) => !value)} className="shrink-0 rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink">
+            {shown ? "Show less" : "Show more"}
+          </button>
+        </div>
+      )}
+      {!shown ? null : reply.html ? (
         // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
         <div className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" dangerouslySetInnerHTML={{ __html: reply.html }} />
       ) : (
@@ -492,8 +505,9 @@ function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
           moreReplies={{
             hasMore: Boolean(state.cursor),
             loading: state.loadingMore || (state.status === "loading" && state.replies.length === 0),
-            error: state.moreError,
-            onLoadMore: state.moreError && !state.cursor ? () => refresh() : loadMore,
+            // A failed first page (the post itself shown from the feed's copy) offers Try again too.
+            error: state.moreError ?? (state.status === "error" ? state.error ?? "Can't load the replies." : undefined),
+            onLoadMore: (state.moreError && !state.cursor) || state.status === "error" ? () => refresh() : loadMore,
           }}
         />
       ) : state.status === "loading" ? (
