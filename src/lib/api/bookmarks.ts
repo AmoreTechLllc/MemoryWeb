@@ -47,6 +47,7 @@ function load(accountId: number) {
   loadedFor = accountId;
   generation += 1;
   saved = new Map();
+  confirmed.clear();
   resolved.clear();
   publish();
   loading = apiRequest<ApiBookmark[]>("bookmarks")
@@ -56,7 +57,10 @@ function load(accountId: number) {
       // The API lists oldest first.
       for (const row of [...rows].reverse()) {
         const uri = row.atUri ?? row.objectUri;
-        if (uri) next.set(uri, row.source);
+        if (uri) {
+          next.set(uri, row.source);
+          if (!confirmed.has(uri)) confirmed.set(uri, true);
+        }
       }
       // Keep anything saved while the list was loading.
       for (const [uri, source] of saved) if (!next.has(uri)) next.set(uri, source);
@@ -83,35 +87,63 @@ export function useLiveBookmarks(): readonly string[] {
   return accountId === null ? [] : uris;
 }
 
-/** Saves or unsaves a live post on the Memory API. Shows the change at once and undoes it if the API refuses. */
-export async function toggleLiveBookmark(post: Post) {
-  const uri = post.live?.uri;
-  if (!uri) return;
-  const wasSaved = saved.has(uri);
-  const startedIn = generation;
-  if (wasSaved) {
-    saved.delete(uri);
-    resolved.delete(uri);
-  } else {
+// Per post: the newest state the user asked for, and the chain of requests that carries it out in order.
+const queues = new Map<string, Promise<void>>();
+const latestAsk = new Map<string, number>();
+// What the API last confirmed for a post this session (from the list, or a request that went through).
+const confirmed = new Map<string, boolean>();
+let askCounter = 0;
+
+function show(uri: string, isSaved: boolean, post: Post) {
+  if (isSaved === saved.has(uri)) return;
+  if (isSaved) {
     saved = new Map([[uri, apiSource(post)], ...saved]);
     resolved.set(uri, post);
+  } else {
+    saved.delete(uri);
+    resolved.delete(uri);
   }
   publish();
-  try {
-    if (wasSaved) await apiRequest("bookmarks", { method: "DELETE", body: JSON.stringify(uriBody(uri)) });
-    else await apiRequest("bookmarks", { method: "POST", body: JSON.stringify({ source: apiSource(post), ...uriBody(uri) }) });
-  } catch {
-    // The account changed meanwhile: this store is someone else's now, so leave it alone.
-    if (startedIn !== generation) return;
-    if (wasSaved) {
-      saved = new Map([[uri, apiSource(post)], ...saved]);
-      resolved.set(uri, post);
-    } else {
-      saved.delete(uri);
-      resolved.delete(uri);
+}
+
+/**
+ * Saves or unsaves a live post on the Memory API. The change shows at once. Requests for one post run one
+ * after another, and only the newest ask is undone if the API refuses it, back to what the API last
+ * confirmed; a quick Save then Unsave can't leave a bookmark the API never kept.
+ */
+export function toggleLiveBookmark(post: Post): Promise<void> {
+  const uri = post.live?.uri;
+  if (!uri) return Promise.resolve();
+  // With nothing in flight, what shows is what the API has: remember it as the state to go back to.
+  if (!queues.has(uri) && !confirmed.has(uri)) confirmed.set(uri, saved.has(uri));
+  const wanted = !saved.has(uri);
+  const ask = ++askCounter;
+  const startedIn = generation;
+  latestAsk.set(uri, ask);
+  show(uri, wanted, post);
+
+  const previous = queues.get(uri) ?? Promise.resolve();
+  const run = previous.then(async () => {
+    // A newer ask for this post supersedes this one: it carries the final state on its own turn.
+    if (latestAsk.get(uri) !== ask || startedIn !== generation) return;
+    const before = confirmed.get(uri) ?? false;
+    if (before === wanted) return;
+    try {
+      if (wanted) await apiRequest("bookmarks", { method: "POST", body: JSON.stringify({ source: apiSource(post), ...uriBody(uri) }) });
+      else await apiRequest("bookmarks", { method: "DELETE", body: JSON.stringify(uriBody(uri)) });
+      if (startedIn === generation) confirmed.set(uri, wanted);
+    } catch {
+      // The account changed meanwhile, or a newer ask is already under way: leave the store to them.
+      if (startedIn !== generation || latestAsk.get(uri) !== ask) return;
+      // Back to what the API last confirmed.
+      show(uri, before, post);
     }
-    publish();
-  }
+  });
+  const tail = run.finally(() => {
+    if (queues.get(uri) === tail) queues.delete(uri);
+  });
+  queues.set(uri, tail);
+  return run;
 }
 
 /** The signed-in account's saved live posts, as full posts, newest first (at most 50). */
