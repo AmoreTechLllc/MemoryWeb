@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { fetchFeedPage, type LiveFeedTab } from "../../lib/api/feed";
+import { SESSION_CHANGE_EVENT } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
 
 export type LiveFeedState = {
@@ -36,6 +37,14 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
   const [feeds, setFeeds] = useState<Record<string, LiveFeedState>>({});
   // Tabs with a request in flight, so a scroll and a pull never load the same page twice.
   const inFlight = useRef(new Set<string>());
+
+  // A session saved or cleared (sign-in, sign-out, an expired token) makes every tab that stopped on
+  // "signed out" or an error load again; loaded posts stay, since they belong to their account's key.
+  useEffect(() => {
+    const onSessionChange = () => setFeeds((all) => Object.fromEntries(Object.entries(all).filter(([, state]) => state.status === "ready")));
+    window.addEventListener(SESSION_CHANGE_EVENT, onSessionChange);
+    return () => window.removeEventListener(SESSION_CHANGE_EVENT, onSessionChange);
+  }, []);
 
   // Loaded pages belong to one account: signing in as someone else starts every tab afresh.
   const key = tab && accountId !== null ? `${accountId}:${tab.id}` : null;

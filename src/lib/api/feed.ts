@@ -286,9 +286,19 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   const rawRoot = record(result?.root);
   const fetchedRoot = toPost(rawRoot);
   const cached = rememberedPost(rootUri);
-  // The feed's copy keeps the counts and media; the thread's copy has the latest text.
+  // The thread's copy has the latest text and content warning; the feed's copy fills in what the thread
+  // route may leave out (counts, media).
   const root = cached && fetchedRoot
-    ? { ...cached, text: fetchedRoot.text, live: cached.live && { ...cached.live, html: fetchedRoot.live?.html } }
+    ? {
+        ...cached,
+        text: fetchedRoot.text,
+        cw: fetchedRoot.cw,
+        cwKind: fetchedRoot.cwKind,
+        cwSubject: fetchedRoot.cwSubject,
+        sensitive: fetchedRoot.sensitive ?? cached.sensitive,
+        sensitiveReason: fetchedRoot.sensitiveReason ?? cached.sensitiveReason,
+        live: cached.live && { ...cached.live, html: fetchedRoot.live?.html },
+      }
     : cached ?? fetchedRoot;
   const items = Array.isArray(result?.items) ? result.items : [];
   const replies = items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri);

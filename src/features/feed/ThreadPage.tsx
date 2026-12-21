@@ -329,9 +329,15 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 function LiveReply({ reply }: { reply: Reply }) {
   const expandWarnings = useSettingEnabled("expand-cw");
   const revealSpoilers = useSettingEnabled("reveal-spoilers");
+  // The settings set where a reply starts and reveal it when switched on; Show less still hides it.
   const autoReveal = !reply.cw || expandWarnings || (reply.cwKind === "spoiler" && revealSpoilers);
   const [revealed, setRevealed] = useState(autoReveal);
-  const shown = revealed || autoReveal;
+  const [lastAutoReveal, setLastAutoReveal] = useState(autoReveal);
+  if (autoReveal !== lastAutoReveal) {
+    setLastAutoReveal(autoReveal);
+    setRevealed(autoReveal);
+  }
+  const shown = revealed || !reply.cw;
   return (
     <div className="bg-surface px-5 py-3.5">
       <div className="flex items-center gap-[9px]">
@@ -500,7 +506,8 @@ function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
       <CloseButton />
       {root ? (
         <ThreadBody
-          key={root.id}
+          // A warning that appears or changes on a fresh read starts the post over, collapsed again.
+          key={`${root.id}:${root.cw ?? ""}`}
           post={{ ...root, thread: state.replies, replies: Math.max(state.replyCount, state.replies.length) }}
           moreReplies={{
             hasMore: Boolean(state.cursor),
