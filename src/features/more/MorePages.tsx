@@ -7,6 +7,9 @@ import PostCard from "../../components/PostCard";
 import Screen from "../../components/Screen";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPosts } from "../../lib/savedPosts";
+import { useLiveSavedPosts } from "../../lib/api/bookmarks";
+import { useSignedInUserId } from "../../lib/api/session";
+import type { Post } from "../../lib/api/types";
 import { posts } from "../../mocks/posts";
 import { designAvatar, designFavicon } from "../../lib/designAssets";
 import { getPlatform } from "../../lib/platform";
@@ -416,9 +419,18 @@ export function LabelersPage() {
   );
 }
 
+/** Opens a post: a live one in the live thread screen, a sample one in the sample screen. */
+function openSavedPost(post: Post) {
+  go(post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
+}
+
 export function SavedPage() {
   const { savedIds } = useSavedPosts();
-  const savedPosts = useMemo(() => savedIds.map((id) => posts.find((post) => post.id === id)).filter((post) => post !== undefined), [savedIds]);
+  const signedIn = useSignedInUserId() !== null;
+  const live = useLiveSavedPosts();
+  const samplePosts = useMemo(() => savedIds.map((id) => posts.find((post) => post.id === id)).filter((post) => post !== undefined), [savedIds]);
+  // Signed in, Saved shows the account's saved posts from the Memory API; signed out, the sample ones.
+  const savedPosts = signedIn ? live.posts : samplePosts;
 
   return (
     <PageFrame title="Saved">
@@ -428,8 +440,10 @@ export function SavedPage() {
       </div>
       {savedPosts.length ? (
         <div className="flex flex-col gap-px border-y border-rule bg-rule">
-          {savedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => go(`/post/${post.id}/`)} />)}
+          {savedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => openSavedPost(post)} />)}
         </div>
+      ) : signedIn && live.loading ? (
+        <p className="px-5 py-6 text-sm text-ink2">Loading saved posts…</p>
       ) : (
         <EmptyState icon="bookmark-simple" title="Nothing saved yet" detail="Tap the bookmark on a post to keep it here for later." />
       )}

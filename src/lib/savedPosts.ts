@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+import { toggleLiveBookmark, useLiveBookmarks } from "./api/bookmarks";
+import type { Post } from "./api/types";
 
 const STORAGE_KEY = "paper-saved-posts";
 const CHANGE_EVENT = "paper:saved-posts-change";
@@ -42,8 +44,19 @@ export function useSavedPosts() {
   return { savedIds, toggleSaved };
 }
 
-export function useSavedPost(id: string) {
+/**
+ * Whether one post is saved, and a toggle. A live post (from the Memory API) is saved on the API for the
+ * signed-in account; a sample post is saved on this device only.
+ */
+export function useSavedPost(id: string, post?: Post) {
   const { savedIds, toggleSaved } = useSavedPosts();
+  const liveUris = useLiveBookmarks();
+  if (post?.live) {
+    return {
+      saved: liveUris.includes(post.live.uri),
+      toggleSaved: () => void toggleLiveBookmark(post),
+    };
+  }
   return {
     saved: savedIds.includes(id),
     toggleSaved: () => toggleSaved(id),

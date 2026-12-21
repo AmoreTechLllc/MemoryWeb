@@ -60,7 +60,7 @@ export default function PostCard({
   const [mediaShown, setMediaShown] = useState(
     !post.sensitive || revealSensitiveMedia,
   );
-  const { saved, toggleSaved } = useSavedPost(post.id);
+  const { saved, toggleSaved } = useSavedPost(post.id, post);
   // A live post the viewer already liked starts liked; its count already includes that like.
   const likedByYou = post.live?.likedByYou === true;
   const [mine, setMine] = useState<string | null>(likedByYou ? "❤️" : null);
