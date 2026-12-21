@@ -389,16 +389,23 @@ function mergeReplies(first: Reply[], rest: Reply[]) {
   return [...first, ...rest.filter((reply) => !seen.has(reply.id))];
 }
 
-/** A first page read (on open, the delayed re-read, or a pull): keeps older pages already loaded. */
+/**
+ * A first page read (on open, the delayed re-read, or a pull). Older pages already loaded are kept only
+ * when the fresh page reaches them (it shares a reply with them, or it is the whole thread); otherwise
+ * new replies would sit between the two with no cursor to reach them, so paging starts over.
+ */
 function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThreadState {
+  const loaded = new Set(state.replies.map((reply) => reply.id));
+  const reachesLoaded = !page.nextCursor || page.replies.some((reply) => loaded.has(reply.id));
+  const keepOlder = state.pages > 1 && reachesLoaded;
   return {
     ...state,
     status: "ready",
     root: page.root ?? state.root,
-    replies: mergeReplies(page.replies, state.replies),
+    replies: keepOlder ? mergeReplies(page.replies, state.replies) : page.replies,
     replyCount: Math.max(page.replyCount, state.pages > 0 ? 0 : state.replyCount),
-    cursor: state.pages > 1 ? state.cursor : page.nextCursor,
-    pages: Math.max(state.pages, 1),
+    cursor: keepOlder ? state.cursor : page.nextCursor,
+    pages: keepOlder ? state.pages : 1,
     refreshing: page.refreshing,
     error: undefined,
   };

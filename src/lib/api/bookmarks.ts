@@ -16,6 +16,8 @@ const CHANGE_EVENT = "paper:live-bookmarks-change";
 const SAVED_LIMIT = 50;
 
 let loadedFor: number | null = null;
+// Bumped whenever the store is replaced for another account, so a late answer for the old one changes nothing.
+let generation = 0;
 let loading: Promise<void> | null = null;
 // Newest first: uri -> the API's source name.
 let saved = new Map<string, string>();
@@ -43,6 +45,7 @@ function uriBody(uri: string) {
 function load(accountId: number) {
   if (loadedFor === accountId) return loading ?? Promise.resolve();
   loadedFor = accountId;
+  generation += 1;
   saved = new Map();
   resolved.clear();
   publish();
@@ -85,6 +88,7 @@ export async function toggleLiveBookmark(post: Post) {
   const uri = post.live?.uri;
   if (!uri) return;
   const wasSaved = saved.has(uri);
+  const startedIn = generation;
   if (wasSaved) {
     saved.delete(uri);
     resolved.delete(uri);
@@ -97,6 +101,8 @@ export async function toggleLiveBookmark(post: Post) {
     if (wasSaved) await apiRequest("bookmarks", { method: "DELETE", body: JSON.stringify(uriBody(uri)) });
     else await apiRequest("bookmarks", { method: "POST", body: JSON.stringify({ source: apiSource(post), ...uriBody(uri) }) });
   } catch {
+    // The account changed meanwhile: this store is someone else's now, so leave it alone.
+    if (startedIn !== generation) return;
     if (wasSaved) {
       saved = new Map([[uri, apiSource(post)], ...saved]);
       resolved.set(uri, post);
