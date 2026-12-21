@@ -1,14 +1,124 @@
 import { apiRequest } from "./client";
 import { clearApiSession, readApiSession } from "./session";
-import type { MemoryApiSession } from "./types";
+import type { MemoryApiSession, MemoryApiUser } from "./types";
 
 const PROVIDER_ENDPOINT = import.meta.env.VITE_PROVIDER_ENDPOINT?.trim() || "http://localhost:3000";
 
-export function signIn(username: string, password: string) {
-  return apiRequest<MemoryApiSession>("signin", {
+/** Where the Pod provider sends the browser back after its own sign-in page. */
+export const POD_SIGN_IN_CALLBACK_PATH = "/auth/callback";
+const TRANSACTION_KEY = "paper-pod-sign-in";
+
+type PodSignInTransaction = {
+  state: string;
+  codeVerifier: string;
+  providerEndpoint: string;
+  redirectUri: string;
+  clientId: string;
+};
+
+function randomString() {
+  return base64Url(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+async function sha256Base64Url(input: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+  return base64Url(new Uint8Array(digest));
+}
+
+function base64Url(bytes: Uint8Array) {
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+function isLocalHost(hostname: string) {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+}
+
+/**
+ * Signs in the way every ActivityPods app does: the user enters their password on
+ * their Pod provider's own page (Solid-OIDC with PKCE), never in Paper or Memory.
+ * This leaves the page; finishPodSignIn completes it when the provider sends the browser back.
+ */
+export async function beginPodSignIn(): Promise<void> {
+  const redirectUri = new URL(POD_SIGN_IN_CALLBACK_PATH, window.location.origin).toString();
+  const state = randomString();
+  const codeVerifier = randomString();
+  const codeChallenge = await sha256Base64Url(codeVerifier);
+  const prepared = await apiRequest<{ authorizationUrl: string; clientId: string }>("oidc-auth/callback", {
     method: "POST",
-    body: JSON.stringify({ username, password, providerEndpoint: PROVIDER_ENDPOINT }),
+    body: JSON.stringify({ providerEndpoint: PROVIDER_ENDPOINT, redirectUri, state, codeChallenge }),
   });
+  const target = new URL(prepared.authorizationUrl);
+  if (target.protocol !== "https:" && !(target.protocol === "http:" && isLocalHost(target.hostname))) {
+    throw new Error("The Pod provider's sign-in page isn't on a secure address.");
+  }
+  const transaction: PodSignInTransaction = {
+    state,
+    codeVerifier,
+    providerEndpoint: PROVIDER_ENDPOINT,
+    redirectUri,
+    clientId: prepared.clientId,
+  };
+  sessionStorage.setItem(TRANSACTION_KEY, JSON.stringify(transaction));
+  window.location.assign(target.toString());
+}
+
+/** True when this page load is the Pod provider sending the browser back after its sign-in page. */
+export function isPodSignInCallback(location: Location = window.location) {
+  if (location.pathname.replace(/\/+$/, "") !== POD_SIGN_IN_CALLBACK_PATH) return false;
+  const params = new URLSearchParams(location.search);
+  return params.has("code") || params.has("error");
+}
+
+/** Leaves the callback address so a reload doesn't try to use the same sign-in code twice. */
+export function leavePodSignInCallback() {
+  window.history.replaceState(null, "", "/");
+}
+
+function expiresAtOf(token: string): string {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))) as { exp?: number };
+    if (typeof payload.exp === "number") return new Date(payload.exp * 1000).toISOString();
+  } catch {
+    // Fall through: a token without a readable expiry lasts the API's default session length.
+  }
+  return new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+}
+
+/** Completes a Pod sign-in from the provider's answer in the address bar and returns the Memory session. */
+export async function finishPodSignIn(search: string = window.location.search): Promise<MemoryApiSession> {
+  const params = new URLSearchParams(search);
+  const raw = sessionStorage.getItem(TRANSACTION_KEY);
+  sessionStorage.removeItem(TRANSACTION_KEY);
+  const error = params.get("error");
+  if (error) throw new Error(params.get("error_description") || "Your Pod didn't finish the sign-in.");
+  const code = params.get("code");
+  const state = params.get("state");
+  if (!code || !state) throw new Error("Your Pod's answer was missing its sign-in code.");
+  let transaction: PodSignInTransaction | null;
+  try {
+    transaction = raw ? (JSON.parse(raw) as PodSignInTransaction) : null;
+  } catch {
+    transaction = null;
+  }
+  // The state must match the sign-in this tab started, so another site can't sign this browser in as someone else.
+  if (!transaction || transaction.state !== state) {
+    throw new Error("This sign-in wasn't started from this tab. Please sign in again.");
+  }
+  const result = await apiRequest<{ token: string; expiresAt?: string; user: MemoryApiUser }>("oidc-auth/callback", {
+    method: "POST",
+    body: JSON.stringify({
+      providerEndpoint: transaction.providerEndpoint,
+      redirectUri: transaction.redirectUri,
+      clientId: transaction.clientId,
+      code,
+      codeVerifier: transaction.codeVerifier,
+    }),
+  });
+  if (!result?.token || !result.user) throw new Error("Memory couldn't start your session. Please sign in again.");
+  return { token: result.token, expiresAt: result.expiresAt ?? expiresAtOf(result.token), user: result.user };
 }
 
 export function signUp(username: string, email: string, password: string) {

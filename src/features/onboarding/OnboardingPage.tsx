@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
-import { signIn, signUp } from "../../lib/api/auth";
+import { beginPodSignIn, finishPodSignIn, isPodSignInCallback, leavePodSignInCallback, signUp } from "../../lib/api/auth";
 import { saveApiSession } from "../../lib/api/session";
 import { invalidateCurrentProfile, updateCurrentProfile } from "../../lib/api/profile";
 import {
@@ -17,21 +17,11 @@ import {
   type OnboardingPreferences, fetchInterests, type Interest } from "../../lib/api/onboarding";
 import { useTheme } from "../../theme/themeContext";
 
-type Step = "cover" | "welcome" | "signin" | "password" | "account" | "verify" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
+type Step = "cover" | "welcome" | "signin" | "account" | "verify" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
 
 // Paper makes and signs in Memory accounts only: one account on our Pod provider, with a WebID and
 // ActivityPub actor and an ATProto DID, so it reaches both networks.
 const ACCOUNT_DOMAIN = (import.meta.env.VITE_ACCOUNT_DOMAIN?.trim() || "papersns.social").replace(/^\.+|\.+$/g, "");
-
-/** A Bluesky or fediverse address that is not a Memory account: Paper can't sign in with it. */
-function outsideAddress(value: string): string | null {
-  const input = value.trim().toLowerCase();
-  const fediverse = input.match(/^@?[^@\s]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/);
-  if (fediverse && input.startsWith("@")) return fediverse[1] === ACCOUNT_DOMAIN ? null : fediverse[1];
-  const account = input.replace(/^@/, "");
-  if (account.includes("@") || !account.includes(".") || account.endsWith(".")) return null;
-  return account.endsWith(`.${ACCOUNT_DOMAIN}`) ? null : account.split(".").slice(1).join(".");
-}
 
 const languageCodes: Record<string, string> = { English: "en", "Espa\u00f1ol": "es", "Fran\u00e7ais": "fr", Deutsch: "de", "Portugu\u00eas": "pt", "日本語": "ja" };
 const regionCodes: Record<string, string> = { Europe: "europe", "North America": "north_america", "Latin America": "south_america", Asia: "asia", Africa: "africa", Oceania: "oceania" };
@@ -61,7 +51,6 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [notificationPrompt, setNotificationPrompt] = useState(false);
   const [mode, setMode] = useState<"in" | "new">("in");
   const [handle, setHandle] = useState("");
-  const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [learnHomeOpen, setLearnHomeOpen] = useState(false);
@@ -87,6 +76,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [tagConsentFrom, setTagConsentFrom] = useState<"interests" | "feed">("interests");
   // A code check in flight: the auto-check and the Verify button never send the same code twice.
   const checkingCode = useRef(false);
+  const podCallbackHandled = useRef(false);
   // Preference saves run one after another, so a later choice is never overwritten by an earlier save.
   const preferenceSaves = useRef<Promise<unknown>>(Promise.resolve());
   const safetySaves = useRef<Promise<unknown>>(Promise.resolve());
@@ -128,6 +118,27 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     if (tagConsentFrom === "feed") { followSelected(); setStep("safety"); } else setStep("home");
   };
   const canFollowAllSuggested = suggestions.some((person) => !selectedPeople.includes(person.actorUri));
+
+  // The Pod provider sends the browser back here with a one-time code after its own sign-in page.
+  useEffect(() => {
+    if (!isPodSignInCallback() || podCallbackHandled.current) return;
+    podCallbackHandled.current = true;
+    const search = window.location.search;
+    leavePodSignInCallback();
+    setMode("in");
+    setStep("signin");
+    setAuthBusy(true);
+    finishPodSignIn(search)
+      .then((session) => {
+        saveApiSession(session);
+        const label = session.user.atprotoHandle || session.user.name;
+        setHandle(label);
+        setName(session.user.name || label);
+        setStep("done");
+      })
+      .catch((error) => setAuthError(error instanceof Error && error.message ? error.message : "Could not sign in. Please try again."))
+      .finally(() => setAuthBusy(false));
+  }, []);
 
   useEffect(() => {
     if (step !== "cover") return;
@@ -241,7 +252,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const startCreate = () => {
     setMode("new"); setLearnHomeOpen(false);
     setAuthError("");
-    setHandle(""); setPassword(""); setEmail(""); setNewPassword(""); setUsername(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setPhotoFile(null); setHeaderFile(null); setCode("");
+    setHandle(""); setEmail(""); setNewPassword(""); setUsername(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setPhotoFile(null); setHeaderFile(null); setCode("");
     setCodeStatus("idle"); setCodeMessage(""); setMaskedEmail("");
     setLanguage("English"); setSelectedRegions([]); setSelectedInterests([]); setSelectedPeople([]); setFollowedPeople([]); setSuggestionResult(null); setSaveNotice("");
     setTagConsent(null); setTagConsentOpen(false); setTagConsentFrom("interests");
@@ -250,30 +261,18 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     setSafetyPrefs({ approveFollowers: false, followBack: true, quiet: false, directMessages: false, quotePosts: true });
     setUsernameEdited(false); setStep("interests");
   };
-  const startSignInEntry = () => { setMode("in"); setHandle(""); setPassword(""); setAuthError(""); setStep("signin"); };
-  const continueSignIn = () => {
-    if (!handle.trim()) return;
-    const outside = outsideAddress(handle);
-    if (outside) {
-      setAuthError(`That address is on ${outside}. Paper signs in with Memory accounts, so use your Memory username or email.`);
-      return;
-    }
-    setMode("in");
-    setAuthError("");
-    setStep("password");
-  };
-  const submitSignIn = async () => {
+  const startSignInEntry = () => { setMode("in"); setHandle(""); setAuthError(""); setStep("signin"); };
+  // Like any ActivityPods app, Paper never sees the password: the Pod provider's own page takes it.
+  const continueSignIn = async () => {
     if (authBusy) return;
+    setMode("in");
     setAuthBusy(true);
     setAuthError("");
     try {
-      const session = await signIn(handle.trim(), password);
-      saveApiSession(session);
-      setName(session.user.name || handle.trim());
-      setStep("done");
+      await beginPodSignIn();
+      // The page is leaving for the Pod provider; the button stays locked until it does.
     } catch (error) {
-      setAuthError(errorText(error, "Could not sign in. Please try again."));
-    } finally {
+      setAuthError(errorText(error, "Your Pod's sign-in page couldn't be opened. Please try again."));
       setAuthBusy(false);
     }
   };
@@ -360,13 +359,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   };
 
   const title: Partial<Record<Step, string>> = {
-    home: "Your home server", signin: "Welcome back", password: "Enter your password", account: "Sign-in details",
+    home: "Your home server", signin: "Welcome back", account: "Sign-in details",
     verify: "Check your inbox", profile: "How should people know you?", interests: "What are you into?", feed: "Build your timeline",
     safety: "Curation and moderation", notify: "Stay in the loop", touches: "Finishing touches", done: mode === "new" ? `You’re all set${name ? `, ${name.trim().split(/\s+/)[0]}` : ""}.` : "You’re all set",
   };
   const description: Partial<Record<Step, string>> = {
-    home: "It keeps your account and sets the rules. You can follow anyone on any server, and move later.", signin: "Enter the username or email for your Memory account.",
-    password: `Enter the password for ${handle || "your Memory account"}.`,
+    home: "It keeps your account and sets the rules. You can follow anyone on any server, and move later.", signin: "You sign in on your Pod’s own page, so Paper never sees your password.",
     account: "Private to you. Used to sign in and to recover your account.",
     verify: `Enter the 6-digit code sent to ${maskedEmail || email || "your email"}.`,
     profile: "Your photo, header, name and bio make up your profile. Your name and handle appear next to everything you post.",
@@ -377,8 +375,6 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
 
   const canContinue = () => {
     if (authBusy) return false;
-    if (step === "signin") return handle.trim().length > 0;
-    if (step === "password") return handle.trim().length > 0 && password.length > 0;
     if (step === "account") return /^[a-z0-9_-]{1,64}$/.test(username.trim().toLowerCase()) && /.+@.+\..+/.test(email) && newPassword.length >= 8;
     if (step === "verify") return code.length === 6 && codeStatus !== "checking" && codeStatus !== "sending";
     if (step === "profile") return name.trim().length > 0 && usernameValid;
@@ -388,8 +384,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     switch (step) {
       case "cover": setStep("welcome"); break;
       case "welcome": startCreate(); break;
-      case "signin": continueSignIn(); break;
-      case "password": void submitSignIn(); break;
+      case "signin": void continueSignIn(); break;
       case "interests":
         if (selectedInterests.length && interestTags.length && tagConsent?.key !== suggestionKey) { setTagConsentFrom("interests"); setTagConsentOpen(true); }
         else setStep("home");
@@ -414,19 +409,19 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   };
   // Once the account exists there is no way back to the sign-up steps: they would make a second account.
   const back = () => {
-    const prior: Partial<Record<Step, Step>> = { welcome: "cover", signin: "welcome", password: "signin", interests: "welcome", home: "interests", profile: "home", account: "profile", safety: "feed", notify: "safety", touches: "notify" };
+    const prior: Partial<Record<Step, Step>> = { welcome: "cover", signin: "welcome", interests: "welcome", home: "interests", profile: "home", account: "profile", safety: "feed", notify: "safety", touches: "notify" };
     if (prior[step]) setStep(prior[step]!);
-    else if (step === "done") setStep(mode === "new" ? "touches" : "password");
+    else if (step === "done") setStep(mode === "new" ? "touches" : "signin");
   };
   const hasBack = !["cover", "welcome", "done", "verify", "feed"].includes(step);
 
   const fieldClass = `h-[54px] w-full px-4 text-ink outline-none placeholder:text-ink2 focus:border-accent ${ios ? "rounded-[12px] border-0 bg-surface text-[17px]" : "rounded-[4px] border border-ink2 bg-transparent text-[16px]"}`;
   const choiceClass = "flex min-h-[62px] w-full items-center gap-3 rounded-[14px] border border-rule bg-surface px-4 text-left text-ink transition-colors active:bg-chip";
-  const primaryLabel = authBusy ? mode === "new" ? "Creating account…" : "Signing in…" : step === "password" ? "Sign in" : step === "account" ? "Create account" : step === "home" ? "Agree and continue" : step === "verify" ? codeStatus === "checking" ? "Checking…" : "Verify" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
+  const primaryLabel = authBusy ? mode === "new" ? "Creating account…" : "Signing in…" : step === "signin" ? "Continue to your Pod" : step === "account" ? "Create account" : step === "home" ? "Agree and continue" : step === "verify" ? codeStatus === "checking" ? "Checking…" : "Verify" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
   const systemFont = ios ? "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif" : "Roboto, system-ui, sans-serif";
   const titleStyle = { fontFamily: systemFont, fontSize: 32, lineHeight: 1.15, fontWeight: ios ? 700 : 400, letterSpacing: ios ? "0.01em" : "0", textAlign: ios ? "center" as const : "left" as const };
   const bodyStyle = { fontFamily: systemFont, fontSize: ios ? 17 : 16, lineHeight: 1.35, textAlign: ios ? "center" as const : "left" as const };
-  const headingIcons: Partial<Record<Step, string>> = { password: "lock-key", account: "user", verify: "envelope-simple", interests: "sparkle", feed: "users", safety: "shield-check", notify: "bell", touches: "sparkle" };
+  const headingIcons: Partial<Record<Step, string>> = { signin: "lock-key", account: "user", verify: "envelope-simple", interests: "sparkle", feed: "users", safety: "shield-check", notify: "bell", touches: "sparkle" };
   const onboardingChapter = ["interests", "home"].includes(step) ? 0 : ["profile", "account", "verify"].includes(step) ? 1 : ["feed", "safety"].includes(step) ? 2 : 3;
   const chapterNames = ["Home", "You", "Feed", "Ready"];
   const chapterProgress: Partial<Record<Step, number>> = { interests: 1 / 2, home: 1, profile: 1 / 3, account: 2 / 3, verify: 1, feed: 1 / 2, safety: 1, notify: 1 / 3, touches: 2 / 3, done: 1 };
@@ -522,7 +517,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         <button type="button" onClick={finish} aria-label="Go to your timeline" className="mx-auto mt-6 grid h-[52px] w-[52px] flex-none place-items-center rounded-full border-0 bg-accent text-white shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--accent)_70%,transparent)] active:scale-[0.96]"><Icon name="arrow-right" size={21}/></button>
       </section> : <>
         <section className="flex-1 overflow-y-auto px-0 pb-5 pt-0">
-          {(step === "home" || step === "signin" || step === "password" || step === "account" || step === "verify" || step === "profile" || step === "interests" || step === "feed" || step === "safety" || step === "notify" || step === "touches") && <div className={`mx-auto flex w-full max-w-[560px] flex-col px-6 ${ios ? "items-center pt-2 text-center" : "items-start pt-3 text-left"}`}>
+          {(step === "home" || step === "signin" || step === "account" || step === "verify" || step === "profile" || step === "interests" || step === "feed" || step === "safety" || step === "notify" || step === "touches") && <div className={`mx-auto flex w-full max-w-[560px] flex-col px-6 ${ios ? "items-center pt-2 text-center" : "items-start pt-3 text-left"}`}>
             {step === "home" && <span className="mb-[10px] grid h-[72px] w-[72px] place-items-center rounded-[17px] bg-accent font-serif text-[44px] font-semibold text-white">P</span>}
             {headingIcons[step] && <Icon name={headingIcons[step]!} size={ios ? 58 : 34} className="mb-[10px] text-accent"/>}
             {mode === "new" && <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">{chapterNames[onboardingChapter]} · {onboardingChapter + 1} of 4</span>}
@@ -545,17 +540,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               <button type="button" onClick={() => setLearnHomeOpen(true)} className="self-start px-4 py-1 text-[14px] text-accent"><Icon name="question" size={18} className="mr-2 inline-block"/>What’s a home server?</button>
             </div>}
             {step === "signin" && <>
-              <input autoComplete="username" autoCapitalize="none" spellCheck={false} value={handle} onChange={(e) => { setHandle(e.target.value); setAuthError(""); }} placeholder="Username or email" className={fieldClass}/>
               <div className="flex min-h-[36px] items-center gap-[10px] px-1" aria-live="polite">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent font-serif text-[19px] font-semibold text-white">P</span>
-                <span className="min-w-0 text-left"><span className="block text-[13px] font-semibold">Memory account</span><span className="block truncate font-mono text-[11px] tracking-[0.02em] text-ink2">Use your Memory username or sign-up email</span></span>
+                <span className="min-w-0 text-left"><span className="block text-[13px] font-semibold">Memory account on {host}</span><span className="block truncate font-mono text-[11px] tracking-[0.02em] text-ink2">{authBusy ? "Opening your Pod’s sign-in page…" : "Your Pod’s page opens next"}</span></span>
               </div>
               {authError && <p role="alert" className="px-1 text-left text-[13px] text-red-600">{authError}</p>}
             </>}
-            {step === "password" && <><div className="flex items-center gap-2 self-center rounded-full bg-chip px-3 py-1.5 text-[13px]">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent font-serif font-semibold text-white">P</span>
-              {handle}
-            </div><input autoComplete="current-password" type="password" value={password} onChange={(e) => { setPassword(e.target.value); setAuthError(""); }} placeholder="Password" className={fieldClass}/>{authError && <p role="alert" className="px-1 text-left text-[13px] text-red-600">{authError}</p>}</>}
             {step === "account" && <div className="flex flex-col gap-[14px]">
               <div className={`overflow-hidden border border-rule bg-surface ${ios ? "rounded-[12px]" : "rounded-[16px]"}`}>
                 <label className={`flex items-center gap-3 border-b border-rule px-4 last:border-0 ${ios ? "min-h-[44px]" : "min-h-[56px]"}`}>
@@ -699,7 +689,6 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         </section>
         <footer className={`mx-auto flex w-full max-w-[560px] shrink-0 ${ios ? "flex-col items-center gap-0 px-6 pb-2 pt-1" : step === "home" ? "items-center justify-center px-6 pb-1 pt-1" : "flex-row-reverse items-center justify-between gap-2 px-6 pb-1 pt-1"}`}>
           {<button type="button" onClick={next} disabled={!canContinue()} className={`h-10 rounded-full bg-accent text-white disabled:opacity-45 ${ios ? "min-w-[160px] px-8 text-[17px] font-semibold" : "px-6 text-[14px] font-medium"}`} aria-busy={authBusy}>{primaryLabel}</button>}
-          {step === "password" && <span className={`text-ink2 ${ios ? "min-h-[40px] px-4 text-[14px]" : "px-3 text-[12px]"}`}>Password recovery isn’t available yet.</span>}
           {step === "signin" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Create an account instead</button>}
           {step === "verify" && <button type="button" onClick={() => setStep("feed")} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Verify later</button>}
           {["interests", "feed"].includes(step) && <button type="button" onClick={next} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Skip</button>}

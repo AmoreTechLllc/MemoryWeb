@@ -6,7 +6,7 @@ import Drawer from "./components/Drawer";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
-import { signOut } from "./lib/api/auth";
+import { isPodSignInCallback, leavePodSignInCallback, POD_SIGN_IN_CALLBACK_PATH, signOut } from "./lib/api/auth";
 import { clearApiSession } from "./lib/api/session";
 import routes from "./routes";
 
@@ -30,8 +30,9 @@ export default function App() {
       && !window.matchMedia("(vertical-viewport-segments: 2)").matches,
   );
   const [tab, setTab] = useState<TabId>("home");
+  // The Pod provider's sign-in page sends the browser back to the onboarding screen, which finishes the sign-in.
   const [onboarded, setOnboarded] = useState(
-    () => localStorage.getItem("paper-onboarding-complete") === "yes",
+    () => localStorage.getItem("paper-onboarding-complete") === "yes" && !isPodSignInCallback(),
   );
   const shell = useMemo(
     () => ({ openDrawer: () => setDrawer(true), platform }),
@@ -44,6 +45,11 @@ export default function App() {
     localStorage.removeItem("paper-onboarding-complete");
     setOnboarded(false);
   };
+
+  // The Pod also sends the browser to the callback address after approving Memory's permissions; nothing is left to finish then.
+  useEffect(() => {
+    if (window.location.pathname.replace(/\/+$/, "") === POD_SIGN_IN_CALLBACK_PATH && !isPodSignInCallback()) leavePodSignInCallback();
+  }, []);
 
   // A screen whose session has ended (or that shows sample posts while signed out) asks for sign-in again.
   useEffect(() => {
