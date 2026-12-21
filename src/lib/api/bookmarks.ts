@@ -49,6 +49,7 @@ function load(accountId: number) {
   saved = new Map();
   confirmed.clear();
   latestAsk.clear();
+  earlyAsks.clear();
   resolved.clear();
   publish();
   loading = apiRequest<ApiBookmark[]>("bookmarks")
@@ -98,6 +99,8 @@ export function useLiveBookmarks(): readonly string[] {
 // Per post: the newest state the user asked for, and the chain of requests that carries it out in order.
 const queues = new Map<string, Promise<void>>();
 const latestAsk = new Map<string, number>();
+// Taps made while the account's list was still loading: the state each post should end up in.
+const earlyAsks = new Map<string, boolean>();
 // What the API last confirmed for a post this session (from the list, or a request that went through).
 const confirmed = new Map<string, boolean>();
 let askCounter = 0;
@@ -119,12 +122,22 @@ function show(uri: string, isSaved: boolean, post: Post) {
  * after another, and only the newest ask is undone if the API refuses it, back to what the API last
  * confirmed; a quick Save then Unsave can't leave a bookmark the API never kept.
  */
-export function toggleLiveBookmark(post: Post): Promise<void> {
+export async function toggleLiveBookmark(post: Post): Promise<void> {
   const uri = post.live?.uri;
-  if (!uri) return Promise.resolve();
+  if (!uri) return;
+  // What the user asked for is the opposite of what they saw when they tapped (or of their last tap
+  // while the list was still loading).
+  const wanted = !(earlyAsks.get(uri) ?? saved.has(uri));
+  // Until the account's list has arrived, a post can look unsaved while the API has it: wait for the list,
+  // so the state to go back to on a refusal is the API's, not a guess.
+  if (loading) {
+    earlyAsks.set(uri, wanted);
+    await loading;
+    if (earlyAsks.get(uri) !== wanted) return; // a later tap while loading decides instead
+    earlyAsks.delete(uri);
+  }
   // With nothing in flight, what shows is what the API has: remember it as the state to go back to.
   if (!queues.has(uri) && !confirmed.has(uri)) confirmed.set(uri, saved.has(uri));
-  const wanted = !saved.has(uri);
   const ask = ++askCounter;
   const startedIn = generation;
   latestAsk.set(uri, ask);
@@ -151,7 +164,7 @@ export function toggleLiveBookmark(post: Post): Promise<void> {
     if (queues.get(uri) === tail) queues.delete(uri);
   });
   queues.set(uri, tail);
-  return run;
+  await run;
 }
 
 /** The signed-in account's saved live posts, as full posts, newest first (at most 50). */
