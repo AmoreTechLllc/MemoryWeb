@@ -237,7 +237,13 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
                       type="button"
                       aria-label={isFollowed ? `Following ${personName(person, id)}` : `Follow ${personName(person, id)}`}
                       disabled={isFollowed || following.has(id) || followAllBusy}
-                      onClick={() => person && void follow(person)}
+                      onClick={() => {
+                        if (!person) return;
+                        setFollowError(null);
+                        void follow(person).then((ok) => {
+                          if (!ok) setFollowError(`Following ${personName(person, id)} didn't go through. Try again.`);
+                        });
+                      }}
                       className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border ${isFollowed ? "border-rule text-ink2" : "border-accent bg-accent text-white"} disabled:opacity-70`}
                     >
                       <Icon name={isFollowed ? "check" : "user-plus"} size={15} />
