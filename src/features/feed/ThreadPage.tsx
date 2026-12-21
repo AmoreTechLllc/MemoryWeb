@@ -393,12 +393,14 @@ function mergeReplies(first: Reply[], rest: Reply[]) {
 
 /**
  * A first page read (on open, the delayed re-read, or a pull). Older pages already loaded are kept only
- * when the fresh page reaches them (it shares a reply with them, or it is the whole thread); otherwise
- * new replies would sit between the two with no cursor to reach them, so paging starts over.
+ * when the fresh page reaches them (it shares a reply with them). A fresh page that is the whole thread
+ * replaces them. Otherwise new replies would sit between the two with no cursor to reach them, so paging
+ * starts over.
  */
 function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThreadState {
   const loaded = new Set(state.replies.map((reply) => reply.id));
-  const reachesLoaded = !page.nextCursor || page.replies.some((reply) => loaded.has(reply.id));
+  // A fresh page with no cursor is the whole thread: it replaces what was loaded, so deleted replies go.
+  const reachesLoaded = Boolean(page.nextCursor) && page.replies.some((reply) => loaded.has(reply.id));
   const keepOlder = state.pages > 1 && reachesLoaded;
   return {
     ...state,
