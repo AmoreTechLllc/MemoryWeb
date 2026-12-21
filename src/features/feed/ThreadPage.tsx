@@ -507,7 +507,7 @@ function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
       {root ? (
         <ThreadBody
           // A warning that appears or changes on a fresh read starts the post over, collapsed again.
-          key={`${root.id}:${root.cw ?? ""}`}
+          key={`${root.id}:${root.cw ?? ""}:${root.sensitive ? 1 : 0}`}
           post={{ ...root, thread: state.replies, replies: Math.max(state.replyCount, state.replies.length) }}
           moreReplies={{
             hasMore: Boolean(state.cursor),

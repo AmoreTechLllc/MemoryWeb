@@ -144,7 +144,8 @@ export default function HomePage() {
         <div className="flex flex-col gap-px border-y border-rule bg-rule">
           {list.map(({ post: p, filter }) => (
             <PostCard
-              key={p.id}
+              // A warning or sensitive mark that appears or changes on a refresh starts the card over, collapsed.
+              key={`${p.id}:${p.cw ?? ""}:${p.sensitive ? 1 : 0}`}
               post={p}
               keywordFilter={filter}
               onOpen={() => openPost(p)}
