@@ -59,24 +59,34 @@ function usePinnedFeeds() {
       active = false;
     };
   }, []);
-  const toggle = useCallback(async (uri: string, pin: boolean) => {
+  // Changes go to the server one after another, and only the answer to the last one replaces the list, so an
+  // older answer never undoes a pin made after it.
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const queued = useRef(0);
+  const toggle = useCallback((uri: string, pin: boolean) => {
     changed.current = true;
     setError(null);
     setPending((current) => [...current, uri]);
     setPinned((current) => (pin ? [...new Set([...current, uri])] : current.filter((value) => value !== uri)));
-    try {
-      const items = await setFeedPinned(uri, pin);
-      setPinned(items.filter((item) => item.pinned).map((item) => item.value));
-    } catch (failure) {
-      setPinned((current) => (pin ? current.filter((value) => value !== uri) : [...new Set([...current, uri])]));
-      setError(
-        failure instanceof MemoryApiRequestError && failure.status === 409
-          ? "Pinned feeds need the Bluesky side of your account, which isn't set up yet."
-          : `That feed couldn't be ${pin ? "pinned" : "unpinned"}. Try again in a moment.`,
-      );
-    } finally {
-      setPending((current) => current.filter((value) => value !== uri));
-    }
+    queued.current += 1;
+    const run = async () => {
+      try {
+        const items = await setFeedPinned(uri, pin);
+        if (queued.current === 1) setPinned(items.filter((item) => item.pinned).map((item) => item.value));
+      } catch (failure) {
+        setPinned((current) => (pin ? current.filter((value) => value !== uri) : [...new Set([...current, uri])]));
+        setError(
+          failure instanceof MemoryApiRequestError && failure.status === 409
+            ? "Pinned feeds need the Bluesky side of your account, which isn't set up yet."
+            : `That feed couldn't be ${pin ? "pinned" : "unpinned"}. Try again in a moment.`,
+        );
+      } finally {
+        queued.current -= 1;
+        setPending((current) => current.filter((value) => value !== uri));
+      }
+    };
+    queue.current = queue.current.then(run);
+    return queue.current;
   }, []);
   return { pinned, pending, error, toggle };
 }
