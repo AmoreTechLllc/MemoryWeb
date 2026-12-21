@@ -52,7 +52,7 @@ function load(accountId: number) {
   earlyAsks.clear();
   resolved.clear();
   publish();
-  loading = apiRequest<ApiBookmark[]>("bookmarks")
+  const request: Promise<void> = apiRequest<ApiBookmark[]>("bookmarks")
     .then((rows) => {
       if (loadedFor !== accountId || !Array.isArray(rows)) return;
       const next = new Map<string, string>();
@@ -81,9 +81,11 @@ function load(accountId: number) {
       if (loadedFor === accountId) loadedFor = null;
     })
     .finally(() => {
-      loading = null;
+      // Only this account's own list ends its wait; an older account's late answer leaves the newer wait in place.
+      if (loading === request) loading = null;
     });
-  return loading;
+  loading = request;
+  return request;
 }
 
 /** The signed-in account's saved live post addresses, newest first. Empty when signed out. */
