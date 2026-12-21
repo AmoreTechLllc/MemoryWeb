@@ -5,12 +5,19 @@ import Icon from "./Icon";
 type RepostButtonProps = {
   size?: number;
   className?: string;
+  /** Repost (boost) total to show beside the icon; nothing shows when left out. */
+  count?: number;
+  countClassName?: string;
   onQuote?: () => void;
 };
+
+const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
 export default function RepostButton({
   size = 20,
   className = "",
+  count,
+  countClassName = "font-mono text-[11px] tabular-nums",
   onQuote,
 }: RepostButtonProps) {
   const [open, setOpen] = useState(false);
@@ -19,7 +26,7 @@ export default function RepostButton({
     <span className="inline-flex">
       <button
         type="button"
-        aria-label="Repost options"
+        aria-label={count ? `Repost options, ${count} reposts` : "Repost options"}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(event) => {
@@ -29,6 +36,7 @@ export default function RepostButton({
         className={className}
       >
         <Icon name="repeat" size={size} />
+        {count !== undefined && count > 0 && <span className={countClassName}>{compact.format(count)}</span>}
       </button>
       {open && (
         createPortal(

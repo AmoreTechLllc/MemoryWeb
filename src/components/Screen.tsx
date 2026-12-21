@@ -12,13 +12,26 @@ type Props = {
   edgeToEdge?: boolean;
   
   contentClassName?: string;
+  /** Pull to refresh: call `done` once the refresh has finished. */
+  onPullRefresh?: (done: () => void) => void;
+  /** Called when the reader scrolls near the end of the page, to load the next page. */
+  onReachEnd?: () => void;
   children: ReactNode;
 };
 
-export default function Screen({ ownHeader = false, fab, edgeToEdge = false, contentClassName, children }: Props) {
+export default function Screen({ ownHeader = false, fab, edgeToEdge = false, contentClassName, onPullRefresh, onReachEnd, children }: Props) {
   const { openDrawer } = useShell();
   return (
-    <Page noNavbar className={edgeToEdge ? "edge-to-edge-screen" : undefined}>
+    <Page
+      noNavbar
+      className={edgeToEdge ? "edge-to-edge-screen" : undefined}
+      ptr={Boolean(onPullRefresh)}
+      onPtrRefresh={onPullRefresh}
+      infinite={Boolean(onReachEnd)}
+      infiniteDistance={600}
+      infinitePreloader={false}
+      onInfinite={onReachEnd}
+    >
       {!ownHeader && <TopBar onMenu={openDrawer} />}
       <div className={contentClassName ?? (ownHeader ? "pb-32" : "px-4 pb-32 pt-2")}>{children}</div>
       {fab && <div slot="fixed">{fab}</div>}

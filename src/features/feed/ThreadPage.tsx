@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Router } from "framework7/types";
 import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
@@ -7,7 +7,11 @@ import RepostButton from "../../components/ui/RepostButton";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
-import type { Post } from "../../lib/api/types";
+import type { Post, Reply } from "../../lib/api/types";
+import { MemoryApiRequestError } from "../../lib/api/client";
+import { fetchThreadPage, rememberedPost, type ThreadPage as ThreadPageData } from "../../lib/api/feed";
+import { useSignedInUserId } from "../../lib/api/session";
+import { feedErrorText } from "./useLiveFeed";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
@@ -16,7 +20,14 @@ const REPLY_RELATIONSHIPS: Record<string, "mutual" | "following"> = {
   "Priya Raman": "mutual", "Leticia Gonzales": "mutual", "Wayne Tsai": "following", "Sam Idris": "following", "Kenji Alvarez": "following", "Theo Ruiz": "following",
 };
 
-function ThreadBody({ post }: { post: Post }) {
+type MoreReplies = {
+  hasMore: boolean;
+  loading: boolean;
+  error?: string;
+  onLoadMore: () => void;
+};
+
+function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreReplies }) {
   const expandWarnings = useSettingEnabled("expand-cw");
   const revealSpoilers = useSettingEnabled("reveal-spoilers");
   const revealSensitiveMedia = useSettingEnabled("reveal-media");
@@ -28,7 +39,9 @@ function ThreadBody({ post }: { post: Post }) {
   const [revealed, setRevealed] = useState(!post.cw || expandWarnings || (post.cwKind === "spoiler" && revealSpoilers));
   const [mediaShown, setMediaShown] = useState(!post.sensitive || revealSensitiveMedia);
   const { saved, toggleSaved } = useSavedPost(post.id);
-  const [liked, setLiked] = useState(false);
+  // A live post the viewer already liked starts liked; its count already includes that like.
+  const likedByYou = post.live?.likedByYou === true;
+  const [liked, setLiked] = useState(likedByYou);
   const [mine, setMine] = useState<string | null>(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [replyRelationships, setReplyRelationships] = useState<Record<string, "mutual" | "following" | "none">>(() => Object.fromEntries(Object.entries(REPLY_RELATIONSHIPS)));
@@ -48,7 +61,7 @@ function ThreadBody({ post }: { post: Post }) {
   }
 
   const totalReactions =
-    post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0) + (liked ? 1 : 0);
+    post.reactions.reduce((n, [, c]) => n + c, 0) - (likedByYou ? 1 : 0) + (mine ? 1 : 0) + (liked ? 1 : 0);
 
   return (
     <>
@@ -99,9 +112,17 @@ function ThreadBody({ post }: { post: Post }) {
 
         {revealed && (
           <>
-            <p className="mt-4 whitespace-pre-line font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]">
-              {post.text}
-            </p>
+            {post.live?.html ? (
+              // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
+              <div
+                className="post-html mt-4 font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]"
+                dangerouslySetInnerHTML={{ __html: post.live.html }}
+              />
+            ) : (
+              <p className="mt-4 whitespace-pre-line font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]">
+                {post.text}
+              </p>
+            )}
 
             {/* Pictures: one fills the width, several slide sideways */}
             {post.images && post.images.length > 0 && (
@@ -118,7 +139,7 @@ function ThreadBody({ post }: { post: Post }) {
                     <img
                       key={i}
                       src={img.src}
-                      alt={post.alt ?? ""}
+                      alt={img.alt ?? post.alt ?? ""}
                       className="h-full w-full flex-none snap-center object-cover"
                     />
                   ))}
@@ -210,7 +231,7 @@ function ThreadBody({ post }: { post: Post }) {
             count={post.replies}
             onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)}
           />
-          <RepostButton onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
+          <RepostButton count={post.live?.reposts} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
           <ActionButton
             icon="hand-heart"
             label="React"
@@ -244,7 +265,7 @@ function ThreadBody({ post }: { post: Post }) {
 
         {post.thread.length > 0 ? (
           <div className="flex flex-col gap-px border-y border-rule bg-rule">
-            {post.thread.map((r, i) => (
+            {post.thread.map((r, i) => r.id ? <LiveReply key={r.id} reply={r} /> : (
               (() => { const relationship = replyRelationships[r.who] ?? "none"; const followed = relationship !== "none"; const mutual = relationship === "mutual"; const highlightStyle = relationshipHighlight === "glow" && followed ? { filter: `drop-shadow(0 0 5px ${mutual ? "#4d79d8" : "var(--follow)"})` } : undefined; const highlightClass = relationshipHighlight === "border" ? (mutual ? "ring-[2px] ring-offset-2 ring-offset-surface ring-[#4d79d8]" : followed ? "ring-[2px] ring-offset-2 ring-offset-surface ring-follow" : "") : ""; return <div key={i} className="bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-[9px]">
                   <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />
@@ -268,7 +289,7 @@ function ThreadBody({ post }: { post: Post }) {
               </div>; })()
             ))}
           </div>
-        ) : (
+        ) : moreReplies?.loading ? null : (
           <p className="px-5 pb-2 text-sm text-ink2">No replies yet.</p>
         )}
 
@@ -280,12 +301,232 @@ function ThreadBody({ post }: { post: Post }) {
           <Icon name="pencil-simple-line" size={18} className="text-ink2" />
         </button>
 
+        {moreReplies && (moreReplies.loading || moreReplies.error || moreReplies.hasMore) && (
+          <div className="flex flex-col items-center gap-2 px-5 pt-4">
+            {moreReplies.loading ? (
+              <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">Loading replies…</p>
+            ) : (
+              <>
+                {moreReplies.error && <p className="text-center text-[13px] text-ink2">{moreReplies.error}</p>}
+                <button type="button" onClick={moreReplies.onLoadMore} className="rounded-full border border-rule px-4 py-2 text-[13px] font-semibold text-ink">
+                  {moreReplies.error ? "Try again" : "Load older replies"}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
         <p className="px-5 pb-6 pt-3.5 font-mono text-[11px] leading-[1.7] tracking-[0.032em] text-ink2">
-          Showing {post.thread.length} of {post.replies} replies
+          Showing {post.thread.length} of {Math.max(post.replies, post.thread.length)} replies
         </p>
       </section>
       {readerOpen && post.linkCard && <LinkReaderSheet link={post.linkCard} onClose={() => setReaderOpen(false)} />}
     </>
+  );
+}
+
+/** A reply from the Memory API: its author, time and (sanitized) text. */
+function LiveReply({ reply }: { reply: Reply }) {
+  return (
+    <div className="bg-surface px-5 py-3.5">
+      <div className="flex items-center gap-[9px]">
+        <Avatar name={reply.who} src={reply.avatar} size={30} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[12.5px] font-bold">{reply.who}</span>
+          {reply.handle && <span className="block truncate font-mono text-[11px] leading-[1.35] text-ink2">{reply.handle}</span>}
+        </span>
+        <span className="font-mono text-[11px] text-ink2">{reply.when}</span>
+      </div>
+      {reply.html ? (
+        // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
+        <div className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" dangerouslySetInnerHTML={{ __html: reply.html }} />
+      ) : (
+        <p className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]">{reply.text}</p>
+      )}
+    </div>
+  );
+}
+
+// Replies the origin server sends back after the API asks it for the thread arrive within seconds:
+// read the thread once more after this long, only while the screen is open.
+const ORIGIN_REFRESH_DELAY_MS = 6000;
+
+type LiveThreadState = {
+  status: "loading" | "ready" | "error" | "signed-out";
+  root: Post | null;
+  replies: Reply[];
+  replyCount: number;
+  cursor: string | null;
+  pages: number;
+  /** True when the API asked the origin server for this thread on the last first-page read. */
+  refreshing: boolean;
+  loadingMore: boolean;
+  error?: string;
+  moreError?: string;
+};
+
+function mergeReplies(first: Reply[], rest: Reply[]) {
+  const seen = new Set(first.map((reply) => reply.id));
+  return [...first, ...rest.filter((reply) => !seen.has(reply.id))];
+}
+
+/** A first page read (on open, the delayed re-read, or a pull): keeps older pages already loaded. */
+function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThreadState {
+  return {
+    ...state,
+    status: "ready",
+    root: page.root ?? state.root,
+    replies: mergeReplies(page.replies, state.replies),
+    replyCount: Math.max(page.replyCount, state.pages > 0 ? 0 : state.replyCount),
+    cursor: state.pages > 1 ? state.cursor : page.nextCursor,
+    pages: Math.max(state.pages, 1),
+    refreshing: page.refreshing,
+    error: undefined,
+  };
+}
+
+function threadError(state: LiveThreadState, error: unknown): LiveThreadState {
+  if (error instanceof MemoryApiRequestError && error.status === 401) return { ...state, status: "signed-out", loadingMore: false };
+  return state.status === "ready" ? { ...state, moreError: feedErrorText(error), loadingMore: false } : { ...state, status: "error", error: feedErrorText(error), loadingMore: false };
+}
+
+function initialThreadState(uri: string): LiveThreadState {
+  const cached = rememberedPost(uri);
+  return { status: "loading", root: cached ?? null, replies: [], replyCount: cached?.replies ?? 0, cursor: null, pages: 0, refreshing: false, loadingMore: false };
+}
+
+function ThreadNotice({ title, detail, action }: { title: string; detail: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="mx-5 mt-16 flex flex-col items-center rounded-2xl border border-rule bg-surface px-6 py-8 text-center">
+      <h2 className="font-serif text-xl font-semibold">{title}</h2>
+      <p className="mt-1 max-w-70 text-sm leading-relaxed text-ink2">{detail}</p>
+      {action && <button type="button" onClick={action.onClick} className="mt-4 rounded-full border border-rule px-4 py-2 text-[13px] font-semibold text-ink">{action.label}</button>}
+    </div>
+  );
+}
+
+/** The thread of a post from the Memory API: the post, then its replies, newest first. */
+function useLiveThread(uri: string, accountId: number | null) {
+  const [state, setState] = useState<LiveThreadState>(() => initialThreadState(uri));
+  const inFlight = useRef(false);
+
+  useEffect(() => {
+    if (accountId === null) return;
+    let cancelled = false;
+    let timer: number | undefined;
+    fetchThreadPage(uri)
+      .then((page) => {
+        if (cancelled) return;
+        setState((current) => withFirstPage(current, page));
+        // The API asked the origin server for this thread; read it once more to show what came back.
+        if (page.refreshing) {
+          timer = window.setTimeout(() => {
+            fetchThreadPage(uri)
+              .then((again) => {
+                if (!cancelled) setState((current) => withFirstPage(current, again));
+              })
+              .catch(() => undefined);
+          }, ORIGIN_REFRESH_DELAY_MS);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setState((current) => threadError(current, error));
+      });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [uri, accountId]);
+
+  const loadMore = useCallback(() => {
+    if (inFlight.current || !state.cursor) return;
+    const cursor = state.cursor;
+    inFlight.current = true;
+    setState((current) => ({ ...current, loadingMore: true, moreError: undefined }));
+    fetchThreadPage(uri, cursor)
+      .then((page) => {
+        setState((current) => current.cursor !== cursor ? { ...current, loadingMore: false } : {
+          ...current,
+          replies: mergeReplies(current.replies, page.replies),
+          cursor: page.nextCursor,
+          pages: current.pages + 1,
+          loadingMore: false,
+        });
+      })
+      .catch((error: unknown) => setState((current) => threadError(current, error)))
+      .finally(() => {
+        inFlight.current = false;
+      });
+  }, [uri, state.cursor]);
+
+  const refresh = useCallback((done?: () => void) => {
+    if (inFlight.current) {
+      done?.();
+      return;
+    }
+    inFlight.current = true;
+    setState((current) => (current.status === "ready" ? { ...current, moreError: undefined } : { ...current, status: "loading", error: undefined }));
+    fetchThreadPage(uri)
+      .then((page) => setState((current) => withFirstPage(current, page)))
+      .catch((error: unknown) => setState((current) => threadError(current, error)))
+      .finally(() => {
+        inFlight.current = false;
+        done?.();
+      });
+  }, [uri]);
+
+  return { state, loadMore, refresh };
+}
+
+function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
+  const { state, loadMore, refresh } = useLiveThread(uri, accountId);
+  const { root } = state;
+
+  return (
+    <Screen ownHeader onPullRefresh={refresh} onReachEnd={loadMore}>
+      <CloseButton />
+      {root ? (
+        <ThreadBody
+          key={root.id}
+          post={{ ...root, thread: state.replies, replies: Math.max(state.replyCount, state.replies.length) }}
+          moreReplies={{
+            hasMore: Boolean(state.cursor),
+            loading: state.loadingMore || (state.status === "loading" && state.replies.length === 0),
+            error: state.moreError,
+            onLoadMore: state.moreError && !state.cursor ? () => refresh() : loadMore,
+          }}
+        />
+      ) : state.status === "loading" ? (
+        <p className="px-5 pt-20 text-center text-sm text-ink2">Loading post…</p>
+      ) : state.status === "signed-out" ? (
+        <ThreadNotice title="You're signed out" detail="Sign in again to read this thread." action={{ label: "Sign in", onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />
+      ) : state.status === "error" ? (
+        <ThreadNotice title="Can't load this post" detail={state.error ?? "Something went wrong."} action={{ label: "Try again", onClick: () => refresh() }} />
+      ) : (
+        <ThreadNotice
+          title="This post isn't available"
+          detail={state.refreshing
+            ? "Memory is fetching it from its server. Pull down in a moment to check again."
+            : "It may have been deleted, or it's hidden by your filters."}
+        />
+      )}
+    </Screen>
+  );
+}
+
+function CloseButton() {
+  // If opened directly (nothing to go back to), return Home.
+  return (
+    <div className="app-main-pane-anchor pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto h-0 max-w-[480px]">
+      <button
+        type="button"
+        onClick={() => goBack("/")}
+        aria-label="Close post"
+        className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"
+      >
+        <Icon name="x" size={14} />
+      </button>
+    </div>
   );
 }
 
@@ -295,24 +536,27 @@ type ThreadPageProps = {
 
 // Framework7 hands every routed page `f7route` (the address details) and
 // `f7router` (to go back). They replace useParams and useNavigate.
+// /thread/?uri=… opens a live post from the Memory API; /post/:id/ opens one of Paper's sample posts.
 export default function ThreadPage({ f7route }: ThreadPageProps) {
+  const accountId = useSignedInUserId();
+  const uri = typeof f7route.query?.uri === "string" ? f7route.query.uri : "";
+
+  if (uri) {
+    return accountId !== null ? (
+      <LiveThread key={`${accountId}:${uri}`} uri={uri} accountId={accountId} />
+    ) : (
+      <Screen ownHeader>
+        <CloseButton />
+        <ThreadNotice title="You're signed out" detail="Sign in to read this thread." action={{ label: "Sign in", onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />
+      </Screen>
+    );
+  }
+
   const post = posts.find((p) => p.id === f7route.params.id);
-  // If opened directly (nothing to go back to), return Home.
-  const close = () => goBack("/");
 
   return (
     <Screen ownHeader>
-      <div className="app-main-pane-anchor pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto h-0 max-w-[480px]">
-        <button
-          type="button"
-          onClick={close}
-          aria-label="Close post"
-          className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"
-        >
-          <Icon name="x" size={14} />
-        </button>
-      </div>
-
+      <CloseButton />
       {post ? (
         <ThreadBody key={post.id} post={post} />
       ) : (

@@ -45,6 +45,16 @@ export default function App() {
     setOnboarded(false);
   };
 
+  // A screen whose session has ended (or that shows sample posts while signed out) asks for sign-in again.
+  useEffect(() => {
+    const showSignIn = () => {
+      localStorage.removeItem("paper-onboarding-complete");
+      setOnboarded(false);
+    };
+    window.addEventListener("paper:sign-in", showSignIn);
+    return () => window.removeEventListener("paper:sign-in", showSignIn);
+  }, []);
+
   useEffect(() => {
     const settingsKey = "paper-settings-toggles";
     const migrationKey = "paper-alt-always-default-off-v2";

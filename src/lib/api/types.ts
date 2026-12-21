@@ -60,6 +60,11 @@ export type Reply = {
   when: string
   text: string
   best?: boolean
+  /** Live replies only: the reply's own address, its author's handle and picture, and sanitized HTML. */
+  id?: string
+  handle?: string
+  avatar?: string
+  html?: string
 }
 
 export type Post = {
@@ -85,6 +90,20 @@ export type Post = {
   thread: Reply[]
   reactions: [string, number][]
   replies: number
+  /** Live posts only (from the Memory API). */
+  live?: {
+    /** The post's own address (at:// or the ActivityPub object id): what the thread screen opens. */
+    uri: string
+    source: 'activitypub' | 'atproto'
+    /** Sanitized HTML body, when the post arrived as HTML. */
+    html?: string
+    likes: number
+    reposts: number
+    likedByYou: boolean
+    repostedByYou: boolean
+    /** True for a post by someone on another server, whose thread the API refreshes from its origin. */
+    remote: boolean
+  }
 }
 
 // ---- Home screen ----
