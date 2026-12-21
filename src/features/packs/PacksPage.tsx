@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
@@ -7,6 +7,7 @@ import { go } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { followActor } from "../../lib/api/onboarding";
+import { fetchSavedFeeds, savedFeedType, setFeedPinned } from "../../lib/api/savedFeeds";
 import {
   feedLabel,
   fetchOwnStarterPacks,
@@ -22,7 +23,8 @@ import {
 type Tab = "Posts" | "People" | "Feeds";
 type ListedPack = { uri: string; name: string; description: string | null; avatar: string | null; by: string | null; members: number | null; tags: string[] };
 
-const PINNED_FEEDS_KEY = "paper-pinned-feeds";
+// Pins were kept on the device before they were saved with the account.
+const LEGACY_PINNED_FEEDS_KEY = "paper-pinned-feeds";
 const FOLLOW_CONCURRENCY = 4;
 
 function errorText(error: unknown) {
@@ -33,25 +35,50 @@ function errorText(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong.";
 }
 
-function readPinned(): string[] {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(PINNED_FEEDS_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
+/**
+ * Pinned feeds, saved with the account the way Bluesky saves them, so they show on the Feeds screen and in any
+ * Bluesky app signed in to the same Pod. A change shows at once and goes back if the save fails.
+ */
 function usePinnedFeeds() {
-  const [pinned, setPinned] = useState<string[]>(readPinned);
-  const toggle = useCallback((uri: string) => {
-    setPinned((current) => {
-      const next = current.includes(uri) ? current.filter((value) => value !== uri) : [...current, uri];
-      localStorage.setItem(PINNED_FEEDS_KEY, JSON.stringify(next));
-      return next;
-    });
+  const [pinned, setPinned] = useState<string[]>([]);
+  const [pending, setPending] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  // A pin made before the saved list arrives wins over that (older) list.
+  const changed = useRef(false);
+  useEffect(() => {
+    let active = true;
+    localStorage.removeItem(LEGACY_PINNED_FEEDS_KEY);
+    fetchSavedFeeds()
+      .then((items) => {
+        if (active && !changed.current) setPinned(items.filter((item) => item.pinned).map((item) => item.value));
+      })
+      .catch(() => {
+        if (active && !changed.current) setError("Your pinned feeds couldn't be loaded.");
+      });
+    return () => {
+      active = false;
+    };
   }, []);
-  return { pinned, toggle };
+  const toggle = useCallback(async (uri: string, pin: boolean) => {
+    changed.current = true;
+    setError(null);
+    setPending((current) => [...current, uri]);
+    setPinned((current) => (pin ? [...new Set([...current, uri])] : current.filter((value) => value !== uri)));
+    try {
+      const items = await setFeedPinned(uri, pin);
+      setPinned(items.filter((item) => item.pinned).map((item) => item.value));
+    } catch (failure) {
+      setPinned((current) => (pin ? current.filter((value) => value !== uri) : [...new Set([...current, uri])]));
+      setError(
+        failure instanceof MemoryApiRequestError && failure.status === 409
+          ? "Pinned feeds need the Bluesky side of your account, which isn't set up yet."
+          : `That feed couldn't be ${pin ? "pinned" : "unpinned"}. Try again in a moment.`,
+      );
+    } finally {
+      setPending((current) => current.filter((value) => value !== uri));
+    }
+  }, []);
+  return { pinned, pending, error, toggle };
 }
 
 function personName(person: PackPerson | undefined, id: string) {
@@ -101,7 +128,7 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
   const [followAllDone, setFollowAllDone] = useState(false);
   const [followAllBusy, setFollowAllBusy] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
-  const { pinned, toggle: togglePin } = usePinnedFeeds();
+  const { pinned, pending: pinPending, error: pinError, toggle: togglePin } = usePinnedFeeds();
 
   useEffect(() => {
     // One pack per mount (the list keys this view by its address), so nothing needs resetting here.
@@ -258,15 +285,19 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
       )}
       {tab === "Feeds" && (
         <div className="flex flex-col">
+          {pinError && <p role="alert" className="border-b border-hair bg-surface px-5 py-3 text-[13px] text-ink2">{pinError}</p>}
           {pack.feeds.map((feed) => {
             const isPinned = pinned.includes(feed);
+            const canPin = savedFeedType(feed) !== null;
             return (
               <article key={feed} className="flex items-center gap-3 border-b border-hair bg-surface px-5 py-3.5">
                 <span className="grid h-10.5 w-10.5 flex-none place-items-center rounded-[11px] border border-rule bg-chip text-ink2"><Icon name="rss" size={18} /></span>
                 <p className="min-w-0 flex-1 truncate text-[14px] font-semibold capitalize">{feedLabel(feed)}</p>
-                <button type="button" aria-pressed={isPinned} onClick={() => togglePin(feed)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold ${isPinned ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>
-                  <Icon name="push-pin" size={13} />{isPinned ? "Unpin" : "Pin"}
-                </button>
+                {canPin && (
+                  <button type="button" aria-pressed={isPinned} disabled={pinPending.includes(feed)} onClick={() => void togglePin(feed, !isPinned)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-60 ${isPinned ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>
+                    <Icon name="push-pin" size={13} />{isPinned ? "Unpin" : "Pin"}
+                  </button>
+                )}
               </article>
             );
           })}
