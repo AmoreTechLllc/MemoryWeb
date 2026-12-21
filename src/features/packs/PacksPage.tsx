@@ -97,7 +97,8 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
   const [tab, setTab] = useState<Tab>("People");
   const [followed, setFollowed] = useState<Set<string>>(new Set());
   const [following, setFollowing] = useState<Set<string>>(new Set());
-  const [followedAll, setFollowedAll] = useState(false);
+  // Set once Follow all has gone through; from then on a person it followed shows no button of their own.
+  const [followAllDone, setFollowAllDone] = useState(false);
   const [followAllBusy, setFollowAllBusy] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
   const { pinned, toggle: togglePin } = usePinnedFeeds();
@@ -139,6 +140,8 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
     () => (pack?.members ?? []).map((member) => people.get(member.id)).filter((person): person is PackPerson => person?.protocol === "ap"),
     [pack, people],
   );
+  // Worked out each time, so people who load later (Try again) can still be followed, one by one or all together.
+  const followedAll = followable.length > 0 && followable.every((person) => followed.has(person.id));
 
   const follow = async (person: PackPerson) => {
     setFollowing((current) => new Set(current).add(person.id));
@@ -167,7 +170,7 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
     }));
     setFollowAllBusy(false);
     if (failed) setFollowError(`${failed} ${failed === 1 ? "follow" : "follows"} didn't go through. Follow all again to retry.`);
-    else setFollowedAll(true);
+    else setFollowAllDone(true);
   };
 
   if (error) return <Screen ownHeader><Header onBack={onBack} /><Notice icon="warning" title="Can't open this pack" detail={error} /></Screen>;
@@ -228,8 +231,8 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
                     {person?.handle && <p className="truncate text-[12.5px] text-ink2">{handleText(person.handle)}</p>}
                     {person?.summary && <p className="mt-1.5 line-clamp-3 text-[13px] leading-snug text-ink/90">{person.summary}</p>}
                   </div>
-                  {/* The single follow button goes away once Follow all is chosen. */}
-                  {canFollow && !followedAll && (
+                  {/* The single follow button goes away for everyone Follow all followed. */}
+                  {canFollow && !(followAllDone && isFollowed) && (
                     <button
                       type="button"
                       aria-label={isFollowed ? `Following ${personName(person, id)}` : `Follow ${personName(person, id)}`}
