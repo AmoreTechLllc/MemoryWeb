@@ -111,7 +111,17 @@ export function PodModerationListEditor({ lists, id, onDone }: { lists: Lists; i
   const saveList = async () => {
     if (!name.trim()) return;
     // A list made here before a later step failed becomes the list being edited, so Save finishes it.
-    if (await lists.save({ name, description, use, members }, existing, setExisting)) onDone();
+    let made: ListDetail | null = existing;
+    if (await lists.save({ name, description, use, members }, existing, (list) => { made = list; setExisting(list); })) {
+      onDone();
+      return;
+    }
+    // Part of the save may have gone through: what the Pod has now is what the next Save compares against.
+    const saved: ListDetail | null = made;
+    if (saved) {
+      const fresh = await readListDetail(saved.id).catch(() => null);
+      if (fresh) setExisting(fresh);
+    }
   };
   const deleteList = async () => {
     if (!existing) return;

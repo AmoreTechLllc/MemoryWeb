@@ -153,15 +153,22 @@ export function usePodModerationLists() {
     return () => clearTimeout(timer);
   }, [userId, read]);
 
-  /** Runs one change, then reads the lists again; false if the change didn't go through. */
-  const change = useCallback(async (work: () => Promise<void>, failure: string, keepOff: SubscriptionRow[]) => {
+  /**
+   * Runs one change, then reads the lists again; false if the change didn't go through. `work` gets a check to
+   * call before each request of its own: if another account signed in meanwhile, the rest is not sent as that
+   * account.
+   */
+  const change = useCallback(async (work: (sameSession: () => void) => Promise<void>, failure: string, keepOff: SubscriptionRow[]) => {
     if (busy || userId === null || owner !== userId) return false;
     const session = readApiSession()?.token;
+    const sameSession = () => {
+      if (readApiSession()?.token !== session) throw new Error("");
+    };
     setBusy(true);
     setError(null);
     generation.current += 1;
     try {
-      await work();
+      await work(sameSession);
       if (readApiSession()?.token !== session) return false;
       const done = await read(userId, keepOff);
       if (!done) setError("Saved on your Pod, but the lists didn't refresh. Try again.");
@@ -196,10 +203,18 @@ export function usePodModerationLists() {
    * list that was made before a later step failed is handed to `onCreated`, so trying again finishes that list
    * rather than making a second one.
    */
-  const save = useCallback((draft: ListDraft, existing: ListDetail | null, onCreated?: (list: ListDetail) => void) => change(async () => {
+  const save = useCallback((draft: ListDraft, existing: ListDetail | null, onCreated?: (list: ListDetail) => void) => change(async (sameSession) => {
     let uri = existing?.uri ?? "";
+    const send = <T,>(path: string, init: RequestInit) => {
+      sameSession();
+      return apiRequest<T>(path, init);
+    };
+    const use = (list: string, as: ListUse, remove = false) => {
+      sameSession();
+      return subscribe(list, as, remove);
+    };
     if (!existing) {
-      const made = await apiRequest<{ data?: unknown }>("at/moderation/lists", {
+      const made = await send<{ data?: unknown }>("at/moderation/lists", {
         method: "POST",
         body: JSON.stringify({
           name: draft.name.trim(),
@@ -213,29 +228,29 @@ export function usePodModerationLists() {
       uri = list.uri;
       onCreated?.({ ...list, members: objects(madeRaw.members).map(listMemberOf).filter((item): item is ListMember => item !== null) });
       for (const part of chunks(draft.members.slice(100), 100)) {
-        await apiRequest<unknown>(`at/moderation/lists/members?${new URLSearchParams({ id: list.id })}`, { method: "POST", body: JSON.stringify({ members: part }) });
+        await send<unknown>(`at/moderation/lists/members?${new URLSearchParams({ id: list.id })}`, { method: "POST", body: JSON.stringify({ members: part }) });
       }
     } else {
       const name = draft.name.trim();
       const description = draft.description.trim();
       if (name !== existing.name || description !== existing.description) {
-        await apiRequest<unknown>(`at/moderation/lists?${new URLSearchParams({ id: existing.id })}`, {
+        await send<unknown>(`at/moderation/lists?${new URLSearchParams({ id: existing.id })}`, {
           method: "PATCH",
           body: JSON.stringify({ name, description: description || null }),
         });
       }
       const { add, remove } = memberChanges(existing.members, draft.members);
       for (const part of chunks(remove, 100)) {
-        await apiRequest<unknown>(`at/moderation/lists/members?${new URLSearchParams({ id: existing.id })}`, { method: "POST", body: JSON.stringify({ members: part, remove: true }) });
+        await send<unknown>(`at/moderation/lists/members?${new URLSearchParams({ id: existing.id })}`, { method: "POST", body: JSON.stringify({ members: part, remove: true }) });
       }
       for (const part of chunks(add, 100)) {
-        await apiRequest<unknown>(`at/moderation/lists/members?${new URLSearchParams({ id: existing.id })}`, { method: "POST", body: JSON.stringify({ members: part }) });
+        await send<unknown>(`at/moderation/lists/members?${new URLSearchParams({ id: existing.id })}`, { method: "POST", body: JSON.stringify({ members: part }) });
       }
     }
     // One use at a time for the account's own list: the other is taken off.
     const other: ListUse = draft.use === "mute" ? "block" : "mute";
-    if (rows.some((row) => row.on && row.list === uri && row.as === other)) await subscribe(uri, other, true);
-    if (!rows.some((row) => row.on && row.list === uri && row.as === draft.use)) await subscribe(uri, draft.use);
+    if (rows.some((row) => row.on && row.list === uri && row.as === other)) await use(uri, other, true);
+    if (!rows.some((row) => row.on && row.list === uri && row.as === draft.use)) await use(uri, draft.use);
   }, existing ? "Your Pod did not save all of the list." : "Your Pod did not make the list.", rows), [change, rows]);
 
   const remove = useCallback((list: OwnList) => change(
