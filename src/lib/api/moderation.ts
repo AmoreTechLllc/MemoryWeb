@@ -138,26 +138,31 @@ export function usePodModeration(action: ModerationAction) {
   }, [userId, read]);
 
   const toggle = useCallback(async (row: Row) => {
-    if (pending) return;
+    if (pending || userId === null || owner !== userId) return;
+    // The session this change was made in: if another account signs in meanwhile, its answer changes nothing here.
+    const session = readApiSession()?.token;
+    const stillSame = () => readApiSession()?.token === session;
     setPending(row.subjectId);
     setError(null);
     try {
       if (row.on) {
         await removeModeration(action, row.id);
-        const next = rows.map((item) => (item.subjectId === row.subjectId ? { ...item, on: false } : item));
-        setRows(next);
+        if (!stillSame()) return;
+        setRows((current) => current.map((item) => (item.subjectId === row.subjectId ? { ...item, on: false } : item)));
       } else {
         await addModeration(action, row);
+        if (!stillSame()) return;
         await load(userId, rows.map((item) => (item.subjectId === row.subjectId ? { ...item, on: true } : item)));
       }
     } catch {
+      if (!stillSame()) return;
       setError(action === "block"
         ? (row.on ? "Your Pod did not unblock this account. Try again." : "Your Pod did not block this account. Try again.")
         : (row.on ? "Your Pod did not unmute this account. Try again." : "Your Pod did not mute this account. Try again."));
     } finally {
       setPending(null);
     }
-  }, [action, load, pending, rows, userId]);
+  }, [action, load, owner, pending, rows, userId]);
 
   const shown = userId !== null && owner === userId ? rows : [];
   return {
