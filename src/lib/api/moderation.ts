@@ -109,6 +109,10 @@ export function usePodModeration(action: ModerationAction) {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const generation = useRef(0);
+  // A change in progress, and whether the list was opened meanwhile: that read waits for the change to answer,
+  // so it can't capture the list from before the change and answer after it.
+  const changing = useRef(false);
+  const openAfterChange = useRef(false);
 
   // The account these rows belong to: a sign-out or switch hides them until the new account's list arrives.
   const [owner, setOwner] = useState<number | null>(null);
@@ -169,6 +173,7 @@ export function usePodModeration(action: ModerationAction) {
     const session = readApiSession()?.token;
     const stillSame = () => readApiSession()?.token === session;
     setPending(row.subjectId);
+    changing.current = true;
     setError(null);
     // Any read still answering predates this change: drop its answer and don't share it with the next read.
     generation.current += 1;
@@ -197,8 +202,13 @@ export function usePodModeration(action: ModerationAction) {
         : (row.on ? "Your Pod did not unmute this account. Try again." : "Your Pod did not mute this account. Try again."));
     } finally {
       setPending(null);
+      changing.current = false;
+      if (openAfterChange.current) {
+        openAfterChange.current = false;
+        if (stillSame() && userId !== null) void read(userId, []);
+      }
     }
-  }, [action, load, owner, pending, reading, rows, userId]);
+  }, [action, load, owner, pending, read, reading, rows, userId]);
 
   const shown = userId !== null && owner === userId ? rows : [];
   return {
@@ -212,7 +222,13 @@ export function usePodModeration(action: ModerationAction) {
     error,
     toggle,
     /** A fresh read on opening the screen: accounts switched off on an earlier visit are gone. */
-    open: () => load(userId),
+    open: () => {
+      if (changing.current) {
+        openAfterChange.current = true;
+        return Promise.resolve(true);
+      }
+      return load(userId);
+    },
     /** Read again within this visit, keeping the accounts switched off on screen. */
     reload: () => load(userId, owner === userId ? rows : []),
   };
