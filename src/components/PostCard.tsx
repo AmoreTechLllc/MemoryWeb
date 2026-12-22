@@ -60,8 +60,10 @@ export default function PostCard({
   const [mediaShown, setMediaShown] = useState(
     !post.sensitive || revealSensitiveMedia,
   );
-  const { saved, toggleSaved } = useSavedPost(post.id);
-  const [mine, setMine] = useState<string | null>(null);
+  const { saved, toggleSaved } = useSavedPost(post.id, post);
+  // A live post the viewer already liked starts liked; its count already includes that like.
+  const likedByYou = post.live?.likedByYou === true;
+  const [mine, setMine] = useState<string | null>(likedByYou ? "❤️" : null);
   const [picker, setPicker] = useState(false);
   const [altOpen, setAltOpen] = useState(false);
   const [shot, setShot] = useState(0);
@@ -73,7 +75,7 @@ export default function PostCard({
   const longPressed = useRef(false);
 
   const reactTotal =
-    post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0);
+    post.reactions.reduce((n, [, c]) => n + c, 0) - (likedByYou ? 1 : 0) + (mine ? 1 : 0);
   const images = post.images ?? [];
   const first = images[0];
   // Reveal straight away when the matching setting is switched on
@@ -166,8 +168,8 @@ export default function PostCard({
   return (
     <article
       onClick={(e) => {
-        // Taps on buttons do their own thing; anywhere else opens the thread
-        if ((e.target as HTMLElement).closest("button")) return;
+        // Taps on buttons and links do their own thing; anywhere else opens the thread
+        if ((e.target as HTMLElement).closest("button, a")) return;
         onOpen();
       }}
       className={`relative flex cursor-pointer flex-col bg-surface ${activeKeywordFilter?.action === "dim" ? "opacity-50" : ""}`}
@@ -240,7 +242,13 @@ export default function PostCard({
 
       {revealed && (activeKeywordFilter?.action !== "warn" || filterRevealed) && (
         <>
-          {post.text && (
+          {post.live?.html ? (
+            // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
+            <div
+              className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,Newsreader,serif)] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
+              dangerouslySetInnerHTML={{ __html: post.live.html }}
+            />
+          ) : post.text && (
             <div className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,Newsreader,serif)] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty">
               {post.text}
             </div>
@@ -419,6 +427,8 @@ export default function PostCard({
 
           <RepostButton
             size={17}
+            count={post.live ? post.live.reposts : undefined}
+            countClassName={COUNT}
             onQuote={() =>
               go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)
             }

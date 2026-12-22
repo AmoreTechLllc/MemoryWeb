@@ -8,6 +8,7 @@ import { useBackLayer } from "../../lib/backButton";
 import { goBack } from "../../lib/nav";
 import { useKeyboardInset } from "../../lib/useKeyboardInset";
 import { posts } from "../../mocks/posts";
+import { rememberedPost } from "../../lib/api/feed";
 import { setSettingEnabled, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 
 const audiences = [
@@ -233,7 +234,9 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const composeParams = new URL(f7route.url, window.location.origin).searchParams;
   const replyToId = composeParams.get("replyTo");
   const quoteToId = composeParams.get("quoteTo");
-  const parent = posts.find((post) => post.id === (replyToId ?? quoteToId));
+  const parentId = replyToId ?? quoteToId;
+  // A sample post, or a live post (its id is its address) already loaded by the feed or a thread.
+  const parent = parentId ? posts.find((post) => post.id === parentId) ?? rememberedPost(parentId) : undefined;
   const isReply = !!replyToId && !!parent;
   const isQuote = !isReply && !!quoteToId && !!parent;
   const characterCount = Array.from(text).length;

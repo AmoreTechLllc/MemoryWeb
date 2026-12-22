@@ -45,7 +45,7 @@ type DrawerProps = {
 
 export default function Drawer({ open, persistent = false, onClose, onSignOut, activeTab }: DrawerProps) {
   useBackLayer(open && !persistent, onClose, { global: true });
-  const { session, profile } = useCurrentProfile();
+  const { session, profile, counts } = useCurrentProfile();
   const ios = getPlatform() === "ios";
   const standalone = window.matchMedia("(display-mode: standalone)").matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -56,8 +56,8 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
   const accountName = session ? currentProfileName(profile, session) : "Damon Outlaw";
   const accountHandle = session ? currentProfileHandle(profile, session) : "@dame.papersns.social";
   const accountAvatar = session ? actorImageUrl(profile?.icon) : profileAvatar;
-  const followers = session ? actorCount(profile?.followers) ?? 0 : 1208;
-  const following = session ? actorCount(profile?.following) ?? 0 : 412;
+  const followers = session ? counts?.followers ?? actorCount(profile?.followers) ?? 0 : 1208;
+  const following = session ? counts?.following ?? actorCount(profile?.following) ?? 0 : 412;
 
   const navigate = (to: string) => {
     onClose();

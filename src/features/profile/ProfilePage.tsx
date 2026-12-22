@@ -7,6 +7,13 @@ import Screen from "../../components/Screen";
 import { go } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
 import { useSavedPosts } from "../../lib/savedPosts";
+import { toggleLiveBookmark, useLiveSavedPosts } from "../../lib/api/bookmarks";
+import type { Post } from "../../lib/api/types";
+
+/** A saved post opens in the live thread screen when it came from the Memory API. */
+function savedPostPath(post: Post) {
+  return post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`;
+}
 import { getPlatform } from "../../lib/platform";
 import { designAvatar } from "../../lib/designAssets";
 import type { Router } from "framework7/types";
@@ -48,7 +55,7 @@ const pinnedStories = [
 export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const openedFromActivity = f7route.url.includes("/activity/profile/");
   const ios = getPlatform() === "ios";
-  const { session, profile: apiProfile, setProfile: setApiProfile, loading: profileLoading, error: profileError } = useCurrentProfile();
+  const { session, profile: apiProfile, setProfile: setApiProfile, loading: profileLoading, error: profileError, counts: followCounts } = useCurrentProfile();
   const liveAccount = Boolean(session);
   const profileHandle = session ? currentProfileHandle(apiProfile, session) : demoProfileHandle;
   const profileAvatar = liveAccount ? actorImageUrl(apiProfile?.icon) : demoProfileAvatar;
@@ -78,7 +85,10 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const { savedIds, toggleSaved } = useSavedPosts();
   const ownPosts = useMemo(() => liveAccount ? [] : posts.filter((post) => post.author.handle === demoProfileHandle), [liveAccount]);
   const mediaPosts = ownPosts.filter((post) => post.images?.length);
-  const savedPosts = useMemo(() => savedIds.map((id) => posts.find((post) => post.id === id)).filter((post) => post !== undefined), [savedIds]);
+  const liveSaved = useLiveSavedPosts();
+  const sampleSaved = useMemo(() => savedIds.map((id) => posts.find((post) => post.id === id)).filter((post) => post !== undefined), [savedIds]);
+  // Signed in, Bookmarks shows the account's saved posts from the Memory API; signed out, the sample ones.
+  const savedPosts = liveAccount ? liveSaved.posts : sampleSaved;
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const featuredTags = useMemo(() => {
     const counts = new Map<string, number>();
@@ -178,8 +188,8 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           {(liveAccount
             ? [
               { value: actorCount(apiProfile?.outbox) ?? 0, label: "posts" },
-              { value: actorCount(apiProfile?.followers) ?? 0, label: "followers" },
-              { value: actorCount(apiProfile?.following) ?? 0, label: "following" },
+              { value: followCounts?.followers ?? actorCount(apiProfile?.followers) ?? 0, label: "followers" },
+              { value: followCounts?.following ?? actorCount(apiProfile?.following) ?? 0, label: "following" },
             ]
             : [{ value: "148", label: "posts" }, { value: "2,910", label: "followers" }, { value: "312", label: "following" }]
           ).map((item) => <button key={item.label} type="button" className="text-left">
@@ -245,14 +255,14 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           {savedPosts.map((post) => {
             const image = post.images?.[0];
             return <article key={post.id} className="flex min-h-[70px] items-stretch overflow-hidden rounded-[14px] bg-chip">
-              <button type="button" aria-label={`Open post by ${post.author.name}`} onClick={() => go(`/post/${post.id}/`)} className="relative flex w-[24%] flex-none items-center justify-center overflow-hidden bg-surface">
+              <button type="button" aria-label={`Open post by ${post.author.name}`} onClick={() => go(savedPostPath(post))} className="relative flex w-[24%] flex-none items-center justify-center overflow-hidden bg-surface">
                 {image ? <img src={image.src} alt={image.alt ?? ""} className="absolute inset-0 h-full w-full object-cover" /> : <Avatar name={post.author.name} src={post.author.avatar ?? designAvatar(post.author.name)} size={38} />}
               </button>
               <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-0.5 py-[9px] pl-4 pr-1.5">
                 <button type="button" onClick={() => go(`/profile/`)} className="max-w-full truncate border-0 bg-transparent p-0 text-left text-[12.5px] font-semibold text-accent">{post.author.name}</button>
-                <button type="button" onClick={() => go(`/post/${post.id}/`)} className="line-clamp-2 max-w-full border-0 bg-transparent p-0 text-left font-serif text-[15.5px] font-bold leading-[1.25] tracking-[-0.012em]">{post.text}</button>
+                <button type="button" onClick={() => go(savedPostPath(post))} className="line-clamp-2 max-w-full border-0 bg-transparent p-0 text-left font-serif text-[15.5px] font-bold leading-[1.25] tracking-[-0.012em]">{post.text}</button>
               </div>
-              <button type="button" aria-label="Remove from saved" onClick={() => toggleSaved(post.id)} className="my-auto mr-3 ml-2 grid h-9 w-9 flex-none place-items-center rounded-full bg-accent text-white"><Icon name="bookmark-simple" size={20} filled /></button>
+              <button type="button" aria-label="Remove from saved" onClick={() => (post.live ? void toggleLiveBookmark(post) : toggleSaved(post.id))} className="my-auto mr-3 ml-2 grid h-9 w-9 flex-none place-items-center rounded-full bg-accent text-white"><Icon name="bookmark-simple" size={20} filled /></button>
             </article>;
           })}
           {savedPosts.length === 0 && <p className="px-[14px] py-4 text-[13.5px] text-ink2">No saved posts yet.</p>}
