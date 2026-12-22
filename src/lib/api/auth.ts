@@ -14,6 +14,8 @@ type PodSignInTransaction = {
   providerEndpoint: string;
   redirectUri: string;
   clientId: string;
+  /** True when this was the Pod's sign-up page, so onboarding carries on for the new account. */
+  signup: boolean;
 };
 
 function randomString() {
@@ -39,16 +41,17 @@ function isLocalHost(hostname: string) {
 /**
  * Signs in the way every ActivityPods app does: the user enters their password on
  * their Pod provider's own page (Solid-OIDC with PKCE), never in Paper or Memory.
+ * With signup, the provider shows its own sign-up form instead, and the new account is signed in.
  * This leaves the page; finishPodSignIn completes it when the provider sends the browser back.
  */
-export async function beginPodSignIn(): Promise<void> {
+export async function beginPodSignIn(options: { signup?: boolean } = {}): Promise<void> {
   const redirectUri = new URL(POD_SIGN_IN_CALLBACK_PATH, window.location.origin).toString();
   const state = randomString();
   const codeVerifier = randomString();
   const codeChallenge = await sha256Base64Url(codeVerifier);
   const prepared = await apiRequest<{ authorizationUrl: string; clientId: string }>("oidc-auth/callback", {
     method: "POST",
-    body: JSON.stringify({ providerEndpoint: PROVIDER_ENDPOINT, redirectUri, state, codeChallenge }),
+    body: JSON.stringify({ providerEndpoint: PROVIDER_ENDPOINT, redirectUri, state, codeChallenge, signup: options.signup === true }),
   });
   const target = new URL(prepared.authorizationUrl);
   if (target.protocol !== "https:" && !(target.protocol === "http:" && isLocalHost(target.hostname))) {
@@ -60,6 +63,7 @@ export async function beginPodSignIn(): Promise<void> {
     providerEndpoint: PROVIDER_ENDPOINT,
     redirectUri,
     clientId: prepared.clientId,
+    signup: options.signup === true,
   };
   sessionStorage.setItem(TRANSACTION_KEY, JSON.stringify(transaction));
   window.location.assign(target.toString());
@@ -88,7 +92,7 @@ function expiresAtOf(token: string): string {
 }
 
 /** Completes a Pod sign-in from the provider's answer in the address bar and returns the Memory session. */
-export async function finishPodSignIn(search: string = window.location.search): Promise<MemoryApiSession> {
+export async function finishPodSignIn(search: string = window.location.search): Promise<{ session: MemoryApiSession; signup: boolean }> {
   const params = new URLSearchParams(search);
   const raw = sessionStorage.getItem(TRANSACTION_KEY);
   sessionStorage.removeItem(TRANSACTION_KEY);
@@ -118,14 +122,10 @@ export async function finishPodSignIn(search: string = window.location.search): 
     }),
   });
   if (!result?.token || !result.user) throw new Error("Memory couldn't start your session. Please sign in again.");
-  return { token: result.token, expiresAt: result.expiresAt ?? expiresAtOf(result.token), user: result.user };
-}
-
-export function signUp(username: string, email: string, password: string) {
-  return apiRequest<MemoryApiSession>("signup", {
-    method: "POST",
-    body: JSON.stringify({ username, email, password, providerEndpoint: PROVIDER_ENDPOINT }),
-  });
+  return {
+    session: { token: result.token, expiresAt: result.expiresAt ?? expiresAtOf(result.token), user: result.user },
+    signup: transaction.signup === true,
+  };
 }
 
 export async function signOut() {
