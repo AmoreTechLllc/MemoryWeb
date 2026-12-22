@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { fetchFeedPage, type LiveFeedTab } from "../../lib/api/feed";
+import { FEEDS_STALE_EVENT, fetchFeedPage, type LiveFeedTab } from "../../lib/api/feed";
 import { SESSION_CHANGE_EVENT } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
 
@@ -46,6 +46,13 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
     const onSessionChange = () => setFeeds((all) => Object.fromEntries(Object.entries(all).filter(([, state]) => state.status === "ready")));
     window.addEventListener(SESSION_CHANGE_EVENT, onSessionChange);
     return () => window.removeEventListener(SESSION_CHANGE_EVENT, onSessionChange);
+  }, []);
+
+  // What the feeds show changed under them (follows made during onboarding): every tab loads its first page again.
+  useEffect(() => {
+    const onStale = () => setFeeds({});
+    window.addEventListener(FEEDS_STALE_EVENT, onStale);
+    return () => window.removeEventListener(FEEDS_STALE_EVENT, onStale);
   }, []);
 
   // Loaded pages belong to one account: signing in as someone else starts every tab afresh.

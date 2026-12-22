@@ -322,3 +322,11 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
     nextCursor: result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null,
   };
 }
+
+/** Sent when what the feeds show has changed under them, such as follows made during onboarding. */
+export const FEEDS_STALE_EVENT = "paper:feeds-stale";
+
+/** Has every feed load its first page again the next time it is shown. */
+export function markFeedsStale() {
+  window.dispatchEvent(new Event(FEEDS_STALE_EVENT));
+}

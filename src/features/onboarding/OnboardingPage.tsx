@@ -4,6 +4,7 @@ import { getPlatform } from "../../lib/platform";
 import { beginPodSignIn, finishPodSignIn, isPodSignInCallback, leavePodSignInCallback } from "../../lib/api/auth";
 import { saveApiSession } from "../../lib/api/session";
 import { invalidateCurrentProfile, updateCurrentProfile } from "../../lib/api/profile";
+import { markFeedsStale } from "../../lib/api/feed";
 import {
   completeOnboarding,
   fetchFollowSuggestions,
@@ -280,6 +281,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         }
       }
       setFollowedPeople((current) => [...current, ...done]);
+      // Home may already have loaded Following, before these follows existed.
+      if (done.length) markFeedsStale();
       if (failed) setSaveNotice(`${failed} follow${failed === 1 ? "" : "s"} didn’t go through. You can follow them from their profiles.`);
     })();
   };
@@ -287,6 +290,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const finish = () => {
     if (mode === "new") void completeOnboarding().catch(() => undefined);
     localStorage.setItem("paper-onboarding-complete", "yes");
+    markFeedsStale();
     onComplete();
   };
   const turnNotificationsOff = () => setNotificationPrefs({ replies: false, followers: false, requests: false, likes: false });
