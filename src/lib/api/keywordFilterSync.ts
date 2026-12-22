@@ -100,6 +100,10 @@ export function fromPod(raw: Raw): PaperKeywordFilter | null {
 // The signed-in account's Pod filters, for the feed's matcher; null until read.
 let podFilters: PaperKeywordFilter[] | null = null;
 let podFiltersSession: string | null = null;
+// After a failed read the feed tries again, but not before this time, so a Pod that is down isn't asked on every
+// render.
+let podFiltersRetryAt = 0;
+const RETRY_AFTER_MS = 30_000;
 
 function sessionToken() {
   return readApiSession()?.token ?? null;
@@ -139,10 +143,16 @@ function readDeviceFilters(): PaperKeywordFilter[] {
 export function readKeywordFilters(): PaperKeywordFilter[] {
   const session = sessionToken();
   if (session) {
-    if (podFiltersSession !== session) {
+    if (podFiltersSession !== session && Date.now() >= podFiltersRetryAt) {
       podFilters = null;
       podFiltersSession = session;
-      void fetchPodFilters().catch(() => { /* The feed shows posts unfiltered here; the server still hides. */ });
+      void fetchPodFilters().catch(() => {
+        // The feed shows posts unfiltered here for now (the server still hides); a later render tries again.
+        if (podFiltersSession === session && podFilters === null) {
+          podFiltersSession = null;
+          podFiltersRetryAt = Date.now() + RETRY_AFTER_MS;
+        }
+      });
     }
     return podFilters ?? [];
   }
@@ -176,17 +186,23 @@ export function useKeywordFilterList(deviceInitial: () => PaperKeywordFilter[]) 
   const [saving, setSaving] = useState(false);
   const generation = useRef(0);
 
-  const reload = useCallback((forSession: string) => {
+  // The list on screen hasn't been confirmed by a read since a save: its entries may not be on the Pod (a create
+  // that failed keeps an id the Pod never had), so no change is taken until a read succeeds.
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const reload = useCallback((forSession: string): Promise<boolean> => {
     const mine = ++generation.current;
     return fetchPodFilters().then(
       (filters) => {
-        if (mine !== generation.current || sessionToken() !== forSession) return;
+        if (mine !== generation.current || sessionToken() !== forSession) return false;
         setPod({ session: forSession, filters });
+        setUnconfirmed(false);
         setStatus("ready");
+        return true;
       },
       () => {
-        if (mine !== generation.current) return;
+        if (mine !== generation.current) return false;
         setStatus("error");
+        return false;
       },
     );
   }, []);
@@ -213,7 +229,7 @@ export function useKeywordFilterList(deviceInitial: () => PaperKeywordFilter[]) 
       setDevice((current) => (typeof update === "function" ? update(current) : update));
       return true;
     }
-    if (saving || !pod || pod.session !== session) return false;
+    if (saving || unconfirmed || !pod || pod.session !== session) return false;
     const before = pod.filters;
     const after = typeof update === "function" ? update(before) : update;
     setPod({ session, filters: after });
@@ -237,13 +253,16 @@ export function useKeywordFilterList(deviceInitial: () => PaperKeywordFilter[]) 
         }
         if (sessionToken() !== session) return;
         if (failed) setError("Your Pod didn't save every change. The list shows what it has now.");
-        await reload(session);
+        if (!(await reload(session)) && sessionToken() === session) {
+          setUnconfirmed(true);
+          setError("Your Pod didn't confirm the change. Try again to see what it has.");
+        }
       } finally {
         setSaving(false);
       }
     })();
     return true;
-  }, [pod, reload, saving, session, signedIn]);
+  }, [pod, reload, saving, session, signedIn, unconfirmed]);
 
   return {
     filters: shown,
@@ -253,7 +272,7 @@ export function useKeywordFilterList(deviceInitial: () => PaperKeywordFilter[]) 
     error,
     saving,
     /** Changes can't be taken while a save or the first read is under way. */
-    busy: signedIn && (saving || !pod || pod.session !== session),
-    retry: () => { if (session) void reload(session); },
+    busy: signedIn && (saving || unconfirmed || !pod || pod.session !== session),
+    retry: () => { if (session) void reload(session).then((done) => { if (done) setError(null); }); },
   };
 }
