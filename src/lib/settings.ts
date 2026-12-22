@@ -10,8 +10,6 @@ const OBSERVED_KEYS = [
   "paper-alert-accounts",
   "paper-alert-audience",
   "paper-reply-default",
-  "paper-adult-content",
-  "paper-label-preferences",
 ];
 
 function readSettings(): string[] | null {

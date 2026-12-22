@@ -55,7 +55,62 @@ export type PostImage = {
   alt?: string
 }
 
-export type Reply = {
+/** A label a labeler (or the author) put on a post or an account, as the Memory API gives it. */
+export type PostLabel = { src: string; val: string; labelerName?: string; name?: string }
+
+export type ModerationAction = 'none' | 'inform' | 'blur-media' | 'cover' | 'hide'
+
+/** One cause of a post's moderation decision (Memory's ModerationReason). */
+export type ModerationReason = {
+  kind: 'label' | 'account-label' | 'self-label' | 'sensitive' | 'content-warning' | 'keyword-filter'
+  /** What this cause alone does to the post. */
+  action: Exclude<ModerationAction, 'none'>
+  label?: string
+  labeler?: string
+  labelerName?: string
+  severity?: 'alert' | 'inform' | 'none'
+  visibility?: string
+  title?: string
+  adultOnly?: boolean
+}
+
+/** What to do with a post or an account, decided by Memory from the viewer's Pod settings. */
+export type PostModeration = {
+  action: ModerationAction
+  reasons: ModerationReason[]
+  /** An adult-only label while adult content is off: can't be opened here (it is turned on on the Pod's website). */
+  adultLocked?: boolean
+  /**
+   * Something the post is covered or blurred by can't be opened (a moderators' !hide, or adultLocked), from every
+   * reason, not only the strongest. Without mediaLocked: nothing on the post opens.
+   */
+  noOverride?: boolean
+  /** With a cover: the media stays blurred once the cover is opened. */
+  blurMedia?: boolean
+  /**
+   * With a cover, blurMedia and noOverride: only the media is locked. The cover (a content warning or a keyword
+   * filter) opens to the text; the media stays blurred and can't be revealed.
+   */
+  mediaLocked?: boolean
+  /** Some labelers couldn't be read for this post: labels may be missing. */
+  labelsUnavailable?: boolean
+}
+
+/** Label and warning details shared by posts and replies (live ones only). */
+export type ContentSafetyFields = {
+  /** Memory's decision for the post; absent on older answers, which use cw and sensitive alone. */
+  moderation?: PostModeration
+  labels?: PostLabel[]
+  /** Memory's decision for the post's author: blur-media blurs their picture. */
+  authorModeration?: PostModeration
+  authorLabels?: PostLabel[]
+  /** Memory's answer for the content warning: true when the viewer's Pod opens warnings on arrival. */
+  cwExpanded?: boolean
+  /** Memory's answer for the media marked sensitive: true when the viewer's Pod veils it. */
+  sensitiveVeiled?: boolean
+}
+
+export type Reply = ContentSafetyFields & {
   who: string
   when: string
   text: string
@@ -74,7 +129,7 @@ export type Reply = {
   sensitiveReason?: string
 }
 
-export type Post = {
+export type Post = ContentSafetyFields & {
   id: string
   kind: PostKind
   author: Author

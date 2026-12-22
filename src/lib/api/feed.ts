@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 import { subscribeToSession } from "./session";
-import type { Author, LinkCard, Post, PostImage, PostKind, Reply } from "./types";
+import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostImage, PostKind, PostLabel, PostModeration, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 
 // The Memory API's unified feed (GET /v1/at/feed) and thread (GET /v1/at/thread), mapped to Paper's Post.
@@ -148,6 +148,111 @@ function linkCardOf(item: Raw): LinkCard | undefined {
   };
 }
 
+const ACTIONS: ReadonlySet<string> = new Set(["none", "inform", "blur-media", "cover", "hide"]);
+const REASON_KINDS: ReadonlySet<string> = new Set(["label", "account-label", "self-label", "sensitive", "content-warning", "keyword-filter"]);
+// Self-labels that say what the media is; with one, the label settings decide and the sensitive flag is not used again.
+const SELF_MEDIA_LABELS: ReadonlySet<string> = new Set(["porn", "sexual", "nudity", "graphic-media", "nsfw", "suggestive", "gore"]);
+
+export function moderationOf(value: unknown): PostModeration | undefined {
+  const raw = record(value);
+  const action = raw ? str(raw.action) : "";
+  if (!raw || !ACTIONS.has(action)) return undefined;
+  const reasons: ModerationReason[] = [];
+  for (const entry of Array.isArray(raw.reasons) ? raw.reasons : []) {
+    const reason = record(entry);
+    const kind = reason ? str(reason.kind) : "";
+    const reasonAction = reason ? str(reason.action) : "";
+    if (!reason || !REASON_KINDS.has(kind) || !ACTIONS.has(reasonAction) || reasonAction === "none") continue;
+    const severity = str(reason.severity);
+    reasons.push({
+      kind: kind as ModerationReason["kind"],
+      action: reasonAction as ModerationReason["action"],
+      ...(str(reason.label) ? { label: str(reason.label) } : {}),
+      ...(str(reason.labeler) ? { labeler: str(reason.labeler) } : {}),
+      ...(str(reason.labelerName) ? { labelerName: str(reason.labelerName).slice(0, 120) } : {}),
+      ...(severity === "alert" || severity === "inform" || severity === "none" ? { severity } : {}),
+      ...(str(reason.visibility) ? { visibility: str(reason.visibility) } : {}),
+      ...(str(reason.title) ? { title: str(reason.title).slice(0, 300) } : {}),
+      ...(reason.adultOnly === true ? { adultOnly: true } : {}),
+    });
+  }
+  return {
+    action: action as ModerationAction,
+    reasons,
+    ...(raw.adultLocked === true ? { adultLocked: true } : {}),
+    ...(raw.noOverride === true ? { noOverride: true } : {}),
+    ...(raw.blurMedia === true ? { blurMedia: true } : {}),
+    ...(raw.mediaLocked === true ? { mediaLocked: true } : {}),
+    ...(raw.labelsUnavailable === true ? { labelsUnavailable: true } : {}),
+  };
+}
+
+function labelsOf(value: unknown): PostLabel[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const labels = value.map(record).flatMap((label) => {
+    if (!label || !str(label.val)) return [];
+    return [{
+      src: str(label.src),
+      val: str(label.val),
+      ...(str(label.labelerName) ? { labelerName: str(label.labelerName).slice(0, 120) } : {}),
+      ...(str(label.name) ? { name: str(label.name).slice(0, 80) } : {}),
+    }];
+  });
+  return labels.length > 0 ? labels : undefined;
+}
+
+function plainText(value: string) {
+  return looksLikeHtml(value) ? htmlToText(sanitizePostHtml(value)) : value;
+}
+
+/**
+ * The content warning, sensitive media and labels of an item. With Memory's decision (moderation), the author's
+ * own warning and sensitive flag come from contentSafety, and labels from moderation; an older answer has only
+ * moderationWarning, which veils the media or, with none, warns on the text.
+ */
+function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { cw?: string; sensitive?: boolean; sensitiveReason?: string } {
+  const summary = str(item.summary);
+  const summaryWarning = str(item.postType) !== "article" && summary ? plainText(summary) : undefined;
+  const moderation = moderationOf(item.moderation);
+  const authorModeration = moderationOf(item.authorModeration);
+  const labels = labelsOf(item.labels);
+  const authorLabels = labelsOf(item.authorLabels);
+  const shared = {
+    ...(labels ? { labels } : {}),
+    ...(authorModeration ? { authorModeration } : {}),
+    ...(authorLabels ? { authorLabels } : {}),
+  };
+  if (moderation) {
+    const safety = record(item.contentSafety);
+    const warning = safety ? str(safety.contentWarning) : "";
+    const selfLabels = safety && Array.isArray(safety.selfLabels) ? safety.selfLabels.map(str) : [];
+    const sensitive = hasMedia && safety?.sensitive === true && !selfLabels.some((label) => SELF_MEDIA_LABELS.has(label));
+    const cwReason = moderation.reasons.find((reason) => reason.kind === "content-warning");
+    const cw = (warning ? plainText(warning) : "") || summaryWarning;
+    return {
+      ...shared,
+      moderation,
+      cw,
+      ...(cw && cwReason ? { cwExpanded: cwReason.action === "inform" } : {}),
+      ...(sensitive ? { sensitive: true, sensitiveVeiled: moderation.reasons.some((reason) => reason.kind === "sensitive") } : {}),
+    };
+  }
+  let cw = summaryWarning;
+  let sensitive = false;
+  let sensitiveReason: string | undefined;
+  const legacy = record(item.moderationWarning);
+  const message = legacy ? str(legacy.message) : "";
+  if (legacy) {
+    if (hasMedia) {
+      sensitive = true;
+      sensitiveReason = message || undefined;
+    } else if (!cw) {
+      cw = message || "Content warning";
+    }
+  }
+  return { ...shared, cw, ...(sensitive ? { sensitive: true, sensitiveVeiled: true, sensitiveReason } : {}) };
+}
+
 /** One API feed or thread item as a Paper Post, or null when it has no address to open it by. */
 export function toPost(input: unknown): Post | null {
   const item = record(input);
@@ -166,20 +271,7 @@ export function toPost(input: unknown): Post | null {
 
   const { images, kind, ratio } = mediaOf(item);
   const linkCard = linkCardOf(item);
-  const summary = str(item.summary);
-  let cw = str(item.postType) !== "article" && summary ? (looksLikeHtml(summary) ? htmlToText(sanitizePostHtml(summary)) : summary) : undefined;
-  let sensitive = false;
-  let sensitiveReason: string | undefined;
-  const warning = record(item.moderationWarning);
-  const warningMessage = warning ? str(warning.message) : "";
-  if (warning) {
-    if (images.length > 0) {
-      sensitive = true;
-      sensitiveReason = warningMessage || undefined;
-    } else if (!cw) {
-      cw = warningMessage || "Content warning";
-    }
-  }
+  const safety = contentSafetyOf(item, images.length > 0);
 
   const group = record(item.repostGroup);
   const actors = group && Array.isArray(group.actors) ? group.actors.map(record).filter((actor): actor is Raw => actor !== null) : [];
@@ -202,9 +294,7 @@ export function toPost(input: unknown): Post | null {
     repostBy,
     when: formatWhen(item.createdAt),
     text,
-    cw,
-    sensitive: sensitive || undefined,
-    sensitiveReason,
+    ...safety,
     images: images.length > 0 ? images : undefined,
     ratio,
     alt: images[0]?.alt,
@@ -288,6 +378,12 @@ export function toReply(post: Post): Reply {
     images: post.images?.length ? post.images : undefined,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
+    sensitiveVeiled: post.sensitiveVeiled,
+    cwExpanded: post.cwExpanded,
+    moderation: post.moderation,
+    labels: post.labels,
+    authorModeration: post.authorModeration,
+    authorLabels: post.authorLabels,
   };
 }
 
@@ -319,6 +415,13 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         cwSubject: fetchedRoot.cwSubject,
         sensitive: fetchedRoot.sensitive ?? cached.sensitive,
         sensitiveReason: fetchedRoot.sensitiveReason ?? cached.sensitiveReason,
+        sensitiveVeiled: fetchedRoot.sensitiveVeiled ?? cached.sensitiveVeiled,
+        cwExpanded: fetchedRoot.cwExpanded,
+        // The thread's decision is for the post opened directly: what hides it in a list covers it here.
+        moderation: fetchedRoot.moderation ?? cached.moderation,
+        labels: fetchedRoot.labels ?? cached.labels,
+        authorModeration: fetchedRoot.authorModeration ?? cached.authorModeration,
+        authorLabels: fetchedRoot.authorLabels ?? cached.authorLabels,
         live: cached.live && { ...cached.live, html: fetchedRoot.live?.html },
       }
     : cached ?? fetchedRoot;

@@ -9,6 +9,9 @@ import { useSavedPost } from "../lib/savedPosts";
 import { useSettingEnabled } from "../lib/settings";
 import { go } from "../lib/nav";
 import { matchedKeywordFilter, type KeywordFilter } from "../lib/keywordFilters";
+import { blursAuthor, moderationView, revealState } from "../lib/moderationView";
+import { HideAgain, HideMediaAgain, LabelChip, LabelCover, LabelMediaVeil, LabelWhySheet, SpoilerBody } from "./ContentLabels";
+import { useWarningDisplay } from "../lib/contentLabelHooks";
 
 const REACTIONS = ["❤️", "🌊", "👏", "🤔", "🥹", "🔥", "🫡"];
 
@@ -47,19 +50,31 @@ export default function PostCard({
     window.addEventListener("paper-keyword-filters-change", refresh);
     return () => window.removeEventListener("paper-keyword-filters-change", refresh);
   }, [post, filterContext]);
-  const activeKeywordFilter = keywordFilter ?? storedKeywordFilter;
-  const expandWarnings = useSettingEnabled("expand-cw");
-  const revealSpoilers = useSettingEnabled("reveal-spoilers");
-  const revealSensitiveMedia = useSettingEnabled("reveal-media");
+  const labelView = moderationView(post);
+  // Memory's warn or blur keyword filter, where Paper's own matcher hasn't matched one (its filters not read yet).
+  const serverKeywordFilter: KeywordFilter | undefined = labelView.keyword
+    ? { id: "memory", word: labelView.keyword.title ?? "Keyword filter", group: "", action: labelView.keyword.action, reach: 0, scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: [filterContext] }
+    : undefined;
+  const activeKeywordFilter = keywordFilter ?? storedKeywordFilter ?? serverKeywordFilter;
+  const { expandWarnings, veilSensitive, revealSpoilers } = useWarningDisplay(post);
+  const revealSensitiveMedia = !veilSensitive;
+  // A label cover (Show post / Why?), and a label that blurs the media: each opened here only.
+  const [labelShown, setLabelShown] = useState(false);
+  const [labelMediaShown, setLabelMediaShown] = useState(false);
+  const [whyOpen, setWhyOpen] = useState(false);
+  // Memory's noOverride without mediaLocked: nothing on the post opens (with mediaLocked only the media stays shut).
+  const allLocked = labelView.locked;
   const altAlways = useSettingEnabled("alt-always", false);
   const [revealed, setRevealed] = useState(
     !post.cw ||
       expandWarnings ||
       (post.cwKind === "spoiler" && revealSpoilers),
   );
-  const [mediaShown, setMediaShown] = useState(
+  const [mediaTapped, setMediaShown] = useState(
     !post.sensitive || revealSensitiveMedia,
   );
+  // What is open now: an earlier tap never outlasts a lock a refresh brings.
+  const { labelOpen, covered, labelMedia, mediaOpen: mediaShown } = revealState(labelView, { label: labelShown, labelMedia: labelMediaShown, media: mediaTapped }, veilSensitive);
   const { saved, toggleSaved } = useSavedPost(post.id, post);
   // A live post the viewer already liked starts liked; its count already includes that like.
   const likedByYou = post.live?.likedByYou === true;
@@ -68,6 +83,8 @@ export default function PostCard({
   const [altOpen, setAltOpen] = useState(false);
   const [shot, setShot] = useState(0);
   const [filterRevealed, setFilterRevealed] = useState(false);
+  const keywordOpen = filterRevealed && !allLocked;
+  const cwOpen = revealed && !(allLocked && post.cw);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
   const readerLinks = useSettingEnabled("reader-links");
@@ -106,7 +123,7 @@ export default function PostCard({
   const endPress = () => window.clearTimeout(pressTimer.current);
 
   const altBadge =
-    mediaShown && post.alt && !altAlways ? (
+    mediaShown && !labelMedia && post.alt && !altAlways ? (
       <button
         type="button"
         aria-label="Image description"
@@ -118,7 +135,7 @@ export default function PostCard({
     ) : null;
 
   const altOverlay =
-    mediaShown && altOpen && post.alt ? (
+    mediaShown && !labelMedia && altOpen && post.alt ? (
       <button
         type="button"
         aria-label="Close image description"
@@ -140,10 +157,18 @@ export default function PostCard({
       </button>
     ) : null;
 
-  const veil = !mediaShown ? (
+  const labelVeil = labelView.media ? (
+    labelMedia ? (
+      <LabelMediaVeil view={labelMedia} labels={post.labels} onReveal={() => setLabelMediaShown(true)} />
+    ) : (
+      <HideMediaAgain onClick={() => setLabelMediaShown(false)} />
+    )
+  ) : null;
+
+  const veil = labelMedia ? labelVeil : !mediaShown ? (
     <button
       type="button"
-      onClick={() => setMediaShown(true)}
+      onClick={() => { if (!labelView.mediaLocked) setMediaShown(true); }}
       className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 border-0 bg-[rgba(12,11,9,.22)] p-0 backdrop-blur-[20px] backdrop-saturate-[.75]"
     >
       <span className="flex items-center gap-[7px] rounded-full border border-white/[.22] bg-[rgba(12,11,9,.66)] px-[14px] py-2 text-[12.5px] font-semibold text-[#fffefb]">
@@ -155,15 +180,8 @@ export default function PostCard({
       </span>
     </button>
   ) : post.sensitive && !revealSensitiveMedia ? (
-    <button
-      type="button"
-      aria-label="Hide media again"
-      onClick={() => setMediaShown(false)}
-      className="absolute left-[10px] top-[9px] flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full border border-white/[.24] bg-[rgba(12,11,9,.6)] p-0 text-[#fffefb] backdrop-blur-[8px]"
-    >
-      <Icon name="eye-slash" size={15} />
-    </button>
-  ) : null;
+    <HideMediaAgain onClick={() => setMediaShown(false)} />
+  ) : labelVeil;
 
   return (
     <article
@@ -192,7 +210,9 @@ export default function PostCard({
       )}
 
       <div className="flex items-center gap-[10px] px-5 pt-[14px]">
-        <Avatar name={post.author.name} src={post.author.avatar} size={34} />
+        <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
+          <Avatar name={post.author.name} src={post.author.avatar} size={34} />
+        </span>
         <div className="flex min-w-0 flex-1 items-baseline gap-[5px]">
           <span className="flex min-w-0 max-w-full flex-[0_1_auto] items-baseline gap-[5px]">
             <span className="min-w-0 flex-[0_1_auto] truncate text-[13px] font-bold tracking-[-0.005em] text-ink">
@@ -216,7 +236,15 @@ export default function PostCard({
         </span>
       </div>
 
-      {post.cw && (
+      {covered && labelView.cover && (
+        <LabelCover view={labelView.cover} labels={post.labels} onShow={() => setLabelShown(true)} onWhy={() => setWhyOpen(true)} />
+      )}
+
+      {!covered && (labelView.cover ? [labelView.cover.reason, ...labelView.chips] : labelView.chips).map((reason) => (
+        <LabelChip key={`${reason.kind}:${reason.labeler ?? ""}:${reason.label ?? ""}`} reason={reason} labels={post.labels} onClick={() => setWhyOpen(true)} />
+      ))}
+
+      {!covered && post.cw && (
         <div className="flex flex-col gap-[9px] px-5 pt-[9px]">
           <span className="inline-flex items-center gap-[5px] self-start rounded-full border border-[rgba(162,87,31,.34)] bg-[rgba(162,87,31,.08)] px-[9px] py-1 font-mono text-[11px] uppercase tracking-[0.059em] text-[#a2571f] dark:border-[rgba(200,138,74,.42)] dark:bg-[rgba(200,138,74,.14)] dark:text-[#d9a468]">
             <Icon name="warning" size={11} />
@@ -226,32 +254,34 @@ export default function PostCard({
           <div className="font-serif text-[16.5px] leading-[1.4] tracking-[-0.005em] text-ink text-pretty">
             {post.cw}
           </div>
-          <button
+          {!allLocked && <button
             type="button"
             onClick={() => setRevealed(!revealed)}
             className="cursor-pointer self-start rounded-lg border border-rule bg-transparent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-ink"
           >
             {revealed ? "Show less" : "Show more"}
-          </button>
+          </button>}
         </div>
       )}
 
-      {activeKeywordFilter?.action === "tag" && <span className="mx-5 mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-chip px-2.5 py-1 font-mono text-[9px] uppercase tracking-wide text-ink2"><Icon name="tag" size={11}/>{activeKeywordFilter.group || "Keyword filter"}</span>}
+      {!covered && activeKeywordFilter?.action === "tag" && <span className="mx-5 mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-chip px-2.5 py-1 font-mono text-[9px] uppercase tracking-wide text-ink2"><Icon name="tag" size={11}/>{activeKeywordFilter.group || "Keyword filter"}</span>}
 
-      {activeKeywordFilter?.action === "warn" && !filterRevealed ? <button type="button" onClick={() => setFilterRevealed(true)} className="mx-5 mt-3 flex min-h-[58px] items-center gap-3 rounded-xl border border-rule bg-chip px-3 text-left"><Icon name="eye-slash" size={17} className="text-ink2"/><span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold">Hidden by your keyword filter</span><span className="mt-0.5 block truncate text-[11px] text-ink2">{activeKeywordFilter.word} · Tap to show this post</span></span><Icon name="caret-right" size={14}/></button> : null}
+      {!covered && activeKeywordFilter?.action === "warn" && !keywordOpen ? <button type="button" disabled={allLocked} onClick={() => setFilterRevealed(true)} className="mx-5 mt-3 flex min-h-[58px] items-center gap-3 rounded-xl border border-rule bg-chip px-3 text-left"><Icon name="eye-slash" size={17} className="text-ink2"/><span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold">Hidden by your keyword filter</span><span className="mt-0.5 block truncate text-[11px] text-ink2">{activeKeywordFilter.word}{allLocked ? "" : " · Tap to show this post"}</span></span><Icon name="caret-right" size={14}/></button> : null}
 
-      {revealed && (activeKeywordFilter?.action !== "warn" || filterRevealed) && (
+      {!covered && cwOpen && (activeKeywordFilter?.action !== "warn" || keywordOpen) && (
         <>
           {post.live?.html ? (
             // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-            <div
+            <SpoilerBody
+              text={post.text}
+              html={post.live.html}
               className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,Newsreader,serif)] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
-              dangerouslySetInnerHTML={{ __html: post.live.html }}
             />
           ) : post.text && (
-            <div className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,Newsreader,serif)] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty">
-              {post.text}
-            </div>
+            <SpoilerBody
+              text={post.text}
+              className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,Newsreader,serif)] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
+            />
           )}
 
           {post.linkCard && <div className="mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
@@ -278,12 +308,12 @@ export default function PostCard({
                 src={first.src}
                 alt={post.alt ?? ""}
                 loading="lazy"
-              className={`h-full w-full object-cover ${activeKeywordFilter?.action === "blur" && !filterRevealed ? "blur-[10px]" : ""}`}
+              className={`h-full w-full object-cover ${activeKeywordFilter?.action === "blur" && !keywordOpen ? "blur-[10px]" : ""}`}
               />
               {altBadge}
               {altOverlay}
               {veil}
-              {activeKeywordFilter?.action === "blur" && !filterRevealed && <button type="button" onClick={() => setFilterRevealed(true)} className="absolute inset-0 grid place-items-center bg-black/15 font-mono text-[10px] uppercase tracking-wide text-white">Media blurred by filter · tap to reveal</button>}
+              {activeKeywordFilter?.action === "blur" && !keywordOpen && !allLocked && <button type="button" onClick={() => setFilterRevealed(true)} className="absolute inset-0 grid place-items-center bg-black/15 font-mono text-[10px] uppercase tracking-wide text-white">Media blurred by filter · tap to reveal</button>}
             </div>
           )}
 
@@ -400,7 +430,9 @@ export default function PostCard({
         </>
       )}
 
-      {post.cw && revealed && (
+      {labelOpen && <HideAgain label="Hide post again" onClick={() => setLabelShown(false)} />}
+
+      {!covered && post.cw && cwOpen && (
         <button
           type="button"
           onClick={() => setRevealed(false)}
@@ -525,6 +557,7 @@ export default function PostCard({
         </>
       )}
       {readerOpen && post.linkCard && <LinkReaderSheet link={post.linkCard} onClose={() => setReaderOpen(false)} />}
+      {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={post.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </article>
   );
 }

@@ -5,6 +5,7 @@ import { beginPodSignIn, finishPodSignIn, isPodSignInCallback, leavePodSignInCal
 import { saveApiSession } from "../../lib/api/session";
 import { invalidateCurrentProfile, updateCurrentProfile } from "../../lib/api/profile";
 import { markFeedsStale } from "../../lib/api/feed";
+import { invalidateLabelSettings } from "../../lib/api/contentLabels";
 import {
   completeOnboarding,
   confirmEmailCode,
@@ -324,6 +325,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       saves.push(save);
     }
     void Promise.allSettled(saves).then((results) => {
+      // Memory wrote content warnings and sensitive media to the Pod's content settings: show them from there.
+      if (results.some((result) => result.status === "fulfilled")) invalidateLabelSettings();
       const first = results[0];
       const hashtagsMissed = first?.status === "fulfilled" && (first.value as { hashtagsFollowed?: boolean | null })?.hashtagsFollowed === false;
       setSaveNotice(results.some((result) => result.status === "rejected") ? "Some of your choices didn’t save. You can set them again in Settings." : hashtagsMissed ? hashtagNotice : "");
