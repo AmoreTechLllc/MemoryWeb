@@ -192,6 +192,9 @@ function useLiveActivity(accountId: number | null) {
   const nextMaxId = useRef<string | null>(null);
   // Bumped when the account changes: an answer for an earlier account is dropped, and doesn't hold up the new one.
   const generation = useRef(0);
+  // The read marker this screen saved for the account: a page asked for before it was saved can arrive after, with
+  // counts from before; whatever the marker covers is read.
+  const savedMarker = useRef<bigint>(0n);
 
   const load = useCallback(async (more: boolean) => {
     if (accountId === null || busy.current || (more && !nextMaxId.current)) return;
@@ -201,7 +204,8 @@ function useLiveActivity(accountId: number | null) {
       const page = await fetchActivity(more ? nextMaxId.current : null);
       if (asked !== generation.current) return;
       nextMaxId.current = page.nextMaxId;
-      setState((current) => ({ status: "ready", items: more ? mergePage(current.items, page.items) : page.items, nextMaxId: page.nextMaxId }));
+      const items = readUpTo(page.items, savedMarker.current);
+      setState((current) => ({ status: "ready", items: more ? mergePage(current.items, items) : items, nextMaxId: page.nextMaxId }));
     } catch (error) {
       if (asked !== generation.current) return;
       const status: LiveState["status"] = error instanceof MemoryApiRequestError && error.status === 401 ? "signed-out"
@@ -218,16 +222,30 @@ function useLiveActivity(accountId: number | null) {
     generation.current += 1;
     busy.current = false;
     nextMaxId.current = null;
+    savedMarker.current = 0n;
     setState({ status: "loading", items: [], nextMaxId: null });
     void load(false);
   }, [accountId, load]);
 
+  /** After the Pod saved the read marker: what it covers reads as read, now and on pages that arrive later. */
+  const markedRead = (marker: string) => {
+    const id = BigInt(marker);
+    if (id > savedMarker.current) savedMarker.current = id;
+    setState((current) => ({ ...current, items: readUpTo(current.items, savedMarker.current) }));
+  };
+
   return {
     state,
-    setState,
+    markedRead,
     loadMore: () => void load(true),
     refresh: (done?: () => void) => void load(false).finally(() => done?.()),
   };
+}
+
+/** Groups whose newest notification the read marker covers are read. */
+function readUpTo(items: LiveActivityItem[], marker: bigint) {
+  if (marker === 0n) return items;
+  return items.map((item) => (BigInt(item.latestId) <= marker ? { ...item, unreadCount: 0 } : item));
 }
 
 function Notice({ icon, title, detail, action }: { icon: string; title: string; detail: string; action?: { label: string; onClick: () => void } }) {
@@ -246,7 +264,7 @@ export default function ActivityPage() {
   // Signed in, Activity shows the account's live activity; signed out, Paper's samples (as Home does).
   const accountId = useSignedInUserId();
   const live = accountId !== null;
-  const { state, setState, loadMore, refresh } = useLiveActivity(accountId);
+  const { state, markedRead, loadMore, refresh } = useLiveActivity(accountId);
   // Rows read on this screen, by row and the newest notification it held then, for this account only.
   const [readState, setReadState] = useState<{ account: number | null; rows: Record<string, string> }>({ account: accountId, rows: {} });
   const read = readState.account === accountId ? readState.rows : {};
@@ -281,14 +299,13 @@ export default function ActivityPage() {
     if (!live || state.items.length === 0) return;
     // The Pod keeps one marker: read up to the newest notification shown.
     const newest = state.items.reduce((max, item) => (BigInt(item.latestId) > BigInt(max) ? item.latestId : max), state.items[0].latestId);
-    const marked = BigInt(newest);
     const askedFor = accountId;
     markActivityRead(newest)
       .then(() => {
-        // Only what the marker covers is read, and only for the account that asked: a refresh in between can
-        // have brought newer notifications, and the account can have changed.
+        // Only what the marker covers is read (now and on pages still on their way), and only for the account that
+        // asked: a refresh in between can have brought newer notifications, and the account can have changed.
         if ((readApiSession()?.user.id ?? null) !== askedFor) return;
-        setState((current) => ({ ...current, items: current.items.map((item) => (BigInt(item.latestId) <= marked ? { ...item, unreadCount: 0 } : item)) }));
+        markedRead(newest);
       })
       .catch(() => setReadState({ account: askedFor, rows: {} }));
   };
