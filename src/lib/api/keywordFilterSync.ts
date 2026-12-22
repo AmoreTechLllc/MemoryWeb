@@ -125,6 +125,10 @@ let podFiltersSession: string | null = null;
 // render.
 let podFiltersRetryAt = 0;
 const RETRY_AFTER_MS = 30_000;
+// A copy read this long ago is read again in the background (filters change in other apps and the Pod's Settings).
+let podFiltersReadAt = 0;
+const REFRESH_AFTER_MS = 2 * 60_000;
+let podFiltersRefreshing = false;
 
 function sessionToken() {
   return readApiSession()?.token ?? null;
@@ -146,6 +150,7 @@ export async function fetchPodFilters(): Promise<PaperKeywordFilter[]> {
   if (session && session === sessionToken() && mine === readSequence) {
     podFilters = filters;
     podFiltersSession = session;
+    podFiltersReadAt = Date.now();
     publish();
   }
   return filters;
@@ -174,6 +179,13 @@ export function readKeywordFilters(): PaperKeywordFilter[] {
           podFiltersRetryAt = Date.now() + RETRY_AFTER_MS;
         }
       });
+    }
+    if (podFiltersSession === session && podFilters !== null && !podFiltersRefreshing && Date.now() - podFiltersReadAt > REFRESH_AFTER_MS && Date.now() >= podFiltersRetryAt) {
+      // The copy in use stays until the new read answers (and publishes, so feeds filter again).
+      podFiltersRefreshing = true;
+      void fetchPodFilters()
+        .catch(() => { podFiltersRetryAt = Date.now() + RETRY_AFTER_MS; })
+        .finally(() => { podFiltersRefreshing = false; });
     }
     return podFilters ?? [];
   }
