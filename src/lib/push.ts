@@ -216,6 +216,9 @@ export async function dropHere(): Promise<void> {
   localStorage.setItem(WANTED_KEY, "off");
   localStorage.removeItem(ACCOUNT_KEY);
   announce();
+  // The Home Screen badge showed the account's unread count; nothing will update it now.
+  const badge = navigator as Navigator & { clearAppBadge?: () => Promise<void> };
+  void badge.clearAppBadge?.().catch(() => undefined);
   if (!("serviceWorker" in navigator)) return;
   return inTurn(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/").catch(() => undefined);
