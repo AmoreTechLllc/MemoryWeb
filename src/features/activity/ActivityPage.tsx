@@ -212,15 +212,10 @@ function useLiveActivity(accountId: number | null) {
       if (asked !== generation.current) return;
       const items = readUpTo(page.items, savedMarker.current);
       if (top) {
-        // New activity: the first page again, with what was already scrolled to kept below it.
-        setState((current) => {
-          if (current.status !== "ready" || current.items.length <= items.length) {
-            nextMaxId.current = page.nextMaxId;
-            return { status: "ready", items, nextMaxId: page.nextMaxId };
-          }
-          const fresh = new Set(items.map((item) => item.id));
-          return { ...current, items: [...items, ...current.items.filter((item) => !fresh.has(item.id))] };
-        });
+        // New activity: the list starts again from the newest page. Pages read before could have a gap above them,
+        // and older read counts; reading them again by scrolling gives what the Pod has now.
+        nextMaxId.current = page.nextMaxId;
+        setState({ status: "ready", items, nextMaxId: page.nextMaxId });
         return;
       }
       nextMaxId.current = page.nextMaxId;
