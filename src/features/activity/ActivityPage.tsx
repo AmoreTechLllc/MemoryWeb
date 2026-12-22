@@ -9,7 +9,7 @@ import { followRequests, useFollowRequests } from "../../lib/followRequests";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
-import { fetchActivity, markActivityRead, type ActivityKind, type LiveActivityItem } from "../../lib/api/activity";
+import { ACTIVITY_CHANGED_EVENT, fetchActivity, markActivityRead, type ActivityKind, type LiveActivityItem } from "../../lib/api/activity";
 
 type Section = "Today" | "This week" | "Earlier";
 type Person = { name: string; handle: string | null; src?: string };
@@ -196,15 +196,29 @@ function useLiveActivity(accountId: number | null) {
   // counts from before; whatever the marker covers is read.
   const savedMarker = useRef<bigint>(0n);
 
-  const load = useCallback(async (more: boolean) => {
-    if (accountId === null || busy.current || (more && !nextMaxId.current)) return;
+  // A live change that came while a page was loading: read the top again once that load is done.
+  const changedMeanwhile = useRef(false);
+
+  const load = useCallback(async (more: boolean, top = false) => {
+    if (accountId === null || (more && !nextMaxId.current)) return;
+    if (busy.current) {
+      if (top) changedMeanwhile.current = true;
+      return;
+    }
     const asked = generation.current;
     busy.current = true;
     try {
       const page = await fetchActivity(more ? nextMaxId.current : null);
       if (asked !== generation.current) return;
-      nextMaxId.current = page.nextMaxId;
       const items = readUpTo(page.items, savedMarker.current);
+      if (top) {
+        // New activity: the list starts again from the newest page. Pages read before could have a gap above them,
+        // and older read counts; reading them again by scrolling gives what the Pod has now.
+        nextMaxId.current = page.nextMaxId;
+        setState({ status: "ready", items, nextMaxId: page.nextMaxId });
+        return;
+      }
+      nextMaxId.current = page.nextMaxId;
       setState((current) => ({ status: "ready", items: more ? mergePage(current.items, items) : items, nextMaxId: page.nextMaxId }));
     } catch (error) {
       if (asked !== generation.current) return;
@@ -213,9 +227,23 @@ function useLiveActivity(accountId: number | null) {
       // A page after the first that fails leaves what is shown; the next scroll tries again.
       setState((current) => (more && current.status === "ready" ? current : { status, items: [], nextMaxId: null, error: error instanceof Error ? error.message : undefined }));
     } finally {
-      if (asked === generation.current) busy.current = false;
+      if (asked === generation.current) {
+        busy.current = false;
+        if (changedMeanwhile.current) {
+          changedMeanwhile.current = false;
+          void load(false, true);
+        }
+      }
     }
   }, [accountId]);
+
+  // Live word from the Pod that something changed: read the top again.
+  useEffect(() => {
+    if (accountId === null) return;
+    const onChange = () => void load(false, true);
+    window.addEventListener(ACTIVITY_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(ACTIVITY_CHANGED_EVENT, onChange);
+  }, [accountId, load]);
 
   useEffect(() => {
     if (accountId === null) return;
