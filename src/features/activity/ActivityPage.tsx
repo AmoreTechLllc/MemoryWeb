@@ -270,7 +270,10 @@ export default function ActivityPage() {
   const read = readState.account === accountId ? readState.rows : {};
   const markRowsRead = (rows: ActivityRow[]) =>
     setReadState((current) => ({ account: accountId, rows: { ...(current.account === accountId ? current.rows : {}), ...Object.fromEntries(rows.map((row) => [row.id, row.latestId])) } }));
+  // Filtered replies shown on this screen, by row, its newest notification and the warning shown: a new warning or a
+  // newer notification in the row covers it again.
   const [revealed, setRevealed] = useState<string[]>([]);
+  const revealKey = (row: ActivityRow) => `${accountId ?? ""} ${row.id} ${row.latestId} ${row.warning ?? ""}`;
   const [expanded, setExpanded] = useState<string[]>([]);
   const [following, setFollowing] = useState<string[]>(["Kenji Alvarez", "Theo Ruiz"]);
   const { states: requestStates, pending: pendingRequests } = useFollowRequests();
@@ -351,7 +354,7 @@ export default function ActivityPage() {
             const isExpanded = expanded.includes(row.id);
             const total = Math.max(row.total, row.people.length);
             const others = total - 1;
-            const hidden = Boolean(row.warning) && !revealed.includes(row.id);
+            const hidden = Boolean(row.warning) && !revealed.includes(revealKey(row));
             const kindColor = row.kind === "reply" || row.kind === "quote" || row.kind === "mention" ? "text-ink2" : row.kind === "repost" || row.kind === "accepted" ? "text-[#43815f]" : "text-accent";
             return <article key={row.id} onClick={() => openActivity(row)} className="flex cursor-pointer items-start gap-2 border-b border-hair bg-surface py-3 pl-0 pr-5">
               <div className="flex w-5.5 flex-none justify-center pt-3"><span className={`h-1.75 w-1.75 rounded-full ${row.unread && read[row.id] !== row.latestId ? "bg-accent" : "bg-transparent"}`}/></div>
@@ -373,7 +376,7 @@ export default function ActivityPage() {
 
                 <p className="text-[13.5px] leading-[1.4] text-ink"><strong className="font-bold">{row.people[0].name}</strong>{grouped && others > 0 ? ` and ${others} ${others === 1 ? "other" : "others"} ` : " "}{activityCopy[row.kind]} <span className="whitespace-nowrap font-mono text-[11px] text-ink2">· {row.when}</span></p>
                 {row.via && <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] leading-[1.4] text-ink2"><span>via {row.via.type}</span><button type="button" onClick={(event) => { event.stopPropagation(); go(row.via?.type === "Starter Pack" ? "/starter-packs/" : "/lists/"); }} className="flex min-h-11 items-center gap-1 font-semibold text-ink"><Icon name={row.via.type === "Starter Pack" ? "users-three" : "list-bullets"} size={14} className="text-accent"/>{row.via.name}</button></div>}
-                {hidden && <button type="button" onClick={(event) => { event.stopPropagation(); setRevealed((current) => [...current, row.id]); }} className="flex min-h-11 items-center gap-1.5 self-start text-[12.5px] font-semibold text-ink2"><Icon name="warning" size={14}/>Filtered: {row.warning} · Show</button>}
+                {hidden && <button type="button" onClick={(event) => { event.stopPropagation(); setRevealed((current) => [...current, revealKey(row)]); }} className="flex min-h-11 items-center gap-1.5 self-start text-[12.5px] font-semibold text-ink2"><Icon name="warning" size={14}/>Filtered: {row.warning} · Show</button>}
                 {row.reply && !hidden && <p className="font-serif text-[16px] leading-[1.35]">{row.reply}</p>}
                 {row.post && <p className="font-mono text-[11px] leading-[1.45] text-ink2">“{row.post}”</p>}
               </div>
