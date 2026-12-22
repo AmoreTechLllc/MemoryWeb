@@ -7,6 +7,9 @@ import { invalidateCurrentProfile, updateCurrentProfile } from "../../lib/api/pr
 import { markFeedsStale } from "../../lib/api/feed";
 import {
   completeOnboarding,
+  confirmEmailCode,
+  fetchOnboardingStatus,
+  sendEmailCode,
   fetchFollowSuggestions,
   followActor,
   saveOnboardingPreferences,
@@ -16,7 +19,7 @@ import {
   type OnboardingPreferences, fetchInterests, type Interest } from "../../lib/api/onboarding";
 import { useTheme } from "../../theme/themeContext";
 
-type Step = "cover" | "welcome" | "signin" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
+type Step = "cover" | "welcome" | "signin" | "verify" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
 
 // Paper makes and signs in Memory accounts only: one account on our Pod provider, with a WebID and
 // ActivityPub actor and an ATProto DID, so it reaches both networks.
@@ -120,6 +123,14 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   // Where the person goes once they answer the hashtag question: on from the interests step, or on from the feed step.
   const [tagConsentFrom, setTagConsentFrom] = useState<"interests" | "feed">("interests");
   const podCallbackHandled = useRef(false);
+  // The email code step: the masked address the code went to, what is running, and what the person sees.
+  const [code, setCode] = useState("");
+  const [codeEmail, setCodeEmail] = useState("");
+  const [codeBusy, setCodeBusy] = useState<"sending" | "checking" | null>(null);
+  const [codeError, setCodeError] = useState("");
+  const [codeNotice, setCodeNotice] = useState("");
+  const [emailConfirmed, setEmailConfirmed] = useState(false);
+  const codeStarted = useRef(false);
   // Preference saves run one after another, so a later choice is never overwritten by an earlier save.
   const preferenceSaves = useRef<Promise<unknown>>(Promise.resolve());
   const safetySaves = useRef<Promise<unknown>>(Promise.resolve());
@@ -172,14 +183,14 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         const label = session.user.atprotoHandle || session.user.name;
         setHandle(label);
         if (signup) {
-          // Back from the Pod's sign-up page: onboarding carries on from the profile for the new account.
+          // Back from the Pod's sign-up page: the new account confirms its email, then onboarding carries on.
           setMode("new");
           setSelectedInterests(draft?.interests ?? []);
           setLanguage(draft?.language ?? "English");
           setSelectedRegions(draft?.regions ?? []);
           setTagConsent(draft?.tagConsent ?? null);
           setName("");
-          setStep("profile");
+          setStep("verify");
         } else {
           setMode("in");
           setName(session.user.name || label);
@@ -222,6 +233,57 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   }, [step, mode, suggestionKey]);
 
   const errorText = (error: unknown, fallback: string) => error instanceof Error && error.message ? error.message : fallback;
+
+  // The Pod provider mails the code and records the address as proven; Memory passes both calls through.
+  const sendCode = (again: boolean) => {
+    setCodeBusy("sending");
+    setCodeError("");
+    setCodeNotice("");
+    sendEmailCode()
+      .then((result) => {
+        if (result.email) setCodeEmail(result.email);
+        if (result.verified) { setEmailConfirmed(true); setStep("profile"); return; }
+        if (again) setCodeNotice(`We sent a new code${result.email ? ` to ${result.email}` : ""}.`);
+      })
+      .catch((error) => setCodeError(errorText(error, "We couldn’t send a code. Try again in a moment.")))
+      .finally(() => setCodeBusy(null));
+  };
+  const checkCode = (value: string) => {
+    if (value.length !== 6 || codeBusy || emailConfirmed) return;
+    setCodeBusy("checking");
+    setCodeError("");
+    setCodeNotice("");
+    confirmEmailCode(value)
+      .then((result) => {
+        if (!result.verified) { setCodeError("That code didn’t work. Check it, or send a new one."); return; }
+        setEmailConfirmed(true);
+        // Long enough to read "Email confirmed", as in the design.
+        window.setTimeout(() => setStep((current) => (current === "verify" ? "profile" : current)), 650);
+      })
+      .catch((error) => { setCode(""); setCodeError(errorText(error, "We couldn’t check the code. Try again.")); })
+      .finally(() => setCodeBusy(null));
+  };
+  const typeCode = (raw: string) => {
+    const value = raw.replace(/\D/g, "").slice(0, 6);
+    setCode(value);
+    if (codeError) setCodeError("");
+    if (value.length === 6) checkCode(value);
+  };
+
+  // Entering the code step sends one code, unless the address is already proven (a return visit, say).
+  useEffect(() => {
+    if (step !== "verify" || codeStarted.current) return;
+    codeStarted.current = true;
+    fetchOnboardingStatus()
+      .then((status) => {
+        if (status.email?.email) setCodeEmail(status.email.email);
+        if (status.email?.verified) { setEmailConfirmed(true); setStep("profile"); }
+        else sendCode(false);
+      })
+      .catch(() => sendCode(false));
+  // sendCode only reads setters, so the step is the one thing this waits on.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   const preferencesPayload = (): OnboardingPreferences => ({
     interests: selectedInterests,
@@ -368,11 +430,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   };
 
   const title: Partial<Record<Step, string>> = {
-    home: "Your home server", signin: "Welcome back", profile: "How should people know you?", interests: "What are you into?", feed: "Build your timeline",
+    home: "Your home server", signin: "Welcome back", verify: "Check your inbox", profile: "How should people know you?", interests: "What are you into?", feed: "Build your timeline",
     safety: "Curation and moderation", notify: "Stay in the loop", touches: "Finishing touches", done: mode === "new" ? `You’re all set${name ? `, ${name.trim().split(/\s+/)[0]}` : ""}.` : "You’re all set",
   };
   const description: Partial<Record<Step, string>> = {
     home: "It keeps your account and sets the rules. You can follow anyone on any server, and move later.", signin: "You sign in on your Pod’s own page, so Paper never sees your password.",
+    verify: `Enter the 6-digit code we sent to ${codeEmail || "your email"}.`,
     profile: "Your photo, header, name and bio make up your profile. Your name and handle appear next to everything you post.",
     interests: "Paper uses your topics, language and region to suggest people to follow.", feed: selectedInterests.length ? "People suggested for your interests. You can unfollow anyone later." : "Pick a few topics. Suggestions update as you go.",
     safety: "Decide what reaches you and who can reach you.", notify: "Choose what Paper may tell you about. Your phone asks for permission next.", touches: "Pick how Paper looks. You can change it later in Settings.",
@@ -382,6 +445,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const canContinue = () => {
     if (authBusy) return false;
     if (step === "profile") return name.trim().length > 0;
+    if (step === "verify") return code.length === 6 && !codeBusy && !emailConfirmed;
     return true;
   };
   const next = () => {
@@ -394,6 +458,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         else setStep("home");
         break;
       case "home": void startPodSignUp(); break;
+      case "verify": checkCode(code); break;
       case "profile": saveProfile(); setStep("feed"); break;
       case "feed":
         // Topics picked here get the same hashtag question as on the interests step.
@@ -415,18 +480,18 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     if (prior[step]) setStep(prior[step]!);
     else if (step === "done") setStep(mode === "new" ? "touches" : "signin");
   };
-  const hasBack = !["cover", "welcome", "done", "profile", "feed"].includes(step);
+  const hasBack = !["cover", "welcome", "done", "verify", "profile", "feed"].includes(step);
 
   const fieldClass = `h-[54px] w-full px-4 text-ink outline-none placeholder:text-ink2 focus:border-accent ${ios ? "rounded-[12px] border-0 bg-surface text-[17px]" : "rounded-[4px] border border-ink2 bg-transparent text-[16px]"}`;
   const choiceClass = "flex min-h-[62px] w-full items-center gap-3 rounded-[14px] border border-rule bg-surface px-4 text-left text-ink transition-colors active:bg-chip";
-  const primaryLabel = authBusy ? mode === "new" ? "Creating account…" : "Signing in…" : step === "signin" ? "Continue to your Pod" : step === "home" ? "Agree and create account" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
+  const primaryLabel = authBusy ? mode === "new" ? "Creating account…" : "Signing in…" : step === "signin" ? "Continue to your Pod" : step === "home" ? "Agree and create account" : step === "verify" ? codeBusy === "checking" ? "Checking…" : "Verify" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
   const systemFont = ios ? "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif" : "Roboto, system-ui, sans-serif";
   const titleStyle = { fontFamily: systemFont, fontSize: 32, lineHeight: 1.15, fontWeight: ios ? 700 : 400, letterSpacing: ios ? "0.01em" : "0", textAlign: ios ? "center" as const : "left" as const };
   const bodyStyle = { fontFamily: systemFont, fontSize: ios ? 17 : 16, lineHeight: 1.35, textAlign: ios ? "center" as const : "left" as const };
-  const headingIcons: Partial<Record<Step, string>> = { signin: "lock-key", profile: "user", interests: "sparkle", feed: "users", safety: "shield-check", notify: "bell", touches: "sparkle" };
-  const onboardingChapter = ["interests", "home"].includes(step) ? 0 : step === "profile" ? 1 : ["feed", "safety"].includes(step) ? 2 : 3;
+  const headingIcons: Partial<Record<Step, string>> = { signin: "lock-key", verify: "envelope-simple", profile: "user", interests: "sparkle", feed: "users", safety: "shield-check", notify: "bell", touches: "sparkle" };
+  const onboardingChapter = ["interests", "home"].includes(step) ? 0 : ["verify", "profile"].includes(step) ? 1 : ["feed", "safety"].includes(step) ? 2 : 3;
   const chapterNames = ["Home", "You", "Feed", "Ready"];
-  const chapterProgress: Partial<Record<Step, number>> = { interests: 1 / 2, home: 1, profile: 1, feed: 1 / 2, safety: 1, notify: 1 / 3, touches: 2 / 3, done: 1 };
+  const chapterProgress: Partial<Record<Step, number>> = { interests: 1 / 2, home: 1, verify: 1 / 2, profile: 1, feed: 1 / 2, safety: 1, notify: 1 / 3, touches: 2 / 3, done: 1 };
   const effectiveTheme: "light" | "dim" | "dark" = themePick === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dim" : "light") : themePick;
 
   return (
@@ -519,7 +584,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         <button type="button" onClick={finish} aria-label="Go to your timeline" className="mx-auto mt-6 grid h-[52px] w-[52px] flex-none place-items-center rounded-full border-0 bg-accent text-white shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--accent)_70%,transparent)] active:scale-[0.96]"><Icon name="arrow-right" size={21}/></button>
       </section> : <>
         <section className="flex-1 overflow-y-auto px-0 pb-5 pt-0">
-          {(step === "home" || step === "signin" || step === "profile" || step === "interests" || step === "feed" || step === "safety" || step === "notify" || step === "touches") && <div className={`mx-auto flex w-full max-w-[560px] flex-col px-6 ${ios ? "items-center pt-2 text-center" : "items-start pt-3 text-left"}`}>
+          {(step === "home" || step === "signin" || step === "verify" || step === "profile" || step === "interests" || step === "feed" || step === "safety" || step === "notify" || step === "touches") && <div className={`mx-auto flex w-full max-w-[560px] flex-col px-6 ${ios ? "items-center pt-2 text-center" : "items-start pt-3 text-left"}`}>
             {step === "home" && <span className="mb-[10px] grid h-[72px] w-[72px] place-items-center rounded-[17px] bg-accent font-serif text-[44px] font-semibold text-white">P</span>}
             {headingIcons[step] && <Icon name={headingIcons[step]!} size={ios ? 58 : 34} className="mb-[10px] text-accent"/>}
             {mode === "new" && <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">{chapterNames[onboardingChapter]} · {onboardingChapter + 1} of 4</span>}
@@ -542,6 +607,14 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               <button type="button" onClick={() => setLearnHomeOpen(true)} className="self-start px-4 py-1 text-[14px] text-accent"><Icon name="question" size={18} className="mr-2 inline-block"/>What’s a home server?</button>
               <p className="px-4 text-[12px] leading-[1.4] text-ink2">{authBusy ? "Opening your Pod’s sign-up page…" : "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."}</p>
               {authError && <p role="alert" className="px-4 text-left text-[13px] text-red-600">{authError}</p>}
+            </div>}
+            {step === "verify" && <div className="flex flex-col gap-[14px]">
+              <input value={code} onChange={(event) => typeCode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") checkCode(code); }} maxLength={6} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" placeholder="000000" aria-label="6-digit code" aria-invalid={codeError ? true : undefined} aria-describedby="email-code-help" disabled={emailConfirmed} className="h-[68px] w-full rounded-[14px] border-0 bg-surface text-center font-mono text-[30px] tracking-[0.42em] text-ink outline-none placeholder:text-ink2 focus:ring-2 focus:ring-accent" style={{ paddingLeft: "0.42em" }} />
+              {emailConfirmed && <span role="status" className="flex items-center justify-center gap-1.5 text-[14px]"><Icon name="check-circle" filled size={17} className={effectiveTheme === "light" ? "text-[#2f7d4f]" : "text-[#5fae7f]"}/>Email confirmed</span>}
+              {codeBusy === "sending" && <p role="status" className="text-center text-[13px] text-ink2">Sending your code…</p>}
+              {codeNotice && <p role="status" className="text-center text-[13px] text-ink2">{codeNotice}</p>}
+              {codeError && <p role="alert" className="text-center text-[13px] text-red-600">{codeError}</p>}
+              <p id="email-code-help" className="text-center text-[12px] leading-[1.4] text-ink2">No code after a minute? Check your spam folder, or send a new one.</p>
             </div>}
             {step === "signin" && <>
               <div className="flex min-h-[36px] items-center gap-[10px] px-1" aria-live="polite">
@@ -669,6 +742,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
           {<button type="button" onClick={next} disabled={!canContinue()} className={`h-10 rounded-full bg-accent text-white disabled:opacity-45 ${ios ? "min-w-[160px] px-8 text-[17px] font-semibold" : "px-6 text-[14px] font-medium"}`} aria-busy={authBusy}>{primaryLabel}</button>}
           {step === "signin" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Create an account instead</button>}
           {["interests", "feed"].includes(step) && <button type="button" onClick={next} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Skip</button>}
+          {step === "verify" && !emailConfirmed && <button type="button" onClick={() => { setCode(""); sendCode(true); }} disabled={codeBusy !== null} className={`min-h-10 text-accent disabled:opacity-45 ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Send a new code</button>}
           {step === "notify" && <button type="button" onClick={() => afterNotify(true)} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Not now</button>}
         </footer>
       </>}
