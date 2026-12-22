@@ -17,6 +17,8 @@ type Person = { name: string; handle: string | null; src?: string };
 // One row as the screen draws it, from Paper's samples (signed out) or the account's live activity (signed in).
 type ActivityRow = {
   id: string;
+  /** The newest notification in the row: a row read on this screen shows unread again once a newer one joins. */
+  latestId: string;
   section: Section;
   kind: ActivityKind;
   people: Person[];
@@ -120,6 +122,7 @@ function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
   const grouped = item.kind === "follow" || item.kind === "react" || item.kind === "repost";
   return {
     id: item.id,
+    latestId: item.latestId,
     section: sectionOf(at, now),
     kind: item.kind,
     people: item.people.map((person) => ({ name: person.name, handle: person.handle, src: person.avatarUrl ?? undefined })),
@@ -138,6 +141,7 @@ function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
 function sampleRow(item: SampleItem): ActivityRow {
   return {
     id: item.id,
+    latestId: item.id,
     section: item.section,
     kind: item.kind,
     people: item.people.map((name) => ({ name, handle: activityHandles[name] ?? null, src: designAvatar(name) })),
@@ -186,26 +190,33 @@ function useLiveActivity(accountId: number | null) {
   const [state, setState] = useState<LiveState>({ status: "loading", items: [], nextMaxId: null });
   const busy = useRef(false);
   const nextMaxId = useRef<string | null>(null);
+  // Bumped when the account changes: an answer for an earlier account is dropped, and doesn't hold up the new one.
+  const generation = useRef(0);
 
   const load = useCallback(async (more: boolean) => {
     if (accountId === null || busy.current || (more && !nextMaxId.current)) return;
+    const asked = generation.current;
     busy.current = true;
     try {
       const page = await fetchActivity(more ? nextMaxId.current : null);
+      if (asked !== generation.current) return;
       nextMaxId.current = page.nextMaxId;
       setState((current) => ({ status: "ready", items: more ? mergePage(current.items, page.items) : page.items, nextMaxId: page.nextMaxId }));
     } catch (error) {
+      if (asked !== generation.current) return;
       const status: LiveState["status"] = error instanceof MemoryApiRequestError && error.status === 401 ? "signed-out"
         : error instanceof MemoryApiRequestError && error.code === "POD_NOTIFICATIONS_UNAVAILABLE" ? "unavailable" : "error";
       // A page after the first that fails leaves what is shown; the next scroll tries again.
       setState((current) => (more && current.status === "ready" ? current : { status, items: [], nextMaxId: null, error: error instanceof Error ? error.message : undefined }));
     } finally {
-      busy.current = false;
+      if (asked === generation.current) busy.current = false;
     }
   }, [accountId]);
 
   useEffect(() => {
     if (accountId === null) return;
+    generation.current += 1;
+    busy.current = false;
     nextMaxId.current = null;
     setState({ status: "loading", items: [], nextMaxId: null });
     void load(false);
@@ -236,7 +247,11 @@ export default function ActivityPage() {
   const accountId = useSignedInUserId();
   const live = accountId !== null;
   const { state, setState, loadMore, refresh } = useLiveActivity(accountId);
-  const [read, setRead] = useState<string[]>([]);
+  // Rows read on this screen, by row and the newest notification it held then, for this account only.
+  const [readState, setReadState] = useState<{ account: number | null; rows: Record<string, string> }>({ account: accountId, rows: {} });
+  const read = readState.account === accountId ? readState.rows : {};
+  const markRowsRead = (rows: ActivityRow[]) =>
+    setReadState((current) => ({ account: accountId, rows: { ...(current.account === accountId ? current.rows : {}), ...Object.fromEntries(rows.map((row) => [row.id, row.latestId])) } }));
   const [revealed, setRevealed] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [following, setFollowing] = useState<string[]>(["Kenji Alvarez", "Theo Ruiz"]);
@@ -262,17 +277,17 @@ export default function ActivityPage() {
   const sections = (["Today", "This week", "Earlier"] as const).filter((section) => visibleRows.some((row) => row.section === section));
 
   const markAllRead = () => {
-    setRead(visibleRows.filter((row) => row.unread).map((row) => row.id));
+    markRowsRead(visibleRows.filter((row) => row.unread));
     if (!live || state.items.length === 0) return;
     // The Pod keeps one marker: read up to the newest notification shown.
     const newest = state.items.reduce((max, item) => (BigInt(item.latestId) > BigInt(max) ? item.latestId : max), state.items[0].latestId);
     markActivityRead(newest)
       .then(() => setState((current) => ({ ...current, items: current.items.map((item) => ({ ...item, unreadCount: 0 })) })))
-      .catch(() => setRead([]));
+      .catch(() => setReadState({ account: accountId, rows: {} }));
   };
 
   const openActivity = (row: ActivityRow) => {
-    setRead((current) => current.includes(row.id) ? current : [...current, row.id]);
+    markRowsRead([row]);
     row.open();
   };
 
@@ -315,7 +330,7 @@ export default function ActivityPage() {
             const hidden = Boolean(row.warning) && !revealed.includes(row.id);
             const kindColor = row.kind === "reply" || row.kind === "quote" || row.kind === "mention" ? "text-ink2" : row.kind === "repost" || row.kind === "accepted" ? "text-[#43815f]" : "text-accent";
             return <article key={row.id} onClick={() => openActivity(row)} className="flex cursor-pointer items-start gap-2 border-b border-hair bg-surface py-3 pl-0 pr-5">
-              <div className="flex w-5.5 flex-none justify-center pt-3"><span className={`h-1.75 w-1.75 rounded-full ${row.unread && !read.includes(row.id) ? "bg-accent" : "bg-transparent"}`}/></div>
+              <div className="flex w-5.5 flex-none justify-center pt-3"><span className={`h-1.75 w-1.75 rounded-full ${row.unread && read[row.id] !== row.latestId ? "bg-accent" : "bg-transparent"}`}/></div>
               <div className={`flex h-7.5 w-6.5 flex-none items-center justify-center ${kindColor}`}>
                 {row.emojiUrl ? <img src={row.emojiUrl} alt={row.emoji ?? ""} className="h-[17px] w-[17px] object-contain"/> : row.emoji ? <span className="text-[17px] leading-none">{row.emoji}</span> : <Icon name={activityIcon[row.kind]} size={18} filled={row.kind === "follow"}/>}
               </div>
