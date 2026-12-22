@@ -154,7 +154,8 @@ export default function HomePage() {
         </div>
       )}
 
-      {liveState?.status === "ready" && liveState.posts.length > 0 && (
+      {/* A failed pull to refresh shows here even when the list is empty, so "nothing here" never hides it. */}
+      {liveState?.status === "ready" && (liveState.posts.length > 0 || Boolean(liveState.moreError)) && (
         <div className="px-5 pb-4 pt-4 text-center">
           {liveState.loadingMore ? (
             <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">Loading more…</p>

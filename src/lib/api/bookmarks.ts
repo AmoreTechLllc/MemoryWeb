@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { apiRequest } from "./client";
 import { fetchThreadPage, rememberedPost } from "./feed";
-import { useSignedInUserId } from "./session";
+import { readApiSession, subscribeToSession, useSignedInUserId } from "./session";
 import type { Post } from "./types";
 
 /**
@@ -88,6 +88,23 @@ function load(accountId: number) {
     });
   loading = request;
   return request;
+}
+
+// Signed out (in this tab or another one): forget the account's list, so signing back in reads it afresh
+// and no decision is taken on what an earlier visit confirmed.
+if (typeof window !== "undefined") {
+  subscribeToSession(() => {
+    if (readApiSession() || loadedFor === null) return;
+    loadedFor = null;
+    generation += 1;
+    loading = null;
+    saved = new Map();
+    confirmed.clear();
+    latestAsk.clear();
+    earlyAsks.clear();
+    resolved.clear();
+    publish();
+  });
 }
 
 /** The signed-in account's saved live post addresses, newest first. Empty when signed out. */
