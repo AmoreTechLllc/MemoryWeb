@@ -19,7 +19,7 @@ type MemoryAppStatus = {
 /** The account whose approval prompt was set aside for this visit. */
 const APPROVAL_DISMISSED = "paper-memory-app-approval-dismissed";
 
-function safeApprovalUrl(value: unknown): string | null {
+export function safeApprovalUrl(value: unknown): string | null {
   if (typeof value !== "string" || !value || value.length > 4096) return null;
   try {
     const url = new URL(value);

@@ -9,6 +9,7 @@ import { posts } from "../../mocks/posts";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { toggleLiveBookmark, useLiveSavedPosts } from "../../lib/api/bookmarks";
 import type { Post } from "../../lib/api/types";
+import { moderationView } from "../../lib/moderationView";
 
 /** A saved post opens in the live thread screen when it came from the Memory API. */
 function savedPostPath(post: Post) {
@@ -248,14 +249,17 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         <div className="flex flex-col gap-[7px] px-1 pb-7 pt-4">
           <div className="px-[14px] pb-1.5 text-[15px] font-medium tracking-[-0.01em]">Bookmarks · {savedPosts.length} {savedPosts.length === 1 ? "post" : "posts"}</div>
           {savedPosts.map((post) => {
-            const image = post.images?.[0];
+            // A post behind a label, a warning or a sensitive veil shows no picture or text here, only its warning.
+            const gated = Boolean(post.cw) || post.sensitive === true || moderationView(post).cover !== null || moderationView(post).media !== null;
+            const image = gated ? undefined : post.images?.[0];
+            const preview = gated ? post.cw ?? "Hidden by your content settings" : post.text;
             return <article key={post.id} className="flex min-h-[70px] items-stretch overflow-hidden rounded-[14px] bg-chip">
               <button type="button" aria-label={`Open post by ${post.author.name}`} onClick={() => go(savedPostPath(post))} className="relative flex w-[24%] flex-none items-center justify-center overflow-hidden bg-surface">
                 {image ? <img src={image.src} alt={image.alt ?? ""} className="absolute inset-0 h-full w-full object-cover" /> : <Avatar name={post.author.name} src={post.author.avatar ?? designAvatar(post.author.name)} size={38} />}
               </button>
               <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-0.5 py-[9px] pl-4 pr-1.5">
                 <button type="button" onClick={() => go(`/profile/`)} className="max-w-full truncate border-0 bg-transparent p-0 text-left text-[12.5px] font-semibold text-accent">{post.author.name}</button>
-                <button type="button" onClick={() => go(savedPostPath(post))} className="line-clamp-2 max-w-full border-0 bg-transparent p-0 text-left font-serif text-[15.5px] font-bold leading-[1.25] tracking-[-0.012em]">{post.text}</button>
+                <button type="button" onClick={() => go(savedPostPath(post))} className="line-clamp-2 max-w-full border-0 bg-transparent p-0 text-left font-serif text-[15.5px] font-bold leading-[1.25] tracking-[-0.012em]">{preview}</button>
               </div>
               <button type="button" aria-label="Remove from saved" onClick={() => (post.live ? void toggleLiveBookmark(post) : toggleSaved(post.id))} className="my-auto mr-3 ml-2 grid h-9 w-9 flex-none place-items-center rounded-full bg-accent text-white"><Icon name="bookmark-simple" size={20} filled /></button>
             </article>;

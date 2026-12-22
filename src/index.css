@@ -463,6 +463,26 @@ body {
   }
 }
 
+/* Inline ||spoilers|| (design: Post.dc.html runs): hidden as an ink bar, open with a light accent wash. */
+@layer components {
+  .paper-spoiler {
+    border-radius: 3px;
+    padding: 0 2px;
+    cursor: pointer;
+    background: var(--ink);
+    color: transparent;
+    user-select: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .paper-spoiler-open {
+    background: color-mix(in oklab, var(--accent) 14%, transparent);
+    color: inherit;
+    user-select: auto;
+  }
+}
+
 /* Post bodies that arrived as HTML (remote ActivityPub posts), already sanitized to a small set of tags. */
 @layer components {
   .post-html {

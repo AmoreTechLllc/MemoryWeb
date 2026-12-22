@@ -15,6 +15,9 @@ import { feedErrorText } from "./useLiveFeed";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
+import { HideAgain, HideMediaAgain, LabelChip, LabelCover, LabelMediaVeil, LabelWhySheet, SpoilerBody } from "../../components/ContentLabels";
+import { useWarningDisplay } from "../../lib/contentLabelHooks";
+import { blursAuthor, moderationView } from "../../lib/moderationView";
 
 const REPLY_RELATIONSHIPS: Record<string, "mutual" | "following"> = {
   "Priya Raman": "mutual", "Leticia Gonzales": "mutual", "Wayne Tsai": "following", "Sam Idris": "following", "Kenji Alvarez": "following", "Theo Ruiz": "following",
@@ -28,9 +31,15 @@ type MoreReplies = {
 };
 
 function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreReplies }) {
-  const expandWarnings = useSettingEnabled("expand-cw");
-  const revealSpoilers = useSettingEnabled("reveal-spoilers");
-  const revealSensitiveMedia = useSettingEnabled("reveal-media");
+  const { expandWarnings, veilSensitive, revealSpoilers } = useWarningDisplay(post);
+  const revealSensitiveMedia = !veilSensitive;
+  // Opened directly, what would hide the post in a list covers it instead (Memory decides it for the thread).
+  const labelView = moderationView(post);
+  const [labelShown, setLabelShown] = useState(false);
+  const [labelMediaShown, setLabelMediaShown] = useState(false);
+  const [whyOpen, setWhyOpen] = useState(false);
+  const covered = Boolean(labelView.cover) && !labelShown;
+  const labelMedia = labelView.media && !labelMediaShown ? labelView.media : null;
   const altAlways = useSettingEnabled("alt-always", false);
   const summariesEnabled = useSettingEnabled("thread-summaries", true);
   const relationshipHighlight = useStoredSetting("paper-relationship-highlight", "border");
@@ -68,7 +77,9 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
       <article className="bg-surface px-5 pb-4 pt-4">
         {/* Author */}
         <div className="flex items-center gap-2.5">
-          <Avatar name={post.author.name} src={post.author.avatar} size={40} />
+          <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
+            <Avatar name={post.author.name} src={post.author.avatar} size={40} />
+          </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1">
               <span className="truncate text-[13px] font-bold">
@@ -90,8 +101,13 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
           <span className="font-mono text-[11px] text-ink2">{post.when}</span>
         </div>
 
+        {covered && labelView.cover && <LabelCover view={labelView.cover} labels={post.labels} inset="mx-0" onShow={() => setLabelShown(true)} onWhy={() => setWhyOpen(true)} />}
+        {!covered && (labelView.cover ? [labelView.cover.reason, ...labelView.chips] : labelView.chips).map((reason) => (
+          <LabelChip key={`${reason.kind}:${reason.labeler ?? ""}:${reason.label ?? ""}`} reason={reason} labels={post.labels} inset="mx-0" onClick={() => setWhyOpen(true)} />
+        ))}
+
         {/* Content warning */}
-        {post.cw && (
+        {!covered && post.cw && (
           <div className="mt-4">
             <div className="min-w-0">
               <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-[#d7a77e] bg-[#fbf2e9] px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-wider text-[#a65a2b] dark:border-[#795334] dark:bg-[#30241b] dark:text-[#e4ae7e]">
@@ -110,18 +126,22 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
           </div>
         )}
 
-        {revealed && (
+        {!covered && revealed && (
           <>
             {post.live?.html ? (
               // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-              <div
+              <SpoilerBody
+                text={post.text}
+                html={post.live.html}
+                inset="mx-0"
                 className="post-html mt-4 font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]"
-                dangerouslySetInnerHTML={{ __html: post.live.html }}
               />
             ) : (
-              <p className="mt-4 whitespace-pre-line font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]">
-                {post.text}
-              </p>
+              <SpoilerBody
+                text={post.text}
+                inset="mx-0"
+                className="mt-4 whitespace-pre-line font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]"
+              />
             )}
 
             {/* Pictures: one fills the width, several slide sideways */}
@@ -132,7 +152,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
               >
                 <div
                   className={`no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto ${
-                    mediaShown ? "" : "scale-110 blur-2xl"
+                    mediaShown && !labelMedia ? "" : "scale-110 blur-2xl"
                   }`}
                 >
                   {post.images.map((img, i) => (
@@ -145,7 +165,15 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
                   ))}
                 </div>
 
-                {!mediaShown && (
+                {labelMedia ? (
+                  <LabelMediaVeil view={labelMedia} labels={post.labels} onReveal={() => setLabelMediaShown(true)} />
+                ) : labelView.media && mediaShown ? (
+                  <HideMediaAgain onClick={() => setLabelMediaShown(false)} />
+                ) : mediaShown && post.sensitive && veilSensitive ? (
+                  <HideMediaAgain onClick={() => setMediaShown(false)} />
+                ) : null}
+
+                {!labelMedia && !mediaShown && (
                   <button
                     onClick={() => setMediaShown(true)}
                     className="absolute inset-0 grid place-items-center bg-black/30 text-white"
@@ -160,14 +188,14 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
                   </button>
                 )}
 
-                {mediaShown && post.kind === "video" && (
+                {mediaShown && !labelMedia && post.kind === "video" && (
                   <span className="pointer-events-none absolute inset-0 grid place-items-center">
                     <span className="grid h-14 w-14 place-items-center rounded-full bg-black/60 text-white">
                       <Icon name="play" size={32} filled />
                     </span>
                   </span>
                 )}
-                {mediaShown && post.alt && !altAlways && (
+                {mediaShown && !labelMedia && post.alt && !altAlways && (
                   <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white">
                     ALT
                   </span>
@@ -180,7 +208,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
             {post.audioEmbed && <div className={`mt-4 overflow-hidden rounded-2xl ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}><div className="flex items-center gap-3 p-3.5"><span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-accent/20"><Icon name="music-note" size={25}/></span><span className="min-w-0 flex-1"><span className="font-mono text-[10px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? "Spotify · Preview" : "Audio"}</span><span className="mt-1 block truncate font-serif text-[19px] font-semibold">{post.audioEmbed.title}</span><span className="block truncate text-[13px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</span><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></span><button type="button" aria-label={audioPlaying ? "Pause audio preview" : "Play audio preview"} onClick={() => setAudioPlaying((value) => !value)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-bg"><Icon name={audioPlaying ? "pause" : "play"} size={20} filled/></button></div><div className="mx-4 mb-3 h-1 rounded-full bg-rule"><span className={`block h-full rounded-full bg-accent ${audioPlaying ? "w-1/3" : "w-0"}`}/></div></div>}
 
             {/* Alt text, written out */}
-            {post.alt && (mediaShown || altAlways) && (
+            {post.alt && ((mediaShown && !labelMedia) || altAlways) && (
               <p className="mt-2 text-[13px] leading-[1.45] text-ink2">
                 <span className="mr-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-ink">
                   Alt
@@ -213,7 +241,9 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
           </>
         )}
 
-        {post.cw && revealed && (
+        {labelView.cover && labelShown && <HideAgain inset="mx-0" label="Hide post again" onClick={() => setLabelShown(false)} />}
+
+        {!covered && post.cw && revealed && (
           <button
             onClick={() => setRevealed(false)}
             className="mt-2 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-wider text-ink2"
@@ -321,14 +351,20 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
         </p>
       </section>
       {readerOpen && post.linkCard && <LinkReaderSheet link={post.linkCard} onClose={() => setReaderOpen(false)} />}
+      {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={post.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </>
   );
 }
 
 /** A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one. */
 function LiveReply({ reply }: { reply: Reply }) {
-  const expandWarnings = useSettingEnabled("expand-cw");
-  const revealSpoilers = useSettingEnabled("reveal-spoilers");
+  const { expandWarnings, veilSensitive, revealSpoilers } = useWarningDisplay(reply);
+  const labelView = moderationView(reply);
+  const [labelShown, setLabelShown] = useState(false);
+  const [labelMediaShown, setLabelMediaShown] = useState(false);
+  const [whyOpen, setWhyOpen] = useState(false);
+  const covered = Boolean(labelView.cover) && !labelShown;
+  const labelMedia = labelView.media && !labelMediaShown ? labelView.media : null;
   // The settings set where a reply starts and reveal it when switched on; Show less still hides it.
   const autoReveal = !reply.cw || expandWarnings || (reply.cwKind === "spoiler" && revealSpoilers);
   const [revealed, setRevealed] = useState(autoReveal);
@@ -337,8 +373,8 @@ function LiveReply({ reply }: { reply: Reply }) {
     setLastAutoReveal(autoReveal);
     setRevealed(autoReveal);
   }
-  const shown = revealed || !reply.cw;
-  const revealSensitiveMedia = useSettingEnabled("reveal-media");
+  const shown = !covered && (revealed || !reply.cw);
+  const revealSensitiveMedia = !veilSensitive;
   const [mediaShown, setMediaShown] = useState(!reply.sensitive || revealSensitiveMedia);
   const [lastRevealMedia, setLastRevealMedia] = useState(revealSensitiveMedia);
   if (revealSensitiveMedia !== lastRevealMedia) {
@@ -349,14 +385,20 @@ function LiveReply({ reply }: { reply: Reply }) {
   return (
     <div className="bg-surface px-5 py-3.5">
       <div className="flex items-center gap-[9px]">
-        <Avatar name={reply.who} src={reply.avatar} size={30} />
+        <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
+          <Avatar name={reply.who} src={reply.avatar} size={30} />
+        </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[12.5px] font-bold">{reply.who}</span>
           {reply.handle && <span className="block truncate font-mono text-[11px] leading-[1.35] text-ink2">{reply.handle}</span>}
         </span>
         <span className="font-mono text-[11px] text-ink2">{reply.when}</span>
       </div>
-      {reply.cw && (
+      {covered && labelView.cover && <LabelCover view={labelView.cover} labels={reply.labels} inset="mx-0" onShow={() => setLabelShown(true)} onWhy={() => setWhyOpen(true)} />}
+      {!covered && (labelView.cover ? [labelView.cover.reason, ...labelView.chips] : labelView.chips).map((reason) => (
+        <LabelChip key={`${reason.kind}:${reason.labeler ?? ""}:${reason.label ?? ""}`} reason={reason} labels={reply.labels} inset="mx-0" onClick={() => setWhyOpen(true)} />
+      ))}
+      {!covered && reply.cw && (
         <div className="mt-2.5 flex items-center gap-2">
           <span className="min-w-0 flex-1 text-[13px] text-ink2">{reply.cw}</span>
           <button type="button" aria-expanded={shown} onClick={() => setRevealed((value) => !value)} className="shrink-0 rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink">
@@ -366,9 +408,9 @@ function LiveReply({ reply }: { reply: Reply }) {
       )}
       {!shown ? null : reply.html ? (
         // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-        <div className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" dangerouslySetInnerHTML={{ __html: reply.html }} />
+        <SpoilerBody text={reply.text} html={reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       ) : (
-        <p className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]">{reply.text}</p>
+        <SpoilerBody text={reply.text} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       )}
       {shown && images.length > 0 && (
         <div className={`relative mt-2.5 grid gap-1 overflow-hidden rounded-xl ${images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
@@ -378,10 +420,12 @@ function LiveReply({ reply }: { reply: Reply }) {
               src={image.src}
               alt={image.alt ?? ""}
               loading="lazy"
-              className={`w-full object-cover ${images.length > 1 ? "aspect-square" : "max-h-[320px]"} ${mediaShown ? "" : "blur-[22px] saturate-[.7]"}`}
+              className={`w-full object-cover ${images.length > 1 ? "aspect-square" : "max-h-[320px]"} ${mediaShown && !labelMedia ? "" : "blur-[22px] saturate-[.7]"}`}
             />
           ))}
-          {!mediaShown ? (
+          {labelMedia ? (
+            <LabelMediaVeil view={labelMedia} labels={reply.labels} onReveal={() => setLabelMediaShown(true)} />
+          ) : !mediaShown ? (
             <button
               type="button"
               onClick={() => setMediaShown(true)}
@@ -394,17 +438,14 @@ function LiveReply({ reply }: { reply: Reply }) {
               <span className="font-mono text-[11px] uppercase tracking-[0.054em] text-white/80">tap to reveal</span>
             </button>
           ) : reply.sensitive && !revealSensitiveMedia ? (
-            <button
-              type="button"
-              aria-label="Hide media again"
-              onClick={() => setMediaShown(false)}
-              className="absolute left-[10px] top-[9px] flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full border border-white/[.24] bg-[rgba(12,11,9,.6)] p-0 text-[#fffefb]"
-            >
-              <Icon name="eye-slash" size={15} />
-            </button>
+            <HideMediaAgain onClick={() => setMediaShown(false)} />
+          ) : labelView.media ? (
+            <HideMediaAgain onClick={() => setLabelMediaShown(false)} />
           ) : null}
         </div>
       )}
+      {labelView.cover && labelShown && <HideAgain inset="mx-0" label="Hide reply again" onClick={() => setLabelShown(false)} />}
+      {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={reply.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </div>
   );
 }
@@ -573,7 +614,7 @@ function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
       {root ? (
         <ThreadBody
           // A warning that appears or changes on a fresh read starts the post over, collapsed again.
-          key={`${root.id}:${root.cw ?? ""}:${root.sensitive ? 1 : 0}`}
+          key={`${root.id}:${root.cw ?? ""}:${root.sensitive ? 1 : 0}:${root.moderation?.action ?? ""}`}
           post={{ ...root, thread: state.replies, replies: Math.max(state.replyCount, state.replies.length) }}
           moreReplies={{
             hasMore: Boolean(state.cursor),

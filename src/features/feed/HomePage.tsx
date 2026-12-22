@@ -145,7 +145,7 @@ export default function HomePage() {
           {list.map(({ post: p, filter }) => (
             <PostCard
               // A warning or sensitive mark that appears or changes on a refresh starts the card over, collapsed.
-              key={`${p.id}:${p.cw ?? ""}:${p.sensitive ? 1 : 0}`}
+              key={`${p.id}:${p.cw ?? ""}:${p.sensitive ? 1 : 0}:${p.moderation?.action ?? ""}`}
               post={p}
               keywordFilter={filter}
               onOpen={() => openPost(p)}

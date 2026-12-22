@@ -5,7 +5,7 @@ import Icon from "../../components/ui/Icon";
 import PageHeader from "../../components/Pageheader";
 import PostCard from "../../components/PostCard";
 import Screen from "../../components/Screen";
-import { go, goBack } from "../../lib/nav";
+import { go } from "../../lib/nav";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { useLiveSavedPosts } from "../../lib/api/bookmarks";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
@@ -13,13 +13,15 @@ import { readKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { usePodModeration } from "../../lib/api/moderation";
 import { usePodModerationLists } from "../../lib/api/moderationLists";
 import { PodModerationListEditor, PodModerationListsOverview } from "./PodModerationLists";
+import { ContentFilterRows, PodLabelsNotice, WarningsMediaRows } from "./ContentLabelSettings";
+import { useContentLabelSettings } from "../../lib/api/contentLabels";
 import type { Post } from "../../lib/api/types";
 import { posts } from "../../mocks/posts";
 import { designAvatar, designFavicon } from "../../lib/designAssets";
 import { getPlatform } from "../../lib/platform";
 import { useTheme } from "../../theme/themeContext";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource, toggleLivePulseSourceVisibility } from "../../lib/livePulse";
-import { notifySettingsChanged, useStoredSetting } from "../../lib/settings";
+import { notifySettingsChanged } from "../../lib/settings";
 
 function PageFrame({ title, children, onBack }: { title: string; children: ReactNode; onBack?: () => void }) {
   return (
@@ -101,15 +103,6 @@ function readStoredStringSet(key: string, fallback: string[]) {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
     return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function readStoredRecord<T extends Record<string, string>>(key: string, fallback: T): T {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
-    return value && typeof value === "object" && !Array.isArray(value) ? value as T : fallback;
   } catch {
     return fallback;
   }
@@ -327,111 +320,6 @@ function ReaderSettingsPage({ onBack, settings, toggleSetting }: { onBack: () =>
   </SettingsOverlay>;
 }
 
-export function LabelersPage() {
-  const ios = getPlatform() === "ios";
-  const adultContentEnabled = useStoredSetting("paper-adult-content", "off") === "on";
-  const labelers = [
-    { id: "paper", name: "Paper Moderation", handle: "@mod.paper.social", builtin: true, labels: ["spam", "impersonation", "graphic-media", "rude"] },
-    { id: "blacksky", name: "Blacksky Moderation", handle: "@blacksky.app", builtin: false, labels: ["rude", "impersonation"] },
-    { id: "artwatch", name: "Art Watch", handle: "@artwatch.bsky.social", builtin: false, labels: ["ai-generated", "spoiler"] },
-  ] as const;
-  const labelDefinitions = {
-    spam: { name: "Spam", description: "Unsolicited posts sent in bulk.", default: "hide" },
-    impersonation: { name: "Impersonation", description: "An account presenting itself as someone it is not.", default: "warn" },
-    "graphic-media": { name: "Graphic media", description: "Violent or bloody imagery.", default: "warn", adult: true },
-    rude: { name: "Rude", description: "Posts written to provoke or demean rather than argue.", default: "warn" },
-    "ai-generated": { name: "AI-generated", description: "Images or audio produced by a generative model.", default: "warn" },
-    spoiler: { name: "Spoiler", description: "Plot details for something released in the last month.", default: "warn" },
-  } as const;
-  const { values: subscribed, toggle: toggleSubscription } = useStoredSet("paper-subscribed-labelers", ["blacksky", "artwatch"]);
-  const [selectedId, setSelectedId] = useState<(typeof labelers)[number]["id"] | null>(null);
-  const [preferences, setPreferences] = useState<Record<string, "ignore" | "warn" | "hide">>(() => {
-    try {
-      const stored: unknown = JSON.parse(localStorage.getItem("paper-label-preferences") ?? "{}");
-      return stored && typeof stored === "object" ? stored as Record<string, "ignore" | "warn" | "hide"> : {};
-    } catch {
-      return {};
-    }
-  });
-  useEffect(() => {
-    try {
-      localStorage.setItem("paper-label-preferences", JSON.stringify(preferences));
-    } catch {
-      // Keep label preferences for this session when storage is unavailable.
-    }
-  }, [preferences]);
-  useEffect(() => {
-    const refresh = () => {
-      try {
-        const stored: unknown = JSON.parse(localStorage.getItem("paper-label-preferences") ?? "{}");
-        if (stored && typeof stored === "object" && !Array.isArray(stored)) setPreferences(stored as Record<string, "ignore" | "warn" | "hide">);
-      } catch { /* Keep the last in-memory preferences. */ }
-    };
-    window.addEventListener("paper-settings-change", refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener("paper-settings-change", refresh);
-      window.removeEventListener("storage", refresh);
-    };
-  }, []);
-
-  const selected = labelers.find((item) => item.id === selectedId);
-  const settingFor = (id: string) => id === "graphic-media" && !adultContentEnabled ? "hide" : preferences[id] ?? labelDefinitions[id as keyof typeof labelDefinitions].default;
-
-  return (
-    <Screen ownHeader>
-      <div aria-hidden="true" className={ios ? "h-12.5" : "h-8.5"} />
-      <header className="border-b border-rule bg-surface px-4.5 pb-3.25 pt-1.5">
-        <div className="relative flex h-8 items-center">
-          <button type="button" onClick={() => goBack("/settings/")} aria-label="Back" className="grid h-8 w-8 place-items-center rounded-full border border-rule bg-transparent"><Icon name="arrow-left" size={14} /></button>
-          <h1 className="pointer-events-none absolute inset-x-12 text-center font-serif text-[23px] font-semibold tracking-[-0.02em]">Labelers.</h1>
-        </div>
-      </header>
-      <p className="px-5 pb-3.5 pt-3.75 text-[12.5px] leading-normal text-ink2">Labelers annotate posts and accounts. You choose which ones apply to your feed, and what each of their labels does. Who you subscribe to stays private.</p>
-      <div className="border-y border-rule bg-surface">
-        {labelers.map((item) => {
-          const active = item.builtin || subscribed.includes(item.id);
-          const status = item.builtin ? "Always on" : active ? "Subscribed" : "Off";
-          return <button key={item.id} type="button" onClick={() => setSelectedId(item.id)} className="flex w-full items-center gap-3.25 border-t border-hair px-5 py-3.5 text-left first:border-t-0">
-            <span className="h-8.5 w-8.5 shrink-0 overflow-hidden rounded-[10px] border border-rule"><img src={designAvatar(item.handle)} alt="" width={34} height={34} className="h-full w-full object-cover" /></span>
-            <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium">{item.name}</span><span className="mt-0.5 block truncate font-mono text-[11px] text-ink2">{item.handle} · {item.labels.length} labels</span></span>
-            <span className={`shrink-0 font-mono text-[11px] uppercase tracking-[0.027em] ${active && !item.builtin ? "text-accent" : "text-ink2"}`}>{status}</span>
-            <Icon name="arrow-right" size={13} className="shrink-0 text-ink2" />
-          </button>;
-        })}
-      </div>
-      <p className="px-5 pb-10 pt-3.5 text-[11.5px] leading-normal text-ink2">Labeler slots: {1 + subscribed.length} of 20 used. Subscribing adds their labels to what you already see from Paper Moderation.</p>
-
-      {selected && <div className="fixed inset-0 z-10000 flex items-end justify-center bg-black/45 p-3.5 backdrop-blur-[3px]" onClick={() => setSelectedId(null)}>
-        <section role="dialog" aria-modal="true" aria-label={`${selected.name} details`} onClick={(event) => event.stopPropagation()} className="max-h-[88dvh] w-full max-w-md overflow-hidden rounded-[28px] border border-rule bg-surface shadow-2xl">
-          <div className="px-4.5 pb-1 pt-3.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">Labeler</div>
-          <div className="flex items-center gap-3 px-4.5 pb-3">
-            <div className="min-w-0 flex-1"><h2 className="text-[15px] font-semibold tracking-[-0.01em]">{selected.name}</h2><p className="mt-0.75 font-mono text-[11px] tracking-[0.023em] text-ink2">{selected.handle}</p></div>
-            {!selected.builtin && <button type="button" onClick={() => toggleSubscription(selected.id)} className={`rounded-full border px-3.5 py-1.75 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] ${subscribed.includes(selected.id) ? "border-rule bg-transparent text-ink2" : "border-accent bg-accent text-white"}`}>{subscribed.includes(selected.id) ? "Subscribed" : "Subscribe"}</button>}
-          </div>
-          {selected.builtin && <p className="px-4.5 pb-3 text-[11.5px] leading-normal text-ink2">Built in. This one cannot be switched off.</p>}
-          <div className="border-t border-hair px-4.5 pb-0.75 pt-2.75 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">Labels it applies</div>
-          <div className="max-h-[min(44vh,290px)] overflow-y-auto">
-            {selected.labels.map((id) => {
-              const definition = labelDefinitions[id];
-              const locked = "adult" in definition && definition.adult && !adultContentEnabled;
-              const value = settingFor(id);
-              return <article key={id} className="border-t border-hair px-4.5 py-3">
-                <div className="flex items-center gap-3.5">
-                  <div className="min-w-0 flex-1"><h3 className="text-[13.5px] font-semibold">{definition.name}</h3><p className="mt-0.75 text-[11px] leading-[1.45] text-ink2">{definition.description}</p></div>
-                  <div className="flex shrink-0 rounded-[10px] bg-chip p-0.75">{([ ["ignore", "Off"], ["warn", "Warn"], ["hide", "Hide"] ] as const).map(([option, label]) => <button key={option} type="button" disabled={locked} aria-pressed={value === option} onClick={() => setPreferences((current) => ({ ...current, [id]: option }))} className={`rounded-lg px-2.25 py-1.5 font-mono text-[10px] uppercase tracking-[0.036em] disabled:opacity-40 ${value === option ? "bg-surface text-ink shadow-sm" : "text-ink2"}`}>{label}</button>)}</div>
-                </div>
-                {locked && <p className="mt-1.75 font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">Needs adult content on</p>}
-              </article>;
-            })}
-          </div>
-          <div className="h-[max(env(safe-area-inset-bottom),12px)]" />
-        </section>
-      </div>}
-    </Screen>
-  );
-}
-
 /** Opens a post: a live one in the live thread screen, a sample one in the sample screen. */
 function openSavedPost(post: Post) {
   go(post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
@@ -589,6 +477,7 @@ export function SettingsPage() {
   const [moderationLists, setModerationLists] = useState(() => readStoredStringSet("paper-moderation-lists", ["Bad-faith replies", "Crypto spam ring"]));
   const [selectedModerationList, setSelectedModerationList] = useState<string | null>(null);
   const podLists = usePodModerationLists();
+  const contentLabels = useContentLabelSettings();
   const [mutedAccounts, setMutedAccounts] = useState(() => readStoredStringSet("paper-muted-accounts", ["@deshawn.bsky.social", "@bossett.social"]));
   const [blockedAccounts, setBlockedAccounts] = useState(() => readStoredStringSet("paper-blocked-accounts", ["@artwatch.bsky.social"]));
   // Signed in, blocks and mutes are the account's own, on its Pod; signed out, the screens keep their samples.
@@ -602,8 +491,6 @@ export function SettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening a list, not on every change to it
   }, [moderationDetail]);
   const [trustedSources, setTrustedSources] = useState(() => readStoredStringSet("paper-trusted-verification-sources", ["The Longshore Review", "Harbour Review"]));
-  const [adultContent, setAdultContent] = useState(() => localStorage.getItem("paper-adult-content") === "on");
-  const [labelPreferences, setLabelPreferences] = useState(() => readStoredRecord<Record<string, "ignore" | "warn" | "hide">>("paper-label-preferences", {}));
 
   useEffect(() => { document.documentElement.dataset.interfaceFont = font; }, [font]);
   useEffect(() => { document.documentElement.dataset.typeSize = localStorage.getItem("paper-type-size") ?? "default"; }, []);
@@ -644,18 +531,6 @@ export function SettingsPage() {
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Keep this session usable. */ }
     notifySettingsChanged();
   };
-  const chooseLabelPreference = (id: string, value: "ignore" | "warn" | "hide") => {
-    const next = { ...labelPreferences, [id]: value };
-    setLabelPreferences(next);
-    try { localStorage.setItem("paper-label-preferences", JSON.stringify(next)); } catch { /* Keep this session usable. */ }
-    notifySettingsChanged();
-  };
-  const chooseAdultContent = () => {
-    const next = !adultContent;
-    setAdultContent(next);
-    try { localStorage.setItem("paper-adult-content", next ? "on" : "off"); } catch { /* Keep this session usable. */ }
-    notifySettingsChanged();
-  };
   const switchRow = (id: string, title: string, hint: string) => {
     const on = enabled.includes(id);
     return <div key={id} className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{title}</div><div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2">{hint}</div></div><button type="button" role="switch" aria-checked={on} aria-label={title} onClick={() => toggle(id)} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${on ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm"/></button></div>;
@@ -670,14 +545,6 @@ export function SettingsPage() {
   const selectRelationship = (value: string) => persistChoice("paper-relationship-highlight", value, setRelationshipHighlight);
   const moderationTitles = { interaction: "Reply and quote defaults", lists: "Moderation lists", mutes: "Muted accounts", blocks: "Blocked accounts", verification: "Verification" } as const;
   const moderationDetailTitle = moderationDetail ? moderationTitles[moderationDetail] : "Moderation.";
-  const contentLabels = [
-    { id: "spam", label: "Spam", hint: "Unsolicited posts sent in bulk.", default: "hide" },
-    { id: "impersonation", label: "Impersonation", hint: "An account presenting itself as someone it is not.", default: "warn" },
-    { id: "graphic-media", label: "Graphic media", hint: "Violent or bloody imagery.", default: "warn", adult: true },
-    { id: "rude", label: "Rude", hint: "Posts written to provoke or demean rather than argue.", default: "warn" },
-    { id: "ai-generated", label: "AI-generated", hint: "Images or audio produced by a generative model.", default: "warn" },
-    { id: "spoiler", label: "Spoiler", hint: "Plot details for something released in the last month.", default: "warn" },
-  ] as const;
   const moderationActionRow = (name: string, detail: string, on: boolean, onClick: () => void, onLabel: string, offLabel: string) => <div key={name} className="flex items-center gap-3.5 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{name}</div><div className="mt-0.5 text-[11px] text-ink2">{detail}</div></div><button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold ${on ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>{on ? onLabel : offLabel}</button></div>;
 
   const moderationTools = [
@@ -732,16 +599,9 @@ export function SettingsPage() {
       {page === "moderation" && !moderationDetail && <>
         <div className="px-5 pb-1 pt-[15px] text-[12.5px] leading-[1.5] text-ink2">Three layers, in the order they apply: who can reach you, what you never want to see, and who else gets to label things on your behalf.</div>
         {section("Your own filters", moderationTools.map((tool) => <button key={tool.id} type="button" onClick={() => tool.id === "words" ? go("/settings/keyword-filters/") : setModerationDetail(tool.id)} className="flex w-full items-center gap-3.5 border-t border-hair px-5 py-3.5 text-left"><Icon name={tool.icon} size={19} className="shrink-0 text-ink2"/><span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium">{tool.label}</span><span className="mt-0.5 block text-[11.5px] leading-[1.4] text-ink2">{tool.hint}</span></span><span className="shrink-0 font-mono text-[11px] tracking-[0.027em] text-ink2">{tool.count}</span><Icon name="arrow-right" size={13} className="shrink-0 text-ink2"/></button>))}
-        {section("Warnings & media", [switchRow("expand-cw", "Expand content warnings by default", "Post bodies open on arrival. The caution chip stays."), switchRow("reveal-media", "Reveal sensitive media by default", "Skips the veil on other people’s photos, GIFs and video."), switchRow("reveal-spoilers", "Reveal hidden text automatically", "Inline spoilers arrive open. Whole-post warnings are unaffected."), switchRow("alt-always", "Always show alt text", "Descriptions print under every photo instead of sitting behind the ALT badge."), switchRow("alt-nag", "Warn me if I post without alt text", "The composer asks once before an undescribed image goes out.")])}
-        {section("Content filters", [
-          <div key="adult-content" className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">Adult content</div><div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2">Turn this on to choose how adult labels appear in your feed.</div></div><button type="button" role="switch" aria-checked={adultContent} aria-label="Adult content" onClick={chooseAdultContent} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${adultContent ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm"/></button></div>,
-          ...contentLabels.map((label) => {
-            const locked = "adult" in label && label.adult && !adultContent;
-            const value = locked ? "hide" : labelPreferences[label.id] ?? label.default;
-            return segmentedRow(label.label, locked ? "Hidden while adult content is off." : label.hint, [{ id: "ignore", label: "Off" }, { id: "warn", label: "Warn" }, { id: "hide", label: "Hide" }], value, (next) => chooseLabelPreference(label.id, next as "ignore" | "warn" | "hide"), locked);
-          }),
-          <p key="content-filter-note" className="border-t border-hair px-5 py-2.5 text-[11.5px] leading-[1.5] text-ink2">Warn keeps the post behind a cover you can open. Hide takes it out of the feed entirely.</p>,
-        ])}
+        {section("Warnings & media", [<WarningsMediaRows key="pod-warnings" localSwitch={switchRow}/>, switchRow("reveal-spoilers", "Reveal hidden text automatically", "Inline spoilers arrive open. Whole-post warnings are unaffected."), switchRow("alt-always", "Always show alt text", "Descriptions print under every photo instead of sitting behind the ALT badge."), switchRow("alt-nag", "Warn me if I post without alt text", "The composer asks once before an undescribed image goes out.")])}
+        <PodLabelsNotice pod={contentLabels} what="your content filters"/>
+        {section("Content filters", [<ContentFilterRows key="pod-content-filters"/>])}
         {section("Labelers", [openRow("Labelers", "Choose which labelers apply to your feed and what their labels do", () => go("/labelers/"))])}
       </>}
       {page === "moderation" && moderationDetail && <>
@@ -901,3 +761,5 @@ export function ConnectionsPage() {
     <p className="px-5 pb-8 pt-4 font-mono text-[10px] leading-[1.5] text-ink2">Activity stays on your device until LivePulse publishes it. Disconnecting a source removes its history from your profile straight away.</p>
   </PageFrame>;
 }
+
+export { LabelersPage } from "./ContentLabelSettings";
