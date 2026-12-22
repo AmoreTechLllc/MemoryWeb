@@ -21,6 +21,17 @@ function announce() {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+/**
+ * Turning push on, off and refreshing it run one after another, so a refresh that started before the switch was
+ * turned off can't subscribe this device again after it: each step checks what is wanted when its turn comes.
+ */
+let work: Promise<unknown> = Promise.resolve();
+function inTurn<T>(step: () => Promise<T>): Promise<T> {
+  const next = work.catch(() => undefined).then(step);
+  work = next.catch(() => undefined);
+  return next;
+}
+
 function standalone(): boolean {
   return window.matchMedia?.("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
 }
@@ -69,6 +80,7 @@ async function worker(): Promise<ServiceWorkerRegistration> {
 
 /** Subscribes this browser (with the Pod's key) and tells Memory, which asks the Pod for the account's kinds. */
 async function subscribeHere(): Promise<void> {
+  if (localStorage.getItem(WANTED_KEY) !== "on" || !readApiSession()) return;
   const registration = await worker();
   const { data } = await apiRequest<{ data: { publicKey: string } }>("activity/push/key");
   const key = keyBytes(data.publicKey);
@@ -101,7 +113,7 @@ export async function enablePush(): Promise<PushState> {
   localStorage.setItem(WANTED_KEY, "on");
   localStorage.setItem(ACCOUNT_KEY, String(readApiSession()?.user.id ?? ""));
   try {
-    await subscribeHere();
+    await inTurn(subscribeHere);
   } catch (error) {
     localStorage.setItem(WANTED_KEY, "off");
     announce();
@@ -116,6 +128,10 @@ export async function disablePush(): Promise<void> {
   localStorage.setItem(WANTED_KEY, "off");
   localStorage.removeItem(ACCOUNT_KEY);
   announce();
+  return inTurn(unsubscribeWithMemory);
+}
+
+async function unsubscribeWithMemory(): Promise<void> {
   if (!("serviceWorker" in navigator)) return;
   const registration = await navigator.serviceWorker.getRegistration("/");
   const subscription = await registration?.pushManager.getSubscription();
@@ -127,17 +143,29 @@ export async function disablePush(): Promise<void> {
 /** Sends this device's subscription again, so its pushes follow the account's choices (and a lost one comes back). */
 export async function refreshPush(): Promise<void> {
   if (pushState() !== "on" || !readApiSession()) return;
-  await subscribeHere();
+  await inTurn(subscribeHere);
 }
 
 export function fetchNotificationChoices() {
   return apiRequest<{ data: NotificationChoices }>("activity/choices").then((result) => result.data);
 }
 
-export async function saveNotificationChoices(choices: NotificationChoices): Promise<NotificationChoices> {
-  const result = await apiRequest<{ data: NotificationChoices }>("activity/choices", { method: "PUT", body: JSON.stringify(choices) });
-  await refreshPush().catch(() => undefined);
-  return result.data;
+let choiceSaves: Promise<unknown> = Promise.resolve();
+let choiceSeq = 0;
+
+/**
+ * Saves the choices after any earlier save, so the last switch touched is the one kept. Resolves to the saved
+ * choices, or null when a newer save was asked for meanwhile (its answer is the one to show).
+ */
+export function saveNotificationChoices(choices: NotificationChoices): Promise<NotificationChoices | null> {
+  const seq = ++choiceSeq;
+  const save = choiceSaves.catch(() => undefined).then(async () => {
+    const result = await apiRequest<{ data: NotificationChoices }>("activity/choices", { method: "PUT", body: JSON.stringify(choices) });
+    await refreshPush().catch(() => undefined);
+    return seq === choiceSeq ? result.data : null;
+  });
+  choiceSaves = save;
+  return save;
 }
 
 let started = false;
@@ -167,7 +195,11 @@ export function startPush() {
   });
   const check = () => {
     const account = readApiSession()?.user.id;
-    if (account === undefined) return;
+    if (account === undefined) {
+      // Signed out, or the session ended: this device stops getting the account's pushes.
+      if (localStorage.getItem(WANTED_KEY) === "on") void dropHere();
+      return;
+    }
     if (localStorage.getItem(WANTED_KEY) === "on" && localStorage.getItem(ACCOUNT_KEY) !== String(account)) {
       // Another account signed in here: pushes stop for the one that left, and this one turns them on itself.
       void dropHere();
@@ -185,7 +217,9 @@ export async function dropHere(): Promise<void> {
   localStorage.removeItem(ACCOUNT_KEY);
   announce();
   if (!("serviceWorker" in navigator)) return;
-  const registration = await navigator.serviceWorker.getRegistration("/").catch(() => undefined);
-  const subscription = await registration?.pushManager.getSubscription();
-  await subscription?.unsubscribe().catch(() => false);
+  return inTurn(async () => {
+    const registration = await navigator.serviceWorker.getRegistration("/").catch(() => undefined);
+    const subscription = await registration?.pushManager.getSubscription();
+    await subscription?.unsubscribe().catch(() => false);
+  });
 }

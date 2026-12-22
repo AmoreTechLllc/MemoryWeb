@@ -60,10 +60,11 @@ export default function NotificationRows() {
     setChoices(next);
     setNotice("");
     if (!signedIn) return;
+    // Saves run in order; only the newest one's answer is shown, so an older save can't flip a switch back.
     saveNotificationChoices(next)
-      .then(setChoices)
+      .then((saved) => { if (saved) setChoices(saved); })
       .catch(() => {
-        setChoices(choices);
+        fetchNotificationChoices().then(setChoices).catch(() => undefined);
         setNotice("Your choice didn’t save. Try again in a moment.");
       });
   };
