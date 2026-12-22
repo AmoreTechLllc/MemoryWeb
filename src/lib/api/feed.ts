@@ -99,6 +99,17 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
   return { name: display, handle, avatar };
 }
 
+/**
+ * Who reposted, named the way a post's author is: the API's name where it has one, otherwise a handle made from
+ * the account's address (@damon_@flipboard.social), never the bare address.
+ */
+function reposterOf(actor: Raw): Author {
+  const actorId = str(actor.actorId);
+  const protocol = str(actor.sourceProtocol) === "atproto" || actorId.startsWith("did:") ? "atproto" : "activitypub";
+  const author = authorOf({ authorName: str(actor.displayName), authorWebId: actorId, authorAvatar: actor.avatar }, protocol);
+  return { ...author, name: author.name || "Someone" };
+}
+
 function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string } {
   const list = Array.isArray(item.media) ? item.media : [];
   const images: PostImage[] = [];
@@ -175,7 +186,7 @@ export function toPost(input: unknown): Post | null {
   const repostedByYou = item.viewerHasReposted === true || group?.viewerHasReposted === true;
   const firstActor = actors[0];
   const repostBy = group && count(group.count) > 0 && firstActor
-    ? { name: str(firstActor.displayName) || "Someone", handle: str(firstActor.actorId) }
+    ? reposterOf(firstActor)
     : repostedByYou && group
       ? { name: "You", handle: "", you: true }
       : undefined;
