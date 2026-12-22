@@ -8,7 +8,7 @@ import { go } from "../../lib/nav";
 import { followRequests, useFollowRequests } from "../../lib/followRequests";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { useSignedInUserId } from "../../lib/api/session";
+import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import { fetchActivity, markActivityRead, type ActivityKind, type LiveActivityItem } from "../../lib/api/activity";
 
 type Section = "Today" | "This week" | "Earlier";
@@ -281,9 +281,16 @@ export default function ActivityPage() {
     if (!live || state.items.length === 0) return;
     // The Pod keeps one marker: read up to the newest notification shown.
     const newest = state.items.reduce((max, item) => (BigInt(item.latestId) > BigInt(max) ? item.latestId : max), state.items[0].latestId);
+    const marked = BigInt(newest);
+    const askedFor = accountId;
     markActivityRead(newest)
-      .then(() => setState((current) => ({ ...current, items: current.items.map((item) => ({ ...item, unreadCount: 0 })) })))
-      .catch(() => setReadState({ account: accountId, rows: {} }));
+      .then(() => {
+        // Only what the marker covers is read, and only for the account that asked: a refresh in between can
+        // have brought newer notifications, and the account can have changed.
+        if ((readApiSession()?.user.id ?? null) !== askedFor) return;
+        setState((current) => ({ ...current, items: current.items.map((item) => (BigInt(item.latestId) <= marked ? { ...item, unreadCount: 0 } : item)) }));
+      })
+      .catch(() => setReadState({ account: askedFor, rows: {} }));
   };
 
   const openActivity = (row: ActivityRow) => {

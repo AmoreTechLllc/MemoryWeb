@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { apiRequest } from "./client";
-import { subscribeToSession, useSignedInUserId } from "./session";
+import { readApiSession, subscribeToSession, useSignedInUserId } from "./session";
 
 /** What Activity shows, from the notification list the account's Pod keeps for both protocols. */
 export type ActivityKind = "react" | "reply" | "follow" | "accepted" | "quote" | "repost" | "mention";
@@ -52,8 +52,9 @@ export async function markActivityRead(lastReadId?: string) {
 
 const POLL_MS = 60_000;
 
-// One reader of the unread count for every bell on screen: started by the first, stopped with the last.
-let badgeValue: string | undefined;
+// One reader of the unread count for every bell on screen: started by the first, stopped with the last. The count
+// is kept with the account it was read for, so another account's count never shows.
+let badgeState: { account: number | null; value: string | undefined } = { account: null, value: undefined };
 const badgeListeners = new Set<() => void>();
 let stopBadge: (() => void) | null = null;
 
@@ -61,10 +62,13 @@ function startBadge() {
   let stopped = false;
   const read = () => {
     if (document.visibilityState !== "visible") return;
+    const account = readApiSession()?.user.id ?? null;
+    if (account === null) return;
     fetchUnreadActivity()
       .then(({ count, more }) => {
-        if (stopped) return;
-        badgeValue = count === 0 ? undefined : count > 99 || more ? "99+" : String(count);
+        // An answer for an account that is no longer signed in is dropped.
+        if (stopped || (readApiSession()?.user.id ?? null) !== account) return;
+        badgeState = { account, value: count === 0 ? undefined : count > 99 || more ? "99+" : String(count) };
         for (const listener of badgeListeners) listener();
       })
       .catch(() => { /* Keep the last count: the next tick reads again. */ });
@@ -76,7 +80,7 @@ function startBadge() {
   const unsubscribe = subscribeToSession(read);
   return () => {
     stopped = true;
-    badgeValue = undefined;
+    badgeState = { account: null, value: undefined };
     window.clearInterval(timer);
     document.removeEventListener("visibilitychange", read);
     window.removeEventListener(ACTIVITY_READ_EVENT, read);
@@ -105,6 +109,7 @@ const noSubscription = () => () => {};
 export function useActivityBadge(): string | undefined {
   const accountId = useSignedInUserId();
   // Signed out, nothing is read: the bell shows the sample count.
-  const badge = useSyncExternalStore(accountId === null ? noSubscription : subscribeToBadge, () => badgeValue);
-  return accountId === null ? "3" : badge;
+  const state = useSyncExternalStore(accountId === null ? noSubscription : subscribeToBadge, () => badgeState);
+  if (accountId === null) return "3";
+  return state.account === accountId ? state.value : undefined;
 }
