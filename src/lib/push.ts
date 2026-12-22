@@ -51,8 +51,16 @@ export function pushState(): PushState {
 export function usePushState(): PushState {
   return useSyncExternalStore(
     (onChange) => {
+      // A change in another tab arrives as a storage event (the custom event reaches this tab only).
+      const onStorage = (event: StorageEvent) => {
+        if (event.key === null || event.key === WANTED_KEY || event.key === ACCOUNT_KEY) onChange();
+      };
       window.addEventListener(CHANGE_EVENT, onChange);
-      return () => window.removeEventListener(CHANGE_EVENT, onChange);
+      window.addEventListener("storage", onStorage);
+      return () => {
+        window.removeEventListener(CHANGE_EVENT, onChange);
+        window.removeEventListener("storage", onStorage);
+      };
     },
     pushState,
   );
@@ -201,8 +209,16 @@ export function startPush() {
   navigator.serviceWorker.addEventListener("message", (event) => {
     if ((event.data as { type?: unknown })?.type === "paper-open") open((event.data as { open?: unknown }).open);
   });
+  let expiry: number | undefined;
   const check = () => {
-    const account = readApiSession()?.user.id;
+    const session = readApiSession();
+    const account = session?.user.id;
+    // Looked at again the moment the session runs out, even with nothing else happening in this tab.
+    window.clearTimeout(expiry);
+    if (session) {
+      const left = Date.parse(session.expiresAt) - Date.now();
+      expiry = window.setTimeout(check, Math.min(Math.max(left + 1000, 1000), 2_000_000_000));
+    }
     if (account === undefined) {
       // Signed out, or the session ended: this device stops getting the account's pushes (also a subscription
       // left from a try that failed).
