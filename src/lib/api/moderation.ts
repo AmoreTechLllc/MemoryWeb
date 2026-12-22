@@ -74,6 +74,11 @@ export function fetchModeratedAccounts(): Promise<Lists> {
   return request;
 }
 
+/** A change was made: a read started before it may answer with the old list, so later reads start afresh. */
+function forgetReadInFlight() {
+  inFlight = null;
+}
+
 export function removeModeration(action: ModerationAction, id: string) {
   const query = new URLSearchParams({ action, id });
   return apiRequest<unknown>(`at/moderation/author?${query.toString()}`, { method: "DELETE" });
@@ -109,11 +114,15 @@ export function usePodModeration(action: ModerationAction) {
   const [owner, setOwner] = useState<number | null>(null);
 
   // Reads the list for one account; `keep` holds rows switched off on screen, which stay until it is left.
+  // A read in flight: rows can't be changed meanwhile, or its older answer could undo the change on screen.
+  const [reading, setReading] = useState(false);
   const read = useCallback((forUser: number, keep: Row[]) => {
     const mine = ++generation.current;
+    setReading(true);
     return fetchModeratedAccounts().then(
       (lists) => {
         if (mine !== generation.current) return;
+        setReading(false);
         const live = (action === "block" ? lists.blocks : lists.mutes).map((account) => ({ ...account, on: true }));
         const offKept = keep.filter((row) => !row.on && !live.some((item) => item.subjectId === row.subjectId));
         setOwner(forUser);
@@ -123,6 +132,7 @@ export function usePodModeration(action: ModerationAction) {
       },
       () => {
         if (mine !== generation.current) return false;
+        setReading(false);
         setStatus("error");
         return false;
       },
@@ -140,11 +150,13 @@ export function usePodModeration(action: ModerationAction) {
       generation.current += 1;
       return;
     }
-    void read(userId, []);
+    // Started from a timer, not the effect itself, so the read's own state changes happen outside the render.
+    const timer = setTimeout(() => { void read(userId, []); }, 0);
+    return () => clearTimeout(timer);
   }, [userId, read]);
 
   const toggle = useCallback(async (row: Row) => {
-    if (pending || userId === null || owner !== userId) return;
+    if (pending || reading || userId === null || owner !== userId) return;
     if (row.stale) {
       // Read the new entry first; Unmute or Unblock then works on it.
       setPending(row.subjectId);
@@ -158,6 +170,9 @@ export function usePodModeration(action: ModerationAction) {
     const stillSame = () => readApiSession()?.token === session;
     setPending(row.subjectId);
     setError(null);
+    // Any read still answering predates this change: drop its answer and don't share it with the next read.
+    generation.current += 1;
+    forgetReadInFlight();
     try {
       if (row.on) {
         await removeModeration(action, row.id);
@@ -183,7 +198,7 @@ export function usePodModeration(action: ModerationAction) {
     } finally {
       setPending(null);
     }
-  }, [action, load, owner, pending, rows, userId]);
+  }, [action, load, owner, pending, reading, rows, userId]);
 
   const shown = userId !== null && owner === userId ? rows : [];
   return {
@@ -192,6 +207,8 @@ export function usePodModeration(action: ModerationAction) {
     count: shown.filter((row) => row.on).length,
     status: userId === null ? "idle" : owner === userId ? status : status === "error" ? "error" : "loading",
     pending,
+    /** True while a read is answering, when rows can't be changed. */
+    busy: pending !== null || reading,
     error,
     toggle,
     /** A fresh read on opening the screen: accounts switched off on an earlier visit are gone. */
