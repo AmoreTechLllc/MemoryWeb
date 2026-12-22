@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
 import { beginPodSignIn, finishPodSignIn, isPodSignInCallback, leavePodSignInCallback } from "../../lib/api/auth";
-import { saveApiSession } from "../../lib/api/session";
+import { readApiSession, saveApiSession } from "../../lib/api/session";
+import { enablePush, pushState, refreshPush } from "../../lib/push";
 import { invalidateCurrentProfile, updateCurrentProfile } from "../../lib/api/profile";
 import { markFeedsStale } from "../../lib/api/feed";
 import { invalidateLabelSettings } from "../../lib/api/contentLabels";
@@ -105,6 +106,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [authError, setAuthError] = useState("");
   const [profileSyncStatus, setProfileSyncStatus] = useState<"saving" | "failed" | null>(null);
   const [notificationPrompt, setNotificationPrompt] = useState(false);
+  const [pushNotice, setPushNotice] = useState("");
   const [mode, setMode] = useState<"in" | "new">("in");
   const [handle, setHandle] = useState("");
   const [learnHomeOpen, setLearnHomeOpen] = useState(false);
@@ -362,13 +364,38 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     onComplete();
   };
   const turnNotificationsOff = () => setNotificationPrefs({ replies: false, followers: false, requests: false, likes: false });
-  const afterNotify = (off: boolean) => {
+  const afterNotify = (off: boolean, asking?: Promise<unknown>) => {
     const next = off ? { replies: false, followers: false, requests: false, likes: false } : notificationPrefs;
     if (off) turnNotificationsOff();
-    void savePreferencesInOrder({ ...preferencesPayload(), notifications: next })
+    const save = savePreferencesInOrder({ ...preferencesPayload(), notifications: next });
+    void save
       .then((saved) => setSaveNotice(saved?.hashtagsFollowed === false ? hashtagNotice : ""))
       .catch(() => setSaveNotice("Your notification choices didn’t save. You can set them again in Settings."));
+    // Once both are done, this device's pushes follow the choices just saved.
+    if (asking) void Promise.allSettled([asking, save]).then(() => refreshPush()).catch(() => undefined);
     setStep("touches");
+  };
+  // Signed in, the browser asks itself (it only does for a tap); signed out, the design's prompt shows.
+  const askForNotifications = () => {
+    if (!readApiSession()) {
+      setNotificationPrompt(true);
+      return;
+    }
+    const state = pushState();
+    if (state === "off" || state === "on") {
+      const asking = enablePush().then((result) => {
+        if (result === "denied") setPushNotice("Notifications are blocked for Paper in this browser. You can allow them in its settings.");
+        return result;
+      }).catch(() => setPushNotice("Notifications couldn’t be turned on. You can try again in Settings."));
+      afterNotify(false, asking);
+      return;
+    }
+    setPushNotice(state === "home-screen"
+      ? "To get notifications on iPhone or iPad, add Paper to your Home Screen, open it from there and turn them on in Settings."
+      : state === "denied"
+        ? "Notifications are blocked for Paper in this browser. You can allow them in its settings."
+        : "This browser can’t show notifications. Activity still lists everything.");
+    afterNotify(false);
   };
   const startCreate = () => {
     setMode("new"); setLearnHomeOpen(false);
@@ -473,7 +500,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         break;
       case "safety": saveChoices(true); setStep("notify"); break;
       case "notify":
-        if (Object.values(notificationPrefs).some(Boolean)) setNotificationPrompt(true);
+        if (Object.values(notificationPrefs).some(Boolean)) askForNotifications();
         else afterNotify(false);
         break;
       case "touches": setStep("done"); break;
@@ -598,6 +625,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
             <p className="mt-2 max-w-[320px] text-ink2" style={bodyStyle}>{description[step]}</p>
             {profileSyncStatus === "saving" && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">Your account is created. Saving your profile details…</p>}
             {saveNotice && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">{saveNotice}</p>}
+            {pushNotice && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">{pushNotice}</p>}
             {profileSyncStatus === "failed" && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">Your account is created, but your profile details didn’t save. You can add them from Edit profile.</p>}
           </div>}
 

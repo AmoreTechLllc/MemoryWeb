@@ -16,6 +16,8 @@ export function readApiSession(): MemoryApiSession | null {
     const session = JSON.parse(raw) as MemoryApiSession;
     if (!session.token || !session.expiresAt || Date.parse(session.expiresAt) <= Date.now()) {
       localStorage.removeItem(SESSION_KEY);
+      // Told after this read returns (it may run while React renders), so what follows the session sees it end.
+      setTimeout(announceSessionChange, 0);
       return null;
     }
     return session;
