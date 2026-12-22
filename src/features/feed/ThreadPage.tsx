@@ -483,28 +483,34 @@ function ThreadNotice({ title, detail, action }: { title: string; detail: string
 function useLiveThread(uri: string, accountId: number | null) {
   const [state, setState] = useState<LiveThreadState>(() => initialThreadState(uri));
   const inFlight = useRef(false);
+  // Every read of the first page (on open, the origin re-read, a pull to refresh) takes the next number, and
+  // only the newest one may answer, so an older read can't put back what a newer one replaced.
+  const firstPageAsk = useRef(0);
 
   useEffect(() => {
     if (accountId === null) return;
     let cancelled = false;
     let timer: number | undefined;
+    const ask = ++firstPageAsk.current;
     fetchThreadPage(uri)
       .then((page) => {
-        if (cancelled) return;
+        if (cancelled || firstPageAsk.current !== ask) return;
         setState((current) => withFirstPage(current, page));
         // The API asked the origin server for this thread; read it once more to show what came back.
         if (page.refreshing) {
           timer = window.setTimeout(() => {
+            if (cancelled || firstPageAsk.current !== ask) return;
+            const again = ++firstPageAsk.current;
             fetchThreadPage(uri)
-              .then((again) => {
-                if (!cancelled) setState((current) => withFirstPage(current, again));
+              .then((next) => {
+                if (!cancelled && firstPageAsk.current === again) setState((current) => withFirstPage(current, next));
               })
               .catch(() => undefined);
           }, ORIGIN_REFRESH_DELAY_MS);
         }
       })
       .catch((error: unknown) => {
-        if (!cancelled) setState((current) => threadError(current, error, "refresh"));
+        if (!cancelled && firstPageAsk.current === ask) setState((current) => threadError(current, error, "refresh"));
       });
     return () => {
       cancelled = true;
@@ -540,9 +546,14 @@ function useLiveThread(uri: string, accountId: number | null) {
     }
     inFlight.current = true;
     setState((current) => (current.status === "ready" ? { ...current, moreError: undefined, moreErrorFrom: undefined } : { ...current, status: "loading", error: undefined }));
+    const ask = ++firstPageAsk.current;
     fetchThreadPage(uri)
-      .then((page) => setState((current) => withFirstPage(current, page)))
-      .catch((error: unknown) => setState((current) => threadError(current, error, "refresh")))
+      .then((page) => {
+        if (firstPageAsk.current === ask) setState((current) => withFirstPage(current, page));
+      })
+      .catch((error: unknown) => {
+        if (firstPageAsk.current === ask) setState((current) => threadError(current, error, "refresh"));
+      })
       .finally(() => {
         inFlight.current = false;
         done?.();
