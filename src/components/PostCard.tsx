@@ -9,7 +9,7 @@ import { useSavedPost } from "../lib/savedPosts";
 import { useSettingEnabled } from "../lib/settings";
 import { go } from "../lib/nav";
 import { matchedKeywordFilter, type KeywordFilter } from "../lib/keywordFilters";
-import { blursAuthor, moderationView } from "../lib/moderationView";
+import { blursAuthor, moderationView, revealState } from "../lib/moderationView";
 import { HideAgain, HideMediaAgain, LabelChip, LabelCover, LabelMediaVeil, LabelWhySheet, SpoilerBody } from "./ContentLabels";
 import { useWarningDisplay } from "../lib/contentLabelHooks";
 
@@ -62,19 +62,19 @@ export default function PostCard({
   const [labelShown, setLabelShown] = useState(false);
   const [labelMediaShown, setLabelMediaShown] = useState(false);
   const [whyOpen, setWhyOpen] = useState(false);
-  const covered = Boolean(labelView.cover) && !labelShown;
   // Memory's noOverride without mediaLocked: nothing on the post opens (with mediaLocked only the media stays shut).
   const allLocked = labelView.locked;
-  const labelMedia = labelView.media && !labelMediaShown ? labelView.media : null;
   const altAlways = useSettingEnabled("alt-always", false);
   const [revealed, setRevealed] = useState(
     !post.cw ||
       expandWarnings ||
       (post.cwKind === "spoiler" && revealSpoilers),
   );
-  const [mediaShown, setMediaShown] = useState(
+  const [mediaTapped, setMediaShown] = useState(
     !post.sensitive || revealSensitiveMedia,
   );
+  // What is open now: an earlier tap never outlasts a lock a refresh brings.
+  const { labelOpen, covered, labelMedia, mediaOpen: mediaShown } = revealState(labelView, { label: labelShown, labelMedia: labelMediaShown, media: mediaTapped }, veilSensitive);
   const { saved, toggleSaved } = useSavedPost(post.id, post);
   // A live post the viewer already liked starts liked; its count already includes that like.
   const likedByYou = post.live?.likedByYou === true;
@@ -168,7 +168,7 @@ export default function PostCard({
   const veil = labelMedia ? labelVeil : !mediaShown ? (
     <button
       type="button"
-      onClick={() => { if (!allLocked) setMediaShown(true); }}
+      onClick={() => { if (!labelView.mediaLocked) setMediaShown(true); }}
       className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 border-0 bg-[rgba(12,11,9,.22)] p-0 backdrop-blur-[20px] backdrop-saturate-[.75]"
     >
       <span className="flex items-center gap-[7px] rounded-full border border-white/[.22] bg-[rgba(12,11,9,.66)] px-[14px] py-2 text-[12.5px] font-semibold text-[#fffefb]">
@@ -430,7 +430,7 @@ export default function PostCard({
         </>
       )}
 
-      {labelView.cover && labelShown && <HideAgain label="Hide post again" onClick={() => setLabelShown(false)} />}
+      {labelOpen && <HideAgain label="Hide post again" onClick={() => setLabelShown(false)} />}
 
       {!covered && post.cw && cwOpen && (
         <button

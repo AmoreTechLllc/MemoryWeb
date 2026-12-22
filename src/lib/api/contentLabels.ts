@@ -113,6 +113,18 @@ export function labelSetting(settings: ContentLabelSettings, label: string, labe
   return { value: definition?.defaultSetting ?? global?.defaultVisibility ?? "ignore", locked: false };
 }
 
+/**
+ * The change for picking a label setting. Dropping the account's own setting (null) only when what it would fall
+ * back to (the account-wide setting for a labeler's label, else the label's default) is the value picked; any
+ * other pick is saved as it is, so the saved setting is always the one chosen.
+ */
+export function labelChange(settings: ContentLabelSettings, labeler: string | null, label: string, next: LabelVisibility, definition?: { adultOnly?: boolean; defaultSetting?: LabelVisibility } | null): LabelSettingsChange {
+  const own = settings.labels.some((item) => item.labeler === labeler && item.label === label);
+  const without = { ...settings, labels: settings.labels.filter((item) => !(item.labeler === labeler && item.label === label)) };
+  const inherited = labelSetting(without, label, labeler, definition).value;
+  return { labels: [{ labeler, label, visibility: own && inherited === next ? null : next }] };
+}
+
 /** The settings with a change applied, as the Pod will have them: shown at once while the change is sent. */
 function applied(settings: ContentLabelSettings, change: LabelSettingsChange): ContentLabelSettings {
   let labels = settings.labels;

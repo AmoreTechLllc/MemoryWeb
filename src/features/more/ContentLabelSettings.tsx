@@ -11,14 +11,13 @@ import {
   MAX_LABELERS,
   isLabelerDid,
   labelDescription,
+  labelChange,
   labelName,
   labelSetting,
   shortDid,
   useContentLabelSettings,
   useLabelerDefinitions,
-  type ContentLabelSettings,
   type LabelDefinition,
-  type LabelVisibility,
   type PodLabeler,
 } from "../../lib/api/contentLabels";
 
@@ -27,12 +26,6 @@ import {
 // adult content's state: the owner turns it on or off on the Pod's own website.
 
 type Pod = ReturnType<typeof useContentLabelSettings>;
-
-/** The change for picking a label setting; picking the label's default drops the account's own setting. */
-function pick(settings: ContentLabelSettings, labeler: string | null, label: string, next: LabelVisibility, defaultSetting: LabelVisibility) {
-  const own = settings.labels.some((item) => item.labeler === labeler && item.label === label);
-  return { labels: [{ labeler, label, visibility: next === defaultSetting && own ? null : next }] };
-}
 
 /** Memory hasn't been allowed the account's moderation settings, the Pod didn't answer, or a change failed. */
 export function PodLabelsNotice({ pod, what = "your labelers and content filters" }: { pod: Pod; what?: string }) {
@@ -108,7 +101,7 @@ export function ContentFilterRows() {
             <div className="flex items-center gap-[7px]"><span className="text-[14.5px] font-medium">{name}</span>{item.adultOnly && <span className="rounded-full border border-rule px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">Adult</span>}</div>
             <div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2 [text-wrap:pretty]">{locked ? "Hidden while adult content is off." : labelDescription(item.label)}</div>
           </div>
-          <LabelSegments value={value} locked={locked} disabled={!settings || !pod.signedIn} label={name} onPick={(next) => { if (settings) void pod.change(pick(settings, null, item.label, next, item.defaultVisibility)); }}/>
+          <LabelSegments value={value} locked={locked} disabled={!settings || !pod.signedIn} label={name} onPick={(next) => { if (settings) void pod.change(labelChange(settings, null, item.label, next, { adultOnly: item.adultOnly, defaultSetting: item.defaultVisibility })); }}/>
         </div>
       </div>;
     })}
@@ -140,7 +133,7 @@ function LabelerSheet({ row, pod, definitions, status, onClose, onToggle }: { ro
           return <article key={definition.identifier} className="border-t border-hair px-4.5 py-3">
             <div className="flex items-center gap-3.5">
               <div className="min-w-0 flex-1"><h3 className="text-[13.5px] font-semibold">{labelTitle}</h3>{labelDescription(definition.identifier, definition) && <p className="mt-0.75 text-[11px] leading-[1.45] text-ink2 [text-wrap:pretty]">{labelDescription(definition.identifier, definition)}</p>}</div>
-              <LabelSegments value={setting.value} locked={setting.locked} disabled={!settings || !row.on || pod.saving} label={labelTitle} onPick={(next) => { if (settings) void pod.change(pick(settings, row.did, definition.identifier, next, definition.defaultSetting)); }}/>
+              <LabelSegments value={setting.value} locked={setting.locked} disabled={!settings || !row.on || pod.saving} label={labelTitle} onPick={(next) => { if (settings) void pod.change(labelChange(settings, row.did, definition.identifier, next, definition)); }}/>
             </div>
             {setting.locked && <p className="mt-1.75 font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">Needs adult content on</p>}
           </article>;

@@ -17,7 +17,7 @@ import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { HideAgain, HideMediaAgain, LabelChip, LabelCover, LabelMediaVeil, LabelWhySheet, SpoilerBody } from "../../components/ContentLabels";
 import { useWarningDisplay } from "../../lib/contentLabelHooks";
-import { blursAuthor, moderationView } from "../../lib/moderationView";
+import { blursAuthor, moderationView, revealState } from "../../lib/moderationView";
 
 const REPLY_RELATIONSHIPS: Record<string, "mutual" | "following"> = {
   "Priya Raman": "mutual", "Leticia Gonzales": "mutual", "Wayne Tsai": "following", "Sam Idris": "following", "Kenji Alvarez": "following", "Theo Ruiz": "following",
@@ -38,8 +38,6 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
   const [labelShown, setLabelShown] = useState(false);
   const [labelMediaShown, setLabelMediaShown] = useState(false);
   const [whyOpen, setWhyOpen] = useState(false);
-  const covered = Boolean(labelView.cover) && !labelShown;
-  const labelMedia = labelView.media && !labelMediaShown ? labelView.media : null;
   // Memory's noOverride without mediaLocked: nothing on the post opens (with mediaLocked only the media stays shut).
   const allLocked = labelView.locked;
   const altAlways = useSettingEnabled("alt-always", false);
@@ -49,7 +47,9 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
   const [readerOpen, setReaderOpen] = useState(false);
   const [revealed, setRevealed] = useState(!post.cw || expandWarnings || (post.cwKind === "spoiler" && revealSpoilers));
   const cwOpen = revealed && !(allLocked && post.cw);
-  const [mediaShown, setMediaShown] = useState(!post.sensitive || revealSensitiveMedia);
+  const [mediaTapped, setMediaShown] = useState(!post.sensitive || revealSensitiveMedia);
+  // What is open now: an earlier tap never outlasts a lock a refresh brings (the body isn't remounted for every change).
+  const { labelOpen, covered, labelMedia, mediaOpen: mediaShown } = revealState(labelView, { label: labelShown, labelMedia: labelMediaShown, media: mediaTapped }, veilSensitive);
   const { saved, toggleSaved } = useSavedPost(post.id, post);
   // A live post the viewer already liked starts liked; its count already includes that like.
   const likedByYou = post.live?.likedByYou === true;
@@ -178,7 +178,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
                 {!labelMedia && !mediaShown && (
                   <button
-                    onClick={() => { if (!allLocked) setMediaShown(true); }}
+                    onClick={() => { if (!labelView.mediaLocked) setMediaShown(true); }}
                     className="absolute inset-0 grid place-items-center bg-black/30 text-white"
                   >
                     <span className="rounded-2xl bg-black/60 px-4 py-2 text-center text-sm font-medium">
@@ -244,7 +244,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
           </>
         )}
 
-        {labelView.cover && labelShown && <HideAgain inset="mx-0" label="Hide post again" onClick={() => setLabelShown(false)} />}
+        {labelOpen && <HideAgain inset="mx-0" label="Hide post again" onClick={() => setLabelShown(false)} />}
 
         {!covered && post.cw && cwOpen && (
           <button
@@ -366,8 +366,6 @@ function LiveReply({ reply }: { reply: Reply }) {
   const [labelShown, setLabelShown] = useState(false);
   const [labelMediaShown, setLabelMediaShown] = useState(false);
   const [whyOpen, setWhyOpen] = useState(false);
-  const covered = Boolean(labelView.cover) && !labelShown;
-  const labelMedia = labelView.media && !labelMediaShown ? labelView.media : null;
   // Memory's noOverride without mediaLocked: nothing on the post opens (with mediaLocked only the media stays shut).
   const allLocked = labelView.locked;
   // The settings set where a reply starts and reveal it when switched on; Show less still hides it.
@@ -378,14 +376,16 @@ function LiveReply({ reply }: { reply: Reply }) {
     setLastAutoReveal(autoReveal);
     setRevealed(autoReveal);
   }
-  const shown = !covered && (!reply.cw || (revealed && !allLocked));
   const revealSensitiveMedia = !veilSensitive;
-  const [mediaShown, setMediaShown] = useState(!reply.sensitive || revealSensitiveMedia);
+  const [mediaTapped, setMediaShown] = useState(!reply.sensitive || revealSensitiveMedia);
   const [lastRevealMedia, setLastRevealMedia] = useState(revealSensitiveMedia);
   if (revealSensitiveMedia !== lastRevealMedia) {
     setLastRevealMedia(revealSensitiveMedia);
     if (revealSensitiveMedia) setMediaShown(true);
   }
+  // What is open now: an earlier tap never outlasts a lock a refresh brings.
+  const { labelOpen, covered, labelMedia, mediaOpen: mediaShown } = revealState(labelView, { label: labelShown, labelMedia: labelMediaShown, media: mediaTapped }, veilSensitive);
+  const shown = !covered && (!reply.cw || (revealed && !allLocked));
   const images = reply.images ?? [];
   return (
     <div className="bg-surface px-5 py-3.5">
@@ -433,7 +433,7 @@ function LiveReply({ reply }: { reply: Reply }) {
           ) : !mediaShown ? (
             <button
               type="button"
-              onClick={() => { if (!allLocked) setMediaShown(true); }}
+              onClick={() => { if (!labelView.mediaLocked) setMediaShown(true); }}
               className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 border-0 bg-[rgba(12,11,9,.22)] p-0"
             >
               <span className="flex items-center gap-[7px] rounded-full border border-white/[.22] bg-[rgba(12,11,9,.66)] px-[14px] py-2 text-[12.5px] font-semibold text-[#fffefb]">
@@ -449,7 +449,7 @@ function LiveReply({ reply }: { reply: Reply }) {
           ) : null}
         </div>
       )}
-      {labelView.cover && labelShown && <HideAgain inset="mx-0" label="Hide reply again" onClick={() => setLabelShown(false)} />}
+      {labelOpen && <HideAgain inset="mx-0" label="Hide reply again" onClick={() => setLabelShown(false)} />}
       {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={reply.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </div>
   );

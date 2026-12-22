@@ -3,7 +3,7 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import Icon from "./ui/Icon";
 import { go } from "../lib/nav";
 import { useSettingEnabled } from "../lib/settings";
-import { labelSetting, useContentLabelSettings, type LabelVisibility } from "../lib/api/contentLabels";
+import { labelChange, labelSetting, useContentLabelSettings, type LabelVisibility } from "../lib/api/contentLabels";
 import { useLabelText } from "../lib/contentLabelHooks";
 import type { ModerationReason, PostLabel } from "../lib/api/types";
 import { spoilerHtml, spoilerRuns, type LabelView } from "../lib/moderationView";
@@ -116,7 +116,7 @@ function WhyEntry({ reason, labels, onDone }: { reason: ModerationReason; labels
     {pod.signedIn && !fixed && <>
       <div className="flex items-center gap-3.5 border-t border-hair px-[18px] pb-1 pt-3">
         <div className="min-w-0 flex-1 text-[13.5px] font-medium text-ink">What this does for you</div>
-        <LabelSegments value={setting?.value ?? "warn"} locked={locked} disabled={!pod.settings || pod.saving} label={`${text.name}: what this does for you`} onPick={(next) => { void pod.change({ labels: [{ labeler: text.labeler, label: value, visibility: next }] }); }}/>
+        <LabelSegments value={setting?.value ?? "warn"} locked={locked} disabled={!pod.settings || pod.saving} label={`${text.name}: what this does for you`} onPick={(next) => { if (pod.settings) void pod.change(labelChange(pod.settings, text.labeler, value, next, text.definition ?? (reason.adultOnly ? { adultOnly: true } : null))); }}/>
       </div>
       {locked && <div className="px-[18px] pt-1.5 text-[11px] leading-[1.45] text-ink2">Adult content is off, so this label stays hidden.</div>}
       {locked && <AdultContentWebNote className="px-[18px] pt-1.5 !text-[11px]"/>}

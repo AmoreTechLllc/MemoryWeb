@@ -33,10 +33,12 @@ export type ModerationView = {
    * without mediaLocked). With mediaLocked only the media stays locked, and the rest opens as usual.
    */
   locked: boolean;
+  /** The post's media can't be revealed: Memory's noOverride, with or without mediaLocked. */
+  mediaLocked: boolean;
   labelsUnavailable: boolean;
 };
 
-const NONE: ModerationView = { cover: null, media: null, chips: [], labels: [], keyword: null, locked: false, labelsUnavailable: false };
+const NONE: ModerationView = { cover: null, media: null, chips: [], labels: [], keyword: null, locked: false, mediaLocked: false, labelsUnavailable: false };
 
 type Decision = NonNullable<ContentSafetyFields["moderation"]>;
 
@@ -59,6 +61,24 @@ function viewOf(reasons: ModerationReason[], decision: Decision, decisionLocks: 
   return { reason: shown, adultLocked, noOverride: locked.length > 0 || decisionLocks };
 }
 
+/**
+ * What a renderer shows, from the viewer's own reveal taps and the current decision. A lock always wins over an
+ * earlier tap: a refresh that locks a cover or media the viewer had opened closes it again, without a remount.
+ */
+export function revealState(view: ModerationView, taps: { label: boolean; labelMedia: boolean; media: boolean }, sensitiveVeiled: boolean) {
+  const labelOpen = taps.label && view.cover !== null && !view.cover.noOverride;
+  const labelMediaOpen = taps.labelMedia && view.media !== null && !view.media.noOverride;
+  return {
+    /** The label cover was opened and may still be. */
+    labelOpen,
+    covered: view.cover !== null && !labelOpen,
+    /** The label that still blurs the media, if any. */
+    labelMedia: view.media && !labelMediaOpen ? view.media : null,
+    /** Media marked sensitive is shown (always, when it isn't veiled): revealed, and not locked since. */
+    mediaOpen: taps.media && !(sensitiveVeiled && view.mediaLocked),
+  };
+}
+
 export function moderationView(post: ContentSafetyFields): ModerationView {
   const decision = post.moderation;
   if (!decision || decision.reasons.length === 0) return NONE;
@@ -76,6 +96,7 @@ export function moderationView(post: ContentSafetyFields): ModerationView {
     labels,
     keyword: keywordReason ? { action: keywordReason.action === "blur-media" ? "blur" : "warn", title: keywordReason.title ?? null } : null,
     locked,
+    mediaLocked: noOverride,
     labelsUnavailable: decision.labelsUnavailable === true,
   };
 }
