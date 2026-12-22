@@ -9,7 +9,7 @@ import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
 import type { Post, Reply } from "../../lib/api/types";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { fetchThreadPage, rememberedPost, type ThreadPage as ThreadPageData } from "../../lib/api/feed";
+import { FEEDS_STALE_EVENT, fetchThreadPage, rememberedPost, type ThreadPage as ThreadPageData } from "../../lib/api/feed";
 import { useSignedInUserId } from "../../lib/api/session";
 import { feedErrorText } from "./useLiveFeed";
 import { go, goBack } from "../../lib/nav";
@@ -40,12 +40,15 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
   const [whyOpen, setWhyOpen] = useState(false);
   const covered = Boolean(labelView.cover) && !labelShown;
   const labelMedia = labelView.media && !labelMediaShown ? labelView.media : null;
+  // Memory's noOverride without mediaLocked: nothing on the post opens (with mediaLocked only the media stays shut).
+  const allLocked = labelView.locked;
   const altAlways = useSettingEnabled("alt-always", false);
   const summariesEnabled = useSettingEnabled("thread-summaries", true);
   const relationshipHighlight = useStoredSetting("paper-relationship-highlight", "border");
   const readerLinks = useSettingEnabled("reader-links");
   const [readerOpen, setReaderOpen] = useState(false);
   const [revealed, setRevealed] = useState(!post.cw || expandWarnings || (post.cwKind === "spoiler" && revealSpoilers));
+  const cwOpen = revealed && !(allLocked && post.cw);
   const [mediaShown, setMediaShown] = useState(!post.sensitive || revealSensitiveMedia);
   const { saved, toggleSaved } = useSavedPost(post.id, post);
   // A live post the viewer already liked starts liked; its count already includes that like.
@@ -117,16 +120,16 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
               </div>
               <p className="text-sm font-medium">{post.cw}</p>
             </div>
-            <button
+            {!allLocked && <button
               onClick={() => setRevealed(!revealed)}
               className="mt-2 inline-flex rounded-lg border border-rule bg-surface px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink"
             >
               {revealed ? "Show less" : "Show more"}
-            </button>
+            </button>}
           </div>
         )}
 
-        {!covered && revealed && (
+        {!covered && cwOpen && (
           <>
             {post.live?.html ? (
               // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
@@ -175,7 +178,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
                 {!labelMedia && !mediaShown && (
                   <button
-                    onClick={() => setMediaShown(true)}
+                    onClick={() => { if (!allLocked) setMediaShown(true); }}
                     className="absolute inset-0 grid place-items-center bg-black/30 text-white"
                   >
                     <span className="rounded-2xl bg-black/60 px-4 py-2 text-center text-sm font-medium">
@@ -243,7 +246,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
         {labelView.cover && labelShown && <HideAgain inset="mx-0" label="Hide post again" onClick={() => setLabelShown(false)} />}
 
-        {!covered && post.cw && revealed && (
+        {!covered && post.cw && cwOpen && (
           <button
             onClick={() => setRevealed(false)}
             className="mt-2 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-wider text-ink2"
@@ -365,6 +368,8 @@ function LiveReply({ reply }: { reply: Reply }) {
   const [whyOpen, setWhyOpen] = useState(false);
   const covered = Boolean(labelView.cover) && !labelShown;
   const labelMedia = labelView.media && !labelMediaShown ? labelView.media : null;
+  // Memory's noOverride without mediaLocked: nothing on the post opens (with mediaLocked only the media stays shut).
+  const allLocked = labelView.locked;
   // The settings set where a reply starts and reveal it when switched on; Show less still hides it.
   const autoReveal = !reply.cw || expandWarnings || (reply.cwKind === "spoiler" && revealSpoilers);
   const [revealed, setRevealed] = useState(autoReveal);
@@ -373,7 +378,7 @@ function LiveReply({ reply }: { reply: Reply }) {
     setLastAutoReveal(autoReveal);
     setRevealed(autoReveal);
   }
-  const shown = !covered && (revealed || !reply.cw);
+  const shown = !covered && (!reply.cw || (revealed && !allLocked));
   const revealSensitiveMedia = !veilSensitive;
   const [mediaShown, setMediaShown] = useState(!reply.sensitive || revealSensitiveMedia);
   const [lastRevealMedia, setLastRevealMedia] = useState(revealSensitiveMedia);
@@ -401,9 +406,9 @@ function LiveReply({ reply }: { reply: Reply }) {
       {!covered && reply.cw && (
         <div className="mt-2.5 flex items-center gap-2">
           <span className="min-w-0 flex-1 text-[13px] text-ink2">{reply.cw}</span>
-          <button type="button" aria-expanded={shown} onClick={() => setRevealed((value) => !value)} className="shrink-0 rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink">
+          {!allLocked && <button type="button" aria-expanded={shown} onClick={() => setRevealed((value) => !value)} className="shrink-0 rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink">
             {shown ? "Show less" : "Show more"}
-          </button>
+          </button>}
         </div>
       )}
       {!shown ? null : reply.html ? (
@@ -428,7 +433,7 @@ function LiveReply({ reply }: { reply: Reply }) {
           ) : !mediaShown ? (
             <button
               type="button"
-              onClick={() => setMediaShown(true)}
+              onClick={() => { if (!allLocked) setMediaShown(true); }}
               className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 border-0 bg-[rgba(12,11,9,.22)] p-0"
             >
               <span className="flex items-center gap-[7px] rounded-full border border-white/[.22] bg-[rgba(12,11,9,.66)] px-[14px] py-2 text-[12.5px] font-semibold text-[#fffefb]">
@@ -527,9 +532,22 @@ function useLiveThread(uri: string, accountId: number | null) {
   // Every read of the first page (on open, the origin re-read, a pull to refresh) takes the next number, and
   // only the newest one may answer, so an older read can't put back what a newer one replaced.
   const firstPageAsk = useRef(0);
+  // What the thread shows changed under it (the viewer's label settings): read it again from its first page, and
+  // drop older pages, whose posts were decided with the old settings.
+  const [staleGeneration, setStaleGeneration] = useState(0);
+  useEffect(() => {
+    const onStale = () => {
+      setState((current) => ({ ...current, pages: 0, cursor: null }));
+      setStaleGeneration((generation) => generation + 1);
+    };
+    window.addEventListener(FEEDS_STALE_EVENT, onStale);
+    return () => window.removeEventListener(FEEDS_STALE_EVENT, onStale);
+  }, []);
 
   useEffect(() => {
     if (accountId === null) return;
+    // A marking reads the thread again: the cleanup below drops the answer asked for before it.
+    void staleGeneration;
     let cancelled = false;
     let timer: number | undefined;
     const ask = ++firstPageAsk.current;
@@ -557,7 +575,7 @@ function useLiveThread(uri: string, accountId: number | null) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [uri, accountId]);
+  }, [uri, accountId, staleGeneration]);
 
   const loadMore = useCallback(() => {
     if (inFlight.current || !state.cursor) return;

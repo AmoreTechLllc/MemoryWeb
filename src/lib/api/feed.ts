@@ -171,6 +171,7 @@ export function moderationOf(value: unknown): PostModeration | undefined {
     ...(raw.adultLocked === true ? { adultLocked: true } : {}),
     ...(raw.noOverride === true ? { noOverride: true } : {}),
     ...(raw.blurMedia === true ? { blurMedia: true } : {}),
+    ...(raw.mediaLocked === true ? { mediaLocked: true } : {}),
     ...(raw.labelsUnavailable === true ? { labelsUnavailable: true } : {}),
   };
 }

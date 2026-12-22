@@ -14,12 +14,13 @@ import { spoilerHtml, spoilerRuns, type LabelView } from "../lib/moderationView"
 const stop = (event: MouseEvent) => event.stopPropagation();
 
 /** Adult content can't be turned on here: a line with the Pod's own page for it. */
-export function AdultContentWebNote({ className = "" }: { className?: string }) {
+export function AdultContentWebNote({ className = "", tone = "page" }: { className?: string; tone?: "page" | "veil" }) {
   const { settings } = useContentLabelSettings();
   const url = settings?.settingsUrl ?? null;
   const host = url ? new URL(url).host : null;
-  return <p className={`text-[12.5px] leading-[1.45] text-ink2 [text-wrap:pretty] ${className}`}>
-    Adult content can only be turned on from the web{host ? <> at <a href={url ?? undefined} target="_blank" rel="noopener noreferrer" onClick={stop} className="font-medium text-accent-ico">{host}</a></> : ", on your Pod’s settings page"}. Once it’s on, it applies here too.
+  const colors = tone === "veil" ? ["text-[rgba(255,254,251,.72)]", "text-[#fffefb] underline underline-offset-2"] : ["text-ink2", "text-accent-ico"];
+  return <p className={`text-[12.5px] leading-[1.45] ${colors[0]} [text-wrap:pretty] ${className}`}>
+    Adult content can only be turned on from the web{host ? <> at <a href={url ?? undefined} target="_blank" rel="noopener noreferrer" onClick={stop} className={`font-medium ${colors[1]}`}>{host}</a></> : ", on your Pod’s settings page"}. Once it’s on, it applies here too.
   </p>;
 }
 
@@ -50,16 +51,20 @@ export function LabelChip({ reason, labels, onClick, inset = "mx-5" }: { reason:
   </button>;
 }
 
-/** The design's media veil for a label that blurs media: the label and who applied it; tap to reveal. */
+/**
+ * The design's media veil for a label that blurs media: the label and who applied it; tap to reveal. Locked (it
+ * can't be revealed here), it shows the lock, and for adult content the design's lock note and the Pod's page.
+ */
 export function LabelMediaVeil({ view, labels, onReveal }: { view: LabelView; labels?: PostLabel[]; onReveal: () => void }) {
   const text = useLabelText(view.reason, labels);
   const body = <>
     <span className="flex items-center gap-[7px] rounded-full border border-white/[.22] bg-[rgba(12,11,9,.62)] px-[13px] py-[7px] font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-[#fffefb]">
       <Icon name={view.noOverride ? "lock" : "eye-slash"} size={13}/>{text.name}
     </span>
-    <span className="font-mono text-[11px] tracking-[0.027em] text-[rgba(255,254,251,.72)]">{view.adultLocked ? "Adult content is off" : `Labeled by ${text.by}`}</span>
+    <span className="font-mono text-[11px] tracking-[0.027em] text-[rgba(255,254,251,.72)]">{view.adultLocked ? "Adult content is off, so this label stays hidden." : `Labeled by ${text.by}`}</span>
+    {view.adultLocked && <AdultContentWebNote tone="veil" className="max-w-[300px] !text-[11.5px]"/>}
   </>;
-  const cls = "absolute inset-0 z-[5] flex flex-col items-center justify-center gap-[9px] border-0 bg-[rgba(12,11,9,.18)] p-0 backdrop-blur-[22px] backdrop-saturate-[.8]";
+  const cls = "absolute inset-0 z-[5] flex flex-col items-center justify-center gap-[9px] border-0 bg-[rgba(12,11,9,.18)] px-4 py-0 text-center backdrop-blur-[22px] backdrop-saturate-[.8]";
   return view.noOverride
     ? <div onClick={stop} className={cls}>{body}</div>
     : <button type="button" onClick={(event) => { event.stopPropagation(); onReveal(); }} className={`${cls} cursor-pointer`}>{body}</button>;

@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { apiRequest, MemoryApiRequestError } from "./client";
+import { markFeedsStale } from "./feed";
 import { safeApprovalUrl } from "./memoryApp";
 import { readApiSession, subscribeToSession } from "./session";
 
@@ -232,9 +233,20 @@ export function ensureLabelSettings() {
   void reloadLabelSettings();
 }
 
+/** A change went through whose decisions loaded feeds and threads don't show yet. */
+let decisionsStale = false;
+
+/** Once the last queued change has answered, loaded feeds and threads read again, so posts follow the new settings. */
+function refreshDecisionsWhenDone(run: Promise<boolean>) {
+  if (changes !== run || !decisionsStale) return;
+  decisionsStale = false;
+  markFeedsStale();
+}
+
 /**
  * Sends one change to the Pod (changes go one after another) and shows it at once; the Pod's answer replaces it.
- * False when it didn't go through: the screen then shows what the Pod has.
+ * False when it didn't go through: the screen then shows what the Pod has. After the last change in a row goes
+ * through, loaded feeds and threads are read again, since Memory's decisions for their posts came from the old ones.
  */
 export function changeLabelSettings(change: LabelSettingsChange): Promise<boolean> {
   const session = token();
@@ -244,7 +256,7 @@ export function changeLabelSettings(change: LabelSettingsChange): Promise<boolea
   sequence += 1;
   reading = null;
   publish({ ...start, settings: applied(start.settings, change), saving: true, error: null });
-  const run = changes.catch(() => undefined).then(async () => {
+  const run: Promise<boolean> = changes.catch(() => undefined).then(async () => {
     if (token() !== session) return false;
     try {
       const answer = settingsOf(await apiRequest<unknown>("at/moderation/labels", { method: "PATCH", body: JSON.stringify(change) }));
@@ -253,6 +265,8 @@ export function changeLabelSettings(change: LabelSettingsChange): Promise<boolea
       sequence += 1;
       publish({ ...own(), ...(answer ? { settings: answer } : {}), status: "ready", saving: false, error: null, accessNeeded: null });
       if (!answer) void reloadLabelSettings();
+      decisionsStale = true;
+      refreshDecisionsWhenDone(run);
       return true;
     } catch (error) {
       if (token() !== session) return false;
@@ -260,6 +274,8 @@ export function changeLabelSettings(change: LabelSettingsChange): Promise<boolea
       publish({ ...own(), saving: false, ...failure, error: failure.accessNeeded ? null : `Your Pod didn't take the change. ${failure.error ?? ""}`.trim() });
       // What the Pod has now.
       void reloadLabelSettings({ keepError: true });
+      // An earlier change in the row may have gone through.
+      refreshDecisionsWhenDone(run);
       return false;
     }
   });

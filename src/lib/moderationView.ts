@@ -28,29 +28,54 @@ export type ModerationView = {
   labels: ModerationReason[];
   /** A warn or blur keyword filter Memory matched (Paper's own matcher may have matched it already). */
   keyword: { action: "warn" | "blur"; title: string | null } | null;
+  /**
+   * Nothing on the post opens: no cover, content warning or keyword filter, and no media (Memory's noOverride
+   * without mediaLocked). With mediaLocked only the media stays locked, and the rest opens as usual.
+   */
+  locked: boolean;
   labelsUnavailable: boolean;
 };
 
-const NONE: ModerationView = { cover: null, media: null, chips: [], labels: [], keyword: null, labelsUnavailable: false };
+const NONE: ModerationView = { cover: null, media: null, chips: [], labels: [], keyword: null, locked: false, labelsUnavailable: false };
 
-function viewOf(reason: ModerationReason, decision: NonNullable<ContentSafetyFields["moderation"]>): LabelView {
-  const adultLocked = decision.adultLocked === true && reason.adultOnly === true;
-  return { reason, adultLocked, noOverride: decision.noOverride === true && (adultLocked || reason.label === "!hide") };
+type Decision = NonNullable<ContentSafetyFields["moderation"]>;
+
+/** This reason alone can't be opened: Memory set the decision's lock, and the reason is adult-only or !hide. */
+function reasonLocked(reason: ModerationReason, decision: Decision) {
+  if (decision.noOverride !== true) return false;
+  return (decision.adultLocked === true && reason.adultOnly === true) || reason.label === "!hide";
+}
+
+/**
+ * One view for every reason that does the same thing (covers, or blurs media): locked when any of them is, or when
+ * Memory's decision says so; it shows the locked reason first, so the lock's own text is the one shown.
+ */
+function viewOf(reasons: ModerationReason[], decision: Decision, decisionLocks: boolean): LabelView | null {
+  if (reasons.length === 0) return null;
+  const locked = reasons.filter((reason) => reasonLocked(reason, decision));
+  // A moderators' !hide can never be opened, so its text comes before an adult lock's.
+  const shown = locked.find((reason) => reason.label === "!hide") ?? locked[0] ?? reasons[0];
+  const adultLocked = decision.adultLocked === true && shown.adultOnly === true && decision.noOverride === true;
+  return { reason: shown, adultLocked, noOverride: locked.length > 0 || decisionLocks };
 }
 
 export function moderationView(post: ContentSafetyFields): ModerationView {
   const decision = post.moderation;
   if (!decision || decision.reasons.length === 0) return NONE;
   const labels = decision.reasons.filter((reason) => LABEL_KINDS.has(reason.kind));
-  const coverReason = labels.find((reason) => reason.action === "cover" || reason.action === "hide");
-  const mediaReason = labels.find((reason) => reason.action === "blur-media");
+  const coverReasons = labels.filter((reason) => reason.action === "cover" || reason.action === "hide");
+  const mediaReasons = labels.filter((reason) => reason.action === "blur-media");
   const keywordReason = decision.reasons.find((reason) => reason.kind === "keyword-filter");
+  // Memory's noOverride: something on the post can't be opened. With mediaLocked, only its media; without, nothing.
+  const noOverride = decision.noOverride === true;
+  const locked = noOverride && decision.mediaLocked !== true;
   return {
-    cover: coverReason ? viewOf(coverReason, decision) : null,
-    media: mediaReason ? viewOf(mediaReason, decision) : null,
+    cover: viewOf(coverReasons, decision, locked),
+    media: viewOf(mediaReasons, decision, noOverride),
     chips: labels.filter((reason) => reason.action === "inform"),
     labels,
     keyword: keywordReason ? { action: keywordReason.action === "blur-media" ? "blur" : "warn", title: keywordReason.title ?? null } : null,
+    locked,
     labelsUnavailable: decision.labelsUnavailable === true,
   };
 }

@@ -80,10 +80,18 @@ export type PostModeration = {
   reasons: ModerationReason[]
   /** An adult-only label while adult content is off: can't be opened here (it is turned on on the Pod's website). */
   adultLocked?: boolean
-  /** The cover or blur can't be opened (a moderators' !hide, or adultLocked). */
+  /**
+   * Something the post is covered or blurred by can't be opened (a moderators' !hide, or adultLocked), from every
+   * reason, not only the strongest. Without mediaLocked: nothing on the post opens.
+   */
   noOverride?: boolean
   /** With a cover: the media stays blurred once the cover is opened. */
   blurMedia?: boolean
+  /**
+   * With a cover, blurMedia and noOverride: only the media is locked. The cover (a content warning or a keyword
+   * filter) opens to the text; the media stays blurred and can't be revealed.
+   */
+  mediaLocked?: boolean
   /** Some labelers couldn't be read for this post: labels may be missing. */
   labelsUnavailable?: boolean
 }
