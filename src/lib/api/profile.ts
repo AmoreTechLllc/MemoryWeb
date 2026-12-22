@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "./client";
-import { readApiSession } from "./session";
+import { readApiSession, subscribeToSession } from "./session";
 import type { MemoryApiSession } from "./types";
 
 export type ActivityProfile = Record<string, unknown>;
@@ -87,39 +87,61 @@ export function currentProfileName(profile: ActivityProfile | null, session: Mem
   return firstName ? firstName.charAt(0).toLocaleUpperCase() + firstName.slice(1) : "Your profile";
 }
 
+type ProfileLoad = { token: string; profile: ActivityProfile | null; loading: boolean; error: boolean };
+
 export function useCurrentProfile() {
-  const [session] = useState(() => readApiSession());
-  const [profile, setProfile] = useState<ActivityProfile | null>(null);
-  const [loading, setLoading] = useState(Boolean(session));
-  const [error, setError] = useState(false);
+  const [session, setSession] = useState(() => readApiSession());
+  const [load, setLoad] = useState<ProfileLoad | null>(null);
+
+  // Follow sign-in and sign-out after mount (the Pod sign-in callback saves the session while the
+  // shell is already on screen), so the drawer and tab bar never keep showing the wrong account.
+  useEffect(() => {
+    const sync = () => {
+      setSession((current) => {
+        const next = readApiSession();
+        return current?.token === next?.token ? current : next;
+      });
+    };
+    return subscribeToSession(sync);
+  }, []);
 
   useEffect(() => {
     if (!session) return;
+    const token = session.token;
     let active = true;
 
-    const load = () => {
-      setLoading(true);
+    const fetchProfile = () => {
+      setLoad((current) => ({
+        token,
+        profile: current?.token === token ? current.profile : null,
+        loading: true,
+        error: false,
+      }));
       void requestProfile(session)
         .then((result) => {
-          if (active) {
-            setProfile(result);
-            setError(false);
-          }
+          if (active) setLoad({ token, profile: result, loading: false, error: false });
         })
         .catch(() => {
-          if (active) setError(true);
-        })
-        .finally(() => {
-          if (active) setLoading(false);
+          if (active) setLoad((current) => ({ token, profile: current?.token === token ? current.profile : null, loading: false, error: true }));
         });
     };
 
-    load();
-    window.addEventListener("paper:profile-updated", load);
+    fetchProfile();
+    window.addEventListener("paper:profile-updated", fetchProfile);
     return () => {
       active = false;
-      window.removeEventListener("paper:profile-updated", load);
+      window.removeEventListener("paper:profile-updated", fetchProfile);
     };
+  }, [session]);
+
+  // A load that belongs to an earlier account is never shown for the current one.
+  const current = session && load?.token === session.token ? load : null;
+  const profile = current?.profile ?? null;
+  const loading = session ? current?.loading ?? true : false;
+  const error = current?.error ?? false;
+  const setProfile = useCallback((next: ActivityProfile | null) => {
+    if (!session) return;
+    setLoad({ token: session.token, profile: next, loading: false, error: false });
   }, [session]);
 
   return { session, profile, setProfile, loading, error };

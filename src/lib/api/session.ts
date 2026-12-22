@@ -34,7 +34,8 @@ export function clearApiSession() {
   announceSessionChange();
 }
 
-function subscribeToSession(onChange: () => void) {
+/** Calls onChange when the session is saved or cleared, in this tab or another one. */
+export function subscribeToSession(onChange: () => void) {
   const onStorage = (event: StorageEvent) => {
     if (event.key === SESSION_KEY || event.key === null) onChange();
   };
