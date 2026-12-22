@@ -25,6 +25,12 @@ export type PaperKeywordFilter = {
   createdAt?: number;
   /** When the Pod ends the filter, in ms; set for Pod filters. */
   expiresAt?: number;
+  /**
+   * The duration and expiry choice the Pod had when the filter was read (Pod filters only). While the choice on
+   * screen is unchanged, the Pod's own duration (12h, say, which Paper shows as "1 day") is sent back as it was.
+   */
+  podDuration?: string;
+  podExpires?: string;
 };
 
 export const CHANGE_EVENT = "paper-keyword-filters-change";
@@ -43,6 +49,17 @@ const CONTEXT_TO_POD: Record<string, string> = {
 const POD_TO_CONTEXT: Record<string, string> = Object.fromEntries(Object.entries(CONTEXT_TO_POD).map(([paper, pod]) => [pod, paper]));
 const ALL_CONTEXTS = Object.keys(CONTEXT_TO_POD);
 const EXPIRES_TO_DURATION: Record<string, string> = { Never: "indefinite", "1 day": "1d", "7 days": "1w", "30 days": "1m" };
+const EXPIRES_MS: Record<string, number> = { "1 day": 86_400_000, "7 days": 7 * 86_400_000, "30 days": 30 * 86_400_000 };
+
+/** The duration to send, and an end date when the choice changed on a filter the Pod already has. */
+function lifetimeOf(filter: PaperKeywordFilter, now = Date.now()): { duration: string; expiresAt?: string | null } {
+  if (filter.podDuration && filter.expires === filter.podExpires) return { duration: filter.podDuration };
+  const duration = EXPIRES_TO_DURATION[filter.expires] ?? "indefinite";
+  if (filter.podExpires === undefined) return { duration };
+  // The Pod keeps the stored end date over a new duration, so a changed choice sends its own end date.
+  const ms = EXPIRES_MS[filter.expires];
+  return { duration, expiresAt: ms ? new Date(now + ms).toISOString() : null };
+}
 const DURATION_TO_EXPIRES: Record<string, string> = { indefinite: "Never", "12h": "1 day", "1d": "1 day", "1w": "7 days", "1m": "30 days" };
 const REACH = ["exact", "related", "broader"] as const;
 
@@ -61,7 +78,7 @@ export function toPod(filter: PaperKeywordFilter) {
     presentation: filter.action === "dim" || filter.action === "tag" ? filter.action : null,
     matchType: filter.whole ? "word" : "phrase",
     includeHashtagVariants: true,
-    duration: EXPIRES_TO_DURATION[filter.expires] ?? "indefinite",
+    ...lifetimeOf(filter),
     enabled: !filter.paused,
     contexts: filter.contexts.map((context) => CONTEXT_TO_POD[context]).filter(Boolean),
     scope: filter.scope === "Tags only" ? "tags" : "text",
@@ -80,6 +97,8 @@ export function fromPod(raw: Raw): PaperKeywordFilter | null {
   const reach = REACH.indexOf(text(raw.reach) as (typeof REACH)[number]);
   const expiresAt = Date.parse(text(raw.expiresAt));
   const createdAt = Date.parse(text(raw.createdAt));
+  const podDuration = text(raw.duration) || "indefinite";
+  const expires = DURATION_TO_EXPIRES[podDuration] ?? "Never";
   return {
     id,
     word,
@@ -88,7 +107,9 @@ export function fromPod(raw: Raw): PaperKeywordFilter | null {
     reach: reach >= 0 ? reach : list(raw.terms).length > 1 ? 1 : 0,
     terms: list(raw.terms).filter((term) => term.toLowerCase() !== word.toLowerCase()),
     scope: text(raw.scope) === "tags" ? "Tags only" : "Text and tags",
-    expires: DURATION_TO_EXPIRES[text(raw.duration)] ?? "Never",
+    expires,
+    podDuration,
+    podExpires: expires,
     paused: raw.enabled === false,
     whole: text(raw.matchType) !== "phrase",
     contexts: contexts.length > 0 ? contexts : ALL_CONTEXTS,

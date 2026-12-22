@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
@@ -7,6 +7,7 @@ import { go } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
 import { designAvatar, designPhoto } from "../../lib/designAssets";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
+import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../../lib/api/keywordFilterSync";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 
 const trendingTopics = [
@@ -58,7 +59,15 @@ export default function SearchPage() {
   }
   const normalizedQuery = normalize(query);
   const visibleTrends = trendingTopics.filter((topic) => !normalizedQuery || `${topic.tag} ${topic.why}`.toLocaleLowerCase().includes(normalizedQuery));
-  const results = useMemo(() => searchPosts(query), [query]);
+  // Results are worked out again when the keyword filters change or first arrive from the Pod.
+  const [filterRevision, setFilterRevision] = useState(0);
+  useEffect(() => {
+    const refresh = () => setFilterRevision((value) => value + 1);
+    window.addEventListener(KEYWORD_FILTERS_CHANGE, refresh);
+    return () => window.removeEventListener(KEYWORD_FILTERS_CHANGE, refresh);
+  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const results = useMemo(() => searchPosts(query), [query, filterRevision]);
   const people = useMemo(() => searchPeople(query), [query]);
   const browsePosts = posts.slice(3, 6);
 
