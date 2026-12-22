@@ -1,0 +1,170 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { apiRequest } from "./client";
+import { useSignedInUserId } from "./session";
+
+/**
+ * The account's blocks and mutes, kept on its Pod and read through the Memory API, so a block or mute made in any
+ * app or in the Pod's Settings shows here, and an unblock or unmute here applies everywhere.
+ */
+
+export type ModerationAction = "block" | "mute";
+
+export type ModeratedAccount = {
+  /** The Pod entry; a new one is made each time the account is blocked or muted again. */
+  id: string;
+  subjectId: string;
+  protocol: "atproto" | "activitypub";
+  name: string;
+  handle: string;
+  avatar?: string;
+};
+
+type ApiAccount = {
+  id?: unknown;
+  subjectCanonicalId?: unknown;
+  subjectProtocol?: unknown;
+  name?: unknown;
+  handle?: unknown;
+  avatar?: unknown;
+};
+
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+/** A readable stand-in for an address: the host and last path part of a fediverse actor, or a DID as it is. */
+function addressLabel(subjectId: string) {
+  try {
+    const url = new URL(subjectId);
+    const last = url.pathname.split("/").filter(Boolean).pop();
+    return last ? `@${last.replace(/^@/, "")}@${url.host}` : url.host;
+  } catch {
+    return subjectId;
+  }
+}
+
+export function moderatedAccountOf(raw: ApiAccount): ModeratedAccount | null {
+  const id = text(raw.id);
+  const subjectId = text(raw.subjectCanonicalId);
+  if (!id || !subjectId) return null;
+  const handle = text(raw.handle) || addressLabel(subjectId);
+  const avatar = text(raw.avatar);
+  return {
+    id,
+    subjectId,
+    protocol: text(raw.subjectProtocol) === "atproto" || subjectId.startsWith("did:") ? "atproto" : "activitypub",
+    name: text(raw.name) || handle,
+    handle,
+    ...(avatar ? { avatar } : {}),
+  };
+}
+
+type Lists = { blocks: ModeratedAccount[]; mutes: ModeratedAccount[] };
+// One read answers both lists: the blocks and mutes screens loading together share it.
+let inFlight: Promise<Lists> | null = null;
+
+export function fetchModeratedAccounts(): Promise<Lists> {
+  if (inFlight) return inFlight;
+  const list = (items: ApiAccount[] | undefined) =>
+    (Array.isArray(items) ? items : []).map(moderatedAccountOf).filter((item): item is ModeratedAccount => item !== null);
+  inFlight = apiRequest<{ blocks?: ApiAccount[]; mutes?: ApiAccount[] }>("at/moderation/accounts")
+    .then((result) => ({ blocks: list(result.blocks), mutes: list(result.mutes) }))
+    .finally(() => { inFlight = null; });
+  return inFlight;
+}
+
+export function removeModeration(action: ModerationAction, id: string) {
+  const query = new URLSearchParams({ action, id });
+  return apiRequest<unknown>(`at/moderation/author?${query.toString()}`, { method: "DELETE" });
+}
+
+export function addModeration(action: ModerationAction, account: Pick<ModeratedAccount, "subjectId" | "protocol">) {
+  return apiRequest<unknown>("at/moderation/author", {
+    method: "POST",
+    body: JSON.stringify({
+      action,
+      source: account.protocol === "atproto" ? "atproto" : "activitypods",
+      authorWebId: account.subjectId,
+    }),
+  });
+}
+
+type Row = ModeratedAccount & { on: boolean };
+
+/**
+ * One list (blocks or mutes) for the signed-in account. An account unblocked or unmuted here stays on the list,
+ * switched off, until the screen is left, so it can be put back with one tap.
+ */
+export function usePodModeration(action: ModerationAction) {
+  const userId = useSignedInUserId();
+  const [rows, setRows] = useState<Row[]>([]);
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("loading");
+  const [pending, setPending] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const generation = useRef(0);
+
+  // The account these rows belong to: a sign-out or switch hides them until the new account's list arrives.
+  const [owner, setOwner] = useState<number | null>(null);
+
+  // Reads the list for one account; `keep` holds rows switched off on screen, which stay until it is left.
+  const read = useCallback((forUser: number, keep: Row[]) => {
+    const mine = ++generation.current;
+    return fetchModeratedAccounts().then(
+      (lists) => {
+        if (mine !== generation.current) return;
+        const live = (action === "block" ? lists.blocks : lists.mutes).map((account) => ({ ...account, on: true }));
+        const offKept = keep.filter((row) => !row.on && !live.some((item) => item.subjectId === row.subjectId));
+        setOwner(forUser);
+        setRows([...live, ...offKept]);
+        setStatus("ready");
+      },
+      () => {
+        if (mine !== generation.current) return;
+        setStatus("error");
+      },
+    );
+  }, [action]);
+  const load = useCallback(async (forUser: number | null, keep: Row[] = []) => {
+    if (forUser !== null) await read(forUser, keep);
+  }, [read]);
+
+  useEffect(() => {
+    if (userId === null) {
+      generation.current += 1;
+      return;
+    }
+    void read(userId, []);
+  }, [userId, read]);
+
+  const toggle = useCallback(async (row: Row) => {
+    if (pending) return;
+    setPending(row.subjectId);
+    setError(null);
+    try {
+      if (row.on) {
+        await removeModeration(action, row.id);
+        const next = rows.map((item) => (item.subjectId === row.subjectId ? { ...item, on: false } : item));
+        setRows(next);
+      } else {
+        await addModeration(action, row);
+        await load(userId, rows.map((item) => (item.subjectId === row.subjectId ? { ...item, on: true } : item)));
+      }
+    } catch {
+      setError(action === "block"
+        ? (row.on ? "Your Pod did not unblock this account. Try again." : "Your Pod did not block this account. Try again.")
+        : (row.on ? "Your Pod did not unmute this account. Try again." : "Your Pod did not mute this account. Try again."));
+    } finally {
+      setPending(null);
+    }
+  }, [action, load, pending, rows, userId]);
+
+  const shown = userId !== null && owner === userId ? rows : [];
+  return {
+    signedIn: userId !== null,
+    rows: shown,
+    count: shown.filter((row) => row.on).length,
+    status: userId === null ? "idle" : owner === userId ? status : status === "error" ? "error" : "loading",
+    pending,
+    error,
+    toggle,
+    reload: () => load(userId, owner === userId ? rows : []),
+  };
+}

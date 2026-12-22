@@ -9,6 +9,7 @@ import { go, goBack } from "../../lib/nav";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { useLiveSavedPosts } from "../../lib/api/bookmarks";
 import { useSignedInUserId } from "../../lib/api/session";
+import { usePodModeration } from "../../lib/api/moderation";
 import type { Post } from "../../lib/api/types";
 import { posts } from "../../mocks/posts";
 import { designAvatar, designFavicon } from "../../lib/designAssets";
@@ -582,6 +583,16 @@ export function SettingsPage() {
   const [selectedModerationList, setSelectedModerationList] = useState<string | null>(null);
   const [mutedAccounts, setMutedAccounts] = useState(() => readStoredStringSet("paper-muted-accounts", ["@deshawn.bsky.social", "@bossett.social"]));
   const [blockedAccounts, setBlockedAccounts] = useState(() => readStoredStringSet("paper-blocked-accounts", ["@artwatch.bsky.social"]));
+  // Signed in, blocks and mutes are the account's own, on its Pod; signed out, the screens keep their samples.
+  const podMutes = usePodModeration("mute");
+  const podBlocks = usePodModeration("block");
+  // Read the list again on opening it: another app or the Pod's Settings may have changed it meanwhile.
+  const reloadMutes = podMutes.reload, reloadBlocks = podBlocks.reload;
+  useEffect(() => {
+    if (moderationDetail === "mutes") void reloadMutes();
+    if (moderationDetail === "blocks") void reloadBlocks();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening a list, not on every change to it
+  }, [moderationDetail]);
   const [trustedSources, setTrustedSources] = useState(() => readStoredStringSet("paper-trusted-verification-sources", ["The Longshore Review", "Harbour Review"]));
   const [adultContent, setAdultContent] = useState(() => localStorage.getItem("paper-adult-content") === "on");
   const [labelPreferences, setLabelPreferences] = useState(() => readStoredRecord<Record<string, "ignore" | "warn" | "hide">>("paper-label-preferences", {}));
@@ -670,8 +681,8 @@ export function SettingsPage() {
     { id: "interaction", icon: "chat-teardrop-text", label: "Reply and quote defaults", hint: "Who can reply to a new post before you change it", count: replyDefault },
     { id: "words", icon: "sliders", label: "Keyword filters", hint: "Hide, warn, blur, dim or tag posts by word, phrase or #Tag", count: String(keywordFilterCount) },
     { id: "lists", icon: "users-three", label: "Moderation lists", hint: "Lists other people keep, applied as mutes or blocks", count: String(moderationLists.length) },
-    { id: "mutes", icon: "user", label: "Muted accounts", hint: "Still there, just never in front of you. They are not told.", count: String(mutedAccounts.length) },
-    { id: "blocks", icon: "prohibit", label: "Blocked accounts", hint: "No replies, no mentions, no reading each other", count: String(blockedAccounts.length) },
+    { id: "mutes", icon: "user", label: "Muted accounts", hint: "Still there, just never in front of you. They are not told.", count: String(podMutes.signedIn ? podMutes.count : mutedAccounts.length) },
+    { id: "blocks", icon: "prohibit", label: "Blocked accounts", hint: "No replies, no mentions, no reading each other", count: String(podBlocks.signedIn ? podBlocks.count : blockedAccounts.length) },
     { id: "verification", icon: "shield-check", label: "Verification", hint: "Which sources you trust to vouch for an identity", count: `${trustedSources.length} trusted` },
   ] as const;
   const accountDetails = {
@@ -773,7 +784,21 @@ export function SettingsPage() {
         })()}
         {(moderationDetail === "mutes" || moderationDetail === "blocks") && <>
           <div className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2">{moderationDetail === "mutes" ? "Muting is private and reversible. Their posts stop appearing; your replies to each other still work." : "Blocking is visible to them and cuts both directions. Existing replies collapse to a notice."}</div>
-          {section(moderationDetail === "mutes" ? "Muted accounts" : "Blocked accounts", accountDetails[moderationDetail].map(([name, handle]) => {
+          {(moderationDetail === "mutes" ? podMutes : podBlocks).signedIn ? (() => {
+            const pod = moderationDetail === "mutes" ? podMutes : podBlocks;
+            const mutes = moderationDetail === "mutes";
+            if (pod.status === "loading" && pod.rows.length === 0) return <p className="px-5 py-4 text-[12.5px] text-ink2">Reading your Pod…</p>;
+            if (pod.status === "error" && pod.rows.length === 0) return <div className="px-5 py-4 text-[12.5px] text-ink2">Your Pod didn't answer.<button type="button" onClick={() => { void pod.reload(); }} className="ml-2 font-semibold text-accent">Try again</button></div>;
+            if (pod.rows.length === 0) return <p className="px-5 py-4 text-[12.5px] text-ink2">{mutes ? "You haven't muted anyone." : "You haven't blocked anyone."}</p>;
+            return <>
+              {section(mutes ? "Muted accounts" : "Blocked accounts", pod.rows.map((row) => <div key={row.subjectId} className="flex items-center gap-3.5 border-t border-hair px-5 py-3.5">
+                <Avatar name={row.name} src={row.avatar} size={34}/>
+                <div className="min-w-0 flex-1"><div className="truncate text-[14.5px] font-medium">{row.name}</div><div className="mt-0.5 truncate font-mono text-[11px] text-ink2">{row.handle}</div></div>
+                <button type="button" disabled={pod.pending !== null} onClick={() => { void pod.toggle(row); }} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold disabled:opacity-60 ${row.on ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>{row.on ? (mutes ? "Unmute" : "Unblock") : (mutes ? "Mute" : "Block")}</button>
+              </div>))}
+              {pod.error && <p role="alert" className="px-5 pt-3 text-[12px] text-ink2">{pod.error}</p>}
+            </>;
+          })() : section(moderationDetail === "mutes" ? "Muted accounts" : "Blocked accounts", accountDetails[moderationDetail].map(([name, handle]) => {
             const key = moderationDetail === "mutes" ? "paper-muted-accounts" : "paper-blocked-accounts";
             const values = moderationDetail === "mutes" ? mutedAccounts : blockedAccounts;
             const setter = moderationDetail === "mutes" ? setMutedAccounts : setBlockedAccounts;
