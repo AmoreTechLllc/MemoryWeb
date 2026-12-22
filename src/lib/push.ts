@@ -159,7 +159,10 @@ let choiceSeq = 0;
  */
 export function saveNotificationChoices(choices: NotificationChoices): Promise<NotificationChoices | null> {
   const seq = ++choiceSeq;
+  const account = readApiSession()?.user.id;
   const save = choiceSaves.catch(() => undefined).then(async () => {
+    // Another account signed in while this save waited its turn: these choices aren't that account's.
+    if (account === undefined || readApiSession()?.user.id !== account) return null;
     const result = await apiRequest<{ data: NotificationChoices }>("activity/choices", { method: "PUT", body: JSON.stringify(choices) });
     await refreshPush().catch(() => undefined);
     return seq === choiceSeq ? result.data : null;

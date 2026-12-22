@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useSignedInUserId } from "../../lib/api/session";
+import { useEffect, useRef, useState } from "react";
+import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import {
   disablePush,
   enablePush,
@@ -23,25 +23,38 @@ function Switch({ title, hint, on, disabled, onToggle }: { title: string; hint: 
 
 /** Push on this device, and what the account wants to hear about (the onboarding step's choices). */
 export default function NotificationRows() {
-  const signedIn = useSignedInUserId() !== null;
+  const account = useSignedInUserId();
+  const signedIn = account !== null;
   const push = usePushState();
   const [choices, setChoices] = useState<NotificationChoices>(DEFAULTS);
   const [busy, setBusy] = useState(false);
-  // Signed in, the switches wait for the saved choices: a save sends all four, so defaults must never stand in.
-  const [loaded, setLoaded] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
+  // Signed in, the switches wait for this account's saved choices: a save sends all four, so neither defaults
+  // nor another account's choices may stand in. loadedFor is the account they were loaded for.
+  const [loadedFor, setLoadedFor] = useState<number | null>(null);
+  const [failedFor, setFailedFor] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
+  // Counts edits, so a read that started before one can't put older choices back.
+  const edits = useRef(0);
+  const loaded = signedIn && loadedFor === account;
+  const loadFailed = signedIn && failedFor === account && !loaded;
 
-  const load = (isCurrent: () => boolean = () => true) =>
-    fetchNotificationChoices()
-      .then((saved) => { if (isCurrent()) { setChoices(saved); setLoaded(true); setLoadFailed(false); } })
-      .catch(() => { if (isCurrent()) setLoadFailed(true); });
+  const load = (forAccount: number, isCurrent: () => boolean = () => true) => {
+    const editsAtStart = edits.current;
+    return fetchNotificationChoices()
+      .then((saved) => {
+        if (!isCurrent() || edits.current !== editsAtStart || readApiSession()?.user.id !== forAccount) return;
+        setChoices(saved);
+        setLoadedFor(forAccount);
+        setFailedFor(null);
+      })
+      .catch(() => { if (isCurrent()) setFailedFor(forAccount); });
+  };
   useEffect(() => {
-    if (!signedIn) return;
+    if (account === null) return;
     let current = true;
-    void load(() => current);
+    void load(account, () => current);
     return () => { current = false; };
-  }, [signedIn]);
+  }, [account]);
 
   const pushHint = !signedIn
     ? "Sign in to get notifications on this device."
@@ -67,12 +80,15 @@ export default function NotificationRows() {
     const next = { ...choices, [id]: !choices[id] };
     setChoices(next);
     setNotice("");
-    if (!signedIn) return;
+    if (account === null) return;
+    edits.current += 1;
+    const edit = edits.current;
     // Saves run in order; only the newest one's answer is shown, so an older save can't flip a switch back.
     saveNotificationChoices(next)
-      .then((saved) => { if (saved) setChoices(saved); })
+      .then((saved) => { if (saved && edits.current === edit && readApiSession()?.user.id === account) setChoices(saved); })
       .catch(() => {
-        fetchNotificationChoices().then(setChoices).catch(() => undefined);
+        // Show what was saved, unless a newer edit came meanwhile (its own save answers for it).
+        if (edits.current === edit) void load(account);
         setNotice("Your choice didn’t save. Try again in a moment.");
       });
   };
@@ -80,7 +96,7 @@ export default function NotificationRows() {
   return <>
     <Switch title="Push notifications" hint={pushHint} on={push === "on"} disabled={!signedIn || busy || (push !== "on" && push !== "off")} onToggle={togglePush} />
     {CHOICES.map((choice) => <Switch key={choice.id} title={choice.title} hint={choice.hint} on={choices[choice.id]} disabled={signedIn && !loaded} onToggle={() => toggleChoice(choice.id)} />)}
-    {signedIn && loadFailed && <button type="button" onClick={() => { setLoadFailed(false); void load(); }} className="w-full border-t border-hair px-5 py-3 text-left text-[12px] text-accent">Your choices didn’t load. Try again</button>}
+    {signedIn && loadFailed && <button type="button" onClick={() => { if (account !== null) { setFailedFor(null); void load(account); } }} className="w-full border-t border-hair px-5 py-3 text-left text-[12px] text-accent">Your choices didn’t load. Try again</button>}
     {notice && <p role="status" className="border-t border-hair px-5 py-3 text-[12px] text-ink2">{notice}</p>}
   </>;
 }
