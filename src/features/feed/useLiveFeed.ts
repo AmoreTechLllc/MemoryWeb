@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchFeedPage, type LiveFeedTab } from "../../lib/api/feed";
-import { SESSION_CHANGE_EVENT } from "../../lib/api/session";
+import { subscribeToSession } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
 
 export type LiveFeedState = {
@@ -44,8 +44,8 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
   // "signed out" or an error load again; loaded posts stay, since they belong to their account's key.
   useEffect(() => {
     const onSessionChange = () => setFeeds((all) => Object.fromEntries(Object.entries(all).filter(([, state]) => state.status === "ready")));
-    window.addEventListener(SESSION_CHANGE_EVENT, onSessionChange);
-    return () => window.removeEventListener(SESSION_CHANGE_EVENT, onSessionChange);
+    // In this tab or another one: a sign-in elsewhere also lets a tab stuck on "signed out" load again.
+    return subscribeToSession(onSessionChange);
   }, []);
 
   // What the feeds show changed under them (follows made during onboarding): every tab loads its first page again.

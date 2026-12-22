@@ -1,5 +1,5 @@
 import { apiRequest } from "./client";
-import { SESSION_CHANGE_EVENT } from "./session";
+import { subscribeToSession } from "./session";
 import type { Author, LinkCard, Post, PostImage, PostKind, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 
@@ -234,10 +234,10 @@ function remember(posts: Post[]) {
 }
 
 // Viewer details (liked, reposted) belong to the account that loaded them. The generation counts
-// session changes, so a response asked for by an earlier account is never remembered.
+// session changes (in this tab or another one), so a response asked for by an earlier account is never remembered.
 let rememberedGeneration = 0;
 if (typeof window !== "undefined") {
-  window.addEventListener(SESSION_CHANGE_EVENT, () => {
+  subscribeToSession(() => {
     rememberedGeneration += 1;
     remembered.clear();
   });
