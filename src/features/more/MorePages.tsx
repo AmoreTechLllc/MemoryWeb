@@ -11,6 +11,8 @@ import { useLiveSavedPosts } from "../../lib/api/bookmarks";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import { readKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { usePodModeration } from "../../lib/api/moderation";
+import { usePodModerationLists } from "../../lib/api/moderationLists";
+import { PodModerationListEditor, PodModerationListsOverview } from "./PodModerationLists";
 import type { Post } from "../../lib/api/types";
 import { posts } from "../../mocks/posts";
 import { designAvatar, designFavicon } from "../../lib/designAssets";
@@ -586,6 +588,7 @@ export function SettingsPage() {
   const [replyDefault, setReplyDefault] = useState(() => localStorage.getItem("paper-reply-default") ?? "Anyone");
   const [moderationLists, setModerationLists] = useState(() => readStoredStringSet("paper-moderation-lists", ["Bad-faith replies", "Crypto spam ring"]));
   const [selectedModerationList, setSelectedModerationList] = useState<string | null>(null);
+  const podLists = usePodModerationLists();
   const [mutedAccounts, setMutedAccounts] = useState(() => readStoredStringSet("paper-muted-accounts", ["@deshawn.bsky.social", "@bossett.social"]));
   const [blockedAccounts, setBlockedAccounts] = useState(() => readStoredStringSet("paper-blocked-accounts", ["@artwatch.bsky.social"]));
   // Signed in, blocks and mutes are the account's own, on its Pod; signed out, the screens keep their samples.
@@ -680,7 +683,7 @@ export function SettingsPage() {
   const moderationTools = [
     { id: "interaction", icon: "chat-teardrop-text", label: "Reply and quote defaults", hint: "Who can reply to a new post before you change it", count: replyDefault },
     { id: "words", icon: "sliders", label: "Keyword filters", hint: "Hide, warn, blur, dim or tag posts by word, phrase or #Tag", count: String(keywordFilterCount) },
-    { id: "lists", icon: "users-three", label: "Moderation lists", hint: "Lists other people keep, applied as mutes or blocks", count: String(moderationLists.length) },
+    { id: "lists", icon: "users-three", label: "Moderation lists", hint: "Lists other people keep, applied as mutes or blocks", count: String(podLists.signedIn ? podLists.subscriptions.filter((row) => row.on).length : moderationLists.length) },
     { id: "mutes", icon: "user", label: "Muted accounts", hint: "Still there, just never in front of you. They are not told.", count: String(podMutes.signedIn ? podMutes.count : mutedAccounts.length) },
     { id: "blocks", icon: "prohibit", label: "Blocked accounts", hint: "No replies, no mentions, no reading each other", count: String(podBlocks.signedIn ? podBlocks.count : blockedAccounts.length) },
     { id: "verification", icon: "shield-check", label: "Verification", hint: "Which sources you trust to vouch for an identity", count: `${trustedSources.length} trusted` },
@@ -698,7 +701,7 @@ export function SettingsPage() {
 
   if (page === "reader") return <ReaderSettingsPage onBack={() => setPage("settings")} settings={enabled} toggleSetting={toggle} />;
 
-  return <SettingsOverlay title={page === "appearance" ? "Appearance." : page === "moderation" ? `${selectedModerationList ? MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : "Settings."} onBack={backSettingsPage}>
+  return <SettingsOverlay title={page === "appearance" ? "Appearance." : page === "moderation" ? `${selectedModerationList ? podLists.signedIn ? selectedModerationList === "new" ? "New list" : "Edit list" : MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : "Settings."} onBack={backSettingsPage}>
     <div className="min-h-0 flex-1 overflow-y-auto">
       {page === "settings" && <>
       {section("Appearance", [openRow("Appearance", "Theme, accent, relationship highlight, typeface and display options", () => setPage("appearance"))])}
@@ -748,7 +751,9 @@ export function SettingsPage() {
             ...[["Anyone", "No restriction"], ["People you follow", "Plus anyone you mention"], ["Mentioned only", "Nobody else can reply"], ["Nobody", "Quotes still allowed"]].map(([name, detail]) => <button key={name} type="button" aria-pressed={replyDefault === name} onClick={() => updateChoice("paper-reply-default", name, setReplyDefault)} className="flex w-full items-center gap-4 border-t border-hair px-5 py-3.5 text-left"><span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium">{name}</span><span className="mt-0.5 block text-[11.5px] text-ink2">{detail}</span></span><span className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-wider ${replyDefault === name ? "border-accent bg-accent text-white" : "border-rule text-ink2"}`}>{replyDefault === name ? "Default" : "Use"}</span></button>),
           ])}
         </>}
-        {moderationDetail === "lists" && !selectedModerationList && <>
+        {moderationDetail === "lists" && podLists.signedIn && !selectedModerationList && <PodModerationListsOverview lists={podLists} onOpen={setSelectedModerationList}/>}
+        {moderationDetail === "lists" && podLists.signedIn && selectedModerationList && <PodModerationListEditor key={selectedModerationList} lists={podLists} id={selectedModerationList} onDone={() => setSelectedModerationList(null)}/>}
+        {moderationDetail === "lists" && !podLists.signedIn && !selectedModerationList && <>
           <div className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2">Anyone can publish a list. Subscribing applies it to your account only, and you can leave at any time.</div>
           <div className="border-y border-rule bg-surface">
             {MODERATION_LIST_CATALOG.map((list) => {
@@ -765,7 +770,7 @@ export function SettingsPage() {
             })}
           </div>
         </>}
-        {moderationDetail === "lists" && selectedModerationList && (() => {
+        {moderationDetail === "lists" && !podLists.signedIn && selectedModerationList && (() => {
           const list = MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList);
           if (!list) return null;
           const active = moderationLists.includes(list.name);
