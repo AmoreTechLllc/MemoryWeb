@@ -1,4 +1,5 @@
 import type { Post } from "./api/types";
+import { readKeywordFilters } from "./api/keywordFilterSync";
 
 export type KeywordFilterAction = "drop" | "warn" | "dim" | "blur" | "tag";
 export type KeywordFilter = {
@@ -14,6 +15,8 @@ export type KeywordFilter = {
   whole: boolean;
   contexts: string[];
   createdAt?: number;
+  /** When the Pod ends the filter, in ms. */
+  expiresAt?: number;
 };
 
 const RELATED_TERMS: Record<string, string[]> = {
@@ -52,19 +55,14 @@ function matchesText(text: string, word: string, whole: boolean) {
 }
 
 export function matchedKeywordFilter(post: Post, context: string): KeywordFilter | undefined {
-  let filters: KeywordFilter[];
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem("paper-keyword-filters") ?? "[]");
-    filters = Array.isArray(stored) ? stored as KeywordFilter[] : [];
-  } catch {
-    return undefined;
-  }
+  const filters = readKeywordFilters() as KeywordFilter[];
   const text = `${post.text} ${post.cw ?? ""}`;
   const tags = (post.text.match(/#[\p{L}\p{N}_]+/gu) ?? []).join(" ");
   return filters.find((filter) => {
     if (filter.paused || !filter.contexts?.includes(context)) return false;
+    if (typeof filter.expiresAt === "number" && Date.now() >= filter.expiresAt) return false;
     const expiryDays = Number.parseInt(filter.expires, 10);
-    if (filter.createdAt && Number.isFinite(expiryDays) && Date.now() - filter.createdAt >= expiryDays * 86_400_000) return false;
+    if (filter.expiresAt === undefined && filter.createdAt && Number.isFinite(expiryDays) && Date.now() - filter.createdAt >= expiryDays * 86_400_000) return false;
     const target = filter.scope === "Tags only" ? tags : text;
     const terms = [filter.word, ...(filter.reach > 0 ? filter.terms ?? relatedKeywordTerms(filter.word) : []), ...(filter.reach > 1 ? broaderKeywordTerms(filter.word) : [])];
     return terms.some((term) => matchesText(target, term, filter.whole));

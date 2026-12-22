@@ -8,7 +8,8 @@ import Screen from "../../components/Screen";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { useLiveSavedPosts } from "../../lib/api/bookmarks";
-import { useSignedInUserId } from "../../lib/api/session";
+import { readApiSession, useSignedInUserId } from "../../lib/api/session";
+import { readKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { usePodModeration } from "../../lib/api/moderation";
 import type { Post } from "../../lib/api/types";
 import { posts } from "../../mocks/posts";
@@ -83,6 +84,15 @@ function useStoredSet(key: string, initialValues: string[] = []) {
   );
 
   return { values, toggle, setValues };
+}
+
+// Signed in, the Pod's filters; signed out, the device's (6 samples until the screen is first opened).
+function countKeywordFilters() {
+  if (readApiSession()) return readKeywordFilters().length;
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem("paper-keyword-filters") ?? "null");
+    return Array.isArray(stored) ? stored.length : 6;
+  } catch { return 6; }
 }
 
 function readStoredStringSet(key: string, fallback: string[]) {
@@ -559,12 +569,7 @@ export function SettingsPage() {
   const { values: enabled, toggle } = useStoredSet("paper-settings-toggles", ["hide-tab-bar", "show-notes", "story-home", "story-feeds", "autoplay-video", "clip-pip", "alerts-opt-in", "alt-nag", "thread-summaries", "reader-mark-read", "reader-images", "approve-followers", "live-event-banners"]);
   const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation">("settings");
   const [moderationDetail, setModerationDetail] = useState<"interaction" | "lists" | "mutes" | "blocks" | "verification" | null>(null);
-  const [keywordFilterCount, setKeywordFilterCount] = useState(() => {
-    try {
-      const stored: unknown = JSON.parse(localStorage.getItem("paper-keyword-filters") ?? "null");
-      return Array.isArray(stored) ? stored.length : 6;
-    } catch { return 6; }
-  });
+  const [keywordFilterCount, setKeywordFilterCount] = useState(countKeywordFilters);
   const [alertAudience, setAlertAudience] = useState(() => localStorage.getItem("paper-alert-audience") ?? "anyone");
   const [alertAccounts, setAlertAccounts] = useState<Record<string, boolean>>(() => {
     const defaults = { "@ines@photog.social": true, "@wayne": true, "@priya": false };
@@ -600,12 +605,7 @@ export function SettingsPage() {
   useEffect(() => { document.documentElement.dataset.interfaceFont = font; }, [font]);
   useEffect(() => { document.documentElement.dataset.typeSize = localStorage.getItem("paper-type-size") ?? "default"; }, []);
   useEffect(() => {
-    const refresh = () => {
-      try {
-        const stored: unknown = JSON.parse(localStorage.getItem("paper-keyword-filters") ?? "null");
-        setKeywordFilterCount(Array.isArray(stored) ? stored.length : 6);
-      } catch { /* Keep the last count shown. */ }
-    };
+    const refresh = () => setKeywordFilterCount(countKeywordFilters());
     window.addEventListener("paper-keyword-filters-change", refresh);
     window.addEventListener("storage", refresh);
     return () => {
