@@ -182,10 +182,14 @@ export function usePodModeration(action: ModerationAction) {
       if (row.on) {
         await removeModeration(action, row.id);
         if (!stillSame()) return;
+        forgetReadInFlight();
         setRows((current) => current.map((item) => (item.subjectId === row.subjectId ? { ...item, on: false } : item)));
       } else {
         await addModeration(action, row);
         if (!stillSame()) return;
+        // The other list's screen may have started a shared read while this change was on its way, and that
+        // read can predate it: the refresh below must not reuse it.
+        forgetReadInFlight();
         const back = rows.map((item) => (item.subjectId === row.subjectId ? { ...item, on: true, stale: true } : item));
         setRows(back);
         const done = await load(userId, back);
