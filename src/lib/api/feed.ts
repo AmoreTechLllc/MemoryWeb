@@ -274,6 +274,9 @@ export function toReply(post: Post): Reply {
     html: post.live?.html,
     cw: post.cw,
     cwKind: post.cwKind,
+    images: post.images?.length ? post.images : undefined,
+    sensitive: post.sensitive,
+    sensitiveReason: post.sensitiveReason,
   };
 }
 

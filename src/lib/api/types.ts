@@ -68,6 +68,10 @@ export type Reply = {
   /** Live replies only: a content warning; the reply's text stays hidden until revealed. */
   cw?: string
   cwKind?: string
+  /** Live replies only: attached pictures (video and GIF posters), behind the sensitive-media veil when marked. */
+  images?: PostImage[]
+  sensitive?: boolean
+  sensitiveReason?: string
 }
 
 export type Post = {

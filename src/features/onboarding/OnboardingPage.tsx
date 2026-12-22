@@ -88,6 +88,15 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [step, setStep] = useState<Step>("cover");
   const [coverIndex, setCoverIndex] = useState(0);
   const [authBusy, setAuthBusy] = useState(false);
+  // Coming back from the Pod's page with the browser's Back button restores this page as it was left,
+  // button lock included; unlock it so cancelling at the Pod never needs a reload.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setAuthBusy(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
   const [authError, setAuthError] = useState("");
   const [profileSyncStatus, setProfileSyncStatus] = useState<"saving" | "failed" | null>(null);
   const [notificationPrompt, setNotificationPrompt] = useState(false);

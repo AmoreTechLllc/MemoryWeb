@@ -265,7 +265,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
         {post.thread.length > 0 ? (
           <div className="flex flex-col gap-px border-y border-rule bg-rule">
-            {post.thread.map((r, i) => r.id ? <LiveReply key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}`} reply={r} /> : (
+            {post.thread.map((r, i) => r.id ? <LiveReply key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} reply={r} /> : (
               (() => { const relationship = replyRelationships[r.who] ?? "none"; const followed = relationship !== "none"; const mutual = relationship === "mutual"; const highlightStyle = relationshipHighlight === "glow" && followed ? { filter: `drop-shadow(0 0 5px ${mutual ? "#4d79d8" : "var(--follow)"})` } : undefined; const highlightClass = relationshipHighlight === "border" ? (mutual ? "ring-[2px] ring-offset-2 ring-offset-surface ring-[#4d79d8]" : followed ? "ring-[2px] ring-offset-2 ring-offset-surface ring-follow" : "") : ""; return <div key={i} className="bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-[9px]">
                   <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />
@@ -338,6 +338,14 @@ function LiveReply({ reply }: { reply: Reply }) {
     setRevealed(autoReveal);
   }
   const shown = revealed || !reply.cw;
+  const revealSensitiveMedia = useSettingEnabled("reveal-media");
+  const [mediaShown, setMediaShown] = useState(!reply.sensitive || revealSensitiveMedia);
+  const [lastRevealMedia, setLastRevealMedia] = useState(revealSensitiveMedia);
+  if (revealSensitiveMedia !== lastRevealMedia) {
+    setLastRevealMedia(revealSensitiveMedia);
+    if (revealSensitiveMedia) setMediaShown(true);
+  }
+  const images = reply.images ?? [];
   return (
     <div className="bg-surface px-5 py-3.5">
       <div className="flex items-center gap-[9px]">
@@ -361,6 +369,41 @@ function LiveReply({ reply }: { reply: Reply }) {
         <div className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" dangerouslySetInnerHTML={{ __html: reply.html }} />
       ) : (
         <p className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]">{reply.text}</p>
+      )}
+      {shown && images.length > 0 && (
+        <div className={`relative mt-2.5 grid gap-1 overflow-hidden rounded-xl ${images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
+          {images.slice(0, 4).map((image, index) => (
+            <img
+              key={`${image.src}:${index}`}
+              src={image.src}
+              alt={image.alt ?? ""}
+              loading="lazy"
+              className={`w-full object-cover ${images.length > 1 ? "aspect-square" : "max-h-[320px]"} ${mediaShown ? "" : "blur-[22px] saturate-[.7]"}`}
+            />
+          ))}
+          {!mediaShown ? (
+            <button
+              type="button"
+              onClick={() => setMediaShown(true)}
+              className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 border-0 bg-[rgba(12,11,9,.22)] p-0"
+            >
+              <span className="flex items-center gap-[7px] rounded-full border border-white/[.22] bg-[rgba(12,11,9,.66)] px-[14px] py-2 text-[12.5px] font-semibold text-[#fffefb]">
+                <Icon name="eye-slash" size={14} />
+                Sensitive{reply.sensitiveReason ? `: ${reply.sensitiveReason}` : ""}
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.054em] text-white/80">tap to reveal</span>
+            </button>
+          ) : reply.sensitive && !revealSensitiveMedia ? (
+            <button
+              type="button"
+              aria-label="Hide media again"
+              onClick={() => setMediaShown(false)}
+              className="absolute left-[10px] top-[9px] flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full border border-white/[.24] bg-[rgba(12,11,9,.6)] p-0 text-[#fffefb]"
+            >
+              <Icon name="eye-slash" size={15} />
+            </button>
+          ) : null}
+        </div>
       )}
     </div>
   );
