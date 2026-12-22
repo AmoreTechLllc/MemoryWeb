@@ -52,6 +52,11 @@ export async function fetchInterests() {
   return result.interests;
 }
 
+/** Where onboarding stands: the Pod provider's email proof (null when it didn't answer) and the saved choices. */
+export function fetchOnboardingStatus() {
+  return apiRequest<{ email: EmailVerification | null; preferences: unknown }>("onboarding");
+}
+
 export function sendEmailCode() {
   return apiRequest<EmailVerification>("onboarding/email/send", { method: "POST", body: JSON.stringify({}) });
 }
