@@ -4,6 +4,7 @@ import RepostButton from "../../components/ui/RepostButton";
 import Screen from "../../components/Screen";
 import { getPlatform } from "../../lib/platform";
 import { useSettingEnabled } from "../../lib/settings";
+import { useBackLayer } from "../../lib/backButton";
 
 const clips = [
   { file: "Cat Plays.webm", handle: "@bex@parents.town", name: "Bex Halloran", when: "4m", caption: "Eight seconds of commitment to a bottle cap. He has been at this since Tuesday.", track: "Kitchen Floor", artist: "Ana Roux", likes: 38200, replies: 2400, boosts: 329, shares: "5.2k", seed: "clip-cat-cap", postId: "p6" },
@@ -46,6 +47,8 @@ export default function ClipsPage() {
   const [clipLength, setClipLength] = useState("15s");
   const [notice, setNotice] = useState("");
   const [failedClip, setFailedClip] = useState<string | null>(null);
+  useBackLayer(feedOpen, () => setFeedOpen(false));
+  useBackLayer(cameraOpen, () => setCameraOpen(false));
   const touchStart = useRef<number | null>(null);
   const clip = clips[index];
   const videoFailed = failedClip === clip.file;

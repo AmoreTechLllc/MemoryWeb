@@ -3,6 +3,7 @@ import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
 import type { Mate } from '../../lib/api/types'
 import { createPortal } from "react-dom";
+import { useBackLayer } from "../../lib/backButton";
 const FRAME_MS = 5000
 const TICK_MS = 50
 
@@ -27,6 +28,8 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
     onSeen(mate.id)
     onClose()
   }, [mate.id, onSeen, onClose])
+
+  useBackLayer(true, close)
 
   const goNext = useCallback(() => {
     setProgress(0)

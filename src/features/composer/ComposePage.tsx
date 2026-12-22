@@ -4,8 +4,9 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
 import { designAvatar, designPhoto } from "../../lib/designAssets";
+import { useBackLayer } from "../../lib/backButton";
 import { goBack } from "../../lib/nav";
-import { getPlatform } from "../../lib/platform";
+import { useKeyboardInset } from "../../lib/useKeyboardInset";
 import { posts } from "../../mocks/posts";
 import { rememberedPost } from "../../lib/api/feed";
 import { setSettingEnabled, useSettingEnabled, useStoredSetting } from "../../lib/settings";
@@ -34,14 +35,6 @@ const trackArtHues: Record<string, number> = {
   Nightswimming: 150,
   Dungeness: 96,
 };
-const emojiCategories = [
-  { id: "recent", icon: "history", items: "\u{1F600}\u{1F602}\u{1F60D}\u{1F62D}\u{1F914}\u{1F60E}\u{1F44D}\u{2764}\u{2728}" },
-  { id: "faces", icon: "mood", items: "\u{1F600}\u{1F602}\u{1F923}\u{1F60D}\u{1F970}\u{1F618}\u{1F60E}\u{1F62D}\u{1F60A}\u{1F605}\u{1F914}\u{1F643}\u{1F634}\u{1F929}\u{1F60C}\u{1F973}" },
-  { id: "animals", icon: "pets", items: "\u{1F408}\u{1F431}\u{1F436}\u{1F415}\u{1F98A}\u{1F43B}\u{1F435}\u{1F43C}\u{1F981}\u{1F42E}\u{1F984}\u{1F40D}\u{1F422}\u{1F419}\u{1F41D}\u{1F33F}" },
-  { id: "food", icon: "lunch_dining", items: "\u{2615}\u{1F370}\u{1F353}\u{1F34E}\u{1F34C}\u{1F355}\u{1F354}\u{1F35C}\u{1F36A}\u{1F36B}\u{1F950}\u{1F32E}\u{1F37F}\u{1F377}\u{1F37A}\u{1F9C1}" },
-  { id: "travel", icon: "flight", items: "\u{2708}\u{1F697}\u{1F68C}\u{1F6B2}\u{1F3D6}\u{1F30A}\u{2600}\u{1F319}\u{1F308}\u{1F3D4}\u{1F3D5}\u{1F3DD}\u{1F680}\u{1F6A2}\u{1F681}\u{1F3E1}" },
-  { id: "objects", icon: "lightbulb", items: "\u{1F4A1}\u{1F4DA}\u{1F4F7}\u{1F3A7}\u{1F3AC}\u{1F4BB}\u{1F4F1}\u{1F4E6}\u{1F4DD}\u{1F4CC}\u{1F4A5}\u{1F525}\u{1F389}\u{1F4AF}\u{1F4B0}\u{1F512}" },
-];
 
 type FormatMark = "B" | "I" | "U" | "Spoiler" | "Link";
 type FormatRange = { start: number; end: number; mark: FormatMark };
@@ -158,10 +151,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [warningKind, setWarningKind] = useState<"cw" | "spoiler" | "inline" | "">("");
   const [sensitive, setSensitive] = useState(false);
   const [mediaPreviewRevealed, setMediaPreviewRevealed] = useState(false);
-  const [activePanel, setActivePanel] = useState<"" | "gif" | "music" | "voice" | "warn" | "emoji">("");
+  const [activePanel, setActivePanel] = useState<"" | "gif" | "music" | "voice" | "warn">("");
   const [gateOpen, setGateOpen] = useState(false);
-  const [emojiSearch, setEmojiSearch] = useState("");
-  const [emojiCategory, setEmojiCategory] = useState("recent");
   const [musicSearch, setMusicSearch] = useState("");
   const [musicService, setMusicService] = useState("All");
   const [selectedTrack, setSelectedTrack] = useState<{ title: string; sub: string; service: string } | null>(null);
@@ -172,8 +163,6 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [recordingError, setRecordingError] = useState("");
   const [formatOpen, setFormatOpen] = useState(false);
   const [activeFormat, setActiveFormat] = useState<FormatMark | "">("");
-  const [keyboardLayer, setKeyboardLayer] = useState<"abc" | "123" | "sym">("abc");
-  const [keyboardShift, setKeyboardShift] = useState(false);
   const [formatRanges, setFormatRanges] = useState<FormatRange[]>([]);
   const [leavePrompt, setLeavePrompt] = useState(false);
   const [altPrompt, setAltPrompt] = useState(false);
@@ -193,35 +182,13 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const voiceUrlRef = useRef<string | null>(null);
   const renderedFormatRanges = useRef<string | null>(null);
   const [caretOffset, setCaretOffset] = useState(0);
-  const isAndroid = getPlatform() === "android";
-  const useNativeKeyboard = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const [keyboardInset, setKeyboardInset] = useState(0);
+  const keyboardInset = useKeyboardInset();
   const firstAltInput = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (!useNativeKeyboard || !window.visualViewport) return;
-
-    const viewport = window.visualViewport;
-    const updateKeyboardInset = () => {
-      const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
-      setKeyboardInset(inset > 40 ? inset : 0);
-    };
-
-    updateKeyboardInset();
-    viewport.addEventListener("resize", updateKeyboardInset);
-    viewport.addEventListener("scroll", updateKeyboardInset);
-    window.addEventListener("resize", updateKeyboardInset);
-    return () => {
-      viewport.removeEventListener("resize", updateKeyboardInset);
-      viewport.removeEventListener("scroll", updateKeyboardInset);
-      window.removeEventListener("resize", updateKeyboardInset);
-    };
-  }, [useNativeKeyboard]);
   const returnToKeyboard = () => {
     setActivePanel("");
     textInput.current?.focus();
   };
-  const openAccessoryPanel = (panel: "gif" | "music" | "voice" | "warn" | "emoji") => {
+  const openAccessoryPanel = (panel: "gif" | "music" | "voice" | "warn") => {
     setFormatOpen(false);
     setActivePanel(panel);
     textInput.current?.blur();
@@ -294,13 +261,19 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     { title: "Nightswimming", sub: "R.E.M. — Automatic for the People", service: "YouTube Music" },
     { title: "Dungeness", sub: "Hannah Peel — Fir Wave", service: "Spotify" },
   ].filter((track) => (musicService === "All" || track.service === musicService) && `${track.title} ${track.sub}`.toLowerCase().includes(musicSearch.toLowerCase()));
+  const hasDraft = !!(text.trim() || media.length || pollOpen || warningOpen || selectedTrack || voiceClip);
   const closeComposer = () => {
-    if (text.trim() || media.length || pollOpen || warningOpen || selectedTrack || voiceClip) {
-      setLeavePrompt(true);
-      return;
-    }
-    goBack("/");
+    if (hasDraft) setLeavePrompt(true);
+    else goBack("/");
   };
+  // Back asks before leaving a draft. It takes two steps so that the question
+  // it opens, which is a step of its own, doesn't need a new history entry.
+  const promptOpen = leavePrompt || altPrompt;
+  useBackLayer(hasDraft && !promptOpen ? 2 : 0, () => { setLeavePrompt(true); return false; }, { bottom: true });
+  useBackLayer(activePanel !== "", () => setActivePanel(""));
+  useBackLayer(settingsOpen, () => setSettingsOpen(false));
+  useBackLayer(authorEditorOpen, () => setAuthorEditorOpen(false));
+  useBackLayer(promptOpen, () => { setLeavePrompt(false); setAltPrompt(false); });
   const saveDraft = () => {
     try {
       const drafts = JSON.parse(localStorage.getItem("paper:composer-drafts") || "[]") as Array<Record<string, unknown>>;
@@ -501,23 +474,6 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     });
     setText(next);
   };
-  const typeKeyboardText = (value: string) => {
-    const position = Math.max(0, Math.min(caretOffset, text.length));
-    const insertion = keyboardShift ? value.toUpperCase() : value;
-    textInput.current?.focus({ preventScroll: true });
-    handleTextChange(text.slice(0, position) + insertion + text.slice(position));
-    setCaretOffset(position + insertion.length);
-    if (keyboardShift) setKeyboardShift(false);
-  };
-  const deleteKeyboardText = () => {
-    const position = Math.max(0, Math.min(caretOffset, text.length));
-    if (position === 0) return;
-    textInput.current?.focus({ preventScroll: true });
-    const before = Array.from(text.slice(0, position));
-    const removeLength = before.at(-1)?.length ?? 1;
-    handleTextChange(text.slice(0, position - removeLength) + text.slice(position));
-    setCaretOffset(position - removeLength);
-  };
   const applyHashtagSuggestion = (tag: string) => {
     const next = text.replace(/#[\w]*$/, tag);
     handleTextChange(next);
@@ -610,7 +566,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             contentEditable
             autoFocus
             suppressContentEditableWarning
-            inputMode={useNativeKeyboard ? "text" : "none"}
+            inputMode="text"
             role="textbox"
             aria-multiline="true"
             aria-label={isReply ? "Write your reply" : isQuote ? "Write your quote" : "Write your post"}
@@ -676,34 +632,10 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             }
           }} aria-label={tool.label} title={tool.label} className={`grid h-11 min-w-[46px] flex-1 place-items-center rounded-full border ${active ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink2"}`}><Icon name={tool.icon} size={17} filled={!!tool.filled} phosphor={tool.phosphor}/></button>;
         })}<input id="compose-media-input" ref={fileInput} type="file" accept="image/*" multiple className="hidden" onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }}/><input ref={gifInput} type="file" accept="image/gif,.gif" className="hidden" aria-label="Choose an animated GIF" onChange={(event) => { if (event.target.files?.length) { addFiles(event.target.files); returnToKeyboard(); } event.target.value = ""; }}/><input ref={voiceFileInput} type="file" accept="audio/*" capture className="hidden" aria-label="Record or choose a voice note" onChange={(event) => { handleVoiceFile(event.target.files?.[0]); event.target.value = ""; }}/></div>
-        {activePanel === "emoji" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-kbplate px-2 py-2"><div className="flex shrink-0 items-center gap-2 rounded-lg bg-chip px-2.5 py-2 text-xs text-ink2"><Icon name="magnifying-glass" size={14}/><input value={emojiSearch} onChange={(event) => setEmojiSearch(event.target.value)} placeholder="Search Emoji" className="min-w-0 flex-1 bg-transparent outline-none"/></div>{isAndroid && <div className="flex shrink-0 justify-around border-b border-hair px-1 py-2">{emojiCategories.map((category) => <button key={category.id} type="button" onClick={() => setEmojiCategory(category.id)} aria-label={category.id} className={`grid h-8 w-9 place-items-center rounded-lg ${emojiCategory === category.id ? "bg-keyalt text-ink" : "text-ink2"}`}><Icon name={category.icon} size={17}/></button>)}</div>}<div className="min-h-0 flex-1 overflow-y-auto pt-2"><p className="mb-1 text-[12px] font-semibold text-ink2">{emojiCategory === "recent" ? "Frequently used" : emojiCategory}</p><div className="grid grid-cols-8 gap-y-1">{Array.from(emojiCategories.find((category) => category.id === emojiCategory)?.items ?? emojiCategories[1].items).filter((emoji) => !emojiSearch || emoji.includes(emojiSearch)).map((emoji, index) => <button key={`${emoji}-${index}`} type="button" onClick={() => typeKeyboardText(emoji)} className="grid h-9 place-items-center text-[22px]">{emoji}</button>)}</div></div><button type="button" onClick={returnToKeyboard} className="h-[34px] shrink-0 rounded-lg bg-keyalt px-4 text-[12px] font-semibold">ABC</button></div>}
         {activePanel === "gif" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-bg px-4 py-3"><div className="flex items-center justify-between"><div className="flex items-center gap-2"><Icon name="gif" size={18} className="text-accent"/><span className="text-sm font-semibold">Add a GIF</span></div><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="flex flex-1 flex-col items-center justify-center text-center"><p className="max-w-[250px] text-xs leading-relaxed text-ink2">Choose an animated GIF from your device. It will stay animated in the post.</p><button type="button" onClick={() => gifInput.current?.click()} className="mt-3 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white">Choose GIF</button><p className="mt-2 font-mono text-[9px] uppercase tracking-wide text-ink2">GIF search needs a connected provider</p></div></div>}
         {activePanel === "music" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col overflow-y-auto bg-bg px-3 py-2.5"><div className="mb-2 flex items-center gap-2 rounded-full bg-chip px-3 py-2"><Icon name="magnifying-glass" size={14} className="text-ink2"/><input value={musicSearch} onChange={(event) => setMusicSearch(event.target.value)} placeholder="Search a song" className="min-w-0 flex-1 bg-transparent text-xs outline-none"/><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="mb-2 flex gap-1.5 overflow-x-auto">{["All", "Spotify", "Apple Music", "SoundCloud", "YouTube Music"].map((service) => <button key={service} type="button" onClick={() => setMusicService(service)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-[11px] py-1.5 text-[11px] font-semibold ${musicService === service ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"}`}><MusicServiceIcon service={service} size={12} color={service === musicService ? "currentColor" : musicServiceColors[service]}/>{service}</button>)}</div><p className="mb-1 px-1 font-mono text-[9px] uppercase tracking-wide text-ink2">{musicService === "All" ? "What people are listening to" : musicService}</p>{tracks.map((track) => <button key={track.title} type="button" onClick={() => { setSelectedTrack(track); returnToKeyboard(); }} className="flex w-full items-center gap-2.5 border-t border-hair py-2 text-left"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[track.title] ?? 208} 28% 46%), hsl(${((trackArtHues[track.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[track.service] }}><MusicServiceIcon service={track.service} size={11}/></span></span><span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-semibold">{track.title}</span><span className="block truncate text-[11.5px] text-ink2">{track.sub}</span></span><Icon name="plus" size={14} className="text-ink2"/></button>)}</div>}
         {activePanel === "voice" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col items-center justify-center gap-3 overflow-y-auto bg-bg px-5 py-3"><span className="font-mono text-[9px] uppercase tracking-wide text-ink2">Voice note · max 2:00</span><div className="flex h-[62px] w-full items-center justify-center gap-[3px]">{Array.from({ length: 42 }, (_, index) => <span key={index} className={`w-[3px] rounded-full transition-colors ${recordingVoice && !pausedVoice ? "bg-accent animate-pulse" : voiceDuration > index ? "bg-accent" : "bg-rule"}`} style={{ height: `${8 + Math.abs(Math.sin(index * 0.7)) * 34 + (index % 5) * 2}px`, animationDelay: `${index * 18}ms` }}/>)}</div><span className="font-mono text-[15px] tabular-nums tracking-[0.04em]">{formatDuration(voiceDuration)}</span><span className="min-h-4 text-center text-[10px] text-[#b0712e]">{recordingError || (recordingVoice ? pausedVoice ? "Recording paused" : "Recording from your microphone" : voiceClip ? "Voice note ready" : "Nothing has been recorded yet")}</span><div className="flex items-center gap-[22px]"><button type="button" onClick={cancelVoiceNote} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Cancel</button><button type="button" onClick={startVoiceRecording} aria-label={recordingVoice ? pausedVoice ? "Resume recording" : "Pause recording" : "Start recording"} className="grid h-[58px] w-[58px] place-items-center rounded-full bg-accent text-white"><Icon name={recordingVoice && !pausedVoice ? "pause" : pausedVoice ? "play" : "microphone"} size={22}/></button><button type="button" onClick={attachVoiceNote} disabled={!recordingVoice && !voiceClip} className="font-mono text-[9px] font-medium uppercase tracking-[0.05em] text-accent disabled:opacity-40">Attach</button></div><button type="button" onClick={() => voiceFileInput.current?.click()} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Use device recorder or choose audio</button></div>}
         {activePanel === "warn" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col gap-[11px] overflow-y-auto bg-bg px-[14px] pt-[13px]"><div className="flex items-center justify-between"><span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink2">Add a content warning</span><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Keyboard</button></div><div className="flex gap-1.5 overflow-x-auto">{[{ id: "cw" as const, label: "Content warning", icon: "warning" }, { id: "spoiler" as const, label: "Spoiler", icon: "warning" }, { id: "inline" as const, label: "Inline", icon: "eye-slash" }].map((kind) => <button key={kind.id} type="button" onClick={() => chooseWarning(kind.id)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[11px] font-semibold ${warningKind === kind.id ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"}`}><Icon name={kind.icon} size={13}/>{kind.label}</button>)}</div>{warningKind ? <><div className="flex flex-col gap-1 rounded-[10px] border border-[#c88a4a]/40 bg-[#c88a4a]/10 px-[11px] py-[9px]"><span className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#b0712e]">{warningKind === "spoiler" ? "Spoiler for" : warningKind === "inline" ? "Hidden inline" : "Warning label"}</span><input aria-label="Warning text" value={warningText} onChange={(event) => setWarningText(event.target.value)} placeholder={warningKind === "spoiler" ? "What does this spoil?" : warningKind === "inline" ? "Describe the words to hide" : "What should readers know?"} className="w-full bg-transparent font-serif text-[15px] leading-tight text-ink outline-none" /></div><p className="text-[10px] leading-[1.4] text-ink2">{warningKind === "spoiler" ? "Readers see the spoiler label and your note before they open the post." : warningKind === "inline" ? "Inline spoiler formatting hides only the marked words in the post." : "Readers see this warning and your note before the post text, then choose whether to open it."}</p><button type="button" role="switch" aria-checked={sensitive} onClick={() => { setSensitive((value) => !value); setMediaPreviewRevealed(false); }} className="flex items-center gap-[11px] border-t border-hair pt-[11px] text-left"><span className="flex-1"><b className="block text-[12px]">Mark media as sensitive</b><span className="block text-[10px] leading-[1.4] text-ink2">Attached media stays veiled until a reader reveals it.</span></span><span className={`relative h-6 w-10 shrink-0 rounded-full p-[3px] transition-colors ${sensitive ? "bg-accent" : "bg-rule"}`}><span className={`block h-[18px] w-[18px] rounded-full bg-surface shadow transition-transform ${sensitive ? "translate-x-4" : "translate-x-0"}`} /></span></button></> : <p className="text-[11px] leading-[1.4] text-ink2">Choose a warning type, then describe what the reader should know.</p>}</div>}
-        {!useNativeKeyboard && !activePanel && <div className={`mt-2 flex flex-col ${isAndroid ? "gap-[7px]" : "gap-[9px]"}`}>
-          <div className="flex h-[30px] items-center justify-around gap-1 px-1">
-            {isAndroid && <button type="button" aria-label="Emoji" className="px-1 text-ink2" onClick={() => openAccessoryPanel("emoji")}>☺</button>}
-            {(isAndroid ? ["Portra", "portrait", "Porta"] : ['"Portra"', "Portra", "Porto"]).map((word, index) => <button key={word} type="button" onClick={() => typeKeyboardText(word.replace(/"/g, "") + " ")} className={`min-w-0 flex-1 truncate px-2 text-[13px] ${isAndroid ? `rounded-full ${index === 0 ? "bg-black/5 font-semibold text-ink" : "text-ink2"}` : `text-ink ${index ? "border-l border-black/15" : ""} ${index === 1 ? "font-semibold" : ""}`}`}>{word}</button>)}
-            {isAndroid && <Icon name="microphone" size={15} className="text-ink2"/>}
-          </div>
-          {(keyboardLayer === "abc" ? ["qwertyuiop", "asdfghjkl", "zxcvbnm"] : keyboardLayer === "123" ? (isAndroid ? ["1234567890", "@#$_&-+()/", "*\"':;!?"] : ["1234567890", "-/:;()$&@", ".,?!'"]) : (isAndroid ? ["~`|•√π÷×¶", "£¢€¥^°={}\\", "%©®™✓[]"] : ["[]{}#%^*+=", "_\\|~<>€£¥•", ".,?!'"])).map((row, rowIndex) => <div key={`${keyboardLayer}-${rowIndex}`} className={`flex justify-center ${isAndroid ? "gap-1" : "gap-[5px]"} ${rowIndex === 1 ? "px-[4%]" : ""}`}>
-            {rowIndex === 2 && keyboardLayer === "abc" && <button type="button" onClick={() => setKeyboardShift((shift) => !shift)} aria-label="Shift" className="h-[38px] min-w-[42px] rounded-[5px] px-2 text-[18px]" style={{ backgroundColor: "var(--keyalt)" }}>⇧</button>}
-            {rowIndex === 2 && keyboardLayer !== "abc" && <button type="button" onClick={() => setKeyboardLayer((layer) => layer === "123" ? "sym" : "abc")} className="h-[38px] min-w-[42px] rounded-[5px] px-2 text-[11px]" style={{ backgroundColor: "var(--keyalt)" }}>{keyboardLayer === "123" ? isAndroid ? "=\\" : "#+=" : "ABC"}</button>}
-            {Array.from(row).map((letter, letterIndex) => <button key={`${letter}-${letterIndex}`} type="button" onClick={() => typeKeyboardText(letter)} className="h-[38px] min-w-0 flex-1 rounded-[5px] text-[19px] text-ink shadow-sm" style={{ backgroundColor: "var(--key)" }}>{keyboardShift && keyboardLayer === "abc" ? letter.toUpperCase() : letter}</button>)}
-            {rowIndex === 2 && <button type="button" onClick={deleteKeyboardText} aria-label="Backspace" className="h-[38px] min-w-[42px] rounded-[5px] px-2 text-[16px]" style={{ backgroundColor: "var(--keyalt)" }}>⌫</button>}
-          </div>)}
-          <div className={`flex ${isAndroid ? "gap-1" : "gap-[5px]"}`}>
-            <button type="button" onClick={() => setKeyboardLayer((layer) => layer === "abc" ? "123" : layer === "123" ? "sym" : "abc")} className="h-[38px] rounded-[5px] px-2 text-[12px]" style={{ backgroundColor: "var(--keyalt)" }}>{keyboardLayer === "abc" ? (isAndroid ? "?123" : "123") : keyboardLayer === "123" ? (isAndroid ? "=\\<" : "#+=") : "ABC"}</button>
-            {!isAndroid && <button type="button" onClick={() => openAccessoryPanel("emoji")} aria-label="Emoji" className="h-[38px] rounded-[5px] px-2 text-[16px]" style={{ backgroundColor: "var(--keyalt)" }}>☺</button>}
-            {isAndroid && <button type="button" onClick={() => typeKeyboardText(",")} className="h-[38px] rounded-[5px] px-3 text-[16px]" style={{ backgroundColor: "var(--keyalt)" }}>,</button>}
-            <button type="button" onClick={() => typeKeyboardText(" ")} aria-label="Space" className="h-[38px] flex-1 rounded-[5px] text-[12px] text-ink2 shadow-sm" style={{ backgroundColor: "var(--key)" }}>{isAndroid ? "English (US)" : "space"}</button>
-            {isAndroid && <button type="button" onClick={() => typeKeyboardText(".")} className="h-[38px] rounded-[5px] px-3 text-[16px]" style={{ backgroundColor: "var(--keyalt)" }}>.</button>}
-            {!isAndroid && <button type="button" onClick={() => openAccessoryPanel("voice")} aria-label="Dictate" className="h-[38px] rounded-[5px] px-2 text-[16px]" style={{ backgroundColor: "var(--keyalt)" }}>🎙</button>}
-            <button type="button" onClick={() => typeKeyboardText("\n")} aria-label="Return" className={`h-[38px] rounded-[5px] px-3 text-[15px] ${isAndroid ? "bg-accent text-white" : "bg-chip text-ink"}`}>{isAndroid ? "↵" : "return"}</button>
-          </div>
-          <div className="flex justify-center py-[5px] pb-1"><span className={`rounded-full bg-ink ${isAndroid ? "h-[3px] w-[104px] opacity-55" : "h-[5px] w-[124px] opacity-70"}`}/></div>
-        </div>}
       </div>
 
       {settingsOpen && (
@@ -759,7 +691,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         </div>
       )}
       {authorEditorOpen && <div className="fixed inset-0 z-[10500] flex items-end bg-black/45" onClick={() => setAuthorEditorOpen(false)}><section role="dialog" aria-modal="true" aria-label="Link authors" onClick={(event) => event.stopPropagation()} className="max-h-[80dvh] w-full overflow-y-auto rounded-t-[24px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-3 text-ink"><div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-rule"/><div className="flex items-center justify-between"><button type="button" onClick={() => setAuthorEditorOpen(false)} className="text-[13px] text-accent">Cancel</button><h2 className="font-serif text-[21px] font-semibold">Link authors</h2><button type="button" onClick={() => setAuthorEditorOpen(false)} className="text-[13px] font-semibold text-accent">Done</button></div><p className="mt-1 text-[12px] leading-[1.45] text-ink2">Add up to three authors shown by the link. Anyone not listed on the page is marked as added by you.</p>{linkAuthors.map((author, index) => <div key={index} className="mt-3 rounded-xl border border-rule bg-bg p-3"><div className="flex items-center"><span className="flex-1 font-mono text-[9px] uppercase tracking-wider text-ink2">Author {index + 1}</span><button type="button" aria-label={`Remove author ${index + 1}`} onClick={() => setLinkAuthors((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="text-[11px] text-ink2">Remove</button></div><input value={author.name} onChange={(event) => setLinkAuthors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item))} placeholder="Name" className="mt-2 h-10 w-full rounded-lg border border-rule bg-surface px-3 text-[13px] outline-none"/><input value={author.handle} onChange={(event) => setLinkAuthors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, handle: event.target.value } : item))} placeholder="@handle (optional)" className="mt-2 h-10 w-full rounded-lg border border-rule bg-surface px-3 font-mono text-[11px] outline-none"/></div>)}{linkAuthors.length < 3 && <button type="button" onClick={() => setLinkAuthors((current) => [...current, { name: "", handle: "" }])} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-rule text-[13px] font-semibold text-accent"><Icon name="plus" size={15}/>Add author</button>}</section></div>}
-      {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? "Save this as a draft?" : "Missing alt text"}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? keepUnsent ? "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it." : "Auto-save is off in Composer settings, so leaving without saving loses this post." : `${missingAltCount} ${missingAltCount === 1 ? "attachment has" : "attachments have"} no description. Screen readers will skip it.`}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2"><button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? "Save draft" : "Add alt text"}</button><button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); showToast("Posting will be available when the backend is connected"); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? "Keep writing" : "Post anyway"}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBack("/"); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">Discard post</button>}</div></section></div>}
+      {promptOpen && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? "Save this as a draft?" : "Missing alt text"}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? keepUnsent ? "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it." : "Auto-save is off in Composer settings, so leaving without saving loses this post." : `${missingAltCount} ${missingAltCount === 1 ? "attachment has" : "attachments have"} no description. Screen readers will skip it.`}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2"><button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? "Save draft" : "Add alt text"}</button><button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); showToast("Posting will be available when the backend is connected"); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? "Keep writing" : "Post anyway"}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBack("/"); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">Discard post</button>}</div></section></div>}
       {toast && <div role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+72px)] left-1/2 z-[12000] -translate-x-1/2 rounded-full bg-ink px-4 py-2.5 text-center text-xs text-bg shadow-xl">{toast}</div>}
       </div>
     </Screen>

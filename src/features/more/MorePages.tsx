@@ -5,6 +5,7 @@ import Icon from "../../components/ui/Icon";
 import PageHeader from "../../components/Pageheader";
 import PostCard from "../../components/PostCard";
 import Screen from "../../components/Screen";
+import { useBackLayer } from "../../lib/backButton";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { useLiveSavedPosts } from "../../lib/api/bookmarks";
@@ -29,7 +30,7 @@ function PageFrame({ title, children, onBack }: { title: string; children: React
 function SettingsOverlay({ title, onBack, children, titleSize = 23 }: { title: string; onBack: () => void; children: ReactNode; titleSize?: 21 | 23 }) {
   const ios = getPlatform() === "ios";
   return (
-    <Screen ownHeader contentClassName="absolute inset-0 z-[7000] flex min-h-0 flex-col overflow-hidden bg-bg p-0 text-ink">
+    <>
       <div aria-hidden="true" className="shrink-0" style={{ height: ios ? 50 : 34 }} />
       <header className="relative flex shrink-0 items-center gap-3 border-b border-rule bg-surface px-[18px] pb-[13px] pt-[6px]">
         <button type="button" aria-label="Back" onClick={onBack} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rule bg-transparent">
@@ -40,7 +41,7 @@ function SettingsOverlay({ title, onBack, children, titleSize = 23 }: { title: s
         </h1>
       </header>
       {children}
-    </Screen>
+    </>
   );
 }
 
@@ -230,6 +231,7 @@ function ReaderSettingsPage({ onBack, settings, toggleSetting }: { onBack: () =>
     else if (screen.kind !== "main") setScreen({ kind: "main" });
     else onBack();
   };
+  useBackLayer(screen.kind === "main" ? 1 : screen.kind === "entry" ? 3 : 2, goBack);
   const visibleEntries = useMemo(() => {
     if (!selectedGroup) return [];
     const sourceEntries = selectedGroup.id === "pubs" ? READER_PUBLICATIONS : READER_FEEDS[selectedGroup.id];
@@ -332,6 +334,7 @@ export function LabelersPage() {
   } as const;
   const { values: subscribed, toggle: toggleSubscription } = useStoredSet("paper-subscribed-labelers", ["blacksky", "artwatch"]);
   const [selectedId, setSelectedId] = useState<(typeof labelers)[number]["id"] | null>(null);
+  useBackLayer(selectedId !== null, () => setSelectedId(null));
   const [preferences, setPreferences] = useState<Record<string, "ignore" | "warn" | "hide">>(() => {
     try {
       const stored: unknown = JSON.parse(localStorage.getItem("paper-label-preferences") ?? "{}");
@@ -487,6 +490,7 @@ export function ListsPage() {
   };
 
   const selectedList = lists.find((list) => list.id === selectedListId);
+  useBackLayer(!!selectedList, () => setSelectedListId(null));
   if (selectedList) {
     const suggestedPeople = [...new Map(posts.map((post) => [post.author.name, post.author])).values()];
     const listPosts = posts.filter((post) => selectedList.members.includes(post.author.name));
@@ -681,13 +685,18 @@ export function SettingsPage() {
   const backSettingsPage = () => {
     if (page === "moderation" && moderationDetail === "lists" && selectedModerationList) setSelectedModerationList(null);
     else if (page === "moderation" && moderationDetail) setModerationDetail(null);
-    else if (page === "settings") go("/");
+    else if (page === "settings") goBack("/");
     else setPage("settings");
   };
+  // Reader handles its own steps, including the one back to Settings
+  const settingsDepth = page === "settings" || page === "reader" ? 0
+    : page === "moderation" && moderationDetail ? (moderationDetail === "lists" && selectedModerationList ? 3 : 2)
+      : 1;
+  useBackLayer(settingsDepth, backSettingsPage);
 
-  if (page === "reader") return <ReaderSettingsPage onBack={() => setPage("settings")} settings={enabled} toggleSetting={toggle} />;
-
-  return <SettingsOverlay title={page === "appearance" ? "Appearance." : page === "moderation" ? `${selectedModerationList ? MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : "Settings."} onBack={backSettingsPage}>
+  // One Screen for every section. Framework7 loses track of the page if its
+  // element is replaced while it's open.
+  return <Screen ownHeader contentClassName="absolute inset-0 z-[7000] flex min-h-0 flex-col overflow-hidden bg-bg p-0 text-ink">{page === "reader" ? <ReaderSettingsPage onBack={() => setPage("settings")} settings={enabled} toggleSetting={toggle} /> : <SettingsOverlay title={page === "appearance" ? "Appearance." : page === "moderation" ? `${selectedModerationList ? MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : "Settings."} onBack={backSettingsPage}>
     <div className="min-h-0 flex-1 overflow-y-auto">
       {page === "settings" && <>
       {section("Appearance", [openRow("Appearance", "Theme, accent, relationship highlight, typeface and display options", () => setPage("appearance"))])}
@@ -787,7 +796,7 @@ export function SettingsPage() {
         </>}
       </>}
     </div>
-  </SettingsOverlay>;
+  </SettingsOverlay>}</Screen>;
 }
 
 export function ConnectionsPage() {
@@ -822,6 +831,7 @@ export function ConnectionsPage() {
     YouTube: designFavicon("youtube.com"),
   };
   const selectedCategory = catalog.find((item) => item.title === category);
+  useBackLayer(!!selectedCategory, () => setCategory(null));
   useEffect(() => subscribeLivePulse(() => { setSources(getLivePulseSources()); setHiddenSources(getLivePulseHiddenSources()); }), []);
   const toggleSource = (source: string) => setSources(toggleLivePulseSource(source));
   const toggleSourceVisibility = (source: string) => setHiddenSources(toggleLivePulseSourceVisibility(source));

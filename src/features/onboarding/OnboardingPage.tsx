@@ -15,6 +15,7 @@ import {
   type FollowableSuggestion,
   type OnboardingPreferences, fetchInterests, type Interest } from "../../lib/api/onboarding";
 import { useTheme } from "../../theme/themeContext";
+import { useBackLayer } from "../../lib/backButton";
 
 type Step = "cover" | "welcome" | "signin" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
 
@@ -410,12 +411,20 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     }
   };
   // Once the account exists there is no way back to the sign-up steps: they would make a second account.
+  const prior: Partial<Record<Step, Step>> = { welcome: "cover", signin: "welcome", interests: "welcome", home: "interests", safety: "feed", notify: "safety", touches: "notify", done: mode === "new" ? "touches" : "signin" };
+  const noBack: Step[] = ["cover", "welcome", "done", "profile", "feed"];
+  const hasBack = !noBack.includes(step);
   const back = () => {
-    const prior: Partial<Record<Step, Step>> = { welcome: "cover", signin: "welcome", interests: "welcome", home: "interests", safety: "feed", notify: "safety", touches: "notify" };
-    if (prior[step]) setStep(prior[step]!);
-    else if (step === "done") setStep(mode === "new" ? "touches" : "signin");
+    const previous = prior[step];
+    if (previous) setStep(previous);
   };
-  const hasBack = !["cover", "welcome", "done", "profile", "feed"].includes(step);
+  // Android back takes the same steps as the Back button, and stops where it stops
+  let stepsBack = 0;
+  for (let at: Step | undefined = step; at && !noBack.includes(at) && prior[at] && stepsBack < 20; at = prior[at]) stepsBack += 1;
+  useBackLayer(stepsBack, back, { global: true });
+  useBackLayer(notificationPrompt, () => setNotificationPrompt(false), { global: true });
+  useBackLayer(tagConsentOpen, () => setTagConsentOpen(false), { global: true });
+  useBackLayer(learnHomeOpen, () => setLearnHomeOpen(false), { global: true });
 
   const fieldClass = `h-[54px] w-full px-4 text-ink outline-none placeholder:text-ink2 focus:border-accent ${ios ? "rounded-[12px] border-0 bg-surface text-[17px]" : "rounded-[4px] border border-ink2 bg-transparent text-[16px]"}`;
   const choiceClass = "flex min-h-[62px] w-full items-center gap-3 rounded-[14px] border border-rule bg-surface px-4 text-left text-ink transition-colors active:bg-chip";

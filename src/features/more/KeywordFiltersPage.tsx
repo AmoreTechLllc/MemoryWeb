@@ -3,6 +3,7 @@ import Icon from "../../components/ui/Icon";
 import PageHeader from "../../components/Pageheader";
 import Screen from "../../components/Screen";
 import { broaderKeywordTerms, relatedKeywordTerms } from "../../lib/keywordFilters";
+import { useBackLayer } from "../../lib/backButton";
 
 type FilterAction = "drop" | "warn" | "dim" | "blur" | "tag";
 type KeywordFilter = { id: string; word: string; group: string; action: FilterAction; reach: number; terms: string[]; scope: "Text and tags" | "Tags only"; expires: string; paused: boolean; whole: boolean; contexts: string[]; createdAt?: number };
@@ -51,6 +52,7 @@ function actionLabel(action: FilterAction) { return ACTIONS.find((item) => item.
 export default function KeywordFiltersPage() {
   const [filters, setFilters] = useState(loadFilters);
   const [editing, setEditing] = useState<KeywordFilter | null>(null);
+  useBackLayer(!!editing, () => setEditing(null));
   const [draftWords, setDraftWords] = useState("");
   const [undo, setUndo] = useState<KeywordFilter[] | null>(null);
   const [suggestions, setSuggestions] = useState(initialSuggestions);

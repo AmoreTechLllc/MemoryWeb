@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
-import { go } from "../../lib/nav";
+import { useBackLayer } from "../../lib/backButton";
+import { goBack } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { followActor } from "../../lib/api/onboarding";
@@ -210,12 +211,12 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
     else setFollowAllDone(true);
   };
 
-  if (error) return <Screen ownHeader><Header onBack={onBack} /><Notice icon="warning" title="Can't open this pack" detail={error} /></Screen>;
-  if (!pack) return <Screen ownHeader><Header onBack={onBack} /><p className="px-5 py-10 text-center text-sm text-ink2">Loading the pack…</p></Screen>;
+  if (error) return <><Header onBack={onBack} /><Notice icon="warning" title="Can't open this pack" detail={error} /></>;
+  if (!pack) return <><Header onBack={onBack} /><p className="px-5 py-10 text-center text-sm text-ink2">Loading the pack…</p></>;
 
   const curatorHandle = handleText(curator?.handle ?? null);
   return (
-    <Screen ownHeader>
+    <>
       <Header
         onBack={onBack}
         right={!pack.viewer.isCurator && followable.length > 0 && (
@@ -317,7 +318,7 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
       <div className="px-5 pb-8 pt-4.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">
         {pack.memberCount} accounts{pack.feeds.length ? ` · ${pack.feeds.length} feeds` : ""}{pack.complete ? "" : " · some people couldn't be checked just now"}
       </div>
-    </Screen>
+    </>
   );
 }
 
@@ -368,12 +369,16 @@ export function PacksPage() {
     return { yours: yours.filter(matches), forYou: forYou.filter(matches) };
   }, [own, suggested, query]);
 
-  if (openUri) return <PackDetail key={openUri} uri={openUri} onBack={() => setOpenUri(null)} />;
+  useBackLayer(openUri !== null, () => setOpenUri(null));
+
+  // One Screen for the list and an open pack. Framework7 loses track of the
+  // page if its element is replaced while it's open.
+  if (openUri) return <Screen ownHeader><PackDetail key={openUri} uri={openUri} onBack={() => setOpenUri(null)} /></Screen>;
 
   const loading = suggested === null || own === null;
   return (
     <Screen ownHeader>
-      <Header onBack={() => go("/")} title="Starter packs" />
+      <Header onBack={() => goBack("/")} title="Starter packs" />
       <div className="border-b border-rule px-5 pb-4 pt-0.5">
         <h1 className="font-serif text-[31px] font-semibold leading-tight tracking-tight">Starter packs</h1>
         <p className="mt-2 text-[13.5px] leading-relaxed">A pack is a list someone keeps by hand: the accounts and feeds they would hand a newcomer. Follow the whole thing, or open it and take what you want.</p>
