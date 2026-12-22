@@ -19,9 +19,28 @@ function requestProfile(session: MemoryApiSession) {
   return request;
 }
 
+export type FollowCounts = { followers: number | null; following: number | null };
+
+// The actor document only links its followers and following collections; Memory reads their totals on the Pod.
+const countRequests = new Map<string, Promise<FollowCounts>>();
+
+function requestFollowCounts(session: MemoryApiSession) {
+  const cached = countRequests.get(session.token);
+  if (cached) return cached;
+  const request = apiRequest<FollowCounts>("profile/counts").catch((error: unknown) => {
+    countRequests.delete(session.token);
+    throw error;
+  });
+  countRequests.set(session.token, request);
+  return request;
+}
+
 export function invalidateCurrentProfile() {
   const session = readApiSession();
-  if (session) profileRequests.delete(session.token);
+  if (session) {
+    profileRequests.delete(session.token);
+    countRequests.delete(session.token);
+  }
   window.dispatchEvent(new Event("paper:profile-updated"));
 }
 
@@ -88,10 +107,12 @@ export function currentProfileName(profile: ActivityProfile | null, session: Mem
 }
 
 type ProfileLoad = { token: string; profile: ActivityProfile | null; loading: boolean; error: boolean };
+type CountsLoad = { token: string; counts: FollowCounts };
 
 export function useCurrentProfile() {
   const [session, setSession] = useState(() => readApiSession());
   const [load, setLoad] = useState<ProfileLoad | null>(null);
+  const [countsLoad, setCountsLoad] = useState<CountsLoad | null>(null);
 
   // Follow sign-in and sign-out after mount (the Pod sign-in callback saves the session while the
   // shell is already on screen), so the drawer and tab bar never keep showing the wrong account.
@@ -117,6 +138,13 @@ export function useCurrentProfile() {
         loading: true,
         error: false,
       }));
+      void requestFollowCounts(session)
+        .then((counts) => {
+          if (active) setCountsLoad({ token, counts });
+        })
+        .catch(() => {
+          // The counts stay as the actor gives them (usually none) until the next load.
+        });
       void requestProfile(session)
         .then((result) => {
           if (active) setLoad({ token, profile: result, loading: false, error: false });
@@ -144,7 +172,9 @@ export function useCurrentProfile() {
     setLoad({ token: session.token, profile: next, loading: false, error: false });
   }, [session]);
 
-  return { session, profile, setProfile, loading, error };
+  const counts = session && countsLoad?.token === session.token ? countsLoad.counts : null;
+
+  return { session, profile, setProfile, loading, error, counts };
 }
 
 export async function updateCurrentProfile(actor: ActivityProfile) {

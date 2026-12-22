@@ -7,6 +7,8 @@ import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
 import { isPodSignInCallback, leavePodSignInCallback, POD_SIGN_IN_CALLBACK_PATH, signOut } from "./lib/api/auth";
+import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memoryApp";
+import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
 import { clearApiSession } from "./lib/api/session";
 import routes from "./routes";
 
@@ -46,10 +48,15 @@ export default function App() {
     setOnboarded(false);
   };
 
-  // The Pod also sends the browser to the callback address after approving Memory's permissions; nothing is left to finish then.
+  // The Pod also sends the browser to the callback address after approving Memory's permissions; the
+  // approval check below runs again on this load and finishes Memory's setup on the Pod.
   useEffect(() => {
-    if (window.location.pathname.replace(/\/+$/, "") === POD_SIGN_IN_CALLBACK_PATH && !isPodSignInCallback()) leavePodSignInCallback();
+    if (window.location.pathname.replace(/\/+$/, "") === POD_SIGN_IN_CALLBACK_PATH && !isPodSignInCallback()) {
+      markReturnedFromApproval();
+      leavePodSignInCallback();
+    }
   }, []);
+  const memoryApproval = useMemoryAppApproval();
 
   // A screen whose session has ended (or that shows sample posts while signed out) asks for sign-in again.
   useEffect(() => {
@@ -157,6 +164,7 @@ export default function App() {
             </Views>
             <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} onSignOut={handleSignOut} activeTab={tab} />
           </div>
+          {onboarded && memoryApproval.url && <MemoryAppApprovalBanner url={memoryApproval.url} onDismiss={memoryApproval.dismiss} />}
           {!onboarded && <OnboardingPage onComplete={() => setOnboarded(true)} />}
         </F7App>
       </ShellProvider>
