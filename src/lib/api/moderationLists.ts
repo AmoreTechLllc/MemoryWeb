@@ -130,7 +130,8 @@ export function usePodModerationLists() {
       const lists = await readAll();
       if (mineGen !== generation.current || readApiSession()?.token !== session) return false;
       const live = lists.subscriptions.map((item) => ({ ...item, on: true }));
-      const off = keepOff.filter((row) => !row.on && !live.some((item) => item.list === row.list));
+      // A subscription is the list and its use together: the same list can be both muted and blocked.
+      const off = keepOff.filter((row) => !row.on && !live.some((item) => item.list === row.list && item.as === row.as));
       setOwner(forUser);
       setMine(lists.mine);
       setRows([...live, ...off]);
@@ -180,7 +181,7 @@ export function usePodModerationLists() {
   const toggle = useCallback((row: SubscriptionRow) => change(
     () => subscribe(row.list, row.as, row.on).then(() => undefined),
     row.on ? `Your Pod did not stop using ${row.name}.` : `Your Pod did not apply ${row.name}.`,
-    rows.map((item) => (item.list === row.list ? { ...item, on: !row.on } : item)),
+    rows.map((item) => (item.list === row.list && item.as === row.as ? { ...item, on: !row.on } : item)),
   ), [change, rows]);
 
   /** Mutes or blocks anyone's list by its link (a Bluesky list link or a fediverse list address). */
@@ -190,8 +191,12 @@ export function usePodModerationLists() {
     rows,
   ), [change, rows]);
 
-  /** Makes or saves one of the account's lists, then applies it as the draft says ("saving switches it on"). */
-  const save = useCallback((draft: ListDraft, existing: ListDetail | null) => change(async () => {
+  /**
+   * Makes or saves one of the account's lists, then applies it as the draft says ("saving switches it on"). A new
+   * list that was made before a later step failed is handed to `onCreated`, so trying again finishes that list
+   * rather than making a second one.
+   */
+  const save = useCallback((draft: ListDraft, existing: ListDetail | null, onCreated?: (list: ListDetail) => void) => change(async () => {
     let uri = existing?.uri ?? "";
     if (!existing) {
       const made = await apiRequest<{ data?: unknown }>("at/moderation/lists", {
@@ -202,9 +207,11 @@ export function usePodModerationLists() {
           ...(draft.members.length ? { members: draft.members.slice(0, 100) } : {}),
         }),
       });
-      const list = made.data && typeof made.data === "object" ? ownListOf(made.data as Raw) : null;
-      if (!list) throw new Error("");
+      const madeRaw = made.data && typeof made.data === "object" ? (made.data as Raw) : null;
+      const list = madeRaw ? ownListOf(madeRaw) : null;
+      if (!list || !madeRaw) throw new Error("");
       uri = list.uri;
+      onCreated?.({ ...list, members: objects(madeRaw.members).map(listMemberOf).filter((item): item is ListMember => item !== null) });
       for (const part of chunks(draft.members.slice(100), 100)) {
         await apiRequest<unknown>(`at/moderation/lists/members?${new URLSearchParams({ id: list.id })}`, { method: "POST", body: JSON.stringify({ members: part }) });
       }

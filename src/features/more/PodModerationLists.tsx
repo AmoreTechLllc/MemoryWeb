@@ -110,7 +110,8 @@ export function PodModerationListEditor({ lists, id, onDone }: { lists: Lists; i
   };
   const saveList = async () => {
     if (!name.trim()) return;
-    if (await lists.save({ name, description, use, members }, existing)) onDone();
+    // A list made here before a later step failed becomes the list being edited, so Save finishes it.
+    if (await lists.save({ name, description, use, members }, existing, setExisting)) onDone();
   };
   const deleteList = async () => {
     if (!existing) return;
@@ -144,7 +145,7 @@ export function PodModerationListEditor({ lists, id, onDone }: { lists: Lists; i
     </Section>
     <Section title="">
       <div className="px-5 py-3.5">
-        <button type="button" disabled={lists.busy || !name.trim()} onClick={() => { void saveList(); }} className="w-full rounded-full border border-accent bg-accent px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-50">{lists.busy ? "Saving…" : isNew ? "Create this list" : "Save changes"}</button>
+        <button type="button" disabled={lists.busy || !name.trim()} onClick={() => { void saveList(); }} className="w-full rounded-full border border-accent bg-accent px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-50">{lists.busy ? "Saving…" : existing ? "Save changes" : "Create this list"}</button>
         {existing && <><button type="button" disabled={lists.busy} onClick={() => { void deleteList(); }} className="mt-3 w-full rounded-full border border-rule px-4 py-2.5 text-[13px] font-semibold text-ink2 disabled:opacity-50">Delete list</button><p className="mt-1.5 text-center text-[11px] text-ink2">Subscribers stop getting it straight away.</p></>}
       </div>
     </Section>
