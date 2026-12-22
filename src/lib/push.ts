@@ -87,8 +87,10 @@ async function worker(): Promise<ServiceWorkerRegistration> {
 }
 
 /** Subscribes this browser (with the Pod's key) and tells Memory, which asks the Pod for the account's kinds. */
-async function subscribeHere(): Promise<void> {
-  if (localStorage.getItem(WANTED_KEY) !== "on" || !readApiSession()) return;
+async function subscribeHere(): Promise<boolean> {
+  // Only for the account that turned pushes on here, and only while it is signed in.
+  const account = readApiSession()?.user.id;
+  if (localStorage.getItem(WANTED_KEY) !== "on" || account === undefined || localStorage.getItem(ACCOUNT_KEY) !== String(account)) return false;
   const registration = await worker();
   const { data } = await apiRequest<{ data: { publicKey: string } }>("activity/push/key");
   const key = keyBytes(data.publicKey);
@@ -104,6 +106,7 @@ async function subscribeHere(): Promise<void> {
     method: "POST",
     body: JSON.stringify({ subscription: { endpoint: json.endpoint, keys: { p256dh: json.keys?.p256dh, auth: json.keys?.auth } } }),
   });
+  return true;
 }
 
 /**
@@ -113,15 +116,19 @@ async function subscribeHere(): Promise<void> {
 export async function enablePush(): Promise<PushState> {
   const state = pushState();
   if (state === "unsupported" || state === "home-screen") return state;
+  // The account that asked: the browser's question can stay open while the session ends or another account
+  // signs in, and that account hasn't asked for pushes.
+  const asking = readApiSession()?.user.id;
+  if (asking === undefined) return pushState();
   const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
-  if (permission !== "granted") {
+  if (permission !== "granted" || readApiSession()?.user.id !== asking) {
     announce();
     return pushState();
   }
   localStorage.setItem(WANTED_KEY, "on");
-  localStorage.setItem(ACCOUNT_KEY, String(readApiSession()?.user.id ?? ""));
+  localStorage.setItem(ACCOUNT_KEY, String(asking));
   try {
-    await inTurn(subscribeHere);
+    if (!(await inTurn(subscribeHere))) throw new Error("The account that asked is no longer signed in here");
   } catch (error) {
     localStorage.setItem(WANTED_KEY, "off");
     localStorage.removeItem(ACCOUNT_KEY);
