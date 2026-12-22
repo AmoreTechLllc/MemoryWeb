@@ -796,7 +796,7 @@ export function SettingsPage() {
                 <div className="min-w-0 flex-1"><div className="truncate text-[14.5px] font-medium">{row.name}</div><div className="mt-0.5 truncate font-mono text-[11px] text-ink2">{row.handle}</div></div>
                 <button type="button" disabled={pod.pending !== null} onClick={() => { void pod.toggle(row); }} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold disabled:opacity-60 ${row.on ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>{row.on ? (mutes ? "Unmute" : "Unblock") : (mutes ? "Mute" : "Block")}</button>
               </div>))}
-              {pod.error && <p role="alert" className="px-5 pt-3 text-[12px] text-ink2">{pod.error}</p>}
+              {(pod.error || pod.status === "error") && <div role="alert" className="px-5 pt-3 text-[12px] text-ink2">{pod.error ?? "Your Pod didn't answer, so this list may be out of date."}<button type="button" disabled={pod.pending !== null} onClick={() => { void pod.reload(); }} className="ml-2 font-semibold text-accent disabled:opacity-60">Try again</button></div>}
             </>;
           })() : section(moderationDetail === "mutes" ? "Muted accounts" : "Blocked accounts", accountDetails[moderationDetail].map(([name, handle]) => {
             const key = moderationDetail === "mutes" ? "paper-muted-accounts" : "paper-blocked-accounts";

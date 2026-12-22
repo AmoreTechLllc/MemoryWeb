@@ -90,7 +90,8 @@ export function addModeration(action: ModerationAction, account: Pick<ModeratedA
   });
 }
 
-type Row = ModeratedAccount & { on: boolean };
+// stale: put back on the Pod, but its new entry not read yet (an Unmute or Unblock needs that entry).
+type Row = ModeratedAccount & { on: boolean; stale?: boolean };
 
 /**
  * One list (blocks or mutes) for the signed-in account. An account unblocked or unmuted here stays on the list,
@@ -118,15 +119,20 @@ export function usePodModeration(action: ModerationAction) {
         setOwner(forUser);
         setRows([...live, ...offKept]);
         setStatus("ready");
+        return true;
       },
       () => {
-        if (mine !== generation.current) return;
+        if (mine !== generation.current) return false;
         setStatus("error");
+        return false;
       },
     );
   }, [action]);
   const load = useCallback(async (forUser: number | null, keep: Row[] = []) => {
-    if (forUser !== null) await read(forUser, keep);
+    if (forUser === null) return false;
+    const done = await read(forUser, keep);
+    if (done) setError(null);
+    return done === true;
   }, [read]);
 
   useEffect(() => {
@@ -139,6 +145,14 @@ export function usePodModeration(action: ModerationAction) {
 
   const toggle = useCallback(async (row: Row) => {
     if (pending || userId === null || owner !== userId) return;
+    if (row.stale) {
+      // Read the new entry first; Unmute or Unblock then works on it.
+      setPending(row.subjectId);
+      const done = await load(userId, rows);
+      setPending(null);
+      if (!done) setError("Your Pod's list didn't load. Try again.");
+      return;
+    }
     // The session this change was made in: if another account signs in meanwhile, its answer changes nothing here.
     const session = readApiSession()?.token;
     const stillSame = () => readApiSession()?.token === session;
@@ -152,7 +166,14 @@ export function usePodModeration(action: ModerationAction) {
       } else {
         await addModeration(action, row);
         if (!stillSame()) return;
-        await load(userId, rows.map((item) => (item.subjectId === row.subjectId ? { ...item, on: true } : item)));
+        const back = rows.map((item) => (item.subjectId === row.subjectId ? { ...item, on: true, stale: true } : item));
+        setRows(back);
+        const done = await load(userId, back);
+        if (!done && stillSame()) {
+          setError(action === "block"
+            ? "Blocked on your Pod, but the list didn't refresh. Try again."
+            : "Muted on your Pod, but the list didn't refresh. Try again.");
+        }
       }
     } catch {
       if (!stillSame()) return;
