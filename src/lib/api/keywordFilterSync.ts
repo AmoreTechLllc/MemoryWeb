@@ -118,12 +118,14 @@ export function fromPod(raw: Raw): PaperKeywordFilter | null {
   };
 }
 
-// The signed-in account's Pod filters, for the feed's matcher; null until read.
+// The signed-in account's Pod filters, for the feed's matcher, and the session they were read for (podFilters is
+// only ever handed to that session); podFiltersSession is the session a read was started for.
 let podFilters: PaperKeywordFilter[] | null = null;
+let podFiltersOwner: string | null = null;
 let podFiltersSession: string | null = null;
-// After a failed read the feed tries again, but not before this time, so a Pod that is down isn't asked on every
-// render.
-let podFiltersRetryAt = 0;
+// After a failed read that session's feed tries again, but not before this time, so a Pod that is down isn't asked
+// on every render. Another session isn't held up by it.
+let podFiltersRetry: { session: string; at: number } | null = null;
 const RETRY_AFTER_MS = 30_000;
 // A copy read this long ago is read again in the background (filters change in other apps and the Pod's Settings).
 let podFiltersReadAt = 0;
@@ -149,6 +151,7 @@ export async function fetchPodFilters(): Promise<PaperKeywordFilter[]> {
   const filters = (Array.isArray(result.filters) ? result.filters : []).map(fromPod).filter((item): item is PaperKeywordFilter => item !== null);
   if (session && session === sessionToken() && mine === readSequence) {
     podFilters = filters;
+    podFiltersOwner = session;
     podFiltersSession = session;
     podFiltersReadAt = Date.now();
     publish();
@@ -168,28 +171,31 @@ function readDeviceFilters(): PaperKeywordFilter[] {
 /** The filters the feed applies: the Pod's when signed in (none until they are read), the device's otherwise. */
 export function readKeywordFilters(): PaperKeywordFilter[] {
   const session = sessionToken();
-  if (session) {
-    if (podFiltersSession !== session && Date.now() >= podFiltersRetryAt) {
-      podFilters = null;
-      podFiltersSession = session;
-      void fetchPodFilters().catch(() => {
-        // The feed shows posts unfiltered here for now (the server still hides); a later render tries again.
-        if (podFiltersSession === session && podFilters === null) {
-          podFiltersSession = null;
-          podFiltersRetryAt = Date.now() + RETRY_AFTER_MS;
-        }
-      });
-    }
-    if (podFiltersSession === session && podFilters !== null && !podFiltersRefreshing && Date.now() - podFiltersReadAt > REFRESH_AFTER_MS && Date.now() >= podFiltersRetryAt) {
-      // The copy in use stays until the new read answers (and publishes, so feeds filter again).
-      podFiltersRefreshing = true;
-      void fetchPodFilters()
-        .catch(() => { podFiltersRetryAt = Date.now() + RETRY_AFTER_MS; })
-        .finally(() => { podFiltersRefreshing = false; });
-    }
-    return podFilters ?? [];
+  if (!session) return readDeviceFilters();
+  // One account's filters are never handed to another, whatever is waiting.
+  if (podFiltersOwner !== session) {
+    podFilters = null;
+    podFiltersOwner = null;
   }
-  return readDeviceFilters();
+  const waiting = () => podFiltersRetry !== null && podFiltersRetry.session === session && Date.now() < podFiltersRetry.at;
+  const failed = () => { podFiltersRetry = { session, at: Date.now() + RETRY_AFTER_MS }; };
+  if (podFiltersSession !== session && !waiting()) {
+    podFiltersSession = session;
+    void fetchPodFilters().catch(() => {
+      // The feed shows posts unfiltered here for now (the server still hides); a later render tries again.
+      if (podFiltersSession === session && podFiltersOwner !== session) {
+        podFiltersSession = null;
+        failed();
+      }
+    });
+  } else if (podFiltersOwner === session && !podFiltersRefreshing && Date.now() - podFiltersReadAt > REFRESH_AFTER_MS && !waiting()) {
+    // The copy in use stays until the new read answers (and publishes, so feeds filter again).
+    podFiltersRefreshing = true;
+    void fetchPodFilters()
+      .catch(failed)
+      .finally(() => { podFiltersRefreshing = false; });
+  }
+  return podFiltersOwner === session ? podFilters ?? [] : [];
 }
 
 const createFilter = (filter: PaperKeywordFilter) =>
