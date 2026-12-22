@@ -274,10 +274,13 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   useEffect(() => {
     if (step !== "verify" || codeStarted.current) return;
     codeStarted.current = true;
+    // The code controls stay locked from here until this check and any first send have finished,
+    // so "Send a new code" can't start a second send alongside it.
+    setCodeBusy("sending");
     fetchOnboardingStatus()
       .then((status) => {
         if (status.email?.email) setCodeEmail(status.email.email);
-        if (status.email?.verified) { setEmailConfirmed(true); setStep("profile"); }
+        if (status.email?.verified) { setCodeBusy(null); setEmailConfirmed(true); setStep("profile"); }
         else sendCode(false);
       })
       .catch(() => sendCode(false));
