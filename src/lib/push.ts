@@ -116,7 +116,10 @@ export async function enablePush(): Promise<PushState> {
     await inTurn(subscribeHere);
   } catch (error) {
     localStorage.setItem(WANTED_KEY, "off");
+    localStorage.removeItem(ACCOUNT_KEY);
     announce();
+    // Memory may have saved the device before the answer was lost: take it back, here and there.
+    await inTurn(unsubscribeWithMemory).catch(() => undefined);
     throw error;
   }
   announce();
@@ -201,13 +204,20 @@ export function startPush() {
   const check = () => {
     const account = readApiSession()?.user.id;
     if (account === undefined) {
-      // Signed out, or the session ended: this device stops getting the account's pushes.
-      if (localStorage.getItem(WANTED_KEY) === "on") void dropHere();
+      // Signed out, or the session ended: this device stops getting the account's pushes (also a subscription
+      // left from a try that failed).
+      void dropHere();
       return;
     }
     if (localStorage.getItem(WANTED_KEY) === "on" && localStorage.getItem(ACCOUNT_KEY) !== String(account)) {
       // Another account signed in here: pushes stop for the one that left, and this one turns them on itself.
       void dropHere();
+      return;
+    }
+    if (localStorage.getItem(WANTED_KEY) !== "on") {
+      // Pushes are off here: a browser subscription left from an earlier try goes (checked again in turn, so a
+      // tap on the switch meanwhile wins).
+      void inTurn(async () => { if (localStorage.getItem(WANTED_KEY) !== "on") await unsubscribeWithMemory(); }).catch(() => undefined);
       return;
     }
     void refreshPush().catch(() => undefined);
