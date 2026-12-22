@@ -49,8 +49,15 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
   }, []);
 
   // What the feeds show changed under them (follows made during onboarding): every tab loads its first page again.
+  // Counts those markings, so a first page or a refresh asked for before one is dropped when it answers.
+  const [staleGeneration, setStaleGeneration] = useState(0);
+  const staleRef = useRef(0);
   useEffect(() => {
-    const onStale = () => setFeeds({});
+    const onStale = () => {
+      staleRef.current += 1;
+      setStaleGeneration(staleRef.current);
+      setFeeds({});
+    };
     window.addEventListener(FEEDS_STALE_EVENT, onStale);
     return () => window.removeEventListener(FEEDS_STALE_EVENT, onStale);
   }, []);
@@ -63,6 +70,8 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
   useEffect(() => {
     if (!tab || !key || !needsFirstPage) return;
     let cancelled = false;
+    // A marking starts this load over: the cleanup below drops the answer asked for before it.
+    void staleGeneration;
     fetchFeedPage(tab)
       .then((page) => {
         if (!cancelled) setFeeds((all) => ({ ...all, [key]: { status: "ready", posts: appendUnique([], page.posts), cursor: page.nextCursor, loadingMore: false } }));
@@ -73,7 +82,7 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
     return () => {
       cancelled = true;
     };
-  }, [tab, key, needsFirstPage]);
+  }, [tab, key, needsFirstPage, staleGeneration]);
 
   const loadMore = useCallback(() => {
     if (!tab || !key || !current || current.status !== "ready" || !current.cursor || inFlight.current.has(key)) return;
@@ -113,12 +122,16 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
       return;
     }
     inFlight.current.add(key);
+    const askedAt = staleRef.current;
     setFeeds((all) => (all[key]?.status === "ready" ? all : { ...all, [key]: LOADING }));
     fetchFeedPage(tab)
       .then((page) => {
+        // The feeds were marked stale meanwhile: their own first-page load answers instead.
+        if (staleRef.current !== askedAt) return;
         setFeeds((all) => ({ ...all, [key]: { status: "ready", posts: appendUnique([], page.posts), cursor: page.nextCursor, loadingMore: false } }));
       })
       .catch((error: unknown) => {
+        if (staleRef.current !== askedAt) return;
         setFeeds((all) => {
           const state = all[key];
           if (!isSignedOut(error) && state?.status === "ready") return { ...all, [key]: { ...state, moreError: feedErrorText(error), moreErrorFrom: "refresh" } };
