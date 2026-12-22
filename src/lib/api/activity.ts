@@ -60,14 +60,17 @@ let stopBadge: (() => void) | null = null;
 
 function startBadge() {
   let stopped = false;
+  let latest = 0;
   const read = () => {
     if (document.visibilityState !== "visible") return;
     const account = readApiSession()?.user.id ?? null;
     if (account === null) return;
+    const asked = ++latest;
     fetchUnreadActivity()
       .then(({ count, more }) => {
-        // An answer for an account that is no longer signed in is dropped.
-        if (stopped || (readApiSession()?.user.id ?? null) !== account) return;
+        // Only the newest request counts (an older one can answer last, with a count from before Mark all read),
+        // and only for the account still signed in.
+        if (stopped || asked !== latest || (readApiSession()?.user.id ?? null) !== account) return;
         badgeState = { account, value: count === 0 ? undefined : count > 99 || more ? "99+" : String(count) };
         for (const listener of badgeListeners) listener();
       })
