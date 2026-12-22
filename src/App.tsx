@@ -10,6 +10,7 @@ import { isPodSignInCallback, leavePodSignInCallback, POD_SIGN_IN_CALLBACK_PATH,
 import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memoryApp";
 import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
 import { clearApiSession } from "./lib/api/session";
+import { dropHere, startPush } from "./lib/push";
 import routes from "./routes";
 
 const platform = getPlatform();
@@ -42,6 +43,7 @@ export default function App() {
   );
   const handleSignOut = () => {
     setDrawer(false);
+    void dropHere();
     void signOut().catch(() => {});
     clearApiSession();
     localStorage.removeItem("paper-onboarding-complete");
@@ -57,6 +59,9 @@ export default function App() {
     }
   }, []);
   const memoryApproval = useMemoryAppApproval();
+
+  // Pushes: a tapped one opens its screen, and this device's subscription follows the account's choices.
+  useEffect(() => startPush(), []);
 
   // A screen whose session has ended (or that shows sample posts while signed out) asks for sign-in again.
   useEffect(() => {
