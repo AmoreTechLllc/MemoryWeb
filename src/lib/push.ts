@@ -128,6 +128,8 @@ export async function disablePush(): Promise<void> {
   localStorage.setItem(WANTED_KEY, "off");
   localStorage.removeItem(ACCOUNT_KEY);
   announce();
+  // No push will come to keep the icon's number right, so it goes.
+  void (navigator as Navigator & { clearAppBadge?: () => Promise<void> }).clearAppBadge?.().catch(() => undefined);
   return inTurn(unsubscribeWithMemory);
 }
 

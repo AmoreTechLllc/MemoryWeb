@@ -45,9 +45,27 @@ export async function fetchUnreadActivity(): Promise<{ count: number; more: bool
 }
 
 /** Marks read everything up to this notification (or the newest), on every device: the Pod keeps one marker. */
+type BadgeNavigator = Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+
+/**
+ * The number on Paper's Home Screen icon, kept with the unread count while this device gets pushes (the service
+ * worker sets it when one arrives). With pushes off on this device it is cleared, since nothing would keep it right.
+ */
+export function showOnAppIcon(count: number) {
+  const badge = navigator as BadgeNavigator;
+  const on = localStorage.getItem("paper-push") === "on";
+  const done = on && count > 0 ? badge.setAppBadge?.(count) : badge.clearAppBadge?.();
+  void done?.catch(() => undefined);
+}
+
 export async function markActivityRead(lastReadId?: string) {
   await apiRequest("activity/read", { method: "POST", body: JSON.stringify(lastReadId ? { lastReadId } : {}) });
   window.dispatchEvent(new Event(ACTIVITY_READ_EVENT));
+  const account = readApiSession()?.user.id;
+  // The icon follows the read marker even when no bell is on screen.
+  void fetchUnreadActivity()
+    .then(({ count }) => { if (readApiSession()?.user.id === account) showOnAppIcon(count); })
+    .catch(() => undefined);
 }
 
 const POLL_MS = 60_000;
@@ -72,6 +90,7 @@ function startBadge() {
         // and only for the account still signed in.
         if (stopped || asked !== latest || (readApiSession()?.user.id ?? null) !== account) return;
         badgeState = { account, value: count === 0 ? undefined : count > 99 || more ? "99+" : String(count) };
+        showOnAppIcon(count);
         for (const listener of badgeListeners) listener();
       })
       .catch(() => { /* Keep the last count: the next tick reads again. */ });
