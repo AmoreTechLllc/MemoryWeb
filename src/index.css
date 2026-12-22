@@ -462,3 +462,52 @@ body {
     min-height: 100lvh;
   }
 }
+
+/* Post bodies that arrived as HTML (remote ActivityPub posts), already sanitized to a small set of tags. */
+@layer components {
+  .post-html {
+    overflow-wrap: anywhere;
+  }
+  .post-html p + p,
+  .post-html p + ul,
+  .post-html p + ol,
+  .post-html ul + p,
+  .post-html ol + p,
+  .post-html blockquote,
+  .post-html pre {
+    margin-top: 0.6em;
+  }
+  .post-html a {
+    color: var(--accent-ico, var(--accent));
+    text-decoration: none;
+  }
+  .post-html a:hover {
+    text-decoration: underline;
+  }
+  .post-html ul,
+  .post-html ol {
+    padding-left: 1.25em;
+  }
+  .post-html ul {
+    list-style: disc;
+  }
+  .post-html ol {
+    list-style: decimal;
+  }
+  .post-html blockquote {
+    border-left: 2px solid var(--rule);
+    padding-left: 0.75em;
+    opacity: 0.85;
+  }
+  .post-html code,
+  .post-html pre {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 0.85em;
+  }
+  .post-html pre {
+    white-space: pre-wrap;
+    background: var(--chip);
+    border-radius: 8px;
+    padding: 0.5em 0.75em;
+  }
+}

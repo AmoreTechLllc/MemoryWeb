@@ -1,6 +1,13 @@
+import { useSyncExternalStore } from "react";
 import type { MemoryApiSession } from "./types";
 
 const SESSION_KEY = "paper-api-session";
+/** Fired on this window whenever the session is saved or cleared. */
+export const SESSION_CHANGE_EVENT = "paper:session-change";
+
+function announceSessionChange() {
+  window.dispatchEvent(new Event(SESSION_CHANGE_EVENT));
+}
 
 export function readApiSession(): MemoryApiSession | null {
   try {
@@ -19,8 +26,29 @@ export function readApiSession(): MemoryApiSession | null {
 
 export function saveApiSession(session: MemoryApiSession) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  announceSessionChange();
 }
 
 export function clearApiSession() {
   localStorage.removeItem(SESSION_KEY);
+  announceSessionChange();
+}
+
+/** Calls onChange when the session is saved or cleared, in this tab or another one. */
+export function subscribeToSession(onChange: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === SESSION_KEY || event.key === null) onChange();
+  };
+  window.addEventListener(SESSION_CHANGE_EVENT, onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(SESSION_CHANGE_EVENT, onChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/** The signed-in account's id, or null when signed out; updates when the session is saved or cleared. */
+export function useSignedInUserId(): number | null {
+  const id = useSyncExternalStore(subscribeToSession, () => readApiSession()?.user.id ?? null);
+  return typeof id === "number" ? id : null;
 }

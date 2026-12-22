@@ -27,6 +27,7 @@ const routes: Router.RouteParameters[] = [
   { path: "/activity/profile/", component: ProfilePage },
   { path: "/activity/post/:id/", component: ThreadPage },
   { path: "/post/:id/", component: ThreadPage },
+  { path: "/thread/", component: ThreadPage },
   { path: "/activity/", component: ActivityPage },
   { path: "/requests/", component: RequestsPage },
   { path: "/compose/", component: ComposePage },

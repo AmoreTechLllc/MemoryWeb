@@ -20,20 +20,67 @@ import TodayDeck from "./TodayDeck";
 import ComposeFab from "../../components/ComposeFab";
 import { useSettingEnabled } from "../../lib/settings";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
+import { useSignedInUserId } from "../../lib/api/session";
+import { LIVE_FEED_TABS } from "../../lib/api/feed";
+import type { Post } from "../../lib/api/types";
+import Icon from "../../components/ui/Icon";
+import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
+
+/** Opens a post's thread: a live post by its address, a sample post by its id. */
+function openPost(post: Post) {
+  go(post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
+}
+
+/** Asks the app to show sign-in again (App listens for this). */
+function requestSignIn() {
+  window.dispatchEvent(new Event("paper:sign-in"));
+}
+
+function FeedNotice({ icon, title, detail, action }: { icon: string; title: string; detail: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="mx-5 my-8 flex flex-col items-center rounded-2xl border border-rule bg-surface px-6 py-8 text-center">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-chip text-ink2"><Icon name={icon} size={24} /></span>
+      <h2 className="mt-4 font-serif text-xl font-semibold">{title}</h2>
+      <p className="mt-1 max-w-70 text-sm leading-relaxed text-ink2">{detail}</p>
+      {action && <button type="button" onClick={action.onClick} className="mt-4 rounded-full border border-rule px-4 py-2 text-[13px] font-semibold text-ink">{action.label}</button>}
+    </div>
+  );
+}
+
+function LiveFeedStatus({ tabId, comingSoon, state, onRetry }: { tabId: string; comingSoon?: string; state: LiveFeedState | null; onRetry: () => void }) {
+  if (comingSoon || !state) return <FeedNotice icon="sparkle" title="Coming soon" detail={comingSoon ?? "This feed isn't connected yet."} />;
+  if (state.status === "loading") return <p className="px-5 py-10 text-center text-sm text-ink2">Loading posts…</p>;
+  if (state.status === "signed-out") return <FeedNotice icon="lock-key" title="You're signed out" detail="Your session ended. Sign in again to see your feed." action={{ label: "Sign in", onClick: requestSignIn }} />;
+  if (state.status === "error") return <FeedNotice icon="warning" title="Can't load your feed" detail={state.error ?? "Something went wrong."} action={{ label: "Try again", onClick: onRetry }} />;
+  if (state.posts.length === 0) {
+    return tabId === "following"
+      ? <FeedNotice icon="users" title="Nothing here yet" detail="Posts from people you follow show up here. Follow people from Search or a starter pack." />
+      : <FeedNotice icon="rss" title="No posts yet" detail="Nothing has reached this feed yet. Pull down to check again." />;
+  }
+  return null;
+}
 
 export default function HomePage() {
   const showStoryPreviews = useSettingEnabled("story-home", true);
   const { platform, openDrawer } = useShell();
-  const [feed, setFeed] = useState("friends");
+  // Signed in, Home shows the account's live feed; signed out, it shows Paper's sample posts (as Profile does).
+  const accountId = useSignedInUserId();
+  const liveAccount = accountId !== null;
+  const tabs = liveAccount ? LIVE_FEED_TABS : feedTabs;
+  const [feed, setFeed] = useState(liveAccount ? "following" : "friends");
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
   const [viewer, setViewer] = useState<number | null>(null);
   const [, setFilterRevision] = useState(0);
   useEffect(() => { const refresh = () => setFilterRevision((value) => value + 1); window.addEventListener("paper-keyword-filters-change", refresh); return () => window.removeEventListener("paper-keyword-filters-change", refresh); }, []);
 
   const radius = platform === "ios" ? 34 : 32;
-  const tab = feedTabs.find((t) => t.id === feed) ?? feedTabs[0];
-  const filterContext = feed === "friends" ? "Home feed" : feed === "discover" ? "Discover" : "Subscribed feeds";
-  const list = postsForFeed(feed).map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
+  // After signing in or out, a tab of the other set of tabs falls back to the first tab.
+  const tab = tabs.find((t) => t.id === feed) ?? tabs[0];
+  const liveTab = liveAccount ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
+  const { state: liveState, loadMore, refresh } = useLiveFeed(liveTab, accountId);
+  const filterContext = tab.id === "friends" || tab.id === "following" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
+  const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
+  const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
 
   const markSeen = useCallback((id: string) => {
     setSeen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
@@ -41,7 +88,15 @@ export default function HomePage() {
   const closeViewer = useCallback(() => setViewer(null), []);
 
   return (
-    <Screen ownHeader edgeToEdge fab={<ComposeFab platform={platform} />}>
+    <Screen
+      ownHeader
+      edgeToEdge
+      fab={<ComposeFab platform={platform} />}
+      // Always on: Framework7 sets these up once when the page opens, and signing in can come later.
+      // Both do nothing while signed out.
+      onPullRefresh={refresh}
+      onReachEnd={loadMore}
+    >
       <HeroCarousel
         items={heroStories}
         radius={radius}
@@ -63,27 +118,59 @@ export default function HomePage() {
         />
       </div>
 
-      <FeedTabs tabs={feedTabs} active={feed} onPick={setFeed} />
+      <FeedTabs tabs={tabs} active={tab.id} onPick={setFeed} />
+
+      {!liveAccount && (
+        <div className="mx-5 mt-4 flex items-center gap-3 rounded-xl border border-rule bg-chip/50 px-3.5 py-2.5">
+          <span className="min-w-0 flex-1 text-[12.5px] leading-[1.4] text-ink2">You're not signed in, so these are sample posts.</span>
+          <button type="button" onClick={requestSignIn} className="shrink-0 rounded-full border border-rule bg-surface px-3 py-1 text-[12px] font-semibold text-ink">Sign in</button>
+        </div>
+      )}
 
       <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-[15px]">
         <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
-          {feedLabel(tab)}
+          {liveTab ? `${liveTab.label} · ${liveTab.description}` : feedLabel(tab)}
         </span>
-        <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">
-          {list.length} posts
-        </span>
+        {(!liveTab || list.length > 0) && (
+          <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">
+            {list.length} posts
+          </span>
+        )}
       </div>
 
-      <div className="flex flex-col gap-px border-y border-rule bg-rule">
+      {liveTab && <LiveFeedStatus tabId={liveTab.id} comingSoon={liveTab.comingSoon} state={liveState} onRetry={() => refresh()} />}
+
+      {list.length > 0 && (
+        <div className="flex flex-col gap-px border-y border-rule bg-rule">
           {list.map(({ post: p, filter }) => (
-          <PostCard
-            key={p.id}
-            post={p}
+            <PostCard
+              // A warning or sensitive mark that appears or changes on a refresh starts the card over, collapsed.
+              key={`${p.id}:${p.cw ?? ""}:${p.sensitive ? 1 : 0}`}
+              post={p}
               keywordFilter={filter}
-            onOpen={() => go(`/post/${p.id}/`)}
-          />
-        ))}
-      </div>
+              onOpen={() => openPost(p)}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* A failed pull to refresh shows here even when the list is empty, so "nothing here" never hides it. */}
+      {liveState?.status === "ready" && (liveState.posts.length > 0 || Boolean(liveState.moreError)) && (
+        <div className="px-5 pb-4 pt-4 text-center">
+          {liveState.loadingMore ? (
+            <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">Loading more…</p>
+          ) : liveState.moreError ? (
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-[13px] text-ink2">{liveState.moreError}</p>
+              <button type="button" onClick={liveState.moreErrorFrom === "more" && liveState.cursor ? loadMore : () => refresh()} className="rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink">Try again</button>
+            </div>
+          ) : liveState.cursor ? (
+            <button type="button" onClick={loadMore} className="rounded-full border border-rule px-4 py-2 text-[13px] font-semibold text-ink">Load more</button>
+          ) : (
+            <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">You're all caught up</p>
+          )}
+        </div>
+      )}
 
       {/* Portal to <body> so the full-screen viewer isn't clipped by the scrolling page */}
       {viewer !== null &&

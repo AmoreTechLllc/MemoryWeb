@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "./client";
-import { readApiSession } from "./session";
+import { readApiSession, subscribeToSession } from "./session";
 import type { MemoryApiSession } from "./types";
 
 export type ActivityProfile = Record<string, unknown>;
@@ -19,9 +19,28 @@ function requestProfile(session: MemoryApiSession) {
   return request;
 }
 
+export type FollowCounts = { followers: number | null; following: number | null };
+
+// The actor document only links its followers and following collections; Memory reads their totals on the Pod.
+const countRequests = new Map<string, Promise<FollowCounts>>();
+
+function requestFollowCounts(session: MemoryApiSession) {
+  const cached = countRequests.get(session.token);
+  if (cached) return cached;
+  const request = apiRequest<FollowCounts>("profile/counts").catch((error: unknown) => {
+    countRequests.delete(session.token);
+    throw error;
+  });
+  countRequests.set(session.token, request);
+  return request;
+}
+
 export function invalidateCurrentProfile() {
   const session = readApiSession();
-  if (session) profileRequests.delete(session.token);
+  if (session) {
+    profileRequests.delete(session.token);
+    countRequests.delete(session.token);
+  }
   window.dispatchEvent(new Event("paper:profile-updated"));
 }
 
@@ -87,42 +106,75 @@ export function currentProfileName(profile: ActivityProfile | null, session: Mem
   return firstName ? firstName.charAt(0).toLocaleUpperCase() + firstName.slice(1) : "Your profile";
 }
 
+type ProfileLoad = { token: string; profile: ActivityProfile | null; loading: boolean; error: boolean };
+type CountsLoad = { token: string; counts: FollowCounts };
+
 export function useCurrentProfile() {
-  const [session] = useState(() => readApiSession());
-  const [profile, setProfile] = useState<ActivityProfile | null>(null);
-  const [loading, setLoading] = useState(Boolean(session));
-  const [error, setError] = useState(false);
+  const [session, setSession] = useState(() => readApiSession());
+  const [load, setLoad] = useState<ProfileLoad | null>(null);
+  const [countsLoad, setCountsLoad] = useState<CountsLoad | null>(null);
+
+  // Follow sign-in and sign-out after mount (the Pod sign-in callback saves the session while the
+  // shell is already on screen), so the drawer and tab bar never keep showing the wrong account.
+  useEffect(() => {
+    const sync = () => {
+      setSession((current) => {
+        const next = readApiSession();
+        return current?.token === next?.token ? current : next;
+      });
+    };
+    return subscribeToSession(sync);
+  }, []);
 
   useEffect(() => {
     if (!session) return;
+    const token = session.token;
     let active = true;
 
-    const load = () => {
-      setLoading(true);
-      void requestProfile(session)
-        .then((result) => {
-          if (active) {
-            setProfile(result);
-            setError(false);
-          }
+    const fetchProfile = () => {
+      setLoad((current) => ({
+        token,
+        profile: current?.token === token ? current.profile : null,
+        loading: true,
+        error: false,
+      }));
+      void requestFollowCounts(session)
+        .then((counts) => {
+          if (active) setCountsLoad({ token, counts });
         })
         .catch(() => {
-          if (active) setError(true);
+          // The counts stay as the actor gives them (usually none) until the next load.
+        });
+      void requestProfile(session)
+        .then((result) => {
+          if (active) setLoad({ token, profile: result, loading: false, error: false });
         })
-        .finally(() => {
-          if (active) setLoading(false);
+        .catch(() => {
+          if (active) setLoad((current) => ({ token, profile: current?.token === token ? current.profile : null, loading: false, error: true }));
         });
     };
 
-    load();
-    window.addEventListener("paper:profile-updated", load);
+    fetchProfile();
+    window.addEventListener("paper:profile-updated", fetchProfile);
     return () => {
       active = false;
-      window.removeEventListener("paper:profile-updated", load);
+      window.removeEventListener("paper:profile-updated", fetchProfile);
     };
   }, [session]);
 
-  return { session, profile, setProfile, loading, error };
+  // A load that belongs to an earlier account is never shown for the current one.
+  const current = session && load?.token === session.token ? load : null;
+  const profile = current?.profile ?? null;
+  const loading = session ? current?.loading ?? true : false;
+  const error = current?.error ?? false;
+  const setProfile = useCallback((next: ActivityProfile | null) => {
+    if (!session) return;
+    setLoad({ token: session.token, profile: next, loading: false, error: false });
+  }, [session]);
+
+  const counts = session && countsLoad?.token === session.token ? countsLoad.counts : null;
+
+  return { session, profile, setProfile, loading, error, counts };
 }
 
 export async function updateCurrentProfile(actor: ActivityProfile) {

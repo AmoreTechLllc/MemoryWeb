@@ -1,37 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
-import { signIn, signUp } from "../../lib/api/auth";
+import { beginPodSignIn, finishPodSignIn, isPodSignInCallback, leavePodSignInCallback } from "../../lib/api/auth";
 import { saveApiSession } from "../../lib/api/session";
 import { invalidateCurrentProfile, updateCurrentProfile } from "../../lib/api/profile";
+import { markFeedsStale } from "../../lib/api/feed";
 import {
   completeOnboarding,
-  confirmEmailCode,
   fetchFollowSuggestions,
   followActor,
   saveOnboardingPreferences,
   saveSafetyChoices,
-  sendEmailCode,
   uploadProfileImage,
   type FollowableSuggestion,
   type OnboardingPreferences, fetchInterests, type Interest } from "../../lib/api/onboarding";
 import { useTheme } from "../../theme/themeContext";
 
-type Step = "cover" | "welcome" | "signin" | "password" | "account" | "verify" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
+type Step = "cover" | "welcome" | "signin" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
 
 // Paper makes and signs in Memory accounts only: one account on our Pod provider, with a WebID and
 // ActivityPub actor and an ATProto DID, so it reaches both networks.
 const ACCOUNT_DOMAIN = (import.meta.env.VITE_ACCOUNT_DOMAIN?.trim() || "papersns.social").replace(/^\.+|\.+$/g, "");
-
-/** A Bluesky or fediverse address that is not a Memory account: Paper can't sign in with it. */
-function outsideAddress(value: string): string | null {
-  const input = value.trim().toLowerCase();
-  const fediverse = input.match(/^@?[^@\s]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/);
-  if (fediverse && input.startsWith("@")) return fediverse[1] === ACCOUNT_DOMAIN ? null : fediverse[1];
-  const account = input.replace(/^@/, "");
-  if (account.includes("@") || !account.includes(".") || account.endsWith(".")) return null;
-  return account.endsWith(`.${ACCOUNT_DOMAIN}`) ? null : account.split(".").slice(1).join(".");
-}
 
 const languageCodes: Record<string, string> = { English: "en", "Espa\u00f1ol": "es", "Fran\u00e7ais": "fr", Deutsch: "de", "Portugu\u00eas": "pt", "日本語": "ja" };
 const regionCodes: Record<string, string> = { Europe: "europe", "North America": "north_america", "Latin America": "south_america", Asia: "asia", Africa: "africa", Oceania: "oceania" };
@@ -50,32 +39,77 @@ const communityRules = [
 ];
 
 
+// The choices made before the Pod provider's sign-up page, kept for this tab while the browser is away.
+const DRAFT_KEY = "paper-onboarding-draft";
+type OnboardingDraft = {
+  interests: string[];
+  language: string;
+  regions: string[];
+  tagConsent: { key: string; follow: boolean } | null;
+};
+
+function saveOnboardingDraft(draft: OnboardingDraft) {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // Storage may be unavailable (private mode): sign-up still works, the person picks topics again.
+  }
+}
+
+function clearOnboardingDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+}
+
+function takeOnboardingDraft(): OnboardingDraft | null {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    sessionStorage.removeItem(DRAFT_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<OnboardingDraft>;
+    const strings = (list: unknown) => (Array.isArray(list) ? list.filter((item): item is string => typeof item === "string") : []);
+    const consent = value.tagConsent;
+    return {
+      interests: strings(value.interests),
+      language: typeof value.language === "string" ? value.language : "English",
+      regions: strings(value.regions),
+      tagConsent: consent && typeof consent.key === "string" && typeof consent.follow === "boolean" ? { key: consent.key, follow: consent.follow } : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default function OnboardingPage({ onComplete }: { onComplete: () => void }) {
   const ios = getPlatform() === "ios";
   const { pick: themePick, setPick: setThemePick } = useTheme();
   const [step, setStep] = useState<Step>("cover");
   const [coverIndex, setCoverIndex] = useState(0);
   const [authBusy, setAuthBusy] = useState(false);
+  // Coming back from the Pod's page with the browser's Back button restores this page as it was left,
+  // button lock included; unlock it so cancelling at the Pod never needs a reload.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setAuthBusy(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
   const [authError, setAuthError] = useState("");
   const [profileSyncStatus, setProfileSyncStatus] = useState<"saving" | "failed" | null>(null);
   const [notificationPrompt, setNotificationPrompt] = useState(false);
   const [mode, setMode] = useState<"in" | "new">("in");
   const [handle, setHandle] = useState("");
-  const [password, setPassword] = useState("");
-  const [email, setEmail] = useState("");
-  const [newPassword, setNewPassword] = useState("");
   const [learnHomeOpen, setLearnHomeOpen] = useState(false);
-  const [username, setUsername] = useState("");
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [profilePhoto, setProfilePhoto] = useState("");
   const [profileHeader, setProfileHeader] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [headerFile, setHeaderFile] = useState<File | null>(null);
-  const [code, setCode] = useState("");
-  const [codeStatus, setCodeStatus] = useState<"idle" | "sending" | "sent" | "checking" | "failed">("idle");
-  const [codeMessage, setCodeMessage] = useState("");
-  const [maskedEmail, setMaskedEmail] = useState("");
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [interestOptions, setInterestOptions] = useState<Interest[] | null>(null);
   const [interestsFailed, setInterestsFailed] = useState(false);
@@ -85,8 +119,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [tagConsentOpen, setTagConsentOpen] = useState(false);
   // Where the person goes once they answer the hashtag question: on from the interests step, or on from the feed step.
   const [tagConsentFrom, setTagConsentFrom] = useState<"interests" | "feed">("interests");
-  // A code check in flight: the auto-check and the Verify button never send the same code twice.
-  const checkingCode = useRef(false);
+  const podCallbackHandled = useRef(false);
   // Preference saves run one after another, so a later choice is never overwritten by an earlier save.
   const preferenceSaves = useRef<Promise<unknown>>(Promise.resolve());
   const safetySaves = useRef<Promise<unknown>>(Promise.resolve());
@@ -102,16 +135,9 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const [keywordFilters, setKeywordFilters] = useState<string[]>([]);
   const [keywordDraft, setKeywordDraft] = useState("");
   const [safetyPrefs, setSafetyPrefs] = useState({ approveFollowers: false, followBack: true, quiet: false, directMessages: false, quotePosts: true });
-  const [usernameEdited, setUsernameEdited] = useState(false);
   const [hello, setHello] = useState(0);
   const host = ACCOUNT_DOMAIN;
-  const currentAccountHandle = mode === "new" && username ? `${username}.${host}` : handle;
-  const emailDomainCorrections: Record<string, string> = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gmail.co": "gmail.com", "hotmial.com": "hotmail.com", "outlok.com": "outlook.com", "yahooo.com": "yahoo.com", "icloud.co": "icloud.com", "protonmail.co": "protonmail.com", "proton.m": "proton.me" };
-  const [emailLocalPart, emailDomain = ""] = email.trim().toLowerCase().split("@");
-  const correctedEmail = emailDomainCorrections[emailDomain] ? `${emailLocalPart}@${emailDomainCorrections[emailDomain]}` : "";
-  const passwordStrength = newPassword.length < 8 ? 0 : 1 + (newPassword.length >= 12 ? 1 : 0) + (/[a-z]/i.test(newPassword) && /\d/.test(newPassword) ? 1 : 0) + (/[^a-z0-9]/i.test(newPassword) ? 1 : 0);
-  const passwordStrengthLabel = ["Use at least 8 characters", "A start", "Getting stronger", "Strong password", "Very strong password"][passwordStrength];
-  const usernameValid = /^[a-z0-9]([a-z0-9-]{1,18})[a-z0-9]$/.test(username);
+  const currentAccountHandle = handle;
   const feedFollowCount = selectedPeople.length;
   const feedLevel = feedFollowCount >= 10 ? 3 : feedFollowCount >= 4 ? 2 : feedFollowCount > 0 ? 1 : 0;
   const feedMeterLabel = ["Empty for now", "Quiet", "Lively", "Busy"][feedLevel];
@@ -128,6 +154,41 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     if (tagConsentFrom === "feed") { followSelected(); setStep("safety"); } else setStep("home");
   };
   const canFollowAllSuggested = suggestions.some((person) => !selectedPeople.includes(person.actorUri));
+
+  // The Pod provider sends the browser back here with a one-time code after its own sign-in page.
+  useEffect(() => {
+    if (!isPodSignInCallback() || podCallbackHandled.current) return;
+    podCallbackHandled.current = true;
+    const search = window.location.search;
+    leavePodSignInCallback();
+    // The choices made before the Pod's sign-up page, used only if this sign-in started there.
+    const draft = takeOnboardingDraft();
+    setMode(draft ? "new" : "in");
+    setStep(draft ? "home" : "signin");
+    setAuthBusy(true);
+    finishPodSignIn(search)
+      .then(({ session, signup }) => {
+        saveApiSession(session);
+        const label = session.user.atprotoHandle || session.user.name;
+        setHandle(label);
+        if (signup) {
+          // Back from the Pod's sign-up page: onboarding carries on from the profile for the new account.
+          setMode("new");
+          setSelectedInterests(draft?.interests ?? []);
+          setLanguage(draft?.language ?? "English");
+          setSelectedRegions(draft?.regions ?? []);
+          setTagConsent(draft?.tagConsent ?? null);
+          setName("");
+          setStep("profile");
+        } else {
+          setMode("in");
+          setName(session.user.name || label);
+          setStep("done");
+        }
+      })
+      .catch((error) => setAuthError(error instanceof Error && error.message ? error.message : "Could not sign in. Please try again."))
+      .finally(() => setAuthBusy(false));
+  }, []);
 
   useEffect(() => {
     if (step !== "cover") return;
@@ -220,6 +281,8 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         }
       }
       setFollowedPeople((current) => [...current, ...done]);
+      // Home may already have loaded Following, before these follows existed.
+      if (done.length) markFeedsStale();
       if (failed) setSaveNotice(`${failed} follow${failed === 1 ? "" : "s"} didn’t go through. You can follow them from their profiles.`);
     })();
   };
@@ -227,6 +290,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const finish = () => {
     if (mode === "new") void completeOnboarding().catch(() => undefined);
     localStorage.setItem("paper-onboarding-complete", "yes");
+    markFeedsStale();
     onComplete();
   };
   const turnNotificationsOff = () => setNotificationPrefs({ replies: false, followers: false, requests: false, likes: false });
@@ -241,114 +305,58 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   const startCreate = () => {
     setMode("new"); setLearnHomeOpen(false);
     setAuthError("");
-    setHandle(""); setPassword(""); setEmail(""); setNewPassword(""); setUsername(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setPhotoFile(null); setHeaderFile(null); setCode("");
-    setCodeStatus("idle"); setCodeMessage(""); setMaskedEmail("");
+    setHandle(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setPhotoFile(null); setHeaderFile(null);
     setLanguage("English"); setSelectedRegions([]); setSelectedInterests([]); setSelectedPeople([]); setFollowedPeople([]); setSuggestionResult(null); setSaveNotice("");
     setTagConsent(null); setTagConsentOpen(false); setTagConsentFrom("interests");
     setNotificationPrefs({ replies: true, followers: true, requests: false, likes: false });
     setMediaMode("blur"); setWarningMode("collapsed"); setKeywordFilters([]); setKeywordDraft("");
     setSafetyPrefs({ approveFollowers: false, followBack: true, quiet: false, directMessages: false, quotePosts: true });
-    setUsernameEdited(false); setStep("interests");
+    setStep("interests");
   };
-  const startSignInEntry = () => { setMode("in"); setHandle(""); setPassword(""); setAuthError(""); setStep("signin"); };
-  const continueSignIn = () => {
-    if (!handle.trim()) return;
-    const outside = outsideAddress(handle);
-    if (outside) {
-      setAuthError(`That address is on ${outside}. Paper signs in with Memory accounts, so use your Memory username or email.`);
-      return;
-    }
+  const startSignInEntry = () => { setMode("in"); setHandle(""); setAuthError(""); setStep("signin"); };
+  // Like any ActivityPods app, Paper never sees the password: the Pod provider's own page takes it.
+  const continueSignIn = async () => {
+    if (authBusy) return;
     setMode("in");
-    setAuthError("");
-    setStep("password");
-  };
-  const submitSignIn = async () => {
-    if (authBusy) return;
     setAuthBusy(true);
     setAuthError("");
+    clearOnboardingDraft();
     try {
-      const session = await signIn(handle.trim(), password);
-      saveApiSession(session);
-      setName(session.user.name || handle.trim());
-      setStep("done");
+      await beginPodSignIn();
+      // The page is leaving for the Pod provider; the button stays locked until it does.
     } catch (error) {
-      setAuthError(errorText(error, "Could not sign in. Please try again."));
-    } finally {
+      setAuthError(errorText(error, "Your Pod's sign-in page couldn't be opened. Please try again."));
       setAuthBusy(false);
     }
   };
-  const requestCode = async () => {
-    setCodeStatus("sending");
-    setCodeMessage("");
-    try {
-      const result = await sendEmailCode();
-      if (result.email) setMaskedEmail(result.email);
-      if (result.verified) {
-        setStep("feed");
-        return;
-      }
-      setCodeStatus("sent");
-    } catch (error) {
-      setCodeStatus("failed");
-      setCodeMessage(errorText(error, "The code could not be sent. Try again in a few minutes."));
-    }
-  };
-  const submitCode = async () => {
-    if (code.length !== 6 || checkingCode.current) return;
-    checkingCode.current = true;
-    setCodeStatus("checking");
-    setCodeMessage("");
-    try {
-      const result = await confirmEmailCode(code);
-      if (result.verified) {
-        setStep("feed");
-        return;
-      }
-      setCodeStatus("sent");
-    } catch (error) {
-      setCode("");
-      setCodeStatus("failed");
-      setCodeMessage(errorText(error, "That code didn’t work. Try again."));
-    } finally {
-      checkingCode.current = false;
-    }
-  };
-  const submitSignUp = async () => {
+  // The Pod provider makes the account on its own sign-up page, as for any ActivityPods app; Paper
+  // never handles the password. What was chosen so far is kept for the moment the browser comes back.
+  const startPodSignUp = async () => {
     if (authBusy) return;
     setAuthBusy(true);
     setAuthError("");
+    saveOnboardingDraft({ interests: selectedInterests, language, regions: selectedRegions, tagConsent });
     try {
-      const session = await signUp(username.trim().toLowerCase(), email.trim(), newPassword);
-      saveApiSession(session);
-      setHandle(username.trim());
-      setName(name.trim() || username.trim());
-      setStep("verify");
-      void requestCode();
-      setProfileSyncStatus("saving");
-      // One after another: each step reads the profile the one before it saved.
-      void (async () => {
-        await updateCurrentProfile({ name: name.trim() || username.trim(), summary: bio.trim() });
-        if (photoFile) await uploadProfileImage("icon", photoFile);
-        if (headerFile) await uploadProfileImage("image", headerFile);
-        invalidateCurrentProfile();
-      })()
-        .then(() => setProfileSyncStatus(null))
-        .catch(() => setProfileSyncStatus("failed"));
+      await beginPodSignIn({ signup: true });
+      // The page is leaving for the Pod provider; the button stays locked until it does.
     } catch (error) {
-      setAuthError(errorText(error, "Could not create your account. Please try again."));
-    } finally {
+      clearOnboardingDraft();
+      setAuthError(errorText(error, "Your Pod's sign-up page couldn't be opened. Please try again."));
       setAuthBusy(false);
     }
   };
-
-  // A full code is checked as soon as it is typed or pasted.
-  useEffect(() => {
-    if (step !== "verify" || code.length !== 6) return;
-    const timer = window.setTimeout(() => { void submitCode(); }, 300);
-    return () => window.clearTimeout(timer);
-    // submitCode reads the current code; re-running on its identity would check the same code twice.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, code]);
+  // Saved one step after another: each step reads the profile the one before it saved.
+  const saveProfile = () => {
+    setProfileSyncStatus("saving");
+    void (async () => {
+      await updateCurrentProfile({ name: name.trim(), summary: bio.trim() });
+      if (photoFile) await uploadProfileImage("icon", photoFile);
+      if (headerFile) await uploadProfileImage("image", headerFile);
+      invalidateCurrentProfile();
+    })()
+      .then(() => setProfileSyncStatus(null))
+      .catch(() => setProfileSyncStatus("failed"));
+  };
 
   const toggle = (value: string, selected: string[], update: (next: string[]) => void) =>
     update(selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value]);
@@ -360,15 +368,11 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   };
 
   const title: Partial<Record<Step, string>> = {
-    home: "Your home server", signin: "Welcome back", password: "Enter your password", account: "Sign-in details",
-    verify: "Check your inbox", profile: "How should people know you?", interests: "What are you into?", feed: "Build your timeline",
+    home: "Your home server", signin: "Welcome back", profile: "How should people know you?", interests: "What are you into?", feed: "Build your timeline",
     safety: "Curation and moderation", notify: "Stay in the loop", touches: "Finishing touches", done: mode === "new" ? `You’re all set${name ? `, ${name.trim().split(/\s+/)[0]}` : ""}.` : "You’re all set",
   };
   const description: Partial<Record<Step, string>> = {
-    home: "It keeps your account and sets the rules. You can follow anyone on any server, and move later.", signin: "Enter the username or email for your Memory account.",
-    password: `Enter the password for ${handle || "your Memory account"}.`,
-    account: "Private to you. Used to sign in and to recover your account.",
-    verify: `Enter the 6-digit code sent to ${maskedEmail || email || "your email"}.`,
+    home: "It keeps your account and sets the rules. You can follow anyone on any server, and move later.", signin: "You sign in on your Pod’s own page, so Paper never sees your password.",
     profile: "Your photo, header, name and bio make up your profile. Your name and handle appear next to everything you post.",
     interests: "Paper uses your topics, language and region to suggest people to follow.", feed: selectedInterests.length ? "People suggested for your interests. You can unfollow anyone later." : "Pick a few topics. Suggestions update as you go.",
     safety: "Decide what reaches you and who can reach you.", notify: "Choose what Paper may tell you about. Your phone asks for permission next.", touches: "Pick how Paper looks. You can change it later in Settings.",
@@ -377,27 +381,20 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
 
   const canContinue = () => {
     if (authBusy) return false;
-    if (step === "signin") return handle.trim().length > 0;
-    if (step === "password") return handle.trim().length > 0 && password.length > 0;
-    if (step === "account") return /^[a-z0-9_-]{1,64}$/.test(username.trim().toLowerCase()) && /.+@.+\..+/.test(email) && newPassword.length >= 8;
-    if (step === "verify") return code.length === 6 && codeStatus !== "checking" && codeStatus !== "sending";
-    if (step === "profile") return name.trim().length > 0 && usernameValid;
+    if (step === "profile") return name.trim().length > 0;
     return true;
   };
   const next = () => {
     switch (step) {
       case "cover": setStep("welcome"); break;
       case "welcome": startCreate(); break;
-      case "signin": continueSignIn(); break;
-      case "password": void submitSignIn(); break;
+      case "signin": void continueSignIn(); break;
       case "interests":
         if (selectedInterests.length && interestTags.length && tagConsent?.key !== suggestionKey) { setTagConsentFrom("interests"); setTagConsentOpen(true); }
         else setStep("home");
         break;
-      case "home": setStep("profile"); break;
-      case "profile": setStep("account"); break;
-      case "account": void submitSignUp(); break;
-      case "verify": void submitCode(); break;
+      case "home": void startPodSignUp(); break;
+      case "profile": saveProfile(); setStep("feed"); break;
       case "feed":
         // Topics picked here get the same hashtag question as on the interests step.
         if (selectedInterests.length && interestTags.length && tagConsent?.key !== suggestionKey) { setTagConsentFrom("feed"); setTagConsentOpen(true); }
@@ -414,22 +411,22 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   };
   // Once the account exists there is no way back to the sign-up steps: they would make a second account.
   const back = () => {
-    const prior: Partial<Record<Step, Step>> = { welcome: "cover", signin: "welcome", password: "signin", interests: "welcome", home: "interests", profile: "home", account: "profile", safety: "feed", notify: "safety", touches: "notify" };
+    const prior: Partial<Record<Step, Step>> = { welcome: "cover", signin: "welcome", interests: "welcome", home: "interests", safety: "feed", notify: "safety", touches: "notify" };
     if (prior[step]) setStep(prior[step]!);
-    else if (step === "done") setStep(mode === "new" ? "touches" : "password");
+    else if (step === "done") setStep(mode === "new" ? "touches" : "signin");
   };
-  const hasBack = !["cover", "welcome", "done", "verify", "feed"].includes(step);
+  const hasBack = !["cover", "welcome", "done", "profile", "feed"].includes(step);
 
   const fieldClass = `h-[54px] w-full px-4 text-ink outline-none placeholder:text-ink2 focus:border-accent ${ios ? "rounded-[12px] border-0 bg-surface text-[17px]" : "rounded-[4px] border border-ink2 bg-transparent text-[16px]"}`;
   const choiceClass = "flex min-h-[62px] w-full items-center gap-3 rounded-[14px] border border-rule bg-surface px-4 text-left text-ink transition-colors active:bg-chip";
-  const primaryLabel = authBusy ? mode === "new" ? "Creating account…" : "Signing in…" : step === "password" ? "Sign in" : step === "account" ? "Create account" : step === "home" ? "Agree and continue" : step === "verify" ? codeStatus === "checking" ? "Checking…" : "Verify" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
+  const primaryLabel = authBusy ? mode === "new" ? "Creating account…" : "Signing in…" : step === "signin" ? "Continue to your Pod" : step === "home" ? "Agree and create account" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
   const systemFont = ios ? "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif" : "Roboto, system-ui, sans-serif";
   const titleStyle = { fontFamily: systemFont, fontSize: 32, lineHeight: 1.15, fontWeight: ios ? 700 : 400, letterSpacing: ios ? "0.01em" : "0", textAlign: ios ? "center" as const : "left" as const };
   const bodyStyle = { fontFamily: systemFont, fontSize: ios ? 17 : 16, lineHeight: 1.35, textAlign: ios ? "center" as const : "left" as const };
-  const headingIcons: Partial<Record<Step, string>> = { password: "lock-key", account: "user", verify: "envelope-simple", interests: "sparkle", feed: "users", safety: "shield-check", notify: "bell", touches: "sparkle" };
-  const onboardingChapter = ["interests", "home"].includes(step) ? 0 : ["profile", "account", "verify"].includes(step) ? 1 : ["feed", "safety"].includes(step) ? 2 : 3;
+  const headingIcons: Partial<Record<Step, string>> = { signin: "lock-key", profile: "user", interests: "sparkle", feed: "users", safety: "shield-check", notify: "bell", touches: "sparkle" };
+  const onboardingChapter = ["interests", "home"].includes(step) ? 0 : step === "profile" ? 1 : ["feed", "safety"].includes(step) ? 2 : 3;
   const chapterNames = ["Home", "You", "Feed", "Ready"];
-  const chapterProgress: Partial<Record<Step, number>> = { interests: 1 / 2, home: 1, profile: 1 / 3, account: 2 / 3, verify: 1, feed: 1 / 2, safety: 1, notify: 1 / 3, touches: 2 / 3, done: 1 };
+  const chapterProgress: Partial<Record<Step, number>> = { interests: 1 / 2, home: 1, profile: 1, feed: 1 / 2, safety: 1, notify: 1 / 3, touches: 2 / 3, done: 1 };
   const effectiveTheme: "light" | "dim" | "dark" = themePick === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dim" : "light") : themePick;
 
   return (
@@ -522,7 +519,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         <button type="button" onClick={finish} aria-label="Go to your timeline" className="mx-auto mt-6 grid h-[52px] w-[52px] flex-none place-items-center rounded-full border-0 bg-accent text-white shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--accent)_70%,transparent)] active:scale-[0.96]"><Icon name="arrow-right" size={21}/></button>
       </section> : <>
         <section className="flex-1 overflow-y-auto px-0 pb-5 pt-0">
-          {(step === "home" || step === "signin" || step === "password" || step === "account" || step === "verify" || step === "profile" || step === "interests" || step === "feed" || step === "safety" || step === "notify" || step === "touches") && <div className={`mx-auto flex w-full max-w-[560px] flex-col px-6 ${ios ? "items-center pt-2 text-center" : "items-start pt-3 text-left"}`}>
+          {(step === "home" || step === "signin" || step === "profile" || step === "interests" || step === "feed" || step === "safety" || step === "notify" || step === "touches") && <div className={`mx-auto flex w-full max-w-[560px] flex-col px-6 ${ios ? "items-center pt-2 text-center" : "items-start pt-3 text-left"}`}>
             {step === "home" && <span className="mb-[10px] grid h-[72px] w-[72px] place-items-center rounded-[17px] bg-accent font-serif text-[44px] font-semibold text-white">P</span>}
             {headingIcons[step] && <Icon name={headingIcons[step]!} size={ios ? 58 : 34} className="mb-[10px] text-accent"/>}
             {mode === "new" && <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">{chapterNames[onboardingChapter]} · {onboardingChapter + 1} of 4</span>}
@@ -543,43 +540,15 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
                 {communityRules.map((rule, index) => <div key={rule} className="flex gap-[14px] border-b border-rule px-4 py-3 last:border-0"><span className="shrink-0 pt-0.5 font-mono text-[12px] text-accent">0{index + 1}</span><span className="text-[14px] leading-[1.4]">{rule}</span></div>)}
               </div></div>
               <button type="button" onClick={() => setLearnHomeOpen(true)} className="self-start px-4 py-1 text-[14px] text-accent"><Icon name="question" size={18} className="mr-2 inline-block"/>What’s a home server?</button>
+              <p className="px-4 text-[12px] leading-[1.4] text-ink2">{authBusy ? "Opening your Pod’s sign-up page…" : "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."}</p>
+              {authError && <p role="alert" className="px-4 text-left text-[13px] text-red-600">{authError}</p>}
             </div>}
             {step === "signin" && <>
-              <input autoComplete="username" autoCapitalize="none" spellCheck={false} value={handle} onChange={(e) => { setHandle(e.target.value); setAuthError(""); }} placeholder="Username or email" className={fieldClass}/>
               <div className="flex min-h-[36px] items-center gap-[10px] px-1" aria-live="polite">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent font-serif text-[19px] font-semibold text-white">P</span>
-                <span className="min-w-0 text-left"><span className="block text-[13px] font-semibold">Memory account</span><span className="block truncate font-mono text-[11px] tracking-[0.02em] text-ink2">Use your Memory username or sign-up email</span></span>
+                <span className="min-w-0 text-left"><span className="block text-[13px] font-semibold">Memory account on {host}</span><span className="block truncate font-mono text-[11px] tracking-[0.02em] text-ink2">{authBusy ? "Opening your Pod’s sign-in page…" : "Your Pod’s page opens next"}</span></span>
               </div>
               {authError && <p role="alert" className="px-1 text-left text-[13px] text-red-600">{authError}</p>}
-            </>}
-            {step === "password" && <><div className="flex items-center gap-2 self-center rounded-full bg-chip px-3 py-1.5 text-[13px]">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent font-serif font-semibold text-white">P</span>
-              {handle}
-            </div><input autoComplete="current-password" type="password" value={password} onChange={(e) => { setPassword(e.target.value); setAuthError(""); }} placeholder="Password" className={fieldClass}/>{authError && <p role="alert" className="px-1 text-left text-[13px] text-red-600">{authError}</p>}</>}
-            {step === "account" && <div className="flex flex-col gap-[14px]">
-              <div className={`overflow-hidden border border-rule bg-surface ${ios ? "rounded-[12px]" : "rounded-[16px]"}`}>
-                <label className={`flex items-center gap-3 border-b border-rule px-4 last:border-0 ${ios ? "min-h-[44px]" : "min-h-[56px]"}`}>
-                  <span className="w-[92px] shrink-0 text-left" style={{ fontSize: ios ? 17 : 16 }}>Email</span>
-                  <input type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" className="min-w-0 flex-1 bg-transparent text-right outline-none placeholder:text-ink2" style={{ fontSize: ios ? 17 : 16 }} />
-                </label>
-                <label className={`flex items-center gap-3 border-b border-rule px-4 last:border-0 ${ios ? "min-h-[44px]" : "min-h-[56px]"}`}>
-                  <span className="w-[92px] shrink-0 text-left" style={{ fontSize: ios ? 17 : 16 }}>Password</span>
-                  <input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setAuthError(""); }} placeholder="8 characters or more" className="min-w-0 flex-1 bg-transparent text-right outline-none placeholder:text-ink2" style={{ fontSize: ios ? 17 : 16 }} />
-                </label>
-                <div className={`flex items-center gap-3 px-4 ${ios ? "min-h-[44px]" : "min-h-[56px]"}`}><span className="w-[92px] shrink-0 text-left" style={{ fontSize: ios ? 17 : 16 }}>Age</span><span className="flex-1 text-right text-ink2" style={{ fontSize: ios ? 17 : 16 }}>18 or over</span><Icon name="lock-key" size={16} className="text-ink2"/></div>
-              </div>
-              <div className="flex flex-col gap-1.5 px-4"><div className="flex gap-1">{[0, 1, 2, 3].map((level) => <span key={level} className={`h-1 flex-1 rounded-full ${passwordStrength > level ? "bg-accent" : "bg-rule"}`} />)}</div><span className="text-[12px] text-ink2">{passwordStrengthLabel}</span></div>
-              <div className="flex flex-col gap-1 px-1 text-left text-[12px] leading-[1.4] text-ink2"><span>{ios ? "iOS" : "Google Play"} shares only your age range with Paper, never your birth date. You need to be 13 or older to join.</span><span>By continuing you agree to the <button type="button" className="text-accent">Terms</button> and <button type="button" className="text-accent">Privacy Policy</button>.</span></div>
-              {correctedEmail && <button type="button" onClick={() => setEmail(correctedEmail)} className="self-start px-1 text-[13px] text-accent">Use {correctedEmail}</button>}
-              {authBusy && <p role="status" className="px-1 text-left text-[12px] leading-[1.4] text-ink2">Creating your account and private pod. This can take a minute on this server. Keep this page open; the button is locked while it finishes.</p>}
-              {authError && <p role="alert" className="px-1 text-left text-[13px] text-red-600">{authError}</p>}
-            </div>}
-            {step === "verify" && <>
-              <input autoComplete="one-time-code" inputMode="numeric" maxLength={6} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setCodeMessage(""); }} placeholder="000000" disabled={codeStatus === "checking"} className={`${fieldClass} text-center font-mono text-[24px] tracking-[0.35em]`}/>
-              <p role="status" aria-live="polite" className={`px-1 py-2 text-center text-[13px] ${codeStatus === "failed" ? "text-red-600" : "text-ink2"}`}>
-                {codeMessage || (codeStatus === "sending" ? "Sending your code…" : codeStatus === "checking" ? "Checking your code…" : codeStatus === "sent" ? "The code works for 15 minutes." : "")}
-              </p>
-              <button type="button" onClick={() => { setCode(""); void requestCode(); }} disabled={codeStatus === "sending" || codeStatus === "checking"} className="self-center py-2 text-[13px] text-accent disabled:opacity-45"><Icon name="envelope-simple" size={16} className="mr-2 inline-block"/>Send a new code</button>
             </>}
             {step === "profile" && <>
               <div className="flex w-full flex-col gap-3">
@@ -595,13 +564,12 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
                   <span className="text-[12px] text-ink2">Photo and header are optional. They go on your public profile.</span>
                 </div>
               </div>
-              <input autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); if (!usernameEdited) setUsername(e.target.value.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 20)); }} placeholder="Name" className={fieldClass}/>
-              <div className="flex h-[54px] w-full items-center rounded-[14px] border border-rule bg-surface px-4"><span className="text-ink2">@</span><input autoCapitalize="none" autoComplete="username" value={username} onChange={(e) => { setUsername(e.target.value.toLowerCase()); setUsernameEdited(true); }} placeholder="handle" className="h-full min-w-0 flex-1 bg-transparent pl-1 text-[15px] outline-none"/><span className="max-w-[140px] truncate text-[12px] text-ink2">.{host}</span></div>
-              {username && (usernameValid ? <p className="px-1 text-left text-[12px] text-ink2">You’ll be @{username}.{host}. We check that it’s free when you create the account.</p> : <p className="px-1 text-left text-[12px] text-ink2">Use 3 to 20 letters, numbers or hyphens.</p>)}
+              <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={fieldClass}/>
+              {handle && <p className="px-1 text-left text-[12px] text-ink2">You’re @{handle}, the name you picked on your Pod’s page.</p>}
               <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder="Bio (optional)" rows={3} className="w-full resize-none rounded-[14px] border border-rule bg-surface p-4 text-[15px] text-ink outline-none placeholder:text-ink2" aria-label="Bio" />
               <p className="px-1 text-right text-[11px] text-ink2">{bio.length}/160</p>
               <p className="px-1 text-left text-[11px] font-mono uppercase tracking-[0.06em] text-ink2">How you’ll appear</p>
-              <div className="overflow-hidden rounded-[14px] bg-surface text-left"><div className="relative h-20 bg-chip">{profileHeader && <img src={profileHeader} alt="" className="h-full w-full object-cover"/>}<span className="absolute -bottom-5 left-4 grid h-12 w-12 place-items-center overflow-hidden rounded-full border-2 border-surface bg-accent font-serif text-[19px] font-semibold text-white">{profilePhoto ? <img src={profilePhoto} alt="" className="h-full w-full object-cover"/> : name.trim().charAt(0).toUpperCase() || "?"}</span></div><div className="px-4 pb-4 pt-7"><p className="text-[15px] font-semibold">{name || "Your name"}</p><p className="text-[12px] text-ink2">@{username || "handle"}.{host}</p>{bio && <p className="mt-2 whitespace-pre-wrap text-[13px]">{bio}</p>}</div></div>
+              <div className="overflow-hidden rounded-[14px] bg-surface text-left"><div className="relative h-20 bg-chip">{profileHeader && <img src={profileHeader} alt="" className="h-full w-full object-cover"/>}<span className="absolute -bottom-5 left-4 grid h-12 w-12 place-items-center overflow-hidden rounded-full border-2 border-surface bg-accent font-serif text-[19px] font-semibold text-white">{profilePhoto ? <img src={profilePhoto} alt="" className="h-full w-full object-cover"/> : name.trim().charAt(0).toUpperCase() || "?"}</span></div><div className="px-4 pb-4 pt-7"><p className="text-[15px] font-semibold">{name || "Your name"}</p><p className="text-[12px] text-ink2">@{handle || "handle"}</p>{bio && <p className="mt-2 whitespace-pre-wrap text-[13px]">{bio}</p>}</div></div>
             </>}
             {step === "interests" && <>
               <div className="mb-5 flex w-full flex-col gap-3 rounded-[14px] border border-rule bg-surface p-4 text-left">
@@ -699,9 +667,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
         </section>
         <footer className={`mx-auto flex w-full max-w-[560px] shrink-0 ${ios ? "flex-col items-center gap-0 px-6 pb-2 pt-1" : step === "home" ? "items-center justify-center px-6 pb-1 pt-1" : "flex-row-reverse items-center justify-between gap-2 px-6 pb-1 pt-1"}`}>
           {<button type="button" onClick={next} disabled={!canContinue()} className={`h-10 rounded-full bg-accent text-white disabled:opacity-45 ${ios ? "min-w-[160px] px-8 text-[17px] font-semibold" : "px-6 text-[14px] font-medium"}`} aria-busy={authBusy}>{primaryLabel}</button>}
-          {step === "password" && <span className={`text-ink2 ${ios ? "min-h-[40px] px-4 text-[14px]" : "px-3 text-[12px]"}`}>Password recovery isn’t available yet.</span>}
           {step === "signin" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Create an account instead</button>}
-          {step === "verify" && <button type="button" onClick={() => setStep("feed")} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Verify later</button>}
           {["interests", "feed"].includes(step) && <button type="button" onClick={next} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Skip</button>}
           {step === "notify" && <button type="button" onClick={() => afterNotify(true)} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Not now</button>}
         </footer>
