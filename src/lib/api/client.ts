@@ -17,6 +17,17 @@ export class MemoryApiRequestError extends Error {
   }
 }
 
+/**
+ * A long-lived GET to Memory, read as a stream (text/event-stream). EventSource can't send the session, so this is
+ * a fetch with it. The response is returned as it comes; the caller reads its body.
+ */
+export async function apiStream(path: string, signal: AbortSignal): Promise<Response> {
+  const headers = new Headers({ Accept: "text/event-stream" });
+  const session = readApiSession();
+  if (session) headers.set("Authorization", `Bearer ${session.token}`);
+  return fetch(`${API_BASE_URL}/v1/${path.replace(/^\/+/, "")}`, { headers, signal, cache: "no-store" });
+}
+
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
