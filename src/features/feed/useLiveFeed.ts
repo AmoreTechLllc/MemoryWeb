@@ -90,12 +90,18 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
         });
       })
       .catch((error: unknown) => {
-        setFeeds((all) => ({
-          ...all,
-          [key]: isSignedOut(error)
-            ? { ...LOADING, status: "signed-out", error: feedErrorText(error) }
-            : { ...all[key], loadingMore: false, moreError: feedErrorText(error), moreErrorFrom: "more" },
-        }));
+        setFeeds((all) => {
+          const state = all[key];
+          // The list was replaced or dropped meanwhile (a refresh, or the feeds marked stale): this page's
+          // failure belongs to the old one.
+          if (!state || state.cursor !== cursor) return all;
+          return {
+            ...all,
+            [key]: isSignedOut(error)
+              ? { ...LOADING, status: "signed-out", error: feedErrorText(error) }
+              : { ...state, loadingMore: false, moreError: feedErrorText(error), moreErrorFrom: "more" },
+          };
+        });
       })
       .finally(() => inFlight.current.delete(key));
   }, [tab, key, current]);
