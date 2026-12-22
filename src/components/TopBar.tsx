@@ -1,5 +1,6 @@
 import { f7 } from "framework7-react";
 import Icon from "./ui/Icon";
+import { useActivityBadge } from "../lib/api/activity";
 
 type TopBarProps = {
   onMenu: () => void;
@@ -34,6 +35,7 @@ function RoundButton({
 }
 
 export default function TopBar({ onMenu }: TopBarProps) {
+  const activityBadge = useActivityBadge();
   return (
     <header className="sticky top-0 z-20 bg-bg/90 px-5 pb-2 pt-[calc(env(safe-area-inset-top)+14px)] backdrop-blur">
       <div className="flex items-center gap-3">
@@ -51,7 +53,7 @@ export default function TopBar({ onMenu }: TopBarProps) {
           <RoundButton
             icon="notifications"
             label="Notifications"
-            badge="3"
+            badge={activityBadge}
             onClick={() => f7.views.main.router.navigate("/activity/")}
           />
         </div>

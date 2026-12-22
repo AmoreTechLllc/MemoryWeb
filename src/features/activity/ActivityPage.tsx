@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
@@ -7,9 +7,35 @@ import { designAvatar } from "../../lib/designAssets";
 import { go } from "../../lib/nav";
 import { followRequests, useFollowRequests } from "../../lib/followRequests";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
+import { MemoryApiRequestError } from "../../lib/api/client";
+import { readApiSession, useSignedInUserId } from "../../lib/api/session";
+import { fetchActivity, markActivityRead, type ActivityKind, type LiveActivityItem } from "../../lib/api/activity";
 
-type ActivityKind = "react" | "reply" | "follow" | "accepted" | "quote" | "repost" | "mention";
-type ActivityItem = {
+type Section = "Today" | "This week" | "Earlier";
+type Person = { name: string; handle: string | null; src?: string };
+
+// One row as the screen draws it, from Paper's samples (signed out) or the account's live activity (signed in).
+type ActivityRow = {
+  id: string;
+  /** The newest notification in the row: a row read on this screen shows unread again once a newer one joins. */
+  latestId: string;
+  section: Section;
+  kind: ActivityKind;
+  people: Person[];
+  /** How many people or notifications the row stands for (more than people when the sample is cut). */
+  total: number;
+  when: string;
+  unread: boolean;
+  emoji?: string;
+  emojiUrl?: string | null;
+  reply?: string | null;
+  post?: string | null;
+  warning?: string | null;
+  via?: { type: string; name: string; by: string };
+  open: () => void;
+};
+
+type SampleItem = {
   id: string;
   section: "Today" | "This week";
   kind: ActivityKind;
@@ -23,7 +49,7 @@ type ActivityItem = {
   via?: { type: string; name: string; by: string };
 };
 
-const activityItems: ActivityItem[] = [
+const activityItems: SampleItem[] = [
   { id: "a1", section: "Today", kind: "react", emoji: "🌊", people: ["Wayne Tsai", "Priya Raman", "Ines Whitlock", "Kenji Alvarez", "Della Nwankwo", "Sam Idris", "Theo Ruiz", "Leticia Gonzales"], when: "12 min", unread: true, post: "Low water at Denge, 5:40am. The shingle still holds yesterday’s heat. #dungeness", postId: "mara-profile-1" },
   { id: "a2", section: "Today", kind: "reply", people: ["Wayne Tsai"], when: "14 min", unread: true, reply: "Age still matters past about fifteen years, cold-stored or not. The base fogs regardless.", post: "Shot a roll of 2009 Portra at box speed. Results tomorrow. #expiredfilm", postId: "p20" },
   { id: "a2b", section: "Today", kind: "accepted", people: ["Ines Whitlock"], when: "40 min", unread: true },
@@ -69,10 +95,185 @@ const activityHandles: Record<string, string> = {
   "Dana Ferreira": "@dana@writing.exposed",
   "Gus Pyle": "@guspyle.bsky.social",
 };
+const alertPreferenceByName: Record<string, string> = { "Ines Whitlock": "@ines@photog.social", "Wayne Tsai": "@wayne", "Priya Raman": "@priya" };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function sectionOf(at: Date, now: Date): Section {
+  if (at.toDateString() === now.toDateString()) return "Today";
+  return now.getTime() - at.getTime() < 7 * DAY_MS ? "This week" : "Earlier";
+}
+
+function whenOf(at: Date, now: Date): string {
+  const minutes = Math.max(0, Math.round((now.getTime() - at.getTime()) / 60000));
+  if (minutes < 60) return `${Math.max(1, minutes)} min`;
+  if (minutes < 24 * 60) return `${Math.round(minutes / 60)} hr`;
+  if (now.getTime() - at.getTime() < 7 * DAY_MS) return at.toLocaleDateString(undefined, { weekday: "short" });
+  return at.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function openThread(uri: string | null | undefined) {
+  if (uri) go(`/thread/?uri=${encodeURIComponent(uri)}`);
+}
+
+function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
+  const at = new Date(item.latestAt);
+  const theirs = item.kind === "reply" || item.kind === "quote" || item.kind === "mention";
+  const grouped = item.kind === "follow" || item.kind === "react" || item.kind === "repost";
+  return {
+    id: item.id,
+    latestId: item.latestId,
+    section: sectionOf(at, now),
+    kind: item.kind,
+    people: item.people.map((person) => ({ name: person.name, handle: person.handle, src: person.avatarUrl ?? undefined })),
+    total: grouped ? Math.max(item.people.length, item.count) : item.people.length,
+    when: whenOf(at, now),
+    unread: item.unreadCount > 0,
+    emoji: item.emoji?.name,
+    emojiUrl: item.emoji?.url,
+    reply: item.text,
+    post: item.post?.text ?? null,
+    warning: item.warning,
+    open: () => openThread(theirs ? item.statusUri ?? item.post?.uri : item.post?.uri),
+  };
+}
+
+function sampleRow(item: SampleItem): ActivityRow {
+  return {
+    id: item.id,
+    latestId: item.id,
+    section: item.section,
+    kind: item.kind,
+    people: item.people.map((name) => ({ name, handle: activityHandles[name] ?? null, src: designAvatar(name) })),
+    total: item.people.length,
+    when: item.when,
+    unread: item.unread === true,
+    emoji: item.emoji,
+    reply: item.reply,
+    post: item.post,
+    via: item.via,
+    open: () => {
+      if (item.kind === "follow" || item.kind === "accepted") go("/activity/profile/");
+      else if (item.postId) go(`/activity/post/${item.postId}/`);
+    },
+  };
+}
+
+type LiveState = {
+  status: "loading" | "ready" | "error" | "signed-out" | "unavailable";
+  items: LiveActivityItem[];
+  nextMaxId: string | null;
+  error?: string;
+};
+
+/** Adds a page to what is shown; a group that a page edge split merges into its first part. */
+function mergePage(items: LiveActivityItem[], page: LiveActivityItem[]) {
+  const merged = [...items];
+  for (const item of page) {
+    const index = merged.findIndex((existing) => existing.id === item.id);
+    if (index === -1) {
+      merged.push(item);
+      continue;
+    }
+    const first = merged[index];
+    merged[index] = {
+      ...first,
+      count: Math.max(first.count, item.count),
+      people: [...first.people, ...item.people.filter((person) => !first.people.some((known) => known.id === person.id))],
+    };
+  }
+  return merged;
+}
+
+/** The account's live activity: first page on open, more on scroll, again on pull. */
+function useLiveActivity(accountId: number | null) {
+  const [state, setState] = useState<LiveState>({ status: "loading", items: [], nextMaxId: null });
+  const busy = useRef(false);
+  const nextMaxId = useRef<string | null>(null);
+  // Bumped when the account changes: an answer for an earlier account is dropped, and doesn't hold up the new one.
+  const generation = useRef(0);
+  // The read marker this screen saved for the account: a page asked for before it was saved can arrive after, with
+  // counts from before; whatever the marker covers is read.
+  const savedMarker = useRef<bigint>(0n);
+
+  const load = useCallback(async (more: boolean) => {
+    if (accountId === null || busy.current || (more && !nextMaxId.current)) return;
+    const asked = generation.current;
+    busy.current = true;
+    try {
+      const page = await fetchActivity(more ? nextMaxId.current : null);
+      if (asked !== generation.current) return;
+      nextMaxId.current = page.nextMaxId;
+      const items = readUpTo(page.items, savedMarker.current);
+      setState((current) => ({ status: "ready", items: more ? mergePage(current.items, items) : items, nextMaxId: page.nextMaxId }));
+    } catch (error) {
+      if (asked !== generation.current) return;
+      const status: LiveState["status"] = error instanceof MemoryApiRequestError && error.status === 401 ? "signed-out"
+        : error instanceof MemoryApiRequestError && error.code === "POD_NOTIFICATIONS_UNAVAILABLE" ? "unavailable" : "error";
+      // A page after the first that fails leaves what is shown; the next scroll tries again.
+      setState((current) => (more && current.status === "ready" ? current : { status, items: [], nextMaxId: null, error: error instanceof Error ? error.message : undefined }));
+    } finally {
+      if (asked === generation.current) busy.current = false;
+    }
+  }, [accountId]);
+
+  useEffect(() => {
+    if (accountId === null) return;
+    generation.current += 1;
+    busy.current = false;
+    nextMaxId.current = null;
+    savedMarker.current = 0n;
+    setState({ status: "loading", items: [], nextMaxId: null });
+    void load(false);
+  }, [accountId, load]);
+
+  /** After the Pod saved the read marker: what it covers reads as read, now and on pages that arrive later. */
+  const markedRead = (marker: string) => {
+    const id = BigInt(marker);
+    if (id > savedMarker.current) savedMarker.current = id;
+    setState((current) => ({ ...current, items: readUpTo(current.items, savedMarker.current) }));
+  };
+
+  return {
+    state,
+    markedRead,
+    loadMore: () => void load(true),
+    refresh: (done?: () => void) => void load(false).finally(() => done?.()),
+  };
+}
+
+/** Groups whose newest notification the read marker covers are read. */
+function readUpTo(items: LiveActivityItem[], marker: bigint) {
+  if (marker === 0n) return items;
+  return items.map((item) => (BigInt(item.latestId) <= marker ? { ...item, unreadCount: 0 } : item));
+}
+
+function Notice({ icon, title, detail, action }: { icon: string; title: string; detail: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="mx-5 my-8 flex flex-col items-center rounded-2xl border border-rule bg-surface px-6 py-8 text-center">
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-chip text-ink2"><Icon name={icon} size={24} /></span>
+      <h2 className="mt-4 font-serif text-xl font-semibold">{title}</h2>
+      <p className="mt-1 max-w-70 text-sm leading-relaxed text-ink2">{detail}</p>
+      {action && <button type="button" onClick={action.onClick} className="mt-4 rounded-full border border-rule px-4 py-2 text-[13px] font-semibold text-ink">{action.label}</button>}
+    </div>
+  );
+}
 
 export default function ActivityPage() {
   const { openDrawer } = useShell();
-  const [read, setRead] = useState<string[]>([]);
+  // Signed in, Activity shows the account's live activity; signed out, Paper's samples (as Home does).
+  const accountId = useSignedInUserId();
+  const live = accountId !== null;
+  const { state, markedRead, loadMore, refresh } = useLiveActivity(accountId);
+  // Rows read on this screen, by row and the newest notification it held then, for this account only.
+  const [readState, setReadState] = useState<{ account: number | null; rows: Record<string, string> }>({ account: accountId, rows: {} });
+  const read = readState.account === accountId ? readState.rows : {};
+  const markRowsRead = (rows: ActivityRow[]) =>
+    setReadState((current) => ({ account: accountId, rows: { ...(current.account === accountId ? current.rows : {}), ...Object.fromEntries(rows.map((row) => [row.id, row.latestId])) } }));
+  // Filtered replies shown on this screen, by row, its newest notification and the warning shown: a new warning or a
+  // newer notification in the row covers it again.
+  const [revealed, setRevealed] = useState<string[]>([]);
+  const revealKey = (row: ActivityRow) => `${accountId ?? ""} ${row.id} ${row.latestId} ${row.warning ?? ""}`;
   const [expanded, setExpanded] = useState<string[]>([]);
   const [following, setFollowing] = useState<string[]>(["Kenji Alvarez", "Theo Ruiz"]);
   const { states: requestStates, pending: pendingRequests } = useFollowRequests();
@@ -83,66 +284,101 @@ export default function ActivityPage() {
     const parsed: unknown = JSON.parse(alertAccountSnapshot);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) alertPreferences = parsed as Record<string, boolean>;
   } catch { /* Unconfigured alert preferences leave the activity list unchanged. */ }
-  const alertPreferenceByName: Record<string, string> = { "Ines Whitlock": "@ines@photog.social", "Wayne Tsai": "@wayne", "Priya Raman": "@priya" };
-  const visibleActivityItems = activityItems.map((item) => ({
-    ...item,
-    people: item.people.filter((name) => {
-      const handle = alertPreferenceByName[name];
+
+  const now = new Date();
+  const rows: ActivityRow[] = live ? state.items.map((item) => liveRow(item, now)) : activityItems.map(sampleRow);
+  // People whose alerts are turned off in Settings are left out of their rows.
+  const visibleRows = rows.map((row) => ({
+    ...row,
+    people: row.people.filter((person) => {
+      const handle = live ? person.handle : alertPreferenceByName[person.name];
       return !handle || alertPreferences[handle] !== false;
     }),
-  })).filter((item) => item.people.length > 0);
-  const markAllRead = () => setRead(visibleActivityItems.filter((item) => item.unread).map((item) => item.id));
+  })).filter((row) => row.people.length > 0);
+  const sections = (["Today", "This week", "Earlier"] as const).filter((section) => visibleRows.some((row) => row.section === section));
 
-  const openActivity = (item: ActivityItem) => {
-    setRead((current) => current.includes(item.id) ? current : [...current, item.id]);
-    if (item.kind === "follow" || item.kind === "accepted") go("/activity/profile/");
-    else if (item.postId) go(`/activity/post/${item.postId}/`);
+  const markAllRead = () => {
+    markRowsRead(visibleRows.filter((row) => row.unread));
+    if (!live || state.items.length === 0) return;
+    // The Pod keeps one marker: read up to the newest notification shown.
+    const newest = state.items.reduce((max, item) => (BigInt(item.latestId) > BigInt(max) ? item.latestId : max), state.items[0].latestId);
+    const askedFor = accountId;
+    markActivityRead(newest)
+      .then(() => {
+        // Only what the marker covers is read (now and on pages still on their way), and only for the account that
+        // asked: a refresh in between can have brought newer notifications, and the account can have changed.
+        if ((readApiSession()?.user.id ?? null) !== askedFor) return;
+        markedRead(newest);
+      })
+      .catch(() => setReadState({ account: askedFor, rows: {} }));
   };
 
+  const openActivity = (row: ActivityRow) => {
+    markRowsRead([row]);
+    row.open();
+  };
+
+  const liveStatus = live && state.status !== "ready" ? state.status : null;
+
   return (
-    <Screen ownHeader contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]">
+    <Screen
+      ownHeader
+      contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]"
+      // Always on: Framework7 sets these up once, and signing in can come later. Both do nothing while signed out.
+      onPullRefresh={(done) => { if (live) refresh(done); else done(); }}
+      onReachEnd={() => { if (live) loadMore(); }}
+    >
       <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-[calc(env(safe-area-inset-top)+6px)]">
         <button type="button" aria-label="Open menu" onClick={openDrawer} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="sidebar-simple" size={17}/></button>
         <h1 className="font-serif text-[28px] font-semibold tracking-[-0.02em]">Activity.</h1>
         <button type="button" onClick={markAllRead} className="rounded-full border border-rule bg-surface px-3.5 py-2 text-[12px] font-semibold text-ink">Mark all read</button>
       </header>
 
-      {requestsEnabled && pendingRequests > 0 && <button type="button" onClick={() => go("/requests/")} className="flex w-full items-center gap-3 border-y border-rule bg-surface px-5 py-3 text-left transition-colors active:bg-chip">
+      {!live && requestsEnabled && pendingRequests > 0 && <button type="button" onClick={() => go("/requests/")} className="flex w-full items-center gap-3 border-y border-rule bg-surface px-5 py-3 text-left transition-colors active:bg-chip">
         <span className="flex shrink-0 pl-2">{followRequests.filter((request) => !requestStates[request.id]).slice(0, 3).map((request, index) => <span key={request.id} className={`relative rounded-full border-2 border-surface ${index ? "-ml-2" : ""}`} style={{ zIndex: 3 - index }}><Avatar name={request.name} src={designAvatar(request.name)} size={30}/></span>)}</span>
         <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">Follow requests</span><span className="block truncate text-[13px] text-ink2">{pendingRequests} {pendingRequests === 1 ? "person wants" : "people want"} to follow you{followRequests.some((request) => request.alreadyFollowing && !requestStates[request.id]) ? " · 1 you follow" : ""}</span></span>
         <Icon name="caret-right" size={16} className="shrink-0 text-ink2"/>
       </button>}
 
-      {(["Today", "This week"] as const).map((section) => <section key={section}>
+      {liveStatus === "loading" && <p className="px-5 py-10 text-center text-sm text-ink2">Loading activity…</p>}
+      {liveStatus === "signed-out" && <Notice icon="lock-key" title="You're signed out" detail="Your session ended. Sign in again to see your activity." action={{ label: "Sign in", onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />}
+      {liveStatus === "unavailable" && <Notice icon="bell-slash" title="No activity list yet" detail="Your Pod provider doesn't keep a notification list yet." />}
+      {liveStatus === "error" && <Notice icon="warning" title="Can't load your activity" detail={state.error ?? "Something went wrong."} action={{ label: "Try again", onClick: () => refresh() }} />}
+      {live && state.status === "ready" && visibleRows.length === 0 && <Notice icon="bell" title="Nothing yet" detail="Likes, replies, follows and mentions from the fediverse and Bluesky show up here." />}
+
+      {sections.map((section) => <section key={section}>
         <h2 className="border-b border-rule px-5 pb-2 pt-4 font-mono text-[11px] uppercase tracking-wider text-ink2">{section}</h2>
         <div>
-          {visibleActivityItems.filter((item) => item.section === section).map((item) => {
-            const grouped = item.kind === "react" || item.kind === "repost" || item.kind === "follow";
-            const isExpanded = expanded.includes(item.id);
-            const others = item.people.length - 1;
-            const kindColor = item.kind === "reply" || item.kind === "quote" || item.kind === "mention" ? "text-ink2" : item.kind === "repost" || item.kind === "accepted" ? "text-[#43815f]" : "text-accent";
-            return <article key={item.id} onClick={() => openActivity(item)} className="flex cursor-pointer items-start gap-2 border-b border-hair bg-surface py-3 pl-0 pr-5">
-              <div className="flex w-5.5 flex-none justify-center pt-3"><span className={`h-1.75 w-1.75 rounded-full ${item.unread && !read.includes(item.id) ? "bg-accent" : "bg-transparent"}`}/></div>
+          {visibleRows.filter((row) => row.section === section).map((row) => {
+            const grouped = row.kind === "react" || row.kind === "repost" || row.kind === "follow";
+            const isExpanded = expanded.includes(row.id);
+            const total = Math.max(row.total, row.people.length);
+            const others = total - 1;
+            const hidden = Boolean(row.warning) && !revealed.includes(revealKey(row));
+            const kindColor = row.kind === "reply" || row.kind === "quote" || row.kind === "mention" ? "text-ink2" : row.kind === "repost" || row.kind === "accepted" ? "text-[#43815f]" : "text-accent";
+            return <article key={row.id} onClick={() => openActivity(row)} className="flex cursor-pointer items-start gap-2 border-b border-hair bg-surface py-3 pl-0 pr-5">
+              <div className="flex w-5.5 flex-none justify-center pt-3"><span className={`h-1.75 w-1.75 rounded-full ${row.unread && read[row.id] !== row.latestId ? "bg-accent" : "bg-transparent"}`}/></div>
               <div className={`flex h-7.5 w-6.5 flex-none items-center justify-center ${kindColor}`}>
-                {item.emoji ? <span className="text-[17px] leading-none">{item.emoji}</span> : <Icon name={activityIcon[item.kind]} size={18} filled={item.kind === "follow"}/>}
+                {row.emojiUrl ? <img src={row.emojiUrl} alt={row.emoji ?? ""} className="h-[17px] w-[17px] object-contain"/> : row.emoji ? <span className="text-[17px] leading-none">{row.emoji}</span> : <Icon name={activityIcon[row.kind]} size={18} filled={row.kind === "follow"}/>}
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1.75">
                 {grouped && <div className="flex items-center">
-                  {item.people.slice(0, 5).map((name, index) => <button key={name} type="button" aria-label={`Open ${name}`} onClick={(event) => { event.stopPropagation(); go("/profile/"); }} className={`relative h-7.5 w-7.5 shrink-0 overflow-hidden rounded-full border-2 border-surface ${index ? "-ml-1.75" : ""}`}><Avatar name={name} src={designAvatar(name)} size={30}/></button>)}
-                  {item.people.length > 1 && <button type="button" aria-label={isExpanded ? "Hide people" : `Show all ${item.people.length} people`} aria-expanded={isExpanded} onClick={(event) => { event.stopPropagation(); setExpanded((current) => isExpanded ? current.filter((id) => id !== item.id) : [...current, item.id]); }} className="ml-1 flex h-11 min-w-11 items-center gap-1 text-ink2"><Icon name={isExpanded ? "arrow-up" : "caret-down"} size={15}/>{item.people.length > 5 && !isExpanded && <span className="font-mono text-xs">+{item.people.length - 5}</span>}</button>}
+                  {row.people.slice(0, 5).map((person, index) => <button key={`${person.name}-${index}`} type="button" aria-label={`Open ${person.name}`} onClick={(event) => { event.stopPropagation(); if (!live) go("/profile/"); }} className={`relative h-7.5 w-7.5 shrink-0 overflow-hidden rounded-full border-2 border-surface ${index ? "-ml-1.75" : ""}`}><Avatar name={person.name} src={person.src} size={30}/></button>)}
+                  {row.people.length > 1 && <button type="button" aria-label={isExpanded ? "Hide people" : `Show all ${total} people`} aria-expanded={isExpanded} onClick={(event) => { event.stopPropagation(); setExpanded((current) => isExpanded ? current.filter((id) => id !== row.id) : [...current, row.id]); }} className="ml-1 flex h-11 min-w-11 items-center gap-1 text-ink2"><Icon name={isExpanded ? "arrow-up" : "caret-down"} size={15}/>{total > 5 && !isExpanded && <span className="font-mono text-xs">+{total - 5}</span>}</button>}
                 </div>}
 
                 {isExpanded && grouped && <div className="-mt-1 mb-1 flex flex-col">
-                  {item.people.map((name) => <div key={name} className="flex items-center gap-2.75 py-1.5" onClick={(event) => event.stopPropagation()}>
-                    <Avatar name={name} src={designAvatar(name)} size={34}/><div className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{name}</span><span className="block truncate font-mono text-[10px] text-ink2">{activityHandles[name]}</span></div>
-                    <button type="button" aria-label={following.includes(name) ? "Following" : "Follow back"} onClick={() => setFollowing((current) => current.includes(name) ? current.filter((person) => person !== name) : [...current, name])} className={`grid h-9.5 w-9.5 place-items-center rounded-full border ${following.includes(name) ? "border-[#43815f]/30 bg-[#43815f]/10 text-[#43815f]" : "border-rule bg-surface text-ink"}`}><Icon name={following.includes(name) ? "check" : item.kind === "follow" ? "users" : "user-plus"} size={16} filled={following.includes(name)}/></button>
+                  {row.people.map((person, index) => <div key={`${person.name}-${index}`} className="flex items-center gap-2.75 py-1.5" onClick={(event) => event.stopPropagation()}>
+                    <Avatar name={person.name} src={person.src} size={34}/><div className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{person.name}</span>{person.handle && <span className="block truncate font-mono text-[10px] text-ink2">{person.handle}</span>}</div>
+                    {!live && <button type="button" aria-label={following.includes(person.name) ? "Following" : "Follow back"} onClick={() => setFollowing((current) => current.includes(person.name) ? current.filter((name) => name !== person.name) : [...current, person.name])} className={`grid h-9.5 w-9.5 place-items-center rounded-full border ${following.includes(person.name) ? "border-[#43815f]/30 bg-[#43815f]/10 text-[#43815f]" : "border-rule bg-surface text-ink"}`}><Icon name={following.includes(person.name) ? "check" : row.kind === "follow" ? "users" : "user-plus"} size={16} filled={following.includes(person.name)}/></button>}
                   </div>)}
                 </div>}
 
-                <p className="text-[13.5px] leading-[1.4] text-ink"><strong className="font-bold">{item.people[0]}</strong>{grouped && others > 0 ? ` and ${others} ${others === 1 ? "other" : "others"} ` : " "}{activityCopy[item.kind]} <span className="whitespace-nowrap font-mono text-[11px] text-ink2">· {item.when}</span></p>
-                {item.via && <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] leading-[1.4] text-ink2"><span>via {item.via.type}</span><button type="button" onClick={(event) => { event.stopPropagation(); go(item.via?.type === "Starter Pack" ? "/starter-packs/" : "/lists/"); }} className="flex min-h-11 items-center gap-1 font-semibold text-ink"><Icon name={item.via.type === "Starter Pack" ? "users-three" : "list-bullets"} size={14} className="text-accent"/>{item.via.name}</button></div>}
-                {item.reply && <p className="font-serif text-[16px] leading-[1.35]">{item.reply}</p>}
-                {item.post && <p className="font-mono text-[11px] leading-[1.45] text-ink2">“{item.post}”</p>}
+                <p className="text-[13.5px] leading-[1.4] text-ink"><strong className="font-bold">{row.people[0].name}</strong>{grouped && others > 0 ? ` and ${others} ${others === 1 ? "other" : "others"} ` : " "}{activityCopy[row.kind]} <span className="whitespace-nowrap font-mono text-[11px] text-ink2">· {row.when}</span></p>
+                {row.via && <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] leading-[1.4] text-ink2"><span>via {row.via.type}</span><button type="button" onClick={(event) => { event.stopPropagation(); go(row.via?.type === "Starter Pack" ? "/starter-packs/" : "/lists/"); }} className="flex min-h-11 items-center gap-1 font-semibold text-ink"><Icon name={row.via.type === "Starter Pack" ? "users-three" : "list-bullets"} size={14} className="text-accent"/>{row.via.name}</button></div>}
+                {hidden && <button type="button" onClick={(event) => { event.stopPropagation(); setRevealed((current) => [...current, revealKey(row)]); }} className="flex min-h-11 items-center gap-1.5 self-start text-[12.5px] font-semibold text-ink2"><Icon name="warning" size={14}/>Filtered: {row.warning} · Show</button>}
+                {row.reply && !hidden && <p className="font-serif text-[16px] leading-[1.35]">{row.reply}</p>}
+                {row.post && <p className="font-mono text-[11px] leading-[1.45] text-ink2">“{row.post}”</p>}
               </div>
             </article>;
           })}

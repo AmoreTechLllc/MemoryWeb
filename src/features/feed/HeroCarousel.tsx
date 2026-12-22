@@ -3,6 +3,7 @@ import Icon from "../../components/ui/Icon";
 import Avatar from "../../components/ui/Avatar";
 import type { HeroStory } from "../../lib/api/types";
 import { designAvatar } from "../../lib/designAssets";
+import { useActivityBadge } from "../../lib/api/activity";
 
 type GlassButtonProps = {
   icon: string;
@@ -46,6 +47,7 @@ export default function HeroCarousel({
   onSearch,
   onOpen,
 }: HeroCarouselProps) {
+  const activityBadge = useActivityBadge();
   const [index, setIndex] = useState(0);
   const [peek, setPeek] = useState(0);
   const drag = useRef<{ x: number; dx: number } | null>(null);
@@ -183,7 +185,7 @@ export default function HeroCarousel({
           <GlassButton
             icon="notifications"
             label="Notifications"
-            badge="3"
+            badge={activityBadge}
             onClick={onBell}
           />
         </div>
