@@ -587,10 +587,10 @@ export function SettingsPage() {
   const podMutes = usePodModeration("mute");
   const podBlocks = usePodModeration("block");
   // Read the list again on opening it: another app or the Pod's Settings may have changed it meanwhile.
-  const reloadMutes = podMutes.reload, reloadBlocks = podBlocks.reload;
+  const openMutes = podMutes.open, openBlocks = podBlocks.open;
   useEffect(() => {
-    if (moderationDetail === "mutes") void reloadMutes();
-    if (moderationDetail === "blocks") void reloadBlocks();
+    if (moderationDetail === "mutes") void openMutes();
+    if (moderationDetail === "blocks") void openBlocks();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on opening a list, not on every change to it
   }, [moderationDetail]);
   const [trustedSources, setTrustedSources] = useState(() => readStoredStringSet("paper-trusted-verification-sources", ["The Longshore Review", "Harbour Review"]));

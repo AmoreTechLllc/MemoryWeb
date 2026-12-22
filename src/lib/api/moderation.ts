@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "./client";
-import { useSignedInUserId } from "./session";
+import { readApiSession, useSignedInUserId } from "./session";
 
 /**
  * The account's blocks and mutes, kept on its Pod and read through the Memory API, so a block or mute made in any
@@ -58,17 +58,20 @@ export function moderatedAccountOf(raw: ApiAccount): ModeratedAccount | null {
 }
 
 type Lists = { blocks: ModeratedAccount[]; mutes: ModeratedAccount[] };
-// One read answers both lists: the blocks and mutes screens loading together share it.
-let inFlight: Promise<Lists> | null = null;
+// One read answers both lists: the blocks and mutes screens loading together share it, but only while the same
+// session is signed in, so one account's private lists are never handed to another.
+let inFlight: { session: string; request: Promise<Lists> } | null = null;
 
 export function fetchModeratedAccounts(): Promise<Lists> {
-  if (inFlight) return inFlight;
+  const session = readApiSession()?.token ?? "";
+  if (inFlight && inFlight.session === session) return inFlight.request;
   const list = (items: ApiAccount[] | undefined) =>
     (Array.isArray(items) ? items : []).map(moderatedAccountOf).filter((item): item is ModeratedAccount => item !== null);
-  inFlight = apiRequest<{ blocks?: ApiAccount[]; mutes?: ApiAccount[] }>("at/moderation/accounts")
+  const request = apiRequest<{ blocks?: ApiAccount[]; mutes?: ApiAccount[] }>("at/moderation/accounts")
     .then((result) => ({ blocks: list(result.blocks), mutes: list(result.mutes) }))
-    .finally(() => { inFlight = null; });
-  return inFlight;
+    .finally(() => { if (inFlight?.request === request) inFlight = null; });
+  inFlight = { session, request };
+  return request;
 }
 
 export function removeModeration(action: ModerationAction, id: string) {
@@ -165,6 +168,9 @@ export function usePodModeration(action: ModerationAction) {
     pending,
     error,
     toggle,
+    /** A fresh read on opening the screen: accounts switched off on an earlier visit are gone. */
+    open: () => load(userId),
+    /** Read again within this visit, keeping the accounts switched off on screen. */
     reload: () => load(userId, owner === userId ? rows : []),
   };
 }
