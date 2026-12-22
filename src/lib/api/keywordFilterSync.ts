@@ -109,11 +109,16 @@ function publish() {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+// Each read is numbered: only the newest one started may replace the shared list, so an older answer that comes
+// back late can't undo a change the screen already shows.
+let readSequence = 0;
+
 export async function fetchPodFilters(): Promise<PaperKeywordFilter[]> {
   const session = sessionToken();
+  const mine = ++readSequence;
   const result = await apiRequest<{ filters?: Raw[] }>("at/moderation/filters");
   const filters = (Array.isArray(result.filters) ? result.filters : []).map(fromPod).filter((item): item is PaperKeywordFilter => item !== null);
-  if (session && session === sessionToken()) {
+  if (session && session === sessionToken() && mine === readSequence) {
     podFilters = filters;
     podFiltersSession = session;
     publish();
@@ -202,12 +207,13 @@ export function useKeywordFilterList(deviceInitial: () => PaperKeywordFilter[]) 
   const signedIn = userId !== null && session !== null;
   const shown = signedIn ? (pod && pod.session === session ? pod.filters : []) : device;
 
-  const setFilters = useCallback((update: Updater) => {
+  /** Applies a change; false when it can't be taken now (a save or the first read is still under way). */
+  const setFilters = useCallback((update: Updater): boolean => {
     if (!signedIn || !session) {
       setDevice((current) => (typeof update === "function" ? update(current) : update));
-      return;
+      return true;
     }
-    if (saving || !pod || pod.session !== session) return;
+    if (saving || !pod || pod.session !== session) return false;
     const before = pod.filters;
     const after = typeof update === "function" ? update(before) : update;
     setPod({ session, filters: after });
@@ -236,6 +242,7 @@ export function useKeywordFilterList(deviceInitial: () => PaperKeywordFilter[]) 
         setSaving(false);
       }
     })();
+    return true;
   }, [pod, reload, saving, session, signedIn]);
 
   return {
@@ -245,6 +252,8 @@ export function useKeywordFilterList(deviceInitial: () => PaperKeywordFilter[]) 
     status: signedIn ? status : "ready",
     error,
     saving,
+    /** Changes can't be taken while a save or the first read is under way. */
+    busy: signedIn && (saving || !pod || pod.session !== session),
     retry: () => { if (session) void reload(session); },
   };
 }
