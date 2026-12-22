@@ -166,11 +166,15 @@ export async function refreshPush(): Promise<void> {
   await inTurn(subscribeHere);
 }
 
-export function fetchNotificationChoices() {
-  return apiRequest<{ data: NotificationChoices }>("activity/choices").then((result) => result.data);
-}
-
 let choiceSaves: Promise<unknown> = Promise.resolve();
+
+/** The saved choices, read after any save still under way (from this screen or one that closed), never before it. */
+export function fetchNotificationChoices() {
+  return choiceSaves
+    .catch(() => undefined)
+    .then(() => apiRequest<{ data: NotificationChoices }>("activity/choices"))
+    .then((result) => result.data);
+}
 let choiceSeq = 0;
 
 /**
