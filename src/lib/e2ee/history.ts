@@ -102,6 +102,11 @@ export function splitMessages(groupId: string, messages: ChatMessage[]): ChatMes
   return parts.length > MAX_PARTS ? parts.slice(parts.length - MAX_PARTS) : parts;
 }
 
+/** A message read from two parts (a part left from before the messages moved) is one message, in order. */
+function dedupe(c: ChatConversation): ChatConversation {
+  return mergeConversation({ ...c, messages: [] }, c);
+}
+
 const partKey = (base: string, index: number) => `${base}:${index}`;
 const baseOf = (itemKey: string) => itemKey.replace(/:\d+$/, "");
 
@@ -140,13 +145,13 @@ export class HistoryVault {
     if (head.v !== 2) {
       // From before parts: the messages are in the head.
       const old = head as OldHead;
-      return trim({ ...old, messages: [...(Array.isArray(old.messages) ? old.messages : []), ...own.flatMap(p => p.messages)] });
+      return dedupe({ ...old, messages: [...(Array.isArray(old.messages) ? old.messages : []), ...own.flatMap(p => (Array.isArray(p.messages) ? p.messages : []))] });
     }
     const { v: _v, parts: _parts, ...rest } = head;
     void _v;
     void _parts;
     const messages = own.sort((a, b) => a.index - b.index).flatMap(p => (Array.isArray(p.messages) ? p.messages : []));
-    return mergeConversation(undefined, { ...rest, messages });
+    return dedupe({ ...rest, messages });
   }
 
   /** Every conversation in the vault. */

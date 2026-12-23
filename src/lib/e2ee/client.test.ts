@@ -274,6 +274,18 @@ describe("history copies", () => {
     expect(changed).toHaveLength(2);
     const [again] = await alice.as(() => two.readAll());
     expect(again.messages).toHaveLength(301);
+    // A part left over from an earlier split (its messages also in another part) reads as one message each.
+    const first = [...pod(ALICE).vault.values()].find(i => String(i.itemKey).endsWith(":0"))!;
+    const stray = String(first.itemKey).replace(/:0$/, ":99");
+    const { openJson, sealJson, vaultKey } = await import("./keys");
+    const { fromBase64 } = await import("./bytes");
+    const historyKey = await vaultKey(rk, "history");
+    const content = await openJson(historyKey, fromBase64(String(first.ciphertext)), `history\n${first.itemKey}\n${keyId}`);
+    pod(ALICE).vault.set(stray, { ...first, itemKey: stray, ciphertext: await sealJson(historyKey, content, `history\n${stray}\n${keyId}`) });
+    const three = new HistoryVault();
+    await three.init(rk, keyId);
+    const [deduped] = await alice.as(() => three.readAll());
+    expect(deduped.messages).toHaveLength(301);
   });
 
   it("reads a copy from before parts and rewrites it in parts", async () => {
