@@ -10,6 +10,7 @@ import { useSavedPosts } from "../../lib/savedPosts";
 import { useLiveSavedPosts } from "../../lib/api/bookmarks";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import AlertsSettings from "./AlertsSettings";
+import ChatEncryptionSettings from "./ChatEncryptionSettings";
 import { readKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { usePodModeration } from "../../lib/api/moderation";
 import { usePodModerationLists } from "../../lib/api/moderationLists";
@@ -460,7 +461,7 @@ export function SettingsPage() {
   const settingsSignedIn = useSignedInUserId() !== null;
   const { pick, setPick } = useTheme();
   const { values: enabled, toggle } = useStoredSet("paper-settings-toggles", ["hide-tab-bar", "show-notes", "story-home", "story-feeds", "autoplay-video", "clip-pip", "alerts-opt-in", "alt-nag", "thread-summaries", "reader-mark-read", "reader-images", "approve-followers", "live-event-banners"]);
-  const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation">("settings");
+  const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation" | "chat">("settings");
   const [moderationDetail, setModerationDetail] = useState<"interaction" | "lists" | "mutes" | "blocks" | "verification" | null>(null);
   const [keywordFilterCount, setKeywordFilterCount] = useState(countKeywordFilters);
   const [alertAudience, setAlertAudience] = useState(() => localStorage.getItem("paper-alert-audience") ?? "anyone");
@@ -571,11 +572,12 @@ export function SettingsPage() {
 
   if (page === "reader") return <ReaderSettingsPage onBack={() => setPage("settings")} settings={enabled} toggleSetting={toggle} />;
 
-  return <SettingsOverlay title={page === "appearance" ? "Appearance." : page === "moderation" ? `${selectedModerationList ? podLists.signedIn ? selectedModerationList === "new" ? "New list" : "Edit list" : MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : "Settings."} onBack={backSettingsPage}>
+  return <SettingsOverlay title={page === "chat" ? "Chat encryption." : page === "appearance" ? "Appearance." : page === "moderation" ? `${selectedModerationList ? podLists.signedIn ? selectedModerationList === "new" ? "New list" : "Edit list" : MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : "Settings."} onBack={backSettingsPage}>
     <div className="min-h-0 flex-1 overflow-y-auto">
       {page === "settings" && <>
       {section("Appearance", [openRow("Appearance", "Theme, accent, relationship highlight, typeface and display options", () => setPage("appearance"))])}
       {section("Moderation", [openRow("Moderation", "Keyword filters, muted and blocked accounts, warnings and media, content filters and labelers", () => setPage("moderation"))])}
+      {settingsSignedIn && section("Chat", [openRow("Chat encryption", "Encrypted messages on this device, your recovery passkey and recovery phrase", () => setPage("chat"))])}
       {section("Stories", [switchRow("story-home", "Story previews on Home", "A row of the five people you read most, with a ring when they post"), switchRow("story-feeds", "Feed previews", "Feed tiles cycle through trending tags and recent posts. Tap a tile to preview the feed.")])}
       {section("Posts", [switchRow("autoplay-video", "Autoplay video", "Plays muted inline as you scroll. Off shows a play button and waits for you."), switchRow("clip-pip", "Keep clips playing", "Leaving Clips while a video is playing moves it into the floating player instead of stopping it. Drag it anywhere.")])}
       {section("Requests", [switchRow("approve-followers", "Approve new followers", "Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open.")])}
@@ -588,6 +590,7 @@ export function SettingsPage() {
       {section("Reader", [openRow("Reader", "Standard.site, RSS and YouTube sources, text size, and how read posts behave", () => setPage("reader"))])}
       <div className="px-5 pb-10 pt-[22px] font-mono text-[11px] tracking-[0.041em] text-ink2">Paper · built on ATProto</div>
       </>}
+      {page === "chat" && <ChatEncryptionSettings section={section} />}
       {page === "appearance" && <>
       {section("Theme and type", [
         segmentedRow("Theme", "System follows your device. Dim is a softer dark for reading, Dark is near-black", themeOptions, pick, selectTheme),
