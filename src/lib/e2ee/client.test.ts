@@ -66,6 +66,8 @@ function relay(path: string, init: RequestInit = {}): unknown {
       if (!item) throw Object.assign(new Error("not found"), { status: 404, code: "NOT_FOUND" });
       return item;
     }
+    case "DELETE chat/e2ee/vault":
+      return { deleted: me.vault.delete(url.searchParams.get("itemKey")!) };
     case "PUT chat/e2ee/vault": {
       const item = body.item as Json;
       const current = me.vault.get(String(item.itemKey));
@@ -240,12 +242,80 @@ describe("history copies", () => {
     expect(merged.readAt).toBe("2026-12-23T09:00:00Z");
   });
 
-  it("keeps a conversation's copy small enough for one vault item", async () => {
-    const { mergeConversation } = await import("./history");
+  it("keeps every message of a long conversation, in parts that each fit a vault item", async () => {
+    const alice = await device(ALICE);
+    const rk = await alice.as(() => alice.chat.setUp());
+    const { HistoryVault, splitMessages } = await import("./history");
+    const { recoveryKeyId } = await import("./keys");
+    const keyId = await recoveryKeyId(rk);
     const long = "漢".repeat(4000);
-    const messages = Array.from({ length: 400 }, (_, i) => ({ id: String(i), sender: BOB, text: long, at: `2026-12-23T09:${String(i % 60).padStart(2, "0")}:00Z` }));
-    const kept = mergeConversation(undefined, { groupId: "g", members: [ALICE, BOB], accepted: true, updatedAt: "2026-12-23T10:00:00Z", messages });
-    expect(new TextEncoder().encode(JSON.stringify(kept)).length).toBeLessThanOrEqual(180_000);
-    expect(kept.messages.length).toBeGreaterThan(0);
+    const messages = Array.from({ length: 300 }, (_, i) => ({ id: `m${String(i).padStart(3, "0")}`, sender: BOB, text: long, at: `2026-12-23T09:${String(Math.floor(i / 60)).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}Z` }));
+    const convo = { groupId: "g-long", members: [ALICE, BOB], accepted: true, updatedAt: "2026-12-23T10:00:00Z", messages };
+    expect(splitMessages("g-long", messages).length).toBeGreaterThan(1);
+
+    const one = new HistoryVault();
+    await one.init(rk, keyId);
+    await alice.as(() => one.write(convo));
+    const items = [...pod(ALICE).vault.values()].filter(i => i.kind === "history");
+    expect(items.length).toBeGreaterThan(2);
+    for (const item of items) expect(String(item.ciphertext).length).toBeLessThanOrEqual(256 * 1024);
+
+    // Another device reads every message back.
+    const two = new HistoryVault();
+    await two.init(rk, keyId);
+    const [read] = await alice.as(() => two.readAll());
+    expect(read.messages).toHaveLength(300);
+    expect(read.messages[0].id).toBe("m000");
+
+    // A new message rewrites only the last part (and the head, whose time changed).
+    const before = new Map([...pod(ALICE).vault.values()].map(i => [String(i.itemKey), i.version]));
+    await alice.as(() => one.write({ ...convo, messages: [...messages, { id: "m300", sender: ALICE, text: "short", at: "2026-12-23T09:59:00Z" }], updatedAt: "2026-12-23T10:05:00Z" }));
+    const changed = [...pod(ALICE).vault.values()].filter(i => before.get(String(i.itemKey)) !== i.version).map(i => String(i.itemKey));
+    expect(changed).toHaveLength(2);
+    const [again] = await alice.as(() => two.readAll());
+    expect(again.messages).toHaveLength(301);
+  });
+
+  it("reads a copy from before parts and rewrites it in parts", async () => {
+    const alice = await device(ALICE);
+    const rk = await alice.as(() => alice.chat.setUp());
+    const { HistoryVault, historyItemKey } = await import("./history");
+    const { recoveryKeyId, sealJson, vaultKey } = await import("./keys");
+    const keyId = await recoveryKeyId(rk);
+    const itemKey = await historyItemKey("g-old");
+    const old = { groupId: "g-old", members: [ALICE, BOB], accepted: true, updatedAt: "2026-12-23T10:00:00Z", messages: [{ id: "m1", sender: BOB, text: "from before", at: "2026-12-23T09:00:00Z" }] };
+    pod(ALICE).vault.set(itemKey, { itemKey, kind: "history", keyId, version: 1, ciphertext: await sealJson(await vaultKey(rk, "history"), old, `history\n${itemKey}\n${keyId}`) });
+    const vault = new HistoryVault();
+    await vault.init(rk, keyId);
+    const [read] = await alice.as(() => vault.readAll());
+    expect(read.messages.map(m => m.text)).toEqual(["from before"]);
+    await alice.as(() => vault.write({ ...read, messages: [...read.messages, { id: "m2", sender: ALICE, text: "now", at: "2026-12-23T09:01:00Z" }], updatedAt: "2026-12-23T10:01:00Z" }));
+    expect(pod(ALICE).vault.has(`${itemKey}:0`)).toBe(true);
+    const fresh = new HistoryVault();
+    await fresh.init(rk, keyId);
+    const [after] = await alice.as(() => fresh.readAll());
+    expect(after.messages.map(m => m.id)).toEqual(["m1", "m2"]);
+  });
+
+  it("merges a part another device changed at the same time", async () => {
+    const alice = await device(ALICE);
+    const rk = await alice.as(() => alice.chat.setUp());
+    const { HistoryVault } = await import("./history");
+    const { recoveryKeyId } = await import("./keys");
+    const keyId = await recoveryKeyId(rk);
+    const convo = { groupId: "g2", members: [ALICE, BOB], accepted: true, updatedAt: "2026-12-23T10:00:00Z", messages: [{ id: "a", sender: BOB, text: "one", at: "2026-12-23T09:00:00Z" }] };
+    const one = new HistoryVault();
+    await one.init(rk, keyId);
+    const two = new HistoryVault();
+    await two.init(rk, keyId);
+    await alice.as(() => one.write(convo));
+    await alice.as(() => two.readAll());
+    await alice.as(() => two.write({ ...convo, messages: [...convo.messages, { id: "b", sender: ALICE, text: "two", at: "2026-12-23T09:01:00Z" }], updatedAt: "2026-12-23T10:01:00Z" }));
+    const merged = await alice.as(() => one.write({ ...convo, messages: [...convo.messages, { id: "c", sender: BOB, text: "three", at: "2026-12-23T09:02:00Z" }], updatedAt: "2026-12-23T10:02:00Z" }));
+    expect(merged.messages.map(m => m.id)).toEqual(["a", "b", "c"]);
+    const fresh = new HistoryVault();
+    await fresh.init(rk, keyId);
+    const [read] = await alice.as(() => fresh.readAll());
+    expect(read.messages.map(m => m.id)).toEqual(["a", "b", "c"]);
   });
 });
