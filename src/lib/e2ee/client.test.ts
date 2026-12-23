@@ -18,6 +18,7 @@ type Pod = {
 };
 
 const pods = new Map<string, Pod>();
+let failDeletes = false;
 let signedIn = "";
 let counter = 0;
 const pod = (actor: string) => {
@@ -67,6 +68,7 @@ function relay(path: string, init: RequestInit = {}): unknown {
       return item;
     }
     case "DELETE chat/e2ee/vault":
+      if (failDeletes) throw Object.assign(new Error("unavailable"), { status: 503, code: "TRY_AGAIN" });
       return { deleted: me.vault.delete(url.searchParams.get("itemKey")!) };
     case "PUT chat/e2ee/vault": {
       const item = body.item as Json;
@@ -227,8 +229,12 @@ describe("history copies", () => {
     expect(read[0].messages[0].text).toBe("secret");
     // The first device writes again from an older version: the second one's change is merged, not lost.
     await alice.as(() => two.write({ ...convo, messages: [...convo.messages, { id: "m2", sender: ALICE, text: "reply", at: "2026-12-23T09:01:00Z" }], updatedAt: "2026-12-23T10:01:00Z" }));
-    const merged = await alice.as(() => one.write({ ...convo, readAt: "2026-12-23T09:01:00Z", updatedAt: "2026-12-23T10:02:00Z" }));
+    await alice.as(() => one.write({ ...convo, readAt: "2026-12-23T09:01:00Z", updatedAt: "2026-12-23T10:02:00Z" }));
+    const three = new HistoryVault();
+    await three.init(rk, keyId);
+    const [merged] = await alice.as(() => three.readAll());
     expect(merged.messages.map(m => m.id)).toEqual(["m1", "m2"]);
+    expect(merged.readAt).toBe("2026-12-23T09:01:00Z");
   });
 
   it("merges two devices' copies of a conversation by message id", async () => {
@@ -242,23 +248,22 @@ describe("history copies", () => {
     expect(merged.readAt).toBe("2026-12-23T09:00:00Z");
   });
 
-  it("keeps every message of a long conversation, in parts that each fit a vault item", async () => {
+  it("keeps every message of a long conversation, and a new message only adds a piece", async () => {
     const alice = await device(ALICE);
     const rk = await alice.as(() => alice.chat.setUp());
-    const { HistoryVault, splitMessages } = await import("./history");
+    const { HistoryVault } = await import("./history");
     const { recoveryKeyId } = await import("./keys");
     const keyId = await recoveryKeyId(rk);
     const long = "漢".repeat(4000);
     const messages = Array.from({ length: 300 }, (_, i) => ({ id: `m${String(i).padStart(3, "0")}`, sender: BOB, text: long, at: `2026-12-23T09:${String(Math.floor(i / 60)).padStart(2, "0")}:${String(i % 60).padStart(2, "0")}Z` }));
     const convo = { groupId: "g-long", members: [ALICE, BOB], accepted: true, updatedAt: "2026-12-23T10:00:00Z", messages };
-    expect(splitMessages("g-long", messages).length).toBeGreaterThan(1);
 
     const one = new HistoryVault();
     await one.init(rk, keyId);
     await alice.as(() => one.write(convo));
-    const items = [...pod(ALICE).vault.values()].filter(i => i.kind === "history");
-    expect(items.length).toBeGreaterThan(2);
-    for (const item of items) expect(String(item.ciphertext).length).toBeLessThanOrEqual(256 * 1024);
+    const history = () => [...pod(ALICE).vault.values()].filter(i => i.kind === "history");
+    expect(history().length).toBeGreaterThan(2);
+    for (const item of history()) expect(String(item.ciphertext).length).toBeLessThanOrEqual(256 * 1024);
 
     // Another device reads every message back.
     const two = new HistoryVault();
@@ -267,28 +272,56 @@ describe("history copies", () => {
     expect(read.messages).toHaveLength(300);
     expect(read.messages[0].id).toBe("m000");
 
-    // A new message rewrites only the last part (and the head, whose time changed).
-    const before = new Map([...pod(ALICE).vault.values()].map(i => [String(i.itemKey), i.version]));
+    // A new message: one new piece, the head updated (its time changed), and no saved piece touched.
+    const before = new Map(history().map(i => [String(i.itemKey), i.version]));
     await alice.as(() => one.write({ ...convo, messages: [...messages, { id: "m300", sender: ALICE, text: "short", at: "2026-12-23T09:59:00Z" }], updatedAt: "2026-12-23T10:05:00Z" }));
-    const changed = [...pod(ALICE).vault.values()].filter(i => before.get(String(i.itemKey)) !== i.version).map(i => String(i.itemKey));
-    expect(changed).toHaveLength(2);
+    const added = history().filter(i => !before.has(String(i.itemKey)));
+    const changed = history().filter(i => before.has(String(i.itemKey)) && before.get(String(i.itemKey)) !== i.version).map(i => String(i.itemKey));
+    expect(added).toHaveLength(1);
+    expect(changed).toEqual([await (await import("./history")).historyItemKey("g-long")]);
     const [again] = await alice.as(() => two.readAll());
     expect(again.messages).toHaveLength(301);
-    // A part left over from an earlier split (its messages also in another part) reads as one message each.
-    const first = [...pod(ALICE).vault.values()].find(i => String(i.itemKey).endsWith(":0"))!;
-    const stray = String(first.itemKey).replace(/:0$/, ":99");
-    const { openJson, sealJson, vaultKey } = await import("./keys");
-    const { fromBase64 } = await import("./bytes");
-    const historyKey = await vaultKey(rk, "history");
-    const content = await openJson(historyKey, fromBase64(String(first.ciphertext)), `history\n${first.itemKey}\n${keyId}`);
-    pod(ALICE).vault.set(stray, { ...first, itemKey: stray, ciphertext: await sealJson(historyKey, content, `history\n${stray}\n${keyId}`) });
-    const three = new HistoryVault();
-    await three.init(rk, keyId);
-    const [deduped] = await alice.as(() => three.readAll());
-    expect(deduped.messages).toHaveLength(301);
   });
 
-  it("reads a copy from before parts and rewrites it in parts", async () => {
+  it("merges small pieces into bigger ones without losing or repeating a message, even when a delete fails", async () => {
+    const alice = await device(ALICE);
+    const rk = await alice.as(() => alice.chat.setUp());
+    const { HistoryVault } = await import("./history");
+    const { recoveryKeyId } = await import("./keys");
+    const keyId = await recoveryKeyId(rk);
+    const vault = new HistoryVault();
+    await vault.init(rk, keyId);
+    let convo = { groupId: "g-many", members: [ALICE, BOB], accepted: true, updatedAt: "2026-12-23T10:00:00Z", messages: [] as Array<{ id: string; sender: string; text: string; at: string }> };
+    const pieces = () => [...pod(ALICE).vault.values()].filter(i => String(i.itemKey).includes(":p")).length;
+    let most = 0;
+    for (let i = 0; i < 30; i++) {
+      convo = { ...convo, messages: [...convo.messages, { id: `n${i}`, sender: BOB, text: `message ${i}`, at: `2026-12-23T09:${String(i).padStart(2, "0")}:00Z` }], updatedAt: `2026-12-23T10:${String(i).padStart(2, "0")}:00Z` };
+      await alice.as(() => vault.write(convo));
+      most = Math.max(most, pieces());
+    }
+    // Small pieces piled up, then were merged.
+    expect(most).toBeGreaterThan(20);
+    expect(pieces()).toBeLessThan(10);
+    const fresh = new HistoryVault();
+    await fresh.init(rk, keyId);
+    const [read] = await alice.as(() => fresh.readAll());
+    expect(read.messages.map(m => m.id)).toEqual(Array.from({ length: 30 }, (_, i) => `n${i}`));
+
+    // A merge whose deletes fail leaves the small pieces too: each message still reads once.
+    failDeletes = true;
+    for (let i = 30; i < 60; i++) {
+      convo = { ...convo, messages: [...convo.messages, { id: `n${i}`, sender: BOB, text: `message ${i}`, at: `2026-12-23T11:${String(i - 30).padStart(2, "0")}:00Z` }], updatedAt: `2026-12-23T12:${String(i - 30).padStart(2, "0")}:00Z` };
+      await alice.as(() => vault.write(convo));
+    }
+    failDeletes = false;
+    const later = new HistoryVault();
+    await later.init(rk, keyId);
+    const [all] = await alice.as(() => later.readAll());
+    expect(all.messages).toHaveLength(60);
+    expect(new Set(all.messages.map(m => m.id)).size).toBe(60);
+  });
+
+  it("reads a copy from before pieces and moves its messages into pieces", async () => {
     const alice = await device(ALICE);
     const rk = await alice.as(() => alice.chat.setUp());
     const { HistoryVault, historyItemKey } = await import("./history");
@@ -302,14 +335,14 @@ describe("history copies", () => {
     const [read] = await alice.as(() => vault.readAll());
     expect(read.messages.map(m => m.text)).toEqual(["from before"]);
     await alice.as(() => vault.write({ ...read, messages: [...read.messages, { id: "m2", sender: ALICE, text: "now", at: "2026-12-23T09:01:00Z" }], updatedAt: "2026-12-23T10:01:00Z" }));
-    expect(pod(ALICE).vault.has(`${itemKey}:0`)).toBe(true);
+    expect([...pod(ALICE).vault.keys()].filter(k => k.startsWith(`${itemKey}:p`))).toHaveLength(1);
     const fresh = new HistoryVault();
     await fresh.init(rk, keyId);
     const [after] = await alice.as(() => fresh.readAll());
     expect(after.messages.map(m => m.id)).toEqual(["m1", "m2"]);
   });
 
-  it("merges a part another device changed at the same time", async () => {
+  it("keeps both devices' messages when they save at the same time", async () => {
     const alice = await device(ALICE);
     const rk = await alice.as(() => alice.chat.setUp());
     const { HistoryVault } = await import("./history");
@@ -322,12 +355,13 @@ describe("history copies", () => {
     await two.init(rk, keyId);
     await alice.as(() => one.write(convo));
     await alice.as(() => two.readAll());
-    await alice.as(() => two.write({ ...convo, messages: [...convo.messages, { id: "b", sender: ALICE, text: "two", at: "2026-12-23T09:01:00Z" }], updatedAt: "2026-12-23T10:01:00Z" }));
-    const merged = await alice.as(() => one.write({ ...convo, messages: [...convo.messages, { id: "c", sender: BOB, text: "three", at: "2026-12-23T09:02:00Z" }], updatedAt: "2026-12-23T10:02:00Z" }));
-    expect(merged.messages.map(m => m.id)).toEqual(["a", "b", "c"]);
+    await alice.as(() => two.write({ ...convo, messages: [...convo.messages, { id: "b", sender: ALICE, text: "two", at: "2026-12-23T09:01:00Z" }], readAt: "2026-12-23T09:01:00Z", updatedAt: "2026-12-23T10:01:00Z" }));
+    // The first device still holds the older head: its save is merged, not refused.
+    await alice.as(() => one.write({ ...convo, messages: [...convo.messages, { id: "c", sender: BOB, text: "three", at: "2026-12-23T09:02:00Z" }], updatedAt: "2026-12-23T10:02:00Z" }));
     const fresh = new HistoryVault();
     await fresh.init(rk, keyId);
     const [read] = await alice.as(() => fresh.readAll());
     expect(read.messages.map(m => m.id)).toEqual(["a", "b", "c"]);
+    expect(read.readAt).toBe("2026-12-23T09:01:00Z");
   });
 });
