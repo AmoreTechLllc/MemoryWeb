@@ -643,3 +643,14 @@ export function chatFor(actor: string): ChatClient {
   return client;
 }
 
+
+/**
+ * The account's recovery key as this device holds it, or null before the device has it. This reads the device's
+ * record only, without starting the MLS client, for things that need the key but not Chat (keyword filters).
+ * Wipe it after use.
+ */
+export async function deviceRecoveryKey(actor: string): Promise<Uint8Array | null> {
+  const record = await readDevice(actor);
+  if (!record?.recoverySealed) return null;
+  return open(record.deviceKey, fromBase64(record.recoverySealed), RK_AAD(actor));
+}

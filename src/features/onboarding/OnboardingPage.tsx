@@ -18,6 +18,7 @@ import {
   uploadProfileImage,
   type FollowableSuggestion,
   type OnboardingPreferences, fetchInterests, type Interest } from "../../lib/api/onboarding";
+import { setSignUpKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { followAccount } from "../../lib/api/accounts";
 import { useTheme } from "../../theme/themeContext";
 
@@ -321,7 +322,10 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     const saves: Promise<unknown>[] = [savePreferencesInOrder(preferencesPayload())];
     if (withSafety) {
       // Queued like preference saves: going back and changing the choice can't be undone by an older save.
-      const choices = { sensitiveMedia: mediaMode, keywordFilters };
+      // Keyword filters are kept privately (encrypted, never in the Pod's readable Settings), so Memory gets only the
+      // sensitive-media choice.
+      const choices = { sensitiveMedia: mediaMode, keywordFilters: [] as string[] };
+      void setSignUpKeywordFilters(keywordFilters);
       const save = safetySaves.current.catch(() => undefined).then(() => saveSafetyChoices(choices));
       safetySaves.current = save;
       saves.push(save);

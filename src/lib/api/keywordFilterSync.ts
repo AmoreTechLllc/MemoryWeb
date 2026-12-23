@@ -1,11 +1,23 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { apiRequest } from "./client";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { wipe } from "../e2ee/bytes";
+import { deviceRecoveryKey } from "../e2ee/client";
+import { applyChange, emptyDoc, FilterVault, mergeDocs, readLocal, writeLocal, type FilterDoc, type StoredFilter } from "../e2ee/filterVault";
+import { recoveryMethods } from "../e2ee/recovery";
+import { apiRequest, MemoryApiRequestError } from "./client";
 import { readApiSession, subscribeToSession, useSignedInUserId } from "./session";
 
 /**
- * Keyword filters live on the account's Pod, read and changed through the Memory API, so a filter made here
- * applies in every approved app and a filter made in another app or the Pod's Settings shows here. Signed out,
- * the screen keeps its device-only samples.
+ * Keyword filters, private by default (see "Keyword filters the host can't read" in the "Encrypted Chat in Paper"
+ * design). Signed in, they are kept encrypted in the account's chat vault on the Pod, so every device of the account
+ * has them and the Pod's host can't read them, and Paper applies them on the device. A device without the
+ * account's recovery key yet keeps them on the device until it gets one.
+ *
+ * "Share keyword filters with other apps" (a setting on the Pod, off unless turned on) keeps a readable copy in the
+ * Pod's Settings as well, for Bluesky and Mastodon-style apps; the host can read that copy. While it's on, a change
+ * made in another app comes back here. While it's off, readable filters found on the Pod (from another app, the
+ * Pod's Settings or an older Paper) are taken into the private copy and taken off the Pod.
+ *
+ * Signed out, the screen keeps its device-only samples.
  */
 
 export type FilterAction = "drop" | "warn" | "dim" | "blur" | "tag";
@@ -45,6 +57,7 @@ const CONTEXT_TO_POD: Record<string, string> = {
   Profiles: "account",
   "Search results": "search",
   Messages: "messages",
+  Notifications: "notifications",
 };
 const POD_TO_CONTEXT: Record<string, string> = Object.fromEntries(Object.entries(CONTEXT_TO_POD).map(([paper, pod]) => [pod, paper]));
 const ALL_CONTEXTS = Object.keys(CONTEXT_TO_POD);
@@ -118,19 +131,43 @@ export function fromPod(raw: Raw): PaperKeywordFilter | null {
   };
 }
 
-// The signed-in account's Pod filters, for the feed's matcher, and the session they were read for (podFilters is
-// only ever handed to that session); podFiltersSession is the session a read was started for.
-let podFilters: PaperKeywordFilter[] | null = null;
-let podFiltersOwner: string | null = null;
-let podFiltersSession: string | null = null;
-// After a failed read that session's feed tries again, but not before this time, so a Pod that is down isn't asked
-// on every render. Another session isn't held up by it.
-let podFiltersRetry: { session: string; at: number } | null = null;
-const RETRY_AFTER_MS = 30_000;
-// A copy read this long ago is read again in the background (filters change in other apps and the Pod's Settings).
-let podFiltersReadAt = 0;
-const REFRESH_AFTER_MS = 2 * 60_000;
-let podFiltersRefreshing = false;
+// ---- Signed in: the private copy, and the readable one while sharing is on ----
+
+/** Where the private copy stands on this device. */
+export type FilterPrivacy =
+  /** Kept encrypted in the account's vault: every device with the recovery key has them. */
+  | "private"
+  /** No device has set up encryption yet, so they stay on this device for now. */
+  | "new"
+  /** Another device set up encryption; this one hasn't been unlocked yet, so it keeps its own for now. */
+  | "locked"
+  /** The Pod hasn't let Paper use the vault (the Chat permission), so they stay on this device for now. */
+  | "access"
+  /** The vault couldn't be reached; this device's copy is shown. */
+  | "unavailable";
+
+type Store = {
+  actor: string;
+  session: string;
+  doc: FilterDoc;
+  /** The list to show and apply, from the doc (kept so a snapshot is the same object until something changes). */
+  filters: StoredFilter[];
+  status: "loading" | "ready";
+  privacy: FilterPrivacy | null;
+  /** The Pod's "Share keyword filters with other apps"; null until read (or when Paper may not read it). */
+  sharing: boolean | null;
+  /** Whether Paper may read and change the readable filters and the setting (the Pod's moderation permission). */
+  moderation: boolean;
+  /** Readable filters still on the Pod while sharing is off and the private copy isn't available yet. */
+  readableLeft: number;
+  saving: boolean;
+  error: string | null;
+};
+
+let store: Store | null = null;
+let vault: FilterVault | null = null;
+let queue: Promise<unknown> = Promise.resolve();
+const storeListeners = new Set<() => void>();
 
 function sessionToken() {
   return readApiSession()?.token ?? null;
@@ -138,25 +175,328 @@ function sessionToken() {
 
 function publish() {
   window.dispatchEvent(new Event(CHANGE_EVENT));
+  for (const listener of storeListeners) listener();
 }
 
-// Each read is numbered: only the newest one started may replace the shared list, so an older answer that comes
-// back late can't undo a change the screen already shows.
-let readSequence = 0;
+function set(change: Partial<Store>, mine: Store) {
+  if (store !== mine) return;
+  const next = { ...mine, ...change };
+  if (change.doc) next.filters = change.doc.filters;
+  store = next;
+  publish();
+}
 
-export async function fetchPodFilters(): Promise<PaperKeywordFilter[]> {
-  const session = sessionToken();
-  const mine = ++readSequence;
-  const result = await apiRequest<{ filters?: Raw[] }>("at/moderation/filters");
-  const filters = (Array.isArray(result.filters) ? result.filters : []).map(fromPod).filter((item): item is PaperKeywordFilter => item !== null);
-  if (session && session === sessionToken() && mine === readSequence) {
-    podFilters = filters;
-    podFiltersOwner = session;
-    podFiltersSession = session;
-    podFiltersReadAt = Date.now();
-    publish();
+/** Runs one change at a time for the account, and only while it is still the one signed in. */
+function exclusive<T>(mine: Store, task: (current: () => Store) => Promise<T>): Promise<T | undefined> {
+  const current = () => (store && store.actor === mine.actor && store.session === mine.session ? store : mine);
+  const run = queue.catch(() => undefined).then(() => (store?.session === mine.session ? task(current) : undefined));
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+const isCode = (error: unknown, code: string) => error instanceof MemoryApiRequestError && error.code === code;
+const isStatus = (error: unknown, status: number) => error instanceof MemoryApiRequestError && error.status === status;
+
+/** The readable filters on the Pod, or null when Paper may not read them. */
+async function readReadable(): Promise<PaperKeywordFilter[] | null> {
+  try {
+    const result = await apiRequest<{ filters?: Raw[] }>("at/moderation/filters");
+    return (Array.isArray(result.filters) ? result.filters : []).map(fromPod).filter((item): item is PaperKeywordFilter => item !== null);
+  } catch (error) {
+    if (isStatus(error, 403)) return null;
+    throw error;
   }
-  return filters;
+}
+
+/**
+ * What a filter says in the Pod's terms, the same however it was read: passed through the Pod's shape and back, so a
+ * filter made here and its readable copy read from the Pod compare equal.
+ */
+function readableShape(filter: PaperKeywordFilter): string {
+  const pod = toPod(fromPod({ ...toPod(filter), id: "shape" }) ?? filter);
+  return JSON.stringify({ ...pod, contexts: [...pod.contexts].sort(), terms: [...pod.terms].sort() });
+}
+
+/**
+ * Takes in the readable filters: one not seen before becomes a private filter (linked to it), and while sharing is
+ * on a change made to a linked one in another app comes back. Returns the doc and the readable copies that no
+ * filter here stands for any more (a filter removed here while it was shared, or not shared any more).
+ */
+function takeInReadable(doc: FilterDoc, readable: PaperKeywordFilter[], sharing: boolean, now = Date.now()): { doc: FilterDoc; orphans: string[] } {
+  const byPod = new Map(doc.filters.filter((f) => f.podId).map((f) => [f.podId!, f]));
+  const seen = new Set(doc.seenPod);
+  const orphans: string[] = [];
+  let filters = [...doc.filters];
+  const removed = { ...doc.removed };
+  const seenPod = [...doc.seenPod];
+  for (const copy of readable) {
+    const linked = byPod.get(copy.id);
+    if (linked) {
+      // A shared filter changed in another app: that change is the newest one.
+      if (sharing && linked.exportedShape && readableShape(copy) !== linked.exportedShape) {
+        filters = filters.map((f) => (f.id === linked.id ? { ...copy, id: linked.id, podId: copy.id, exportedShape: readableShape(copy), changedAt: now } : f));
+      }
+      continue;
+    }
+    if (seen.has(copy.id) || removed[copy.id] !== undefined) {
+      orphans.push(copy.id);
+      continue;
+    }
+    filters.push({ ...copy, podId: copy.id, exportedShape: readableShape(copy), changedAt: now });
+    seenPod.push(copy.id);
+  }
+  if (sharing) {
+    // A shared filter whose readable copy is gone was removed in another app.
+    const present = new Set(readable.map((copy) => copy.id));
+    filters = filters.filter((f) => {
+      if (!f.podId || present.has(f.podId) || !seen.has(f.podId)) return true;
+      removed[f.id] = now;
+      return false;
+    });
+  }
+  return { doc: { ...doc, filters, removed, seenPod }, orphans };
+}
+
+/** Makes the readable copy match the private one: each filter created or changed there, orphans removed. */
+async function shareAll(doc: FilterDoc, orphans: string[]): Promise<{ doc: FilterDoc; failed: boolean }> {
+  let failed = false;
+  const filters: StoredFilter[] = [];
+  const seenPod = [...doc.seenPod];
+  for (const filter of doc.filters) {
+    const wanted = readableShape(filter);
+    try {
+      if (!filter.podId) {
+        const created = await apiRequest<{ filter?: Raw | null }>("at/moderation/filters", { method: "POST", body: JSON.stringify(toPod(filter)) });
+        const podId = typeof created.filter?.id === "string" ? created.filter.id : undefined;
+        if (podId) seenPod.push(podId);
+        filters.push({ ...filter, ...(podId ? { podId, exportedShape: wanted } : {}) });
+      } else if (filter.exportedShape !== wanted) {
+        await apiRequest<unknown>(`at/moderation/filters?${new URLSearchParams({ id: filter.podId })}`, { method: "PUT", body: JSON.stringify(toPod(filter)) });
+        filters.push({ ...filter, exportedShape: wanted });
+      } else {
+        filters.push(filter);
+      }
+    } catch {
+      failed = true;
+      filters.push(filter);
+    }
+  }
+  for (const id of orphans) {
+    try {
+      await apiRequest<unknown>(`at/moderation/filters?${new URLSearchParams({ id })}`, { method: "DELETE" });
+    } catch (error) {
+      if (!isStatus(error, 404)) failed = true;
+    }
+  }
+  return { doc: { ...doc, filters, seenPod }, failed };
+}
+
+/** Takes every readable copy off the Pod (sharing off); the private copy already holds what they said. */
+async function unshareAll(doc: FilterDoc, readable: PaperKeywordFilter[]): Promise<{ doc: FilterDoc; failed: boolean }> {
+  let failed = false;
+  const left = new Set<string>();
+  for (const copy of readable) {
+    try {
+      await apiRequest<unknown>(`at/moderation/filters?${new URLSearchParams({ id: copy.id })}`, { method: "DELETE" });
+    } catch (error) {
+      if (!isStatus(error, 404)) {
+        failed = true;
+        left.add(copy.id);
+      }
+    }
+  }
+  const filters = doc.filters.map((f) => {
+    if (!f.podId || left.has(f.podId)) return f;
+    const { podId: _pod, exportedShape: _shape, ...rest } = f;
+    void _pod;
+    void _shape;
+    return rest;
+  });
+  return { doc: { ...doc, filters }, failed };
+}
+
+/** Whether the last persist reached the vault (or there was no vault to reach). */
+let lastSaved = true;
+
+/** Stores the doc on this device and, when this device has the recovery key, in the vault. */
+async function persist(current: () => Store, doc: FilterDoc): Promise<FilterDoc> {
+  const mine = current();
+  const isPrivate = mine.privacy === "private" && vault !== null;
+  let stored = doc;
+  let pending = !isPrivate;
+  lastSaved = !isPrivate;
+  if (isPrivate) {
+    try {
+      stored = await vault!.write(doc);
+      pending = false;
+      lastSaved = true;
+    } catch {
+      pending = true;
+      set({ error: "Your filters are saved on this device. Paper couldn't save them to your Pod yet and tries again later." }, mine);
+    }
+  }
+  await writeLocal(mine.actor, stored, pending).catch(() => undefined);
+  return stored;
+}
+
+/** Brings the readable copy in line with the private one, and the setting with the Pod's. */
+async function syncReadable(current: () => Store, doc: FilterDoc): Promise<FilterDoc> {
+  const mine = current();
+  let sharing: boolean;
+  try {
+    sharing = (await apiRequest<{ sharing: boolean }>("at/moderation/filter-sharing")).sharing === true;
+  } catch (error) {
+    set({ moderation: !isStatus(error, 403), sharing: null }, mine);
+    return doc;
+  }
+  const readable = await readReadable();
+  if (readable === null) {
+    set({ moderation: false, sharing }, mine);
+    return doc;
+  }
+  const taken = takeInReadable(doc, readable, sharing);
+  let next = taken.doc;
+  let failed = false;
+  let readableLeft = 0;
+  if (sharing) {
+    ({ doc: next, failed } = await shareAll(next, taken.orphans));
+  } else if (current().privacy === "private") {
+    // Private by default: once the private copy has them, the readable ones come off the Pod.
+    if (readable.length > 0) {
+      next = await persist(current, next);
+      // Only once the vault holds them: a readable copy is never the last copy of a filter.
+      if (lastSaved) ({ doc: next, failed } = await unshareAll(next, readable));
+      else readableLeft = readable.length;
+    }
+  } else {
+    readableLeft = readable.length;
+  }
+  set({ moderation: true, sharing, readableLeft, ...(failed ? { error: "Your Pod didn't take every change to the readable copy. Paper tries again later." } : {}) }, current());
+  return next;
+}
+
+async function load(mine: Store) {
+  await exclusive(mine, async (current) => {
+    const local = await readLocal(mine.actor);
+    let doc = local?.doc ?? emptyDoc();
+    if (local) set({ doc }, current());
+    let privacy: FilterPrivacy;
+    vault = null;
+    try {
+      const recoveryKey = await deviceRecoveryKey(mine.actor).catch(() => null);
+      if (recoveryKey) {
+        const next = new FilterVault();
+        try {
+          await next.init(recoveryKey);
+        } finally {
+          wipe(recoveryKey);
+        }
+        const remote = await next.read();
+        const merged = mergeDocs(remote, doc);
+        vault = next;
+        privacy = "private";
+        set({ privacy }, current());
+        doc = local?.pending || JSON.stringify(merged) !== JSON.stringify(remote) ? await next.write(merged) : merged;
+      } else {
+        privacy = (await recoveryMethods()).keyIds.length === 0 ? "new" : "locked";
+      }
+    } catch (error) {
+      privacy = isCode(error, "CHAT_ACCESS_REQUIRED") ? "access" : "unavailable";
+      vault = null;
+    }
+    set({ privacy, doc }, current());
+    const before = JSON.stringify(doc);
+    try {
+      doc = await syncReadable(current, doc);
+    } catch {
+      /* The readable copy is checked again on the next change or visit. */
+    }
+    // The vault already has the doc unless the readable copy changed it.
+    if (JSON.stringify(doc) !== before || privacy !== "private") doc = await persist(current, doc);
+    else await writeLocal(mine.actor, doc, false).catch(() => undefined);
+    set({ doc, status: "ready" }, current());
+  });
+}
+
+/** Starts (or keeps) the store for whoever is signed in; null signed out. */
+function ensureStore(): Store | null {
+  const session = readApiSession();
+  if (!session?.token || !session.user?.webId) {
+    if (store) {
+      store = null;
+      vault = null;
+    }
+    return null;
+  }
+  if (store && store.session === session.token && store.actor === session.user.webId) return store;
+  const doc = emptyDoc();
+  const fresh: Store = { actor: session.user.webId, session: session.token, doc, filters: doc.filters, status: "loading", privacy: null, sharing: null, moderation: true, readableLeft: 0, saving: false, error: null };
+  store = fresh;
+  vault = null;
+  void load(fresh);
+  return fresh;
+}
+
+type Updater = PaperKeywordFilter[] | ((current: PaperKeywordFilter[]) => PaperKeywordFilter[]);
+
+/** A change to the signed-in account's filters: shown at once, then kept on the device, the vault and (shared) the Pod. */
+export function changeKeywordFilters(update: Updater): boolean {
+  return changeFilters(update);
+}
+
+function changeFilters(update: Updater): boolean {
+  const mine = ensureStore();
+  if (!mine || mine.status !== "ready") return false;
+  const next = typeof update === "function" ? update(mine.filters) : update;
+  const doc = applyChange(mine.doc, next);
+  // Nothing changed (the same list again): nothing to save.
+  if (doc.filters.length === mine.doc.filters.length && doc.filters.every((f, i) => f === mine.doc.filters[i]) && JSON.stringify(doc.removed) === JSON.stringify(mine.doc.removed)) return true;
+  set({ doc, saving: true, error: null }, mine);
+  void exclusive(mine, async (current) => {
+    try {
+      // The change is in the store's doc already; what an earlier change in the queue stored is in it too.
+      let stored = await persist(current, current().doc);
+      if (current().sharing) {
+        stored = await syncReadable(current, stored);
+        stored = await persist(current, stored);
+      }
+      set({ doc: stored }, current());
+    } finally {
+      set({ saving: false }, current());
+    }
+  });
+  return true;
+}
+
+/** Turns "Share keyword filters with other apps" on or off, then brings the readable copy in line. */
+export function setKeywordFilterSharing(on: boolean): boolean {
+  return changeSharing(on);
+}
+
+function changeSharing(on: boolean): boolean {
+  const mine = ensureStore();
+  if (!mine || mine.status !== "ready" || !mine.moderation) return false;
+  set({ saving: true, error: null }, mine);
+  void exclusive(mine, async (current) => {
+    try {
+      await apiRequest<{ sharing: boolean }>("at/moderation/filter-sharing", { method: "PUT", body: JSON.stringify({ sharing: on }) });
+      set({ sharing: on }, current());
+      let doc = await syncReadable(current, current().doc);
+      if (!on && current().privacy !== "private") {
+        // Turned off by hand before this device has the private copy: the readable copies still come off, and the
+        // filters stay on this device until it does.
+        const readable = (await readReadable()) ?? [];
+        ({ doc } = await unshareAll(doc, readable));
+        set({ readableLeft: 0 }, current());
+      }
+      set({ doc: await persist(current, doc) }, current());
+    } catch {
+      set({ error: "Your Pod didn't take the change. Try again." }, current());
+    } finally {
+      set({ saving: false }, current());
+    }
+  });
+  return true;
 }
 
 function readDeviceFilters(): PaperKeywordFilter[] {
@@ -168,150 +508,131 @@ function readDeviceFilters(): PaperKeywordFilter[] {
   }
 }
 
-/** The filters the feed applies: the Pod's when signed in (none until they are read), the device's otherwise. */
+/** The filters Paper applies: the account's when signed in (none until read), the device's otherwise. */
 export function readKeywordFilters(): PaperKeywordFilter[] {
-  const session = sessionToken();
-  if (!session) return readDeviceFilters();
-  // One account's filters are never handed to another, whatever is waiting.
-  if (podFiltersOwner !== session) {
-    podFilters = null;
-    podFiltersOwner = null;
-  }
-  const waiting = () => podFiltersRetry !== null && podFiltersRetry.session === session && Date.now() < podFiltersRetry.at;
-  const failed = () => { podFiltersRetry = { session, at: Date.now() + RETRY_AFTER_MS }; };
-  if (podFiltersSession !== session && !waiting()) {
-    podFiltersSession = session;
-    void fetchPodFilters().catch(() => {
-      // The feed shows posts unfiltered here for now (the server still hides); a later render tries again.
-      if (podFiltersSession === session && podFiltersOwner !== session) {
-        podFiltersSession = null;
-        failed();
-      }
-    });
-  } else if (podFiltersOwner === session && !podFiltersRefreshing && Date.now() - podFiltersReadAt > REFRESH_AFTER_MS && !waiting()) {
-    // The copy in use stays until the new read answers (and publishes, so feeds filter again).
-    podFiltersRefreshing = true;
-    void fetchPodFilters()
-      .catch(failed)
-      .finally(() => { podFiltersRefreshing = false; });
-  }
-  return podFiltersOwner === session ? podFilters ?? [] : [];
+  if (!sessionToken()) return readDeviceFilters();
+  return ensureStore()?.filters ?? [];
 }
-
-const createFilter = (filter: PaperKeywordFilter) =>
-  apiRequest<unknown>("at/moderation/filters", { method: "POST", body: JSON.stringify(toPod(filter)) });
-const updateFilter = (filter: PaperKeywordFilter) =>
-  apiRequest<unknown>(`at/moderation/filters?${new URLSearchParams({ id: filter.id })}`, { method: "PUT", body: JSON.stringify(toPod(filter)) });
-const deleteFilter = (id: string) =>
-  apiRequest<unknown>(`at/moderation/filters?${new URLSearchParams({ id })}`, { method: "DELETE" });
-
-function same(a: PaperKeywordFilter, b: PaperKeywordFilter) {
-  return JSON.stringify(toPod(a)) === JSON.stringify(toPod(b));
-}
-
-type Updater = PaperKeywordFilter[] | ((current: PaperKeywordFilter[]) => PaperKeywordFilter[]);
 
 /**
- * The Keyword filters screen's list. Signed in, each change is shown at once and sent to the Pod (a new filter
- * created, a changed one updated, a removed one deleted), then the list is read again from the Pod.
+ * Filters chosen while signing up, kept privately like any other (never in the Pod's readable Settings). They are
+ * the account's filters for these words; one taken off the list during sign-up is taken off here too.
+ */
+export function setSignUpKeywordFilters(words: string[]): Promise<void> {
+  const mine = ensureStore();
+  if (!mine) return Promise.resolve();
+  const wanted = new Map(words.map((word) => [`signup:${word.trim().toLocaleLowerCase()}`, word.trim()]));
+  return new Promise((resolve) => {
+    let tries = 0;
+    const apply = () => {
+      const current = ensureStore();
+      // Signed out meanwhile, or the account's filters never came: nothing is changed.
+      if (!current || tries++ > 150) return resolve();
+      if (current.status !== "ready") return void window.setTimeout(apply, 200);
+      changeFilters((filters) => {
+        const kept = filters.filter((filter) => !filter.id.startsWith("signup:") || wanted.has(filter.id));
+        const have = new Set(kept.map((filter) => filter.id));
+        const added: PaperKeywordFilter[] = [...wanted]
+          .filter(([id]) => !have.has(id))
+          .map(([id, word]) => ({
+            id,
+            word,
+            group: "",
+            action: "warn",
+            reach: 0,
+            terms: [],
+            scope: "Text and tags",
+            expires: "Never",
+            paused: false,
+            whole: !/\s/.test(word),
+            contexts: ALL_CONTEXTS,
+            createdAt: Date.now(),
+          }));
+        return [...added, ...kept];
+      });
+      resolve();
+    };
+    apply();
+  });
+}
+
+/** Reads the signed-in account's filters again from the start (the vault, the setting and the readable copy). */
+export function reloadKeywordFilters() {
+  store = null;
+  vault = null;
+  ensureStore();
+  publish();
+}
+
+/** Where the signed-in account's filters stand, or null signed out. */
+export function keywordFilterState(): Readonly<Store> | null {
+  return ensureStore();
+}
+
+function subscribeToStore(onChange: () => void) {
+  storeListeners.add(onChange);
+  const unsubscribe = subscribeToSession(onChange);
+  return () => {
+    storeListeners.delete(onChange);
+    unsubscribe();
+  };
+}
+
+/**
+ * The Keyword filters screen's list and its privacy. Signed in, each change is shown at once and kept as the
+ * module comment says; signed out, the device list is kept on the device as before.
  */
 export function useKeywordFilterList(deviceInitial: () => PaperKeywordFilter[]) {
   const userId = useSignedInUserId();
   const session = useSyncExternalStore(subscribeToSession, sessionToken);
+  const snapshot = useSyncExternalStore(subscribeToStore, () => (session ? ensureStore() : null));
   const [device, setDevice] = useState(deviceInitial);
-  const [pod, setPod] = useState<{ session: string; filters: PaperKeywordFilter[] } | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const generation = useRef(0);
-
-  // The list on screen hasn't been confirmed by a read since a save: its entries may not be on the Pod (a create
-  // that failed keeps an id the Pod never had), so no change is taken until a read succeeds.
-  const [unconfirmed, setUnconfirmed] = useState(false);
-  const reload = useCallback((forSession: string): Promise<boolean> => {
-    const mine = ++generation.current;
-    return fetchPodFilters().then(
-      (filters) => {
-        if (mine !== generation.current || sessionToken() !== forSession) return false;
-        setPod({ session: forSession, filters });
-        setUnconfirmed(false);
-        setStatus("ready");
-        return true;
-      },
-      () => {
-        if (mine !== generation.current) return false;
-        setStatus("error");
-        return false;
-      },
-    );
-  }, []);
-
-  useEffect(() => {
-    if (!session) return;
-    const timer = setTimeout(() => { void reload(session); }, 0);
-    return () => clearTimeout(timer);
-  }, [session, reload]);
 
   // Signed out, the device list is kept on the device as before.
   useEffect(() => {
     if (session) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(device)); } catch { /* Kept for this visit only. */ }
-    publish();
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   }, [device, session]);
 
-  const signedIn = userId !== null && session !== null;
-  const shown = signedIn ? (pod && pod.session === session ? pod.filters : []) : device;
+  const signedIn = userId !== null && session !== null && snapshot !== null;
 
-  /** Applies a change; false when it can't be taken now (a save or the first read is still under way). */
+  /** Applies a change; false when it can't be taken now (the account's filters are still being read). */
   const setFilters = useCallback((update: Updater): boolean => {
-    if (!signedIn || !session) {
+    if (!signedIn) {
       setDevice((current) => (typeof update === "function" ? update(current) : update));
       return true;
     }
-    if (saving || unconfirmed || !pod || pod.session !== session) return false;
-    const before = pod.filters;
-    const after = typeof update === "function" ? update(before) : update;
-    setPod({ session, filters: after });
-    setSaving(true);
-    setError(null);
-    // Any read in flight predates this change.
-    generation.current += 1;
-    const byId = new Map(before.map((filter) => [filter.id, filter]));
-    const keep = new Set(after.map((filter) => filter.id));
-    const writes = [
-      ...after.filter((filter) => !byId.has(filter.id)).map((filter) => () => createFilter(filter)),
-      ...after.filter((filter) => byId.has(filter.id) && !same(filter, byId.get(filter.id)!)).map((filter) => () => updateFilter(filter)),
-      ...before.filter((filter) => !keep.has(filter.id)).map((filter) => () => deleteFilter(filter.id)),
-    ];
-    void (async () => {
-      try {
-        let failed = false;
-        for (const write of writes) {
-          if (sessionToken() !== session) return;
-          try { await write(); } catch { failed = true; }
-        }
-        if (sessionToken() !== session) return;
-        if (failed) setError("Your Pod didn't save every change. The list shows what it has now.");
-        if (!(await reload(session)) && sessionToken() === session) {
-          setUnconfirmed(true);
-          setError("Your Pod didn't confirm the change. Try again to see what it has.");
-        }
-      } finally {
-        setSaving(false);
-      }
-    })();
-    return true;
-  }, [pod, reload, saving, session, signedIn, unconfirmed]);
+    return changeFilters(update);
+  }, [signedIn]);
 
   return {
-    filters: shown,
+    filters: signedIn ? snapshot.filters : device,
     setFilters,
     signedIn,
-    status: signedIn ? status : "ready",
-    error,
-    saving,
-    /** Changes can't be taken while a save or the first read is under way. */
-    busy: signedIn && (saving || unconfirmed || !pod || pod.session !== session),
-    retry: () => { if (session) void reload(session).then((done) => { if (done) setError(null); }); },
+    status: signedIn ? (snapshot.status === "ready" ? "ready" as const : "loading" as const) : "ready" as const,
+    error: signedIn ? snapshot.error : null,
+    saving: signedIn ? snapshot.saving : false,
+    /** Changes can't be taken until the account's filters are read. */
+    busy: signedIn && snapshot.status !== "ready",
+    privacy: signedIn ? snapshot.privacy : null,
+    sharing: signedIn ? snapshot.sharing : null,
+    canShare: signedIn ? snapshot.moderation && snapshot.status === "ready" : false,
+    readableLeft: signedIn ? snapshot.readableLeft : 0,
+    setSharing: changeSharing,
+    retry: () => { if (signedIn) reloadKeywordFilters(); },
   };
+}
+
+function subscribeToChanges(onChange: () => void) {
+  window.addEventListener(CHANGE_EVENT, onChange);
+  return () => window.removeEventListener(CHANGE_EVENT, onChange);
+}
+
+let version = 0;
+if (typeof window !== "undefined") window.addEventListener(CHANGE_EVENT, () => { version += 1; });
+
+/** Re-renders the caller whenever the filters change, for screens that apply them while drawing. */
+export function useKeywordFiltersVersion(): number {
+  return useSyncExternalStore(subscribeToChanges, () => version);
 }

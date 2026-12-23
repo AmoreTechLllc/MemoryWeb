@@ -5,7 +5,10 @@
 
 const DB_NAME = "paper-e2ee";
 const STORE = "devices";
-const DB_VERSION = 1;
+/** Keyword filters on this device, one record per account, read by the page and by the service worker (sw.js). */
+const FILTERS_STORE = "filters";
+// 2 added the filters store. The service worker opens the same version and makes the same stores.
+const DB_VERSION = 2;
 
 export type DeviceRecord = {
   actor: string;
@@ -33,8 +36,17 @@ function db(): Promise<IDBDatabase> {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = () => {
         if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE, { keyPath: "actor" });
+        if (!request.result.objectStoreNames.contains(FILTERS_STORE)) request.result.createObjectStore(FILTERS_STORE, { keyPath: "actor" });
       };
-      request.onsuccess = () => resolve(request.result);
+      request.onsuccess = () => {
+        const database = request.result;
+        // A newer version opened elsewhere (another tab, or the service worker after an update) waits on this one.
+        database.onversionchange = () => {
+          database.close();
+          dbPromise = null;
+        };
+        resolve(database);
+      };
       request.onerror = () => {
         dbPromise = null;
         reject(request.error ?? new Error("IndexedDB is unavailable"));
@@ -44,12 +56,12 @@ function db(): Promise<IDBDatabase> {
   return dbPromise;
 }
 
-function run<T>(mode: IDBTransactionMode, body: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+function run<T>(mode: IDBTransactionMode, body: (store: IDBObjectStore) => IDBRequest<T>, storeName = STORE): Promise<T> {
   return db().then(
     database =>
       new Promise<T>((resolve, reject) => {
-        const tx = database.transaction(STORE, mode);
-        const request = body(tx.objectStore(STORE));
+        const tx = database.transaction(storeName, mode);
+        const request = body(tx.objectStore(storeName));
         tx.oncomplete = () => resolve(request.result);
         tx.onerror = () => reject(tx.error ?? request.error);
         tx.onabort = () => reject(tx.error ?? new Error("IndexedDB transaction aborted"));
@@ -79,4 +91,22 @@ export function remember(list: string[], ids: string[], limit = 4000): string[] 
     seen.add(id);
   }
   return next.length > limit ? next.slice(next.length - limit) : next;
+}
+
+/**
+ * An account's keyword filters on this device: sealed by a key of their own (non-extractable, made here), so they
+ * aren't readable as plain text in the browser's storage. The service worker opens them to check pushes.
+ */
+export type FilterRecord = { actor: string; key: CryptoKey; sealed?: string; updatedAt: number };
+
+export async function readFilterRecord(actor: string): Promise<FilterRecord | null> {
+  return (await run<FilterRecord | undefined>("readonly", s => s.get(actor) as IDBRequest<FilterRecord | undefined>, FILTERS_STORE)) ?? null;
+}
+
+export async function writeFilterRecord(record: FilterRecord): Promise<void> {
+  await run("readwrite", s => s.put({ ...record, updatedAt: Date.now() }), FILTERS_STORE);
+}
+
+export async function deleteFilterRecord(actor: string): Promise<void> {
+  await run("readwrite", s => s.delete(actor), FILTERS_STORE);
 }
