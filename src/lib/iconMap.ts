@@ -17,6 +17,7 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   "user-plus": ["person_badge_plus", null, "person_add_alt"],
   "user-check": ["person_badge_checkmark", null, "person_check"],
   "lock-key": ["lock", "lock_fill", "lock"],
+  "lock-key-open": ["lock_open", "lock_open_fill", "lock_open"],
   prohibit: ["nosign", "nosign", "block"],
   "push-pin": ["pin", "pin_fill", "push_pin"],
   "paper-plane-right": ["paperplane", "paperplane_fill", "send"],

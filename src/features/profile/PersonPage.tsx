@@ -338,8 +338,9 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 <Icon name="bell" size={18} filled={bellOn} />
               </button>
             )}
-            {!blocked && !profile.isSelf && profile.uri && (
-              <button type="button" aria-label={`Message ${profile.name || profile.handle}`} onClick={() => go(`/messages/?${new URLSearchParams({ with: profile.uri! })}`)} className="grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink">
+            {!blocked && !profile.isSelf && (profile.uri || profile.did) && (
+              // A fediverse address gets encrypted Chat (people on both networks too); Bluesky only gets Bluesky chat.
+              <button type="button" aria-label={`Message ${profile.name || profile.handle}`} onClick={() => go(`/messages/?${new URLSearchParams({ with: (profile.uri || profile.did)! })}`)} className="grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink">
                 <Icon name="chat-teardrop-dots" size={18} />
               </button>
             )}
