@@ -3,6 +3,7 @@ import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
 import type { Mate } from '../../lib/api/types'
 import { createPortal } from "react-dom";
+import { go } from '../../lib/nav'
 const FRAME_MS = 5000
 const TICK_MS = 50
 
@@ -136,7 +137,7 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
           </p>
         ) : (
           <div className="pointer-events-none absolute inset-0 grid place-items-center px-8">
-            <p className="font-serif text-[27px] leading-[1.3] tracking-[-0.01em]">
+            <p className={`font-serif leading-[1.3] tracking-[-0.01em] line-clamp-[10] ${frame.text.length > 160 ? "text-[20px]" : "text-[27px]"}`}>
               {frame.text}
             </p>
           </div>
@@ -148,6 +149,21 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
               <Icon name="play_arrow" size={36} filled />
             </span>
           </div>
+        )}
+        {/* A live post opens where it was posted: the post itself, not a copy. */}
+        {frame.uri && (
+          <button
+            type="button"
+            onClick={() => {
+              onSeen(mate.id)
+              onClose()
+              go(`/thread/?uri=${encodeURIComponent(frame.uri!)}`)
+            }}
+            className="absolute bottom-[calc(env(safe-area-inset-bottom)+20px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/20 px-4 py-2 text-[13px] font-semibold backdrop-blur-md"
+          >
+            Open post
+            <Icon name="arrow-up-right" size={14} />
+          </button>
         )}
         {frame.kind === "gif" && (
           <span className="pointer-events-none absolute right-4 top-24 rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] font-medium">
@@ -183,7 +199,7 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
             ))}
           </div>
           <div className="mt-3 flex items-center gap-2.5">
-            <Avatar name={mate.name} size={34} />
+            <Avatar name={mate.name} src={mate.avatar} size={34} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-[13px] font-semibold">
                 {mate.name}

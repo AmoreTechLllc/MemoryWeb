@@ -25,6 +25,7 @@ import { LIVE_FEED_TABS } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
 import Icon from "../../components/ui/Icon";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
+import { useLiveStories } from "./useLiveStories";
 
 /** Opens a post's thread: a live post by its address, a sample post by its id. */
 function openPost(post: Post) {
@@ -82,9 +83,14 @@ export default function HomePage() {
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
 
+  // Signed in, the row is the people the account turned the bell on for; signed out, Paper's sample row.
+  const { mates: liveMates, seen: markLiveSeen } = useLiveStories(accountId, showStoryPreviews);
+  const storyMates = liveAccount ? liveMates ?? [] : mates;
   const markSeen = useCallback((id: string) => {
     setSeen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
-  }, []);
+    const mate = liveMates?.find((m) => m.id === id);
+    if (mate) markLiveSeen(mate);
+  }, [liveMates, markLiveSeen]);
   const closeViewer = useCallback(() => setViewer(null), []);
 
   return (
@@ -111,7 +117,7 @@ export default function HomePage() {
         className="relative z-[1] bg-surface"
         style={{ marginTop: -radius, paddingTop: radius }}
       >
-        {showStoryPreviews && <StoryRings mates={mates} seen={seen} onOpen={setViewer} />}
+        {showStoryPreviews && storyMates.length > 0 && <StoryRings mates={storyMates} seen={seen} onOpen={setViewer} />}
         <TodayDeck
           posts={posts.slice(0, 5)}
           onOpen={(post) => go(`/post/${post.id}/`)}
@@ -176,7 +182,7 @@ export default function HomePage() {
       {viewer !== null &&
         createPortal(
           <StoryViewer
-            mates={mates}
+            mates={storyMates}
             startIndex={viewer}
             onSeen={markSeen}
             onClose={closeViewer}

@@ -191,10 +191,16 @@ export type StoryFrame = {
   text: string
   image?: string
   duration?: string
+  /** A live post: tapping Open post goes to it. */
+  uri?: string
+  /** The Pod's id for this post in Stories, to mark it seen. */
+  liveId?: string
 }
 
 export type Mate = {
   id: string
+  /** A live person's address in Stories (their fediverse address or Bluesky DID). */
+  subject?: string
   name: string
   handle: string
   avatar?: string

@@ -3,7 +3,7 @@ import { apiRequest, apiStream } from "./client";
 import { readApiSession, subscribeToSession, useSignedInUserId } from "./session";
 
 /** What Activity shows, from the notification list the account's Pod keeps for both protocols. */
-export type ActivityKind = "react" | "reply" | "follow" | "accepted" | "quote" | "repost" | "mention";
+export type ActivityKind = "react" | "reply" | "follow" | "accepted" | "quote" | "repost" | "mention" | "post";
 
 export type ActivityPerson = {
   id: string;

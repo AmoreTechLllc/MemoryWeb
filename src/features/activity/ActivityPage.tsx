@@ -71,6 +71,7 @@ const activityCopy: Record<ActivityKind, string> = {
   quote: "quoted your post",
   repost: "reposted your post",
   mention: "mentioned you",
+  post: "posted",
 };
 
 const activityIcon: Record<ActivityKind, string> = {
@@ -81,6 +82,7 @@ const activityIcon: Record<ActivityKind, string> = {
   quote: "quotes",
   repost: "repeat",
   mention: "at",
+  post: "bell",
 };
 
 const activityHandles: Record<string, string> = {
@@ -118,7 +120,7 @@ function openThread(uri: string | null | undefined) {
 
 function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
   const at = new Date(item.latestAt);
-  const theirs = item.kind === "reply" || item.kind === "quote" || item.kind === "mention";
+  const theirs = item.kind === "reply" || item.kind === "quote" || item.kind === "mention" || item.kind === "post";
   const grouped = item.kind === "follow" || item.kind === "react" || item.kind === "repost";
   return {
     id: item.id,
@@ -319,7 +321,9 @@ export default function ActivityPage() {
   const visibleRows = rows.map((row) => ({
     ...row,
     people: row.people.filter((person) => {
-      const handle = live ? person.handle : alertPreferenceByName[person.name];
+      // Signed in, the bell's list lives on the Pod; the sample switches only shape the sample list.
+      if (live) return true;
+      const handle = alertPreferenceByName[person.name];
       return !handle || alertPreferences[handle] !== false;
     }),
   })).filter((row) => row.people.length > 0);
@@ -383,7 +387,7 @@ export default function ActivityPage() {
             const total = Math.max(row.total, row.people.length);
             const others = total - 1;
             const hidden = Boolean(row.warning) && !revealed.includes(revealKey(row));
-            const kindColor = row.kind === "reply" || row.kind === "quote" || row.kind === "mention" ? "text-ink2" : row.kind === "repost" || row.kind === "accepted" ? "text-[#43815f]" : "text-accent";
+            const kindColor = row.kind === "reply" || row.kind === "quote" || row.kind === "mention" || row.kind === "post" ? "text-ink2" : row.kind === "repost" || row.kind === "accepted" ? "text-[#43815f]" : "text-accent";
             return <article key={row.id} onClick={() => openActivity(row)} className="flex cursor-pointer items-start gap-2 border-b border-hair bg-surface py-3 pl-0 pr-5">
               <div className="flex w-5.5 flex-none justify-center pt-3"><span className={`h-1.75 w-1.75 rounded-full ${row.unread && read[row.id] !== row.latestId ? "bg-accent" : "bg-transparent"}`}/></div>
               <div className={`flex h-7.5 w-6.5 flex-none items-center justify-center ${kindColor}`}>
