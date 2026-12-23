@@ -306,6 +306,7 @@ export function toPost(input: unknown): Post | null {
     live: {
       uri,
       source,
+      createdAt: str(item.createdAt) || undefined,
       html,
       likes,
       reposts,

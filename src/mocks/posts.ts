@@ -3,7 +3,7 @@ import { designAvatar, designPhoto } from '../lib/designAssets'
 
 // Fake posts taken from the Paper design (Paper v3). Photos are placeholders.
 // Replace with real API data when the backend is ready.
-export const posts: Post[] = [
+const samples: Post[] = [
   {
     id: "p1",
     kind: "text",
@@ -1291,3 +1291,9 @@ export const posts: Post[] = [
     replies: 2,
   },
 ];
+
+/** The samples with their authors' pictures, which the design looks up by handle. */
+export const posts: Post[] = samples.map((post) => ({
+  ...post,
+  author: { ...post.author, avatar: post.author.avatar ?? (designAvatar(post.author.handle) || undefined) },
+}));

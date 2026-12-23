@@ -1,4 +1,6 @@
+import { useState } from "react";
 import type { CSSProperties } from "react";
+import { initialsOf } from "../../lib/initials";
 
 type AvatarProps = {
   name: string
@@ -9,21 +11,19 @@ type AvatarProps = {
 }
 
 export default function Avatar({ name, src, size = 40, className = "", style }: AvatarProps) {
-  const initials = name
-    .split(' ')
-    .map((w) => w[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
+  // The address that failed, not a flag, so a new picture for the same avatar is tried again.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
 
-  if (src) {
+  if (src && src !== failedSrc) {
     return (
       <img
         src={src}
         alt={name}
         width={size}
         height={size}
-        className={`shrink-0 rounded-full object-cover ${className}`}
+        onError={() => setFailedSrc(src)}
+        // The circle shows while a slow picture loads; its alt text would otherwise spill over it.
+        className={`shrink-0 rounded-full bg-chip object-cover text-transparent ${className}`}
         style={{ width: size, height: size, ...style }}
       />
     )
@@ -31,11 +31,12 @@ export default function Avatar({ name, src, size = 40, className = "", style }: 
 
   return (
     <div
+      role="img"
       className={`grid shrink-0 place-items-center rounded-full bg-chip font-mono font-medium text-ink2 ${className}`}
       style={{ width: size, height: size, fontSize: size * 0.34, ...style }}
       aria-label={name}
     >
-      {initials}
+      {initialsOf(name)}
     </div>
   )
 }

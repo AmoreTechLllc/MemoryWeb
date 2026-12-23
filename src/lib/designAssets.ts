@@ -122,6 +122,8 @@ const avatarFiles: Record<string, string> = {
   "@jules@tapedeck.fm": "pixel-art/_jules_tapedeck.fm.svg",
   "@ruthie@slam.social": "adventurer/_ruthie_slam.social.svg",
   "@kenji.bsky.social": "adventurer/_kenji.bsky.social.svg",
+  "@mio@misskey.io": "notionists/_mio_misskey.io.svg",
+  "@sela.bsky.social": "micah/_sela.bsky.social.svg",
   "Nnamdi Eze": "notionists/Nnamdi_Eze.svg",
   "Ines Whitlock": "notionists/Ines_Whitlock.svg",
   "Priya Raman": "avataaars/Priya_Raman.svg",

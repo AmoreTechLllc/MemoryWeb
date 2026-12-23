@@ -159,6 +159,8 @@ export type Post = ContentSafetyFields & {
     /** The post's own address (at:// or the ActivityPub object id): what the thread screen opens. */
     uri: string
     source: 'activitypub' | 'atproto'
+    /** When it was posted (ISO 8601), when the API gives it. */
+    createdAt?: string
     /** Sanitized HTML body, when the post arrived as HTML. */
     html?: string
     likes: number

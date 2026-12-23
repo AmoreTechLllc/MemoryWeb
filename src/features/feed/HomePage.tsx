@@ -17,6 +17,7 @@ import HeroCarousel from "./HeroCarousel";
 import StoryRings from "./StoryRings";
 import StoryViewer from "./StoryViewer";
 import TodayDeck from "./TodayDeck";
+import { todayPosts } from "./todayPosts";
 import ComposeFab from "../../components/ComposeFab";
 import { useSettingEnabled } from "../../lib/settings";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
@@ -26,6 +27,8 @@ import type { Post } from "../../lib/api/types";
 import Icon from "../../components/ui/Icon";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
 import { useLiveStories } from "./useLiveStories";
+
+const TODAY_FEED = LIVE_FEED_TABS.find((tab) => tab.id === "everything") ?? null;
 
 /** Opens a post's thread: a live post by its address, a sample post by its id. */
 function openPost(post: Post) {
@@ -79,6 +82,13 @@ export default function HomePage() {
   const tab = tabs.find((t) => t.id === feed) ?? tabs[0];
   const liveTab = liveAccount ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
   const { state: liveState, loadMore, refresh } = useLiveFeed(liveTab, accountId);
+  // Today draws on everything the account reads, whichever tab is open; signed out, on the samples.
+  const { state: todayState, refresh: refreshToday } = useLiveFeed(liveAccount ? TODAY_FEED : null, accountId);
+  const today = todayPosts(liveAccount ? (todayState?.status === "ready" ? todayState.posts : []) : posts);
+  const refreshAll = useCallback((done?: () => void) => {
+    refreshToday();
+    refresh(done);
+  }, [refresh, refreshToday]);
   const filterContext = tab.id === "friends" || tab.id === "following" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
@@ -100,7 +110,7 @@ export default function HomePage() {
       fab={<ComposeFab platform={platform} />}
       // Always on: Framework7 sets these up once when the page opens, and signing in can come later.
       // Both do nothing while signed out.
-      onPullRefresh={refresh}
+      onPullRefresh={refreshAll}
       onReachEnd={loadMore}
     >
       <HeroCarousel
@@ -118,10 +128,7 @@ export default function HomePage() {
         style={{ marginTop: -radius, paddingTop: radius }}
       >
         {showStoryPreviews && storyMates.length > 0 && <StoryRings mates={storyMates} seen={seen} onOpen={setViewer} />}
-        <TodayDeck
-          posts={posts.slice(0, 5)}
-          onOpen={(post) => go(`/post/${post.id}/`)}
-        />
+        {today.length > 0 && <TodayDeck posts={today} onOpen={openPost} />}
       </div>
 
       <FeedTabs tabs={tabs} active={tab.id} onPick={setFeed} />
