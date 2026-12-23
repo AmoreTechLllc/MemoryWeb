@@ -49,6 +49,7 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   "chart-bar": ["chart_bar", "chart_bar_fill", "bar_chart"],
   bell: ["bell", "bell_fill", "notifications"],
   "bell-slash": ["bell_slash", "bell_slash_fill", "notifications_off"],
+  "speaker-simple-x": ["speaker_slash", "speaker_slash_fill", "volume_off"],
   "magnifying-glass": ["search", null, "search"],
   "sidebar-simple": ["sidebar_left", null, "left_panel_open"],
   x: ["xmark", null, "close"],

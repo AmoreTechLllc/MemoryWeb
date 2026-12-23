@@ -104,3 +104,16 @@ export function feedLabel(uri: string) {
   const rkey = uri.split("/").pop() ?? uri;
   return rkey.replace(/[-_]+/g, " ").trim() || uri;
 }
+
+/** What adding someone to a pack did: joined, asked (they approve features by hand), already there, or refused. */
+export type PackAddResult = "accepted" | "pending" | "already_member" | "refused";
+
+/** Adds one person (actor URI or DID) to one of the account's own packs. */
+export async function addToStarterPack(packId: string, actor: string): Promise<PackAddResult> {
+  const result = await apiRequest<{ members?: { actorUri?: string; result?: string }[] }>(`starter-packs/${encodeURIComponent(packId)}/members`, {
+    method: "POST",
+    body: JSON.stringify({ actorUris: [actor] }),
+  });
+  const answer = Array.isArray(result?.members) ? result.members[0]?.result : undefined;
+  return answer === "accepted" || answer === "pending" || answer === "already_member" ? answer : "refused";
+}

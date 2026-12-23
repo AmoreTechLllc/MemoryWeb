@@ -81,10 +81,12 @@ function forgetReadInFlight() {
 
 export function removeModeration(action: ModerationAction, id: string) {
   const query = new URLSearchParams({ action, id });
+  forgetReadInFlight();
   return apiRequest<unknown>(`at/moderation/author?${query.toString()}`, { method: "DELETE" });
 }
 
 export function addModeration(action: ModerationAction, account: Pick<ModeratedAccount, "subjectId" | "protocol">) {
+  forgetReadInFlight();
   return apiRequest<unknown>("at/moderation/author", {
     method: "POST",
     body: JSON.stringify({
