@@ -108,7 +108,9 @@ async function filtered(message) {
   const words = text(message.body, 280).trim();
   if (!WORDED.has(kind) || !words) return false;
   try {
-    return covered(await pushRules(), words, kind === "direct" ? "Messages" : "Notifications");
+    // An open tab still on the older database version can hold the upgrade up: the push isn't kept waiting for it.
+    const rules = await Promise.race([pushRules(), new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2000))]);
+    return covered(rules, words, kind === "direct" ? "Messages" : "Notifications");
   } catch {
     // The filters can't be read here: the push shows as the Pod sent it, as it did before filters were private.
     return false;

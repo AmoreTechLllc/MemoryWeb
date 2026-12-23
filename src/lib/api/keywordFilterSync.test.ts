@@ -311,7 +311,7 @@ describe("the service worker", () => {
       clients: { claim: async () => undefined },
       skipWaiting: () => undefined,
     };
-    runInNewContext(source, { self, indexedDB: globalThis.indexedDB, crypto: globalThis.crypto, atob, TextEncoder, TextDecoder, URL, Promise, Number, Array, Set, JSON, Date, RegExp });
+    runInNewContext(source, { self, setTimeout, indexedDB: globalThis.indexedDB, crypto: globalThis.crypto, atob, TextEncoder, TextDecoder, URL, Promise, Number, Array, Set, JSON, Date, RegExp });
     const push = async (message: Json) => {
       let done: Promise<unknown> = Promise.resolve();
       handlers.push({ data: { json: () => message }, waitUntil: (p: Promise<unknown>) => { done = p; } });

@@ -449,6 +449,8 @@ function changeFilters(update: Updater): boolean {
   if (!mine || mine.status !== "ready") return false;
   const next = typeof update === "function" ? update(mine.filters) : update;
   const doc = applyChange(mine.doc, next);
+  // Nothing changed (the same list again): nothing to save.
+  if (doc.filters.length === mine.doc.filters.length && doc.filters.every((f, i) => f === mine.doc.filters[i]) && JSON.stringify(doc.removed) === JSON.stringify(mine.doc.removed)) return true;
   set({ doc, saving: true, error: null }, mine);
   void exclusive(mine, async (current) => {
     try {
