@@ -4,6 +4,7 @@ export const memory: WebAssembly.Memory;
 export const __wbg_mlsclient_free: (a: number, b: number) => void;
 export const mlsclient_addMembers: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
 export const mlsclient_clearPending: (a: number, b: number, c: number) => [number, number];
+export const mlsclient_commitPending: (a: number, b: number, c: number) => [number, number, number, number];
 export const mlsclient_create: (a: number, b: number) => [number, number, number];
 export const mlsclient_createGroup: (a: number, b: number, c: number) => [number, number, number, number];
 export const mlsclient_encrypt: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];

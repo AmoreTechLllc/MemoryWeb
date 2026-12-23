@@ -332,6 +332,21 @@ impl Engine {
         Ok(json!({ "proposal": mls_out_b64(&proposal)? }))
     }
 
+    /// Commits proposals this client received (a member leaving), so the group's tree reflects them. The commit
+    /// is pending until `merge_pending`. Null when there is nothing to commit.
+    pub fn commit_pending(&self, group_id: &str) -> EResult<Value> {
+        let mut group = self.load(group_id)?;
+        if !group.has_pending_proposals() {
+            return Ok(Value::Null);
+        }
+        let signer = self.signer(group.ciphersuite())?;
+        let (commit, welcome, _info) = group.commit_to_pending_proposals(&self.provider, signer).map_err(err("commit proposals"))?;
+        Ok(json!({
+            "commit": mls_out_b64(&commit)?,
+            "welcome": match welcome { Some(w) => Value::String(mls_out_b64(&w)?), None => Value::Null },
+        }))
+    }
+
     pub fn merge_pending(&self, group_id: &str) -> EResult<Value> {
         let mut group = self.load(group_id)?;
         group.merge_pending_commit(&self.provider).map_err(err("merge"))?;
@@ -524,6 +539,10 @@ impl MlsClient {
     pub fn leave(&self, group_id: &str) -> Result<String, JsError> {
         js(self.0.leave(group_id).map(|v| v.to_string()))
     }
+    #[wasm_bindgen(js_name = commitPending)]
+    pub fn commit_pending(&self, group_id: &str) -> Result<String, JsError> {
+        js(self.0.commit_pending(group_id).map(|v| v.to_string()))
+    }
     #[wasm_bindgen(js_name = mergePending)]
     pub fn merge_pending(&self, group_id: &str) -> Result<String, JsError> {
         js(self.0.merge_pending(group_id).map(|v| v.to_string()))
@@ -610,6 +629,14 @@ mod tests {
         let gone = bob_phone.process(rm["commit"].as_str().unwrap(), "").unwrap();
         assert_eq!(gone["selfRemoved"], true);
         assert_eq!(alice2.members(&g).unwrap()["members"].as_array().unwrap().len(), 2);
+        // Bob leaves: his proposal is committed by Alice, and the group is down to Alice.
+        let leave = bob.leave(&g).unwrap();
+        assert_eq!(alice2.process(leave["proposal"].as_str().unwrap(), BOB).unwrap()["kind"], "proposal");
+        let commit = alice2.commit_pending(&g).unwrap();
+        assert!(commit["commit"].is_string());
+        alice2.merge_pending(&g).unwrap();
+        assert_eq!(alice2.members(&g).unwrap()["members"].as_array().unwrap().len(), 1);
+        assert!(alice2.commit_pending(&g).unwrap().is_null());
     }
 
     #[test]

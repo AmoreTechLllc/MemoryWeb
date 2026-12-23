@@ -52,6 +52,8 @@ export class ChatClient {
   private keyId: string | null = null;
   private groups = new Map<string, GroupInfo>();
   private retries = new Map<string, number>();
+  /** Groups with a member's leave proposal waiting: group id -> the leaving leaves. */
+  private proposals = new Map<string, Set<number>>();
   private listeners = new Set<(event: ChatEvent) => void>();
   private queue: Promise<unknown> = Promise.resolve();
 
@@ -291,6 +293,7 @@ export class ChatClient {
       }
       record.processed = remember(record.processed, done);
       await this.persist();
+      await this.commitProposals();
       if (joinedAny) await this.fillKeyPackagePool();
       return done.length;
     });
@@ -347,8 +350,49 @@ export class ChatClient {
           this.emit({ type: "members", groupId: result.groupId, added: result.added, removed: result.removed });
         }
         return "ok";
+      case "proposal": {
+        const leaving = this.proposals.get(result.groupId) ?? new Set<number>();
+        if (result.senderLeaf !== null) leaving.add(result.senderLeaf);
+        this.proposals.set(result.groupId, leaving);
+        return "ok";
+      }
       default:
         return "ok";
+    }
+  }
+
+  /** Commits members' leave proposals; the staying client with the lowest leaf does it, so only one commits. */
+  private async commitProposals() {
+    const client = this.client();
+    for (const [groupId, leaving] of this.proposals) {
+      this.proposals.delete(groupId);
+      let members: Member[];
+      try {
+        members = this.members(groupId);
+      } catch {
+        continue;
+      }
+      const staying = members.filter(m => !leaving.has(m.leaf));
+      const me = staying.find(m => m.self);
+      if (!me || Math.min(...staying.map(m => m.leaf)) !== me.leaf) continue;
+      const result = parse<{ commit: string } | null>(client.commitPending(groupId));
+      if (!result) continue;
+      const to = [...new Set(members.map(m => m.identity).filter((id): id is string => !!id && id !== this.actor))];
+      try {
+        if (to.length) {
+          const posted = await chatApi.send({
+            type: "Create",
+            to,
+            object: { type: ["Object", "PrivateMessage"], ...MLS_MEDIA, content: result.commit, conversation: this.groups.get(groupId)?.conversation },
+          });
+          await this.markSent(posted.id);
+        }
+        client.mergePending(groupId);
+        this.emit({ type: "members", groupId, added: [], removed: [...leaving] });
+      } catch {
+        client.clearPending(groupId);
+      }
+      await this.persist();
     }
   }
 
@@ -448,6 +492,117 @@ export class ChatClient {
       });
       await this.markSent(posted.id);
       return posted.id;
+    });
+  }
+
+  /** The groups this client is in, with the conversation each belongs to. */
+  groupList(): Array<{ groupId: string } & GroupInfo> {
+    return [...this.groups.entries()].map(([groupId, info]) => ({ groupId, ...info }));
+  }
+
+  /**
+   * Adds the account's other clients that aren't in a group yet (a new device or a newly approved app), so new
+   * messages reach them too; their history comes from the vault. Only the account's client with the lowest leaf
+   * in each group does it, so two of its devices never commit the same change at once.
+   */
+  addOwnClients(): Promise<number> {
+    return this.exclusive(async () => {
+      const client = this.client();
+      const own = (await chatApi.ownKeyPackages(null, 50)).items;
+      const offers: Array<{ content: string; suite: string; signatureKey: string; lastResort: boolean }> = [];
+      for (const kp of own) {
+        try {
+          const info = parse<{ identity: string; ciphersuite: string; signatureKey: string; lastResort: boolean }>(client.inspectKeyPackage(kp.content));
+          if (info.identity === this.actor) offers.push({ content: kp.content, suite: info.ciphersuite, signatureKey: info.signatureKey, lastResort: info.lastResort });
+        } catch {
+          /* not a valid package */
+        }
+      }
+      let added = 0;
+      for (const [groupId, info] of this.groups) {
+        let members: Member[];
+        try {
+          members = this.members(groupId);
+        } catch {
+          continue;
+        }
+        const mine = members.filter(m => m.identity === this.actor);
+        const me = mine.find(m => m.self);
+        if (!me || Math.min(...mine.map(m => m.leaf)) !== me.leaf) continue;
+        const present = new Set(members.map(m => m.signatureKey));
+        const suite = parse<{ ciphersuite: string }>(client.members(groupId)).ciphersuite;
+        const byClient = new Map<string, (typeof offers)[number]>();
+        for (const o of offers) {
+          if (o.suite !== suite || present.has(o.signatureKey)) continue;
+          const current = byClient.get(o.signatureKey);
+          if (!current || (current.lastResort && !o.lastResort)) byClient.set(o.signatureKey, o);
+        }
+        if (!byClient.size) continue;
+        const others = [...new Set(members.map(m => m.identity).filter((id): id is string => !!id && id !== this.actor))];
+        const result = parse<{ commit: string; welcome: string }>(client.addMembers(groupId, [...byClient.values()].map(o => o.content)));
+        try {
+          if (others.length) {
+            const commit = await chatApi.send({
+              type: "Create",
+              to: others,
+              object: { type: ["Object", "PrivateMessage"], ...MLS_MEDIA, content: result.commit, conversation: info.conversation },
+            });
+            await this.markSent(commit.id);
+          }
+          // The Welcome is for this account's own new client, which reads it from the account's messages collection.
+          const welcome = await chatApi.send({
+            type: "Create",
+            to: [this.actor],
+            object: { type: "Welcome", ...MLS_MEDIA, content: result.welcome, conversation: info.conversation },
+          });
+          await this.markSent(welcome.id);
+          client.mergePending(groupId);
+          added += byClient.size;
+        } catch (error) {
+          client.clearPending(groupId);
+          throw error;
+        }
+        await this.persist();
+      }
+      return added;
+    });
+  }
+
+  /** Forgets a group on this client only (another of the account's devices already left it). */
+  forget(groupId: string): Promise<void> {
+    return this.exclusive(async () => {
+      if (!this.groups.has(groupId)) return;
+      try {
+        this.client().forgetGroup(groupId);
+      } catch {
+        /* already gone */
+      }
+      this.groups.delete(groupId);
+      await this.persist();
+    });
+  }
+
+  /** Leaves a group: a proposal the others commit, and this client forgets it. */
+  leave(groupId: string): Promise<void> {
+    return this.exclusive(async () => {
+      const client = this.client();
+      const others = [...new Set(this.members(groupId).map(m => m.identity).filter((id): id is string => !!id && id !== this.actor))];
+      const proposal = parse<{ proposal: string }>(client.leave(groupId));
+      if (others.length) {
+        const posted = await chatApi.send({
+          type: "Create",
+          to: others,
+          object: { type: ["Object", "PrivateMessage"], ...MLS_MEDIA, content: proposal.proposal, conversation: this.groups.get(groupId)?.conversation },
+        });
+        await this.markSent(posted.id);
+      }
+      try {
+        client.forgetGroup(groupId);
+      } catch {
+        /* already gone */
+      }
+      this.groups.delete(groupId);
+      await this.persist();
     });
   }
 

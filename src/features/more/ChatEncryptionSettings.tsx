@@ -4,6 +4,7 @@ import { MemoryApiRequestError } from "../../lib/api/client";
 import { readApiSession } from "../../lib/api/session";
 import { wipe } from "../../lib/e2ee/bytes";
 import { chatFor, type ChatState } from "../../lib/e2ee/client";
+import { refreshChat } from "../../lib/e2ee/conversations";
 import {
   addRecoveryPasskey,
   isValidPhrase,
@@ -85,6 +86,7 @@ export default function ChatEncryptionSettings({ section }: { section: (title: s
     try {
       await task();
       await refresh();
+      refreshChat();
     } catch (e) {
       setError(message(e));
     } finally {

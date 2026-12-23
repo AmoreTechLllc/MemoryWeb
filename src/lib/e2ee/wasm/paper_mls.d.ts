@@ -10,6 +10,7 @@ export class MlsClient {
     [Symbol.dispose](): void;
     addMembers(group_id: string, key_packages: string[]): string;
     clearPending(group_id: string): void;
+    commitPending(group_id: string): string;
     createGroup(suite: string): string;
     static create(identity: string): MlsClient;
     encrypt(group_id: string, plaintext: Uint8Array | number[]): string;
@@ -36,6 +37,7 @@ export interface InitOutput {
     readonly __wbg_mlsclient_free: (a: number, b: number) => void;
     readonly mlsclient_addMembers: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
     readonly mlsclient_clearPending: (a: number, b: number, c: number) => [number, number];
+    readonly mlsclient_commitPending: (a: number, b: number, c: number) => [number, number, number, number];
     readonly mlsclient_create: (a: number, b: number) => [number, number, number];
     readonly mlsclient_createGroup: (a: number, b: number, c: number) => [number, number, number, number];
     readonly mlsclient_encrypt: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
