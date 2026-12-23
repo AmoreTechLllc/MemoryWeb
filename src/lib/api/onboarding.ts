@@ -33,7 +33,7 @@ export type Interest = { id: string; label: string; tags: string[] };
 
 export type FollowSuggestion = {
   protocol: "ap" | "at";
-  /** null for an account Memory can't follow yet (an ATProto account without an ActivityPub address). */
+  /** null for an account that is only on Bluesky's network; its DID follows it. */
   actorUri: string | null;
   did: string | null;
   handle: string | null;
@@ -44,8 +44,8 @@ export type FollowSuggestion = {
   tags: string[];
 };
 
-/** A suggestion that POST /follows can follow. */
-export type FollowableSuggestion = FollowSuggestion & { actorUri: string };
+/** A suggestion with the id that follows it: the actor URI, or the DID. */
+export type FollowableSuggestion = FollowSuggestion & { id: string };
 
 export async function fetchInterests() {
   const result = await apiRequest<{ interests: Interest[] }>("onboarding/interests");
@@ -88,12 +88,10 @@ export function completeOnboarding() {
 export async function fetchFollowSuggestions(interests: string[]) {
   const query = interests.length ? `?interests=${encodeURIComponent(interests.join(","))}` : "";
   const result = await apiRequest<{ accounts: FollowSuggestion[] }>(`onboarding/suggestions${query}`);
-  // Following an ATProto-only account from Memory isn't built yet, so only followable accounts are offered.
-  return result.accounts.filter((account): account is FollowableSuggestion => Boolean(account.actorUri));
-}
-
-export function followActor(objectUri: string) {
-  return apiRequest<{ followed: boolean }>("follows", { method: "POST", body: JSON.stringify({ objectUri }) });
+  return result.accounts.flatMap((account): FollowableSuggestion[] => {
+    const id = account.actorUri ?? account.did;
+    return id ? [{ ...account, id }] : [];
+  });
 }
 
 /** Sets the profile photo (icon) or header (image): Memory puts it in the account's Pod and on the public profile. */

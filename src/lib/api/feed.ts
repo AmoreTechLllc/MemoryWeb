@@ -377,6 +377,18 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
   return { posts, nextCursor };
 }
 
+/** Posts with a hashtag (without #) that Memory has, newest first, from both networks. */
+export async function fetchTagPage(tag: string, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
+  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), hashtag: tag, mode: "chronological", context: "search" });
+  const askedIn = rememberedGeneration;
+  const result = record(await apiRequest<unknown>(`at/feed?${query.toString()}`, { signal }));
+  const items = Array.isArray(result?.items) ? result.items : [];
+  const posts = items.map(toPost).filter((post): post is Post => post !== null);
+  if (askedIn === rememberedGeneration) remember(posts);
+  const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
+  return { posts, nextCursor };
+}
+
 export function toReply(post: Post): Reply {
   return {
     id: post.live?.uri ?? post.id,

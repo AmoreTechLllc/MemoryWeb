@@ -13,12 +13,12 @@ import {
   fetchOnboardingStatus,
   sendEmailCode,
   fetchFollowSuggestions,
-  followActor,
   saveOnboardingPreferences,
   saveSafetyChoices,
   uploadProfileImage,
   type FollowableSuggestion,
   type OnboardingPreferences, fetchInterests, type Interest } from "../../lib/api/onboarding";
+import { followAccount } from "../../lib/api/accounts";
 import { useTheme } from "../../theme/themeContext";
 
 type Step = "cover" | "welcome" | "signin" | "verify" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
@@ -167,7 +167,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     setTagConsentOpen(false);
     if (tagConsentFrom === "feed") { followSelected(); setStep("safety"); } else setStep("home");
   };
-  const canFollowAllSuggested = suggestions.some((person) => !selectedPeople.includes(person.actorUri));
+  const canFollowAllSuggested = suggestions.some((person) => !selectedPeople.includes(person.id));
 
   // The Pod provider sends the browser back here with a one-time code after its own sign-in page.
   useEffect(() => {
@@ -336,16 +336,16 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   };
 
   const followSelected = () => {
-    const toFollow = selectedPeople.filter((actorUri) => !followedPeople.includes(actorUri));
+    const toFollow = selectedPeople.filter((id) => !followedPeople.includes(id));
     if (!toFollow.length) return;
     void (async () => {
       const done: string[] = [];
       let failed = 0;
-      // One at a time: each follow is a write to the Pod's outbox.
-      for (const actorUri of toFollow) {
+      // One at a time: each follow is a write to the Pod.
+      for (const id of toFollow) {
         try {
-          await followActor(actorUri);
-          done.push(actorUri);
+          await followAccount(id);
+          done.push(id);
         } catch {
           failed += 1;
         }
@@ -697,7 +697,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
               <section className="mb-5 flex flex-col gap-3 rounded-[14px] bg-surface p-4">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1"><p className="font-serif text-[20px] font-medium tracking-[-0.01em]">{feedMeterLabel}{feedFollowCount > 0 && ` · ${feedFollowCount} following`}</p><p className="mt-0.5 text-[13px] leading-[1.4] text-ink2">{feedMeterSub}</p></div>
-                  {canFollowAllSuggested && suggestions.length > 0 && <button type="button" onClick={() => setSelectedPeople([...new Set([...followedPeople, ...suggestions.map((person) => person.actorUri)])])} className="shrink-0 rounded-full border border-accent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-accent">Follow all</button>}
+                  {canFollowAllSuggested && suggestions.length > 0 && <button type="button" onClick={() => setSelectedPeople([...new Set([...followedPeople, ...suggestions.map((person) => person.id)])])} className="shrink-0 rounded-full border border-accent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-accent">Follow all</button>}
                 </div>
                 <div className="flex gap-1" role="progressbar" aria-label="Timeline activity" aria-valuemin={0} aria-valuemax={3} aria-valuenow={feedLevel}>{[0, 1, 2].map((level) => <span key={level} className={`h-1 flex-1 rounded-full ${level < feedLevel ? "bg-accent" : "bg-rule"}`} />)}</div>
               </section>
@@ -707,11 +707,11 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
                 {suggestionsState === "failed" && <p role="status" className="text-[13px] text-ink2">Suggestions didn’t load. You can find people to follow from Search later.</p>}
                 {suggestionsState === "ready" && suggestions.length === 0 && <p className="text-[13px] text-ink2">No suggestions for these interests yet. You can find people to follow from Search.</p>}
                 {suggestions.map((person) => {
-                  const label = person.name || person.handle || new URL(person.actorUri).hostname;
-                  const selected = selectedPeople.includes(person.actorUri);
+                  const label = person.name || person.handle || person.id;
+                  const selected = selectedPeople.includes(person.id);
                   // A follow already sent can't be taken back here (onboarding has no unfollow), so it stays on.
-                  const alreadyFollowed = followedPeople.includes(person.actorUri);
-                  return <button key={person.actorUri} type="button" aria-pressed={selected} disabled={alreadyFollowed} onClick={() => toggle(person.actorUri, selectedPeople, setSelectedPeople)} className={`${choiceClass} min-h-[54px] ${selected ? "border-accent" : ""}`}>
+                  const alreadyFollowed = followedPeople.includes(person.id);
+                  return <button key={person.id} type="button" aria-pressed={selected} disabled={alreadyFollowed} onClick={() => toggle(person.id, selectedPeople, setSelectedPeople)} className={`${choiceClass} min-h-[54px] ${selected ? "border-accent" : ""}`}>
                     <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-chip font-serif font-semibold">{person.avatarUrl ? <img src={person.avatarUrl} alt="" className="h-full w-full object-cover"/> : label.split(" ").map((part) => part[0]).join("").slice(0, 2)}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{label}</span>{(person.handle || person.note) && <span className="block truncate text-[12px] text-ink2">{person.note || person.handle}</span>}</span>
                     <span className="text-[12px] font-semibold text-accent">{alreadyFollowed ? "Followed" : selected ? "Following" : "Follow"}</span>
