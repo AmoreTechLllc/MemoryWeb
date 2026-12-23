@@ -9,6 +9,7 @@ import { go } from "../../lib/nav";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { useLiveSavedPosts } from "../../lib/api/bookmarks";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
+import AlertsSettings from "./AlertsSettings";
 import { readKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { usePodModeration } from "../../lib/api/moderation";
 import { usePodModerationLists } from "../../lib/api/moderationLists";
@@ -456,6 +457,7 @@ export function ListsPage() {
 }
 
 export function SettingsPage() {
+  const settingsSignedIn = useSignedInUserId() !== null;
   const { pick, setPick } = useTheme();
   const { values: enabled, toggle } = useStoredSet("paper-settings-toggles", ["hide-tab-bar", "show-notes", "story-home", "story-feeds", "autoplay-video", "clip-pip", "alerts-opt-in", "alt-nag", "thread-summaries", "reader-mark-read", "reader-images", "approve-followers", "live-event-banners"]);
   const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation">("settings");
@@ -578,8 +580,10 @@ export function SettingsPage() {
       {section("Posts", [switchRow("autoplay-video", "Autoplay video", "Plays muted inline as you scroll. Off shows a play button and waits for you."), switchRow("clip-pip", "Keep clips playing", "Leaving Clips while a video is playing moves it into the floating player instead of stopping it. Drag it anywhere.")])}
       {section("Requests", [switchRow("approve-followers", "Approve new followers", "Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open.")])}
       {section("Notifications", [<NotificationRows key="notification-rows" />])}
+      {settingsSignedIn ? <AlertsSettings key="alerts-settings" /> : <>
       {section("Activity alerts", [switchRow("alerts-opt-in", "Let others get alerts about me", "People can switch on a bell for your posts and replies. Off hides the bell on your profile."), segmentedRow("Who can", enabled.includes("alerts-opt-in") ? "" : "Nobody, while alerts about you are off", [{ id: "anyone", label: "Anyone" }, { id: "follows", label: "People you follow" }], alertAudience, (value) => updateChoice("paper-alert-audience", value, setAlertAudience), !enabled.includes("alerts-opt-in"))])}
       {section("Accounts you get alerts from", [["Ines Whitlock", "@ines@photog.social"], ["Wayne Tsai", "@wayne"], ["Priya Raman", "@priya"]].map(([name, handle]) => <div key={handle} className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{name}</div><div className="mt-0.75 text-[11.5px] text-ink2">{handle}</div></div><button type="button" role="switch" aria-checked={!!alertAccounts[handle]} aria-label={`${name} alerts`} onClick={() => setAlertAccount(handle)} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] ${alertAccounts[handle] ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm"/></button></div>))}
+      </>}
       {section("Live events", [switchRow("live-event-banners", "Live event banners", "Cards at the top of Explore while a game or event is on. They leave Explore when it ends. Muted words hide them too."), switchRow("live-hide-scores", "Hide scores until I open them", "For watching on delay. Covers banners, score posts and live event pages."), <button key="restart-live" type="button" onClick={() => { localStorage.setItem("paper-live-events-restarted-at", String(Date.now())); notifySettingsChanged(); }} className="flex w-full items-center gap-4 border-t border-hair px-5 py-3.5 text-left"><span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium">Restart live events</span><span className="mt-0.75 block text-[11.5px] leading-[1.45] text-ink2">Prototype only. Replays both games from where they were when you opened Paper.</span></span><span className="font-mono text-[9px] uppercase tracking-[0.08em] text-ink2">Restart</span></button>])}
       {section("Reader", [openRow("Reader", "Standard.site, RSS and YouTube sources, text size, and how read posts behave", () => setPage("reader"))])}
       <div className="px-5 pb-10 pt-[22px] font-mono text-[11px] tracking-[0.041em] text-ink2">Paper · built on ATProto</div>
