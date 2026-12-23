@@ -126,7 +126,7 @@ function TagPosts({ tag }: { tag: string }) {
       <h2 className={`px-5 pb-2 ${HEADING}`}>Posts tagged #{tag}</h2>
       {posts.length > 0
         ? <div className="flex flex-col gap-px border-y border-rule bg-rule">{posts.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/>)}</div>
-        : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? "No posts with this tag have reached Paper yet." : "Loading posts…"}</Note>}</div>}
+        : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? "No recent public posts with this tag were found." : "Finding posts on both networks…"}</Note>}</div>}
       {cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? "Loading…" : more.failed ? "Didn’t load. Try again" : "Show more"}</button></div>}
     </section>
   );
