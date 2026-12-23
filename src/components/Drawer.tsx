@@ -3,6 +3,7 @@ import Avatar from "./ui/Avatar";
 import Icon from "./ui/Icon";
 import type { TabId } from "./TabBar";
 import { designAvatar } from "../lib/designAssets";
+import { backToRoot } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
@@ -68,9 +69,7 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
     const tab = tabForPath[to];
     if (tab) {
       if (tab === "clips") prepareClipTabChange(true, keepClipsPlaying);
-      if (tab === "home" && currentPath !== "/") {
-        f7.views.main.router.navigate("/");
-      }
+      if (tab === "home" || tab === activeTab) backToRoot(tab);
       f7.tab.show(`#view-${tab}`);
       return;
     }

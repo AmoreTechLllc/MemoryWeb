@@ -3,6 +3,7 @@ import { f7 } from "framework7-react";
 import Avatar from "./ui/Avatar";
 import Icon from "./ui/Icon";
 import { showBars, useBarsHidden } from "../lib/barScroll";
+import { backToRoot } from "../lib/nav";
 import { designAvatar } from "../lib/designAssets";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
@@ -67,6 +68,9 @@ export default function TabBar({
     if (active === "clips" && next !== "clips")
       prepareClipTabChange(false, keepClipsPlaying);
     if (next === "clips") prepareClipTabChange(true, keepClipsPlaying);
+    // Pages such as Explore open on top of a tab. Home always goes to the feed; other tabs go back to their
+    // first page when tapped again.
+    if (next === "home" || next === active) backToRoot(next);
     f7.tab.show(`#view-${next}`);
   };
 
