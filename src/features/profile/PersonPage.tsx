@@ -27,7 +27,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const storiesOn = useSettingEnabled("story-home", true);
   // Results are kept with the id (and account) they were read for, so a late answer never shows on another profile.
   const [loaded, setLoaded] = useState<{ key: string; profile: AccountProfile | null; failed: "missing" | "error" | null } | null>(null);
-  const [requested, setRequested] = useState(false);
+  // A request made on this page; the profile says whether one was already waiting.
+  const [requestedHere, setRequested] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -100,6 +101,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     );
   }
 
+  const requested = !profile.following && (requestedHere ?? profile.requested === true);
   const first = profile.name.split(/\s+/)[0] || profile.name;
   const bellOn = profile.alerts.posts || profile.alerts.replies;
   const bellShown = profile.following && profile.alertsAllow !== "none";

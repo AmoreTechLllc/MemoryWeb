@@ -20,6 +20,8 @@ export type AccountProfile = {
   locked: boolean;
   isSelf: boolean;
   following: boolean;
+  /** A follow request to them is waiting for their approval. */
+  requested: boolean;
   alertsAllow: AlertAllow;
   alerts: { posts: boolean; replies: boolean };
 };
