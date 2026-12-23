@@ -24,7 +24,7 @@ const initialRequests = [
   { id: "req-4", name: "Pavel Mirov", text: "Hello — I think we follow some of the same coastal feeds.", avatar: "pavel" },
 ];
 
-export function MessageHeader({ title, onBack, action }: { title: string; onBack: () => void; action?: () => void }) {
+export function MessageHeader({ title, onBack, action, actionIcon = "pencil-simple-line", actionLabel = "New message" }: { title: string; onBack: () => void; action?: () => void; actionIcon?: string; actionLabel?: string }) {
   const ios = getPlatform() === "ios";
   return <header className="sticky top-0 z-20 border-b border-rule bg-surface px-[18px] pb-[13px]">
     <div aria-hidden="true" className={ios ? "h-[50px]" : "h-[34px]"} />
@@ -32,7 +32,7 @@ export function MessageHeader({ title, onBack, action }: { title: string; onBack
       <button type="button" onClick={onBack} aria-label="Back" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rule bg-transparent"><Icon name="arrow-left" size={14} /></button>
       <span className="flex-1" />
       <h1 className="pointer-events-none absolute left-0 right-0 truncate px-12 text-center font-serif text-[23px] font-semibold tracking-[-0.02em]">{title}</h1>
-      {action && <button type="button" onClick={action} aria-label="New message" className="grid h-8 w-8 shrink-0 place-items-center border-0 bg-transparent text-ink"><Icon name="pencil-simple-line" size={18} /></button>}
+      {action && <button type="button" onClick={action} aria-label={actionLabel} className="grid h-8 w-8 shrink-0 place-items-center border-0 bg-transparent text-ink"><Icon name={actionIcon} size={18} /></button>}
     </div>
   </header>;
 }
