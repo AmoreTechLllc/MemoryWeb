@@ -81,7 +81,9 @@ function PersonRow({ person }: { person: ExplorePerson }) {
           {handle && <span className="block truncate font-mono text-[10px] text-ink2">{handle}</span>}
           {state === "failed"
             ? <span role="alert" className="block text-[12px] text-danger">That follow didn’t go through. Try again.</span>
-            : person.note && <span className="block truncate text-[12px] text-ink2">{person.note}</span>}
+            : person.followedByCount
+              ? <span className="block truncate text-[12px] text-ink2">Followed by {compact.format(person.followedByCount)} people you follow</span>
+              : person.note && <span className="block truncate text-[12px] text-ink2">{person.note}</span>}
         </span>
       </button>
       <button type="button" disabled={done || state === "busy"} aria-label={done ? `${state === "requested" ? "Requested to follow" : "Following"} ${name}` : `Follow ${name}`} onClick={() => void follow()} className={`grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:opacity-60 ${done ? "text-ink2" : "text-accent"}`}>
