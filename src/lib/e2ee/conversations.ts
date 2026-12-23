@@ -234,13 +234,25 @@ function need(): Session {
   return session;
 }
 
-/** The conversation with exactly these people, or a new encrypted one. */
-export async function openConversationWith(actors: string[]): Promise<{ groupId: string } | { unreachable: string[] }> {
-  const s = need();
+/** The open conversation with exactly these people (and this account), if there is one. */
+export function findConversationWith(actors: string[]): string | null {
+  const s = session;
+  if (!s) return null;
   const wanted = [...new Set([...actors, s.actor])].sort().join("\n");
   for (const c of s.conversations.values()) {
-    if (!c.closed && [...new Set(c.members)].sort().join("\n") === wanted) return { groupId: c.groupId };
+    if (!c.closed && [...new Set(c.members)].sort().join("\n") === wanted) return c.groupId;
   }
+  return null;
+}
+
+/**
+ * The conversation with exactly these people, or a new encrypted one. Called only when the person sends the first
+ * message, so opening a link or a profile never starts a conversation by itself.
+ */
+export async function openConversationWith(actors: string[]): Promise<{ groupId: string } | { unreachable: string[] }> {
+  const s = need();
+  const existing = findConversationWith(actors);
+  if (existing) return { groupId: existing };
   const started = await s.chat.startConversation(actors);
   if ("unreachable" in started) return started;
   touch(s, { groupId: started.groupId, conversation: started.conversation, startedBy: s.actor, members: [...new Set([...actors, s.actor])], messages: [], accepted: true, updatedAt: now() });

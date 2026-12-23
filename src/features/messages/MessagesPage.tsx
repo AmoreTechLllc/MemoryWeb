@@ -8,6 +8,7 @@ import { searchPeople, type ExplorePerson } from "../../lib/api/explore";
 import { useSignedInUserId } from "../../lib/api/session";
 import {
   acceptRequest,
+  findConversationWith,
   lastAt,
   leaveConversation,
   markRead,
@@ -105,8 +106,10 @@ function LiveChat({ startWith }: { startWith: string | null }) {
   const [showRequests, setShowRequests] = useState(false);
   const [newMessage, setNewMessage] = useState(false);
   const [search, setSearch] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const startedFor = useRef<string | null>(null);
+  /** People picked for a conversation that doesn't exist yet; it starts when the first message is sent. */
+  const [pickedDraft, setDraftWith] = useState<string[] | null>(null);
+  /** Opened from someone's profile (Message): their conversation, or a draft. Back leaves it for the inbox. */
+  const [linkDone, setLinkDone] = useState(false);
 
   const isRequest = (c: ChatConversation) =>
     !c.accepted && c.startedBy !== self && !(c.startedBy && known.get(c.startedBy)?.following);
@@ -123,17 +126,11 @@ function LiveChat({ startWith }: { startWith: string | null }) {
     [inbox, search, known],
   );
 
-  // Opened from someone's profile (Message): their conversation, or a new encrypted one.
-  useEffect(() => {
-    if (state.status !== "ready" || !startWith || startedFor.current === startWith) return;
-    startedFor.current = startWith;
-    openConversationWith([startWith])
-      .then(result => {
-        if ("groupId" in result) setSelectedId(result.groupId);
-        else setError("They can't receive encrypted messages yet: their server doesn't publish encryption keys.");
-      })
-      .catch(e => setError(e instanceof Error ? e.message : "Couldn't start the conversation."));
-  }, [state.status, startWith]);
+  const fromLink = state.status === "ready" && startWith && !linkDone ? startWith : null;
+  const linked = fromLink ? findConversationWith([fromLink]) : null;
+  const openId = selectedId ?? linked;
+  const draftWith = pickedDraft ?? (fromLink && !linked ? [fromLink] : null);
+  const leaveLink = () => setLinkDone(true);
 
   if (state.status === "loading") return <Notice title="Opening your chats" body="One moment." />;
   if (state.status === "new")
@@ -144,8 +141,32 @@ function LiveChat({ startWith }: { startWith: string | null }) {
     return <Notice title="Allow Chat for Memory on your Pod" body="Open your Pod's Settings, go to Apps, and turn on Chat for Memory. Memory only passes encrypted messages along and never sees what they say." />;
   if (state.status === "error") return <Notice title="Chat isn't available right now" body={state.message} />;
 
-  const selected = conversations.find(c => c.groupId === selectedId);
-  if (selected) return <ConversationView conversation={selected} self={self} title={titleOf(selected)} known={known} request={isRequest(selected)} onBack={() => setSelectedId(null)} />;
+  const selected = conversations.find(c => c.groupId === openId);
+  if (selected) return <ConversationView conversation={selected} self={self} title={titleOf(selected)} known={known} request={isRequest(selected)} onBack={() => { setSelectedId(null); leaveLink(); }} />;
+  if (draftWith) {
+    const draft: ChatConversation = { groupId: "", members: [...draftWith, self], messages: [], accepted: true, updatedAt: "" };
+    return (
+      <ConversationView
+        conversation={draft}
+        self={self}
+        title={titleOf(draft)}
+        known={known}
+        request={false}
+        onBack={() => { setDraftWith(null); leaveLink(); }}
+        onFirstSend={async text => {
+          const result = await openConversationWith(draftWith);
+          if (!("groupId" in result)) {
+            const names = result.unreachable.map(id => known.get(id)?.name ?? fallbackName(id));
+            throw new Error(`${names.join(", ")} can't receive encrypted messages yet: their server doesn't publish encryption keys.`);
+          }
+          await sendText(result.groupId, text);
+          setDraftWith(null);
+          leaveLink();
+          setSelectedId(result.groupId);
+        }}
+      />
+    );
+  }
 
   if (showRequests)
     return (
@@ -177,14 +198,11 @@ function LiveChat({ startWith }: { startWith: string | null }) {
     return (
       <NewMessage
         onCancel={() => setNewMessage(false)}
-        onStart={async actors => {
-          const result = await openConversationWith(actors);
-          if ("groupId" in result) {
-            setNewMessage(false);
-            setSelectedId(result.groupId);
-            return null;
-          }
-          return result.unreachable;
+        onStart={actors => {
+          setNewMessage(false);
+          const existing = findConversationWith(actors);
+          if (existing) setSelectedId(existing);
+          else setDraftWith(actors);
         }}
       />
     );
@@ -193,7 +211,6 @@ function LiveChat({ startWith }: { startWith: string | null }) {
     <Screen ownHeader>
       <header className="flex items-center justify-between px-5 pb-3 pt-[calc(env(safe-area-inset-top)+10px)]"><h1 className="font-serif text-[30px] font-semibold tracking-[-0.02em]">Chat.</h1><button type="button" onClick={() => setNewMessage(true)} aria-label="New message" className="grid h-10 w-10 place-items-center rounded-full bg-chip"><Icon name="pencil-simple-line" size={18} /></button></header>
       <div className="px-4 pb-4 pt-1"><label className="flex h-10 items-center gap-2 rounded-xl bg-chip px-2.5 text-ink2"><Icon name="magnifying-glass" size={17} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search messages" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2" />{search && <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="grid h-8 w-8 place-items-center"><Icon name="x" size={17} /></button>}</label></div>
-      {error && <p role="alert" className="mx-4 mb-3 rounded-[12px] bg-chip px-3.5 py-3 text-[13px] text-ink">{error}</p>}
       <button type="button" onClick={() => setShowRequests(true)} className="mx-4 mb-3 flex min-h-[68px] w-[calc(100%-2rem)] items-center gap-3 rounded-[14px] border border-rule bg-surface px-3.5 text-left"><span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-chip text-accent"><Icon name="user-plus" size={16} /></span><span className="flex-1 text-[15px] font-semibold">Message requests</span><span className="font-mono text-[11px] tracking-[0.036em] text-ink2">{requests.length} waiting</span><Icon name="caret-right" size={16} className="text-ink2" /></button>
       <div className="mx-4 overflow-hidden rounded-[14px] border border-rule bg-surface">
         {visible.map(c => {
@@ -218,7 +235,7 @@ function LiveChat({ startWith }: { startWith: string | null }) {
   );
 }
 
-function ConversationView({ conversation, self, title, known, request, onBack }: { conversation: ChatConversation; self: string; title: string; known: Map<string, Person>; request: boolean; onBack: () => void }) {
+function ConversationView({ conversation, self, title, known, request, onBack, onFirstSend }: { conversation: ChatConversation; self: string; title: string; known: Map<string, Person>; request: boolean; onBack: () => void; onFirstSend?: (text: string) => Promise<void> }) {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -228,7 +245,7 @@ function ConversationView({ conversation, self, title, known, request, onBack }:
   const count = conversation.messages.length;
 
   useEffect(() => {
-    if (!request) void markRead(conversation.groupId);
+    if (!request && conversation.groupId) void markRead(conversation.groupId);
     bottom.current?.scrollIntoView({ block: "end" });
   }, [conversation.groupId, count, request]);
 
@@ -239,7 +256,8 @@ function ConversationView({ conversation, self, title, known, request, onBack }:
     setSending(true);
     setError(null);
     try {
-      await sendText(conversation.groupId, text);
+      if (onFirstSend) await onFirstSend(text);
+      else await sendText(conversation.groupId, text);
       setDraft("");
     } catch (e) {
       setError(e instanceof Error && e.message ? e.message : "Couldn't send. Try again.");
@@ -280,7 +298,7 @@ function ConversationView({ conversation, self, title, known, request, onBack }:
         </form>
       )}
       <div className="px-5 pb-8 pt-3 text-center">
-        <button type="button" onClick={() => void safetyNumber(conversation.groupId).then(setSafety)} className="inline-flex items-center gap-1.5 text-[12px] text-ink2"><Icon name="lock-key" size={12} />End-to-end encrypted · Safety number</button>
+        {conversation.groupId && <button type="button" onClick={() => void safetyNumber(conversation.groupId).then(setSafety)} className="inline-flex items-center gap-1.5 text-[12px] text-ink2"><Icon name="lock-key" size={12} />End-to-end encrypted · Safety number</button>}
         {safety && <p className="mt-2 font-mono text-[13px] tracking-wide text-ink">{safety}</p>}
         {safety && <p className="mt-1 text-[11px] text-ink2">Compare this with the people in this chat. If it matches on every phone, nobody has swapped keys.</p>}
       </div>
@@ -288,12 +306,10 @@ function ConversationView({ conversation, self, title, known, request, onBack }:
   );
 }
 
-function NewMessage({ onCancel, onStart }: { onCancel: () => void; onStart: (actors: string[]) => Promise<string[] | null> }) {
+function NewMessage({ onCancel, onStart }: { onCancel: () => void; onStart: (actors: string[]) => void }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<ExplorePerson[]>([]);
   const [picked, setPicked] = useState<ExplorePerson[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
     const term = q.trim();
@@ -311,21 +327,7 @@ function NewMessage({ onCancel, onStart }: { onCancel: () => void; onStart: (act
   }, [q]);
 
   const toggle = (p: ExplorePerson) => setPicked(cur => (cur.some(x => x.id === p.id) ? cur.filter(x => x.id !== p.id) : [...cur, p].slice(0, 49)));
-  const start = async () => {
-    setBusy(true);
-    setNote(null);
-    try {
-      const unreachable = await onStart(picked.map(p => p.actorUri!));
-      if (unreachable?.length) {
-        const names = picked.filter(p => unreachable.includes(p.actorUri!)).map(p => p.name || p.handle || "Someone");
-        setNote(`${names.join(", ")} can't receive encrypted messages yet: their server doesn't publish encryption keys.`);
-      }
-    } catch (e) {
-      setNote(e instanceof Error && e.message ? e.message : "Couldn't start the conversation.");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const start = () => onStart(picked.map(p => p.actorUri!));
 
   return (
     <Screen ownHeader>
@@ -334,10 +336,9 @@ function NewMessage({ onCancel, onStart }: { onCancel: () => void; onStart: (act
       {picked.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
           {picked.map(p => <button key={p.id} type="button" onClick={() => toggle(p)} className="flex items-center gap-1.5 rounded-full bg-chip px-3 py-1.5 text-[12.5px]">{p.name || p.handle}<Icon name="x" size={12} /></button>)}
-          <button type="button" disabled={busy} onClick={() => void start()} className="ml-auto rounded-full bg-accent px-4 py-2 text-[12.5px] font-semibold text-white disabled:opacity-50">{picked.length > 1 ? "Start group chat" : "Start chat"}</button>
+          <button type="button" onClick={start} className="ml-auto rounded-full bg-accent px-4 py-2 text-[12.5px] font-semibold text-white disabled:opacity-50">{picked.length > 1 ? "Start group chat" : "Start chat"}</button>
         </div>
       )}
-      {note && <p role="status" className="mx-4 mb-3 rounded-[12px] bg-chip px-3.5 py-3 text-[13px]">{note}</p>}
       <div className="bg-surface">
         {q.trim().length >= 2 && results.map(p => {
           const on = picked.some(x => x.id === p.id);

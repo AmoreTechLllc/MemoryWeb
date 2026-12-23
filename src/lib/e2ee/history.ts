@@ -61,8 +61,19 @@ export function mergeConversation(a: ChatConversation | undefined, b: ChatConver
   });
 }
 
+/** The vault takes items up to 256 KiB of base64; base64 grows bytes by a third, so the UTF-8 JSON stays under this. */
+const MAX_JSON_BYTES = 180_000;
+const bytesOf = (value: unknown) => utf8(JSON.stringify(value)).length;
+
 function trim(c: ChatConversation): ChatConversation {
-  const messages = c.messages.slice(-MAX_KEPT).map(m => (m.text.length > MAX_TEXT ? { ...m, text: m.text.slice(0, MAX_TEXT) } : m));
+  let messages = c.messages.slice(-MAX_KEPT).map(m => (m.text.length > MAX_TEXT ? { ...m, text: m.text.slice(0, MAX_TEXT) } : m));
+  // Oldest messages go first until the item fits (long messages can fill it before MAX_KEPT does).
+  let size = bytesOf({ ...c, messages });
+  while (size > MAX_JSON_BYTES && messages.length > 1) {
+    const drop = Math.max(1, Math.ceil(messages.length * ((size - MAX_JSON_BYTES) / size)));
+    messages = messages.slice(drop);
+    size = bytesOf({ ...c, messages });
+  }
   return { ...c, messages };
 }
 

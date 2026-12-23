@@ -239,4 +239,13 @@ describe("history copies", () => {
     expect(merged.accepted).toBe(true);
     expect(merged.readAt).toBe("2026-12-23T09:00:00Z");
   });
+
+  it("keeps a conversation's copy small enough for one vault item", async () => {
+    const { mergeConversation } = await import("./history");
+    const long = "漢".repeat(4000);
+    const messages = Array.from({ length: 400 }, (_, i) => ({ id: String(i), sender: BOB, text: long, at: `2026-12-23T09:${String(i % 60).padStart(2, "0")}:00Z` }));
+    const kept = mergeConversation(undefined, { groupId: "g", members: [ALICE, BOB], accepted: true, updatedAt: "2026-12-23T10:00:00Z", messages });
+    expect(new TextEncoder().encode(JSON.stringify(kept)).length).toBeLessThanOrEqual(180_000);
+    expect(kept.messages.length).toBeGreaterThan(0);
+  });
 });
