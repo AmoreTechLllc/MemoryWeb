@@ -47,9 +47,10 @@ export async function searchPeople(q: string, signal?: AbortSignal): Promise<{ p
   return { people: list<ExplorePerson>(result.data), partial: result.partial === true };
 }
 
-export async function fetchTrends(category: ExploreCategory | null, signal?: AbortSignal): Promise<ExploreTrend[]> {
+/** trending: what clearly rises above its usual level. popular-tags: the hashtags most people use, rising or not. */
+export async function fetchTrends(kind: "trending" | "popular-tags", category: ExploreCategory | null, signal?: AbortSignal): Promise<ExploreTrend[]> {
   const query = new URLSearchParams({ limit: "10", ...(category ? { category } : {}) });
-  return list<ExploreTrend>((await apiRequest<{ data?: ExploreTrend[] }>(`explore/trending?${query}`, { signal })).data);
+  return list<ExploreTrend>((await apiRequest<{ data?: ExploreTrend[] }>(`explore/${kind}?${query}`, { signal })).data);
 }
 
 /** Popular posts from the fediverse and Bluesky's network in one order, best first. */
