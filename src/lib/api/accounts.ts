@@ -41,7 +41,38 @@ export async function unfollowAccount(id: string): Promise<void> {
   await apiRequest("accounts/unfollow", { method: "POST", body: JSON.stringify({ id }) });
 }
 
+/** A row of another account's Feeds, Starter Packs or Lists tab (Memory's ProfileCollectionItem). */
+export type ProfileCollectionKind = "feeds" | "starter-packs" | "lists";
+export type ProfileCollectionItem = {
+  uri: string;
+  name: string;
+  description: string;
+  avatarUrl: string | null;
+  likes: number | null;
+  members: number | null;
+  feeds: number | null;
+  purpose: "curation" | "moderation" | null;
+};
+
+/** One page of an account's feeds, starter packs or lists, read from where the account lives. */
+export async function fetchAccountCollections(
+  id: string,
+  kind: ProfileCollectionKind,
+  cursor?: string | null,
+  signal?: AbortSignal,
+): Promise<{ items: ProfileCollectionItem[]; cursor: string | null }> {
+  const params = new URLSearchParams({ id, kind });
+  if (cursor) params.set("cursor", cursor);
+  const data = (await apiRequest<{ data: { items?: ProfileCollectionItem[]; cursor?: string | null } }>(`accounts/collections?${params}`, { signal })).data;
+  return { items: Array.isArray(data?.items) ? data.items : [], cursor: typeof data?.cursor === "string" ? data.cursor : null };
+}
+
 /** Where a person's profile opens, by their actor URI, DID or handle. */
 export function personPath(id: string): string {
   return `/person/?${new URLSearchParams({ id })}`;
+}
+
+/** Where a starter pack opens, by its at:// or https address. */
+export function packPath(uri: string): string {
+  return `/starter-packs/?${new URLSearchParams({ uri })}`;
 }

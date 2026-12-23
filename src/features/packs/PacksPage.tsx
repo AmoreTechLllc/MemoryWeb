@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import type { Router } from "framework7/types";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
-import { go } from "../../lib/nav";
+import { go, goBack } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { followActor } from "../../lib/api/onboarding";
-import { fetchSavedFeeds, savedFeedType, setFeedPinned } from "../../lib/api/savedFeeds";
+import { savedFeedType } from "../../lib/api/savedFeeds";
+import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import {
   feedLabel,
   fetchOwnStarterPacks,
@@ -24,7 +26,6 @@ type Tab = "Posts" | "People" | "Feeds";
 type ListedPack = { uri: string; name: string; description: string | null; avatar: string | null; by: string | null; members: number | null; tags: string[] };
 
 // Pins were kept on the device before they were saved with the account.
-const LEGACY_PINNED_FEEDS_KEY = "paper-pinned-feeds";
 const FOLLOW_CONCURRENCY = 4;
 
 function errorText(error: unknown) {
@@ -35,61 +36,6 @@ function errorText(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong.";
 }
 
-/**
- * Pinned feeds, saved with the account the way Bluesky saves them, so they show on the Feeds screen and in any
- * Bluesky app signed in to the same Pod. A change shows at once and goes back if the save fails.
- */
-function usePinnedFeeds() {
-  const [pinned, setPinned] = useState<string[]>([]);
-  const [pending, setPending] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  // A pin made before the saved list arrives wins over that (older) list.
-  const changed = useRef(false);
-  useEffect(() => {
-    let active = true;
-    localStorage.removeItem(LEGACY_PINNED_FEEDS_KEY);
-    fetchSavedFeeds()
-      .then((items) => {
-        if (active && !changed.current) setPinned(items.filter((item) => item.pinned).map((item) => item.value));
-      })
-      .catch(() => {
-        if (active && !changed.current) setError("Your pinned feeds couldn't be loaded.");
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-  // Changes go to the server one after another, and only the answer to the last one replaces the list, so an
-  // older answer never undoes a pin made after it.
-  const queue = useRef<Promise<void>>(Promise.resolve());
-  const queued = useRef(0);
-  const toggle = useCallback((uri: string, pin: boolean) => {
-    changed.current = true;
-    setError(null);
-    setPending((current) => [...current, uri]);
-    setPinned((current) => (pin ? [...new Set([...current, uri])] : current.filter((value) => value !== uri)));
-    queued.current += 1;
-    const run = async () => {
-      try {
-        const items = await setFeedPinned(uri, pin);
-        if (queued.current === 1) setPinned(items.filter((item) => item.pinned).map((item) => item.value));
-      } catch (failure) {
-        setPinned((current) => (pin ? current.filter((value) => value !== uri) : [...new Set([...current, uri])]));
-        setError(
-          failure instanceof MemoryApiRequestError && failure.status === 409
-            ? "Pinned feeds need the Bluesky side of your account, which isn't set up yet."
-            : `That feed couldn't be ${pin ? "pinned" : "unpinned"}. Try again in a moment.`,
-        );
-      } finally {
-        queued.current -= 1;
-        setPending((current) => current.filter((value) => value !== uri));
-      }
-    };
-    queue.current = queue.current.then(run);
-    return queue.current;
-  }, []);
-  return { pinned, pending, error, toggle };
-}
 
 function personName(person: PackPerson | undefined, id: string) {
   return person?.displayName || person?.handle || id;
@@ -341,8 +287,21 @@ function PackRow({ pack, onOpen }: { pack: ListedPack; onOpen: () => void }) {
   );
 }
 
-export function PacksPage() {
-  const [openUri, setOpenUri] = useState<string | null>(null);
+/** A pack address that may be opened from a link: an at:// starter pack or an https collection. */
+function linkedPack(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  if (/^at:\/\/did:[a-z]+:[A-Za-z0-9._:%-]+\/app\.bsky\.graph\.starterpack\/[A-Za-z0-9._:~-]+$/.test(value)) return value;
+  try {
+    return new URL(value).protocol === "https:" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
+  // Opened from a profile's Starter Packs tab: the pack itself, and Back returns to the profile.
+  const linked = linkedPack(f7route?.query?.uri);
+  const [openUri, setOpenUri] = useState<string | null>(linked);
   const [suggested, setSuggested] = useState<PackSuggestion[] | null>(null);
   const [own, setOwn] = useState<OwnStarterPack[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -368,7 +327,7 @@ export function PacksPage() {
     return { yours: yours.filter(matches), forYou: forYou.filter(matches) };
   }, [own, suggested, query]);
 
-  if (openUri) return <PackDetail key={openUri} uri={openUri} onBack={() => setOpenUri(null)} />;
+  if (openUri) return <PackDetail key={openUri} uri={openUri} onBack={() => (linked && openUri === linked ? goBack("/starter-packs/") : setOpenUri(null))} />;
 
   const loading = suggested === null || own === null;
   return (
