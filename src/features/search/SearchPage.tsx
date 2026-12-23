@@ -8,6 +8,8 @@ import { posts } from "../../mocks/posts";
 import { designAvatar, designPhoto } from "../../lib/designAssets";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../../lib/api/keywordFilterSync";
+import { useSignedInUserId } from "../../lib/api/session";
+import LiveExplore from "./LiveExplore";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 
 const trendingTopics = [
@@ -48,6 +50,8 @@ function searchPeople(query: string) {
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
+  // Signed in, the page is the account's own; signed out, it shows samples, as Home does.
+  const accountId = useSignedInUserId();
   const [revealedScores, setRevealedScores] = useState<string[]>([]);
   const showLiveBanners = useSettingEnabled("live-event-banners", true);
   const hideLiveScores = useSettingEnabled("live-hide-scores");
@@ -84,7 +88,7 @@ export default function SearchPage() {
         </label>
       </div>
 
-      {normalizedQuery ? <>
+      {accountId !== null ? <LiveExplore key={accountId} query={query} onQuery={setQuery}/> : normalizedQuery ? <>
         {visibleTrends.length > 0 && <section className="px-4">
           <h2 className="px-1 pb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2">Trending</h2>
           <div className="overflow-hidden rounded-[14px] border border-rule bg-surface">

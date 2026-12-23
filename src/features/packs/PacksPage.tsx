@@ -7,7 +7,7 @@ import Screen from "../../components/Screen";
 import { go, goBack } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { followActor } from "../../lib/api/onboarding";
+import { followAccount } from "../../lib/api/accounts";
 import { savedFeedType } from "../../lib/api/savedFeeds";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import {
@@ -118,9 +118,8 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
   // The order Paper's design and Bluesky use; Feeds shows only when the pack bundles feeds.
   const tabs: Tab[] = pack?.feeds.length ? ["People", "Feeds", "Posts"] : ["People", "Posts"];
   const curator = pack ? people.get(pack.curator) : undefined;
-  // Only accounts with an ActivityPub address can be followed from Memory for now.
   const followable = useMemo(
-    () => (pack?.members ?? []).map((member) => people.get(member.id)).filter((person): person is PackPerson => person?.protocol === "ap"),
+    () => (pack?.members ?? []).map((member) => people.get(member.id)).filter((person): person is PackPerson => person !== undefined),
     [pack, people],
   );
   // Worked out each time, so people who load later (Try again) can still be followed, one by one or all together.
@@ -129,7 +128,7 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
   const follow = async (person: PackPerson) => {
     setFollowing((current) => new Set(current).add(person.id));
     try {
-      await followActor(person.id);
+      await followAccount(person.id);
       setFollowed((current) => new Set(current).add(person.id));
       return true;
     } catch {
@@ -204,7 +203,7 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
           {pack.members.map(({ id }) => {
             const person = people.get(id);
             const isFollowed = followed.has(id);
-            const canFollow = person?.protocol === "ap" && !pack.viewer.isCurator;
+            const canFollow = person !== undefined && !pack.viewer.isCurator;
             return (
               <article key={id} className="bg-surface px-5 py-3.5">
                 <div className="flex items-start gap-3">
