@@ -29,11 +29,14 @@ export default function TodayDeck({ posts, onOpen }: TodayDeckProps)  {
 }
 
 function TodayCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
-  const [liked, setLiked] = useState(false)
-  const [reposted, setReposted] = useState(false)
-  const { saved, toggleSaved } = useSavedPost(post.id)
-  const img = post.images?.[0]
-  const reactions = post.reactions.reduce((n, [, count]) => n + count, 0)
+  // A live post's count already includes the viewer's own like.
+  const likedByYou = post.live?.likedByYou === true
+  const [liked, setLiked] = useState(likedByYou)
+  const [reposted, setReposted] = useState(post.live?.repostedByYou === true)
+  const { saved, toggleSaved } = useSavedPost(post.id, post)
+  const [imageFailed, setImageFailed] = useState(false)
+  const img = imageFailed ? undefined : post.images?.[0]
+  const reactions = post.reactions.reduce((n, [, count]) => n + count, 0) - (likedByYou ? 1 : 0)
 
   const action = (event: MouseEvent, run: () => void) => {
     event.stopPropagation()
@@ -43,25 +46,35 @@ function TodayCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
   return (
     <div
       onClick={onOpen}
-      className="flex h-[250px] w-[228px] cursor-pointer flex-none snap-start flex-col gap-2.5 rounded-[22px] border border-rule bg-chip p-[15px]"
+      className="flex h-[250px] w-[228px] cursor-pointer flex-none snap-start flex-col gap-2.5 rounded-[22px] border border-rule bg-bg p-[15px]"
     >
       <div className="flex items-center gap-[9px]">
-        <Avatar name={post.author.name} src={post.author.avatar} size={26} />
-        <span className="text-[11.5px] font-bold tracking-[-0.005em]">
-          {post.author.name}
-        </span>
+        <Avatar name={post.author.name} src={post.author.avatar} size={30} />
+        <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
+          <span className="max-w-full flex-none truncate text-[11.5px] font-bold tracking-[-0.005em]">
+            {post.author.name}
+          </span>
+          <span className="min-w-0 flex-[0_2_auto] truncate font-mono text-[11px] text-accent-ico">
+            {post.author.handle}
+          </span>
+        </div>
       </div>
-      <p
-        className={`min-h-0 flex-1 overflow-hidden font-serif tracking-[-0.005em] [text-wrap:pretty] ${
-          img ? "line-clamp-3 text-[16.5px] leading-[1.36]" : "line-clamp-6 text-[21px] leading-[1.32]"
-        }`}
-      >
-        {post.text}
-      </p>
+      {/* The clamp sits inside the stretching box: on the box itself, lines past the clamp still paint and get cut. */}
+      <div className={`min-h-0 flex-1 overflow-hidden ${img ? "" : "flex items-center"}`}>
+        <p
+          className={`w-full whitespace-pre-line font-serif [overflow-wrap:anywhere] [text-wrap:pretty] ${
+            img ? "line-clamp-2 text-[16.5px] leading-[1.36] tracking-[-0.005em]" : "line-clamp-5 text-[21px] leading-[1.32] tracking-[-0.012em]"
+          }`}
+        >
+          {post.text}
+        </p>
+      </div>
       {img && (
-        <div
-          className="h-[88px] flex-none overflow-hidden rounded-xl bg-surface bg-cover bg-center"
-          style={{ backgroundImage: `url(${img.src})` }}
+        <img
+          src={img.src}
+          alt={img.alt ?? ""}
+          onError={() => setImageFailed(true)}
+          className="h-[88px] w-full flex-none rounded-xl bg-chip object-cover"
         />
       )}
       <div className="relative mt-auto flex items-center justify-between border-t border-rule pt-2 text-ink2">
