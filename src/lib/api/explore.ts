@@ -1,4 +1,13 @@
 import { apiRequest } from "./client";
+import { sessionGeneration, toPosts } from "./feed";
+import type { Post } from "./types";
+
+/** The API's topic categories, in the order they are offered. */
+export const EXPLORE_CATEGORIES = {
+  news: "News", sports: "Sports", entertainment: "Entertainment", music: "Music", gaming: "Gaming", tech: "Tech",
+  science: "Science", arts: "Arts", life: "Life", nature: "Nature", business: "Business", "social-web": "Social web",
+} as const;
+export type ExploreCategory = keyof typeof EXPLORE_CATEGORIES;
 
 /** Someone the Explore page lists, on the fediverse or on Bluesky's network, without those the account blocks or mutes. */
 export type ExplorePerson = {
@@ -24,7 +33,11 @@ export type ExploreTrend = {
   networks: ("ap" | "at")[];
   /** relays: counted from every relay Paper reads. bluesky: Bluesky's own trends. */
   source: "relays" | "bluesky";
+  category: ExploreCategory | null;
 };
+
+/** A post that is popular now, on the networks it was seen on (both when it is bridged). */
+export type PopularPost = { post: Post; category: ExploreCategory | null; networks: ("ap" | "at")[] };
 
 const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
@@ -34,8 +47,21 @@ export async function searchPeople(q: string, signal?: AbortSignal): Promise<{ p
   return { people: list<ExplorePerson>(result.data), partial: result.partial === true };
 }
 
-export async function fetchTrends(signal?: AbortSignal): Promise<ExploreTrend[]> {
-  return list<ExploreTrend>((await apiRequest<{ data?: ExploreTrend[] }>("explore/trending?limit=10", { signal })).data);
+export async function fetchTrends(category: ExploreCategory | null, signal?: AbortSignal): Promise<ExploreTrend[]> {
+  const query = new URLSearchParams({ limit: "10", ...(category ? { category } : {}) });
+  return list<ExploreTrend>((await apiRequest<{ data?: ExploreTrend[] }>(`explore/trending?${query}`, { signal })).data);
+}
+
+/** Popular posts from the fediverse and Bluesky's network in one order, best first. */
+export async function fetchPopularPosts(category: ExploreCategory | null, signal?: AbortSignal): Promise<PopularPost[]> {
+  const query = new URLSearchParams({ limit: "20", ...(category ? { category } : {}) });
+  const askedIn = sessionGeneration();
+  const entries = list<{ item?: unknown; category?: ExploreCategory | null; networks?: unknown }>((await apiRequest<{ data?: unknown }>(`explore/popular?${query}`, { signal })).data);
+  const posts = toPosts(entries.map((entry) => entry?.item), askedIn);
+  return entries.flatMap((entry, index) => {
+    const post = posts[index];
+    return post ? [{ post, category: entry.category ?? null, networks: list<"ap" | "at">(entry.networks) }] : [];
+  });
 }
 
 export async function fetchSuggestedPeople(signal?: AbortSignal): Promise<ExplorePerson[]> {

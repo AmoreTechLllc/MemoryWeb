@@ -389,6 +389,16 @@ export async function fetchTagPage(tag: string, cursor = "start", signal?: Abort
   return { posts, nextCursor };
 }
 
+/** Posts from another route in the feed's item shape, mapped in place; null for one of an unknown shape. */
+export function toPosts(items: unknown[], askedIn: number): (Post | null)[] {
+  const posts = items.map(toPost);
+  if (askedIn === rememberedGeneration) remember(posts.filter((post): post is Post => post !== null));
+  return posts;
+}
+
+/** Taken before a request and passed to toPosts with its answer, so another account's answer is not remembered. */
+export const sessionGeneration = () => rememberedGeneration;
+
 export function toReply(post: Post): Reply {
   return {
     id: post.live?.uri ?? post.id,

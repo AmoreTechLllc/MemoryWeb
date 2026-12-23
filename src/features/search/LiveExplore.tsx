@@ -6,7 +6,7 @@ import PostCard from "../../components/PostCard";
 import { go } from "../../lib/nav";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { fetchSuggestedPeople, fetchTrends, searchPeople, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
+import { EXPLORE_CATEGORIES, fetchPopularPosts, fetchSuggestedPeople, fetchTrends, searchPeople, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
 import { fetchTagPage, markFeedsStale } from "../../lib/api/feed";
 import { fetchPackSuggestions, type PackSuggestion } from "../../lib/api/starterPacks";
 import type { Post } from "../../lib/api/types";
@@ -94,9 +94,10 @@ function PersonRow({ person }: { person: ExplorePerson }) {
 const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
 function trendDetail(trend: ExploreTrend) {
-  if (trend.source === "bluesky") return "Trending on Bluesky";
-  const where = trend.networks.length === 2 ? "Fediverse and Bluesky" : trend.networks[0] === "at" ? "Bluesky" : "Fediverse";
-  return trend.people === null ? where : `${compact.format(trend.people)} ${trend.people === 1 ? "person" : "people"} today · ${where}`;
+  const where = trend.source === "bluesky" ? "Trending on Bluesky"
+    : trend.networks.length === 2 ? "Fediverse and Bluesky" : trend.networks[0] === "at" ? "Bluesky" : "Fediverse";
+  const people = trend.source === "bluesky" || trend.people === null ? null : `${compact.format(trend.people)} ${trend.people === 1 ? "person" : "people"} today`;
+  return [trend.category && EXPLORE_CATEGORIES[trend.category], people, where].filter(Boolean).join(" · ");
 }
 
 function TagPosts({ tag }: { tag: string }) {
@@ -147,27 +148,60 @@ function SearchResults({ query, onQuery }: { query: string; onQuery: (query: str
   );
 }
 
+function CategoryChips({ picked, onPick }: { picked: ExploreCategory | null; onPick: (category: ExploreCategory | null) => void }) {
+  const options: [ExploreCategory | null, string][] = [[null, "All"], ...(Object.entries(EXPLORE_CATEGORIES) as [ExploreCategory, string][])];
+  return (
+    <div role="group" aria-label="Category" className="no-scrollbar mb-4 flex gap-2 overflow-x-auto px-4">
+      {options.map(([id, label]) => (
+        <button key={label} type="button" aria-pressed={picked === id} onClick={() => onPick(id)} className={`min-h-[36px] flex-none whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold ${picked === id ? "border-ink bg-ink text-bg" : "border-rule bg-surface text-ink"}`}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+const FIRST_POPULAR = 5;
+
+function PopularPosts({ category }: { category: ExploreCategory | null }) {
+  const popular = useLoaded(`popular:${category ?? ""}`, (signal) => fetchPopularPosts(category, signal));
+  const [all, setAll] = useState(false);
+  const posts = (popular.value ?? [])
+    .map((entry) => ({ ...entry, filter: matchedKeywordFilter(entry.post, "Discover") }))
+    .filter(({ filter }) => filter?.action !== "drop");
+  return (
+    <section className="pt-5">
+      <h2 className={`px-5 pb-2 ${HEADING}`}>Popular</h2>
+      {posts.length > 0
+        ? <div className="flex flex-col gap-px border-y border-rule bg-rule">{posts.slice(0, all ? undefined : FIRST_POPULAR).map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/>)}</div>
+        : <div className="px-4"><div className={LIST}>{popular.error ? <Note onRetry={popular.retry}>{popular.error}</Note> : <Note>{popular.value ? "No popular posts here yet." : "Loading popular posts…"}</Note>}</div></div>}
+      {!all && posts.length > FIRST_POPULAR && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more</button></div>}
+    </section>
+  );
+}
+
 function Browse({ onQuery }: { onQuery: (query: string) => void }) {
-  const trends = useLoaded("trends", fetchTrends);
+  const [category, setCategory] = useState<ExploreCategory | null>(null);
+  const trends = useLoaded(`trends:${category ?? ""}`, (signal) => fetchTrends(category, signal));
   const people = useLoaded("suggested", fetchSuggestedPeople);
   const packs = useLoaded<PackSuggestion[]>("packs", () => fetchPackSuggestions());
   return (
     <>
+      <CategoryChips picked={category} onPick={setCategory}/>
       <section className="px-4">
         <h2 className={`px-1 pb-2 ${HEADING}`}>Trending</h2>
         <div className={LIST}>
           {trends.error ? <Note onRetry={trends.retry}>{trends.error}</Note>
             : !trends.value ? <Note>Loading trends…</Note>
             : trends.value.length ? trends.value.map((trend, index) => (
-              <button key={`${trend.source}:${trend.name}`} type="button" onClick={() => onQuery(trend.tag ? `#${trend.tag}` : trend.name)} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 text-left last:border-0">
+              <button key={`${trend.source}:${trend.name}`} type="button" onClick={() => onQuery(trend.tag ? `#${trend.tag}` : trend.name)} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
                 <span className="w-[22px] shrink-0 font-mono text-[13px] text-ink2">{index + 1}</span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block truncate text-[13px] text-ink2">{trendDetail(trend)}</span></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block text-[13px] leading-[1.35] text-ink2">{trendDetail(trend)}</span></span>
                 {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{compact.format(trend.posts)} {trend.posts === 1 ? "post" : "posts"}</span>}
               </button>
             ))
-            : <Note>Nothing is trending yet.</Note>}
+            : <Note>{category ? `Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : "Nothing is trending yet."}</Note>}
         </div>
       </section>
+      <PopularPosts key={category ?? "all"} category={category}/>
       <section className="px-4 pt-5">
         <h2 className={`px-1 pb-2 ${HEADING}`}>Suggested for you</h2>
         <div className={LIST}>
@@ -193,7 +227,8 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
 }
 
 /**
- * Explore for a signed-in account: trending, suggested people and starter packs, and search. People come from the
+ * Explore for a signed-in account: trending topics and popular posts by category, suggested people and starter
+ * packs, and search. People come from the
  * whole fediverse and Bluesky's network; posts are found by hashtag, among those that reached Memory.
  */
 export default function LiveExplore({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
