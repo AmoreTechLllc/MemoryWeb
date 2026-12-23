@@ -338,6 +338,11 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 <Icon name="bell" size={18} filled={bellOn} />
               </button>
             )}
+            {!blocked && !profile.isSelf && profile.uri && (
+              <button type="button" aria-label={`Message ${profile.name || profile.handle}`} onClick={() => go(`/messages/?${new URLSearchParams({ with: profile.uri! })}`)} className="grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink">
+                <Icon name="chat-teardrop-dots" size={18} />
+              </button>
+            )}
             {blocked ? (
               <button type="button" disabled={moderating} onClick={() => void setModerated("block", false)} className="flex h-[38px] items-center gap-1.5 rounded-full bg-chip px-4 text-[14px] font-semibold text-ink disabled:opacity-60">
                 <Icon name="prohibit" size={15} />Unblock

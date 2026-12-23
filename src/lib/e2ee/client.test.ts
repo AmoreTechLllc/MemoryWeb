@@ -167,6 +167,28 @@ describe("encrypted Chat on the device", () => {
     await second.as(() => second.chat.unlock(recovered));
     expect(await second.as(() => second.chat.status())).toMatchObject({ state: "ready" });
     expect(pod(ALICE).keyPackages.length).toBe(18);
+
+    // Alice's first device adds her new device to the conversation; Bob follows the commit.
+    expect(await alice.as(() => alice.chat.addOwnClients())).toBe(1);
+    await bob.as(() => bob.chat.sync());
+    const secondEvents: Json[] = [];
+    second.chat.on(e => secondEvents.push(e as Json));
+    await second.as(() => second.chat.sync());
+    expect(secondEvents.find(e => e.type === "joined")).toMatchObject({ groupId, inviter: ALICE });
+    // Adding again finds nothing new.
+    expect(await alice.as(() => alice.chat.addOwnClients())).toBe(0);
+    await bob.as(() => bob.chat.send(groupId, { type: "Create", object: { type: "Note", content: "to both" } }));
+    await second.as(() => second.chat.sync());
+    await alice.as(() => alice.chat.sync());
+    expect(secondEvents.filter(e => e.type === "message")).toHaveLength(1);
+    expect(aliceEvents.filter(e => e.type === "message")).toHaveLength(2);
+
+    // Bob leaves; Alice's lowest-leaf client commits it, and her other device follows.
+    await bob.as(() => bob.chat.leave(groupId));
+    await alice.as(() => alice.chat.sync());
+    await second.as(() => second.chat.sync());
+    expect(alice.chat.members(groupId).map(m => m.identity)).toEqual([ALICE, ALICE]);
+    expect(second.chat.members(groupId).map(m => m.identity)).toEqual([ALICE, ALICE]);
   });
 
   it("refuses a conversation with someone who publishes no KeyPackages", async () => {
@@ -180,5 +202,50 @@ describe("encrypted Chat on the device", () => {
     await alice.as(() => alice.chat.setUp());
     const other = await device(ALICE);
     await expect(other.as(() => other.chat.setUp())).rejects.toThrow("ALREADY_SET_UP");
+  });
+});
+
+describe("history copies", () => {
+  it("are sealed on the Pod and read back whole on another device, and merged on a conflict", async () => {
+    const alice = await device(ALICE);
+    const rk = await alice.as(() => alice.chat.setUp());
+    const { HistoryVault } = await import("./history");
+    const { recoveryKeyId } = await import("./keys");
+    const keyId = await recoveryKeyId(rk);
+    const one = new HistoryVault();
+    await one.init(rk, keyId);
+    const convo = { groupId: "g1", members: [ALICE, BOB], accepted: true, updatedAt: "2026-12-23T10:00:00Z", messages: [{ id: "m1", sender: BOB, text: "secret", at: "2026-12-23T09:00:00Z" }] };
+    await alice.as(() => one.write(convo));
+    const stored = [...pod(ALICE).vault.values()].find(i => i.kind === "history")!;
+    expect(String(stored.ciphertext)).not.toContain("secret");
+    const two = new HistoryVault();
+    await two.init(rk, keyId);
+    const read = await alice.as(() => two.readAll());
+    expect(read).toHaveLength(1);
+    expect(read[0].messages[0].text).toBe("secret");
+    // The first device writes again from an older version: the second one's change is merged, not lost.
+    await alice.as(() => two.write({ ...convo, messages: [...convo.messages, { id: "m2", sender: ALICE, text: "reply", at: "2026-12-23T09:01:00Z" }], updatedAt: "2026-12-23T10:01:00Z" }));
+    const merged = await alice.as(() => one.write({ ...convo, readAt: "2026-12-23T09:01:00Z", updatedAt: "2026-12-23T10:02:00Z" }));
+    expect(merged.messages.map(m => m.id)).toEqual(["m1", "m2"]);
+  });
+
+  it("merges two devices' copies of a conversation by message id", async () => {
+    const { mergeConversation } = await import("./history");
+    const base = { groupId: "g", members: [ALICE, BOB], accepted: false, updatedAt: "2026-12-23T10:00:00Z" };
+    const a = { ...base, messages: [{ id: "1", sender: BOB, text: "hi", at: "2026-12-23T09:00:00Z" }], readAt: "2026-12-23T09:00:00Z" };
+    const b = { ...base, accepted: true, updatedAt: "2026-12-23T11:00:00Z", messages: [{ id: "2", sender: ALICE, text: "hey", at: "2026-12-23T09:05:00Z" }, { id: "1", sender: BOB, text: "hi", at: "2026-12-23T09:00:00Z" }] };
+    const merged = mergeConversation(a, b);
+    expect(merged.messages.map(m => m.id)).toEqual(["1", "2"]);
+    expect(merged.accepted).toBe(true);
+    expect(merged.readAt).toBe("2026-12-23T09:00:00Z");
+  });
+
+  it("keeps a conversation's copy small enough for one vault item", async () => {
+    const { mergeConversation } = await import("./history");
+    const long = "漢".repeat(4000);
+    const messages = Array.from({ length: 400 }, (_, i) => ({ id: String(i), sender: BOB, text: long, at: `2026-12-23T09:${String(i % 60).padStart(2, "0")}:00Z` }));
+    const kept = mergeConversation(undefined, { groupId: "g", members: [ALICE, BOB], accepted: true, updatedAt: "2026-12-23T10:00:00Z", messages });
+    expect(new TextEncoder().encode(JSON.stringify(kept)).length).toBeLessThanOrEqual(180_000);
+    expect(kept.messages.length).toBeGreaterThan(0);
   });
 });
