@@ -169,7 +169,7 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
     .filter(({ filter }) => filter?.action !== "drop");
   return (
     <section className="pt-5">
-      <h2 className={`px-5 pb-2 ${HEADING}`}>Popular</h2>
+      <h2 className={`px-5 pb-2 ${HEADING}`}>Popular posts</h2>
       {posts.length > 0
         ? <div className="flex flex-col gap-px border-y border-rule bg-rule">{posts.slice(0, all ? undefined : FIRST_POPULAR).map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/>)}</div>
         : <div className="px-4"><div className={LIST}>{popular.error ? <Note onRetry={popular.retry}>{popular.error}</Note> : <Note>{popular.value ? "No popular posts here yet." : "Loading popular posts…"}</Note>}</div></div>}
@@ -178,9 +178,23 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
   );
 }
 
+function TrendRow({ trend, place, onQuery }: { trend: ExploreTrend; place?: number; onQuery: (query: string) => void }) {
+  return (
+    <button type="button" onClick={() => onQuery(trend.tag ? `#${trend.tag}` : trend.name)} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
+      {place !== undefined && <span className="w-[22px] shrink-0 font-mono text-[13px] text-ink2">{place}</span>}
+      <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block text-[13px] leading-[1.35] text-ink2">{trendDetail(trend)}</span></span>
+      {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{compact.format(trend.posts)} {trend.posts === 1 ? "post" : "posts"}</span>}
+    </button>
+  );
+}
+
 function Browse({ onQuery }: { onQuery: (query: string) => void }) {
   const [category, setCategory] = useState<ExploreCategory | null>(null);
-  const trends = useLoaded(`trends:${category ?? ""}`, (signal) => fetchTrends(category, signal));
+  const trends = useLoaded(`trends:${category ?? ""}`, (signal) => fetchTrends("trending", category, signal));
+  const tags = useLoaded(`tags:${category ?? ""}`, (signal) => fetchTrends("popular-tags", category, signal));
+  // What is trending is listed there; the rest is what people use as much as ever.
+  const rising = new Set(trends.value?.map((trend) => trend.name.toLocaleLowerCase()));
+  const busy = tags.value?.filter((trend) => !rising.has(trend.name.toLocaleLowerCase())).slice(0, 5) ?? null;
   const people = useLoaded("suggested", fetchSuggestedPeople);
   const packs = useLoaded<PackSuggestion[]>("packs", () => fetchPackSuggestions());
   return (
@@ -191,16 +205,18 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
         <div className={LIST}>
           {trends.error ? <Note onRetry={trends.retry}>{trends.error}</Note>
             : !trends.value ? <Note>Loading trends…</Note>
-            : trends.value.length ? trends.value.map((trend, index) => (
-              <button key={`${trend.source}:${trend.name}`} type="button" onClick={() => onQuery(trend.tag ? `#${trend.tag}` : trend.name)} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
-                <span className="w-[22px] shrink-0 font-mono text-[13px] text-ink2">{index + 1}</span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block text-[13px] leading-[1.35] text-ink2">{trendDetail(trend)}</span></span>
-                {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{compact.format(trend.posts)} {trend.posts === 1 ? "post" : "posts"}</span>}
-              </button>
-            ))
+            : trends.value.length ? trends.value.map((trend, index) => <TrendRow key={`${trend.source}:${trend.name}`} trend={trend} place={index + 1} onQuery={onQuery}/>)
             : <Note>{category ? `Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : "Nothing is trending yet."}</Note>}
         </div>
       </section>
+      {(tags.error || busy === null || busy.length > 0) && <section className="px-4 pt-5">
+        <h2 className={`px-1 pb-2 ${HEADING}`}>Popular hashtags</h2>
+        <div className={LIST}>
+          {tags.error ? <Note onRetry={tags.retry}>{tags.error}</Note>
+            : !busy ? <Note>Loading hashtags…</Note>
+            : busy.map((trend) => <TrendRow key={trend.name} trend={trend} onQuery={onQuery}/>)}
+        </div>
+      </section>}
       <PopularPosts key={category ?? "all"} category={category}/>
       <section className="px-4 pt-5">
         <h2 className={`px-1 pb-2 ${HEADING}`}>Suggested for you</h2>
@@ -227,9 +243,8 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
 }
 
 /**
- * Explore for a signed-in account: trending topics and popular posts by category, suggested people and starter
- * packs, and search. People come from the
- * whole fediverse and Bluesky's network; posts are found by hashtag, among those that reached Memory.
+ * Explore for a signed-in account: trending topics, popular hashtags and popular posts by
+ * category, suggested people and starter packs, and search. People come from the whole fediverse and Bluesky's network; posts are found by hashtag, among those that reached Memory.
  */
 export default function LiveExplore({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
   const typed = query.trim().replace(/\s+/g, " ").slice(0, 100);
