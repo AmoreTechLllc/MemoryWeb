@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { apiRequest, apiStream } from "./client";
 import { readApiSession, subscribeToSession, useSignedInUserId } from "./session";
+import { hasNotificationHideFilters, notificationFilterOf } from "../keywordFilters";
 
 /** What Activity shows, from the notification list the account's Pod keeps for both protocols. */
 export type ActivityKind = "react" | "reply" | "follow" | "accepted" | "quote" | "repost" | "mention" | "post";
@@ -43,7 +44,17 @@ export async function fetchActivity(maxId?: string | null): Promise<ActivityPage
 
 export async function fetchUnreadActivity(): Promise<{ count: number; more: boolean }> {
   const result = await apiRequest<{ data: { count: number; more: boolean } }>("activity/unread");
-  return { count: Number(result.data?.count) || 0, more: result.data?.more === true };
+  const counted = { count: Number(result.data?.count) || 0, more: result.data?.more === true };
+  if (counted.count === 0 || !hasNotificationHideFilters()) return counted;
+  // The Pod counts what the account's private filters hide (it can't read them), so what Activity leaves out of
+  // its first page comes off here, the way Activity shows it.
+  try {
+    const page = await fetchActivity();
+    const hidden = page.items.reduce((sum, item) => sum + (notificationFilterOf(item.text)?.hide ? item.unreadCount : 0), 0);
+    return { ...counted, count: Math.max(0, counted.count - hidden) };
+  } catch {
+    return counted;
+  }
 }
 
 /** Marks read everything up to this notification (or the newest), on every device: the Pod keeps one marker. */

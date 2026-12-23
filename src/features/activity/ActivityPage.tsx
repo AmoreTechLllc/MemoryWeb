@@ -10,6 +10,8 @@ import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import { ACTIVITY_CHANGED_EVENT, fetchActivity, markActivityRead, type ActivityKind, type LiveActivityItem } from "../../lib/api/activity";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { notificationFilterOf } from "../../lib/keywordFilters";
 
 type Section = "Today" | "This week" | "Earlier";
 type Person = { name: string; handle: string | null; src?: string };
@@ -316,7 +318,16 @@ export default function ActivityPage() {
   } catch { /* Unconfigured alert preferences leave the activity list unchanged. */ }
 
   const now = new Date();
-  const rows: ActivityRow[] = live ? state.items.map((item) => liveRow(item, now)) : activityItems.map(sampleRow);
+  // The account's keyword filters, applied here on the device (the Pod can't read private ones): a hide filter
+  // leaves someone's words out, any other puts them behind a warning.
+  useKeywordFiltersVersion();
+  const rows: ActivityRow[] = live
+    ? state.items.flatMap((item) => {
+      const match = notificationFilterOf(item.text);
+      if (match?.hide) return [];
+      return [liveRow(match && !item.warning ? { ...item, warning: match.title } : item, now)];
+    })
+    : activityItems.map(sampleRow);
   // People whose alerts are turned off in Settings are left out of their rows.
   const visibleRows = rows.map((row) => ({
     ...row,
