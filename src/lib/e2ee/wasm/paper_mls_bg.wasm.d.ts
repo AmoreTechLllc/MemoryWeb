@@ -1,0 +1,31 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_mlsclient_free: (a: number, b: number) => void;
+export const mlsclient_addMembers: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const mlsclient_clearPending: (a: number, b: number, c: number) => [number, number];
+export const mlsclient_create: (a: number, b: number) => [number, number, number];
+export const mlsclient_createGroup: (a: number, b: number, c: number) => [number, number, number, number];
+export const mlsclient_encrypt: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const mlsclient_forgetGroup: (a: number, b: number, c: number) => [number, number];
+export const mlsclient_forgetKeyPackage: (a: number, b: number, c: number) => [number, number];
+export const mlsclient_identity: (a: number) => [number, number];
+export const mlsclient_inspectKeyPackage: (a: number, b: number, c: number) => [number, number, number, number];
+export const mlsclient_keyPackage: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+export const mlsclient_leave: (a: number, b: number, c: number) => [number, number, number, number];
+export const mlsclient_members: (a: number, b: number, c: number) => [number, number, number, number];
+export const mlsclient_mergePending: (a: number, b: number, c: number) => [number, number, number, number];
+export const mlsclient_process: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const mlsclient_removeMembers: (a: number, b: number, c: number, d: number, e: number) => [number, number, number, number];
+export const mlsclient_restore: (a: number, b: number) => [number, number, number];
+export const mlsclient_snapshot: (a: number) => [number, number, number, number];
+export const supportedSuites: () => [number, number];
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __wbindgen_exn_store: (a: number) => void;
+export const __externref_table_alloc: () => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __externref_drop_slice: (a: number, b: number) => void;
+export const __externref_table_dealloc: (a: number) => void;
+export const __wbindgen_start: () => void;
