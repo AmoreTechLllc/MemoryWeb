@@ -81,7 +81,7 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
     // The feed carries the account's handle (or its DID while the handle is unresolved), not a display name.
     const handle = name && !name.startsWith("did:") ? name.replace(/^@/, "") : "";
     const did = webId || name;
-    return { name: handle || shortDid(did) || "Bluesky account", handle: handle ? `@${handle}` : shortDid(did), avatar };
+    return { id: did.startsWith("did:") ? did : undefined, name: handle || shortDid(did) || "Bluesky account", handle: handle ? `@${handle}` : shortDid(did), avatar };
   }
 
   let username = "";
@@ -96,7 +96,7 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
   const domain = hostOf(str(item.authorProviderEndpoint)) || host;
   const handle = username && domain ? `@${username}@${domain}` : username ? `@${username}` : domain;
   const display = name && name !== webId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) ? name : username || domain || "Unknown account";
-  return { name: display, handle, avatar };
+  return { id: webId.startsWith("https://") ? webId : undefined, name: display, handle, avatar };
 }
 
 /**
@@ -360,6 +360,19 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   const items = Array.isArray(result?.items) ? result.items : [];
   const posts = items.map(toPost).filter((post): post is Post => post !== null);
   if (askedIn === rememberedGeneration) remember(posts);
+  const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
+  return { posts, nextCursor };
+}
+
+/** One account's posts that Memory has, newest first: its fediverse address and/or its Bluesky DID. */
+export async function fetchAuthorPage(author: { uri: string | null; did: string | null }, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
+  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), context: "account" });
+  if (author.uri) query.set("authorUri", author.uri);
+  if (author.did) query.set("authorDid", author.did);
+  const result = record(await apiRequest<unknown>(`at/feed?${query.toString()}`, { signal }));
+  const items = Array.isArray(result?.items) ? result.items : [];
+  const posts = items.map(toPost).filter((post): post is Post => post !== null);
+  remember(posts);
   const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
   return { posts, nextCursor };
 }

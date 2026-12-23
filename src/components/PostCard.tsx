@@ -8,6 +8,7 @@ import type { Post } from "../lib/api/types";
 import { useSavedPost } from "../lib/savedPosts";
 import { useSettingEnabled } from "../lib/settings";
 import { go } from "../lib/nav";
+import { personPath } from "../lib/api/accounts";
 import { matchedKeywordFilter, type KeywordFilter } from "../lib/keywordFilters";
 import { blursAuthor, moderationView, revealState } from "../lib/moderationView";
 import { HideAgain, HideMediaAgain, LabelChip, LabelCover, LabelMediaVeil, LabelWhySheet, SpoilerBody } from "./ContentLabels";
@@ -210,14 +211,26 @@ export default function PostCard({
       )}
 
       <div className="flex items-center gap-[10px] px-5 pt-[14px]">
-        <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
-          <Avatar name={post.author.name} src={post.author.avatar} size={34} />
-        </span>
+        {post.author.id ? (
+          <button type="button" aria-label={`Open ${post.author.name}'s profile`} onClick={() => go(personPath(post.author.id!))} className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
+            <Avatar name={post.author.name} src={post.author.avatar} size={34} />
+          </button>
+        ) : (
+          <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
+            <Avatar name={post.author.name} src={post.author.avatar} size={34} />
+          </span>
+        )}
         <div className="flex min-w-0 flex-1 items-baseline gap-[5px]">
           <span className="flex min-w-0 max-w-full flex-[0_1_auto] items-baseline gap-[5px]">
-            <span className="min-w-0 flex-[0_1_auto] truncate text-[13px] font-bold tracking-[-0.005em] text-ink">
-              {post.author.name}
-            </span>
+            {post.author.id ? (
+              <button type="button" onClick={() => go(personPath(post.author.id!))} className="min-w-0 flex-[0_1_auto] truncate text-left text-[13px] font-bold tracking-[-0.005em] text-ink">
+                {post.author.name}
+              </button>
+            ) : (
+              <span className="min-w-0 flex-[0_1_auto] truncate text-[13px] font-bold tracking-[-0.005em] text-ink">
+                {post.author.name}
+              </span>
+            )}
             {post.author.verified && (
               <Icon
                 name="verified"

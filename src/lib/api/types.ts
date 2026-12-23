@@ -21,6 +21,8 @@ export type MemoryApiError = {
 };
 
 export type Author = {
+  /** Their actor URI (fediverse) or DID (Bluesky): where their profile opens. */
+  id?: string
   name: string
   handle: string
   avatar?: string
