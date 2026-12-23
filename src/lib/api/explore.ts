@@ -21,6 +21,8 @@ export type ExplorePerson = {
   avatarUrl: string | null;
   note: string | null;
   following: boolean;
+  /** On suggestions: how many people you follow follow this account, when known. */
+  followedByCount?: number;
 };
 
 export type ExploreTrend = {
