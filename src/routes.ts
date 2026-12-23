@@ -9,6 +9,7 @@ import RequestsPage from "./features/activity/RequestsPage";
 import MessagesPage from "./features/messages/MessagesPage";
 import ComposePage from "./features/composer/ComposePage";
 import ProfilePage from "./features/profile/ProfilePage";
+import PersonPage from "./features/profile/PersonPage";
 import { ConnectionsPage, LabelersPage, ListsPage, SettingsPage } from "./features/more/MorePages";
 import { PacksPage } from "./features/packs/PacksPage";
 import KeywordFiltersPage from "./features/more/KeywordFiltersPage";
@@ -25,6 +26,7 @@ const routes: Router.RouteParameters[] = [
   { path: "/messages/", component: MessagesPage },
   { path: "/profile/", component: ProfilePage },
   { path: "/activity/profile/", component: ProfilePage },
+  { path: "/person/", component: PersonPage },
   { path: "/activity/post/:id/", component: ThreadPage },
   { path: "/post/:id/", component: ThreadPage },
   { path: "/thread/", component: ThreadPage },
