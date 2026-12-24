@@ -5,6 +5,7 @@ import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
 import { fetchAccount, type AccountProfile } from "../../lib/api/accounts";
 import { searchPeople, type ExplorePerson } from "../../lib/api/explore";
+import { withOriginals } from "../../lib/api/bridged";
 import { useSignedInUserId } from "../../lib/api/session";
 import {
   acceptRequest,
@@ -415,6 +416,7 @@ function ConversationView({ conversation, self, title, known, request, onBack, o
   );
 }
 
+
 function NewMessage({ onCancel, onStart, onStartGroup, onJoin }: { onCancel: () => void; onStart: (actors: string[], label: string) => void; onStartGroup: (name: string, dids: string[]) => Promise<void>; onJoin: () => void }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<ExplorePerson[]>([]);
@@ -426,7 +428,8 @@ function NewMessage({ onCancel, onStart, onStartGroup, onJoin }: { onCancel: () 
     const controller = new AbortController();
     const t = setTimeout(() => {
       searchPeople(term, controller.signal)
-        .then(r => setResults(r.people.filter(p => !!p.actorUri || !!p.did)))
+        .then(r => withOriginals(r.people.filter(p => !!p.actorUri || !!p.did), controller.signal))
+        .then(people => { if (!controller.signal.aborted) setResults(people); })
         .catch(() => undefined);
     }, 250);
     return () => {
