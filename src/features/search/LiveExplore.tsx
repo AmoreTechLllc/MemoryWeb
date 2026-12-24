@@ -6,13 +6,17 @@ import PostCard from "../../components/PostCard";
 import { go } from "../../lib/nav";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { EXPLORE_CATEGORIES, fetchPopularPosts, fetchSuggestedPeople, fetchTrends, searchPeople, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
+import { EXPLORE_CATEGORIES, searchPeople, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
 import { fetchTagPage, markFeedsStale } from "../../lib/api/feed";
-import { fetchPackSuggestions, type PackSuggestion } from "../../lib/api/starterPacks";
+import { exploreLoads } from "../../lib/api/exploreLoads";
+import { loadKept, peekKept, prefetchKept } from "../../lib/api/kept";
 import type { Post } from "../../lib/api/types";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 
 const TYPING_PAUSE_MS = 350;
+/** Fewer posts than this don't fill a screen: Memory is taking more in, so they are asked for once more after a moment. */
+const FIRST_SCREEN = 5;
+const LOOK_AGAIN_MS = 6000;
 const HEADING = "font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2";
 const LIST = "overflow-hidden rounded-[14px] border border-rule bg-surface";
 
@@ -46,6 +50,47 @@ function useLoaded<T>(key: string | null, load: (signal: AbortSignal) => Promise
   }, [askedKey]);
   const current = loaded && loaded.key === askedKey ? loaded : null;
   return { value: current?.value ?? null, error: current?.error ?? null, retry: () => setAttempt((count) => count + 1) };
+}
+
+/**
+ * As useLoaded, for what Explore keeps: shown at once when it was loaded before. When that is a while ago it is asked
+ * for again without changing what is on screen: the answer is in `newer`, and is what the next visit shows.
+ */
+function useKept<T>({ key, load }: { key: string; load: () => Promise<T> }) {
+  const [attempt, setAttempt] = useState(0);
+  const askedKey = `${key}|${attempt}`;
+  const [state, setState] = useState<Loaded<T> & { newer: T | null } | null>(null);
+  let current = state?.key === askedKey ? state : null;
+  if (!current) {
+    const before = peekKept<T>(key);
+    if (before) {
+      current = { key: askedKey, value: before.value, error: null, newer: null };
+      setState(current);
+    }
+  }
+  useEffect(() => {
+    if (peekKept(key)?.fresh) return;
+    let left = false;
+    loadKept(key, load)
+      .then((value) => {
+        if (!left) setState((shown) => (shown?.key === askedKey && shown.value !== null ? { ...shown, newer: value } : { key: askedKey, value, error: null, newer: null }));
+      })
+      .catch((error: unknown) => {
+        // What is shown stays when only the newer answer failed.
+        if (!left) setState((shown) => (shown?.key === askedKey && shown.value !== null ? shown : { key: askedKey, value: null, error: errorText(error), newer: null }));
+      });
+    return () => { left = true; };
+    // What load reads is all in the key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [askedKey]);
+  return {
+    value: current?.value ?? null,
+    error: current?.error ?? null,
+    newer: current?.newer ?? null,
+    retry: () => setAttempt((count) => count + 1),
+    showNewer: () => setState((shown) => (shown?.newer ? { ...shown, value: shown.newer, newer: null } : shown)),
+    offer: (value: T) => setState((shown) => (shown?.key === askedKey ? { ...shown, newer: value } : shown)),
+  };
 }
 
 function Note({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {
@@ -103,8 +148,21 @@ function trendDetail(trend: ExploreTrend) {
 }
 
 function TagPosts({ tag }: { tag: string }) {
-  const first = useLoaded(tag, (signal) => fetchTagPage(tag, "start", signal));
+  const first = useKept(exploreLoads.tag(tag));
   const [more, setMore] = useState<{ posts: Post[]; cursor: string | null; busy: boolean; failed: boolean }>({ posts: [], cursor: null, busy: false, failed: false });
+  const thin = first.value !== null && first.value.posts.length < FIRST_SCREEN;
+  const { offer } = first;
+  useEffect(() => {
+    if (!thin) return;
+    let left = false;
+    const timer = window.setTimeout(() => {
+      const { key, load } = exploreLoads.tag(tag);
+      loadKept(key, load).then((page) => { if (!left) offer(page); }).catch(() => undefined);
+    }, LOOK_AGAIN_MS);
+    return () => { left = true; window.clearTimeout(timer); };
+    // Once per opening; offer only sets state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [thin, tag]);
   const cursor = more.posts.length ? more.cursor : first.value?.nextCursor ?? null;
   const loadMore = async () => {
     if (!cursor || more.busy) return;
@@ -116,6 +174,14 @@ function TagPosts({ tag }: { tag: string }) {
       setMore((state) => ({ ...state, busy: false, failed: true }));
     }
   };
+  const shown = new Set([...(first.value?.posts ?? []), ...more.posts].map((post) => post.id));
+  const arrived = (first.newer?.posts ?? []).filter((post) => !shown.has(post.id) && matchedKeywordFilter(post, "Search results")?.action !== "drop").length;
+  const showArrived = () => {
+    setMore({ posts: [], cursor: null, busy: false, failed: false });
+    first.showNewer();
+  };
+  // With nothing on screen to move, what arrived is shown without asking.
+  if (arrived > 0 && first.value?.posts.length === 0) first.showNewer();
   const seen = new Set<string>();
   const posts = [...(first.value?.posts ?? []), ...more.posts]
     .filter((post) => !seen.has(post.id) && Boolean(seen.add(post.id)))
@@ -124,6 +190,7 @@ function TagPosts({ tag }: { tag: string }) {
   return (
     <section>
       <h2 className={`px-5 pb-2 ${HEADING}`}>Posts tagged #{tag}</h2>
+      {arrived > 0 && <div role="status" className="pb-3 text-center"><button type="button" onClick={showArrived} className="min-h-[36px] rounded-full border border-rule bg-surface px-4 text-[13px] font-semibold text-accent">Show {arrived} new {arrived === 1 ? "post" : "posts"}</button></div>}
       {posts.length > 0
         ? <div className="flex flex-col gap-px border-y border-rule bg-rule">{posts.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/>)}</div>
         : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? "No recent public posts with this tag were found." : "Finding posts on both networks…"}</Note>}</div>}
@@ -164,7 +231,7 @@ function CategoryChips({ picked, onPick }: { picked: ExploreCategory | null; onP
 const FIRST_POPULAR = 5;
 
 function PopularPosts({ category }: { category: ExploreCategory | null }) {
-  const popular = useLoaded(`popular:${category ?? ""}`, (signal) => fetchPopularPosts(category, signal));
+  const popular = useKept(exploreLoads.popularPosts(category));
   const [all, setAll] = useState(false);
   const posts = (popular.value ?? [])
     .map((entry) => ({ ...entry, filter: matchedKeywordFilter(entry.post, "Discover") }))
@@ -182,7 +249,7 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
 
 function TrendRow({ trend, place, onQuery }: { trend: ExploreTrend; place?: number; onQuery: (query: string) => void }) {
   return (
-    <button type="button" onClick={() => onQuery(trend.tag ? `#${trend.tag}` : trend.name)} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
+    <button type="button" onPointerDown={() => trend.tag && prefetchKept([exploreLoads.tag(trend.tag)])} onClick={() => onQuery(trend.tag ? `#${trend.tag}` : trend.name)} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
       {place !== undefined && <span className="w-[22px] shrink-0 font-mono text-[13px] text-ink2">{place}</span>}
       <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block text-[13px] leading-[1.35] text-ink2">{trendDetail(trend)}</span></span>
       {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{compact.format(trend.posts)} {trend.posts === 1 ? "post" : "posts"}</span>}
@@ -192,13 +259,18 @@ function TrendRow({ trend, place, onQuery }: { trend: ExploreTrend; place?: numb
 
 function Browse({ onQuery }: { onQuery: (query: string) => void }) {
   const [category, setCategory] = useState<ExploreCategory | null>(null);
-  const trends = useLoaded(`trends:${category ?? ""}`, (signal) => fetchTrends("trending", category, signal));
-  const tags = useLoaded(`tags:${category ?? ""}`, (signal) => fetchTrends("popular-tags", category, signal));
+  const trends = useKept(exploreLoads.trends(category));
+  const tags = useKept(exploreLoads.popularTags(category));
   // What is trending is listed there; the rest is what people use as much as ever.
   const rising = new Set(trends.value?.map((trend) => trend.name.toLocaleLowerCase()));
   const busy = tags.value?.filter((trend) => !rising.has(trend.name.toLocaleLowerCase())).slice(0, 5) ?? null;
-  const people = useLoaded("suggested", fetchSuggestedPeople);
-  const packs = useLoaded<PackSuggestion[]>("packs", () => fetchPackSuggestions());
+  const people = useKept(exploreLoads.suggested());
+  const packs = useKept(exploreLoads.packs());
+  // The posts of what is listed are loaded ahead, a few at a time from the top, so a tapped hashtag opens to them.
+  const ahead = [...(trends.value ?? []), ...(busy ?? [])].flatMap(({ tag }) => (tag ? [tag] : [])).join(" ");
+  useEffect(() => {
+    if (ahead) prefetchKept(ahead.split(" ").map((tag) => exploreLoads.tag(tag)));
+  }, [ahead]);
   return (
     <>
       <CategoryChips picked={category} onPick={setCategory}/>
@@ -244,21 +316,28 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
   );
 }
 
+const asTyped = (query: string) => query.trim().replace(/\s+/g, " ").slice(0, 100);
+
 /**
  * Explore for a signed-in account: trending topics, popular hashtags and popular posts by
  * category, suggested people and starter packs, and search. People come from the whole fediverse and Bluesky's network; posts are found by hashtag, among those that reached Memory.
  */
 export default function LiveExplore({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
-  const typed = query.trim().replace(/\s+/g, " ").slice(0, 100);
+  const typed = asTyped(query);
   const [settled, setSettled] = useState(typed);
+  // Something tapped opens at once; only typing waits for a pause.
+  const open = (picked: string) => {
+    setSettled(asTyped(picked));
+    onQuery(picked);
+  };
   useEffect(() => {
     const timer = window.setTimeout(() => setSettled(typed), TYPING_PAUSE_MS);
     return () => window.clearTimeout(timer);
   }, [typed]);
 
-  if (!typed) return <Browse onQuery={onQuery}/>;
+  if (!typed) return <Browse onQuery={open}/>;
   if (typed.length < 2 || typed === "#") return <div className="px-1.5"><Note>Type at least two characters.</Note></div>;
   if (settled !== typed) return <div className="px-1.5"><Note>Searching…</Note></div>;
   const tag = typed.startsWith("#") ? asTag(typed) : null;
-  return tag ? <TagPosts key={tag} tag={tag}/> : <SearchResults key={typed} query={typed} onQuery={onQuery}/>;
+  return tag ? <TagPosts key={tag} tag={tag}/> : <SearchResults key={typed} query={typed} onQuery={open}/>;
 }

@@ -3,6 +3,9 @@ import type { MemoryApiError } from "./types";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8794").replace(/\/+$/, "");
 
+/** Sent after a block, mute, filter, list or label setting changed: what was loaded before may show what is hidden now. */
+export const MODERATION_CHANGED_EVENT = "paper:moderation-changed";
+
 export class MemoryApiRequestError extends Error {
   readonly status: number;
   readonly code: string;
@@ -65,5 +68,8 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     );
   }
 
+  if (path.startsWith("at/moderation/") && (init.method ?? "GET").toUpperCase() !== "GET" && typeof window !== "undefined") {
+    window.dispatchEvent(new Event(MODERATION_CHANGED_EVENT));
+  }
   return body as T;
 }

@@ -25,6 +25,7 @@ import { useSignedInUserId } from "../../lib/api/session";
 import { LIVE_FEED_TABS } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
 import Icon from "../../components/ui/Icon";
+import { prefetchExplore } from "../../lib/api/exploreLoads";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
 import { useLiveStories } from "./useLiveStories";
 
@@ -82,6 +83,13 @@ export default function HomePage() {
   const tab = tabs.find((t) => t.id === feed) ?? tabs[0];
   const liveTab = liveAccount ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
   const { state: liveState, loadMore, refresh } = useLiveFeed(liveTab, accountId);
+  // Once Home has its posts, Explore's first lists are loaded too, so it opens with them.
+  const homeReady = liveAccount && liveState?.status === "ready";
+  useEffect(() => {
+    if (!homeReady) return;
+    const timer = window.setTimeout(prefetchExplore, 1500);
+    return () => window.clearTimeout(timer);
+  }, [homeReady, accountId]);
   // Today draws on everything the account reads, whichever tab is open; signed out, on the samples.
   const { state: todayState, refresh: refreshToday } = useLiveFeed(liveAccount ? TODAY_FEED : null, accountId);
   const today = todayPosts(liveAccount ? (todayState?.status === "ready" ? todayState.posts : []) : posts);
