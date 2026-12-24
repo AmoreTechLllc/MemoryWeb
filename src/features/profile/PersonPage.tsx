@@ -199,16 +199,17 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       .catch(() => setFeed((now) => (now?.key === forKey ? { ...now, cursor: null, loading: false } : now)));
   };
 
+  // Framework7 listens for the end of a page only if it could be reached when the page opened, so these have it too.
   if (!session) {
     return (
-      <Screen>
+      <Screen onReachEnd={loadMore}>
         <p className="px-5 py-10 text-center text-[14px] text-ink2">Sign in to see this profile.</p>
       </Screen>
     );
   }
   if (failed || !profile) {
     return (
-      <Screen>
+      <Screen onReachEnd={loadMore}>
         <p role="status" className="px-5 py-10 text-center text-[14px] text-ink2">
           {failed === "missing" ? "That account couldn’t be found." : failed === "error" ? "This profile couldn’t be loaded. Try again in a moment." : "Loading profile…"}
         </p>
