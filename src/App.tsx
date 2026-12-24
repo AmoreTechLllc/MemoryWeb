@@ -6,7 +6,7 @@ import Drawer from "./components/Drawer";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
-import { isPodSignInCallback, leavePodSignInCallback, POD_SIGN_IN_CALLBACK_PATH, signOut } from "./lib/api/auth";
+import { isPodSignInCallback, leavePodSignInCallback, POD_SIGN_IN_CALLBACK_PATH, refreshSignedInUser, signOut } from "./lib/api/auth";
 import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memoryApp";
 import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
 import { clearApiSession } from "./lib/api/session";
@@ -62,6 +62,8 @@ export default function App() {
 
   // Pushes: a tapped one opens its screen, and this device's subscription follows the account's choices.
   useEffect(() => startPush(), []);
+  // The account's Bluesky identity is often linked after sign-in: pick it up once Paper opens.
+  useEffect(() => void refreshSignedInUser({ force: true }), []);
 
   // A screen whose session has ended (or that shows sample posts while signed out) asks for sign-in again.
   useEffect(() => {

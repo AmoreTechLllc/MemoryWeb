@@ -19,6 +19,7 @@ type Pod = {
 
 const pods = new Map<string, Pod>();
 let failDeletes = false;
+let failKeyPackages = false;
 let signedIn = "";
 let counter = 0;
 const pod = (actor: string) => {
@@ -53,6 +54,7 @@ function relay(path: string, init: RequestInit = {}): unknown {
       if (activity.type === "Delete") {
         me.keyPackages = me.keyPackages.filter(kp => kp.id !== activity.object);
       } else if (types.includes("KeyPackage")) {
+        if (failKeyPackages) throw Object.assign(new Error("unavailable"), { status: 502, code: "PROVIDER_UNAVAILABLE" });
         me.keyPackages.push({ id: `${signedIn}/key-packages/${++counter}`, content: String(object.content), ciphersuite: String(object.ciphersuite), attributedTo: signedIn });
       } else {
         me.messages.unshift(activity);
@@ -120,6 +122,7 @@ async function device(actor: string) {
 beforeEach(() => {
   pods.clear();
   counter = 0;
+  failKeyPackages = false;
 });
 
 describe("encrypted Chat on the device", () => {
@@ -199,6 +202,39 @@ describe("encrypted Chat on the device", () => {
     const alice = await device(ALICE);
     await alice.as(() => alice.chat.setUp());
     expect(await alice.as(() => alice.chat.startConversation([BOB]))).toEqual({ unreachable: [BOB] });
+  });
+
+  it("is set up even when publishing its KeyPackages fails, publishes them later, and a retry carries on", { timeout: 30_000 }, async () => {
+    const alice = await device(ALICE);
+    failKeyPackages = true;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const rk = await alice.as(() => alice.chat.setUp());
+    expect(rk).toBeInstanceOf(Uint8Array);
+    expect(pod(ALICE).keyPackages).toHaveLength(0);
+    expect(warn).toHaveBeenCalled();
+    // Pressing Turn on again on this device carries on from where it stopped, with the same key.
+    failKeyPackages = false;
+    const again = await alice.as(() => alice.chat.setUp());
+    expect(Array.from(again)).toEqual(Array.from(rk));
+    expect(pod(ALICE).keyPackages).toHaveLength(9);
+    expect((await alice.as(() => alice.chat.status())).state).toBe("ready");
+    warn.mockRestore();
+  });
+
+  it("a ready device publishes its KeyPackages from status() when an earlier publish failed", { timeout: 30_000 }, async () => {
+    const alice = await device(ALICE);
+    failKeyPackages = true;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await alice.as(() => alice.chat.setUp());
+    failKeyPackages = false;
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 61_000 });
+    try {
+      expect((await alice.as(() => alice.chat.status())).state).toBe("ready");
+    } finally {
+      vi.useRealTimers();
+      warn.mockRestore();
+    }
+    expect(pod(ALICE).keyPackages).toHaveLength(9);
   });
 
   it("can't be set up twice for one account", async () => {

@@ -14,6 +14,8 @@ import { readDevice, remember, writeDevice, type DeviceRecord } from "./store";
  * starts and sends to conversations. Its MLS state is sealed by the device key after every change.
  */
 
+/** How often a ready device checks its published KeyPackages. */
+const POOL_CHECK_EVERY_MS = 10 * 60_000;
 const AS_PUBLIC = "https://www.w3.org/ns/activitystreams#Public";
 const MLS_MEDIA = { mediaType: "message/mls", encoding: "base64" } as const;
 const GENERATOR = { type: "Application", name: "Paper" };
@@ -51,6 +53,8 @@ export class ChatClient {
   private mls: MlsClient | null = null;
   private keyId: string | null = null;
   private groups = new Map<string, GroupInfo>();
+  /** When this device last made sure its KeyPackages are published (0: not yet in this session). */
+  private poolCheckedAt = 0;
   private retries = new Map<string, number>();
   /** Groups with a member's leave proposal waiting: group id -> the leaving leaves. */
   private proposals = new Map<string, Set<number>>();
@@ -83,6 +87,9 @@ export class ChatClient {
       const record = await this.loadRecord();
       if (record.recoverySealed) {
         await this.openClient(record);
+        // A device whose first publish failed (or whose packages were used up) publishes again, at most every
+        // ten minutes, so others can always start an encrypted chat with this account.
+        if (Date.now() - this.poolCheckedAt > POOL_CHECK_EVERY_MS) await this.tryFillKeyPackagePool();
         return { state: "ready", keyId: this.keyId! };
       }
       const methods = await recoveryMethods();
@@ -94,6 +101,14 @@ export class ChatClient {
   /** The account's first device: makes the recovery key and this client. Returns the key for setting up recovery. */
   setUp(): Promise<Uint8Array> {
     return this.exclusive(async () => {
+      // This device already holds the account's key (an earlier set-up got that far, then stopped): carry on from
+      // there rather than say another device turned Chat on.
+      const record = await this.loadRecord();
+      if (record.recoverySealed) {
+        await this.openClient(record);
+        await this.tryFillKeyPackagePool();
+        return open(record.deviceKey, fromBase64(record.recoverySealed), RK_AAD(this.actor));
+      }
       const methods = await recoveryMethods();
       if (methods.keyIds.length > 0) throw new Error("ALREADY_SET_UP");
       const recoveryKey = makeRecoveryKey();
@@ -138,7 +153,20 @@ export class ChatClient {
     this.keyId = await recoveryKeyId(recoveryKey);
     await writeDevice(record);
     await this.openClient(record);
-    await this.fillKeyPackagePool();
+    // The device is ready once it holds the key. Publishing its KeyPackages can fail (the Pod busy, offline), and
+    // is tried again from status(), so it doesn't undo the set-up.
+    await this.tryFillKeyPackagePool();
+  }
+
+  private async tryFillKeyPackagePool() {
+    this.poolCheckedAt = Date.now();
+    try {
+      await this.fillKeyPackagePool();
+    } catch (error) {
+      // Tried again a minute from now, not on every status() in between.
+      this.poolCheckedAt = Date.now() - POOL_CHECK_EVERY_MS + 60_000;
+      console.warn("[chat] Publishing this device's KeyPackages failed; it is tried again later", error);
+    }
   }
 
   private async loadRecord(): Promise<DeviceRecord> {
