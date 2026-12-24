@@ -1,7 +1,7 @@
 import { clearApiSession, readApiSession } from "./session";
 import type { MemoryApiError } from "./types";
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8794").replace(/\/+$/, "");
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8794").replace(/\/+$/, "");
 
 /** Sent after a block, mute, filter, list or label setting changed: what was loaded before may show what is hidden now. */
 export const MODERATION_CHANGED_EVENT = "paper:moderation-changed";

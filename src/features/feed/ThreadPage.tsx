@@ -636,6 +636,7 @@ function useLiveThread(uri: string, accountId: number | null) {
       if (!cursor && firstPageAsk.current === ask) setState((current) => (current.status === "ready" ? withLatest(current, page) : current));
       return { posts: listed(page.replies), nextCursor: page.nextCursor };
     },
+    news: { threadUri: uri },
     // The API asked the origin server for this thread: look again to show what came back.
     soonMs: state.refreshing ? ORIGIN_REFRESH_DELAY_MS : undefined,
     onInsert: (rows) => setState((current) => ({ ...current, replies: takeOver(listed(current.replies), rows) })),

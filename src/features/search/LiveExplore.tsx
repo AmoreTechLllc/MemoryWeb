@@ -187,6 +187,7 @@ function TagPosts({ tag }: { tag: string }) {
     },
     hides: (post) => matchedKeywordFilter(post, "Search results")?.action === "drop",
     given: first.newer,
+    news: { hashtag: tag },
     soonMs: first.value && first.value.posts.length < FIRST_SCREEN ? LOOK_AGAIN_MS : undefined,
     onInsert: (rows) => setGrown((now) => {
       const before = now ?? page;
