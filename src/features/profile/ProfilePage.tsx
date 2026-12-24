@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
+import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
 import { go } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
@@ -127,9 +128,9 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   };
 
   const renderPosts = (items: typeof posts) => items.length ? (
-    <div className="flex flex-col gap-px border-y border-rule bg-rule">
+    <PostList flat>
       {items.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => go(`/post/${post.id}/`)} />)}
-    </div>
+    </PostList>
   ) : <div className="px-5 py-8 text-center text-[13.5px] text-ink2">{activeTab === "Bookmarks" ? "No saved posts yet." : "No posts yet."}</div>;
   const sourceCategory: Record<string, string> = {
     Spotify: "Music", "Apple Music": "Music", SoundCloud: "Music", "YouTube Music": "Music", "Last.fm": "Music",

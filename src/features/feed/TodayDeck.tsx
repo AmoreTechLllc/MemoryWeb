@@ -50,11 +50,11 @@ function TodayCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
     >
       <div className="flex items-center gap-[9px]">
         <Avatar name={post.author.name} src={post.author.avatar} size={30} />
-        <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
-          <span className="max-w-full flex-none truncate text-[11.5px] font-bold tracking-[-0.005em]">
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-px">
+          <span className="max-w-full truncate text-[11.5px] font-bold tracking-[-0.005em]">
             {post.author.name}
           </span>
-          <span className="min-w-0 flex-[0_2_auto] truncate font-mono text-[11px] text-accent-ico">
+          <span className="max-w-full truncate font-mono text-[11px] text-accent-ico">
             {post.author.handle}
           </span>
         </div>

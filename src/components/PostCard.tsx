@@ -8,6 +8,8 @@ import type { Post } from "../lib/api/types";
 import { useSavedPost } from "../lib/savedPosts";
 import { useSettingEnabled } from "../lib/settings";
 import { go } from "../lib/nav";
+import { getPlatform } from "../lib/platform";
+import { usePostListStyle } from "../lib/postStyle";
 import { personPath } from "../lib/api/accounts";
 import { matchedKeywordFilter, type KeywordFilter } from "../lib/keywordFilters";
 import { blursAuthor, moderationView, revealState } from "../lib/moderationView";
@@ -45,6 +47,10 @@ export default function PostCard({
   keywordFilter?: KeywordFilter;
   filterContext?: string;
 }) {
+  const cards = usePostListStyle() === "cards";
+  const android = getPlatform() === "android";
+  // Media sits inset with rounded, square frames in both post styles (design: photoStyle).
+  const mediaFrame = `relative mx-3 mt-[11px] aspect-square overflow-hidden ${android ? "rounded-[28px]" : "rounded-[24px]"}`;
   const [storedKeywordFilter, setStoredKeywordFilter] = useState(() => matchedKeywordFilter(post, filterContext));
   useEffect(() => {
     const refresh = () => setStoredKeywordFilter(matchedKeywordFilter(post, filterContext));
@@ -191,7 +197,11 @@ export default function PostCard({
         if ((e.target as HTMLElement).closest("button, a")) return;
         onOpen();
       }}
-      className={`relative flex cursor-pointer flex-col bg-surface ${activeKeywordFilter?.action === "dim" ? "opacity-50" : ""}`}
+      className={`relative flex cursor-pointer flex-col ${
+        cards
+          ? `mx-2.5 bg-[color-mix(in_oklab,var(--tint)_45%,var(--bg))] pt-1 shadow-[0_12px_30px_rgba(12,10,8,.22)] ${android ? "rounded-[32px]" : "rounded-[34px]"}`
+          : "bg-surface"
+      } ${activeKeywordFilter?.action === "dim" ? "opacity-50" : ""}`}
     >
       {post.repostBy && (
         <div className="-mb-1.5 flex min-w-0 items-center gap-1.5 pb-0 pl-16 pr-5 pt-3 text-ink2">
@@ -220,7 +230,8 @@ export default function PostCard({
             <Avatar name={post.author.name} src={post.author.avatar} size={34} />
           </span>
         )}
-        <div className="flex min-w-0 flex-1 items-baseline gap-[5px]">
+        {/* The name, with the handle under it (design: handleLayout "stacked") */}
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-px">
           <span className="flex min-w-0 max-w-full flex-[0_1_auto] items-baseline gap-[5px]">
             {post.author.id ? (
               <button type="button" onClick={() => go(personPath(post.author.id!))} className="min-w-0 flex-[0_1_auto] truncate text-left text-[13px] font-bold tracking-[-0.005em] text-ink">
@@ -240,7 +251,7 @@ export default function PostCard({
               />
             )}
           </span>
-          <span className="min-w-0 max-w-full flex-[0_2_auto] truncate font-mono text-[11px] font-normal tracking-[0.005em] text-accent-ico">
+          <span className="max-w-full truncate font-mono text-[11px] font-normal tracking-[0.005em] text-accent-ico">
             {post.author.handle}
           </span>
         </div>
@@ -288,12 +299,12 @@ export default function PostCard({
             <SpoilerBody
               text={post.text}
               html={post.live.html}
-              className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,Newsreader,serif)] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
+              className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
           ) : post.text && (
             <SpoilerBody
               text={post.text}
-              className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,Newsreader,serif)] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
+              className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
           )}
 
@@ -304,7 +315,7 @@ export default function PostCard({
                 {!post.linkCard.authorName && post.linkCard.description && <p className="mt-1.5 text-[12px] leading-[1.4] text-ink2">{post.linkCard.description}</p>}
               </div>
             </a>
-            {post.linkCard.authorName ? <div className="px-3.5 pb-3 pt-2">{post.linkCard.authorHandle && post.linkCard.authorConfirmed ? <button type="button" onClick={(event) => { event.stopPropagation(); go("/activity/profile/"); }} className="inline-flex flex-wrap items-center gap-1 rounded-full border border-rule bg-surface px-2 py-1 text-[12px] font-semibold"><span>{post.linkCard.authorName}</span><span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[9px] uppercase text-white">Author</span><span className="font-mono text-[10px] text-ink2">{post.linkCard.authorHandle}</span></button> : <span className="text-[12px] text-ink2">By {post.linkCard.authorName}</span>}{post.linkCard.addedBy && <span className="ml-2 font-mono text-[10px] text-ink2">Added by {post.linkCard.addedBy}</span>}</div> : <div className="h-3"/>}
+            {post.linkCard.authorName ? <div className="px-3.5 pb-3 pt-2">{post.linkCard.authorHandle && post.linkCard.authorConfirmed ? <button type="button" onClick={(event) => { event.stopPropagation(); go("/activity/profile/"); }} className="flex max-w-full flex-col items-start gap-0.5 text-left"><span className="flex max-w-full items-center gap-[5px]"><span className="truncate text-[12.5px] font-bold">{post.linkCard.authorName}</span><span className="flex-none rounded-full border border-accent bg-chip px-1.5 py-px font-mono text-[10px] uppercase leading-[1.2] tracking-[0.08em] text-ink2">Author</span></span><span className="max-w-full truncate font-mono text-[11px] text-ink2">{post.linkCard.authorHandle}</span></button> : <span className="text-[12px] text-ink2">By {post.linkCard.authorName}</span>}{post.linkCard.addedBy && <span className="ml-2 font-mono text-[10px] text-ink2">Added by {post.linkCard.addedBy}</span>}</div> : <div className="h-3"/>}
           </div>}
 
           {post.audioEmbed && <div className={`mx-5 mt-[11px] overflow-hidden rounded-[14px] ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}>
@@ -314,8 +325,7 @@ export default function PostCard({
 
           {first && kind === "photo" && (
             <div
-              className="relative mt-[11px] w-full overflow-hidden bg-chip"
-              style={{ aspectRatio: post.ratio ?? "4 / 5" }}
+              className={`${mediaFrame} bg-chip`}
             >
               <img
                 src={first.src}
@@ -332,8 +342,7 @@ export default function PostCard({
 
           {first && kind === "gif" && (
             <div
-              className="relative mt-[11px] w-full overflow-hidden bg-[#5d6a62]"
-              style={{ aspectRatio: post.ratio ?? "16 / 9" }}
+              className={`${mediaFrame} bg-[#5d6a62]`}
             >
               <img
                 src={first.src}
@@ -360,8 +369,7 @@ export default function PostCard({
 
           {first && kind === "video" && (
             <div
-              className="relative mt-[11px] flex w-full items-center justify-center overflow-hidden bg-[#4c5560]"
-              style={{ aspectRatio: post.ratio ?? "16 / 9" }}
+              className={`${mediaFrame} flex items-center justify-center bg-[#4c5560]`}
             >
               <img
                 src={first.src}
@@ -385,13 +393,13 @@ export default function PostCard({
           )}
 
           {images.length > 0 && kind === "carousel" && (
-            <div className="relative mt-[11px] overflow-hidden">
+            <div className={mediaFrame}>
               <div
                 onScroll={(e) => {
                   const el = e.currentTarget;
                   setShot(Math.round(el.scrollLeft / el.clientWidth));
                 }}
-                className="flex snap-x snap-mandatory gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex h-full snap-x snap-mandatory gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {images.map((img) => (
                   <img
@@ -399,8 +407,7 @@ export default function PostCard({
                     src={img.src}
                     alt={post.alt ?? ""}
                     loading="lazy"
-                    className="w-full flex-none snap-start object-cover"
-                    style={{ aspectRatio: post.ratio ?? "4 / 3" }}
+                    className="h-full w-full flex-none snap-start object-cover"
                   />
                 ))}
               </div>
@@ -517,7 +524,7 @@ export default function PostCard({
             onClick={toggleSaved}
             className={`${ACT} ${saved ? ARMED_SAVE : IDLE}`}
           >
-            <Icon name="bookmark" size={17} filled={saved} />
+            <Icon name="bookmark-simple" size={17} filled={saved} />
           </button>
 
           <button
