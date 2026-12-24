@@ -30,7 +30,7 @@ function getSnapshot() {
   }
 }
 
-function subscribe(listener: () => void) {
+export function subscribeSettings(listener: () => void) {
   window.addEventListener(SETTINGS_EVENT, listener);
   window.addEventListener("storage", listener);
   return () => {
@@ -61,12 +61,12 @@ export function isSettingEnabled(id: string, defaultValue = false): boolean {
 }
 
 export function useSettingEnabled(id: string, defaultValue = false): boolean {
-  useSyncExternalStore(subscribe, getSnapshot, () => "");
+  useSyncExternalStore(subscribeSettings, getSnapshot, () => "");
   return isSettingEnabled(id, defaultValue);
 }
 
 export function useStoredSetting(key: string, defaultValue: string): string {
-  useSyncExternalStore(subscribe, getSnapshot, () => "");
+  useSyncExternalStore(subscribeSettings, getSnapshot, () => "");
   try {
     return localStorage.getItem(key) ?? defaultValue;
   } catch {

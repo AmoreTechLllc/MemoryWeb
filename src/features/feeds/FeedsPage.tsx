@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
+import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
 import { useShell } from "../../components/shell";
 import { go } from "../../lib/nav";
@@ -83,7 +84,7 @@ export default function FeedsPage() {
           <div className="flex items-end justify-between gap-3"><div className="grid h-17 w-17 shrink-0 place-items-center rounded-2xl border-4 border-bg bg-cover bg-center text-white" style={{ backgroundImage: `url("${designPhoto(selected.seed, 220)}")` }}><Icon name="squares-four" size={24}/></div><button type="button" aria-pressed={isFollowing} onClick={() => toggleFollow(selected.name)} className={`mb-1 rounded-full border px-4 py-2 text-xs font-semibold ${isFollowing ? "border-rule bg-chip text-ink2" : "border-accent bg-accent text-white"}`}>{isFollowing ? "Following" : "Follow feed"}</button></div>
           <h1 className="mt-3 font-serif text-[27px] font-semibold tracking-tight">{selected.name}</h1><p className="mt-1 font-mono text-[10px] text-ink2">{selected.kind} · liked by {selected.likes} people</p><p className="mt-3 text-[13px] leading-relaxed">{selected.description}</p><p className="mt-3 text-xs text-ink2">Created by <span className="font-semibold text-ink">{selected.by}</span></p><div className="mt-4 border-t border-hair pt-3 font-mono text-[9px] uppercase tracking-wider text-ink2">{selectedPosts.length} sample posts · custom feed</div>
         </section>
-        <div className="flex flex-col gap-px border-y border-rule bg-rule">{selectedPosts.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/>)}</div>
+        <PostList>{selectedPosts.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/>)}</PostList>
       </Screen>
     );
   }

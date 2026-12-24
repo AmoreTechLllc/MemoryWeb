@@ -4,6 +4,8 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import PageHeader from "../../components/Pageheader";
 import PostCard from "../../components/PostCard";
+import PostList from "../../components/PostList";
+import { usePostStyle } from "../../lib/postStyle";
 import Screen from "../../components/Screen";
 import { go, openPost } from "../../lib/nav";
 import { useSavedPosts } from "../../lib/savedPosts";
@@ -337,9 +339,9 @@ export function SavedPage() {
         <p className="mt-1 text-sm text-ink2">Only you can see the posts you save.</p>
       </div>
       {savedPosts.length ? (
-        <div className="flex flex-col gap-px border-y border-rule bg-rule">
+        <PostList>
           {savedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => openPost(post)} />)}
-        </div>
+        </PostList>
       ) : signedIn && live.loading ? (
         <p className="px-5 py-6 text-sm text-ink2">Loading saved posts…</p>
       ) : (
@@ -412,7 +414,7 @@ export function ListsPage() {
         </section>
         <div className="mt-4">
           <h2 className="px-5 pb-2 font-mono text-[11px] uppercase tracking-wider text-ink2">List feed</h2>
-          {listPosts.length ? <div className="flex flex-col gap-px border-y border-rule bg-rule">{listPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => go(`/post/${post.id}/`)} />)}</div> : <EmptyState icon="chat-teardrop-text" title="No posts in this list" detail="Add people above and their posts will show up here." />}
+          {listPosts.length ? <PostList>{listPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => go(`/post/${post.id}/`)} />)}</PostList> : <EmptyState icon="chat-teardrop-text" title="No posts in this list" detail="Add people above and their posts will show up here." />}
         </div>
       </PageFrame>
     );
@@ -470,6 +472,7 @@ export function SettingsPage() {
   });
   const [accent, setAccent] = useState(() => localStorage.getItem("paper-setting-accent") ?? "#6364ff");
   const [font, setFont] = useState(() => localStorage.getItem("paper-interface-font") ?? "system");
+  const [postStyle, setPostStyle] = usePostStyle();
   const [relationshipHighlight, setRelationshipHighlight] = useState(() => localStorage.getItem("paper-relationship-highlight") ?? "border");
   const [replyDefault, setReplyDefault] = useState(() => localStorage.getItem("paper-reply-default") ?? "Anyone");
   const [moderationLists, setModerationLists] = useState(() => readStoredStringSet("paper-moderation-lists", ["Bad-faith replies", "Crypto spam ring"]));
@@ -597,6 +600,7 @@ export function SettingsPage() {
         switchRow("show-notes", "Show notes on profiles", "Your private notes sit under the bio. Off keeps them in the ⋯ menu as View Note."),
         switchRow("alt-profile", "Alt text on avatars and banners", "Adds an ALT badge to profile photos and banners. Tap it to read the description."),
       ])}
+      {section("Posts", [segmentedRow("Post style", "Cards put each post on its own rounded card. Flat runs posts edge to edge with dividers.", [{ id: "cards", label: "Cards" }, { id: "flat", label: "Flat" }], postStyle, (value) => setPostStyle(value === "flat" ? "flat" : "cards"))])}
       <div aria-hidden="true" className="h-10" />
       </>}
       {page === "moderation" && !moderationDetail && <>

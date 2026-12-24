@@ -57,9 +57,6 @@ html[data-type-size="default"] { --paper-type-scale: 1; }
 html[data-type-size="large"] { --paper-type-scale: 1.12; }
 html[data-type-size="xlarge"] { --paper-type-scale: 1.25; }
 
-html[data-type-size="small"] [class*="text-[12px]"], html[data-type-size="small"] [class*="text-[13px]"], html[data-type-size="small"] [class*="text-[14px]"], html[data-type-size="small"] [class*="text-[15px]"], html[data-type-size="small"] [class*="text-[16px]"], html[data-type-size="small"] [class*="text-[17px]"], html[data-type-size="small"] [class*="text-[18px]"], html[data-type-size="small"] [class*="text-[19px]"], html[data-type-size="small"] [class*="text-[20px]"], html[data-type-size="small"] [class*="text-[21px]"], html[data-type-size="small"] [class*="text-[22px]"], html[data-type-size="small"] [class*="text-[24px]"], html[data-type-size="small"] [class*="text-[26px]"], html[data-type-size="small"] [class*="text-[28px]"], html[data-type-size="small"] [class*="text-[30px]"] { font-size: calc(1em * var(--paper-type-scale)) !important; }
-html[data-type-size="large"] [class*="text-[12px]"], html[data-type-size="large"] [class*="text-[13px]"], html[data-type-size="large"] [class*="text-[14px]"], html[data-type-size="large"] [class*="text-[15px]"], html[data-type-size="large"] [class*="text-[16px]"], html[data-type-size="large"] [class*="text-[17px]"], html[data-type-size="large"] [class*="text-[18px]"], html[data-type-size="large"] [class*="text-[19px]"], html[data-type-size="large"] [class*="text-[20px]"], html[data-type-size="large"] [class*="text-[21px]"], html[data-type-size="large"] [class*="text-[22px]"], html[data-type-size="large"] [class*="text-[24px]"], html[data-type-size="large"] [class*="text-[26px]"], html[data-type-size="large"] [class*="text-[28px]"], html[data-type-size="large"] [class*="text-[30px]"], html[data-type-size="xlarge"] [class*="text-[12px]"], html[data-type-size="xlarge"] [class*="text-[13px]"], html[data-type-size="xlarge"] [class*="text-[14px]"], html[data-type-size="xlarge"] [class*="text-[15px]"], html[data-type-size="xlarge"] [class*="text-[16px]"], html[data-type-size="xlarge"] [class*="text-[17px]"], html[data-type-size="xlarge"] [class*="text-[18px]"], html[data-type-size="xlarge"] [class*="text-[19px]"], html[data-type-size="xlarge"] [class*="text-[20px]"], html[data-type-size="xlarge"] [class*="text-[21px]"], html[data-type-size="xlarge"] [class*="text-[22px]"], html[data-type-size="xlarge"] [class*="text-[24px]"], html[data-type-size="xlarge"] [class*="text-[26px]"], html[data-type-size="xlarge"] [class*="text-[28px]"], html[data-type-size="xlarge"] [class*="text-[30px]"] { font-size: calc(1em * var(--paper-type-scale)) !important; }
-html[data-label-floor="on"] [class*="text-[8px]"], html[data-label-floor="on"] [class*="text-[9px]"], html[data-label-floor="on"] [class*="text-[9.5px]"], html[data-label-floor="on"] [class*="text-[10px]"], html[data-label-floor="on"] [class*="text-[10.5px]"] { font-size: max(11px, calc(1em * var(--paper-type-scale, 1))) !important; }
 
 :root {
   --font-interface: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
@@ -499,10 +496,10 @@ body {
   }
   .post-html a {
     color: var(--accent-ico, var(--accent));
-    text-decoration: none;
-  }
-  .post-html a:hover {
+    font-weight: 500;
     text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    text-underline-offset: 3px;
   }
   .post-html ul,
   .post-html ol {

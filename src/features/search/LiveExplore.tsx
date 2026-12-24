@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
+import PostList from "../../components/PostList";
 import { go, openPost } from "../../lib/nav";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
@@ -196,7 +197,7 @@ function TagPosts({ tag }: { tag: string }) {
     <section>
       <h2 className={`px-5 pb-2 ${HEADING}`}>Posts tagged #{tag}</h2>
       {posts.length > 0
-        ? <div ref={list}><div className="flex flex-col gap-px border-y border-rule bg-rule">{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} onOpen={() => openPost(post)}/></div>)}</div></div>
+        ? <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} onOpen={() => openPost(post)}/></div>)}</PostList></div>
         : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? "No recent public posts with this tag were found." : "Finding posts on both networks…"}</Note>}</div>}
       {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? "Loading…" : more.failed ? "Didn’t load. Try again" : "Show more"}</button></div>}
     </section>
@@ -244,7 +245,7 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
     <section className="pt-5">
       <h2 className={`px-5 pb-2 ${HEADING}`}>Popular posts</h2>
       {posts.length > 0
-        ? <div className="flex flex-col gap-px border-y border-rule bg-rule">{posts.slice(0, all ? undefined : FIRST_POPULAR).map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => openPost(post)}/>)}</div>
+        ? <PostList>{posts.slice(0, all ? undefined : FIRST_POPULAR).map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => openPost(post)}/>)}</PostList>
         : <div className="px-4"><div className={LIST}>{popular.error ? <Note onRetry={popular.retry}>{popular.error}</Note> : <Note>{popular.value ? "No popular posts here yet." : "Loading popular posts…"}</Note>}</div></div>}
       {!all && posts.length > FIRST_POPULAR && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more</button></div>}
     </section>

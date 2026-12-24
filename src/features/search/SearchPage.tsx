@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
+import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
 import { go } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
@@ -99,7 +100,7 @@ export default function SearchPage() {
         </section>}
         <section className="mt-5">
           <h2 className="px-5 pb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2">Posts</h2>
-          {results.length ? <div className="flex flex-col gap-px border-y border-rule bg-rule">{results.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/>)}</div> : <p className="px-5 py-4 text-[13px] text-ink2">No posts found.</p>}
+          {results.length ? <PostList>{results.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/>)}</PostList> : <p className="px-5 py-4 text-[13px] text-ink2">No posts found.</p>}
         </section>
         <section className="mx-4 mt-5 overflow-hidden rounded-[14px] border border-rule bg-surface">
           <h2 className="px-3.5 pb-2 pt-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2">People</h2>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { go, openPost } from "../../lib/nav";
 import PostCard from "../../components/PostCard";
+import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
 import { useShell } from "../../components/shell";
 import {
@@ -143,6 +144,8 @@ export default function HomePage() {
         {today.length > 0 && <TodayDeck posts={today} onOpen={openPost} />}
       </div>
 
+      {/* The page colour shows between and below the cards, down past the floating tab bar */}
+      <div className="-mb-32 min-h-[60vh] bg-bg pb-32">
       <FeedTabs tabs={tabs} active={tab.id} onPick={setFeed} />
 
       {!liveAccount && (
@@ -167,14 +170,14 @@ export default function HomePage() {
 
       {list.length > 0 && (
         <div ref={timeline}>
-        <div className="flex flex-col gap-px border-y border-rule bg-rule">
+        <PostList>
           {list.map(({ post: p, filter }) => (
             // A warning or sensitive mark that appears or changes on a refresh starts the card over, collapsed.
             <div key={`${p.id}:${p.cw ?? ""}:${p.sensitive ? 1 : 0}:${p.moderation?.action ?? ""}`} data-post-row>
               <PostCard post={p} keywordFilter={filter} onOpen={() => openPost(p)} />
             </div>
           ))}
-        </div>
+        </PostList>
         </div>
       )}
 
@@ -195,6 +198,7 @@ export default function HomePage() {
           )}
         </div>
       )}
+      </div>
 
       {/* Portal to <body> so the full-screen viewer isn't clipped by the scrolling page */}
       {viewer !== null &&
