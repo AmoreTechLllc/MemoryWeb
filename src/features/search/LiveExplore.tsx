@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
@@ -12,11 +12,15 @@ import { exploreLoads } from "../../lib/api/exploreLoads";
 import { loadKept, peekKept, prefetchKept } from "../../lib/api/kept";
 import type { Post } from "../../lib/api/types";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
+import { useQuietInsert } from "../../lib/useQuietInsert";
 
 const TYPING_PAUSE_MS = 350;
 /** Fewer posts than this don't fill a screen: Memory is taking more in, so they are asked for once more after a moment. */
 const FIRST_SCREEN = 5;
 const LOOK_AGAIN_MS = 6000;
+/** While a hashtag is open, newer posts are looked for this often, and at most this many pages of them read at once. */
+const NEW_POSTS_MS = 60_000;
+const MOST_NEW_PAGES = 3;
 const HEADING = "font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2";
 const LIST = "overflow-hidden rounded-[14px] border border-rule bg-surface";
 
@@ -88,7 +92,6 @@ function useKept<T>({ key, load }: { key: string; load: () => Promise<T> }) {
     error: current?.error ?? null,
     newer: current?.newer ?? null,
     retry: () => setAttempt((count) => count + 1),
-    showNewer: () => setState((shown) => (shown?.newer ? { ...shown, value: shown.newer, newer: null } : shown)),
     offer: (value: T) => setState((shown) => (shown?.key === askedKey ? { ...shown, newer: value } : shown)),
   };
 }
@@ -149,52 +152,95 @@ function trendDetail(trend: ExploreTrend) {
 
 function TagPosts({ tag }: { tag: string }) {
   const first = useKept(exploreLoads.tag(tag));
-  const [more, setMore] = useState<{ posts: Post[]; cursor: string | null; busy: boolean; failed: boolean }>({ posts: [], cursor: null, busy: false, failed: false });
+  // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
+  const [grown, setGrown] = useState<{ posts: Post[]; cursor: string | null } | null>(null);
+  const [more, setMore] = useState({ busy: false, failed: false });
+  const [arrivals, setArrivals] = useState<Post[]>([]);
+  const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.value.nextCursor });
+  const listed = useRef<ReadonlySet<string>>(new Set());
+  useEffect(() => { listed.current = new Set(page?.posts.map((post) => post.id)); });
+
+  const section = useRef<HTMLElement>(null);
   const thin = first.value !== null && first.value.posts.length < FIRST_SCREEN;
   const { offer } = first;
+  const loaded = first.value !== null;
   useEffect(() => {
-    if (!thin) return;
+    if (!loaded) return;
     let left = false;
-    const timer = window.setTimeout(() => {
+    const look = () => {
+      // Not while the reader is elsewhere: another browser tab, or a page opened on top of this one.
+      if (document.hidden || section.current?.closest(".page-previous")) return;
       const { key, load } = exploreLoads.tag(tag);
-      loadKept(key, load).then((page) => { if (!left) offer(page); }).catch(() => undefined);
-    }, LOOK_AGAIN_MS);
-    return () => { left = true; window.clearTimeout(timer); };
-    // Once per opening; offer only sets state.
+      loadKept(key, load).then((newer) => { if (!left) offer(newer); }).catch(() => undefined);
+    };
+    const soon = thin ? window.setTimeout(look, LOOK_AGAIN_MS) : 0;
+    const timer = window.setInterval(look, NEW_POSTS_MS);
+    return () => { left = true; window.clearTimeout(soon); window.clearInterval(timer); };
+    // offer only sets state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [thin, tag]);
-  const cursor = more.posts.length ? more.cursor : first.value?.nextCursor ?? null;
+  }, [loaded, thin, tag]);
+
+  // A busy hashtag can have more new posts than one page: the pages between them and the list are read too.
+  const { newer } = first;
+  useEffect(() => {
+    if (!newer) return;
+    let left = false;
+    const known = listed.current;
+    void (async () => {
+      const posts = [...newer.posts];
+      let { nextCursor } = newer;
+      try {
+        for (let pages = 1; pages < MOST_NEW_PAGES && nextCursor && known.size && !posts.some((post) => known.has(post.id)) && !left; pages++) {
+          const older = await fetchTagPage(tag, nextCursor);
+          posts.push(...older.posts);
+          nextCursor = older.nextCursor;
+        }
+      } catch {
+        // Those already read are still worth showing.
+      }
+      if (!left) setArrivals(posts);
+    })();
+    return () => { left = true; };
+  }, [newer, tag]);
+
   const loadMore = async () => {
-    if (!cursor || more.busy) return;
-    setMore((state) => ({ ...state, busy: true, failed: false }));
+    if (!page?.cursor || more.busy) return;
+    setMore({ busy: true, failed: false });
     try {
-      const page = await fetchTagPage(tag, cursor);
-      setMore((state) => ({ posts: [...state.posts, ...page.posts], cursor: page.nextCursor, busy: false, failed: false }));
+      const next = await fetchTagPage(tag, page.cursor);
+      // Newer posts may have joined the list meanwhile: they stay.
+      setGrown((now) => {
+        const posts = now?.posts ?? page.posts;
+        const known = new Set(posts.map((post) => post.id));
+        return { posts: [...posts, ...next.posts.filter((post) => !known.has(post.id))], cursor: next.nextCursor };
+      });
+      setMore({ busy: false, failed: false });
     } catch {
-      setMore((state) => ({ ...state, busy: false, failed: true }));
+      setMore({ busy: false, failed: true });
     }
   };
-  const shown = new Set([...(first.value?.posts ?? []), ...more.posts].map((post) => post.id));
-  const arrived = (first.newer?.posts ?? []).filter((post) => !shown.has(post.id) && matchedKeywordFilter(post, "Search results")?.action !== "drop").length;
-  const showArrived = () => {
-    setMore({ posts: [], cursor: null, busy: false, failed: false });
-    first.showNewer();
+
+  const shownOf = (list: Post[]) => {
+    const seen = new Set<string>();
+    return list
+      .filter((post) => !seen.has(post.id) && Boolean(seen.add(post.id)))
+      .map((post) => ({ post, filter: matchedKeywordFilter(post, "Search results") }))
+      .filter(({ filter }) => filter?.action !== "drop");
   };
-  // With nothing on screen to move, what arrived is shown without asking.
-  if (arrived > 0 && first.value?.posts.length === 0) first.showNewer();
-  const seen = new Set<string>();
-  const posts = [...(first.value?.posts ?? []), ...more.posts]
-    .filter((post) => !seen.has(post.id) && Boolean(seen.add(post.id)))
-    .map((post) => ({ post, filter: matchedKeywordFilter(post, "Search results") }))
-    .filter(({ filter }) => filter?.action !== "drop");
+  const posts = shownOf(page?.posts ?? []);
+  const rows = posts.map(({ post }) => post);
+  const waiting = shownOf(arrivals).map(({ post }) => post);
+  const listedNow = new Set(rows.map((post) => post.id));
+  // With nothing on screen to move, what arrived is the list.
+  if (page && !rows.length && waiting.length) setGrown({ posts: waiting, cursor: newer?.nextCursor ?? null });
+  const list = useQuietInsert(rows, waiting.some((post) => !listedNow.has(post.id)) ? waiting : null, (next) => setGrown((now) => ({ posts: next, cursor: (now ?? page)?.cursor ?? null })));
   return (
-    <section>
+    <section ref={section}>
       <h2 className={`px-5 pb-2 ${HEADING}`}>Posts tagged #{tag}</h2>
-      {arrived > 0 && <div role="status" className="pb-3 text-center"><button type="button" onClick={showArrived} className="min-h-[36px] rounded-full border border-rule bg-surface px-4 text-[13px] font-semibold text-accent">Show {arrived} new {arrived === 1 ? "post" : "posts"}</button></div>}
       {posts.length > 0
-        ? <div className="flex flex-col gap-px border-y border-rule bg-rule">{posts.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/>)}</div>
+        ? <div ref={list} className="flex flex-col gap-px border-y border-rule bg-rule">{posts.map(({ post, filter }) => <div key={post.id}><PostCard post={post} keywordFilter={filter} onOpen={() => go(`/post/${post.id}/`)}/></div>)}</div>
         : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? "No recent public posts with this tag were found." : "Finding posts on both networks…"}</Note>}</div>}
-      {cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? "Loading…" : more.failed ? "Didn’t load. Try again" : "Show more"}</button></div>}
+      {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? "Loading…" : more.failed ? "Didn’t load. Try again" : "Show more"}</button></div>}
     </section>
   );
 }
