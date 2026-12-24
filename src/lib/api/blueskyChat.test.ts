@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { blueskyConversationWith, conversationOf, messageOf, sendBlueskyText } from "./blueskyChat";
+import { blueskyConversationWith, blueskyJoinPreview, conversationOf, createBlueskyGroup, messageOf, sendBlueskyText } from "./blueskyChat";
 
 const convo = {
   id: "c1",
@@ -32,6 +32,7 @@ describe("Bluesky chat", () => {
       unread: 2,
       request: true,
       muted: false,
+      group: null,
     });
     expect(conversationOf({ members: [] })).toBeNull();
   });
@@ -70,5 +71,36 @@ describe("Bluesky chat", () => {
     }));
     await expect(sendBlueskyText("c1", "  hello ")).rejects.toThrow("They don't take messages on Bluesky.");
     await expect(sendBlueskyText("c1", "   ")).rejects.toThrow("Write something first.");
+  });
+
+  it("reads a Bluesky group: its name, size, owner and invite code", () => {
+    const g = conversationOf({
+      ...convo,
+      members: [{ did: "did:plc:bob", handle: "bob.bsky.social", kind: { $type: "chat.bsky.actor.defs#groupConvoMember", role: "owner" } }],
+      kind: { $type: "chat.bsky.convo.defs#groupConvo", name: "Pottery", memberCount: 3, memberLimit: 50, lockStatus: "unlocked", lockStatusModerationOverride: false, createdAt: "x", joinRequestCount: 1, joinLink: { code: "abc123", enabledStatus: "enabled", requireApproval: true, joinRule: "followedByOwner", createdAt: "x" } },
+    });
+    expect(g?.group).toEqual({ name: "Pottery", memberCount: 3, memberLimit: 50, locked: false, joinRequests: 1, joinLink: { code: "abc123", enabled: true, requireApproval: true, joinRule: "followedByOwner" } });
+    expect(g?.members[0]?.owner).toBe(true);
+  });
+
+  it("shows a group's own notices in words", () => {
+    expect(messageOf({ $type: "chat.bsky.convo.defs#systemMessageView", id: "s1", sentAt: "t", data: { $type: "chat.bsky.convo.defs#systemMessageDataAddMember", member: { displayName: "Cat" }, addedBy: { handle: "bob.bsky.social" }, role: "standard" } })).toEqual({ id: "s1", text: "@bob.bsky.social added Cat", sender: "", at: "t", deleted: false, notice: true });
+    expect(messageOf({ $type: "chat.bsky.convo.defs#systemMessageView", id: "s2", sentAt: "t", data: { $type: "chat.bsky.convo.defs#systemMessageDataMemberLeave", member: { displayName: "Cat" } } })?.text).toBe("Cat left");
+  });
+
+  it("starts a group with a name, and says plainly why Bluesky refused", async () => {
+    await expect(createBlueskyGroup("  ", ["did:plc:a"])).rejects.toThrow("Give the group a name.");
+    vi.stubGlobal("fetch", vi.fn(async () => answer(400, { error: { code: "BSKY_CHAT_REFUSED", message: "x", details: { upstream: "UserForbidsGroups" } } })));
+    await expect(createBlueskyGroup("Pottery", ["did:plc:a", "did:plc:b"])).rejects.toThrow("Someone you picked doesn't take group invites.");
+  });
+
+  it("previews an invite code before joining", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      expect(url).toContain("getJoinLinkPreviews?codes=abc123");
+      return answer(200, { joinLinkPreviews: [{ $type: "chat.bsky.group.defs#joinLinkPreviewView", convoId: "g1", code: "abc123", name: "Pottery", owner: { did: "did:plc:bob", handle: "bob.bsky.social" }, memberCount: 3, memberLimit: 50, requireApproval: true, joinRule: "anyone" }] });
+    }));
+    await expect(blueskyJoinPreview("abc123")).resolves.toMatchObject({ status: "ok", name: "Pottery", requireApproval: true, joinRule: "anyone", member: false, requested: false });
+    vi.stubGlobal("fetch", vi.fn(async () => answer(200, { joinLinkPreviews: [{ $type: "chat.bsky.group.defs#disabledJoinLinkPreviewView", code: "abc123" }] })));
+    await expect(blueskyJoinPreview("abc123")).resolves.toEqual({ status: "off", code: "abc123" });
   });
 });
