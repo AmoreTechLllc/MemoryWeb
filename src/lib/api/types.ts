@@ -29,6 +29,8 @@ export type Author = {
   verified?: boolean
 }
 
+export type PostAudio = { src: string; alt?: string }
+
 export type PostKind = 'text' | 'photo' | 'carousel' | 'video' | 'gif' | 'link' | 'audio' | 'poll' | 'embed'
 
 export type LinkCard = {
@@ -125,8 +127,15 @@ export type Reply = ContentSafetyFields & {
   /** Live replies only: a content warning; the reply's text stays hidden until revealed. */
   cw?: string
   cwKind?: string
-  /** Live replies only: attached pictures (video and GIF posters), behind the sensitive-media veil when marked. */
+  /** Live replies only: attached pictures (video and GIF posters), behind the warning cover when marked. */
   images?: PostImage[]
+  /** Live replies only: what the pictures are, when they stand for a video or GIF. */
+  mediaKind?: PostKind
+  audio?: PostAudio
+  /** Never set on a reply; here so a reply reads like a post where its media is covered. */
+  linkCard?: undefined
+  audioEmbed?: undefined
+  duration?: undefined
   sensitive?: boolean
   sensitiveReason?: string
 }
@@ -150,6 +159,8 @@ export type Post = ContentSafetyFields & {
   gifLabel?: string
   linkCard?: LinkCard
   audioEmbed?: AudioEmbed
+  /** Live posts only: the first audio attachment. */
+  audio?: PostAudio
   summary?: string
   thread: Reply[]
   reactions: [string, number][]

@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 import { subscribeToSession } from "./session";
-import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostImage, PostKind, PostLabel, PostModeration, Reply } from "./types";
+import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 
 // The Memory API's unified feed (GET /v1/at/feed) and thread (GET /v1/at/thread), mapped to Paper's Post.
@@ -110,15 +110,20 @@ function reposterOf(actor: Raw): Author {
   return { ...author, name: author.name || "Someone" };
 }
 
-function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string } {
+function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio } {
   const list = Array.isArray(item.media) ? item.media : [];
   const images: PostImage[] = [];
   let kind: PostKind = "text";
   let ratio: string | undefined;
+  let audio: PostAudio | undefined;
   for (const entry of list) {
     const media = record(entry);
     if (!media) continue;
     const type = str(media.type) || "image";
+    if (type === "audio") {
+      if (!audio && isHttpUrl(media.url)) audio = { src: media.url, alt: str(media.alt) || undefined };
+      continue;
+    }
     // Paper's cards draw pictures; a video or GIF shows by its poster frame, and one without a poster is left out.
     const src = type === "image" ? media.url : type === "video" || type === "gif" ? media.poster : undefined;
     if (!isHttpUrl(src)) continue;
@@ -132,7 +137,7 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     }
   }
   if (images.length > 1 && kind === "photo") kind = "carousel";
-  return { images, kind, ratio };
+  return { images, kind, ratio, audio };
 }
 
 function linkCardOf(item: Raw): LinkCard | undefined {
@@ -269,9 +274,9 @@ export function toPost(input: unknown): Post | null {
     text = html ? htmlToText(html) : "";
   }
 
-  const { images, kind, ratio } = mediaOf(item);
+  const { images, kind, ratio, audio } = mediaOf(item);
   const linkCard = linkCardOf(item);
-  const safety = contentSafetyOf(item, images.length > 0);
+  const safety = contentSafetyOf(item, images.length > 0 || audio !== undefined);
 
   const group = record(item.repostGroup);
   const actors = group && Array.isArray(group.actors) ? group.actors.map(record).filter((actor): actor is Raw => actor !== null) : [];
@@ -289,7 +294,7 @@ export function toPost(input: unknown): Post | null {
 
   return {
     id: uri,
-    kind: images.length > 0 ? kind : linkCard ? "link" : "text",
+    kind: images.length > 0 ? kind : audio ? "audio" : linkCard ? "link" : "text",
     author: authorOf(item, source),
     repostBy,
     when: formatWhen(item.createdAt),
@@ -298,6 +303,7 @@ export function toPost(input: unknown): Post | null {
     images: images.length > 0 ? images : undefined,
     ratio,
     alt: images[0]?.alt,
+    audio,
     linkCard,
     thread: [],
     reactions: likes > 0 ? [["❤️", likes]] : [],
@@ -412,6 +418,8 @@ export function toReply(post: Post): Reply {
     cw: post.cw,
     cwKind: post.cwKind,
     images: post.images?.length ? post.images : undefined,
+    mediaKind: post.images?.length ? post.kind : undefined,
+    audio: post.audio,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
     sensitiveVeiled: post.sensitiveVeiled,
