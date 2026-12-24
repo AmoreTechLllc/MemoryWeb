@@ -5,7 +5,7 @@ import Icon from "../../components/ui/Icon";
 import PageHeader from "../../components/Pageheader";
 import PostCard from "../../components/PostCard";
 import Screen from "../../components/Screen";
-import { go } from "../../lib/nav";
+import { go, openPost } from "../../lib/nav";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { useLiveSavedPosts } from "../../lib/api/bookmarks";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
@@ -18,7 +18,6 @@ import { PodModerationListEditor, PodModerationListsOverview } from "./PodModera
 import { ContentFilterRows, PodLabelsNotice, WarningsMediaRows } from "./ContentLabelSettings";
 import NotificationRows from "./NotificationSettings";
 import { useContentLabelSettings } from "../../lib/api/contentLabels";
-import type { Post } from "../../lib/api/types";
 import { posts } from "../../mocks/posts";
 import { designAvatar, designFavicon } from "../../lib/designAssets";
 import { getPlatform } from "../../lib/platform";
@@ -323,11 +322,6 @@ function ReaderSettingsPage({ onBack, settings, toggleSetting }: { onBack: () =>
   </SettingsOverlay>;
 }
 
-/** Opens a post: a live one in the live thread screen, a sample one in the sample screen. */
-function openSavedPost(post: Post) {
-  go(post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
-}
-
 export function SavedPage() {
   const { savedIds } = useSavedPosts();
   const signedIn = useSignedInUserId() !== null;
@@ -344,7 +338,7 @@ export function SavedPage() {
       </div>
       {savedPosts.length ? (
         <div className="flex flex-col gap-px border-y border-rule bg-rule">
-          {savedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => openSavedPost(post)} />)}
+          {savedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => openPost(post)} />)}
         </div>
       ) : signedIn && live.loading ? (
         <p className="px-5 py-6 text-sm text-ink2">Loading saved posts…</p>

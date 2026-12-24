@@ -1,7 +1,13 @@
 import { f7 } from "framework7-react";
+import type { Post } from "./api/types";
 
 export function go(url: string) {
   f7.views.current.router.navigate(url);
+}
+
+/** Opens a post's thread: a live post by its address, a sample post by its id. */
+export function openPost(post: Post) {
+  go(post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
 }
 
 export function goBack(fallback = "/") {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { go } from "../../lib/nav";
+import { go, openPost } from "../../lib/nav";
 import PostCard from "../../components/PostCard";
 import Screen from "../../components/Screen";
 import { useShell } from "../../components/shell";
@@ -23,18 +23,14 @@ import { useSettingEnabled } from "../../lib/settings";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { useSignedInUserId } from "../../lib/api/session";
 import { LIVE_FEED_TABS } from "../../lib/api/feed";
-import type { Post } from "../../lib/api/types";
 import Icon from "../../components/ui/Icon";
 import { prefetchExplore } from "../../lib/api/exploreLoads";
+import { fetchFeedPage } from "../../lib/api/feed";
+import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
 import { useLiveStories } from "./useLiveStories";
 
 const TODAY_FEED = LIVE_FEED_TABS.find((tab) => tab.id === "everything") ?? null;
-
-/** Opens a post's thread: a live post by its address, a sample post by its id. */
-function openPost(post: Post) {
-  go(post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
-}
 
 /** Asks the app to show sign-in again (App listens for this). */
 function requestSignIn() {
@@ -82,7 +78,7 @@ export default function HomePage() {
   // After signing in or out, a tab of the other set of tabs falls back to the first tab.
   const tab = tabs.find((t) => t.id === feed) ?? tabs[0];
   const liveTab = liveAccount ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
-  const { state: liveState, loadMore, refresh } = useLiveFeed(liveTab, accountId);
+  const { state: liveState, loadMore, refresh, insert } = useLiveFeed(liveTab, accountId);
   // Once Home has its posts, Explore's first lists are loaded too, so it opens with them.
   const homeReady = liveAccount && liveState?.status === "ready";
   useEffect(() => {
@@ -100,6 +96,14 @@ export default function HomePage() {
   const filterContext = tab.id === "friends" || tab.id === "following" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
+
+  const timeline = useQuietTimeline({
+    key: liveTab && liveState?.status === "ready" ? `${accountId}:${liveTab.id}` : null,
+    rows: liveAccount ? list.map(({ post }) => post) : [],
+    load: (cursor) => (liveTab ? fetchFeedPage(liveTab, cursor) : Promise.resolve({ posts: [], nextCursor: null })),
+    hides: (post) => matchedKeywordFilter(post, filterContext)?.action === "drop",
+    onInsert: insert,
+  });
 
   // Signed in, the row is the people the account turned the bell on for; signed out, Paper's sample row.
   const { mates: liveMates, seen: markLiveSeen } = useLiveStories(accountId, showStoryPreviews);
@@ -162,16 +166,15 @@ export default function HomePage() {
       {liveTab && <LiveFeedStatus tabId={liveTab.id} comingSoon={liveTab.comingSoon} state={liveState} onRetry={() => refresh()} />}
 
       {list.length > 0 && (
+        <div ref={timeline}>
         <div className="flex flex-col gap-px border-y border-rule bg-rule">
           {list.map(({ post: p, filter }) => (
-            <PostCard
-              // A warning or sensitive mark that appears or changes on a refresh starts the card over, collapsed.
-              key={`${p.id}:${p.cw ?? ""}:${p.sensitive ? 1 : 0}:${p.moderation?.action ?? ""}`}
-              post={p}
-              keywordFilter={filter}
-              onOpen={() => openPost(p)}
-            />
+            // A warning or sensitive mark that appears or changes on a refresh starts the card over, collapsed.
+            <div key={`${p.id}:${p.cw ?? ""}:${p.sensitive ? 1 : 0}:${p.moderation?.action ?? ""}`} data-post-row>
+              <PostCard post={p} keywordFilter={filter} onOpen={() => openPost(p)} />
+            </div>
           ))}
+        </div>
         </div>
       )}
 

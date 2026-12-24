@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { Router } from "framework7/types";
 import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
@@ -11,6 +11,8 @@ import type { Post, Reply } from "../../lib/api/types";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchThreadPage, rememberedPost, type ThreadPage as ThreadPageData } from "../../lib/api/feed";
 import { useSignedInUserId } from "../../lib/api/session";
+import { takeOver } from "../../lib/quietInsert";
+import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedErrorText } from "./useLiveFeed";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPost } from "../../lib/savedPosts";
@@ -28,6 +30,8 @@ type MoreReplies = {
   loading: boolean;
   error?: string;
   onLoadMore: () => void;
+  /** Goes around the replies, for keeping the reader's place when new ones join. */
+  list: RefObject<HTMLDivElement | null>;
 };
 
 function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreReplies }) {
@@ -284,7 +288,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
       </article>
 
       {/* Replies */}
-      <section>
+      <section ref={moreReplies?.list}>
         <div className="flex flex-col gap-1.5 px-5 pb-3.5 pt-4">
           <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
             Replies · {post.replies}
@@ -298,7 +302,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
         {post.thread.length > 0 ? (
           <div className="flex flex-col gap-px border-y border-rule bg-rule">
-            {post.thread.map((r, i) => r.id ? <LiveReply key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} reply={r} /> : (
+            {post.thread.map((r, i) => r.id ? <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row><LiveReply reply={r} /></div> : (
               (() => { const relationship = replyRelationships[r.who] ?? "none"; const followed = relationship !== "none"; const mutual = relationship === "mutual"; const highlightStyle = relationshipHighlight === "glow" && followed ? { filter: `drop-shadow(0 0 5px ${mutual ? "#4d79d8" : "var(--follow)"})` } : undefined; const highlightClass = relationshipHighlight === "border" ? (mutual ? "ring-[2px] ring-offset-2 ring-offset-surface ring-[#4d79d8]" : followed ? "ring-[2px] ring-offset-2 ring-offset-surface ring-follow" : "") : ""; return <div key={i} className="bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-[9px]">
                   <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />
@@ -459,6 +463,9 @@ function LiveReply({ reply }: { reply: Reply }) {
 // read the thread once more after this long, only while the screen is open.
 const ORIGIN_REFRESH_DELAY_MS = 6000;
 
+type ListedReply = Reply & { id: string };
+const listed = (replies: Reply[]) => replies.filter((reply): reply is ListedReply => Boolean(reply.id));
+
 type LiveThreadState = {
   status: "loading" | "ready" | "error" | "signed-out";
   root: Post | null;
@@ -481,7 +488,7 @@ function mergeReplies(first: Reply[], rest: Reply[]) {
 }
 
 /**
- * A first page read (on open, the delayed re-read, or a pull). Older pages already loaded are kept only
+ * A first page read (on open, or a pull). Older pages already loaded are kept only
  * when the fresh page reaches them (it shares a reply with them). A fresh page that is the whole thread
  * replaces them. Otherwise new replies would sit between the two with no cursor to reach them, so paging
  * starts over.
@@ -502,6 +509,21 @@ function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThread
     refreshing: page.refreshing,
     error: undefined,
     ...(state.moreErrorFrom === "refresh" ? { moreError: undefined, moreErrorFrom: undefined } : {}),
+  };
+}
+
+/**
+ * A first page read while the thread is open: the post, the count and the replies already listed take their latest
+ * version, such as a new content warning. New replies aren't added here, since that could move what is being read.
+ */
+function withLatest(state: LiveThreadState, page: ThreadPageData): LiveThreadState {
+  if (!state.replies.length) return withFirstPage(state, page);
+  const latest = new Map(page.replies.map((reply) => [reply.id, reply]));
+  return {
+    ...state,
+    root: page.root ?? state.root,
+    replyCount: Math.max(page.replyCount, state.replies.length),
+    replies: state.replies.map((reply) => latest.get(reply.id) ?? reply),
   };
 }
 
@@ -529,8 +551,8 @@ function ThreadNotice({ title, detail, action }: { title: string; detail: string
 function useLiveThread(uri: string, accountId: number | null) {
   const [state, setState] = useState<LiveThreadState>(() => initialThreadState(uri));
   const inFlight = useRef(false);
-  // Every read of the first page (on open, the origin re-read, a pull to refresh) takes the next number, and
-  // only the newest one may answer, so an older read can't put back what a newer one replaced.
+  // Every read that replaces the first page (on open, a pull to refresh) takes the next number, and only the newest
+  // one may answer, so an older read can't put back what a newer one replaced.
   const firstPageAsk = useRef(0);
   // What the thread shows changed under it (the viewer's label settings): read it again from its first page, and
   // drop older pages, whose posts were decided with the old settings.
@@ -549,31 +571,17 @@ function useLiveThread(uri: string, accountId: number | null) {
     // A marking reads the thread again: the cleanup below drops the answer asked for before it.
     void staleGeneration;
     let cancelled = false;
-    let timer: number | undefined;
     const ask = ++firstPageAsk.current;
     fetchThreadPage(uri)
       .then((page) => {
         if (cancelled || firstPageAsk.current !== ask) return;
         setState((current) => withFirstPage(current, page));
-        // The API asked the origin server for this thread; read it once more to show what came back.
-        if (page.refreshing) {
-          timer = window.setTimeout(() => {
-            if (cancelled || firstPageAsk.current !== ask) return;
-            const again = ++firstPageAsk.current;
-            fetchThreadPage(uri)
-              .then((next) => {
-                if (!cancelled && firstPageAsk.current === again) setState((current) => withFirstPage(current, next));
-              })
-              .catch(() => undefined);
-          }, ORIGIN_REFRESH_DELAY_MS);
-        }
       })
       .catch((error: unknown) => {
         if (!cancelled && firstPageAsk.current === ask) setState((current) => threadError(current, error, "refresh"));
       });
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
     };
   }, [uri, accountId, staleGeneration]);
 
@@ -619,11 +627,25 @@ function useLiveThread(uri: string, accountId: number | null) {
       });
   }, [uri]);
 
-  return { state, loadMore, refresh };
+  const list = useQuietTimeline({
+    key: state.status === "ready" ? `${accountId}:${uri}` : null,
+    rows: listed(state.replies),
+    load: async (cursor) => {
+      const ask = firstPageAsk.current;
+      const page = await fetchThreadPage(uri, cursor);
+      if (!cursor && firstPageAsk.current === ask) setState((current) => (current.status === "ready" ? withLatest(current, page) : current));
+      return { posts: listed(page.replies), nextCursor: page.nextCursor };
+    },
+    // The API asked the origin server for this thread: look again to show what came back.
+    soonMs: state.refreshing ? ORIGIN_REFRESH_DELAY_MS : undefined,
+    onInsert: (rows) => setState((current) => ({ ...current, replies: takeOver(listed(current.replies), rows) })),
+  });
+
+  return { state, loadMore, refresh, list };
 }
 
 function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
-  const { state, loadMore, refresh } = useLiveThread(uri, accountId);
+  const { state, loadMore, refresh, list } = useLiveThread(uri, accountId);
   const { root } = state;
 
   return (
@@ -635,6 +657,7 @@ function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
           key={`${root.id}:${root.cw ?? ""}:${root.sensitive ? 1 : 0}:${root.moderation?.action ?? ""}`}
           post={{ ...root, thread: state.replies, replies: Math.max(state.replyCount, state.replies.length) }}
           moreReplies={{
+            list,
             hasMore: Boolean(state.cursor),
             loading: state.loadingMore || (state.status === "loading" && state.replies.length === 0),
             // A failed first page (the post itself shown from the feed's copy) offers Try again too.

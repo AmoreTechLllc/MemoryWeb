@@ -47,6 +47,11 @@ function startWatching() {
   );
 }
 
+/** Call after moving a page's scroll position by code to keep the reader's place: that isn't a scroll the bars answer to. */
+export function scrollWasMoved(el: Element) {
+  lastTop.set(el, el.scrollTop);
+}
+
 export function useBarsHidden() {
   useEffect(startWatching, []);
   const hiddenByScroll = useSyncExternalStore(

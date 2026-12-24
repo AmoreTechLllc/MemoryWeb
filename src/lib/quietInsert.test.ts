@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
-import { insertQuietly, type OnScreen } from "./quietInsert";
+import { insertQuietly, takeOver, type OnScreen } from "./quietInsert";
 
 const posts = (ids: string) => [...ids].map((id) => ({ id }));
 const insert = (shown: string, newer: string, onScreen: Partial<OnScreen>) =>
@@ -29,4 +29,14 @@ it("puts everything above when no post of the page is listed, and adds nothing t
   expect(insert("abc", "xyx", { first: 1, last: 2 })).toBe("yxabc");
   const shown = posts("abc");
   expect(insertQuietly(shown, posts("cab"), { first: 1, last: 2, startInView: false, endInView: false })).toBe(shown);
+});
+
+it("isn't misled by a listed post that moved up the page", () => {
+  // f was reposted and leads the page now: x is still newer than a.
+  expect(insert("abcdef", "xfabc", { first: 3, last: 4 })).toBe("xabcdef");
+});
+
+it("gives the whole list what the part on the page got", () => {
+  // h is hidden by a filter, z came with an older page meanwhile.
+  expect(takeOver(posts("ahbcz"), posts("xabyc")).map(({ id }) => id).join("")).toBe("xahbycz");
 });
