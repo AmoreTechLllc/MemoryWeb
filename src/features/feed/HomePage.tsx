@@ -103,6 +103,7 @@ export default function HomePage() {
     rows: liveAccount ? list.map(({ post }) => post) : [],
     load: (cursor) => (liveTab ? fetchFeedPage(liveTab, cursor) : Promise.resolve({ posts: [], nextCursor: null })),
     hides: (post) => matchedKeywordFilter(post, filterContext)?.action === "drop",
+    news: liveTab && !liveTab.comingSoon ? { feed: liveTab.id as "following" | "everything" | "fediverse" | "bluesky" } : undefined,
     onInsert: insert,
   });
 

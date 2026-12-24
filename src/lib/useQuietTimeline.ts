@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { FEEDS_STALE_EVENT } from "./api/feed";
 import { MODERATION_CHANGED_EVENT } from "./api/client";
+import { followNewPosts, type NewPostsIn } from "./api/newPosts";
 import { scrollWasMoved } from "./barScroll";
 import { insertQuietly, type OnScreen } from "./quietInsert";
 
@@ -105,9 +106,17 @@ function useQuietInsert<T extends Row>(list: RefObject<HTMLDivElement | null>, r
   }, [waiting, list, tryInsert]);
 }
 
-/** While a timeline is open, newer posts are looked for this often, and at most this many pages of them read at once. */
+/**
+ * While a timeline is open, newer posts are looked for when Memory says there are some, and this often in case it
+ * can't; at most this many pages of them are read at once.
+ */
 const NEW_POSTS_MS = 60_000;
 const MOST_NEW_PAGES = 3;
+/** Word of new posts makes for one look in this time: a feed of whole networks always has some. */
+const NEWS_MS = 5_000;
+const BUSY_NEWS_MS = 20_000;
+/** How soon to see again whether the timeline can be read, when there is news but another page is on top of it. */
+const COVERED_MS = 1_000;
 
 type Timeline<T extends Row> = {
   /** Which timeline this is, or null while there is none to follow (still loading, or not on screen). */
@@ -121,15 +130,17 @@ type Timeline<T extends Row> = {
   onInsert: (rows: T[]) => void;
   /** A newer first page that was read already. */
   given?: Page<T> | null;
+  /** Where to hear of new posts as they come in. */
+  news?: NewPostsIn;
   /** Looks once more after this long: more posts are known to be on their way. */
   soonMs?: number;
 };
 
 /**
- * Keeps a timeline up to date while it is read: looks for newer posts every minute, and puts them in without moving
+ * Keeps a timeline up to date while it is read: looks for newer posts when there are some, and puts them in without moving
  * what is on screen (see useQuietInsert; the returned ref goes on an element around the list).
  */
-export function useQuietTimeline<T extends Row>({ key, rows, load, hides, onInsert, given = null, soonMs }: Timeline<T>) {
+export function useQuietTimeline<T extends Row>({ key, rows, load, hides, onInsert, given = null, news, soonMs }: Timeline<T>) {
   const [arrivals, setArrivals] = useState<{ key: string; posts: T[] } | null>(null);
   const latest = useRef({ rows, load });
   useEffect(() => { latest.current = { rows, load }; });
@@ -155,45 +166,81 @@ export function useQuietTimeline<T extends Row>({ key, rows, load, hides, onInse
   }, [key]);
 
   const list = useRef<HTMLDivElement>(null);
+  // As text, so that an equal value made anew at each render doesn't start the stream over.
+  const newsIn = news ? JSON.stringify(news) : null;
   useEffect(() => {
     if (key === null) return;
     let left = false;
     let busy = false;
     let lookedAt = Date.now();
+    let newsTimer = 0;
+    // New posts were heard of and not looked for yet.
+    let owed = false;
+    const covered = () => Boolean(list.current?.closest(".page-previous"));
     const look = async () => {
       // Not while the reader is elsewhere: another browser tab, or a page opened on top of this one.
-      if (busy || document.hidden || list.current?.closest(".page-previous")) return;
+      if (busy || document.hidden || covered()) return;
       busy = true;
+      owed = false;
+      window.clearTimeout(newsTimer);
+      newsTimer = 0;
       lookedAt = Date.now();
       const ask = asked.current;
       const current = () => !left && asked.current === ask;
       try {
         await take(await latest.current.load(), current);
       } catch {
-        // Tried again in a minute; what is on the page stays.
+        // Tried again in a minute, or once back online; what is on the page stays.
+        if (!navigator.onLine) owed = true;
       } finally {
         busy = false;
       }
     };
+    // The first word is acted on at once; those soon after a look wait, and make for one more look together.
+    const apart = newsIn && /"feed":"(everything|fediverse|bluesky)"/.test(newsIn) ? BUSY_NEWS_MS : NEWS_MS;
+    const lookForNews = (wait = 0) => {
+      window.clearTimeout(newsTimer);
+      newsTimer = window.setTimeout(() => {
+        newsTimer = 0;
+        // Coming back to the tab, or back online, takes it up again.
+        if (!owed || document.hidden || !navigator.onLine) return;
+        // A look under way may have asked just before the post was there.
+        if (busy || covered()) lookForNews(COVERED_MS);
+        else void look();
+      }, Math.max(wait, lookedAt + apart - Date.now()));
+    };
+    const onNews = () => {
+      owed = true;
+      if (!newsTimer) lookForNews();
+    };
+    const stopNews = newsIn ? followNewPosts(JSON.parse(newsIn) as NewPostsIn, onNews) : undefined;
     const onHiddenChanged = () => {
       asked.current += 1;
       setArrivals(null);
     };
-    const onVisible = () => { if (Date.now() - lookedAt >= NEW_POSTS_MS) void look(); };
+    const onVisible = () => {
+      if (Date.now() - lookedAt >= NEW_POSTS_MS) void look();
+      else if (owed) lookForNews();
+    };
+    const onOnline = () => { if (owed) lookForNews(); };
     const soon = soonMs === undefined ? 0 : window.setTimeout(() => void look(), soonMs);
     const timer = window.setInterval(() => void look(), NEW_POSTS_MS);
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onOnline);
     window.addEventListener(FEEDS_STALE_EVENT, onHiddenChanged);
     window.addEventListener(MODERATION_CHANGED_EVENT, onHiddenChanged);
     return () => {
       left = true;
+      stopNews?.();
+      window.clearTimeout(newsTimer);
       window.clearTimeout(soon);
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onOnline);
       window.removeEventListener(FEEDS_STALE_EVENT, onHiddenChanged);
       window.removeEventListener(MODERATION_CHANGED_EVENT, onHiddenChanged);
     };
-  }, [key, soonMs, take]);
+  }, [key, newsIn, soonMs, take]);
 
   useEffect(() => {
     if (!given) return;
