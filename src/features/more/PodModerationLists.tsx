@@ -2,11 +2,18 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
+import { ReachOptions } from "../../components/BlockReachChoice";
+import type { BlockReach } from "../../lib/blockReach";
 import { readListDetail, usePodModerationLists, type ListDetail, type ListUse } from "../../lib/api/moderationLists";
 
 // Settings > Moderation > Moderation lists when signed in, kept on the account's Pod. Laid out as the Paper design
 // has it (design/paper, the "lists" and "listEdit" pages): lists in use with a switch each, then "Your lists" and
 // "New list"; the editor has name, description, Mute or Block, and the people on the list.
+
+const LIST_REACH: Record<BlockReach, string> = {
+  everywhere: "Works in other apps too. On Bluesky, anyone can see that you block this list.",
+  private: "Kept in your Pod and works in Paper only. In other apps, people on it can still see and reply to your public posts.",
+};
 
 type Lists = ReturnType<typeof usePodModerationLists>;
 
@@ -33,21 +40,26 @@ function ErrorLine({ lists }: { lists: Lists }) {
 export function PodModerationListsOverview({ lists, onOpen }: { lists: Lists; onOpen: (id: string) => void }) {
   const [link, setLink] = useState("");
   const [linkUse, setLinkUse] = useState<ListUse>("mute");
+  const [linkReach, setLinkReach] = useState<BlockReach>("everywhere");
   if (lists.status === "loading" && lists.mine.length === 0 && lists.subscriptions.length === 0) return <p className="px-5 py-4 text-[12.5px] text-ink2">Reading your Pod…</p>;
   const addLink = async () => {
     if (!link.trim()) return;
-    if (await lists.addByLink(link, linkUse)) setLink("");
+    if (await lists.addByLink(link, linkUse, linkReach === "private")) {
+      setLink("");
+      setLinkReach("everywhere");
+    }
   };
   return <>
     <div className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2">Lists are kept by other people or by you. Subscribing applies the list’s mute or block to every account on it.</div>
     {lists.subscriptions.length > 0 && <div className="border-y border-rule bg-surface">{lists.subscriptions.map((row) => <div key={`${row.as}:${row.list}`} className="flex items-center gap-4 border-t border-hair px-5 py-3.5 first:border-t-0">
-      <div className="min-w-0 flex-1"><div className="truncate text-[14.5px] font-medium">{row.name}</div><div className="mt-0.75 truncate font-mono text-[11px] text-ink2">{row.as === "block" ? "Block list" : "Mute list"} · {row.protocol === "atproto-list" ? "Bluesky" : "Fediverse"}</div></div>
+      <div className="min-w-0 flex-1"><div className="truncate text-[14.5px] font-medium">{row.name}</div><div className="mt-0.75 truncate font-mono text-[11px] text-ink2">{row.as === "block" ? (row.private ? "Private block list" : "Block list") : "Mute list"} · {row.protocol === "atproto-list" ? "Bluesky" : "Fediverse"}</div></div>
       <Switch on={row.on} label={row.name} disabled={lists.busy} onFlip={() => { void lists.toggle(row); }}/>
     </div>)}</div>}
     <Section title="Use someone's list">
       <div className="px-5 py-3.5">
         <label className="block text-[13px] font-semibold">List link<input value={link} onChange={(event) => setLink(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void addLink(); }} placeholder="A Bluesky list link or a fediverse list address" className={field}/></label>
         <UseChoice value={linkUse} onChange={setLinkUse}/>
+        {linkUse === "block" && <ReachOptions value={linkReach} onChange={setLinkReach} texts={LIST_REACH} disabled={lists.busy}/>}
         <button type="button" disabled={lists.busy || !link.trim()} onClick={() => { void addLink(); }} className="mt-3 w-full rounded-full border border-accent bg-accent px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-50">{linkUse === "block" ? "Block this list" : "Mute this list"}</button>
       </div>
     </Section>
@@ -55,7 +67,7 @@ export function PodModerationListsOverview({ lists, onOpen }: { lists: Lists; on
       {lists.mine.map((list) => {
         const use = lists.useOf(list.uri);
         return <button key={list.id} type="button" disabled={lists.busy} onClick={() => onOpen(list.id)} className="flex w-full items-center gap-3 border-t border-hair px-5 py-3.5 text-left first:border-t-0 disabled:opacity-60">
-          <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium">{list.name}</span><span className="mt-0.75 block truncate font-mono text-[11px] text-ink2">{list.memberCount} {list.memberCount === 1 ? "account" : "accounts"} · {use === "block" ? "Blocked" : use === "mute" ? "Muted" : "Not applied"}</span></span>
+          <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium">{list.name}</span><span className="mt-0.75 block truncate font-mono text-[11px] text-ink2">{list.memberCount} {list.memberCount === 1 ? "account" : "accounts"} · {use === "block" ? (lists.isPrivate(list.uri) ? "Blocked privately" : "Blocked") : use === "mute" ? "Muted" : "Not applied"}</span></span>
           <Icon name="caret-right" size={16}/>
         </button>;
       })}
@@ -73,6 +85,7 @@ export function PodModerationListEditor({ lists, id, onDone }: { lists: Lists; i
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [use, setUse] = useState<ListUse>("mute");
+  const [reach, setReach] = useState<BlockReach>("everywhere");
   const [members, setMembers] = useState<string[]>([]);
   const [add, setAdd] = useState("");
 
@@ -89,6 +102,7 @@ export function PodModerationListEditor({ lists, id, onDone }: { lists: Lists; i
         setDescription(detail.description);
         setMembers(detail.members.map((member) => member.id));
         setUse(lists.useOf(detail.uri) ?? "mute");
+        setReach(lists.isPrivate(detail.uri) ? "private" : "everywhere");
       },
       () => { if (live) { setLoading(false); setLoadFailed(true); } },
     );
@@ -112,7 +126,7 @@ export function PodModerationListEditor({ lists, id, onDone }: { lists: Lists; i
     if (!name.trim()) return;
     // A list made here before a later step failed becomes the list being edited, so Save finishes it.
     let made: ListDetail | null = existing;
-    if (await lists.save({ name, description, use, members }, existing, (list) => { made = list; setExisting(list); })) {
+    if (await lists.save({ name, description, use, members, private: use === "block" && reach === "private" }, existing, (list) => { made = list; setExisting(list); })) {
       onDone();
       return;
     }
@@ -135,8 +149,9 @@ export function PodModerationListEditor({ lists, id, onDone }: { lists: Lists; i
         <label className="block text-[13px] font-semibold">Name<input value={name} maxLength={64} onChange={(event) => setName(event.target.value)} placeholder="Harbour spam" className={field}/></label>
         <label className="mt-3 block text-[13px] font-semibold">Description<input value={description} maxLength={300} onChange={(event) => setDescription(event.target.value)} placeholder="What this list is for" className={field}/></label>
         <div className="mt-4 text-[13px] font-semibold">Applies</div>
-        <p className="mt-0.5 text-[11.5px] text-ink2">{use === "block" ? "People on the list can’t see or reply to your posts." : "Their posts and replies are hidden from you. They aren’t told."}</p>
+        <p className="mt-0.5 text-[11.5px] text-ink2">{use === "block" ? `People on the list can’t see or reply to your posts${reach === "private" ? " in Paper" : ""}.` : "Their posts and replies are hidden from you. They aren’t told."}</p>
         <UseChoice value={use} onChange={setUse}/>
+        {use === "block" && <><ReachOptions value={reach} onChange={setReach} texts={LIST_REACH} disabled={lists.busy}/><p className="mt-2 text-[11.5px] leading-[1.45] text-ink2">The list itself stays public either way.</p></>}
       </div>
     </Section>
     <Section title={`People · ${members.length}`}>
