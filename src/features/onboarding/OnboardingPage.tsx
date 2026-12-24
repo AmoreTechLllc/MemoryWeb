@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
 import { beginPodSignIn, finishPodSignIn, isPodSignInCallback, leavePodSignInCallback } from "../../lib/api/auth";
@@ -89,12 +89,16 @@ function takeOnboardingDraft(): OnboardingDraft | null {
   }
 }
 
-export default function OnboardingPage({ onComplete }: { onComplete: () => void }) {
+export default function OnboardingPage({ onComplete, launch = false }: {
+  onComplete: () => void;
+  /** Opened from the Pod's Apps page: start the Pod sign-in at once. */
+  launch?: boolean;
+}) {
   const ios = getPlatform() === "ios";
   const { pick: themePick, setPick: setThemePick } = useTheme();
-  const [step, setStep] = useState<Step>("cover");
+  const [step, setStep] = useState<Step>(launch ? "signin" : "cover");
   const [coverIndex, setCoverIndex] = useState(0);
-  const [authBusy, setAuthBusy] = useState(false);
+  const [authBusy, setAuthBusy] = useState(launch);
   // Coming back from the Pod's page with the browser's Back button restores this page as it was left,
   // button lock included; unlock it so cancelling at the Pod never needs a reload.
   useEffect(() => {
@@ -127,6 +131,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   // Where the person goes once they answer the hashtag question: on from the interests step, or on from the feed step.
   const [tagConsentFrom, setTagConsentFrom] = useState<"interests" | "feed">("interests");
   const podCallbackHandled = useRef(false);
+  const launchHandled = useRef(false);
   // The email code step: the masked address the code went to, what is running, and what the person sees.
   const [code, setCode] = useState("");
   const [codeEmail, setCodeEmail] = useState("");
@@ -170,6 +175,23 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
   };
   const canFollowAllSuggested = suggestions.some((person) => !selectedPeople.includes(person.id));
 
+  const enterPaper = useCallback(() => {
+    localStorage.setItem("paper-onboarding-complete", "yes");
+    markFeedsStale();
+    onComplete();
+  }, [onComplete]);
+
+  // Opened from the Pod's Apps page: on to the Pod's sign-in, which answers at once for an account it remembers.
+  useEffect(() => {
+    if (!launch || launchHandled.current) return;
+    launchHandled.current = true;
+    clearOnboardingDraft();
+    beginPodSignIn({ launch: true }).catch((error) => {
+      setAuthError(error instanceof Error && error.message ? error.message : "Your Pod's sign-in page couldn't be opened. Please try again.");
+      setAuthBusy(false);
+    });
+  }, [launch]);
+
   // The Pod provider sends the browser back here with a one-time code after its own sign-in page.
   useEffect(() => {
     if (!isPodSignInCallback() || podCallbackHandled.current) return;
@@ -182,7 +204,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
     setStep(draft ? "home" : "signin");
     setAuthBusy(true);
     finishPodSignIn(search)
-      .then(({ session, signup }) => {
+      .then(({ session, signup, launch: launched }) => {
         saveApiSession(session);
         const label = session.user.atprotoHandle || session.user.name;
         setHandle(label);
@@ -195,6 +217,9 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
           setTagConsent(draft?.tagConsent ?? null);
           setName("");
           setStep("verify");
+        } else if (launched) {
+          // Opened from the Pod's Apps page: nothing left to ask, so straight to the timeline.
+          enterPaper();
         } else {
           setMode("in");
           setName(session.user.name || label);
@@ -203,7 +228,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
       })
       .catch((error) => setAuthError(error instanceof Error && error.message ? error.message : "Could not sign in. Please try again."))
       .finally(() => setAuthBusy(false));
-  }, []);
+  }, [enterPaper]);
 
   useEffect(() => {
     if (step !== "cover") return;
@@ -363,9 +388,7 @@ export default function OnboardingPage({ onComplete }: { onComplete: () => void 
 
   const finish = () => {
     if (mode === "new") void completeOnboarding().catch(() => undefined);
-    localStorage.setItem("paper-onboarding-complete", "yes");
-    markFeedsStale();
-    onComplete();
+    enterPaper();
   };
   const turnNotificationsOff = () => setNotificationPrefs({ replies: false, followers: false, requests: false, likes: false });
   const afterNotify = (off: boolean, asking?: Promise<unknown>) => {

@@ -6,6 +6,8 @@ const PROVIDER_ENDPOINT = import.meta.env.VITE_PROVIDER_ENDPOINT?.trim() || "htt
 
 /** Where the Pod provider sends the browser back after its own sign-in page. */
 export const POD_SIGN_IN_CALLBACK_PATH = "/auth/callback";
+/** Where a Pod's Apps page opens Paper: it signs the person in with that Pod right away. */
+export const POD_LAUNCH_PATH = "/auth/launch";
 const TRANSACTION_KEY = "paper-pod-sign-in";
 
 type PodSignInTransaction = {
@@ -16,6 +18,8 @@ type PodSignInTransaction = {
   clientId: string;
   /** True when this was the Pod's sign-up page, so onboarding carries on for the new account. */
   signup: boolean;
+  /** True when Paper was opened from the Pod's Apps page, so it goes straight in afterwards. */
+  launch?: boolean;
 };
 
 function randomString() {
@@ -44,7 +48,7 @@ function isLocalHost(hostname: string) {
  * With signup, the provider shows its own sign-up form instead, and the new account is signed in.
  * This leaves the page; finishPodSignIn completes it when the provider sends the browser back.
  */
-export async function beginPodSignIn(options: { signup?: boolean } = {}): Promise<void> {
+export async function beginPodSignIn(options: { signup?: boolean; launch?: boolean } = {}): Promise<void> {
   const redirectUri = new URL(POD_SIGN_IN_CALLBACK_PATH, window.location.origin).toString();
   const state = randomString();
   const codeVerifier = randomString();
@@ -64,6 +68,7 @@ export async function beginPodSignIn(options: { signup?: boolean } = {}): Promis
     redirectUri,
     clientId: prepared.clientId,
     signup: options.signup === true,
+    launch: options.launch === true,
   };
   sessionStorage.setItem(TRANSACTION_KEY, JSON.stringify(transaction));
   window.location.assign(target.toString());
@@ -74,6 +79,21 @@ export function isPodSignInCallback(location: Location = window.location) {
   if (location.pathname.replace(/\/+$/, "") !== POD_SIGN_IN_CALLBACK_PATH) return false;
   const params = new URLSearchParams(location.search);
   return params.has("code") || params.has("error");
+}
+
+/**
+ * True when this page load is a Pod's Apps page opening Paper (OpenID Connect's third-party initiated login). Paper
+ * signs in with its own provider only, so a launch that names another one opens the welcome screens as usual.
+ */
+export function isPodLaunch(location: Pick<Location, "pathname" | "search"> = window.location) {
+  if (location.pathname.replace(/\/+$/, "") !== POD_LAUNCH_PATH) return false;
+  const issuer = new URLSearchParams(location.search).get("iss");
+  if (!issuer) return true;
+  try {
+    return new URL(issuer).origin === new URL(PROVIDER_ENDPOINT).origin;
+  } catch {
+    return false;
+  }
 }
 
 /** Leaves the callback address so a reload doesn't try to use the same sign-in code twice. */
@@ -92,7 +112,7 @@ function expiresAtOf(token: string): string {
 }
 
 /** Completes a Pod sign-in from the provider's answer in the address bar and returns the Memory session. */
-export async function finishPodSignIn(search: string = window.location.search): Promise<{ session: MemoryApiSession; signup: boolean }> {
+export async function finishPodSignIn(search: string = window.location.search): Promise<{ session: MemoryApiSession; signup: boolean; launch: boolean }> {
   const params = new URLSearchParams(search);
   const raw = sessionStorage.getItem(TRANSACTION_KEY);
   sessionStorage.removeItem(TRANSACTION_KEY);
@@ -125,6 +145,7 @@ export async function finishPodSignIn(search: string = window.location.search): 
   return {
     session: { token: result.token, expiresAt: result.expiresAt ?? expiresAtOf(result.token), user: result.user },
     signup: transaction.signup === true,
+    launch: transaction.launch === true,
   };
 }
 
