@@ -23,9 +23,9 @@ export type ListMember = { id: string; protocol: "atproto" | "activitypub"; name
 
 export type ListDetail = OwnList & { members: ListMember[] };
 
-export type ListSubscription = { list: string; as: ListUse; name: string; protocol: "atproto-list" | "activitypub-list" };
+export type ListSubscription = { list: string; as: ListUse; name: string; protocol: "atproto-list" | "activitypub-list"; private?: boolean };
 
-export type ListDraft = { name: string; description: string; use: ListUse; members: string[] };
+export type ListDraft = { name: string; description: string; use: ListUse; members: string[]; private?: boolean };
 
 type Raw = Record<string, unknown>;
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
@@ -67,7 +67,7 @@ export function subscriptionOf(raw: Raw): ListSubscription | null {
   const protocol = text(raw.protocol);
   if (!list || (as !== "mute" && as !== "block")) return null;
   if (protocol !== "atproto-list" && protocol !== "activitypub-list") return null;
-  return { list, as, protocol, name: text(raw.name) || list };
+  return { list, as, protocol, name: text(raw.name) || list, ...(as === "block" && text(raw.enforcement) === "private" ? { private: true } : {}) };
 }
 
 /** Members to add and to take off, comparing what's on the list with the draft (handles or addresses). */
@@ -105,8 +105,8 @@ export async function readListDetail(id: string): Promise<ListDetail | null> {
   return { ...list, members: objects(raw.members).map(listMemberOf).filter((item): item is ListMember => item !== null) };
 }
 
-function subscribe(list: string, as: ListUse, remove = false) {
-  return apiRequest<unknown>("at/moderation/lists/subscriptions", { method: "POST", body: JSON.stringify({ list, as, ...(remove ? { remove: true } : {}) }) });
+function subscribe(list: string, as: ListUse, { remove = false, isPrivate = false } = {}) {
+  return apiRequest<unknown>("at/moderation/lists/subscriptions", { method: "POST", body: JSON.stringify({ list, as, ...(remove ? { remove: true } : as === "block" && isPrivate ? { private: true } : {}) }) });
 }
 
 // A subscription switched off on screen stays, switched off, until the screen is left, so it can be put back.
@@ -186,14 +186,14 @@ export function usePodModerationLists() {
   }, [busy, owner, read, userId]);
 
   const toggle = useCallback((row: SubscriptionRow) => change(
-    () => subscribe(row.list, row.as, row.on).then(() => undefined),
+    () => subscribe(row.list, row.as, { remove: row.on, isPrivate: row.private }).then(() => undefined),
     row.on ? `Your Pod did not stop using ${row.name}.` : `Your Pod did not apply ${row.name}.`,
     rows.map((item) => (item.list === row.list && item.as === row.as ? { ...item, on: !row.on } : item)),
   ), [change, rows]);
 
   /** Mutes or blocks anyone's list by its link (a Bluesky list link or a fediverse list address). */
-  const addByLink = useCallback((link: string, as: ListUse) => change(
-    () => subscribe(link.trim(), as).then(() => undefined),
+  const addByLink = useCallback((link: string, as: ListUse, isPrivate = false) => change(
+    () => subscribe(link.trim(), as, { isPrivate }).then(() => undefined),
     "Your Pod could not use that list.",
     rows,
   ), [change, rows]);
@@ -209,9 +209,9 @@ export function usePodModerationLists() {
       sameSession();
       return apiRequest<T>(path, init);
     };
-    const use = (list: string, as: ListUse, remove = false) => {
+    const apply = (list: string, as: ListUse, { remove = false, isPrivate = false } = {}) => {
       sameSession();
-      return subscribe(list, as, remove);
+      return subscribe(list, as, { remove, isPrivate });
     };
     if (!existing) {
       const made = await send<{ data?: unknown }>("at/moderation/lists", {
@@ -249,8 +249,20 @@ export function usePodModerationLists() {
     }
     // One use at a time for the account's own list: the other is taken off.
     const other: ListUse = draft.use === "mute" ? "block" : "mute";
-    if (rows.some((row) => row.on && row.list === uri && row.as === other)) await use(uri, other, true);
-    if (!rows.some((row) => row.on && row.list === uri && row.as === draft.use)) await use(uri, draft.use);
+    if (rows.some((row) => row.on && row.list === uri && row.as === other)) await apply(uri, other, { remove: true });
+    const applied = rows.find((row) => row.on && row.list === uri && row.as === draft.use);
+    const isPrivate = draft.use === "block" && draft.private === true;
+    if (!applied) await apply(uri, draft.use, { isPrivate });
+    else if (draft.use === "block" && (applied.private === true) !== isPrivate) {
+      // The Pod keeps one block per list, so its old reach goes first; if the new one fails, the old one is put back.
+      await apply(uri, "block", { remove: true });
+      try {
+        await apply(uri, "block", { isPrivate });
+      } catch (cause) {
+        await apply(uri, "block", { isPrivate: applied.private === true });
+        throw cause;
+      }
+    }
   }, existing ? "Your Pod did not save all of the list." : "Your Pod did not make the list.", rows), [change, rows]);
 
   const remove = useCallback((list: OwnList) => change(
@@ -268,6 +280,8 @@ export function usePodModerationLists() {
     busy: busy || !shown,
     mine: shown ? mine : [],
     subscriptions: shown ? rows : [],
+    /** Whether the account blocks this list of its own in Paper only. */
+    isPrivate: (uri: string) => shown && rows.some((row) => row.on && row.list === uri && row.as === "block" && row.private === true),
     /** How the account uses one of its own lists, if at all. */
     useOf: (uri: string): ListUse | null => (shown ? rows.find((row) => row.on && row.list === uri)?.as ?? null : null),
     reload: () => (userId === null ? Promise.resolve(false) : read(userId, rows)),

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiRequest } from "./client";
+import { apiRequest, MemoryApiRequestError } from "./client";
 import { readApiSession, useSignedInUserId } from "./session";
 
 /**
@@ -17,6 +17,8 @@ export type ModeratedAccount = {
   name: string;
   handle: string;
   avatar?: string;
+  /** A block kept in the Pod and applied by Paper only: nothing is published to the fediverse or Bluesky. */
+  private?: boolean;
 };
 
 type ApiAccount = {
@@ -26,6 +28,7 @@ type ApiAccount = {
   name?: unknown;
   handle?: unknown;
   avatar?: unknown;
+  private?: unknown;
 };
 
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
@@ -54,6 +57,7 @@ export function moderatedAccountOf(raw: ApiAccount): ModeratedAccount | null {
     name: text(raw.name) || handle,
     handle,
     ...(avatar ? { avatar } : {}),
+    ...(raw.private === true ? { private: true } : {}),
   };
 }
 
@@ -85,7 +89,13 @@ export function removeModeration(action: ModerationAction, id: string) {
   return apiRequest<unknown>(`at/moderation/author?${query.toString()}`, { method: "DELETE" });
 }
 
-export function addModeration(action: ModerationAction, account: Pick<ModeratedAccount, "subjectId" | "protocol">) {
+/** Shown when the Pod can't keep a block private; the block is then not made at all, never made in public instead. */
+export const PRIVATE_BLOCK_UNSUPPORTED = "Your Pod can’t keep a block private yet. Nothing was blocked.";
+
+export const isPrivateBlockUnsupported = (error: unknown) =>
+  error instanceof MemoryApiRequestError && error.status === 409;
+
+export function addModeration(action: ModerationAction, account: Pick<ModeratedAccount, "subjectId" | "protocol" | "private">) {
   forgetReadInFlight();
   return apiRequest<unknown>("at/moderation/author", {
     method: "POST",
@@ -93,6 +103,7 @@ export function addModeration(action: ModerationAction, account: Pick<ModeratedA
       action,
       source: account.protocol === "atproto" ? "atproto" : "activitypods",
       authorWebId: account.subjectId,
+      ...(action === "block" && account.private ? { private: true } : {}),
     }),
   });
 }
@@ -201,9 +212,9 @@ export function usePodModeration(action: ModerationAction) {
             : "Muted on your Pod, but the list didn't refresh. Try again.");
         }
       }
-    } catch {
+    } catch (cause) {
       if (!stillSame()) return;
-      setError(action === "block"
+      setError(!row.on && isPrivateBlockUnsupported(cause) ? PRIVATE_BLOCK_UNSUPPORTED : action === "block"
         ? (row.on ? "Your Pod did not unblock this account. Try again." : "Your Pod did not block this account. Try again.")
         : (row.on ? "Your Pod did not unmute this account. Try again." : "Your Pod did not mute this account. Try again."));
     } finally {

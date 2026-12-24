@@ -11,6 +11,8 @@ import { getPlatform } from "../../lib/platform";
 import { useSettingEnabled } from "../../lib/settings";
 import { useSignedInUserId } from "../../lib/api/session";
 import { MemoryApiRequestError } from "../../lib/api/client";
+import { BlockReachChoice } from "../../components/BlockReachChoice";
+import type { BlockReach } from "../../lib/blockReach";
 import {
   fetchAccount,
   fetchAccountCollections,
@@ -25,7 +27,7 @@ import { setAlert } from "../../lib/api/alerts";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
 import { savedFeedType } from "../../lib/api/savedFeeds";
-import { addModeration, fetchModeratedAccounts, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
+import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
@@ -80,6 +82,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const { pinned, pending: pinPending, error: pinError, toggle: togglePin } = usePinnedFeeds();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
+  const [blockReach, setBlockReach] = useState<BlockReach>("everywhere");
   const [packsOpen, setPacksOpen] = useState<{ packs: OwnStarterPack[] | null; added: Record<string, PackAddResult> } | null>(null);
   // The Pod's blocks and mutes, read once per account; null until read, "error" when they couldn't be.
   const [moderation, setModeration] = useState<{ key: string; blocks: ModeratedAccount[]; mutes: ModeratedAccount[] } | "error" | null>(null);
@@ -255,7 +258,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   };
 
   /** Mutes both sides of a person on both networks; a block goes once, and the Pod blocks the linked account. */
-  const setModerated = async (action: ModerationAction, on: boolean) => {
+  const setModerated = async (action: ModerationAction, on: boolean, reach: BlockReach = "everywhere") => {
     if (moderating) return;
     setModerating(true);
     setMenuOpen(false);
@@ -265,7 +268,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         const subjects = action === "mute"
           ? [profile.uri && { subjectId: profile.uri, protocol: "activitypub" as const }, profile.did && { subjectId: profile.did, protocol: "atproto" as const }]
           : [profile.uri ? { subjectId: profile.uri, protocol: "activitypub" as const } : profile.did ? { subjectId: profile.did, protocol: "atproto" as const } : null];
-        for (const subject of subjects) if (subject) await addModeration(action, subject);
+        for (const subject of subjects) if (subject) await addModeration(action, { ...subject, private: action === "block" && reach === "private" });
         if (action === "block") {
           setRequested(false);
           setProfile({ ...profile, following: false, alerts: { posts: false, replies: false } });
@@ -279,10 +282,12 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         }
       }
       await reloadModeration();
-      showNotice(on ? (action === "block" ? `Blocked ${first}` : `Muted ${first}`) : (action === "block" ? `Unblocked ${first}` : `Unmuted ${first}`));
+      showNotice(on ? (action === "block" ? `Blocked ${first}${reach === "private" ? " privately" : ""}` : `Muted ${first}`) : (action === "block" ? `Unblocked ${first}` : `Unmuted ${first}`));
     } catch (error) {
       await reloadModeration();
-      showNotice(error instanceof MemoryApiRequestError && error.status === 403
+      showNotice(on && action === "block" && isPrivateBlockUnsupported(error)
+        ? PRIVATE_BLOCK_UNSUPPORTED
+        : error instanceof MemoryApiRequestError && error.status === 403
         ? "Your Pod hasn’t let Paper change blocks and mutes yet."
         : `Couldn’t ${on ? "" : "un"}${action} ${first}. Try again.`);
     } finally {
@@ -557,7 +562,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
               ],
               [
                 { label: muted ? "Unmute" : "Mute", icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating || !modLists },
-                { label: blocked ? "Unblock" : "Block", icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setConfirmBlock(true))), danger: !blocked, off: moderating || !modLists },
+                { label: blocked ? "Unblock" : "Block", icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating || !modLists },
               ],
             ].map((group, index) => (
               <div key={index} className={`flex flex-col py-1.5 ${index ? "border-t border-rule" : ""}`}>
@@ -575,10 +580,11 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setConfirmBlock(false)}>
           <section role="alertdialog" aria-modal="true" aria-label={`Block ${first}?`} onClick={(event) => event.stopPropagation()} className={`mx-auto w-full max-w-[480px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 ${ios ? "rounded-t-[28px]" : "rounded-t-[20px]"}`}>
             <h2 className="text-[17px] font-semibold">Block {first}?</h2>
-            <p className="mt-2 text-[14px] leading-[1.45] text-ink2">You stop following each other, and neither of you will see the other’s posts. {profile.protocol === "both" ? "It applies on the fediverse and on Bluesky. " : ""}Bluesky blocks are public. You can unblock any time.</p>
+            <p className="mt-2 text-[14px] leading-[1.45] text-ink2">{profile.protocol === "atproto" ? "Neither of you will see the other’s posts in Paper." : "You stop following each other, and neither of you will see the other’s posts in Paper."} You can unblock any time.</p>
+            <BlockReachChoice value={blockReach} onChange={setBlockReach} network={profile.protocol} disabled={moderating}/>
             <div className="mt-5 flex gap-3">
               <button type="button" onClick={() => setConfirmBlock(false)} className="h-11 flex-1 rounded-full bg-chip text-[15px] font-semibold">Cancel</button>
-              <button type="button" disabled={moderating} onClick={() => void setModerated("block", true)} className="h-11 flex-1 rounded-full bg-red-600 text-[15px] font-semibold text-white disabled:opacity-60">Block</button>
+              <button type="button" disabled={moderating} onClick={() => void setModerated("block", true, blockReach)} className="h-11 flex-1 rounded-full bg-red-600 text-[15px] font-semibold text-white disabled:opacity-60">Block</button>
             </div>
           </section>
         </div>,
