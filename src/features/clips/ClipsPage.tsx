@@ -2,8 +2,10 @@ import { useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import RepostButton from "../../components/ui/RepostButton";
 import Screen from "../../components/Screen";
+import { useSignedInUserId } from "../../lib/api/session";
 import { getPlatform } from "../../lib/platform";
 import { useSettingEnabled } from "../../lib/settings";
+import LiveClips from "./LiveClips";
 
 const clips = [
   { file: "Cat Plays.webm", handle: "@bex@parents.town", name: "Bex Halloran", when: "4m", caption: "Eight seconds of commitment to a bottle cap. He has been at this since Tuesday.", track: "Kitchen Floor", artist: "Ana Roux", likes: 38200, replies: 2400, boosts: 329, shares: "5.2k", seed: "clip-cat-cap", postId: "p6" },
@@ -33,7 +35,15 @@ const localVideoFiles: Record<string, string> = {
   "Waves of the sea (Video).webm": "Waves_of_the_sea_Video_.webm",
 };
 
+/** Clips: the videos of the account's own feeds; signed out, Paper's samples. */
 export default function ClipsPage() {
+  const accountId = useSignedInUserId();
+  return accountId === null ? <SampleClips/> : (
+    <Screen ownHeader edgeToEdge contentClassName="p-0"><LiveClips key={accountId} accountId={accountId}/></Screen>
+  );
+}
+
+function SampleClips() {
   const ios = getPlatform() === "ios";
   const [index, setIndex] = useState(0);
   const [feed, setFeed] = useState("friends");

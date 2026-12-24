@@ -9,6 +9,9 @@ import { go, openPost } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
 import { useSavedPosts } from "../../lib/savedPosts";
 import { toggleLiveBookmark, useLiveSavedPosts } from "../../lib/api/bookmarks";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { matchedKeywordFilter } from "../../lib/keywordFilters";
+import { coversPost } from "../../lib/useKeywordFilter";
 import { moderationView } from "../../lib/moderationView";
 
 import { getPlatform } from "../../lib/platform";
@@ -78,6 +81,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const ownPosts = useMemo(() => liveAccount ? [] : posts.filter((post) => post.author.handle === demoProfileHandle), [liveAccount]);
   const mediaPosts = ownPosts.filter((post) => post.images?.length);
   const liveSaved = useLiveSavedPosts();
+  useKeywordFiltersVersion();
   const sampleSaved = useMemo(() => savedIds.map((id) => posts.find((post) => post.id === id)).filter((post) => post !== undefined), [savedIds]);
   // Signed in, Bookmarks shows the account's saved posts from the Memory API; signed out, the sample ones.
   const savedPosts = liveAccount ? liveSaved.posts : sampleSaved;
@@ -246,9 +250,11 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           <div className="px-[14px] pb-1.5 text-[15px] font-medium tracking-[-0.01em]">Bookmarks · {savedPosts.length} {savedPosts.length === 1 ? "post" : "posts"}</div>
           {savedPosts.map((post) => {
             // A post behind a label, a warning or a sensitive veil shows no picture or text here, only its warning.
-            const gated = Boolean(post.cw) || post.sensitive === true || moderationView(post).cover !== null || moderationView(post).media !== null;
+            const view = moderationView(post);
+            const filter = matchedKeywordFilter(post, "Subscribed feeds");
+            const gated = Boolean(post.cw) || post.sensitive === true || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
             const image = gated ? undefined : post.images?.[0];
-            const preview = gated ? post.cw ?? "Hidden by your content settings" : post.text;
+            const preview = gated ? post.cw ?? (filter ? "Hidden by your keyword filter" : "Hidden by your content settings") : post.text;
             return <article key={post.id} className="flex min-h-[70px] items-stretch overflow-hidden rounded-[14px] bg-chip">
               <button type="button" aria-label={`Open post by ${post.author.name}`} onClick={() => openPost(post)} className="relative flex w-[24%] flex-none items-center justify-center overflow-hidden bg-surface">
                 {image ? <img src={image.src} alt={image.alt ?? ""} className="absolute inset-0 h-full w-full object-cover" /> : <Avatar name={post.author.name} src={post.author.avatar ?? designAvatar(post.author.name)} size={38} />}

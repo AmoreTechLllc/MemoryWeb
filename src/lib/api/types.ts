@@ -29,6 +29,11 @@ export type Author = {
   verified?: boolean
 }
 
+export type PostAudio = { src: string; alt?: string }
+
+/** A video that plays in the post. `loop`: a GIF, shown as a short silent loop. */
+export type PostVideo = { src: string; poster?: string; alt?: string; loop?: boolean; width?: number; height?: number }
+
 export type PostKind = 'text' | 'photo' | 'carousel' | 'video' | 'gif' | 'link' | 'audio' | 'poll' | 'embed'
 
 export type LinkCard = {
@@ -55,6 +60,8 @@ export type AudioEmbed = {
 export type PostImage = {
   src: string
   alt?: string
+  /** An animated picture's still frame, for when it may not move on its own. */
+  still?: string
 }
 
 /** A label a labeler (or the author) put on a post or an account, as the Memory API gives it. */
@@ -125,8 +132,16 @@ export type Reply = ContentSafetyFields & {
   /** Live replies only: a content warning; the reply's text stays hidden until revealed. */
   cw?: string
   cwKind?: string
-  /** Live replies only: attached pictures (video and GIF posters), behind the sensitive-media veil when marked. */
+  /** Live replies only: attached pictures (video and GIF posters), behind the warning cover when marked. */
   images?: PostImage[]
+  /** Live replies only: what the pictures are, when they stand for a video or GIF. */
+  mediaKind?: PostKind
+  audio?: PostAudio
+  video?: PostVideo
+  /** Never set on a reply; here so a reply reads like a post where its media is covered. */
+  linkCard?: undefined
+  audioEmbed?: undefined
+  duration?: undefined
   sensitive?: boolean
   sensitiveReason?: string
 }
@@ -150,6 +165,10 @@ export type Post = ContentSafetyFields & {
   gifLabel?: string
   linkCard?: LinkCard
   audioEmbed?: AudioEmbed
+  /** Live posts only: the first audio attachment. */
+  audio?: PostAudio
+  /** Live posts only: the first video (or GIF kept as one). `images` holds its still image when nothing else is attached. */
+  video?: PostVideo
   summary?: string
   thread: Reply[]
   reactions: [string, number][]

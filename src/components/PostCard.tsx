@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
 import Icon from "./ui/Icon";
@@ -11,10 +11,14 @@ import { go } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { usePostListStyle } from "../lib/postStyle";
 import { personPath } from "../lib/api/accounts";
-import { matchedKeywordFilter, type KeywordFilter } from "../lib/keywordFilters";
-import { blursAuthor, moderationView, revealState } from "../lib/moderationView";
-import { HideAgain, HideMediaAgain, LabelChip, LabelCover, LabelMediaVeil, LabelWhySheet, SpoilerBody } from "./ContentLabels";
-import { useWarningDisplay } from "../lib/contentLabelHooks";
+import type { KeywordFilter } from "../lib/keywordFilters";
+import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
+import { KeywordFilterCover, KeywordFilterTag } from "./KeywordFilterCover";
+import { blursAuthor } from "../lib/moderationView";
+import { usePostWarnings } from "../lib/usePostWarnings";
+import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "./ContentLabels";
+import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
+import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "./MediaCover";
 
 const REACTIONS = ["❤️", "🌊", "👏", "🤔", "🥹", "🔥", "🫡"];
 
@@ -51,37 +55,16 @@ export default function PostCard({
   const android = getPlatform() === "android";
   // Media sits inset with rounded, square frames in both post styles (design: photoStyle).
   const mediaFrame = `relative mx-3 mt-[11px] aspect-square overflow-hidden ${android ? "rounded-[28px]" : "rounded-[24px]"}`;
-  const [storedKeywordFilter, setStoredKeywordFilter] = useState(() => matchedKeywordFilter(post, filterContext));
-  useEffect(() => {
-    const refresh = () => setStoredKeywordFilter(matchedKeywordFilter(post, filterContext));
-    window.addEventListener("paper-keyword-filters-change", refresh);
-    return () => window.removeEventListener("paper-keyword-filters-change", refresh);
-  }, [post, filterContext]);
-  const labelView = moderationView(post);
-  // Memory's warn or blur keyword filter, where Paper's own matcher hasn't matched one (its filters not read yet).
-  const serverKeywordFilter: KeywordFilter | undefined = labelView.keyword
-    ? { id: "memory", word: labelView.keyword.title ?? "Keyword filter", group: "", action: labelView.keyword.action, reach: 0, scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: [filterContext] }
-    : undefined;
-  const activeKeywordFilter = keywordFilter ?? storedKeywordFilter ?? serverKeywordFilter;
-  const { expandWarnings, veilSensitive, revealSpoilers } = useWarningDisplay(post);
-  const revealSensitiveMedia = !veilSensitive;
-  // A label cover (Show post / Why?), and a label that blurs the media: each opened here only.
-  const [labelShown, setLabelShown] = useState(false);
-  const [labelMediaShown, setLabelMediaShown] = useState(false);
+  const activeKeywordFilter = useKeywordFilter(post, filterContext, keywordFilter);
+  const keywordBlur = activeKeywordFilter?.action === "blur";
+  const warnings = usePostWarnings(post, keywordBlur);
+  const { view: labelView, covered, labelOpen, cwHidden, coverOn } = warnings;
   const [whyOpen, setWhyOpen] = useState(false);
   // Memory's noOverride without mediaLocked: nothing on the post opens (with mediaLocked only the media stays shut).
   const allLocked = labelView.locked;
   const altAlways = useSettingEnabled("alt-always", false);
-  const [revealed, setRevealed] = useState(
-    !post.cw ||
-      expandWarnings ||
-      (post.cwKind === "spoiler" && revealSpoilers),
-  );
-  const [mediaTapped, setMediaShown] = useState(
-    !post.sensitive || revealSensitiveMedia,
-  );
-  // What is open now: an earlier tap never outlasts a lock a refresh brings.
-  const { labelOpen, covered, labelMedia, mediaOpen: mediaShown } = revealState(labelView, { label: labelShown, labelMedia: labelMediaShown, media: mediaTapped }, veilSensitive);
+  // With media, the author's warning is on the media's cover; without, it is a line with Show more.
+  const cwOnCover = Boolean(post.cw) && warnings.kind !== null;
   const { saved, toggleSaved } = useSavedPost(post.id, post);
   // A live post the viewer already liked starts liked; its count already includes that like.
   const likedByYou = post.live?.likedByYou === true;
@@ -90,8 +73,7 @@ export default function PostCard({
   const [altOpen, setAltOpen] = useState(false);
   const [shot, setShot] = useState(0);
   const [filterRevealed, setFilterRevealed] = useState(false);
-  const keywordOpen = filterRevealed && !allLocked;
-  const cwOpen = revealed && !(allLocked && post.cw);
+  const keywordCovers = coversPost(activeKeywordFilter) && (!filterRevealed || allLocked);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
   const readerLinks = useSettingEnabled("reader-links");
@@ -102,19 +84,6 @@ export default function PostCard({
     post.reactions.reduce((n, [, c]) => n + c, 0) - (likedByYou ? 1 : 0) + (mine ? 1 : 0);
   const images = post.images ?? [];
   const first = images[0];
-  // Reveal straight away when the matching setting is switched on
-  const autoReveal = Boolean(post.cw) && (expandWarnings || (post.cwKind === "spoiler" && revealSpoilers));
-  const [lastAutoReveal, setLastAutoReveal] = useState(autoReveal);
-  if (autoReveal !== lastAutoReveal) {
-    setLastAutoReveal(autoReveal);
-    if (autoReveal) setRevealed(true);
-  }
-  const autoShowMedia = Boolean(post.sensitive) && revealSensitiveMedia;
-  const [lastAutoShowMedia, setLastAutoShowMedia] = useState(autoShowMedia);
-  if (autoShowMedia !== lastAutoShowMedia) {
-    setLastAutoShowMedia(autoShowMedia);
-    if (autoShowMedia) setMediaShown(true);
-  }
   const kind =
     post.kind === "gif" || post.kind === "video" || post.kind === "carousel"
       ? post.kind
@@ -130,19 +99,19 @@ export default function PostCard({
   const endPress = () => window.clearTimeout(pressTimer.current);
 
   const altBadge =
-    mediaShown && !labelMedia && post.alt && !altAlways ? (
+    post.alt && !altAlways ? (
       <button
         type="button"
         aria-label="Image description"
         onClick={() => setAltOpen(true)}
-        className={`absolute z-[3] cursor-pointer rounded-[5px] border border-white/[.28] bg-[rgba(12,11,9,.66)] px-[7px] py-[3px] font-mono text-[11px] font-semibold tracking-[0.059em] text-[#fffefb] ${ALT_POS[kind]}`}
+        className={`absolute z-[3] cursor-pointer rounded-[5px] border border-white/[.28] bg-[rgba(12,11,9,.66)] px-[7px] py-[3px] font-mono text-[11px] font-semibold tracking-[0.059em] text-[#fffefb] ${kind === "gif" && warnings.canCover ? "right-[52px] top-[15px]" : post.video && kind === "video" ? "left-[11px] top-[10px]" : ALT_POS[kind]}`}
       >
         ALT
       </button>
     ) : null;
 
   const altOverlay =
-    mediaShown && !labelMedia && altOpen && post.alt ? (
+    altOpen && post.alt ? (
       <button
         type="button"
         aria-label="Close image description"
@@ -164,31 +133,7 @@ export default function PostCard({
       </button>
     ) : null;
 
-  const labelVeil = labelView.media ? (
-    labelMedia ? (
-      <LabelMediaVeil view={labelMedia} labels={post.labels} onReveal={() => setLabelMediaShown(true)} />
-    ) : (
-      <HideMediaAgain onClick={() => setLabelMediaShown(false)} />
-    )
-  ) : null;
-
-  const veil = labelMedia ? labelVeil : !mediaShown ? (
-    <button
-      type="button"
-      onClick={() => { if (!labelView.mediaLocked) setMediaShown(true); }}
-      className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 border-0 bg-[rgba(12,11,9,.22)] p-0 backdrop-blur-[20px] backdrop-saturate-[.75]"
-    >
-      <span className="flex items-center gap-[7px] rounded-full border border-white/[.22] bg-[rgba(12,11,9,.66)] px-[14px] py-2 text-[12.5px] font-semibold text-[#fffefb]">
-        <Icon name="eye-slash" size={14} />
-        Sensitive{post.sensitiveReason ? `: ${post.sensitiveReason}` : ""}
-      </span>
-      <span className="font-mono text-[11px] uppercase tracking-[0.054em] text-white/80">
-        tap to reveal
-      </span>
-    </button>
-  ) : post.sensitive && !revealSensitiveMedia ? (
-    <HideMediaAgain onClick={() => setMediaShown(false)} />
-  ) : labelVeil;
+  const coverAgain = warnings.canCover ? <CoverAgain onClick={() => { setAltOpen(false); warnings.cover(); }} /> : null;
 
   return (
     <article
@@ -261,14 +206,14 @@ export default function PostCard({
       </div>
 
       {covered && labelView.cover && (
-        <LabelCover view={labelView.cover} labels={post.labels} onShow={() => setLabelShown(true)} onWhy={() => setWhyOpen(true)} />
+        <LabelCover view={labelView.cover} labels={post.labels} onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />
       )}
 
       {!covered && (labelView.cover ? [labelView.cover.reason, ...labelView.chips] : labelView.chips).map((reason) => (
         <LabelChip key={`${reason.kind}:${reason.labeler ?? ""}:${reason.label ?? ""}`} reason={reason} labels={post.labels} onClick={() => setWhyOpen(true)} />
       ))}
 
-      {!covered && post.cw && (
+      {!covered && !keywordCovers && post.cw && (!cwOnCover || (warnings.cwByDefault && !cwHidden)) && (
         <div className="flex flex-col gap-[9px] px-5 pt-[9px]">
           <span className="inline-flex items-center gap-[5px] self-start rounded-full border border-[rgba(162,87,31,.34)] bg-[rgba(162,87,31,.08)] px-[9px] py-1 font-mono text-[11px] uppercase tracking-[0.059em] text-[#a2571f] dark:border-[rgba(200,138,74,.42)] dark:bg-[rgba(200,138,74,.14)] dark:text-[#d9a468]">
             <Icon name="warning" size={11} />
@@ -278,23 +223,29 @@ export default function PostCard({
           <div className="font-serif text-[16.5px] leading-[1.4] tracking-[-0.005em] text-ink text-pretty">
             {post.cw}
           </div>
-          {!allLocked && <button
+          {!allLocked && !cwOnCover && <button
             type="button"
-            onClick={() => setRevealed(!revealed)}
+            onClick={warnings.toggleCw}
             className="cursor-pointer self-start rounded-lg border border-rule bg-transparent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-ink"
           >
-            {revealed ? "Show less" : "Show more"}
+            {cwHidden ? "Show more" : "Show less"}
           </button>}
         </div>
       )}
 
-      {!covered && activeKeywordFilter?.action === "tag" && <span className="mx-5 mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-chip px-2.5 py-1 font-mono text-[9px] uppercase tracking-wide text-ink2"><Icon name="tag" size={11}/>{activeKeywordFilter.group || "Keyword filter"}</span>}
+      {!covered && activeKeywordFilter?.action === "tag" && <KeywordFilterTag filter={activeKeywordFilter} className="mx-5 mt-2" />}
 
-      {!covered && activeKeywordFilter?.action === "warn" && !keywordOpen ? <button type="button" disabled={allLocked} onClick={() => setFilterRevealed(true)} className="mx-5 mt-3 flex min-h-[58px] items-center gap-3 rounded-xl border border-rule bg-chip px-3 text-left"><Icon name="eye-slash" size={17} className="text-ink2"/><span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold">Hidden by your keyword filter</span><span className="mt-0.5 block truncate text-[11px] text-ink2">{activeKeywordFilter.word}{allLocked ? "" : " · Tap to show this post"}</span></span><Icon name="caret-right" size={14}/></button> : null}
+      {!covered && activeKeywordFilter && keywordCovers && <KeywordFilterCover filter={activeKeywordFilter} locked={allLocked} className="mx-5 mt-3" onShow={() => setFilterRevealed(true)} />}
 
-      {!covered && cwOpen && (activeKeywordFilter?.action !== "warn" || keywordOpen) && (
+      {!covered && (!cwHidden || cwOnCover) && !keywordCovers && (
         <>
-          {post.live?.html ? (
+          {cwHidden ? (
+            <CoveredText
+              text={post.text}
+              onReveal={warnings.reveal}
+              className="px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] text-ink"
+            />
+          ) : post.live?.html ? (
             // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
             <SpoilerBody
               text={post.text}
@@ -308,7 +259,9 @@ export default function PostCard({
             />
           )}
 
-          {post.linkCard && <div className="mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
+          {coverOn && <MediaCover item={post} labels={post.labels} warnings={warnings} keyword={activeKeywordFilter?.word} className={`mx-3 mt-[11px] ${android ? "rounded-[28px]" : "rounded-[24px]"}`} onWhy={() => setWhyOpen(true)} />}
+
+          {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
             <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">
               {post.linkCard.image && <img src={post.linkCard.image} alt="" className="h-36 w-full object-cover" loading="lazy"/>}
               <div className="px-3.5 pt-3"><span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{post.linkCard.domain}</span><h3 className="mt-1 font-serif text-[18px] font-semibold leading-[1.25]">{post.linkCard.title}</h3>
@@ -318,12 +271,14 @@ export default function PostCard({
             {post.linkCard.authorName ? <div className="px-3.5 pb-3 pt-2">{post.linkCard.authorHandle && post.linkCard.authorConfirmed ? <button type="button" onClick={(event) => { event.stopPropagation(); go("/activity/profile/"); }} className="flex max-w-full flex-col items-start gap-0.5 text-left"><span className="flex max-w-full items-center gap-[5px]"><span className="truncate text-[12.5px] font-bold">{post.linkCard.authorName}</span><span className="flex-none rounded-full border border-accent bg-chip px-1.5 py-px font-mono text-[10px] uppercase leading-[1.2] tracking-[0.08em] text-ink2">Author</span></span><span className="max-w-full truncate font-mono text-[11px] text-ink2">{post.linkCard.authorHandle}</span></button> : <span className="text-[12px] text-ink2">By {post.linkCard.authorName}</span>}{post.linkCard.addedBy && <span className="ml-2 font-mono text-[10px] text-ink2">Added by {post.linkCard.addedBy}</span>}</div> : <div className="h-3"/>}
           </div>}
 
-          {post.audioEmbed && <div className={`mx-5 mt-[11px] overflow-hidden rounded-[14px] ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}>
+          {post.audio && !coverOn && <AudioAttachment audio={post.audio} className="mx-5 mt-[11px]" />}
+
+          {post.audioEmbed && !coverOn && <div className={`mx-5 mt-[11px] overflow-hidden rounded-[14px] ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}>
             <div className="flex items-center gap-3 p-3.5"><div className={`grid h-[62px] w-[62px] shrink-0 place-items-center overflow-hidden rounded-[10px] ${post.audioEmbed.source === "apple" ? "bg-[linear-gradient(145deg,#b57153,#483d55)] text-white" : post.audioEmbed.source === "spotify" ? "bg-[linear-gradient(145deg,#527568,#273d36)] text-white" : "bg-chip text-ink2"}`}><Icon name="music-note" size={25}/></div><div className="min-w-0 flex-1"><span className="font-mono text-[9px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? "Spotify · Preview" : "Audio"}</span><h3 className="mt-0.5 truncate font-serif text-[18px] font-semibold leading-tight">{post.audioEmbed.title}</h3><p className="truncate text-[12px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</p><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></div><button type="button" aria-label={audioPlaying ? "Pause audio preview" : "Play audio preview"} aria-pressed={audioPlaying} onClick={() => setAudioPlaying((playing) => !playing)} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${post.audioEmbed.source === "apple" ? "bg-[#fa2d48] text-white" : post.audioEmbed.source === "spotify" ? "bg-[#1ed760] text-[#10251b]" : "bg-ink text-bg"}`}><Icon name={audioPlaying ? "pause" : "play"} size={19} filled/></button></div>
             <div className={`mx-3.5 mb-3 h-1 overflow-hidden rounded-full ${post.audioEmbed.source === "spotify" ? "bg-white/20" : "bg-rule"}`}><span className={`block h-full rounded-full transition-[width] ${audioPlaying ? "w-1/3" : "w-0"} ${post.audioEmbed.source === "spotify" ? "bg-[#1ed760]" : post.audioEmbed.source === "apple" ? "bg-[#fa2d48]" : "bg-accent"}`}/></div>
           </div>}
 
-          {first && kind === "photo" && (
+          {!coverOn && first && kind === "photo" && (
             <div
               className={`${mediaFrame} bg-chip`}
             >
@@ -331,43 +286,42 @@ export default function PostCard({
                 src={first.src}
                 alt={post.alt ?? ""}
                 loading="lazy"
-              className={`h-full w-full object-cover ${activeKeywordFilter?.action === "blur" && !keywordOpen ? "blur-[10px]" : ""}`}
+                className="h-full w-full object-cover"
               />
               {altBadge}
               {altOverlay}
-              {veil}
-              {activeKeywordFilter?.action === "blur" && !keywordOpen && !allLocked && <button type="button" onClick={() => setFilterRevealed(true)} className="absolute inset-0 grid place-items-center bg-black/15 font-mono text-[10px] uppercase tracking-wide text-white">Media blurred by filter · tap to reveal</button>}
+              {coverAgain}
             </div>
           )}
 
-          {first && kind === "gif" && (
+          {!coverOn && first && kind === "gif" && !post.video && (
             <div
               className={`${mediaFrame} bg-[#5d6a62]`}
             >
-              <img
+              {post.live ? <AnimatedImage src={first.src} still={first.still} alt={post.alt ?? ""} className="h-full w-full object-cover" /> : <img
                 src={first.src}
                 alt={post.alt ?? ""}
                 loading="lazy"
                 className="h-full w-full object-cover"
-              />
-              <span className="absolute bottom-[10px] left-[11px] flex items-center gap-1.5 rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">
+              />}
+              <span className="pointer-events-none absolute bottom-[10px] left-[11px] flex items-center gap-1.5 rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">
                 GIF
               </span>
               {post.gifLabel && (
-                <span className="absolute bottom-[10px] right-[11px] font-mono text-[11px] uppercase tracking-[0.036em] text-white/70">
+                <span className="pointer-events-none absolute bottom-[10px] right-[11px] font-mono text-[11px] uppercase tracking-[0.036em] text-white/70">
                   {post.gifLabel}
                 </span>
               )}
-              <span className="absolute left-[11px] top-[10px] font-mono text-[11px] uppercase tracking-[0.045em] text-white/55">
+              <span className="pointer-events-none absolute left-[11px] top-[10px] font-mono text-[11px] uppercase tracking-[0.045em] text-white/55">
                 loops
               </span>
               {altBadge}
               {altOverlay}
-              {veil}
+              {coverAgain}
             </div>
           )}
 
-          {first && kind === "video" && (
+          {!coverOn && first && kind === "video" && !post.video && (
             <div
               className={`${mediaFrame} flex items-center justify-center bg-[#4c5560]`}
             >
@@ -388,11 +342,11 @@ export default function PostCard({
               <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white/[.18]" />
               {altBadge}
               {altOverlay}
-              {veil}
+              {coverAgain}
             </div>
           )}
 
-          {images.length > 0 && kind === "carousel" && (
+          {!coverOn && images.length > 0 && kind === "carousel" && (
             <div className={mediaFrame}>
               <div
                 onScroll={(e) => {
@@ -411,7 +365,7 @@ export default function PostCard({
                   />
                 ))}
               </div>
-              <span className="absolute right-[11px] top-[9px] rounded-full bg-[rgba(12,11,9,.7)] px-2 py-[3px] font-mono text-[11px] tracking-[0.027em] tabular-nums text-[#fffefb]">
+              <span className={`absolute rounded-full ${warnings.canCover ? "right-[52px] top-[15px]" : "right-[11px] top-[9px]"} bg-[rgba(12,11,9,.7)] px-2 py-[3px] font-mono text-[11px] tracking-[0.027em] tabular-nums text-[#fffefb]`}>
                 {shot + 1} / {images.length}
               </span>
               <div className="absolute inset-x-0 bottom-[9px] flex justify-center gap-[5px]">
@@ -428,11 +382,19 @@ export default function PostCard({
               </div>
               {altBadge}
               {altOverlay}
-              {veil}
+              {coverAgain}
             </div>
           )}
 
-          {post.alt && altAlways && (
+          {!coverOn && post.video && (
+            <div className={mediaFrame}>
+              <VideoPlayer key={post.video.src} video={post.video} />
+              {post.video.loop && <span className="pointer-events-none absolute bottom-[10px] left-[11px] rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">GIF</span>}
+              {(kind === "video" || kind === "gif") && <>{altBadge}{altOverlay}{coverAgain}</>}
+            </div>
+          )}
+
+          {!coverOn && post.alt && altAlways && (
             <div className="flex items-start gap-2 px-5 pt-[9px]">
               <button
                 type="button"
@@ -450,17 +412,10 @@ export default function PostCard({
         </>
       )}
 
-      {labelOpen && <HideAgain label="Hide post again" onClick={() => setLabelShown(false)} />}
+      {labelOpen && <HideAgain label="Hide post again" onClick={warnings.closeLabel} />}
 
-      {!covered && post.cw && cwOpen && (
-        <button
-          type="button"
-          onClick={() => setRevealed(false)}
-          className="mx-5 mt-[11px] flex cursor-pointer items-center gap-1.5 self-start border-0 bg-transparent p-0 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"
-        >
-          <Icon name="eye-slash" size={12} />
-          Hide post again
-        </button>
+      {!covered && !keywordCovers && (cwOnCover || !post.cw ? (warnings.canCover && !first && !post.video) || warnings.onlyWordsOpen : !cwHidden) && (
+        <HideAgain label="Hide post again" onClick={cwOnCover || !post.cw ? warnings.cover : warnings.toggleCw} />
       )}
 
       <div className="flex flex-col gap-2.5 px-5 pb-[13px] pt-3">
