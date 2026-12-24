@@ -6,7 +6,7 @@ import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
-import { go, goBack } from "../../lib/nav";
+import { go, goBack, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { useSettingEnabled } from "../../lib/settings";
 import { useSignedInUserId } from "../../lib/api/session";
@@ -28,7 +28,9 @@ import { savedFeedType } from "../../lib/api/savedFeeds";
 import { addModeration, fetchModeratedAccounts, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
 import { moderationView } from "../../lib/moderationView";
+import { takeOver } from "../../lib/quietInsert";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
+import { useQuietTimeline } from "../../lib/useQuietTimeline";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
 const PERSON_TABS = ["Posts", "Media", "Feeds", "Starter Packs", "Lists"] as const;
@@ -152,6 +154,12 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       .catch(() => setCollection((cur) => (cur?.key === forKey ? { ...cur, cursor: null, loading: false } : cur)));
   };
   const posts = feed?.key === postsKey ? feed.posts : [];
+  const timeline = useQuietTimeline({
+    key: tab === "Posts" && feed?.key === postsKey ? postsKey : null,
+    rows: posts,
+    load: (cursor) => fetchAuthorPage({ uri: authorUri, did: authorDid }, cursor),
+    onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
+  });
   const mediaPosts = posts.filter((post) => post.images?.length);
   const loadingPosts = !!postsKey && (feed?.key !== postsKey || feed.loading);
   const loadMore = () => {
@@ -164,7 +172,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     const forKey = feed.key;
     setFeed({ ...feed, loading: true });
     fetchAuthorPage({ uri: authorUri, did: authorDid }, from)
-      .then((page) => setFeed((now) => (now?.key === forKey ? { key: forKey, posts: [...now.posts, ...page.posts], cursor: page.nextCursor, loading: false } : now)))
+      .then((page) => setFeed((now) => (now?.key === forKey ? { key: forKey, posts: [...now.posts, ...page.posts.filter((post) => !now.posts.some(({ id }) => id === post.id))], cursor: page.nextCursor, loading: false } : now)))
       .catch(() => setFeed((now) => (now?.key === forKey ? { ...now, cursor: null, loading: false } : now)));
   };
 
@@ -403,9 +411,11 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 text-[13px] text-ink2">{requested ? `Your request is waiting. Posts appear here once ${first} accepts.` : `Follow to send a request. ${first} approves each one by hand.`}</p>
         </div>
       ) : tab === "Posts" ? (posts.length ? (
+        <div ref={timeline}>
         <PostList flat>
-          {posts.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => go(`/post/${post.id}/`)} />)}
+          {posts.map((post) => <div key={post.id} data-post-row><PostCard post={post} filterContext="Profiles" onOpen={() => openPost(post)} /></div>)}
         </PostList>
+        </div>
       ) : (
         <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : `No posts in your timelines from ${first} yet.`}</p>
       )) : tab === "Media" ? (
@@ -416,7 +426,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             const gated = Boolean(post.cw) || post.sensitive === true || view.cover !== null || view.media !== null;
             const image = post.images?.[0];
             return (
-              <button key={post.id} type="button" aria-label={gated ? `Open hidden post by ${post.author.name}` : `Open post by ${post.author.name}`} onClick={() => go(`/post/${post.id}/`)} className="relative aspect-square overflow-hidden bg-chip">
+              <button key={post.id} type="button" aria-label={gated ? `Open hidden post by ${post.author.name}` : `Open post by ${post.author.name}`} onClick={() => openPost(post)} className="relative aspect-square overflow-hidden bg-chip">
                 {gated || !image
                   ? <span className="absolute inset-0 grid place-items-center text-ink2"><Icon name="eye-slash" size={20} /></span>
                   : <img src={image.src} alt={image.alt ?? ""} loading="lazy" className="h-full w-full object-cover" />}

@@ -3,6 +3,7 @@ import { MemoryApiRequestError } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchFeedPage, type LiveFeedTab } from "../../lib/api/feed";
 import { subscribeToSession } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
+import { takeOver } from "../../lib/quietInsert";
 
 export type LiveFeedState = {
   status: "loading" | "ready" | "error" | "signed-out";
@@ -144,5 +145,11 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
       });
   }, [tab, key]);
 
-  return { state: tab?.comingSoon ? null : current ?? LOADING, loadMore, refresh };
+  /** Puts in the newer posts that `rows`, posts of this list with newer ones among them, has. */
+  const insert = useCallback((rows: Post[]) => {
+    if (!key) return;
+    setFeeds((all) => (all[key]?.status === "ready" ? { ...all, [key]: { ...all[key], posts: takeOver(all[key].posts, rows) } } : all));
+  }, [key]);
+
+  return { state: tab?.comingSoon ? null : current ?? LOADING, loadMore, refresh, insert };
 }
