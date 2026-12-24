@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAlertSettings, fetchStories, markStorySeen, saveAlertSettings } from "../../lib/api/alerts";
 import { ACTIVITY_CHANGED_EVENT } from "../../lib/api/activity";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { notificationFilterOf } from "../../lib/keywordFilters";
 import type { Mate } from "../../lib/api/types";
 
 /**
@@ -55,5 +57,16 @@ export function useLiveStories(accountId: number | null, storiesOn: boolean) {
     void markStorySeen(mate.subject, newest).catch(() => undefined);
   }, [setMates]);
 
-  return { mates, seen };
+  // Bell posts follow the filters for Notifications, on the device (Memory only knows shared ones): a hide filter
+  // leaves the post out, and a person with none left; any other puts its words behind the filter's name.
+  useKeywordFiltersVersion();
+  const shown = mates?.map((mate) => ({
+    ...mate,
+    frames: mate.frames.flatMap((frame) => {
+      const filter = notificationFilterOf(frame.text);
+      return !filter ? [frame] : filter.hide ? [] : [{ ...frame, text: `Filtered: ${filter.title}` }];
+    }),
+  })).filter((mate) => mate.frames.length > 0) ?? null;
+
+  return { mates: shown, seen };
 }
