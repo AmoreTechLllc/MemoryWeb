@@ -25,8 +25,32 @@ export type KeywordFilter = {
 /** The place a filter must name to apply to Activity, the bell's count and pushes. */
 export const NOTIFICATIONS_CONTEXT = "Notifications";
 
-export function matchedKeywordFilter(post: Post, context: string): KeywordFilter | undefined {
-  return firstKeywordMatch(readKeywordFilters() as KeywordFilter[], `${post.text} ${post.cw ?? ""}`, context);
+/** From the action that shows least of a post to the one that shows most. */
+const STRONGEST_FIRST: KeywordFilterAction[] = ["drop", "warn", "blur", "dim", "tag"];
+
+/**
+ * The filter that decides, when several match: the one that shows least, wherever each stands in the list. A post
+ * one filter hides is never let through behind the warning of another (Memory's own matcher does the same).
+ */
+export function strongestKeywordMatch(filters: readonly KeywordFilter[], text: string, context: string): KeywordFilter | undefined {
+  for (const action of STRONGEST_FIRST) {
+    const match = firstKeywordMatch(filters.filter((filter) => filter.action === action), text, context);
+    if (match) return match;
+  }
+  return undefined;
+}
+
+type Filterable = { text: string; cw?: string; linkCard?: Post["linkCard"] };
+
+/** A post or reply's words, as Memory matches them: its text, its warning, and an article's title and summary. */
+export function matchedKeywordFilter(post: Filterable, context: string): KeywordFilter | undefined {
+  const words = [post.text, post.cw, post.linkCard?.title, post.linkCard?.description].filter(Boolean).join("\n");
+  return strongestKeywordMatch(readKeywordFilters() as KeywordFilter[], words, context);
+}
+
+/** Whether a list in this place leaves the post out altogether, rather than showing it behind a warning. */
+export function dropsPost(post: Filterable, context: string): boolean {
+  return matchedKeywordFilter(post, context)?.action === "drop";
 }
 
 /**
@@ -35,7 +59,7 @@ export function matchedKeywordFilter(post: Post, context: string): KeywordFilter
  */
 export function notificationFilterOf(text: string | null | undefined): { hide: boolean; title: string } | null {
   if (!text) return null;
-  const match = firstKeywordMatch(readKeywordFilters() as KeywordFilter[], text, NOTIFICATIONS_CONTEXT);
+  const match = strongestKeywordMatch(readKeywordFilters() as KeywordFilter[], text, NOTIFICATIONS_CONTEXT);
   if (!match) return null;
   return { hide: match.action === "drop", title: match.group.trim() || match.word };
 }

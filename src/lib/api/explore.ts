@@ -1,5 +1,5 @@
 import { apiRequest } from "./client";
-import { sessionGeneration, toPosts } from "./feed";
+import { requestPosts, sessionGeneration, toPosts } from "./feed";
 import type { Post } from "./types";
 
 /** The API's topic categories, in the order they are offered. */
@@ -59,7 +59,7 @@ export async function fetchTrends(kind: "trending" | "popular-tags", category: E
 export async function fetchPopularPosts(category: ExploreCategory | null, signal?: AbortSignal): Promise<PopularPost[]> {
   const query = new URLSearchParams({ limit: "20", ...(category ? { category } : {}) });
   const askedIn = sessionGeneration();
-  const entries = list<{ item?: unknown; category?: ExploreCategory | null; networks?: unknown }>((await apiRequest<{ data?: unknown }>(`explore/popular?${query}`, { signal })).data);
+  const entries = list<{ item?: unknown; category?: ExploreCategory | null; networks?: unknown }>(((await requestPosts(`explore/popular?${query}`, { signal })) as { data?: unknown }).data);
   const posts = toPosts(entries.map((entry) => entry?.item), askedIn);
   return entries.flatMap((entry, index) => {
     const post = posts[index];

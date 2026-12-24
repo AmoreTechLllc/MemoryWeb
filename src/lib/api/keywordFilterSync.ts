@@ -153,6 +153,8 @@ type Store = {
   /** The list to show and apply, from the doc (kept so a snapshot is the same object until something changes). */
   filters: StoredFilter[];
   status: "loading" | "ready";
+  /** There are filters to apply: this device's copy, or the account's once read. */
+  known: boolean;
   privacy: FilterPrivacy | null;
   /** The Pod's "Share keyword filters with other apps"; null until read (or when Paper may not read it). */
   sharing: boolean | null;
@@ -379,7 +381,7 @@ async function load(mine: Store) {
   await exclusive(mine, async (current) => {
     const local = await readLocal(mine.actor);
     let doc = local?.doc ?? emptyDoc();
-    if (local) set({ doc }, current());
+    if (local) set({ doc, known: true }, current());
     let privacy: FilterPrivacy;
     vault = null;
     try {
@@ -414,7 +416,7 @@ async function load(mine: Store) {
     // The vault already has the doc unless the readable copy changed it.
     if (JSON.stringify(doc) !== before || privacy !== "private") doc = await persist(current, doc);
     else await writeLocal(mine.actor, doc, false).catch(() => undefined);
-    set({ doc, status: "ready" }, current());
+    set({ doc, status: "ready", known: true }, current());
   });
 }
 
@@ -430,7 +432,7 @@ function ensureStore(): Store | null {
   }
   if (store && store.session === session.token && store.actor === session.user.webId) return store;
   const doc = emptyDoc();
-  const fresh: Store = { actor: session.user.webId, session: session.token, doc, filters: doc.filters, status: "loading", privacy: null, sharing: null, moderation: true, readableLeft: 0, saving: false, error: null };
+  const fresh: Store = { actor: session.user.webId, session: session.token, doc, filters: doc.filters, status: "loading", known: false, privacy: null, sharing: null, moderation: true, readableLeft: 0, saving: false, error: null };
   store = fresh;
   vault = null;
   void load(fresh);
@@ -553,6 +555,28 @@ export function setSignUpKeywordFilters(words: string[]): Promise<void> {
       resolve();
     };
     apply();
+  });
+}
+
+/** Posts are held for the filters this long at most, so a Pod that doesn't answer never keeps a feed empty. */
+const WAIT_FOR_FILTERS_MS = 3000;
+
+/**
+ * Resolves once the account's filters can be applied, so a post one hides isn't shown for the moment before they
+ * arrive. At once signed out, and where this device already has its copy.
+ */
+export function keywordFiltersKnown(): Promise<void> {
+  const settled = () => ensureStore()?.known !== false;
+  if (settled()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      window.clearTimeout(timer);
+      storeListeners.delete(check);
+      resolve();
+    };
+    const check = () => { if (settled()) done(); };
+    const timer = window.setTimeout(done, WAIT_FOR_FILTERS_MS);
+    storeListeners.add(check);
   });
 }
 

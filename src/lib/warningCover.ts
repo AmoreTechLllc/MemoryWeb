@@ -9,7 +9,7 @@ import type { LabelView } from "./moderationView";
 
 export type CoveredKind = "photo" | "carousel" | "gif" | "video" | "audio" | "link";
 
-type WithMedia = Partial<Pick<Post, "kind" | "images" | "audio" | "audioEmbed" | "linkCard" | "duration">> & Partial<Pick<Reply, "mediaKind">>;
+type WithMedia = Partial<Pick<Post, "kind" | "images" | "audio" | "video" | "audioEmbed" | "linkCard" | "duration">> & Partial<Pick<Reply, "mediaKind">>;
 
 /** The media the cover stands in for: pictures and video first, then audio, then a link's preview. */
 export function coveredKind(post: WithMedia): CoveredKind | null {
@@ -19,6 +19,7 @@ export function coveredKind(post: WithMedia): CoveredKind | null {
     if (kind === "gif" || kind === "video") return kind;
     return images > 1 ? "carousel" : "photo";
   }
+  if (post.video) return post.video.loop ? "gif" : "video";
   if (post.audio || post.audioEmbed) return "audio";
   return post.linkCard ? "link" : null;
 }

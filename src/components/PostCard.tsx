@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
 import Icon from "./ui/Icon";
@@ -11,10 +11,13 @@ import { go } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { usePostListStyle } from "../lib/postStyle";
 import { personPath } from "../lib/api/accounts";
-import { matchedKeywordFilter, type KeywordFilter } from "../lib/keywordFilters";
-import { blursAuthor, moderationView } from "../lib/moderationView";
+import type { KeywordFilter } from "../lib/keywordFilters";
+import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
+import { KeywordFilterCover, KeywordFilterTag } from "./KeywordFilterCover";
+import { blursAuthor } from "../lib/moderationView";
 import { usePostWarnings } from "../lib/usePostWarnings";
 import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "./ContentLabels";
+import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "./MediaCover";
 
 const REACTIONS = ["❤️", "🌊", "👏", "🤔", "🥹", "🔥", "🫡"];
@@ -52,18 +55,7 @@ export default function PostCard({
   const android = getPlatform() === "android";
   // Media sits inset with rounded, square frames in both post styles (design: photoStyle).
   const mediaFrame = `relative mx-3 mt-[11px] aspect-square overflow-hidden ${android ? "rounded-[28px]" : "rounded-[24px]"}`;
-  const [storedKeywordFilter, setStoredKeywordFilter] = useState(() => matchedKeywordFilter(post, filterContext));
-  useEffect(() => {
-    const refresh = () => setStoredKeywordFilter(matchedKeywordFilter(post, filterContext));
-    window.addEventListener("paper-keyword-filters-change", refresh);
-    return () => window.removeEventListener("paper-keyword-filters-change", refresh);
-  }, [post, filterContext]);
-  const moderation = moderationView(post);
-  // Memory's warn or blur keyword filter, where Paper's own matcher hasn't matched one (its filters not read yet).
-  const serverKeywordFilter: KeywordFilter | undefined = moderation.keyword
-    ? { id: "memory", word: moderation.keyword.title ?? "Keyword filter", group: "", action: moderation.keyword.action, reach: 0, scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: [filterContext] }
-    : undefined;
-  const activeKeywordFilter = keywordFilter ?? storedKeywordFilter ?? serverKeywordFilter;
+  const activeKeywordFilter = useKeywordFilter(post, filterContext, keywordFilter);
   const keywordBlur = activeKeywordFilter?.action === "blur";
   const warnings = usePostWarnings(post, keywordBlur);
   const { view: labelView, covered, labelOpen, cwHidden, coverOn } = warnings;
@@ -81,7 +73,7 @@ export default function PostCard({
   const [altOpen, setAltOpen] = useState(false);
   const [shot, setShot] = useState(0);
   const [filterRevealed, setFilterRevealed] = useState(false);
-  const keywordOpen = filterRevealed && !allLocked;
+  const keywordCovers = coversPost(activeKeywordFilter) && (!filterRevealed || allLocked);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [readerOpen, setReaderOpen] = useState(false);
   const readerLinks = useSettingEnabled("reader-links");
@@ -112,7 +104,7 @@ export default function PostCard({
         type="button"
         aria-label="Image description"
         onClick={() => setAltOpen(true)}
-        className={`absolute z-[3] cursor-pointer rounded-[5px] border border-white/[.28] bg-[rgba(12,11,9,.66)] px-[7px] py-[3px] font-mono text-[11px] font-semibold tracking-[0.059em] text-[#fffefb] ${kind === "gif" && warnings.canCover ? "right-[52px] top-[15px]" : ALT_POS[kind]}`}
+        className={`absolute z-[3] cursor-pointer rounded-[5px] border border-white/[.28] bg-[rgba(12,11,9,.66)] px-[7px] py-[3px] font-mono text-[11px] font-semibold tracking-[0.059em] text-[#fffefb] ${kind === "gif" && warnings.canCover ? "right-[52px] top-[15px]" : post.video && kind === "video" ? "left-[11px] top-[10px]" : ALT_POS[kind]}`}
       >
         ALT
       </button>
@@ -221,7 +213,7 @@ export default function PostCard({
         <LabelChip key={`${reason.kind}:${reason.labeler ?? ""}:${reason.label ?? ""}`} reason={reason} labels={post.labels} onClick={() => setWhyOpen(true)} />
       ))}
 
-      {!covered && post.cw && (!cwOnCover || (warnings.cwByDefault && !cwHidden)) && (
+      {!covered && !keywordCovers && post.cw && (!cwOnCover || (warnings.cwByDefault && !cwHidden)) && (
         <div className="flex flex-col gap-[9px] px-5 pt-[9px]">
           <span className="inline-flex items-center gap-[5px] self-start rounded-full border border-[rgba(162,87,31,.34)] bg-[rgba(162,87,31,.08)] px-[9px] py-1 font-mono text-[11px] uppercase tracking-[0.059em] text-[#a2571f] dark:border-[rgba(200,138,74,.42)] dark:bg-[rgba(200,138,74,.14)] dark:text-[#d9a468]">
             <Icon name="warning" size={11} />
@@ -241,11 +233,11 @@ export default function PostCard({
         </div>
       )}
 
-      {!covered && activeKeywordFilter?.action === "tag" && <span className="mx-5 mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-chip px-2.5 py-1 font-mono text-[9px] uppercase tracking-wide text-ink2"><Icon name="tag" size={11}/>{activeKeywordFilter.group || "Keyword filter"}</span>}
+      {!covered && activeKeywordFilter?.action === "tag" && <KeywordFilterTag filter={activeKeywordFilter} className="mx-5 mt-2" />}
 
-      {!covered && activeKeywordFilter?.action === "warn" && !keywordOpen ? <button type="button" disabled={allLocked} onClick={() => setFilterRevealed(true)} className="mx-5 mt-3 flex min-h-[58px] items-center gap-3 rounded-xl border border-rule bg-chip px-3 text-left"><Icon name="eye-slash" size={17} className="text-ink2"/><span className="min-w-0 flex-1"><span className="block text-[12px] font-semibold">Hidden by your keyword filter</span><span className="mt-0.5 block truncate text-[11px] text-ink2">{activeKeywordFilter.word}{allLocked ? "" : " · Tap to show this post"}</span></span><Icon name="caret-right" size={14}/></button> : null}
+      {!covered && activeKeywordFilter && keywordCovers && <KeywordFilterCover filter={activeKeywordFilter} locked={allLocked} className="mx-5 mt-3" onShow={() => setFilterRevealed(true)} />}
 
-      {!covered && (!cwHidden || cwOnCover) && (activeKeywordFilter?.action !== "warn" || keywordOpen) && (
+      {!covered && (!cwHidden || cwOnCover) && !keywordCovers && (
         <>
           {cwHidden ? (
             <CoveredText
@@ -302,25 +294,25 @@ export default function PostCard({
             </div>
           )}
 
-          {!coverOn && first && kind === "gif" && (
+          {!coverOn && first && kind === "gif" && !post.video && (
             <div
               className={`${mediaFrame} bg-[#5d6a62]`}
             >
-              <img
+              {post.live ? <AnimatedImage src={first.src} still={first.still} alt={post.alt ?? ""} className="h-full w-full object-cover" /> : <img
                 src={first.src}
                 alt={post.alt ?? ""}
                 loading="lazy"
                 className="h-full w-full object-cover"
-              />
-              <span className="absolute bottom-[10px] left-[11px] flex items-center gap-1.5 rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">
+              />}
+              <span className="pointer-events-none absolute bottom-[10px] left-[11px] flex items-center gap-1.5 rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">
                 GIF
               </span>
               {post.gifLabel && (
-                <span className="absolute bottom-[10px] right-[11px] font-mono text-[11px] uppercase tracking-[0.036em] text-white/70">
+                <span className="pointer-events-none absolute bottom-[10px] right-[11px] font-mono text-[11px] uppercase tracking-[0.036em] text-white/70">
                   {post.gifLabel}
                 </span>
               )}
-              <span className="absolute left-[11px] top-[10px] font-mono text-[11px] uppercase tracking-[0.045em] text-white/55">
+              <span className="pointer-events-none absolute left-[11px] top-[10px] font-mono text-[11px] uppercase tracking-[0.045em] text-white/55">
                 loops
               </span>
               {altBadge}
@@ -329,7 +321,7 @@ export default function PostCard({
             </div>
           )}
 
-          {!coverOn && first && kind === "video" && (
+          {!coverOn && first && kind === "video" && !post.video && (
             <div
               className={`${mediaFrame} flex items-center justify-center bg-[#4c5560]`}
             >
@@ -394,6 +386,14 @@ export default function PostCard({
             </div>
           )}
 
+          {!coverOn && post.video && (
+            <div className={mediaFrame}>
+              <VideoPlayer key={post.video.src} video={post.video} />
+              {post.video.loop && <span className="pointer-events-none absolute bottom-[10px] left-[11px] rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">GIF</span>}
+              {(kind === "video" || kind === "gif") && <>{altBadge}{altOverlay}{coverAgain}</>}
+            </div>
+          )}
+
           {!coverOn && post.alt && altAlways && (
             <div className="flex items-start gap-2 px-5 pt-[9px]">
               <button
@@ -414,7 +414,7 @@ export default function PostCard({
 
       {labelOpen && <HideAgain label="Hide post again" onClick={warnings.closeLabel} />}
 
-      {!covered && (cwOnCover || !post.cw ? (warnings.canCover && !first) || warnings.onlyWordsOpen : !cwHidden) && (
+      {!covered && !keywordCovers && (cwOnCover || !post.cw ? (warnings.canCover && !first && !post.video) || warnings.onlyWordsOpen : !cwHidden) && (
         <HideAgain label="Hide post again" onClick={cwOnCover || !post.cw ? warnings.cover : warnings.toggleCw} />
       )}
 

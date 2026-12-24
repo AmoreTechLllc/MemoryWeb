@@ -4,7 +4,7 @@ import { useWarningDisplay } from "./contentLabelHooks";
 import { moderationView, revealState } from "./moderationView";
 import { coveredKind } from "./warningCover";
 
-type Warned = ContentSafetyFields & Pick<Post, "cw" | "cwKind" | "sensitive"> & Partial<Pick<Post, "images" | "audio" | "audioEmbed" | "linkCard" | "kind">> & Partial<Pick<Reply, "mediaKind">>;
+type Warned = ContentSafetyFields & Pick<Post, "cw" | "cwKind" | "sensitive"> & Partial<Pick<Post, "images" | "audio" | "video" | "audioEmbed" | "linkCard" | "kind">> & Partial<Pick<Reply, "mediaKind">>;
 
 /**
  * What of a post or reply is hidden right now, and the taps that open and close it. With media, everything hiding

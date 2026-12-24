@@ -27,8 +27,11 @@ import type { Post } from "../../lib/api/types";
 import { savedFeedType } from "../../lib/api/savedFeeds";
 import { addModeration, fetchModeratedAccounts, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
 import { moderationView } from "../../lib/moderationView";
 import { takeOver } from "../../lib/quietInsert";
+import { coversPost } from "../../lib/useKeywordFilter";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 
@@ -153,14 +156,18 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       .then((page) => setCollection((cur) => (cur?.key === forKey ? { ...cur, items: [...cur.items, ...page.items], cursor: page.cursor, loading: false } : cur)))
       .catch(() => setCollection((cur) => (cur?.key === forKey ? { ...cur, cursor: null, loading: false } : cur)));
   };
-  const posts = feed?.key === postsKey ? feed.posts : [];
+  // The device's keyword filters (Memory only knows shared ones): a hide filter leaves the post out of the profile.
+  useKeywordFiltersVersion();
+  const hidden = (post: Post) => dropsPost(post, "Profiles");
+  const posts = feed?.key === postsKey ? feed.posts.filter((post) => !hidden(post)) : [];
   const timeline = useQuietTimeline({
     key: tab === "Posts" && feed?.key === postsKey ? postsKey : null,
     rows: posts,
     load: (cursor) => fetchAuthorPage({ uri: authorUri, did: authorDid }, cursor),
+    hides: hidden,
     onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
   });
-  const mediaPosts = posts.filter((post) => post.images?.length);
+  const mediaPosts = posts.filter((post) => post.images?.length || post.video);
   const loadingPosts = !!postsKey && (feed?.key !== postsKey || feed.loading);
   const loadMore = () => {
     if (kind) {
@@ -423,12 +430,13 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           {mediaPosts.map((post) => {
             const view = moderationView(post);
             // A post behind a warning, a label or the sensitive veil shows its veil here, never the picture.
-            const gated = Boolean(post.cw) || post.sensitive === true || view.cover !== null || view.media !== null;
+            const filter = matchedKeywordFilter(post, "Profiles");
+            const gated = Boolean(post.cw) || post.sensitive === true || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
             const image = post.images?.[0];
             return (
               <button key={post.id} type="button" aria-label={gated ? `Open hidden post by ${post.author.name}` : `Open post by ${post.author.name}`} onClick={() => openPost(post)} className="relative aspect-square overflow-hidden bg-chip">
                 {gated || !image
-                  ? <span className="absolute inset-0 grid place-items-center text-ink2"><Icon name="eye-slash" size={20} /></span>
+                  ? <span className="absolute inset-0 grid place-items-center text-ink2"><Icon name={gated ? "eye-slash" : "play"} size={20} /></span>
                   : <img src={image.src} alt={image.alt ?? ""} loading="lazy" className="h-full w-full object-cover" />}
               </button>
             );

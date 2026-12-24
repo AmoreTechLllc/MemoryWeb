@@ -1,12 +1,20 @@
 import { apiRequest } from "./client";
+import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
-import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, Reply } from "./types";
+import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
+import { isVideoFile } from "../videoSource";
 
 // The Memory API's unified feed (GET /v1/at/feed) and thread (GET /v1/at/thread), mapped to Paper's Post.
 // Every field from the API is checked before use: an item of an unknown shape is skipped, never a crash.
 
 type Raw = Record<string, unknown>;
+
+/** A page of posts, given out once the account's keyword filters are known too (both are asked for at once). */
+export async function requestPosts(path: string, init?: RequestInit): Promise<unknown> {
+  const [answer] = await Promise.all([apiRequest<unknown>(path, init), keywordFiltersKnown()]);
+  return answer;
+}
 
 /** One Home feed tab and what it asks the API for; tabs with `comingSoon` have no API behind them yet. */
 export type LiveFeedTab = {
@@ -110,34 +118,45 @@ function reposterOf(actor: Raw): Author {
   return { ...author, name: author.name || "Someone" };
 }
 
-function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio } {
+function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; video?: PostVideo } {
   const list = Array.isArray(item.media) ? item.media : [];
-  const images: PostImage[] = [];
+  const pictures: PostImage[] = [];
   let kind: PostKind = "text";
   let ratio: string | undefined;
   let audio: PostAudio | undefined;
+  let video: PostVideo | undefined;
   for (const entry of list) {
     const media = record(entry);
-    if (!media) continue;
+    if (!media || !isHttpUrl(media.url)) continue;
     const type = str(media.type) || "image";
+    const alt = str(media.alt) || undefined;
+    const width = count(media.width) || undefined;
+    const height = count(media.height) || undefined;
     if (type === "audio") {
-      if (!audio && isHttpUrl(media.url)) audio = { src: media.url, alt: str(media.alt) || undefined };
+      audio ??= { src: media.url, alt };
       continue;
     }
-    // Paper's cards draw pictures; a video or GIF shows by its poster frame, and one without a poster is left out.
-    const src = type === "image" ? media.url : type === "video" || type === "gif" ? media.poster : undefined;
-    if (!isHttpUrl(src)) continue;
-    images.push({ src, alt: str(media.alt) || undefined });
-    if (images.length === 1) {
-      kind = type === "video" ? "video" : type === "gif" ? "gif" : "photo";
-      const width = count(media.width);
-      const height = count(media.height);
-      // Keep very tall or very wide pictures within the card's usual proportions.
-      if (width && height) ratio = `${width} / ${Math.round(Math.min(Math.max(height, width * 0.5), width * 1.25))}`;
+    const poster = isHttpUrl(media.poster) ? media.poster : undefined;
+    // A GIF is a picture as it was uploaded, and a short silent video once the pipeline has made one of it.
+    if (type === "video" || (type === "gif" && isVideoFile(media.url))) {
+      if (video) continue;
+      video = { src: media.url, poster, alt, ...(type === "gif" ? { loop: true } : {}), width, height };
+    } else if (type === "image" || type === "gif") {
+      pictures.push({ src: media.url, alt, ...(type === "gif" && poster ? { still: poster } : {}) });
+      if (pictures.length === 1) kind = type === "gif" ? "gif" : "photo";
+    } else {
+      continue;
     }
+    // Keep very tall or very wide pictures within the card's usual proportions.
+    if (!ratio && width && height) ratio = `${width} / ${Math.round(Math.min(Math.max(height, width * 0.5), width * 1.25))}`;
   }
-  if (images.length > 1 && kind === "photo") kind = "carousel";
-  return { images, kind, ratio, audio };
+  if (pictures.length > 1) kind = "carousel";
+  // A video on its own is the post's media, its still image standing for it wherever only a picture fits.
+  if (video && pictures.length === 0) {
+    kind = video.loop ? "gif" : "video";
+    if (video.poster) pictures.push({ src: video.poster, alt: video.alt });
+  }
+  return { images: pictures, kind, ratio, audio, video };
 }
 
 function linkCardOf(item: Raw): LinkCard | undefined {
@@ -274,9 +293,9 @@ export function toPost(input: unknown): Post | null {
     text = html ? htmlToText(html) : "";
   }
 
-  const { images, kind, ratio, audio } = mediaOf(item);
+  const { images, kind, ratio, audio, video } = mediaOf(item);
   const linkCard = linkCardOf(item);
-  const safety = contentSafetyOf(item, images.length > 0 || audio !== undefined);
+  const safety = contentSafetyOf(item, images.length > 0 || video !== undefined || audio !== undefined);
 
   const group = record(item.repostGroup);
   const actors = group && Array.isArray(group.actors) ? group.actors.map(record).filter((actor): actor is Raw => actor !== null) : [];
@@ -294,7 +313,7 @@ export function toPost(input: unknown): Post | null {
 
   return {
     id: uri,
-    kind: images.length > 0 ? kind : audio ? "audio" : linkCard ? "link" : "text",
+    kind: images.length > 0 || video ? kind : audio ? "audio" : linkCard ? "link" : "text",
     author: authorOf(item, source),
     repostBy,
     when: formatWhen(item.createdAt),
@@ -302,8 +321,9 @@ export function toPost(input: unknown): Post | null {
     ...safety,
     images: images.length > 0 ? images : undefined,
     ratio,
-    alt: images[0]?.alt,
+    alt: images[0]?.alt ?? video?.alt,
     audio,
+    video,
     linkCard,
     thread: [],
     reactions: likes > 0 ? [["❤️", likes]] : [],
@@ -363,7 +383,7 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   if (tab.mode) query.set("mode", tab.mode);
   if (tab.source) query.set("source", tab.source);
   const askedIn = rememberedGeneration;
-  const result = record(await apiRequest<unknown>(`at/feed?${query.toString()}`, { signal }));
+  const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];
   const posts = items.map(toPost).filter((post): post is Post => post !== null);
   if (askedIn === rememberedGeneration) remember(posts);
@@ -376,7 +396,7 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), context: "account" });
   if (author.uri) query.set("authorUri", author.uri);
   if (author.did) query.set("authorDid", author.did);
-  const result = record(await apiRequest<unknown>(`at/feed?${query.toString()}`, { signal }));
+  const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];
   const posts = items.map(toPost).filter((post): post is Post => post !== null);
   remember(posts);
@@ -388,7 +408,7 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
 export async function fetchTagPage(tag: string, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), hashtag: tag, mode: "chronological", context: "search" });
   const askedIn = rememberedGeneration;
-  const result = record(await apiRequest<unknown>(`at/feed?${query.toString()}`, { signal }));
+  const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];
   const posts = items.map(toPost).filter((post): post is Post => post !== null);
   if (askedIn === rememberedGeneration) remember(posts);
@@ -418,8 +438,9 @@ export function toReply(post: Post): Reply {
     cw: post.cw,
     cwKind: post.cwKind,
     images: post.images?.length ? post.images : undefined,
-    mediaKind: post.images?.length ? post.kind : undefined,
+    mediaKind: post.images?.length || post.video ? post.kind : undefined,
     audio: post.audio,
+    video: post.video,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
     sensitiveVeiled: post.sensitiveVeiled,
@@ -444,7 +465,7 @@ export type ThreadPage = {
 export async function fetchThreadPage(rootUri: string, cursor?: string, signal?: AbortSignal): Promise<ThreadPage> {
   const query = new URLSearchParams({ rootUri, limit: String(THREAD_PAGE_SIZE) });
   if (cursor) query.set("cursor", cursor);
-  const result = record(await apiRequest<unknown>(`at/thread?${query.toString()}`, { signal }));
+  const result = record(await requestPosts(`at/thread?${query.toString()}`, { signal }));
   const rawRoot = record(result?.root);
   const fetchedRoot = toPost(rawRoot);
   const cached = rememberedPost(rootUri);

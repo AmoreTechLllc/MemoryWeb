@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { coveredKind } from "../warningCover";
 import { toPost, toReply } from "./feed";
 
 const item = (media: unknown[], over = {}) => toPost({
@@ -20,4 +21,27 @@ it("never makes a player from an address that isn't http(s)", () => {
 it("tells a reply's video or GIF from a photo", () => {
   expect(toReply(item([{ type: "video", url: "https://a.example/1.mp4", poster: "https://a.example/1.png" }])).mediaKind).toBe("video");
   expect(toReply(item([{ type: "image", url: "https://a.example/1.png" }])).mediaKind).toBe("photo");
+});
+
+it("plays a video, with or without a still image", () => {
+  const withStill = item([{ type: "video", url: "https://a.example/1.mp4", poster: "https://a.example/1.png", alt: "Tide", width: 1080, height: 1920 }]);
+  expect(withStill).toMatchObject({ kind: "video", video: { src: "https://a.example/1.mp4", poster: "https://a.example/1.png", alt: "Tide" }, images: [{ src: "https://a.example/1.png" }], alt: "Tide", ratio: "1080 / 1350" });
+  const bare = item([{ type: "video", url: "https://a.example/1.mp4" }]);
+  expect(bare).toMatchObject({ kind: "video", video: { src: "https://a.example/1.mp4" }, sensitive: true });
+  expect(bare.images).toBeUndefined();
+  expect(toReply(bare)).toMatchObject({ mediaKind: "video", video: { src: "https://a.example/1.mp4" } });
+  expect(coveredKind(bare)).toBe("video");
+});
+
+it("loops a GIF kept as a video, and moves one kept as a picture", () => {
+  expect(item([{ type: "gif", url: "https://a.example/1.mp4", poster: "https://a.example/1.png" }])).toMatchObject({ kind: "gif", video: { loop: true } });
+  const picture = item([{ type: "gif", url: "https://a.example/1.gif", poster: "https://a.example/1.png" }]);
+  expect(picture).toMatchObject({ kind: "gif", images: [{ src: "https://a.example/1.gif", still: "https://a.example/1.png" }] });
+  expect(picture.video).toBeUndefined();
+});
+
+it("keeps photos and a video of one post apart, and never plays an address that isn't http(s)", () => {
+  const both = item([{ type: "image", url: "https://a.example/1.png" }, { type: "video", url: "https://a.example/1.mp4", poster: "https://a.example/p.png" }]);
+  expect(both).toMatchObject({ kind: "photo", images: [{ src: "https://a.example/1.png" }], video: { src: "https://a.example/1.mp4" } });
+  expect(item([{ type: "video", url: "javascript:alert(1)", poster: "https://a.example/p.png" }]).video).toBeUndefined();
 });

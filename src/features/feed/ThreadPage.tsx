@@ -7,7 +7,7 @@ import RepostButton from "../../components/ui/RepostButton";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
-import type { ModerationReason, Post, Reply } from "../../lib/api/types";
+import type { Post, Reply } from "../../lib/api/types";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchThreadPage, rememberedPost, type ThreadPage as ThreadPageData } from "../../lib/api/feed";
 import { useSignedInUserId } from "../../lib/api/session";
@@ -18,9 +18,14 @@ import { go, goBack } from "../../lib/nav";
 import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "../../components/ContentLabels";
+import VideoPlayer from "../../components/VideoPlayer";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "../../components/MediaCover";
 import { usePostWarnings } from "../../lib/usePostWarnings";
 import { blursAuthor } from "../../lib/moderationView";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
+import { coversPost, useKeywordFilter } from "../../lib/useKeywordFilter";
+import { KeywordFilterCover, KeywordFilterTag } from "../../components/KeywordFilterCover";
 
 const REPLY_RELATIONSHIPS: Record<string, "mutual" | "following"> = {
   "Priya Raman": "mutual", "Leticia Gonzales": "mutual", "Wayne Tsai": "following", "Sam Idris": "following", "Kenji Alvarez": "following", "Theo Ruiz": "following",
@@ -35,18 +40,23 @@ type MoreReplies = {
   list: RefObject<HTMLDivElement | null>;
 };
 
-/** A blur keyword filter Memory matched. */
-const isBlurFilter = (reason: ModerationReason) => reason.kind === "keyword-filter" && reason.action === "blur-media";
+/** Where a keyword filter must apply for a thread. */
+const THREAD_CONTEXT = "Replies and threads";
 
 function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreReplies }) {
   // Opened directly, what would hide the post in a list covers it instead (Memory decides it for the thread).
-  const warnings = usePostWarnings(post, post.moderation?.reasons.some(isBlurFilter));
+  const filter = useKeywordFilter(post, THREAD_CONTEXT);
+  const warnings = usePostWarnings(post, filter?.action === "blur");
   const { view: labelView, covered, labelOpen, cwHidden, coverOn } = warnings;
+  const [filterOpened, setFilterOpened] = useState(false);
+  const filterCovers = coversPost(filter) && (!filterOpened || labelView.locked);
   // With media, the author's warning is on the media's cover; without, it is a line with Show more.
   const cwOnCover = Boolean(post.cw) && warnings.kind !== null;
   const [whyOpen, setWhyOpen] = useState(false);
   // Memory's noOverride without mediaLocked: nothing on the post opens (with mediaLocked only the media stays shut).
   const allLocked = labelView.locked;
+  // The only media, so its still image isn't shown as a picture beside it.
+  const videoAlone = Boolean(post.video) && (post.kind === "video" || post.kind === "gif");
   const altAlways = useSettingEnabled("alt-always", false);
   const summariesEnabled = useSettingEnabled("thread-summaries", true);
   const relationshipHighlight = useStoredSetting("paper-relationship-highlight", "border");
@@ -98,7 +108,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
         ))}
 
         {/* Content warning */}
-        {!covered && post.cw && (!cwOnCover || (warnings.cwByDefault && !cwHidden)) && (
+        {!covered && !filterCovers && post.cw && (!cwOnCover || (warnings.cwByDefault && !cwHidden)) && (
           <div className="mt-4">
             <div className="min-w-0">
               <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-[#d7a77e] bg-[#fbf2e9] px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-wider text-[#a65a2b] dark:border-[#795334] dark:bg-[#30241b] dark:text-[#e4ae7e]">
@@ -117,7 +127,10 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
           </div>
         )}
 
-        {!covered && (!cwHidden || cwOnCover) && (
+        {!covered && filter?.action === "tag" && <KeywordFilterTag filter={filter} className="mt-3" />}
+        {!covered && filter && filterCovers && <KeywordFilterCover filter={filter} locked={allLocked} className="mt-4 w-full" onShow={() => setFilterOpened(true)} />}
+
+        {!covered && !filterCovers && (!cwHidden || cwOnCover) && (
           <>
             {cwHidden ? (
               <CoveredText text={post.text} onReveal={warnings.reveal} className="mt-4 font-serif text-[20px] leading-[1.5]" />
@@ -138,9 +151,9 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
             )}
 
             {/* Pictures: one fills the width, several slide sideways */}
-            {coverOn && <MediaCover item={post} labels={post.labels} warnings={warnings} keyword={labelView.keyword?.title} ratio={post.ratio ?? "4 / 3"} className="mt-4 rounded-2xl" onWhy={() => setWhyOpen(true)} />}
+            {coverOn && <MediaCover item={post} labels={post.labels} warnings={warnings} keyword={filter?.word} ratio={post.ratio ?? "4 / 3"} className="mt-4 rounded-2xl" onWhy={() => setWhyOpen(true)} />}
 
-            {!coverOn && post.images && post.images.length > 0 && (
+            {!coverOn && post.images && post.images.length > 0 && !videoAlone && (
               <div
                 className="relative mt-4 overflow-hidden rounded-2xl bg-chip"
                 style={{ aspectRatio: post.ratio ?? "4 / 3" }}
@@ -160,7 +173,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
                 {warnings.canCover && <CoverAgain onClick={warnings.cover} />}
 
-                {post.kind === "video" && (
+                {post.kind === "video" && !post.video && (
                   <span className="pointer-events-none absolute inset-0 grid place-items-center">
                     <span className="grid h-14 w-14 place-items-center rounded-full bg-black/60 text-white">
                       <Icon name="play" size={32} filled />
@@ -172,6 +185,13 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
                     ALT
                   </span>
                 )}
+              </div>
+            )}
+
+            {!coverOn && post.video && (
+              <div className="relative mt-4 overflow-hidden rounded-2xl" style={{ aspectRatio: post.ratio ?? "4 / 3" }}>
+                <VideoPlayer key={post.video.src} video={post.video} contain />
+                {videoAlone && warnings.canCover && <CoverAgain onClick={warnings.cover} />}
               </div>
             )}
 
@@ -217,7 +237,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
         {labelOpen && <HideAgain inset="mx-0" label="Hide post again" onClick={warnings.closeLabel} />}
 
-        {!covered && (cwOnCover || !post.cw ? (warnings.canCover && !post.images?.length) || warnings.onlyWordsOpen : !cwHidden) && (
+        {!covered && !filterCovers && (cwOnCover || !post.cw ? (warnings.canCover && !post.images?.length && !post.video) || warnings.onlyWordsOpen : !cwHidden) && (
           <HideAgain inset="mx-0" label="Hide post again" onClick={cwOnCover || !post.cw ? warnings.cover : warnings.toggleCw} />
         )}
 
@@ -326,14 +346,20 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
 /** A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one. */
 function LiveReply({ reply }: { reply: Reply }) {
-  const warnings = usePostWarnings(reply, reply.moderation?.reasons.some(isBlurFilter));
-  const { view: labelView, covered, labelOpen, cwHidden, coverOn } = warnings;
+  const filter = useKeywordFilter(reply, THREAD_CONTEXT);
+  const warnings = usePostWarnings(reply, filter?.action === "blur");
+  const { view: labelView, labelOpen, cwHidden, coverOn } = warnings;
+  const [filterOpened, setFilterOpened] = useState(false);
+  const filterCovers = coversPost(filter) && (!filterOpened || labelView.locked);
+  // Nothing of the reply shows under a label's cover or the filter's.
+  const covered = warnings.covered || filterCovers;
   const cwOnCover = Boolean(reply.cw) && warnings.kind !== null;
   const [whyOpen, setWhyOpen] = useState(false);
   const shown = !covered && !cwHidden;
-  const images = reply.images ?? [];
+  const videoAlone = Boolean(reply.video) && (reply.mediaKind === "video" || reply.mediaKind === "gif");
+  const images = videoAlone ? [] : reply.images ?? [];
   return (
-    <div className="bg-surface px-5 py-3.5">
+    <div className={`bg-surface px-5 py-3.5 ${filter?.action === "dim" ? "opacity-50" : ""}`}>
       <div className="flex items-center gap-[9px]">
         <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
           <Avatar name={reply.who} src={reply.avatar} size={30} />
@@ -344,7 +370,9 @@ function LiveReply({ reply }: { reply: Reply }) {
         </span>
         <span className="font-mono text-[11px] text-ink2">{reply.when}</span>
       </div>
-      {covered && labelView.cover && <LabelCover view={labelView.cover} labels={reply.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />}
+      {!warnings.covered && filter?.action === "tag" && <KeywordFilterTag filter={filter} className="mt-2.5" />}
+      {!warnings.covered && filter && filterCovers && <KeywordFilterCover filter={filter} locked={labelView.locked} noun="reply" className="mt-2.5 w-full" onShow={() => setFilterOpened(true)} />}
+      {warnings.covered && labelView.cover && <LabelCover view={labelView.cover} labels={reply.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />}
       {!covered && (labelView.cover ? [labelView.cover.reason, ...labelView.chips] : labelView.chips).map((reason) => (
         <LabelChip key={`${reason.kind}:${reason.labeler ?? ""}:${reason.label ?? ""}`} reason={reason} labels={reply.labels} inset="mx-0" onClick={() => setWhyOpen(true)} />
       ))}
@@ -363,8 +391,14 @@ function LiveReply({ reply }: { reply: Reply }) {
       ) : (
         <SpoilerBody text={reply.text} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       )}
-      {!covered && coverOn && <MediaCover item={reply} labels={reply.labels} warnings={warnings} keyword={labelView.keyword?.title} ratio="16 / 10" className="mt-2.5 rounded-xl" onWhy={() => setWhyOpen(true)} />}
+      {!covered && coverOn && <MediaCover item={reply} labels={reply.labels} warnings={warnings} keyword={filter?.word} ratio="16 / 10" className="mt-2.5 rounded-xl" onWhy={() => setWhyOpen(true)} />}
       {!covered && !coverOn && reply.audio && <AudioAttachment audio={reply.audio} className="mt-2.5" />}
+      {!covered && !coverOn && reply.video && (
+        <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">
+          <VideoPlayer key={reply.video.src} video={reply.video} contain />
+          {videoAlone && warnings.canCover && <CoverAgain onClick={warnings.cover} />}
+        </div>
+      )}
       {!covered && !coverOn && images.length > 0 && (
         <div className={`relative mt-2.5 grid gap-1 overflow-hidden rounded-xl ${images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
           {images.slice(0, 4).map((image, index) => (
@@ -379,7 +413,7 @@ function LiveReply({ reply }: { reply: Reply }) {
           {warnings.canCover && <CoverAgain onClick={warnings.cover} />}
         </div>
       )}
-      {!covered && ((warnings.canCover && images.length === 0) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.cover} />}
+      {!covered && ((warnings.canCover && images.length === 0 && !videoAlone) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.cover} />}
       {labelOpen && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.closeLabel} />}
       {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={reply.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </div>
@@ -554,9 +588,14 @@ function useLiveThread(uri: string, accountId: number | null) {
       });
   }, [uri]);
 
+  // The device's keyword filters (Memory only knows shared ones): a hide filter leaves the reply out.
+  useKeywordFiltersVersion();
+  const hidden = (reply: Reply) => dropsPost(reply, THREAD_CONTEXT);
+  const replies = state.replies.filter((reply) => !hidden(reply));
   const list = useQuietTimeline({
     key: state.status === "ready" ? `${accountId}:${uri}` : null,
-    rows: listed(state.replies),
+    rows: listed(replies),
+    hides: hidden,
     load: async (cursor) => {
       const ask = firstPageAsk.current;
       const page = await fetchThreadPage(uri, cursor);
@@ -568,21 +607,29 @@ function useLiveThread(uri: string, accountId: number | null) {
     onInsert: (rows) => setState((current) => ({ ...current, replies: takeOver(listed(current.replies), rows) })),
   });
 
-  return { state, loadMore, refresh, list };
+  return { state, replies, loadMore, refresh, list };
 }
 
 function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
-  const { state, loadMore, refresh, list } = useLiveThread(uri, accountId);
+  const { state, replies, loadMore, refresh, list } = useLiveThread(uri, accountId);
   const { root } = state;
+  // As Memory does with the filters it knows: a hide filter leaves the post out opened directly, too.
+  const rootFilter = root ? matchedKeywordFilter(root, THREAD_CONTEXT) : undefined;
 
   return (
     <Screen ownHeader onPullRefresh={refresh} onReachEnd={loadMore}>
       <CloseButton />
-      {root ? (
+      {root && rootFilter?.action === "drop" ? (
+        <ThreadNotice
+          title="Hidden by your keyword filter"
+          detail={`This post matches “${rootFilter.word}”, which you set to hide.`}
+          action={{ label: "Keyword filters", onClick: () => go("/settings/keyword-filters/") }}
+        />
+      ) : root ? (
         <ThreadBody
           // A warning that appears or changes on a fresh read starts the post over, collapsed again.
           key={`${root.id}:${root.cw ?? ""}:${root.sensitive ? 1 : 0}:${root.moderation?.action ?? ""}`}
-          post={{ ...root, thread: state.replies, replies: Math.max(state.replyCount, state.replies.length) }}
+          post={{ ...root, thread: replies, replies: Math.max(state.replyCount, replies.length) }}
           moreReplies={{
             list,
             hasMore: Boolean(state.cursor),
