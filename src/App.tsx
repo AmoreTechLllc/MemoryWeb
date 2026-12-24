@@ -6,10 +6,10 @@ import Drawer from "./components/Drawer";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
-import { isPodSignInCallback, leavePodSignInCallback, POD_SIGN_IN_CALLBACK_PATH, refreshSignedInUser, signOut } from "./lib/api/auth";
+import { isPodLaunch, isPodSignInCallback, leavePodSignInCallback, POD_LAUNCH_PATH, POD_SIGN_IN_CALLBACK_PATH, refreshSignedInUser, signOut } from "./lib/api/auth";
 import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memoryApp";
 import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
-import { clearApiSession } from "./lib/api/session";
+import { clearApiSession, readApiSession } from "./lib/api/session";
 import { dropHere, startPush } from "./lib/push";
 import routes from "./routes";
 
@@ -33,9 +33,11 @@ export default function App() {
       && !window.matchMedia("(vertical-viewport-segments: 2)").matches,
   );
   const [tab, setTab] = useState<TabId>("home");
+  // Opened from the Pod's Apps page: someone already signed in here goes straight in, anyone else signs in first.
+  const [launching] = useState(() => isPodLaunch() && !readApiSession());
   // The Pod provider's sign-in page sends the browser back to the onboarding screen, which finishes the sign-in.
   const [onboarded, setOnboarded] = useState(
-    () => localStorage.getItem("paper-onboarding-complete") === "yes" && !isPodSignInCallback(),
+    () => localStorage.getItem("paper-onboarding-complete") === "yes" && !isPodSignInCallback() && !launching,
   );
   const shell = useMemo(
     () => ({ openDrawer: () => setDrawer(true), platform }),
@@ -49,6 +51,11 @@ export default function App() {
     localStorage.removeItem("paper-onboarding-complete");
     setOnboarded(false);
   };
+
+  // Leave the launch address, so a reload or the Back button doesn't start another sign-in.
+  useEffect(() => {
+    if (window.location.pathname.replace(/\/+$/, "") === POD_LAUNCH_PATH) window.history.replaceState(null, "", "/");
+  }, []);
 
   // The Pod also sends the browser to the callback address after approving Memory's permissions; the
   // approval check below runs again on this load and finishes Memory's setup on the Pod.
@@ -172,7 +179,7 @@ export default function App() {
             <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} onSignOut={handleSignOut} activeTab={tab} />
           </div>
           {onboarded && memoryApproval.url && <MemoryAppApprovalBanner url={memoryApproval.url} onDismiss={memoryApproval.dismiss} />}
-          {!onboarded && <OnboardingPage onComplete={() => setOnboarded(true)} />}
+          {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
         </F7App>
       </ShellProvider>
     </ThemeProvider>
