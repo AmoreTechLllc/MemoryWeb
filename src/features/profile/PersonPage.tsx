@@ -271,7 +271,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         for (const subject of subjects) if (subject) await addModeration(action, { ...subject, private: action === "block" && reach === "private" });
         if (action === "block") {
           setRequested(false);
-          setProfile({ ...profile, following: false, alerts: { posts: false, replies: false } });
+          // The Pod ends a fediverse follow with the block; one made on Bluesky stays in the account's repository.
+          setProfile({ ...profile, following: profile.protocol === "atproto" && profile.following, alerts: { posts: false, replies: false } });
         }
       } else {
         for (const entry of action === "block" ? blockedEntries : mutedEntries) {
