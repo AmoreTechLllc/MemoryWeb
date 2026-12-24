@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import { readApiSession, subscribeToSession } from "./session";
+import { refreshSignedInUser } from "./auth";
 
 /**
  * Bluesky chat (chat.bsky.convo.*) for people on Bluesky only, through Memory and the account's Pod. It isn't
@@ -168,12 +169,17 @@ function set(next: BlueskyChatState) {
 
 export function refreshBlueskyChat(): Promise<void> {
   if (loading) return loading;
-  const self = readApiSession()?.user.atprotoDid ?? null;
-  if (!self) {
-    set({ status: "none" });
-    return Promise.resolve();
-  }
-  loading = (async () => {
+  const run = async () => {
+    // The account's Bluesky identity is often linked after sign-in, so a session without one asks Memory first.
+    let self = readApiSession()?.user.atprotoDid ?? null;
+    if (!self && readApiSession()) {
+      await refreshSignedInUser();
+      self = readApiSession()?.user.atprotoDid ?? null;
+    }
+    if (!self) {
+      set({ status: "none" });
+      return;
+    }
     try {
       const conversations: BlueskyConversation[] = [];
       let cursor: string | undefined;
@@ -191,11 +197,14 @@ export function refreshBlueskyChat(): Promise<void> {
     } catch (error) {
       if (error instanceof MemoryApiRequestError && (error.code === "NO_BLUESKY_ACCOUNT" || error.code === "CHAT_ACCESS_REQUIRED")) set({ status: "none" });
       else if (state.status !== "ready") set({ status: "error", message: refusal(error) });
-    } finally {
-      loading = null;
     }
-  })();
-  return loading;
+  };
+  // Cleared only once the run is over, never from inside it before `loading` is assigned.
+  const current = run().finally(() => {
+    if (loading === current) loading = null;
+  });
+  loading = current;
+  return current;
 }
 
 export function useBlueskyChat(): BlueskyChatState {

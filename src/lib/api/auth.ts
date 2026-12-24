@@ -1,5 +1,5 @@
 import { apiRequest } from "./client";
-import { clearApiSession, readApiSession } from "./session";
+import { clearApiSession, readApiSession, saveApiSession } from "./session";
 import type { MemoryApiSession, MemoryApiUser } from "./types";
 
 const PROVIDER_ENDPOINT = import.meta.env.VITE_PROVIDER_ENDPOINT?.trim() || "http://localhost:3000";
@@ -136,4 +136,44 @@ export async function signOut() {
   } finally {
     clearApiSession();
   }
+}
+
+const REFRESH_EVERY_MS = 60_000;
+/** What the stored user keeps from Memory's answer; anything else it sends is left out. */
+const USER_FIELDS = ["name", "email", "webId", "providerEndpoint", "atprotoDid", "atprotoHandle"] as const;
+let lastRefresh = 0;
+let refreshing: Promise<boolean> | null = null;
+
+/**
+ * Picks up what changed on the signed-in account since sign-in (its Bluesky DID and handle are often linked only
+ * after sign-up) and saves it into the stored session. Asks Memory at most once a minute; true when the stored
+ * user changed. A session that was replaced or ended meanwhile is left as it is.
+ */
+export function refreshSignedInUser({ force = false }: { force?: boolean } = {}): Promise<boolean> {
+  if (refreshing) return refreshing;
+  const before = readApiSession();
+  if (!before) return Promise.resolve(false);
+  if (!force && Date.now() - lastRefresh < REFRESH_EVERY_MS) return Promise.resolve(false);
+  lastRefresh = Date.now();
+  refreshing = (async () => {
+    try {
+      const result = await apiRequest<{ user?: MemoryApiUser }>("session");
+      const now = readApiSession();
+      if (!result?.user || !now || now.token !== before.token || result.user.id !== now.user.id) return false;
+      const user: MemoryApiUser = { ...now.user };
+      for (const key of USER_FIELDS) {
+        const value = (result.user as Record<string, unknown>)[key];
+        const nullable = key === "atprotoDid" || key === "atprotoHandle";
+        if ((typeof value === "string" && value) || (nullable && value === null)) (user as Record<string, unknown>)[key] = value;
+      }
+      if (JSON.stringify(user) === JSON.stringify(now.user)) return false;
+      saveApiSession({ ...now, user });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
 }
