@@ -22,7 +22,7 @@ import {
   type ProfileCollectionKind,
 } from "../../lib/api/accounts";
 import { setAlert } from "../../lib/api/alerts";
-import { fetchAuthorPage } from "../../lib/api/feed";
+import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
 import { savedFeedType } from "../../lib/api/savedFeeds";
 import { addModeration, fetchModeratedAccounts, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
@@ -37,6 +37,8 @@ import { useQuietTimeline } from "../../lib/useQuietTimeline";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
 const PERSON_TABS = ["Posts", "Media", "Feeds", "Starter Packs", "Lists"] as const;
+/** Fewer posts than this may not fill the screen. */
+const FIRST_SCREEN = 5;
 type PersonTab = (typeof PERSON_TABS)[number];
 const TAB_KIND: Partial<Record<PersonTab, ProfileCollectionKind>> = { Feeds: "feeds", "Starter Packs": "starter-packs", Lists: "lists" };
 const sameId = (a: string, b: string) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
@@ -52,7 +54,7 @@ type Collection = { key: string; items: ProfileCollectionItem[]; cursor: string 
 
 /**
  * Another account's profile, from Paper's design: banner, picture, name, handle, the lock for accounts that approve
- * followers, the bell beside Follow, the bio, counts and their posts in your timelines. The bell opens the Activity
+ * followers, the bell beside Follow, the bio, counts and their posts, read from where the account lives. The bell opens the Activity
  * alerts sheet (New posts, Replies); it shows once you follow them, unless they turned off alerts about them.
  * The tabs follow the design: their posts, a grid of the posts with pictures, and their feeds, starter packs and
  * lists, read from where the account lives (a feed or curation list can be pinned, a starter pack opens).
@@ -72,7 +74,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const [busy, setBusy] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [notice, setNotice] = useState("");
-  const [feed, setFeed] = useState<{ key: string; posts: Post[]; cursor: string | null; loading: boolean } | null>(null);
+  const [feed, setFeed] = useState<{ key: string; posts: Post[]; cursor: string | null; loading: boolean; unread?: boolean } | null>(null);
   const [tab, setTab] = useState<PersonTab>("Posts");
   const [collection, setCollection] = useState<Collection | null>(null);
   const { pinned, pending: pinPending, error: pinError, toggle: togglePin } = usePinnedFeeds();
@@ -124,15 +126,27 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const blocked = blockedEntries.length > 0;
   const muted = mutedEntries.length > 0;
 
-  const postsKey = profile && !blocked && (!profile.locked || profile.following) ? `${key}|${profile.following}` : null;
+  const postsKey = profile && !blocked && (!profile.locked || profile.following) ? key : null;
   const authorUri = profile?.uri ?? null;
   const authorDid = profile?.did ?? null;
   useEffect(() => {
     if (!postsKey) return;
     const controller = new AbortController();
-    fetchAuthorPage({ uri: authorUri, did: authorDid }, "start", controller.signal)
-      .then((page) => setFeed({ key: postsKey, posts: page.posts, cursor: page.nextCursor, loading: false }))
-      .catch(() => { if (!controller.signal.aborted) setFeed({ key: postsKey, posts: [], cursor: null, loading: false }); });
+    const author = { uri: authorUri, did: authorDid };
+    const read = async () => {
+      const first = await fetchAuthorPage(author, "start", controller.signal);
+      let { posts, nextCursor: cursor } = first;
+      // Too few posts to scroll would never reach the end of the page, so older ones are asked for right away.
+      while (cursor && posts.length < FIRST_SCREEN) {
+        setFeed({ key: postsKey, posts, cursor, loading: true });
+        const older: FeedPage | null = await fetchAuthorPage(author, cursor, controller.signal).catch(() => null);
+        if (controller.signal.aborted) return;
+        posts = [...posts, ...(older?.posts ?? [])];
+        cursor = older?.nextCursor ?? null;
+      }
+      setFeed({ key: postsKey, posts, cursor, loading: false, unread: first.unread });
+    };
+    read().catch(() => { if (!controller.signal.aborted) setFeed({ key: postsKey, posts: [], cursor: null, loading: false, unread: true }); });
     return () => controller.abort();
   }, [postsKey, authorUri, authorDid]);
   const kind = TAB_KIND[tab] ?? null;
@@ -170,6 +184,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   });
   const mediaPosts = posts.filter((post) => post.images?.length || post.video);
   const loadingPosts = !!postsKey && (feed?.key !== postsKey || feed.loading);
+  const unread = feed?.key === postsKey && feed.unread === true;
   const loadMore = () => {
     if (kind) {
       moreCollection();
@@ -213,10 +228,12 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     try {
       if (profile.following || requested) {
         await unfollowAccount(profile.id);
+        markFeedsStale();
         setRequested(false);
         setProfile({ ...profile, following: false, alerts: { posts: false, replies: false } });
       } else {
         const result = await followAccount(profile.id);
+        markFeedsStale();
         setRequested(result.requested);
         setProfile({ ...profile, following: result.following });
       }
@@ -425,7 +442,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         </PostList>
         </div>
       ) : (
-        <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : `No posts in your timelines from ${first} yet.`}</p>
+        <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : unread ? `${first}’s posts couldn’t be loaded. Try again in a moment.` : `No posts from ${first} yet.`}</p>
       )) : tab === "Media" ? (
         <div className="grid grid-cols-3 gap-px border-y border-rule bg-rule">
           {mediaPosts.map((post) => {
@@ -442,7 +459,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
               </button>
             );
           })}
-          {!mediaPosts.length && <p className="col-span-3 bg-surface px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : `No photos or videos from ${first} in your timelines yet.`}</p>}
+          {!mediaPosts.length && <p className="col-span-3 bg-surface px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : unread ? `${first}’s posts couldn’t be loaded. Try again in a moment.` : `No photos or videos from ${first} yet.`}</p>}
         </div>
       ) : (
         <div className="flex flex-col">

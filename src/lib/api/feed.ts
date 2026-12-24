@@ -375,7 +375,12 @@ export function rememberedPost(uri: string): Post | undefined {
   return remembered.get(uri);
 }
 
-export type FeedPage = { posts: Post[]; nextCursor: string | null };
+export type FeedPage = {
+  posts: Post[];
+  nextCursor: string | null;
+  /** On a profile without posts to show: they couldn't be read from where the account lives. */
+  unread?: boolean;
+};
 
 /** One page of a Home feed tab: `cursor` is "start" for the first page, then the page's nextCursor. */
 export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
@@ -401,7 +406,7 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
   const posts = items.map(toPost).filter((post): post is Post => post !== null);
   remember(posts);
   const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
-  return { posts, nextCursor };
+  return { posts, nextCursor, unread: result?.originUnread === true };
 }
 
 /** Posts with a hashtag (without #) that Memory has, newest first, from both networks. */
