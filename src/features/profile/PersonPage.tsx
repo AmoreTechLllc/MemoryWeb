@@ -4,6 +4,7 @@ import type { Router } from "framework7/types";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
+import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
 import { go, goBack } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
@@ -402,9 +403,9 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 text-[13px] text-ink2">{requested ? `Your request is waiting. Posts appear here once ${first} accepts.` : `Follow to send a request. ${first} approves each one by hand.`}</p>
         </div>
       ) : tab === "Posts" ? (posts.length ? (
-        <div className="flex flex-col gap-px border-y border-rule bg-rule">
+        <PostList flat>
           {posts.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => go(`/post/${post.id}/`)} />)}
-        </div>
+        </PostList>
       ) : (
         <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : `No posts in your timelines from ${first} yet.`}</p>
       )) : tab === "Media" ? (
