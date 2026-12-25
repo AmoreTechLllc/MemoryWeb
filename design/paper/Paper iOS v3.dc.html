@@ -102,7 +102,7 @@
                       <span style="font-size:14px;line-height:1.55;color:#3a3a3c">The flat came with a bathroom too small to stand in with the door closed. It is the only room with a water supply and no window, so it is where everything gets printed.</span>
                     </div>
                   </div>
-                  <nav aria-label="Safari controls" style="width:60px;flex:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0;border-left:0.5px solid rgba(60,60,67,.2);color:#007aff">
+                  <nav aria-label="Safari controls" style="width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0;border-left:0.5px solid rgba(60,60,67,.2);color:#007aff">
                     <span style="font-size:13px;font-weight:600;color:#1c1c1e">9:41</span>
                     <i class="f7-icons" style="font-size:20px">square_arrow_up</i>
                     <i class="f7-icons" style="font-size:20px">book</i>
@@ -123,8 +123,7 @@
                 <div style="{{ appBox }}">
                   <sc-if value="{{ duoRail }}" hint-placeholder-val="{{ false }}">
                     <nav aria-label="Controls" style="{{ duoRailStyle }}">
-                      <sc-if value="{{ duoIsland }}" hint-placeholder-val="{{ false }}"><span style="{{ duoIslandSlot }}"></span></sc-if>
-                      <span style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--ink)"><span>9:41</span><span style="width:22px;height:11px;border-radius:3.5px;border:1px solid currentColor;padding:1px;box-sizing:border-box;opacity:.9"><span style="display:block;width:80%;height:100%;border-radius:2px;background:currentColor"></span></span></span>
+                      <sc-if value="{{ duoStatus }}" hint-placeholder-val="{{ true }}"><span style="{{ duoStatusStyle }}"><span style="line-height:18px">9:41</span><svg width="44" height="48" viewBox="0 0 44 48" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true" style="flex:none;overflow:visible"><path d="M7.1 34.5A19.5 19.5 0 0 1 12.3 5.1M31.7 5.1A19.5 19.5 0 0 1 41 17.5" stroke-width="3.2"></path><path d="M41.5 21.5A19.5 19.5 0 0 1 36.9 34.5" stroke-width="3.2" opacity=".35"></path><path d="M14 20.2a11.5 11.5 0 0 1 16 0M17.6 24.4a6.3 6.3 0 0 1 8.8 0" stroke-width="2.6"></path><circle cx="22" cy="28.6" r="2.2" fill="currentColor" stroke="none"></circle><g fill="currentColor" stroke="none"><circle cx="12.6" cy="42" r="1.9"></circle><circle cx="18.7" cy="44.6" r="1.9"></circle><circle cx="25.3" cy="44.6" r="1.9"></circle><circle cx="31.4" cy="42" r="1.9"></circle></g><text x="22" y="8.6" text-anchor="middle" fill="currentColor" stroke="none" style="font-size:10.5px;font-weight:700">80</text></svg></span></sc-if>
                       <sc-if value="{{ duoBack }}" hint-placeholder-val="{{ false }}"><button aria-label="Back" onClick="{{ duoBackFn }}" style="width:44px;height:44px;flex:none;border-radius:50%;border:none;background:var(--fill);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><i class="f7-icons" style="font-size:20px">chevron_left</i></button></sc-if>
                       <sc-if value="{{ duoCompose }}" hint-placeholder-val="{{ true }}"><button aria-label="New post" onClick="{{ openCompose }}" style="width:44px;height:44px;flex:none;border-radius:50%;border:0.5px solid var(--glassEdge);display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--fabBg);color:var(--fabInk);margin-top:6px"><i class="f7-icons" style="font-size:19px">square_pencil</i></button></sc-if>
                       <span style="flex:1"></span>
@@ -1101,7 +1100,7 @@ Daddy. Husband. Lover of sports
                     <div onClick="{{ lpkClose }}" style="{{ lpkScrim }}"></div>
                     <div style="{{ lpkSheet }}">
                       <sc-if value="{{ lpkVBar }}" hint-placeholder-val="{{ false }}">
-                        <nav aria-label="Peek controls" style="position:absolute;top:0;right:0;bottom:0;width:60px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0 18px;box-sizing:border-box;border-left:0.5px solid var(--sep);background:var(--grp, var(--bg));z-index:2">
+                        <nav aria-label="Peek controls" style="{{ lpkVBarStyle }}">
                           <button onClick="{{ lpkClose }}" aria-label="Close peek" style="width:44px;height:44px;flex:none;border:none;border-radius:50%;background:var(--fill);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><i class="{{ lpkIc }}" style="font-size:17px">{{ lpkX }}</i></button>
                           <span style="flex:1"></span>
                           <sc-for list="{{ lpkActs }}" as="a" hint-placeholder-count="5"><button onClick="{{ a.tap }}" aria-label="{{ a.label }}" title="{{ a.label }}" style="{{ a.vbtn }}"><i class="{{ lpkIc }}" style="font-size:19px">{{ a.lig }}</i></button></sc-for>
@@ -1630,7 +1629,7 @@ Daddy. Husband. Lover of sports
                   </sc-if>
 
                   <sc-if value="{{ nw.on }}" hint-placeholder-val="{{ false }}">
-                    <div role="dialog" aria-label="{{ nw.d.title }}" style="position:absolute;inset:0;z-index:62;background:var(--imm,#0c0d10);color:#fff;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif">
+                    <div role="dialog" aria-label="{{ nw.d.title }}" style="{{ nwStyle }}">
                       <div style="position:absolute;inset:0;overflow-y:auto">
                         <div style="position:relative;height:430px">
                           <div style="{{ nw.d.hero }}"></div>
@@ -1705,7 +1704,7 @@ Daddy. Husband. Lover of sports
                   </sc-if>
 
                   <sc-if value="{{ storyOn }}" hint-placeholder-val="{{ false }}">
-                    <div role="dialog" aria-label="{{ sv.name }} catch-up" style="position:absolute;inset:0;z-index:60;background:var(--imm,#0e0d0b);overflow:hidden">
+                    <div role="dialog" aria-label="{{ sv.name }} catch-up" style="{{ storyStyle }}">
                       <div style="{{ sv.bg }}"></div>
                       <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(var(--immRgb,10,9,8),.8) 0,rgba(var(--immRgb,10,9,8),.4) 38%,rgba(var(--immRgb,10,9,8),.92) 100%)"></div>
                       <div style="{{ sv.col }}">
@@ -1768,12 +1767,12 @@ Daddy. Husband. Lover of sports
                     <div onClick="{{ closeCompose }}" style="position:absolute;inset:0;z-index:29;background:rgba(0,0,0,.3)"></div>
                     <div role="dialog" aria-label="{{ composeTitle }}" style="{{ composeStyle }}">
                       <!-- full Paper composer: alt text, content warning, self-label, who can reply, also post to timeline, emoji and GIF -->
-                      <dc-import name="Composer" embed="{{ true }}" chrome="{{ false }}" mode="{{ composerMode }}" parent="{{ composerParent }}" platform="iOS" dim-palette="{{ composerDim }}" theme="{{ composerTheme }}" accent="{{ composerAccent }}" on-leave="{{ closeCompose }}" hint-size="100%,100%"></dc-import>
+                      <dc-import name="Composer" embed="{{ true }}" chrome="{{ false }}" mode="{{ composerMode }}" parent="{{ composerParent }}" platform="iOS" status-bar="{{ composerStatus }}" dim-palette="{{ composerDim }}" theme="{{ composerTheme }}" accent="{{ composerAccent }}" on-leave="{{ closeCompose }}" hint-size="100%,100%"></dc-import>
                     </div>
                   </sc-if>
 
                   <sc-if value="{{ ctxOn }}" hint-placeholder-val="{{ false }}">
-                    <div onClick="{{ closeCtx }}" style="position:absolute;inset:0;z-index:40;background:var(--scrim);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;box-sizing:border-box">
+                    <div onClick="{{ closeCtx }}" style="{{ ctxStyle }}">
                       <div onClick="{{ c.open }}" style="width:100%;max-width:380px;background:var(--surface);border-radius:24px;padding:14px 16px;box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:8px;cursor:pointer">
                         <div style="display:flex;align-items:center;gap:10px">
                           <div style="{{ c.av }}"></div>
@@ -1885,12 +1884,7 @@ Daddy. Husband. Lover of sports
               </sc-if>
 
               <sc-if value="{{ duoSys }}" hint-placeholder-val="{{ false }}">
-                <div style="{{ duoSysStyle }}">
-                  <sc-if value="{{ duoIsland }}" hint-placeholder-val="{{ false }}"><span style="{{ duoIslandSlot }}"></span></sc-if>
-                  <span>9:41</span>
-                  <i class="f7-icons" style="font-size:14px">wifi</i>
-                  <span style="width:22px;height:11px;border-radius:3.5px;border:1px solid currentColor;padding:1px;box-sizing:border-box;opacity:.9"><span style="display:block;width:80%;height:100%;border-radius:2px;background:currentColor"></span></span>
-                </div>
+                <div style="{{ duoSysStyle }}"><span style="line-height:18px">9:41</span><svg width="44" height="48" viewBox="0 0 44 48" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true" style="flex:none;overflow:visible"><path d="M7.1 34.5A19.5 19.5 0 0 1 12.3 5.1M31.7 5.1A19.5 19.5 0 0 1 41 17.5" stroke-width="3.2"></path><path d="M41.5 21.5A19.5 19.5 0 0 1 36.9 34.5" stroke-width="3.2" opacity=".35"></path><path d="M14 20.2a11.5 11.5 0 0 1 16 0M17.6 24.4a6.3 6.3 0 0 1 8.8 0" stroke-width="2.6"></path><circle cx="22" cy="28.6" r="2.2" fill="currentColor" stroke="none"></circle><g fill="currentColor" stroke="none"><circle cx="12.6" cy="42" r="1.9"></circle><circle cx="18.7" cy="44.6" r="1.9"></circle><circle cx="25.3" cy="44.6" r="1.9"></circle><circle cx="31.4" cy="42" r="1.9"></circle></g><text x="22" y="8.6" text-anchor="middle" fill="currentColor" stroke="none" style="font-size:10.5px;font-weight:700">80</text></svg></div>
               </sc-if>
               <sc-if value="{{ isLock }}" hint-placeholder-val="{{ false }}">
                 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;color:#fff">
@@ -2022,6 +2016,7 @@ Daddy. Husband. Lover of sports
               <sc-if value="{{ diOn }}" hint-placeholder-val="{{ true }}">
                 <sc-if value="{{ diExpanded }}" hint-placeholder-val="{{ false }}"><div onClick="{{ diCollapse }}" style="position:absolute;inset:0;z-index:79"></div></sc-if>
                 <div onClick="{{ toggleDi }}" onPointerDown="{{ diDown }}" onPointerUp="{{ diUp }}" style="{{ diStyle }}">
+                  <sc-if value="{{ duoLive }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:0;right:0;bottom:9px;display:flex;flex-direction:column;align-items:center;font-size:12.5px;font-weight:600;line-height:16px;color:#fff;font-variant-numeric:tabular-nums"><span>3–1</span><span style="color:#30d158">71′</span></div></sc-if>
                   <sc-if value="{{ diCompact }}" hint-placeholder-val="{{ false }}">
                     <div style="display:flex;align-items:center;justify-content:space-between;width:100%;height:100%;padding:0 14px 0 10px;box-sizing:border-box;color:#fff;font-size:14px;font-weight:600">
                       <span style="display:flex;align-items:center;gap:6px"><span style="width:18px;height:18px;border-radius:50%;background:#db0007;font-size:6.5px;font-weight:700;display:flex;align-items:center;justify-content:center">ARS</span><span style="font-variant-numeric:tabular-nums">3–1</span></span>
@@ -2069,7 +2064,7 @@ class Component extends DCLogic {
 
   componentDidMount() {
     this._rs = () => this.setState({ vw: window.innerWidth, vh: window.innerHeight });
-    this._rs(); window.addEventListener('resize', this._rs); { const q = new URLSearchParams(location.search); if (q.get('embed')) this.setState({ embed: true, look: q.get('look') || 'stock', handleLayout: q.get('hl') || 'stacked', ...(q.get('device') ? { device: q.get('device') } : {}), ...(q.get('pose') ? { pose: q.get('pose') } : {}), ...(q.get('inner') ? { duoInner: q.get('inner') } : {}), ...(q.get('fab') ? { duoFab: q.get('fab') } : {}), ...(q.get('sel') === 'none' ? { duoNoSel: true } : {}), ...(q.get('tab') ? { tab: q.get('tab') } : {}), ...(q.get('accent') ? { accent: '#' + q.get('accent'), colorSrc: 'paper' } : {}) }); this._duoWant = q.get('screen') || null; } this.syncTimers();
+    this._rs(); window.addEventListener('resize', this._rs); { const q = new URLSearchParams(location.search); if (q.get('embed')) this.setState({ embed: true, look: q.get('look') || 'stock', handleLayout: q.get('hl') || 'stacked', ...(q.get('device') ? { device: q.get('device') } : {}), ...(q.get('pose') ? { pose: q.get('pose') } : {}), ...(q.get('inner') ? { duoInner: q.get('inner') } : {}), ...(q.get('fab') ? { duoFab: q.get('fab') } : {}), ...(q.get('live') === '1' ? { liveOv: true } : {}), ...(q.get('sel') === 'none' ? { duoNoSel: true } : {}), ...(q.get('tab') ? { tab: q.get('tab') } : {}), ...(q.get('accent') ? { accent: '#' + q.get('accent'), colorSrc: 'paper' } : {}) }); this._duoWant = q.get('screen') || null; } this.syncTimers();
     this._rt = setInterval(() => { if (this.state.tab === 'feeds') this.setState(s => ({ railTick: (s.railTick || 0) + 1 })); }, 3200);
     if (!window.PAPER_ICON_MAP) this._ip = setInterval(() => { if (window.PAPER_ICON_MAP) { clearInterval(this._ip); this.forceUpdate(); } }, 120);
   }
@@ -2850,13 +2845,19 @@ class Component extends DCLogic {
     const R = { ...R0, dockStyle: slide(R0.dockStyle, '150%'), fabStyle: slide(R0.fabStyle, '260%'), tabBarStyle: slide(R0.tabBarStyle, '150%'),
       mainScroll: bottomBar ? (e) => { const y = e.currentTarget.scrollTop, last = this._ly || 0; this._ly = y; const h = y > last && y > 56; if (!!st.barHide !== h && Math.abs(y - last) > 2) this.setState({ barHide: h }); } : undefined };
     if (st.device !== 'duo') return { ...R, duoRail: false, duoFold: false, duoSafari: false, pdvHeadBack: true, duoBack: false, sideCompose: true };
+    // The rail is as wide as the strip iOS reserves for the camera, clock and battery: 84pt.
+    // Frames iOS 27.1 reports (safearea.info): camera 37 x 37 at 399.67, 29.33 closed, and at 611.67, 399.67 turned sideways, so the camera is at the bottom of the rail there.
+    // The block with the clock is 174pt tall closed and 124pt open; sideways it is 82pt around the camera, with no room for a clock. The left half of Split View has none.
     const pose = st.pose || 'closed', inner = st.duoInner || 'sidebar', closedL = pose === 'closedL', outer = pose === 'closed' || closedL;
     const W = pose === 'closed' ? 466 : closedL ? 678 : pose === 'openP' ? 669 : 951;
     const table = pose === 'table', H = pose === 'closed' ? 678 : closedL ? 466 : pose === 'openP' || table ? 951 : 669;
-    const railOn = pose !== 'openP' && !table, railLeft = pose === 'split', railW = 60, half = W / 2, fold = pose === 'book', foldW = 26;
+    const railOn = pose !== 'openP' && !table, railLeft = pose === 'split', railW = 84, half = W / 2, fold = pose === 'book', foldW = 26;
     const detail = pose === 'book' || (pose === 'openL' && inner === 'split'), twocol = pose === 'openL' && inner === 'twocol', railTabs = railOn;
-    const out = { ...R, duoRail: railOn, duoFold: fold || table, duoSafari: pose === 'split', duoRailTabs: railTabs && !R.onbOn, duoCompose: !R.onbOn, sideCompose: false, pdvHeadBack: true, duoBack: false, duoIsland: outer, duoIslandSlot: { width: '30px', height: '74px', flex: 'none' },
-      duoSys: railOn && !R.isApp, duoSysStyle: { position: 'absolute', top: '10px', [railLeft ? 'left' : 'right']: '15px', width: '30px', zIndex: 76, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', color: '#fff', fontSize: '12.5px', fontWeight: 600, pointerEvents: 'none' } };
+    const live = outer && !closedL && (!!R.diCompact || !!R.diExpanded), LIVE = 44, CAM = 37, camEdge = 29.33;
+    // clock and battery, centred under the camera (48pt from the display's edge); a Live Activity pushes them down
+    const statusCol = () => ({ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', fontSize: '15px', fontWeight: 600, letterSpacing: '-0.01em', color: 'var(--ink)', flex: 'none', boxSizing: 'border-box', height: (outer ? 174 + (live ? LIVE : 0) : 124) + 'px', paddingTop: (outer ? 84 + (live ? LIVE : 0) : 30) + 'px' });
+    const out = { ...R, duoRail: railOn, duoFold: fold || table, duoSafari: pose === 'split', duoRailTabs: railTabs && !R.onbOn, duoCompose: !R.onbOn, sideCompose: false, pdvHeadBack: true, duoBack: false, duoStatus: railOn && !closedL && !railLeft, duoStatusStyle: statusCol(), duoLive: false,
+      duoSys: railOn && !closedL && !railLeft && !R.isApp, duoSysStyle: { ...statusCol(), position: 'absolute', top: 0, right: '12px', width: '72px', zIndex: 76, color: '#fff', pointerEvents: 'none' } };
     if (railOn && !R.isApp && R.homeGrid) out.homeGrid = { ...R.homeGrid, width: 'calc(100% - ' + (58 + railW) + 'px)', marginRight: railW + 'px' };
     // tabletop: reading stays above the fold, everything you tap moves to the stable lower half
     if (table) {
@@ -2871,17 +2872,19 @@ class Component extends DCLogic {
       if (R.lpkOn) out.lpkSheet = { ...R.lpkSheet, top: (fy + g) + 'px', left: 0, right: 0, width: 'auto', bottom: 0, borderRadius: '22px 22px 0 0', paddingTop: 0 };
       out.duoFoldStyle = { position: 'absolute', left: 0, right: 0, top: (fy - g) + 'px', height: foldW + 'px', zIndex: 90, pointerEvents: 'none', background: 'linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,.09) 50%, rgba(0,0,0,0))' };
     }
-    // Dynamic Island lives at the top of the rail on the outer display and grows downward as Live Activities arrive
+    // The camera is a circle. A Live Activity stretches it downward into the Dynamic Island; sideways it stays a circle at the bottom corner.
     if (outer) {
-      const live = !!R.diCompact || !!R.diExpanded, exp = !!R.diExpanded, dH = live && !closedL ? 118 : 74;
-      out.diOn = true; out.diCompact = false;
-      out.diStyle = { ...R.diStyle, left: 'auto', transform: 'none', ...(exp ? { right: '10px', top: '10px', width: '378px', height: '172px', borderRadius: '40px' } : { right: '15px', top: '10px', width: '30px', height: dH + 'px', borderRadius: '16px' }) };
-      out.duoIslandSlot = { width: '30px', height: dH + 'px', flex: 'none' };
+      const exp = !!R.diExpanded, at = closedL ? { bottom: camEdge + 'px', top: 'auto' } : { top: camEdge + 'px' };
+      out.diOn = true; out.diCompact = false; out.duoLive = live && !exp;
+      out.diStyle = { ...R.diStyle, left: 'auto', transform: 'none', ...(exp ? { right: '10px', ...(closedL ? { top: 'auto', bottom: '10px' } : { top: '10px' }), width: '378px', height: '172px', borderRadius: '40px' } : { right: camEdge + 'px', ...at, width: CAM + 'px', height: CAM + (live ? LIVE : 0) + 'px', borderRadius: CAM / 2 + 'px' }) };
     }
     // full-screen overlays (thread, chat, pages, sheets) stop at the rail instead of sliding under it
+    const edge = railLeft ? { left: railW + 'px', right: 0 } : { left: 0, right: railW + 'px' };
+    const inRail = s => { const { inset, ...rest } = s; return { ...rest, top: 0, bottom: 0, ...edge }; };
+    if (railOn) out.composerStatus = 'side';
+    if (railOn) ['nwStyle', 'storyStyle', 'ctxStyle', 'shScrim'].forEach(k => { out[k] = inRail(R[k]); });
     if (railOn && R.compact) {
-      const edge = railLeft ? { left: railW + 'px', right: 0 } : { left: 0, right: railW + 'px' };
-      Object.keys(R).forEach(k => { const s = R[k]; if (/Style$/.test(k) && s && typeof s === 'object' && s.position === 'absolute' && s.inset === 0 && (s.zIndex || 0) >= 10 && (s.zIndex || 0) < 70) { const { inset, ...rest } = s; out[k] = { ...rest, top: 0, bottom: 0, ...edge }; } });
+      Object.keys(R).forEach(k => { const s = R[k]; if (/Style$/.test(k) && s && typeof s === 'object' && s.position === 'absolute' && s.inset === 0 && (s.zIndex || 0) >= 10 && (s.zIndex || 0) < 70) out[k] = inRail(s); });
       if (R.composeStyle && R.composeStyle.left === 0) out.composeStyle = { ...R.composeStyle, ...edge };
       if (R.pipStyle && !railLeft) { const l = parseFloat(R.pipStyle.left) || 0, w = parseFloat(R.pipStyle.width) || 0; out.pipStyle = { ...R.pipStyle, left: Math.min(l, W - railW - w - 10) + 'px' }; }
       if (R.pipStyle && railLeft) { const l = parseFloat(R.pipStyle.left) || 0; out.pipStyle = { ...R.pipStyle, left: Math.max(l, railW + 10) + 'px' }; }
@@ -2893,6 +2896,8 @@ class Component extends DCLogic {
     const rightPaneL = fold ? half + foldW / 2 : pose === 'openL' && inner === 'split' ? Math.round(W * 0.44) : half, leftPaneR = fold ? half - foldW / 2 : rightPaneL;
     if (railOn) {
       out.mainStyle = { ...R.mainStyle, ...(railLeft ? { left: railW + 'px' } : { right: (detail ? W - leftPaneR : railW) + 'px' }) };
+      // Clips fills the same area as the other tabs, so its side buttons and sound control stay clear of the rail
+      out.clipBox = { ...R.clipBox, ...(railLeft ? { left: railW + 'px' } : { right: out.mainStyle.right }) };
       const hide = { display: 'none' };
       out.dockStyle = hide; out.fabStyle = hide; out.tabBarStyle = hide;
       if (st.duoFab === 'float' && outer && !R.onbOn) { out.duoCompose = false; out.fabStyle = { ...R.fabStyle, right: (railW + 16) + 'px', bottom: '16px' }; }
@@ -2902,11 +2907,14 @@ class Component extends DCLogic {
         return { pick: t.pick, label: t.label, lig: t.lig, isAvatar: t.isAvatar, isGlyph: !t.isAvatar, avatar: t.avatarSm, badge: t.badge,
           style: { position: 'relative', width: closedL ? '40px' : '44px', height: closedL ? '40px' : '44px', flex: 'none', borderRadius: '50%', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0, background: on ? 'var(--fill)' : 'transparent', color: on ? 'var(--accentInk)' : 'var(--ink2)' } }; });
       if (railLeft) out.mainStyle = { ...out.mainStyle, left: (hid ? 0 : railW) + 'px', transition: 'left .45s cubic-bezier(.32,.72,0,1)' };
-      out.duoRailStyle = { transform: railLeft && hid ? 'translateX(-100%)' : 'translateX(0)', transition: 'transform .45s cubic-bezier(.32,.72,0,1)', position: 'absolute', top: 0, bottom: 0, [railLeft ? 'left' : 'right']: 0, width: railW + 'px', zIndex: 70, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: closedL ? '6px' : '10px', padding: (closedL ? '8px 0 8px' : (pose === 'closed' ? 10 : 14) + 'px 0 14px'), boxSizing: 'border-box', background: 'var(--bg)', [railLeft ? 'borderRight' : 'borderLeft']: '0.5px solid var(--sep)' };
+      out.duoRailStyle = { transform: railLeft && hid ? 'translateX(-100%)' : 'translateX(0)', transition: 'transform .45s cubic-bezier(.32,.72,0,1)', position: 'absolute', top: 0, bottom: 0, [railLeft ? 'left' : 'right']: 0, width: railW + 'px', zIndex: 70, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: closedL ? '6px' : '10px', padding: closedL ? '12px 12px 82px 0' : railLeft ? '14px 0 14px 12px' : '0 12px 14px 0', boxSizing: 'border-box', background: 'var(--bg)', [railLeft ? 'borderRight' : 'borderLeft']: '0.5px solid var(--sep)' };
       if (R.compact && !R.onbOn) { const pv = R.pdv && R.pdv.on ? R.pdv.close : null, fv = R.fv && R.fv.v && R.fv.v.on ? R.fv.v.close : null;
         if (pv || fv) { out.duoBack = true; out.duoBackFn = pv || fv; out.pdvHeadBack = false; if (fv && !pv) out.fv = { ...R.fv, v: { ...R.fv.v, backStyle: { display: 'none' } } }; if (closedL) out.duoCompose = false; } }
       if (R.pdv && R.pdv.on && !detail) out.pdv = { ...R.pdv, style: { ...R.pdv.style, ...(R.compact ? (railLeft ? { left: railW + 'px' } : { right: railW + 'px' }) : {}) } };
-      if (R.lpkOn && outer) {
+      // sideways, the bar would end on the camera, so the peek keeps its horizontal controls and stops at the rail
+      if (R.lpkOn && pose === 'closed') {
+        // a peek pulled up to full height reaches the camera and clock, so its controls start below them
+        out.lpkVBarStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, width: railW + 'px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: (R.lpkSheet.top === '58px' ? 126 : 14) + 'px 12px 18px 0', boxSizing: 'border-box', borderLeft: '0.5px solid var(--sep)', background: 'var(--grp, var(--bg))', zIndex: 2 };
         Object.assign(out, { lpkVBar: true, lpkHeadX: false, lpkHeadActs: { display: 'none' }, lpkDock: { display: 'none' },
           lpkScrim: { ...R.lpkScrim, zIndex: 71 }, lpkSheet: { ...R.lpkSheet, left: 0, right: 0, zIndex: 72, paddingRight: railW + 'px', borderRadius: '22px 22px 0 0' } });
       } else if (R.lpkOn) out.lpkSheet = { ...R.lpkSheet, ...(R.compact ? (railLeft ? { left: railW + 'px' } : { right: railW + 'px' }) : { right: railW + 'px', width: fold || detail ? (W - rightPaneL - railW) + 'px' : 'min(540px, 50%)' }) };
@@ -2927,7 +2935,8 @@ class Component extends DCLogic {
   renderBase() {
     const st = this.state, accent = st.accent || this.props.accent || '#6364ff', theme = st.theme || (st.dark ? 'dark' : 'light'), dark = theme !== 'light', dim = theme === 'dim';
     const altAlways = st.altOv != null ? st.altOv : this.props.altAlways !== false;
-    const liveOn = st.liveOv != null ? st.liveOv : this.props.liveActivity !== false;
+    // Duo starts without a Live Activity, so its camera shows as the plain circle it is (?live=1 or the Settings switch starts one)
+    const liveOn = st.liveOv != null ? st.liveOv : this.props.liveActivity !== false && st.device !== 'duo';
     const diLive = liveOn && !st.diGone && st.surface !== 'lock';
     const fill = this.accentFill(accent);
     const accentInk = dark ? 'color-mix(in oklab, ' + accent + ' 62%, white)' : fill;
@@ -3844,6 +3853,9 @@ class Component extends DCLogic {
         : { position: 'absolute', zIndex: 22, left: '50%', transform: 'translateX(-50%)', width: 'min(640px, calc(100% - 48px))', top: (statusH + (isWindow ? 40 : 20)) + 'px', bottom: '20px', borderRadius: '32px', background: 'var(--sheet)', display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 24px 70px rgba(0,0,0,.25)' },
       shOn: shOn && !onbOn, sh: { hasMeta: false, hasRows: false, hasPrimary: false, rows: [], ...sh, primary: sh.primary ? () => { this.setState({ sheet: null }); sh.primary(); } : null },
       closeSheet: () => this.setState({ sheet: null }),
+      nwStyle: { position: 'absolute', inset: 0, zIndex: 62, background: 'var(--imm,#0c0d10)', color: '#fff', overflow: 'hidden', fontFamily: "-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif" },
+      storyStyle: { position: 'absolute', inset: 0, zIndex: 60, background: 'var(--imm,#0e0d0b)', overflow: 'hidden' },
+      ctxStyle: { position: 'absolute', inset: 0, zIndex: 40, background: 'var(--scrim)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', padding: '24px', boxSizing: 'border-box' },
       shScrim: { position: 'absolute', inset: 0, zIndex: 70, background: 'rgba(0,0,0,.3)', display: 'flex', alignItems: compact ? 'flex-end' : 'center', justifyContent: 'center', padding: compact ? '8px' : '24px', boxSizing: 'border-box' },
       shStyle: { width: '100%', maxWidth: compact ? 'none' : '440px', background: 'var(--sheet)', borderRadius: compact && isIphone ? '42px' : '28px', padding: '8px 20px ' + (compact && isIphone ? 30 : 20) + 'px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '16px', boxShadow: '0 20px 60px rgba(0,0,0,.25)' },
       storyOn: !!sd && !onbOn, sv, storyRail,
@@ -3946,7 +3958,7 @@ class Component extends DCLogic {
       threadHead: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: (compact ? statusH + winTop + 2 : 14) + 'px 16px 8px', flex: 'none' },
       replyBarBottom: (compact ? (isIphone ? 30 : 16) : 16) + 'px',
       composeOn, closeCompose: () => this.setState({ compose: null }), submit,
-      composerMode: st.compose && st.compose.replyTo ? 'Reply' : st.compose && st.compose.quote ? 'Quote' : 'New post',
+      composerStatus: 'top', composerMode: st.compose && st.compose.replyTo ? 'Reply' : st.compose && st.compose.quote ? 'Quote' : 'New post',
       composerParent: st.compose && st.compose.replyTo && allPosts[st.compose.replyTo] ? { name: allPosts[st.compose.replyTo].name, text: allPosts[st.compose.replyTo].text } : null,
       composerTheme: dim ? 'dim' : dark ? 'dark' : 'light', composerDim: dim ? 'Editorial Ink' : '', composerAccent: accent,
       composeTitle: st.compose && st.compose.replyTo ? 'Reply' : st.compose && st.compose.quote ? 'Quote post' : 'New post',
