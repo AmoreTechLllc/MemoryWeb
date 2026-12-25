@@ -11,7 +11,7 @@ import { rememberedPost } from "../../lib/api/feed";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { publishPost, uploadMedia, type Audience } from "../../lib/api/publish";
 import { AttachmentPreview } from "./AttachmentPreview";
-import { ATTACHMENT_LIMIT, attachmentKind, attachmentProblem, blueskyLeavesOut, pickerTypes, type AttachmentKind } from "./attachments";
+import { blueskyLeavesOut, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
 import { outgoingText, type FormatMark, type FormatRange } from "../../lib/postText";
 import { setSettingEnabled, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { toast as shellToast } from "../../lib/toast";
@@ -513,12 +513,9 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   }, []);
   const addFiles = (files: FileList | File[] | null) => {
     if (!files) return;
-    const chosen = Array.from(files);
-    const problem = chosen.map(attachmentProblem).find((found) => found !== null)
-      ?? (media.length + chosen.length > ATTACHMENT_LIMIT ? `A post can carry up to ${ATTACHMENT_LIMIT} files` : null);
+    const { taken, problem } = takeFiles(Array.from(files), media.map((item) => item.kind));
     if (problem) showToast(problem);
-    const additions = chosen.filter((file) => !attachmentProblem(file)).slice(0, Math.max(0, ATTACHMENT_LIMIT - media.length))
-      .map((file) => ({ url: URL.createObjectURL(file), name: file.name, alt: "", file, kind: attachmentKind(file)! }));
+    const additions = taken.map(({ file, kind }) => ({ url: URL.createObjectURL(file), name: file.name, alt: "", file, kind }));
     if (additions.length) setMedia((current) => [...current, ...additions]);
   };
   const applyFormat = (mark: string) => {

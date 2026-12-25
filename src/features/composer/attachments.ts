@@ -2,7 +2,7 @@
 export type AttachmentKind = "picture" | "video" | "audio";
 
 const MB = 1024 * 1024;
-export const ATTACHMENT_LIMIT = 4;
+const ATTACHMENT_LIMIT = 4;
 const MAX_MB: Record<AttachmentKind, number> = { picture: 50, video: 99, audio: 99 };
 
 /** By file ending too: browsers leave the type of a less common format empty, HEIC above all. */
@@ -45,9 +45,29 @@ export function attachmentProblem(file: { name: string; type: string; size: numb
   return null;
 }
 
+/** Which of the chosen files a post that has `present` can still take, and why not the others. */
+export function takeFiles<T extends { name: string; type: string; size: number }>(files: T[], present: AttachmentKind[]): { taken: Array<{ file: T; kind: AttachmentKind }>; problem: string | null } {
+  const kinds = [...present];
+  const taken: Array<{ file: T; kind: AttachmentKind }> = [];
+  let problem: string | null = null;
+  for (const file of files) {
+    const kind = attachmentKind(file);
+    // One video and one audio file: a post shows only the first of each (mediaOf in lib/api/feed.ts).
+    const refusal = attachmentProblem(file)
+      ?? (kind !== "picture" && kinds.includes(kind!) ? `A post can carry one ${kind === "video" ? "video" : "audio file"}` : null)
+      ?? (kinds.length >= ATTACHMENT_LIMIT ? `A post can carry up to ${ATTACHMENT_LIMIT} files` : null);
+    if (refusal || !kind) {
+      problem ??= refusal;
+      continue;
+    }
+    kinds.push(kind);
+    taken.push({ file, kind });
+  }
+  return { taken, problem };
+}
+
 /** What Bluesky leaves out of a post with these: it shows one video or the pictures, and no audio. */
 export function blueskyLeavesOut(kinds: AttachmentKind[]): string | null {
-  const videos = kinds.filter((kind) => kind === "video").length;
-  if (videos > 0 && kinds.length > 1) return videos === kinds.length ? "Bluesky shows the first video" : "Bluesky shows only the video";
+  if (kinds.includes("video") && kinds.length > 1) return "Bluesky shows only the video";
   return kinds.includes("audio") ? "Bluesky leaves out audio" : null;
 }
