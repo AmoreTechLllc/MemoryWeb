@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
+import { personPath } from "../../lib/api/accounts";
 import { useShell } from "../../components/shell";
 import { designAvatar } from "../../lib/designAssets";
 import { go } from "../../lib/nav";
@@ -14,7 +15,7 @@ import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { notificationFilterOf } from "../../lib/keywordFilters";
 
 type Section = "Today" | "This week" | "Earlier";
-type Person = { name: string; handle: string | null; src?: string };
+type Person = { id?: string; name: string; handle: string | null; src?: string };
 
 // One row as the screen draws it, from Paper's samples (signed out) or the account's live activity (signed in).
 type ActivityRow = {
@@ -129,7 +130,7 @@ function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
     latestId: item.latestId,
     section: sectionOf(at, now),
     kind: item.kind,
-    people: item.people.map((person) => ({ name: person.name, handle: person.handle, src: person.avatarUrl ?? undefined })),
+    people: item.people.map((person) => ({ id: person.id, name: person.name, handle: person.handle, src: person.avatarUrl ?? undefined })),
     total: grouped ? Math.max(item.people.length, item.count) : item.people.length,
     when: whenOf(at, now),
     unread: item.unreadCount > 0,
@@ -138,7 +139,11 @@ function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
     reply: item.text,
     post: item.post?.text ?? null,
     warning: item.warning,
-    open: () => openThread(theirs ? item.statusUri ?? item.post?.uri : item.post?.uri),
+    open: () => {
+      const [person] = item.people;
+      if (item.kind === "follow" || item.kind === "accepted") { if (person?.id) go(personPath(person.id)); }
+      else openThread(theirs ? item.statusUri ?? item.post?.uri : item.post?.uri);
+    },
   };
 }
 
@@ -406,7 +411,7 @@ export default function ActivityPage() {
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1.75">
                 {grouped && <div className="flex items-center">
-                  {row.people.slice(0, 5).map((person, index) => <button key={`${person.name}-${index}`} type="button" aria-label={`Open ${person.name}`} onClick={(event) => { event.stopPropagation(); if (!live) go("/profile/"); }} className={`relative h-7.5 w-7.5 shrink-0 overflow-hidden rounded-full border-2 border-surface ${index ? "-ml-1.75" : ""}`}><Avatar name={person.name} src={person.src} size={30}/></button>)}
+                  {row.people.slice(0, 5).map((person, index) => <button key={`${person.name}-${index}`} type="button" aria-label={`Open ${person.name}`} onClick={(event) => { event.stopPropagation(); go(live && person.id ? personPath(person.id) : "/profile/"); }} className={`relative h-7.5 w-7.5 shrink-0 overflow-hidden rounded-full border-2 border-surface ${index ? "-ml-1.75" : ""}`}><Avatar name={person.name} src={person.src} size={30}/></button>)}
                   {row.people.length > 1 && <button type="button" aria-label={isExpanded ? "Hide people" : `Show all ${total} people`} aria-expanded={isExpanded} onClick={(event) => { event.stopPropagation(); setExpanded((current) => isExpanded ? current.filter((id) => id !== row.id) : [...current, row.id]); }} className="ml-1 flex h-11 min-w-11 items-center gap-1 text-ink2"><Icon name={isExpanded ? "arrow-up" : "caret-down"} size={15}/>{total > 5 && !isExpanded && <span className="font-mono text-xs">+{total - 5}</span>}</button>}
                 </div>}
 

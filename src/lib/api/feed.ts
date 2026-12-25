@@ -434,6 +434,7 @@ export const sessionGeneration = () => rememberedGeneration;
 export function toReply(post: Post): Reply {
   return {
     id: post.live?.uri ?? post.id,
+    post: post.live ? post : undefined,
     who: post.author.name,
     handle: post.author.handle,
     avatar: post.author.avatar,
@@ -470,6 +471,7 @@ export type ThreadPage = {
 export async function fetchThreadPage(rootUri: string, cursor?: string, signal?: AbortSignal): Promise<ThreadPage> {
   const query = new URLSearchParams({ rootUri, limit: String(THREAD_PAGE_SIZE) });
   if (cursor) query.set("cursor", cursor);
+  const askedIn = rememberedGeneration;
   const result = record(await requestPosts(`at/thread?${query.toString()}`, { signal }));
   const rawRoot = record(result?.root);
   const fetchedRoot = toPost(rawRoot);
@@ -497,6 +499,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
     : cached ?? fetchedRoot;
   const items = Array.isArray(result?.items) ? result.items : [];
   const replies = items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri);
+  if (askedIn === rememberedGeneration) remember(replies);
   const replyCount = Math.max(count(result?.replyCount), root?.replies ?? 0);
   return {
     root: root ? { ...root, replies: replyCount } : null,

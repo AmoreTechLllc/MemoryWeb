@@ -18,12 +18,19 @@ import { getPlatform } from "../../lib/platform";
 import { designAvatar } from "../../lib/designAssets";
 import type { Router } from "framework7/types";
 import { goBack } from "../../lib/nav";
+import { packPath, personPath, type ProfileCollectionKind } from "../../lib/api/accounts";
+import { useOwnCollection, useOwnPosts } from "./useOwnPosts";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource } from "../../lib/livePulse";
 import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { actorCount, actorImageUrl, actorText, currentProfileHandle, currentProfileName, updateCurrentProfile, useCurrentProfile } from "../../lib/api/profile";
 
 const profileTabs = ["Posts", "Media", "Bookmarks", "Feeds", "Starter Packs", "Lists"] as const;
 type ProfileTab = (typeof profileTabs)[number];
+const COLLECTIONS: Partial<Record<ProfileTab, { kind: ProfileCollectionKind; icon: string; empty: string }>> = {
+  Feeds: { kind: "feeds", icon: "rss", empty: "No feeds yet." },
+  "Starter Packs": { kind: "starter-packs", icon: "users-three", empty: "No starter packs yet." },
+  Lists: { kind: "lists", icon: "list-dashes", empty: "No lists yet." },
+};
 const livePulseSamples: Record<string, { verb: string; title: string; meta: string }> = {
   Spotify: { verb: "Listening to Spotify", title: "An Ending (Ascent) — Brian Eno", meta: "1:12 / 4:21" },
   Steam: { verb: "Playing Outer Wilds", title: "Giant’s Deep", meta: "Since 18:04 — 2h 14m" },
@@ -78,8 +85,12 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const [pulseLayout, setPulseLayout] = useState(() => localStorage.getItem("paper-livepulse-layout") ?? "card");
   const [pulseSlide, setPulseSlide] = useState(0);
   const { savedIds, toggleSaved } = useSavedPosts();
-  const ownPosts = useMemo(() => liveAccount ? [] : posts.filter((post) => post.author.handle === demoProfileHandle), [liveAccount]);
-  const mediaPosts = ownPosts.filter((post) => post.images?.length);
+  const own = useOwnPosts(session);
+  const collectionTab = COLLECTIONS[activeTab];
+  const collection = useOwnCollection(session, collectionTab?.kind ?? null);
+  const samplePosts = useMemo(() => posts.filter((post) => post.author.handle === demoProfileHandle), []);
+  const ownPosts = liveAccount ? own.posts : samplePosts;
+  const mediaPosts = ownPosts.filter((post) => post.images?.length || (post.live && post.video));
   const liveSaved = useLiveSavedPosts();
   useKeywordFiltersVersion();
   const sampleSaved = useMemo(() => savedIds.map((id) => posts.find((post) => post.id === id)).filter((post) => post !== undefined), [savedIds]);
@@ -117,7 +128,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   }
   useEffect(() => subscribeLivePulse(() => { setConnectedSources(getLivePulseSources()); setHiddenPulseSources(getLivePulseHiddenSources()); setPulseEnabled(localStorage.getItem("paper-livepulse-enabled") !== "off"); setPulseLayout(localStorage.getItem("paper-livepulse-layout") ?? "card"); }), []);
   const shareProfile = async () => {
-    const url = window.location.href;
+    const url = session?.user.webId ?? window.location.href;
     if (navigator.share) {
       try { await navigator.share({ title: displayName, text: profileHandle, url }); } catch { /* The share sheet was dismissed. */ }
     } else if (navigator.clipboard) {
@@ -128,9 +139,9 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
 
   const renderPosts = (items: typeof posts) => items.length ? (
     <PostList flat>
-      {items.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => go(`/post/${post.id}/`)} />)}
+      {items.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => openPost(post)} />)}
     </PostList>
-  ) : <div className="px-5 py-8 text-center text-[13.5px] text-ink2">{activeTab === "Bookmarks" ? "No saved posts yet." : "No posts yet."}</div>;
+  ) : <div className="px-5 py-8 text-center text-[13.5px] text-ink2">{activeTab === "Bookmarks" ? "No saved posts yet." : own.failed ? "Your posts couldn’t be loaded. Try again in a moment." : liveAccount && own.loading ? "Loading posts…" : "No posts yet."}</div>;
   const sourceCategory: Record<string, string> = {
     Spotify: "Music", "Apple Music": "Music", SoundCloud: "Music", "YouTube Music": "Music", "Last.fm": "Music",
     Steam: "Gaming", Xbox: "Gaming", "PlayStation Network": "Gaming", "Nintendo Switch": "Gaming", Twitch: "Gaming",
@@ -141,7 +152,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const visiblePulseRows = pulseLayout === "card" && pulseRows.length > 0 ? [pulseRows[pulseSlide % pulseRows.length]] : pulseRows;
 
   return (
-    <Screen ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]">
+    <Screen onReachEnd={() => { if (collectionTab) collection.more(); else if (activeTab !== "Bookmarks") own.more(); }} ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]">
       {openedFromActivity && createPortal(
         <div className="app-main-pane-anchor pointer-events-none fixed inset-x-0 top-0 z-[9999] mx-auto h-0 max-w-[480px]">
           <button type="button" aria-label="Close notification" onClick={() => goBack("/activity/")} className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"><Icon name="x" size={14} /></button>
@@ -260,7 +271,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
                 {image ? <img src={image.src} alt={image.alt ?? ""} className="absolute inset-0 h-full w-full object-cover" /> : <Avatar name={post.author.name} src={post.author.avatar ?? designAvatar(post.author.name)} size={38} />}
               </button>
               <div className="flex min-w-0 flex-1 flex-col items-start justify-center gap-0.5 py-[9px] pl-4 pr-1.5">
-                <button type="button" onClick={() => go(`/profile/`)} className="max-w-full truncate border-0 bg-transparent p-0 text-left text-[12.5px] font-semibold text-accent">{post.author.name}</button>
+                <button type="button" onClick={() => go(post.author.id ? personPath(post.author.id) : "/profile/")} className="max-w-full truncate border-0 bg-transparent p-0 text-left text-[12.5px] font-semibold text-accent">{post.author.name}</button>
                 <button type="button" onClick={() => openPost(post)} className="line-clamp-2 max-w-full border-0 bg-transparent p-0 text-left font-serif text-[15.5px] font-bold leading-[1.25] tracking-[-0.012em]">{preview}</button>
               </div>
               <button type="button" aria-label="Remove from saved" onClick={() => (post.live ? void toggleLiveBookmark(post) : toggleSaved(post.id))} className="my-auto mr-3 ml-2 grid h-9 w-9 flex-none place-items-center rounded-full bg-accent text-white"><Icon name="bookmark-simple" size={20} filled /></button>
@@ -270,17 +281,30 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         </div>
       </>}
       {activeTab === "Media" && <div className="grid grid-cols-3 gap-px border-y border-rule bg-rule">
-        {mediaPosts.map((post) => <button key={post.id} type="button" onClick={() => go(`/post/${post.id}/`)} className="aspect-square overflow-hidden bg-chip"><img src={post.images?.[0]?.src} alt={post.images?.[0]?.alt ?? "Post media"} className="h-full w-full object-cover" /></button>)}
+        {mediaPosts.map((post) => <button key={post.id} type="button" onClick={() => openPost(post)} aria-label="Open post" className="grid aspect-square place-items-center overflow-hidden bg-chip text-ink2">{post.images?.[0] ? <img src={post.images[0].src} alt={post.images[0].alt ?? "Post media"} loading="lazy" className="h-full w-full object-cover" /> : <Icon name="play" size={20} />}</button>)}
         {!mediaPosts.length && <p className="col-span-3 px-5 py-8 text-center text-[13.5px] text-ink2">No photos or videos yet.</p>}
       </div>}
-      {activeTab === "Feeds" && <div className="flex flex-col gap-px border-y border-rule bg-rule">{(liveAccount ? [] : profileFeeds).map((feed) => <button key={feed.name} type="button" onClick={() => go("/feeds/")} className="flex items-start gap-3 bg-surface px-[18px] py-[15px] text-left"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-chip text-ink2"><Icon name={feed.icon} size={20}/></span><span className="min-w-0"><span className="block text-[15px] font-semibold">{feed.name}</span><span className="mt-0.5 block font-mono text-[10px] text-ink2">{feed.meta}</span><span className="mt-2 block text-[13px] leading-[1.4]">{feed.description}</span></span></button>)}{liveAccount && <p className="bg-surface px-5 py-8 text-center text-[13.5px] text-ink2">No feeds yet.</p>}</div>}
-      {activeTab === "Starter Packs" && <div className="flex flex-col gap-px border-y border-rule bg-rule">{(liveAccount ? [] : profilePacks).map((pack) => <button key={pack.name} type="button" onClick={() => go("/starter-packs/")} className="bg-surface px-[18px] py-4 text-left"><span className="block text-[15px] font-semibold">{pack.name}</span><span className="mt-1 block font-mono text-[10px] text-ink2">{pack.meta}</span><span className="mt-2 block text-[13px] leading-[1.4]">{pack.description}</span></button>)}{liveAccount && <p className="bg-surface px-5 py-8 text-center text-[13.5px] text-ink2">No starter packs yet.</p>}</div>}
-      {activeTab === "Lists" && <div className="flex flex-col">
-        {(liveAccount ? [] : [
+      {liveAccount && collectionTab && <div className="flex flex-col">
+        {collection.items.map((row) => {
+          const people = row.members === null ? null : `${row.members.toLocaleString()} ${activeTab === "Lists" ? (row.members === 1 ? "member" : "members") : row.members === 1 ? "person" : "people"}`;
+          const meta = [`${activeTab === "Feeds" ? "Feed" : activeTab === "Lists" ? (row.purpose === "moderation" ? "Moderation list" : "List") : "Starter pack"} by you`, people, row.likes === null ? null : `liked by ${row.likes.toLocaleString()}`].filter(Boolean).join(" · ");
+          const body = <>
+            {row.avatarUrl ? <img src={row.avatarUrl} alt="" className="h-11 w-11 flex-none rounded-[11px] bg-chip object-cover" /> : <span className="grid h-11 w-11 flex-none place-items-center rounded-[11px] bg-chip text-ink2"><Icon name={collectionTab.icon} size={20}/></span>}
+            <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold tracking-[-0.01em]">{row.name}</span><span className="block text-[12.5px] text-ink2">{meta}</span>{row.description && <span className="mt-[3px] block text-[13.5px] leading-[1.4]">{row.description}</span>}</span>
+          </>;
+          const style = "flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px] text-left";
+          return activeTab === "Starter Packs" ? <button key={row.uri} type="button" onClick={() => go(packPath(row.uri))} className={style}>{body}</button> : <div key={row.uri} className={style}>{body}</div>;
+        })}
+        {!collection.items.length && <p role="status" className="px-5 py-8 text-center text-[13.5px] text-ink2">{collection.loading ? "Loading…" : collection.failed ? "These couldn’t be loaded. Try again in a moment." : collectionTab.empty}</p>}
+      </div>}
+      {!liveAccount && activeTab === "Feeds" && <div className="flex flex-col gap-px border-y border-rule bg-rule">{profileFeeds.map((feed) => <button key={feed.name} type="button" onClick={() => go("/feeds/")} className="flex items-start gap-3 bg-surface px-[18px] py-[15px] text-left"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-chip text-ink2"><Icon name={feed.icon} size={20}/></span><span className="min-w-0"><span className="block text-[15px] font-semibold">{feed.name}</span><span className="mt-0.5 block font-mono text-[10px] text-ink2">{feed.meta}</span><span className="mt-2 block text-[13px] leading-[1.4]">{feed.description}</span></span></button>)}</div>}
+      {!liveAccount && activeTab === "Starter Packs" && <div className="flex flex-col gap-px border-y border-rule bg-rule">{profilePacks.map((pack) => <button key={pack.name} type="button" onClick={() => go("/starter-packs/")} className="bg-surface px-[18px] py-4 text-left"><span className="block text-[15px] font-semibold">{pack.name}</span><span className="mt-1 block font-mono text-[10px] text-ink2">{pack.meta}</span><span className="mt-2 block text-[13px] leading-[1.4]">{pack.description}</span></button>)}</div>}
+      {!liveAccount && activeTab === "Lists" && <div className="flex flex-col">
+        {[
           { name: "Harbour committee", meta: "List by you · 9 members", description: "Councillors, the harbour master and local reporters covering the redevelopment." },
           { name: "Film lab people", meta: "List by you · 14 members", description: "Labs and darkroom folk worth asking before you send a roll off." },
           { name: "Swim group", meta: "List by you · 11 members", description: "Saturday west steps crowd." },
-        ]).map((list) => <div key={list.name} className="flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px]">
+        ].map((list) => <div key={list.name} className="flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px]">
           <span className="grid h-11 w-11 flex-none place-items-center rounded-[11px] bg-chip text-ink2"><Icon name="list-dashes" size={20}/></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold tracking-[-0.01em]">{list.name}</span>
@@ -288,7 +312,6 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
             <span className="mt-[3px] block text-[13.5px] leading-[1.4]">{list.description}</span>
           </span>
         </div>)}
-        {liveAccount && <p className="px-5 py-8 text-center text-[13.5px] text-ink2">No lists yet.</p>}
       </div>}
 
       {noteEditorOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setNoteEditorOpen(false)}><form onSubmit={(event) => { event.preventDefault(); localStorage.setItem("paper-profile-private-note", noteDraft.trim()); notifySettingsChanged(); setNoteEditorOpen(false); showNotice("Private note saved"); }} onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}><div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-rule"/><div className="mb-3 flex items-center justify-between"><button type="button" onClick={() => setNoteEditorOpen(false)} className="text-[14px] text-accent">Cancel</button><h2 className="font-serif text-[20px] font-semibold">Private note</h2><button type="submit" className="text-[14px] font-semibold text-accent">Save</button></div><p className="mb-3 text-[12px] text-ink2">Only you can see this note.</p><textarea autoFocus value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} maxLength={500} rows={4} placeholder="Add a private note about this account" className="w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-[14px] leading-[1.45] outline-none"/></form></div>}

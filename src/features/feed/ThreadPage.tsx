@@ -4,10 +4,13 @@ import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import RepostButton from "../../components/ui/RepostButton";
+import PostMenu from "../../components/PostMenu";
+import { useEngagement } from "../../lib/engagement";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
 import type { Post, Reply } from "../../lib/api/types";
+import { personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchThreadPage, rememberedPost, type ThreadPage as ThreadPageData } from "../../lib/api/feed";
 import { useSignedInUserId } from "../../lib/api/session";
@@ -63,15 +66,12 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
   const readerLinks = useSettingEnabled("reader-links");
   const [readerOpen, setReaderOpen] = useState(false);
   const { saved, toggleSaved } = useSavedPost(post.id, post);
-  // A live post the viewer already liked starts liked; its count already includes that like.
-  const likedByYou = post.live?.likedByYou === true;
-  const [liked, setLiked] = useState(likedByYou);
+  const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
   const [mine, setMine] = useState<string | null>(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [replyRelationships, setReplyRelationships] = useState<Record<string, "mutual" | "following" | "none">>(() => Object.fromEntries(Object.entries(REPLY_RELATIONSHIPS)));
 
-  const totalReactions =
-    post.reactions.reduce((n, [, c]) => n + c, 0) - (likedByYou ? 1 : 0) + (mine ? 1 : 0) + (liked ? 1 : 0);
+  const totalReactions = likes + (mine ? 1 : 0);
 
   return (
     <>
@@ -214,18 +214,18 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
             {!cwHidden && post.reactions.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {post.reactions.map(([emoji, count]) => {
-                  const active = mine === emoji;
+                  const active = post.live ? liked : mine === emoji;
                   return (
                     <button
                       key={emoji}
-                      onClick={() => setMine(active ? null : emoji)}
+                      onClick={() => (post.live ? toggleLike() : setMine(active ? null : emoji))}
                       className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-sm transition-opacity active:opacity-60 ${
                         active ? "bg-accent/15 text-accent" : "bg-chip text-ink"
                       }`}
                     >
                       <span>{emoji}</span>
                       <span className="font-mono text-[11px] tabular-nums">
-                        {count + (active ? 1 : 0)}
+                        {post.live ? likes : count + (active ? 1 : 0)}
                       </span>
                     </button>
                   );
@@ -249,14 +249,14 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
             count={post.replies}
             onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)}
           />
-          <RepostButton count={post.live?.reposts} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
+          <RepostButton count={post.live && reposts} reposted={reposted} onRepost={toggleRepost} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
           <ActionButton
             icon="hand-heart"
             label="React"
             count={totalReactions}
             active={liked}
             activeTone="love"
-            onClick={() => setLiked(!liked)}
+            onClick={toggleLike}
           />
           <ActionButton
             icon="bookmark-simple"
@@ -264,7 +264,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
             active={saved}
             onClick={toggleSaved}
           />
-          <ActionButton icon="dots-three" label="More" />
+          <PostMenu post={post} onDeleted={() => goBack("/")} size={20} className="flex items-center rounded-full py-1 text-ink2 transition-opacity active:opacity-60" />
         </div>
       </article>
 
@@ -344,6 +344,20 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
   );
 }
 
+/** Reply, repost and like under a reply; the counts show once there are any. */
+function ReplyActions({ post }: { post: Post }) {
+  const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
+  const compose = (as: "replyTo" | "quoteTo") => go(`/compose/?${as}=${encodeURIComponent(post.id)}`);
+  const button = "flex min-h-9 items-center gap-1.5 font-mono text-[11px] transition-opacity active:opacity-60";
+  return (
+    <div className="-mb-1.5 mt-1.5 flex items-center gap-6">
+      <button type="button" aria-label="Reply" onClick={() => compose("replyTo")} className={`${button} text-ink2`}><Icon name="chat-teardrop-text" size={16} /></button>
+      <RepostButton count={reposts || undefined} reposted={reposted} onRepost={toggleRepost} onQuote={() => compose("quoteTo")} className={`${button} text-ink2`} />
+      <button type="button" aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked} onClick={toggleLike} className={`${button} ${liked ? "text-[#e2503f]" : "text-ink2"}`}><Icon name="hand-heart" size={16} filled={liked} />{likes > 0 && likes}</button>
+    </div>
+  );
+}
+
 /** A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one. */
 function LiveReply({ reply }: { reply: Reply }) {
   const filter = useKeywordFilter(reply, THREAD_CONTEXT);
@@ -361,13 +375,15 @@ function LiveReply({ reply }: { reply: Reply }) {
   return (
     <div className={`bg-surface px-5 py-3.5 ${filter?.action === "dim" ? "opacity-50" : ""}`}>
       <div className="flex items-center gap-[9px]">
-        <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
-          <Avatar name={reply.who} src={reply.avatar} size={30} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[12.5px] font-bold">{reply.who}</span>
-          {reply.handle && <span className="block truncate font-mono text-[11px] leading-[1.35] text-ink2">{reply.handle}</span>}
-        </span>
+        <button type="button" aria-label={`Open ${reply.who}'s profile`} disabled={!reply.post?.author.id} onClick={() => go(personPath(reply.post!.author.id!))} className="flex min-w-0 flex-1 items-center gap-[9px] text-left">
+          <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
+            <Avatar name={reply.who} src={reply.avatar} size={30} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[12.5px] font-bold">{reply.who}</span>
+            {reply.handle && <span className="block truncate font-mono text-[11px] leading-[1.35] text-ink2">{reply.handle}</span>}
+          </span>
+        </button>
         <span className="font-mono text-[11px] text-ink2">{reply.when}</span>
       </div>
       {!warnings.covered && filter?.action === "tag" && <KeywordFilterTag filter={filter} className="mt-2.5" />}
@@ -414,6 +430,7 @@ function LiveReply({ reply }: { reply: Reply }) {
         </div>
       )}
       {!covered && ((warnings.canCover && images.length === 0 && !videoAlone) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.cover} />}
+      {!covered && reply.post && <ReplyActions post={reply.post} />}
       {labelOpen && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.closeLabel} />}
       {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={reply.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </div>

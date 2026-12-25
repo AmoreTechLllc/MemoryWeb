@@ -78,6 +78,7 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   "tray-up": ["square_arrow_up", "square_arrow_up_fill", "upload"],
   eye: ["eye", "eye_fill", "visibility"],
   link: ["link", null, "link"],
+  export: ["square_arrow_up", null, "ios_share"],
   "sliders-horizontal": ["slider_horizontal_3", null, "tune"],
   "clock-countdown": ["timer", null, "schedule"],
   "circle-half": ["circle_lefthalf_fill", null, "contrast"],

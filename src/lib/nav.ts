@@ -14,6 +14,13 @@ export function goBack(fallback = "/") {
   f7.views.current.router.back(fallback, { force: true });
 }
 
+/** Goes back to the screen that opened this one, as it was; to `fallback` when there is none (opened by its address). */
+export function goBackToOpener(fallback = "/") {
+  const { router } = f7.views.current;
+  if (router.history.length > 1) router.back();
+  else goBack(fallback);
+}
+
 /** Goes back to the first page of a tab, whatever is open on top of it. */
 export function backToRoot(tab: string) {
   const view = f7.views.get(`#view-${tab}`);

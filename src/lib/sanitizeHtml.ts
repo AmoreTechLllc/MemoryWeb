@@ -2,7 +2,7 @@ import DOMPurify from "dompurify";
 
 // Remote ActivityPub posts arrive as HTML. Only these tags and the link's href survive; everything else
 // (scripts, styles, inline style attributes, event handlers, images, iframes, forms) is removed.
-const ALLOWED_TAGS = ["p", "br", "a", "span", "strong", "em", "b", "i", "ul", "ol", "li", "blockquote", "code", "pre"];
+const ALLOWED_TAGS = ["p", "br", "a", "span", "strong", "em", "b", "i", "u", "ul", "ol", "li", "blockquote", "code", "pre"];
 const ALLOWED_ATTR = ["href"];
 const LINK_REL = "noopener noreferrer nofollow ugc";
 

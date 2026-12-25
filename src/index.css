@@ -528,3 +528,26 @@ body {
     padding: 0.5em 0.75em;
   }
 }
+
+/* A short line over the open screen (lib/toast.ts), drawn as the composer's own. */
+.toast.paper-toast {
+  inset: auto 0 calc(env(safe-area-inset-bottom) + 92px);
+  width: fit-content;
+  max-width: calc(100% - 40px);
+  min-height: 0;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 12px 28px rgba(20, 16, 12, 0.24);
+  color: var(--bg);
+  font-size: 12px;
+}
+.toast.paper-toast::before,
+.toast.paper-toast::after {
+  display: none;
+}
+.toast.paper-toast .toast-content {
+  min-height: 0;
+  padding: 10px 16px;
+  background: none;
+}
