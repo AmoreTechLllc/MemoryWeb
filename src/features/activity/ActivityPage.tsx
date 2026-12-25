@@ -121,6 +121,12 @@ function openThread(uri: string | null | undefined) {
   if (uri) go(`/thread/?uri=${encodeURIComponent(uri)}`);
 }
 
+/** Someone's name and handle; never their DID, which is an address and names nobody. */
+function shownAs({ name, handle }: { name: string; handle: string | null }) {
+  const shown = handle && !/^@?did:/.test(handle) ? handle : null;
+  return { name: name && !name.startsWith("did:") ? name : shown?.replace(/^@/, "") || "Bluesky account", handle: shown };
+}
+
 function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
   const at = new Date(item.latestAt);
   const theirs = item.kind === "reply" || item.kind === "quote" || item.kind === "mention" || item.kind === "post";
@@ -130,7 +136,7 @@ function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
     latestId: item.latestId,
     section: sectionOf(at, now),
     kind: item.kind,
-    people: item.people.map((person) => ({ id: person.id, name: person.name, handle: person.handle, src: person.avatarUrl ?? undefined })),
+    people: item.people.map((person) => ({ id: person.id, ...shownAs(person), src: person.avatarUrl ?? undefined })),
     total: grouped ? Math.max(item.people.length, item.count) : item.people.length,
     when: whenOf(at, now),
     unread: item.unreadCount > 0,
@@ -422,7 +428,7 @@ export default function ActivityPage() {
                   </div>)}
                 </div>}
 
-                <p className="text-[13.5px] leading-[1.4] text-ink"><strong className="font-bold">{row.people[0].name}</strong>{grouped && others > 0 ? ` and ${others} ${others === 1 ? "other" : "others"} ` : " "}{activityCopy[row.kind]} <span className="whitespace-nowrap font-mono text-[11px] text-ink2">· {row.when}</span></p>
+                <p className="text-[13.5px] leading-[1.4] text-ink"><strong className="font-bold">{row.people[0].name}</strong>{live && row.people.length === 1 && row.people[0].handle && row.people[0].handle.replace(/^@/, "") !== row.people[0].name && <span className="break-all font-mono text-[11px] text-ink2"> {row.people[0].handle}</span>}{grouped && others > 0 ? ` and ${others} ${others === 1 ? "other" : "others"} ` : " "}{activityCopy[row.kind]} <span className="whitespace-nowrap font-mono text-[11px] text-ink2">· {row.when}</span></p>
                 {row.via && <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] leading-[1.4] text-ink2"><span>via {row.via.type}</span><button type="button" onClick={(event) => { event.stopPropagation(); go(row.via?.type === "Starter Pack" ? "/starter-packs/" : "/lists/"); }} className="flex min-h-11 items-center gap-1 font-semibold text-ink"><Icon name={row.via.type === "Starter Pack" ? "users-three" : "list-bullets"} size={14} className="text-accent"/>{row.via.name}</button></div>}
                 {hidden && <button type="button" onClick={(event) => { event.stopPropagation(); setRevealed((current) => [...current, revealKey(row)]); }} className="flex min-h-11 items-center gap-1.5 self-start text-[12.5px] font-semibold text-ink2"><Icon name="warning" size={14}/>Filtered: {row.warning} · Show</button>}
                 {row.reply && !hidden && <p className="font-serif text-[16px] leading-[1.35]">{row.reply}</p>}
