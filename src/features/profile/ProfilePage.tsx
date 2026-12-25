@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Avatar from "../../components/ui/Avatar";
+import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
@@ -159,7 +160,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         </div>,
         document.body,
       )}
-      <div className={`relative h-[186px] bg-cover bg-center ${profileBanner ? "" : "bg-chip"}`} style={profileBanner ? { backgroundImage: `url("${profileBanner}")` } : undefined}>
+      <div className={`relative h-[186px] bg-cover bg-center ${profileBanner ? "" : "bg-chip"}`} style={{ backgroundImage: cssImage(profileBanner) }}>
         {profileBanner && <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />}
         {showProfileAlt && <><button type="button" aria-label="Read banner description" aria-expanded={altDescriptionTarget === "banner"} onClick={() => setAltDescriptionTarget((target) => target === "banner" ? null : "banner")} className="absolute bottom-2 left-3 rounded-[5px] bg-black/65 px-1.5 py-[3px] font-mono text-[9px] font-semibold tracking-[0.05em] text-white">ALT</button>{altDescriptionTarget === "banner" && <span role="status" className="absolute bottom-9 left-3 max-w-[230px] rounded-lg bg-black/80 px-3 py-2 text-[12px] leading-[1.4] text-white">Paper studio artwork.</span>}</>}
         {!openedFromActivity && <div className="absolute right-4 flex items-center gap-4 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
 import Avatar from "../../components/ui/Avatar";
+import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
@@ -360,7 +361,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
 
   return (
     <Screen ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]" onReachEnd={loadMore}>
-      <div className={`relative h-[186px] bg-cover bg-center ${profile.bannerUrl ? "" : "bg-chip"}`} style={profile.bannerUrl ? { backgroundImage: `url("${encodeURI(profile.bannerUrl)}")` } : undefined}>
+      <div className={`relative h-[186px] bg-cover bg-center ${profile.bannerUrl ? "" : "bg-chip"}`} style={{ backgroundImage: cssImage(profile.bannerUrl) }}>
         {profile.bannerUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />}
         <button type="button" aria-label="Back" onClick={() => goBack("/")} className="absolute left-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
           <Icon name="caret-left" size={18} />
@@ -483,7 +484,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             const body = (
               <>
                 {row.avatarUrl
-                  ? <span className="h-11 w-11 flex-none rounded-[11px] bg-chip bg-cover bg-center" style={{ backgroundImage: `url("${encodeURI(row.avatarUrl)}")` }} />
+                  ? <span className="h-11 w-11 flex-none rounded-[11px] bg-chip bg-cover bg-center" style={{ backgroundImage: cssImage(row.avatarUrl) }} />
                   : <span className="grid h-11 w-11 flex-none place-items-center rounded-[11px] bg-chip text-ink2"><Icon name={isPack ? "users-three" : tab === "Feeds" ? "rss" : "list-dashes"} size={20} /></span>}
                 <span className="min-w-0 flex-1 text-left">
                   <span className="block text-[15px] font-semibold tracking-[-0.01em]">{row.name}</span>
