@@ -14,9 +14,9 @@ Open `iPhone Duo.dc.html` in a browser to see every pose live. Open `Paper iOS v
 ## Device geometry (points)
 | Pose | Size | Controls |
 |---|---|---|
-| Closed, outer display, portrait | 466 × 678 | Right rail, 60 wide |
-| Closed, outer display, landscape | 678 × 466 | Right rail, 60 wide, compact width |
-| Open, inner display, landscape | 951 × 669 | Right rail, 60 wide |
+| Closed, outer display, portrait | 466 × 678 | Right rail, 84 wide |
+| Closed, outer display, landscape | 678 × 466 | Right rail, 84 wide, compact width |
+| Open, inner display, landscape | 951 × 669 | Right rail, 84 wide |
 | Open, inner display, portrait | 669 × 951 | Horizontal bars (tablet tab bar at the top) |
 | Book (partially folded) | 951 × 669 | Right rail; folding region 26 wide at x = 475.5 |
 | Tabletop (partially folded) | 669 × 951 | Horizontal; fold 26 tall at y = 475.5 |
@@ -25,10 +25,10 @@ Open `iPhone Duo.dc.html` in a browser to see every pose live. Open `Paper iOS v
 ## Screens / views
 
 ### Right rail (all rail poses)
-- 60 pt wide, full height, background `var(--bg)`, 0.5 px separator on its inner edge (`var(--sep)`).
+- 84 pt wide: the strip iOS reserves for the camera, clock and battery. 84 is a published measurement, so take it from the system (`safeAreaInsets` / `ReservedRegion`) and never hard-code it. An earlier version of this design drew 60 pt, which left Activity and Post partly under the clock on the device. Full height, background `var(--bg)`, 0.5 px separator on its inner edge (`var(--sep)`).
 - Order from top to bottom (HIG: navigation first, then prominent actions, then the tab bar):
   1. Dynamic Island slot (outer display only). 30 × 74, grows to 30 × 118 while a Live Activity runs (portrait only; in closed landscape it stays at 74 so the tabs fit). Tap to expand to 378 × 172, radius 40.
-  2. Status: time (13 pt semibold) above the battery glyph.
+  2. Status: time (13 pt semibold) above the battery glyph. On the inner display the system's block is 108 pt tall, so the first control starts at 108 pt or lower.
   3. **Back** (only when a page is pushed at compact width): 44 pt circle, `var(--fill)` background, `chevron_left` at 20 pt.
   4. **Compose** (default placement): 44 pt circle, `var(--fabBg)` background, `var(--fabInk)` glyph, `square_pencil` at 19 pt, 0.5 px `var(--glassEdge)` border. In closed landscape, compose moves to overflow while Back is shown, so all tabs stay visible.
   5. Flexible spacer.
@@ -59,7 +59,7 @@ Reading stays above the fold. The thread pane, tab bar and compose move to the l
 Paper sits at compact width on the left half (471 pt). Rail on the left edge, and it hides when the user scrolls down. Safari keeps its own rail on the right.
 
 ### Outer display overlays
-Thread, chat, pushed pages, sheets and compose stop at the rail and never slide under it. Picture-in-picture stays clear of the rail. Link peek on the outer display moves its actions into its own vertical bar.
+Thread, chat, pushed pages, sheets, compose, stories, news pages, Clips and the clip camera stop at the rail and never slide under it, in every rail pose (inner display and Split View too). Compose draws no status bar of its own beside the rail. A link peek pulled to full height starts its controls below the camera and clock. Picture-in-picture stays clear of the rail. Link peek on the outer display moves its actions into its own vertical bar.
 
 ### Screens covered (Turn 5 switcher)
 Home, Thread, Compose, Chat, Activity, Settings, Profile and Onboarding. On Duo, onboarding uses Paper's **in-app** onboarding, which stops at the rail and hides the tabs and compose until it finishes. *Onboarding Guided* (the default onboarding on other devices) has no Duo layout yet.
