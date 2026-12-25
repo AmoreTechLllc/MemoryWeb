@@ -10,6 +10,7 @@ import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
 import type { Post, Reply } from "../../lib/api/types";
+import { personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchThreadPage, rememberedPost, type ThreadPage as ThreadPageData } from "../../lib/api/feed";
 import { useSignedInUserId } from "../../lib/api/session";
@@ -343,6 +344,20 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
   );
 }
 
+/** Reply, repost and like under a reply; the counts show once there are any. */
+function ReplyActions({ post }: { post: Post }) {
+  const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
+  const compose = (as: "replyTo" | "quoteTo") => go(`/compose/?${as}=${encodeURIComponent(post.id)}`);
+  const button = "flex min-h-9 items-center gap-1.5 font-mono text-[11px] transition-opacity active:opacity-60";
+  return (
+    <div className="-mb-1.5 mt-1.5 flex items-center gap-6">
+      <button type="button" aria-label="Reply" onClick={() => compose("replyTo")} className={`${button} text-ink2`}><Icon name="chat-teardrop-text" size={16} /></button>
+      <RepostButton count={reposts || undefined} reposted={reposted} onRepost={toggleRepost} onQuote={() => compose("quoteTo")} className={`${button} text-ink2`} />
+      <button type="button" aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked} onClick={toggleLike} className={`${button} ${liked ? "text-[#e2503f]" : "text-ink2"}`}><Icon name="hand-heart" size={16} filled={liked} />{likes > 0 && likes}</button>
+    </div>
+  );
+}
+
 /** A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one. */
 function LiveReply({ reply }: { reply: Reply }) {
   const filter = useKeywordFilter(reply, THREAD_CONTEXT);
@@ -360,13 +375,15 @@ function LiveReply({ reply }: { reply: Reply }) {
   return (
     <div className={`bg-surface px-5 py-3.5 ${filter?.action === "dim" ? "opacity-50" : ""}`}>
       <div className="flex items-center gap-[9px]">
-        <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
-          <Avatar name={reply.who} src={reply.avatar} size={30} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[12.5px] font-bold">{reply.who}</span>
-          {reply.handle && <span className="block truncate font-mono text-[11px] leading-[1.35] text-ink2">{reply.handle}</span>}
-        </span>
+        <button type="button" aria-label={`Open ${reply.who}'s profile`} disabled={!reply.post?.author.id} onClick={() => go(personPath(reply.post!.author.id!))} className="flex min-w-0 flex-1 items-center gap-[9px] text-left">
+          <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
+            <Avatar name={reply.who} src={reply.avatar} size={30} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[12.5px] font-bold">{reply.who}</span>
+            {reply.handle && <span className="block truncate font-mono text-[11px] leading-[1.35] text-ink2">{reply.handle}</span>}
+          </span>
+        </button>
         <span className="font-mono text-[11px] text-ink2">{reply.when}</span>
       </div>
       {!warnings.covered && filter?.action === "tag" && <KeywordFilterTag filter={filter} className="mt-2.5" />}
@@ -413,6 +430,7 @@ function LiveReply({ reply }: { reply: Reply }) {
         </div>
       )}
       {!covered && ((warnings.canCover && images.length === 0 && !videoAlone) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.cover} />}
+      {!covered && reply.post && <ReplyActions post={reply.post} />}
       {labelOpen && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.closeLabel} />}
       {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={reply.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </div>

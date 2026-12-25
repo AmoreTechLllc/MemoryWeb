@@ -8,6 +8,7 @@ import VideoPlayer from "../../components/VideoPlayer";
 import { LIVE_FEED_TABS } from "../../lib/api/feed";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import type { Post } from "../../lib/api/types";
+import { useEngagement } from "../../lib/engagement";
 import { dropsPost } from "../../lib/keywordFilters";
 import { blursAuthor, spoilerRuns } from "../../lib/moderationView";
 import { go, openPost } from "../../lib/nav";
@@ -146,6 +147,7 @@ function Clip({ post, context, muted, ios, onNotice }: { post: Post; context: st
   const [whyOpen, setWhyOpen] = useState(false);
   const filterCovers = coversPost(filter) && (!filterOpened || view.locked);
   const { saved, toggleSaved } = useSavedPost(post.id, post);
+  const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
   // The video is only on the page, and so only fetched, once nothing covers it.
   const open = !covered && !filterCovers && !coverOn;
   const words = !covered && !filterCovers && !cwHidden;
@@ -182,7 +184,9 @@ function Clip({ post, context, muted, ios, onNotice }: { post: Post; context: st
 
     <div className="absolute z-[2] flex flex-col items-center gap-[15px]" style={{ right: 11, bottom: ios ? 98 : 96 }}>
       {open && warnings.canCover && <button type="button" aria-label="Hide again" onClick={warnings.cover} className={ACTION}><Icon name="eye-slash" size={26}/></button>}
+      <button type="button" aria-label="Like clip" aria-pressed={liked} onClick={toggleLike} className={ACTION}><Icon name="hand-heart" size={26} filled={liked} className={liked ? "text-[#e2503f]" : ""}/><span>{compact.format(likes)}</span></button>
       <button type="button" aria-label="Reply" onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)} className={ACTION}><Icon name="chat-teardrop-text" size={26}/><span>{compact.format(post.replies)}</span></button>
+      <button type="button" aria-label={reposted ? "Undo repost" : "Repost"} aria-pressed={reposted} onClick={toggleRepost} className={ACTION}><Icon name="repeat" size={26} filled={reposted}/><span>{compact.format(reposts)}</span></button>
       <button type="button" aria-label="Share" onClick={() => void share()} className={ACTION}><Icon name="paper-plane-right" size={26}/></button>
       <button type="button" aria-label={saved ? "Remove saved clip" : "Save clip"} aria-pressed={saved} onClick={toggleSaved} className={ACTION}><Icon name="bookmark-simple" size={26} filled={saved}/></button>
     </div>

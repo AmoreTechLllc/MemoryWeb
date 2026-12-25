@@ -7,6 +7,7 @@ import { backToRoot } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
+import { useActivityBadge } from "../lib/api/activity";
 import { actorCount, actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../lib/api/profile";
 
 const primaryLinks = [
@@ -45,6 +46,9 @@ type DrawerProps = {
 
 export default function Drawer({ open, persistent = false, onClose, onSignOut, activeTab }: DrawerProps) {
   const { session, profile, counts } = useCurrentProfile();
+  const unreadActivity = useActivityBadge();
+  // The samples' badges are for signed-out visitors; Chat has no count of its own yet.
+  const badgeOf = (link: { to: string; badge?: string }) => (!session ? link.badge : link.to === "/activity/" ? unreadActivity : undefined);
   const ios = getPlatform() === "ios";
   const standalone = window.matchMedia("(display-mode: standalone)").matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
@@ -94,9 +98,9 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
       <button key={link.to} type="button" onClick={() => navigate(link.to)} className={linkClass(active)}>
         <Icon name={link.icon} size={20} className={active ? "text-accent" : ""} />
         <span className="flex-1">{link.label}</span>
-        {"badge" in link && link.badge && (
+        {badgeOf(link) && (
           <span className="grid h-4.5 min-w-4.5 place-items-center rounded-full bg-[#c8412a] px-1 font-mono text-[10px] font-semibold text-white">
-            {link.badge}
+            {badgeOf(link)}
           </span>
         )}
       </button>
@@ -145,7 +149,7 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
           <div className={`flex flex-col ${compactBrowser ? "gap-0" : "gap-1"}`}>
             {libraryLinks.map((link) => {
               const to = link.to;
-              const badge = "badge" in link ? link.badge : undefined;
+              const badge = badgeOf(link);
               return (
                 <button
                   key={link.label}

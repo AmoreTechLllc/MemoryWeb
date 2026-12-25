@@ -126,6 +126,8 @@ export type Reply = ContentSafetyFields & {
   best?: boolean
   /** Live replies only: the reply's own address, its author's handle and picture, and sanitized HTML. */
   id?: string
+  /** Live replies only: the reply as a post, for its buttons. */
+  post?: Post
   handle?: string
   avatar?: string
   html?: string

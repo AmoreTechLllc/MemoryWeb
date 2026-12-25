@@ -133,7 +133,7 @@ export default function TabBar({
                   size={ios ? 24 : 23}
                 />
               )}
-              {t.badge && (
+              {t.badge && !session && (
                 <span className="absolute right-2 top-px grid h-4 min-w-4 place-items-center rounded-full border-[1.5px] border-surface bg-[#c8412a] px-1 font-mono text-[11px] font-semibold leading-none text-white">
                   {t.badge}
                 </span>
