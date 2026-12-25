@@ -50,19 +50,18 @@ export default function TabBar({
   const keepClipsPlaying = useSettingEnabled("clip-pip", true);
   const accountName = session ? currentProfileName(profile, session) : "Damon Outlaw";
   const accountAvatar = session ? actorImageUrl(profile?.icon) : profileAvatar;
-  const [settingsRoute, setSettingsRoute] = useState(() =>
-    f7.views.main?.router?.currentRoute?.path?.startsWith("/settings/") ?? false,
-  );
+  // Settings and the composer use the bottom of the screen themselves, in whichever tab they were opened.
+  const [routeHides, setRouteHides] = useState(false);
 
   useEffect(() => {
-    const router = f7.views.main?.router;
-    if (!router) return;
-
-    const syncRoute = () => setSettingsRoute(router.currentRoute?.path?.startsWith("/settings/") ?? false);
-    router.on("routeChange", syncRoute);
+    const syncRoute = () => {
+      const path = f7.views.current?.router?.currentRoute?.path ?? "";
+      setRouteHides(path.startsWith("/settings/") || path.startsWith("/compose/"));
+    };
+    f7.on("routeChange", syncRoute);
     syncRoute();
-    return () => router.off("routeChange", syncRoute);
-  }, []);
+    return () => f7.off("routeChange", syncRoute);
+  }, [active]);
 
   const selectTab = (next: TabId) => {
     if (active === "clips" && next !== "clips")
@@ -91,11 +90,11 @@ export default function TabBar({
 
   return (
     <nav
-      className={`app-tabbar fixed left-1/2 z-5100 flex ${wrap} ${settingsRoute ? "pointer-events-none" : ""}`}
-      aria-hidden={settingsRoute}
+      className={`app-tabbar fixed left-1/2 z-5100 flex ${wrap} ${routeHides ? "pointer-events-none" : ""}`}
+      aria-hidden={routeHides}
       style={{
         bottom: ios ? "22px" : undefined,
-        transform: `translateX(-50%) translateY(${hidden || settingsRoute ? "calc(100% + 40px)" : "0px"})`,
+        transform: `translateX(-50%) translateY(${hidden || routeHides ? "calc(100% + 40px)" : "0px"})`,
         transition: "transform .4s cubic-bezier(.32,.72,0,1)",
       }}
     >

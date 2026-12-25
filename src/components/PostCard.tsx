@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
+import PostMenu from "./PostMenu";
+import { useEngagement } from "../lib/engagement";
 import Icon from "./ui/Icon";
 import LinkReaderSheet from "./LinkReaderSheet";
 import RepostButton from "./ui/RepostButton";
@@ -66,9 +68,11 @@ export default function PostCard({
   // With media, the author's warning is on the media's cover; without, it is a line with Show more.
   const cwOnCover = Boolean(post.cw) && warnings.kind !== null;
   const { saved, toggleSaved } = useSavedPost(post.id, post);
-  // A live post the viewer already liked starts liked; its count already includes that like.
-  const likedByYou = post.live?.likedByYou === true;
-  const [mine, setMine] = useState<string | null>(likedByYou ? "❤️" : null);
+  const engagement = useEngagement(post);
+  // A live post has likes; other reactions are on sample posts only until the networks' reactions are connected.
+  const [reaction, setReaction] = useState<string | null>(null);
+  const mine = post.live ? (engagement.liked ? "❤️" : null) : reaction;
+  const setMine = (next: string | null) => (post.live ? engagement.toggleLike() : setReaction(next));
   const [picker, setPicker] = useState(false);
   const [altOpen, setAltOpen] = useState(false);
   const [shot, setShot] = useState(0);
@@ -80,8 +84,9 @@ export default function PostCard({
   const pressTimer = useRef<number | undefined>(undefined);
   const longPressed = useRef(false);
 
-  const reactTotal =
-    post.reactions.reduce((n, [, c]) => n + c, 0) - (likedByYou ? 1 : 0) + (mine ? 1 : 0);
+  const reactTotal = post.live
+    ? engagement.likes
+    : post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0);
   const images = post.images ?? [];
   const first = images[0];
   const kind =
@@ -91,6 +96,7 @@ export default function PostCard({
 
   const startPress = () => {
     longPressed.current = false;
+    if (post.live) return;
     pressTimer.current = window.setTimeout(() => {
       longPressed.current = true;
       setPicker(true);
@@ -434,7 +440,9 @@ export default function PostCard({
 
           <RepostButton
             size={17}
-            count={post.live ? post.live.reposts : undefined}
+            count={post.live ? engagement.reposts : undefined}
+            reposted={engagement.reposted}
+            onRepost={engagement.toggleRepost}
             countClassName={COUNT}
             onQuote={() =>
               go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)
@@ -444,14 +452,15 @@ export default function PostCard({
 
           <button
             type="button"
-            aria-label="Like. Hold for reactions"
-            title="Tap to like, hold for reactions"
+            aria-label={post.live ? "Like" : "Like. Hold for reactions"}
+            aria-pressed={mine !== null}
+            title={post.live ? (mine ? "Unlike" : "Like") : "Tap to like, hold for reactions"}
             onPointerDown={startPress}
             onPointerUp={endPress}
             onPointerLeave={endPress}
             onContextMenu={(e) => {
               e.preventDefault();
-              setPicker(true);
+              if (!post.live) setPicker(true);
             }}
             onClick={() => {
               if (longPressed.current) {
@@ -482,13 +491,7 @@ export default function PostCard({
             <Icon name="bookmark-simple" size={17} filled={saved} />
           </button>
 
-          <button
-            type="button"
-            aria-label="More"
-            className={`${ACT} ${IDLE} ml-auto !px-1`}
-          >
-            <Icon name="dots-three" size={19} />
-          </button>
+          <PostMenu post={post} size={19} className={`${ACT} ${IDLE} ml-auto !px-1`} />
         </div>
       </div>
 

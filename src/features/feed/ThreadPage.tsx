@@ -4,6 +4,8 @@ import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import RepostButton from "../../components/ui/RepostButton";
+import PostMenu from "../../components/PostMenu";
+import { useEngagement } from "../../lib/engagement";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
@@ -63,15 +65,12 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
   const readerLinks = useSettingEnabled("reader-links");
   const [readerOpen, setReaderOpen] = useState(false);
   const { saved, toggleSaved } = useSavedPost(post.id, post);
-  // A live post the viewer already liked starts liked; its count already includes that like.
-  const likedByYou = post.live?.likedByYou === true;
-  const [liked, setLiked] = useState(likedByYou);
+  const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
   const [mine, setMine] = useState<string | null>(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [replyRelationships, setReplyRelationships] = useState<Record<string, "mutual" | "following" | "none">>(() => Object.fromEntries(Object.entries(REPLY_RELATIONSHIPS)));
 
-  const totalReactions =
-    post.reactions.reduce((n, [, c]) => n + c, 0) - (likedByYou ? 1 : 0) + (mine ? 1 : 0) + (liked ? 1 : 0);
+  const totalReactions = likes + (mine ? 1 : 0);
 
   return (
     <>
@@ -214,18 +213,18 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
             {!cwHidden && post.reactions.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
                 {post.reactions.map(([emoji, count]) => {
-                  const active = mine === emoji;
+                  const active = post.live ? liked : mine === emoji;
                   return (
                     <button
                       key={emoji}
-                      onClick={() => setMine(active ? null : emoji)}
+                      onClick={() => (post.live ? toggleLike() : setMine(active ? null : emoji))}
                       className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-sm transition-opacity active:opacity-60 ${
                         active ? "bg-accent/15 text-accent" : "bg-chip text-ink"
                       }`}
                     >
                       <span>{emoji}</span>
                       <span className="font-mono text-[11px] tabular-nums">
-                        {count + (active ? 1 : 0)}
+                        {post.live ? likes : count + (active ? 1 : 0)}
                       </span>
                     </button>
                   );
@@ -249,14 +248,14 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
             count={post.replies}
             onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)}
           />
-          <RepostButton count={post.live?.reposts} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
+          <RepostButton count={post.live && reposts} reposted={reposted} onRepost={toggleRepost} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
           <ActionButton
             icon="hand-heart"
             label="React"
             count={totalReactions}
             active={liked}
             activeTone="love"
-            onClick={() => setLiked(!liked)}
+            onClick={toggleLike}
           />
           <ActionButton
             icon="bookmark-simple"
@@ -264,7 +263,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
             active={saved}
             onClick={toggleSaved}
           />
-          <ActionButton icon="dots-three" label="More" />
+          <PostMenu post={post} onDeleted={() => goBack("/")} size={20} className="flex items-center rounded-full py-1 text-ink2 transition-opacity active:opacity-60" />
         </div>
       </article>
 

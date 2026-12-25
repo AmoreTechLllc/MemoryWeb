@@ -1,0 +1,150 @@
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import Icon from "./ui/Icon";
+import { addModeration } from "../lib/api/moderation";
+import { deletePost } from "../lib/api/publish";
+import { readApiSession } from "../lib/api/session";
+import type { Post } from "../lib/api/types";
+import { toast } from "../lib/toast";
+
+/** The post's page on the web, which opens for anyone: a Bluesky post on Bluesky, a fediverse post at its address. */
+function webAddress(uri: string): string {
+  const at = /^at:\/\/([^/]+)\/app\.bsky\.feed\.post\/([^/]+)$/.exec(uri);
+  return at ? `https://bsky.app/profile/${at[1]}/post/${at[2]}` : uri;
+}
+
+function isOwn(post: Post): boolean {
+  const user = readApiSession()?.user;
+  const uri = post.live?.uri;
+  if (!user || !uri) return false;
+  return uri.startsWith(`${user.webId}/`) || (Boolean(user.atprotoDid) && uri.startsWith(`at://${user.atprotoDid}/`));
+}
+
+const ROW = "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip";
+const DANGER = "text-[#c8412a]";
+
+/** The ⋯ button of a post and its menu: share, copy link, mute the author, or delete the person's own post. */
+export default function PostMenu({ post, size, className, onDeleted }: { post: Post; size: number; className: string; onDeleted?: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { live } = post;
+  const author = post.author.id;
+  const close = () => {
+    setOpen(false);
+    setConfirming(false);
+  };
+
+  const share = async (uri: string) => {
+    close();
+    try {
+      await navigator.share({ url: webAddress(uri) });
+    } catch {
+      // Closed without sharing.
+    }
+  };
+  const copy = async (uri: string) => {
+    close();
+    try {
+      await navigator.clipboard.writeText(webAddress(uri));
+      toast("Link copied");
+    } catch {
+      toast("Could not copy the link");
+    }
+  };
+  const mute = async (id: string) => {
+    close();
+    try {
+      await addModeration("mute", { subjectId: id, protocol: id.startsWith("did:") ? "atproto" : "activitypub", private: false });
+      toast(`Muted ${post.author.name}`);
+    } catch {
+      toast("That account could not be muted. Try again.");
+    }
+  };
+  const remove = async (uri: string) => {
+    setBusy(true);
+    try {
+      await deletePost(uri);
+      close();
+      toast("Post deleted");
+      onDeleted?.();
+    } catch {
+      toast("The post could not be deleted. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="More"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (live) setOpen(true);
+        }}
+        className={className}
+      >
+        <Icon name="dots-three" size={size} />
+      </button>
+      {open && live && createPortal(
+        <div
+          className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/30 md:items-center md:px-4 md:bg-black/40"
+          onClick={(event) => {
+            event.stopPropagation();
+            if (!busy) close();
+          }}
+        >
+          <div
+            role="menu"
+            aria-label="Post options"
+            onClick={(event) => event.stopPropagation()}
+            className="absolute bottom-[calc(env(safe-area-inset-bottom)+10px)] left-[10px] right-[10px] flex flex-col overflow-hidden rounded-2xl border border-rule bg-surface p-1 text-ink shadow-[0_20px_44px_rgba(20,16,12,.26)] md:static md:mx-auto md:w-[360px] md:max-w-[calc(100vw-32px)]"
+          >
+            {confirming ? (
+              <>
+                <p className="px-3 pb-1 pt-2.5 text-[13px] leading-[1.45] text-ink2">Delete this post everywhere? This can’t be undone.</p>
+                <button type="button" role="menuitem" disabled={busy} onClick={() => void remove(live.uri)} className={`${ROW} ${DANGER} disabled:opacity-60`}>
+                  <Icon name="trash" size={17} />
+                  {busy ? "Deleting…" : "Delete post"}
+                </button>
+                <button type="button" role="menuitem" disabled={busy} onClick={close} className={ROW}>
+                  <Icon name="x" size={17} />
+                  Keep it
+                </button>
+              </>
+            ) : (
+              <>
+                {typeof navigator.share === "function" && (
+                  <button type="button" role="menuitem" onClick={() => void share(live.uri)} className={ROW}>
+                    <Icon name="export" size={17} />
+                    Share…
+                  </button>
+                )}
+                <button type="button" role="menuitem" onClick={() => void copy(live.uri)} className={ROW}>
+                  <Icon name="link" size={17} />
+                  Copy link
+                </button>
+                {isOwn(post) ? (
+                  <button type="button" role="menuitem" onClick={() => setConfirming(true)} className={`${ROW} ${DANGER}`}>
+                    <Icon name="trash" size={17} />
+                    Delete post
+                  </button>
+                ) : author && (
+                  <button type="button" role="menuitem" onClick={() => void mute(author)} className={ROW}>
+                    <Icon name="eye-slash" size={17} />
+                    Mute {post.author.name}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}

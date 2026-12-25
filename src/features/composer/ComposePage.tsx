@@ -3,18 +3,25 @@ import type { Router } from "framework7/types";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
-import { designAvatar, designPhoto } from "../../lib/designAssets";
-import { goBack } from "../../lib/nav";
+import { designPhoto } from "../../lib/designAssets";
+import { goBackToOpener } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { posts } from "../../mocks/posts";
 import { rememberedPost } from "../../lib/api/feed";
+import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
+import { PICTURE_TYPES, publishPost, uploadPicture, type Audience } from "../../lib/api/publish";
+import { outgoingText, type FormatMark, type FormatRange } from "../../lib/postText";
 import { setSettingEnabled, useSettingEnabled, useStoredSetting } from "../../lib/settings";
+import { toast as shellToast } from "../../lib/toast";
 
-const audiences = [
-  { label: "Public", icon: "globe" },
-  { label: "Followers", icon: "users-three" },
-  { label: "Mentioned", icon: "at" },
-] as const;
+const audiences: Array<{ label: string; icon: string; value: Audience }> = [
+  { label: "Public", icon: "globe", value: "public" },
+  { label: "Followers", icon: "users-three", value: "followers" },
+  { label: "Mentioned", icon: "at", value: "mentioned" },
+];
+const POST_LIMIT = 500;
+/** Bluesky's own limit, for what is written under a Bluesky post. */
+const BLUESKY_LIMIT = 300;
 const musicServiceColors: Record<string, string> = {
   Spotify: "#1db954",
   "Apple Music": "#fa2d48",
@@ -43,8 +50,6 @@ const emojiCategories = [
   { id: "objects", icon: "lightbulb", items: "\u{1F4A1}\u{1F4DA}\u{1F4F7}\u{1F3A7}\u{1F3AC}\u{1F4BB}\u{1F4F1}\u{1F4E6}\u{1F4DD}\u{1F4CC}\u{1F4A5}\u{1F525}\u{1F389}\u{1F4AF}\u{1F4B0}\u{1F512}" },
 ];
 
-type FormatMark = "B" | "I" | "U" | "Spoiler" | "Link";
-type FormatRange = { start: number; end: number; mark: FormatMark };
 type VoiceClip = { url: string; duration: number; mimeType: string };
 
 function formatDuration(seconds: number) {
@@ -117,13 +122,30 @@ function renderFormattedHtml(value: string, ranges: FormatRange[]) {
   return html;
 }
 
-function readCaretOffset(root: HTMLElement) {
+/** The editor's text: its line breaks are the "\n" in it, and the <br> that keeps an empty last line open isn't one. */
+function readEditorText(node: Node): string {
+  const read = (current: Node): string => current.nodeName === "BR" ? "\n" : current.nodeType === Node.TEXT_NODE ? current.nodeValue ?? "" : Array.from(current.childNodes, read).join("");
+  const value = read(node).replace(/\r\n?/g, "\n");
+  return node.lastChild?.nodeName === "BR" ? value.slice(0, -1) : value;
+}
+
+/** An empty last line is only shown, and can only be typed on, with a <br> after it. */
+const editorHtml = (text: string, ranges: FormatRange[]) => renderFormattedHtml(text, ranges) + (text.endsWith("\n") ? "<br>" : "");
+
+/** How far into the text the selection reaches: its start and its end. */
+function readSelection(root: HTMLElement): { start: number; end: number } | null {
   const selection = window.getSelection();
-  if (!selection?.focusNode || !root.contains(selection.focusNode)) return null;
-  const range = document.createRange();
-  range.selectNodeContents(root);
-  range.setEnd(selection.focusNode, selection.focusOffset);
-  return range.toString().length;
+  if (!selection?.rangeCount || !selection.focusNode || !root.contains(selection.focusNode)) return null;
+  const range = selection.getRangeAt(0);
+  const before = document.createRange();
+  before.selectNodeContents(root);
+  before.setEnd(range.startContainer, range.startOffset);
+  const start = before.toString().length;
+  return { start, end: start + range.toString().length };
+}
+
+function readCaretOffset(root: HTMLElement) {
+  return readSelection(root)?.end ?? null;
 }
 
 function restoreCaretOffset(root: HTMLElement, offset: number) {
@@ -149,7 +171,7 @@ function restoreCaretOffset(root: HTMLElement, offset: number) {
 
 export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [text, setText] = useState("");
-  const [media, setMedia] = useState<Array<{ url: string; dataUrl: string; name: string; alt: string }>>([]);
+  const [media, setMedia] = useState<Array<{ url: string; dataUrl: string; name: string; alt: string; file: File }>>([]);
   const [pollOpen, setPollOpen] = useState(false);
   const [pollQuestion, setPollQuestion] = useState("");
   const [pollOptions, setPollOptions] = useState(["", ""]);
@@ -274,14 +296,21 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const isReply = !!replyToId && !!parent;
   const isQuote = !isReply && !!quoteToId && !!parent;
   const characterCount = Array.from(text).length;
+  const characterLimit = parent?.live?.source === "atproto" ? BLUESKY_LIMIT : POST_LIMIT;
   const warningBadge = warningKind === "spoiler" ? "Spoiler" : warningKind === "inline" ? "Hidden words" : "Content warning";
   const previewBodyGated = warningOpen && warningKind !== "inline" && !previewOpened && !gateOpen;
   const previewBodyClipped = !previewOpened && characterCount > 210 && !gateOpen;
   const detectedLink = text.match(/https?:\/\/[^\s]+/)?.[0] ?? "";
   const visibleLink = detectedLink && detectedLink !== dismissedLink ? detectedLink : "";
   const linkHost = visibleLink ? visibleLink.replace(/^https?:\/\//, "").split(/[/?#]/)[0] : "";
-  const audience = audiences[audienceIndex];
-  const cycleAudience = () => setAudienceIndex((current) => (current + 1) % audiences.length);
+  // What is written under a Bluesky post is a Bluesky post too: always public, and within Bluesky's own length.
+  const underBlueskyPost = parent?.live?.source === "atproto";
+  const audience = audiences[underBlueskyPost ? 0 : audienceIndex];
+  const overBluesky = audience.value === "public" && !underBlueskyPost && characterCount > BLUESKY_LIMIT;
+  const cycleAudience = () => {
+    if (underBlueskyPost) showToast(`A ${isQuote ? "quote of" : "reply to"} a Bluesky post is always public`);
+    else setAudienceIndex((current) => (current + 1) % audiences.length);
+  };
   const replyOptions = ["Anyone", "People you follow", "Mentioned only", "Nobody"];
   const cycleReplyScope = () => setCanReply((current) => replyOptions[(replyOptions.indexOf(current) + 1) % replyOptions.length]);
   const missingAltCount = media.filter((item) => !item.alt.trim()).length;
@@ -300,15 +329,15 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       setLeavePrompt(true);
       return;
     }
-    goBack("/");
+    goBackToOpener();
   };
   const saveDraft = () => {
     try {
       const drafts = JSON.parse(localStorage.getItem("paper:composer-drafts") || "[]") as Array<Record<string, unknown>>;
-      drafts.unshift({ text, media, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, audienceIndex, canReply, activeFormat, formatRanges, savedAt: new Date().toISOString() });
+      drafts.unshift({ text, media: media.map(({ dataUrl, name, alt }) => ({ dataUrl, name, alt })), pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, audienceIndex, canReply, activeFormat, formatRanges, savedAt: new Date().toISOString() });
       localStorage.setItem("paper:composer-drafts", JSON.stringify(drafts.slice(0, 20)));
       setLeavePrompt(false);
-      goBack("/");
+      goBackToOpener();
     } catch {
       showToast("Could not save this draft on this device");
     }
@@ -466,12 +495,13 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     voiceStreamRef.current?.getTracks().forEach((track) => track.stop());
     if (voiceUrlRef.current) URL.revokeObjectURL(voiceUrlRef.current);
   }, []);
-  const addFiles = (files: FileList | null) => {
+  const addFiles = (files: FileList | File[] | null) => {
     if (!files) return;
-    const images = Array.from(files).filter((file) => file.type.startsWith("image/"));
-    Promise.all(images.map((file) => new Promise<{ url: string; dataUrl: string; name: string; alt: string }>((resolve, reject) => {
+    const images = Array.from(files).filter((file) => PICTURE_TYPES.split(",").includes(file.type));
+    if (images.length < files.length) showToast("Only JPEG, PNG, WebP, AVIF and GIF pictures can be added");
+    Promise.all(images.map((file) => new Promise<{ url: string; dataUrl: string; name: string; alt: string; file: File }>((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve({ url: URL.createObjectURL(file), dataUrl: String(reader.result), name: file.name, alt: "" });
+      reader.onload = () => resolve({ url: URL.createObjectURL(file), dataUrl: String(reader.result), name: file.name, alt: "", file });
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(file);
     }))).then((additions) => setMedia((current) => [...current, ...additions].slice(0, 4))).catch(() => showToast("Could not read that image"));
@@ -519,6 +549,30 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     handleTextChange(text.slice(0, position - removeLength) + text.slice(position));
     setCaretOffset(position - removeLength);
   };
+  // A line break or a paste goes in as plain text; the browser's own would add markup that the editor can't keep.
+  const insertPlainText = (value: string) => {
+    const editor = textInput.current;
+    const { start, end } = (editor && readSelection(editor)) ?? { start: caretOffset, end: caretOffset };
+    const insertion = value.replace(/\r\n?/g, "\n");
+    handleTextChange(text.slice(0, start) + insertion + text.slice(end));
+    setCaretOffset(start + insertion.length);
+  };
+  const insertPlainTextRef = useRef(insertPlainText);
+  useLayoutEffect(() => {
+    insertPlainTextRef.current = insertPlainText;
+  });
+  useEffect(() => {
+    const editor = textInput.current;
+    if (!editor) return;
+    // React's onBeforeInput doesn't tell a line break from typing.
+    const onBeforeInput = (event: InputEvent) => {
+      if (event.inputType !== "insertParagraph" && event.inputType !== "insertLineBreak") return;
+      event.preventDefault();
+      insertPlainTextRef.current("\n");
+    };
+    editor.addEventListener("beforeinput", onBeforeInput);
+    return () => editor.removeEventListener("beforeinput", onBeforeInput);
+  }, []);
   const applyHashtagSuggestion = (tag: string) => {
     const next = text.replace(/#[\w]*$/, tag);
     handleTextChange(next);
@@ -532,30 +586,85 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     const rangeSignature = formatRanges.map(({ start, end, mark }) => `${start}:${end}:${mark}`).join("|");
     const formatChanged = renderedFormatRanges.current !== rangeSignature;
     renderedFormatRanges.current = rangeSignature;
-    const editorText = editor.innerText.replace(/\r\n/g, "\n");
-    if (formatChanged || editorText !== text) {
-      const offset = readCaretOffset(editor) ?? caretOffset;
-      editor.innerHTML = renderFormattedHtml(text, formatRanges);
-      restoreCaretOffset(editor, offset);
+    if (formatChanged || readEditorText(editor) !== text || (text.endsWith("\n") && editor.lastChild?.nodeName !== "BR")) {
+      editor.innerHTML = editorHtml(text, formatRanges);
+      if (document.activeElement === editor) restoreCaretOffset(editor, Math.min(caretOffset, text.length));
     } else if (document.activeElement === editor) {
       restoreCaretOffset(editor, caretOffset);
     }
   }, [text, formatRanges, caretOffset, activeFormat]);
+  const { session, profile } = useCurrentProfile();
+  const myName = session ? currentProfileName(profile, session) : "You";
+  const myHandle = session ? currentProfileHandle(profile, session) : "";
+  const myAvatar = actorImageUrl(profile?.icon);
+
+  const [posting, setPosting] = useState(false);
+  // Kept over a failed try, so the next one neither posts twice nor uploads a picture again.
+  const attempt = useRef<{ content: string; key: string } | null>(null);
+  const uploads = useRef(new Map<string, string>());
+  const send = async () => {
+    if (posting) return;
+    setPosting(true);
+    try {
+      const attachmentIds: string[] = [];
+      for (const { url, file, alt } of media) {
+        const known = `${url} ${alt.trim()}`;
+        const id = uploads.current.get(known) ?? await uploadPicture(file, alt);
+        uploads.current.set(known, id);
+        attachmentIds.push(id);
+      }
+      const warning = warningOpen && warningKind !== "inline" ? warningText.trim() : "";
+      const post = {
+        ...outgoingText(text, formatRanges),
+        audience: audience.value,
+        summary: warning ? (warningKind === "spoiler" && !/^spoiler/i.test(warning) ? `Spoiler: ${warning}` : warning) : undefined,
+        sensitive: (sensitive && media.length > 0) || undefined,
+        attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
+        replyTo: isReply ? parent?.live?.uri : undefined,
+        quoteOf: isQuote ? parent?.live?.uri : undefined,
+      };
+      const content = JSON.stringify(post);
+      if (attempt.current?.content !== content) attempt.current = { content, key: crypto.randomUUID() };
+      const published = await publishPost({ ...post, idempotencyKey: attempt.current.key });
+      shellToast(published.pendingApproval ? "Sent. The author approves replies first" : missingAltCount ? "Posted without alt text" : "Posted");
+      goBackToOpener();
+    } catch (error) {
+      showToast(error instanceof Error && error.message ? error.message : "Your post didn’t go out. Try again.");
+    } finally {
+      setPosting(false);
+    }
+  };
+
   const handlePost = () => {
+    if (posting) return;
     if (!text.trim() && !media.length && !pollOpen && !selectedTrack && !voiceClip) return;
+    if (!session) {
+      showToast("Sign in to post");
+      return;
+    }
+    if (parentId && !parent?.live) {
+      showToast(parent ? "This is a sample post, so it can’t be answered" : "Open the post again, then reply");
+      return;
+    }
+    // Not connected yet: said here, rather than posting without them.
+    const missing = pollOpen ? "Polls aren’t" : selectedTrack ? "Songs aren’t" : voiceClip ? "Voice notes aren’t" : canReply !== "Anyone" ? "Choosing who can reply isn’t" : "";
+    if (missing) {
+      showToast(`${missing} connected yet. ${canReply !== "Anyone" && !pollOpen && !selectedTrack && !voiceClip ? "Set it to Anyone to post" : "Remove it to post"}`);
+      return;
+    }
     if (warningOpen && warningKind !== "inline" && !warningText.trim()) {
       showToast("Add a short warning so readers know what to expect");
       return;
     }
-    if (characterCount > 500) {
-      showToast("Posts can be up to 500 characters");
+    if (characterCount > characterLimit) {
+      showToast(`${characterLimit === BLUESKY_LIMIT ? "Posts under a Bluesky post" : "Posts"} can be up to ${characterLimit} characters`);
       return;
     }
     if (altNag && missingAltCount) {
       setAltPrompt(true);
       return;
     }
-    showToast("Posting will be available when the backend is connected");
+    void send();
   };
 
   return (
@@ -572,8 +681,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Post settings" className="grid h-9 w-9 place-items-center rounded-full bg-chip text-ink">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2" fill="var(--chip)"/><circle cx="15" cy="16" r="2" fill="var(--chip)"/></svg>
           </button>
-          <button type="button" onClick={handlePost} title="Post" aria-label={isReply ? "Post reply" : "Post"} className="grid h-9 w-9 place-items-center rounded-full bg-accent text-white">
-            <Icon name="paper-plane-right" size={17} filled />
+          <button type="button" onClick={handlePost} disabled={posting} aria-busy={posting} title="Post" aria-label={posting ? "Posting" : isReply ? "Post reply" : "Post"} className="grid h-9 w-9 place-items-center rounded-full bg-accent text-white disabled:opacity-60">
+            {posting ? <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="paper-plane-right" size={17} filled />}
           </button>
         </div>
       </header>
@@ -598,9 +707,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
 
         <section className="flex min-h-[220px] flex-col rounded-[20px] border border-rule bg-surface p-3.5">
           <div className="mb-3 flex items-center gap-2.5">
-            <Avatar name="Damon Outlaw" src={designAvatar("Damon Outlaw")} size={34} />
-            <span className="min-w-0 truncate text-[14px] font-bold">Damon Outlaw</span>
-            <Icon name="seal-check" size={14} filled className="shrink-0 text-accent" />
+            <Avatar name={myName} src={myAvatar} size={34} />
+            <span className="min-w-0 truncate text-[14px] font-bold">{myName}</span>
             <button type="button" onClick={cycleAudience} aria-label={`Audience: ${audience.label}. Change audience`} className="ml-auto flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">
               <Icon name={audience.icon} size={13} phosphor />
               {audience.label}
@@ -618,10 +726,16 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             data-placeholder={isReply ? "Write your reply" : "What’s happening?"}
             onInput={(event) => {
               const element = event.currentTarget;
-              const next = element.innerText.replace(/\r\n/g, "\n");
+              const next = readEditorText(element);
               setCaretOffset(readCaretOffset(element) ?? next.length);
               handleTextChange(next);
               setDismissedLink("");
+            }}
+            onPaste={(event) => {
+              const pasted = Array.from(event.clipboardData.files);
+              event.preventDefault();
+              if (pasted.length > 0) addFiles(pasted);
+              else insertPlainText(event.clipboardData.getData("text/plain"));
             }}
             onKeyUp={(event) => setCaretOffset(readCaretOffset(event.currentTarget) ?? caretOffset)}
             onMouseUp={(event) => setCaretOffset(readCaretOffset(event.currentTarget) ?? caretOffset)}
@@ -637,13 +751,13 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           {selectedTrack && <div className="mt-3 flex items-center gap-2.5 rounded-[14px] border border-rule bg-tint p-2.5"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[selectedTrack.title] ?? 208} 28% 46%), hsl(${((trackArtHues[selectedTrack.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[selectedTrack.service] }}><MusicServiceIcon service={selectedTrack.service} size={11}/></span></span><span className="min-w-0 flex-1"><b className="block truncate text-xs">{selectedTrack.title}</b><span className="block truncate text-[10px] text-ink2">{selectedTrack.sub}</span></span><button type="button" onClick={() => setSelectedTrack(null)} aria-label="Remove song"><Icon name="x" size={14}/></button></div>}
           {voiceClip && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rule bg-tint px-3 py-2 text-xs"><Icon name="microphone" size={16} className="text-accent"/><span className="font-semibold">Voice note - {formatDuration(voiceClip.duration)}</span><audio controls src={voiceClip.url} aria-label="Play attached voice note" className="h-8 min-w-0 flex-1"/><button type="button" onClick={() => { URL.revokeObjectURL(voiceClip.url); voiceUrlRef.current = null; setVoiceClip(null); setVoiceDuration(0); }} aria-label="Remove voice note"><Icon name="x" size={14}/></button></div>}
           <div className="mt-3 flex items-center justify-between border-t border-hair pt-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{media.length ? (missingAltCount ? "Alt text missing" : "All media described") : "Draft"}</span>
-            <span className={`text-[11.5px] ${characterCount > 500 ? "font-semibold text-[#c8412a]" : "text-ink2"}`}>
-              <strong className="font-semibold">{characterCount}</strong> of 500 characters
+            <span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{overBluesky ? "Bluesky shows the first 300" : media.length ? (missingAltCount ? "Alt text missing" : "All media described") : "Draft"}</span>
+            <span className={`text-[11.5px] ${characterCount > characterLimit ? "font-semibold text-[#c8412a]" : "text-ink2"}`}>
+              <strong className="font-semibold">{characterCount}</strong> of {characterLimit} characters
             </span>
           </div>
         </section>
-        {livePreview && (text.trim() || media.length > 0 || selectedTrack || voiceClip) && <section className="mt-3"><div className="mb-2 flex items-center gap-2"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2">Live preview</span><span className="h-px flex-1 bg-rule"/><div className="flex rounded-full bg-chip p-0.5 font-mono text-[8px] uppercase tracking-[0.04em]"><button type="button" onClick={() => setPreviewOpened(false)} className={`rounded-full px-2 py-1 ${!previewOpened ? "bg-surface text-ink" : "text-ink2"}`}>In timeline</button><button type="button" onClick={() => setPreviewOpened(true)} className={`rounded-full px-2 py-1 ${previewOpened ? "bg-surface text-ink" : "text-ink2"}`}>Opened</button></div></div><article className={`border border-rule bg-surface ${previewOpened ? "rounded-[20px] p-4" : "rounded-[16px] p-3.5"}`}><div className="mb-2 flex items-center gap-2"><Avatar name="Damon Outlaw" src={designAvatar("Damon Outlaw")} size={30}/><div className="min-w-0 flex-1"><div className="flex items-center gap-1 text-[13px] font-bold">Damon Outlaw <Icon name="seal-check" size={13} filled className="text-accent"/></div><p className="font-mono text-[10px] text-ink2">@mara.paper · now</p></div><Icon name="dots-three" size={15} className="text-ink2"/></div>{warningOpen && <span className="mb-2 inline-flex rounded-full border border-[#c88a4a]/40 bg-[#c88a4a]/15 px-2.5 py-1 font-mono text-[10px] uppercase text-[#b0712e]">{warningBadge}{warningText.trim() ? ` · ${warningText.trim()}` : ""}</span>}{text.trim() && !previewBodyGated && <p className={`whitespace-pre-wrap font-serif leading-[1.42] ${previewOpened ? "text-[17.5px]" : "text-[16px]"} ${previewBodyClipped ? "line-clamp-6" : ""}`}>{renderFormattedText(text, formatRanges)}</p>}{!previewOpened && text.trim() && (warningOpen && warningKind !== "inline" || characterCount > 210) && <button type="button" onClick={() => setGateOpen((value) => !value)} className="mt-2 self-start rounded-[7px] border border-rule bg-transparent px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.05em]">{gateOpen ? "Show less" : "Show more"}</button>}{visibleLink && <div className="mt-3 overflow-hidden rounded-xl border border-rule bg-tint px-3 py-2"><p className="font-mono text-[8px] uppercase tracking-wide text-ink2">{linkHost}</p><p className="text-xs font-semibold">{linkHost}</p><button type="button" onClick={() => setAuthorEditorOpen(true)} className="mt-2 flex items-center gap-1.5 text-left text-[11px] text-ink2">{linkAuthors.length ? <><span className="font-semibold text-ink">{linkAuthors[0].name || "Author"}</span><span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[8px] uppercase text-white">Author</span><span>{linkAuthors[0].handle}</span></> : <><Icon name="plus" size={12}/>Add author · up to 3</>}</button></div>}{media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-1 overflow-hidden rounded-xl">{media.map((item) => <div key={item.url} className="relative"><img src={item.url} alt={item.alt} className={`w-full object-cover ${previewOpened ? "aspect-square" : "aspect-[4/3]"} ${sensitive && !mediaPreviewRevealed ? "blur-[22px] saturate-[.7]" : ""}`} />{item.alt.trim() && !sensitive && <span className="absolute bottom-[7px] left-[7px] rounded-[5px] border border-white/30 bg-black/65 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white">ALT</span>}{sensitive && <button type="button" onClick={() => setMediaPreviewRevealed((value) => !value)} aria-label={mediaPreviewRevealed ? "Hide sensitive media preview" : "Reveal sensitive media preview"} className="absolute inset-0 grid place-items-center bg-black/45 font-mono text-[9px] uppercase tracking-wide text-white">{mediaPreviewRevealed ? "Tap to hide" : "Tap to reveal"}</button>}</div>)}</div>}{selectedTrack && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="music-note" size={15} className="text-accent"/><span className="font-semibold">{selectedTrack.title}</span><span className="text-ink2">· {selectedTrack.sub}</span></div>}{voiceClip && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="microphone" size={15} className="text-accent"/><span>Voice note - {formatDuration(voiceClip.duration)}</span><audio controls src={voiceClip.url} aria-label="Play voice note preview" className="h-8 min-w-0 flex-1"/></div>}{pollOpen && <div className="mt-3 rounded-xl border border-rule bg-tint p-3"><p className="text-sm font-semibold">{pollQuestion || "Poll question"}</p>{pollOptions.map((option, index) => <div key={index} className="mt-2 rounded-lg border border-rule bg-surface px-3 py-2 text-xs">{option || `Option ${index + 1}`}</div>)}</div>}</article></section>}
+        {livePreview && (text.trim() || media.length > 0 || selectedTrack || voiceClip) && <section className="mt-3"><div className="mb-2 flex items-center gap-2"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2">Live preview</span><span className="h-px flex-1 bg-rule"/><div className="flex rounded-full bg-chip p-0.5 font-mono text-[8px] uppercase tracking-[0.04em]"><button type="button" onClick={() => setPreviewOpened(false)} className={`rounded-full px-2 py-1 ${!previewOpened ? "bg-surface text-ink" : "text-ink2"}`}>In timeline</button><button type="button" onClick={() => setPreviewOpened(true)} className={`rounded-full px-2 py-1 ${previewOpened ? "bg-surface text-ink" : "text-ink2"}`}>Opened</button></div></div><article className={`border border-rule bg-surface ${previewOpened ? "rounded-[20px] p-4" : "rounded-[16px] p-3.5"}`}><div className="mb-2 flex items-center gap-2"><Avatar name={myName} src={myAvatar} size={30}/><div className="min-w-0 flex-1"><div className="flex items-center gap-1 text-[13px] font-bold">{myName}</div><p className="font-mono text-[10px] text-ink2">{myHandle ? `${myHandle} · now` : "now"}</p></div><Icon name="dots-three" size={15} className="text-ink2"/></div>{warningOpen && <span className="mb-2 inline-flex rounded-full border border-[#c88a4a]/40 bg-[#c88a4a]/15 px-2.5 py-1 font-mono text-[10px] uppercase text-[#b0712e]">{warningBadge}{warningText.trim() ? ` · ${warningText.trim()}` : ""}</span>}{text.trim() && !previewBodyGated && <p className={`whitespace-pre-wrap font-serif leading-[1.42] ${previewOpened ? "text-[17.5px]" : "text-[16px]"} ${previewBodyClipped ? "line-clamp-6" : ""}`}>{renderFormattedText(text, formatRanges)}</p>}{!previewOpened && text.trim() && (warningOpen && warningKind !== "inline" || characterCount > 210) && <button type="button" onClick={() => setGateOpen((value) => !value)} className="mt-2 self-start rounded-[7px] border border-rule bg-transparent px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.05em]">{gateOpen ? "Show less" : "Show more"}</button>}{visibleLink && <div className="mt-3 overflow-hidden rounded-xl border border-rule bg-tint px-3 py-2"><p className="font-mono text-[8px] uppercase tracking-wide text-ink2">{linkHost}</p><p className="text-xs font-semibold">{linkHost}</p><button type="button" onClick={() => setAuthorEditorOpen(true)} className="mt-2 flex items-center gap-1.5 text-left text-[11px] text-ink2">{linkAuthors.length ? <><span className="font-semibold text-ink">{linkAuthors[0].name || "Author"}</span><span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[8px] uppercase text-white">Author</span><span>{linkAuthors[0].handle}</span></> : <><Icon name="plus" size={12}/>Add author · up to 3</>}</button></div>}{media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-1 overflow-hidden rounded-xl">{media.map((item) => <div key={item.url} className="relative"><img src={item.url} alt={item.alt} className={`w-full object-cover ${previewOpened ? "aspect-square" : "aspect-[4/3]"} ${sensitive && !mediaPreviewRevealed ? "blur-[22px] saturate-[.7]" : ""}`} />{item.alt.trim() && !sensitive && <span className="absolute bottom-[7px] left-[7px] rounded-[5px] border border-white/30 bg-black/65 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white">ALT</span>}{sensitive && <button type="button" onClick={() => setMediaPreviewRevealed((value) => !value)} aria-label={mediaPreviewRevealed ? "Hide sensitive media preview" : "Reveal sensitive media preview"} className="absolute inset-0 grid place-items-center bg-black/45 font-mono text-[9px] uppercase tracking-wide text-white">{mediaPreviewRevealed ? "Tap to hide" : "Tap to reveal"}</button>}</div>)}</div>}{selectedTrack && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="music-note" size={15} className="text-accent"/><span className="font-semibold">{selectedTrack.title}</span><span className="text-ink2">· {selectedTrack.sub}</span></div>}{voiceClip && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="microphone" size={15} className="text-accent"/><span>Voice note - {formatDuration(voiceClip.duration)}</span><audio controls src={voiceClip.url} aria-label="Play voice note preview" className="h-8 min-w-0 flex-1"/></div>}{pollOpen && <div className="mt-3 rounded-xl border border-rule bg-tint p-3"><p className="text-sm font-semibold">{pollQuestion || "Poll question"}</p>{pollOptions.map((option, index) => <div key={index} className="mt-2 rounded-lg border border-rule bg-surface px-3 py-2 text-xs">{option || `Option ${index + 1}`}</div>)}</div>}</article></section>}
       </div>
 
       <div className="shrink-0 border-t border-rule bg-kbplate px-2 pb-[calc(env(safe-area-inset-bottom)+6px)] pt-2">
@@ -676,7 +790,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
               case "poll": setFormatOpen(false); setActivePanel(""); setPollOpen((value) => !value); break;
             }
           }} aria-label={tool.label} title={tool.label} className={`grid h-11 min-w-[46px] flex-1 place-items-center rounded-full border ${active ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink2"}`}><Icon name={tool.icon} size={17} filled={!!tool.filled} phosphor={tool.phosphor}/></button>;
-        })}<input id="compose-media-input" ref={fileInput} type="file" accept="image/*" multiple className="hidden" onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }}/><input ref={gifInput} type="file" accept="image/gif,.gif" className="hidden" aria-label="Choose an animated GIF" onChange={(event) => { if (event.target.files?.length) { addFiles(event.target.files); returnToKeyboard(); } event.target.value = ""; }}/><input ref={voiceFileInput} type="file" accept="audio/*" capture className="hidden" aria-label="Record or choose a voice note" onChange={(event) => { handleVoiceFile(event.target.files?.[0]); event.target.value = ""; }}/></div>
+        })}<input id="compose-media-input" ref={fileInput} type="file" accept={PICTURE_TYPES} multiple className="hidden" onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }}/><input ref={gifInput} type="file" accept="image/gif,.gif" className="hidden" aria-label="Choose an animated GIF" onChange={(event) => { if (event.target.files?.length) { addFiles(event.target.files); returnToKeyboard(); } event.target.value = ""; }}/><input ref={voiceFileInput} type="file" accept="audio/*" capture className="hidden" aria-label="Record or choose a voice note" onChange={(event) => { handleVoiceFile(event.target.files?.[0]); event.target.value = ""; }}/></div>
         {activePanel === "emoji" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-kbplate px-2 py-2"><div className="flex shrink-0 items-center gap-2 rounded-lg bg-chip px-2.5 py-2 text-xs text-ink2"><Icon name="magnifying-glass" size={14}/><input value={emojiSearch} onChange={(event) => setEmojiSearch(event.target.value)} placeholder="Search Emoji" className="min-w-0 flex-1 bg-transparent outline-none"/></div>{isAndroid && <div className="flex shrink-0 justify-around border-b border-hair px-1 py-2">{emojiCategories.map((category) => <button key={category.id} type="button" onClick={() => setEmojiCategory(category.id)} aria-label={category.id} className={`grid h-8 w-9 place-items-center rounded-lg ${emojiCategory === category.id ? "bg-keyalt text-ink" : "text-ink2"}`}><Icon name={category.icon} size={17}/></button>)}</div>}<div className="min-h-0 flex-1 overflow-y-auto pt-2"><p className="mb-1 text-[12px] font-semibold text-ink2">{emojiCategory === "recent" ? "Frequently used" : emojiCategory}</p><div className="grid grid-cols-8 gap-y-1">{Array.from(emojiCategories.find((category) => category.id === emojiCategory)?.items ?? emojiCategories[1].items).filter((emoji) => !emojiSearch || emoji.includes(emojiSearch)).map((emoji, index) => <button key={`${emoji}-${index}`} type="button" onClick={() => typeKeyboardText(emoji)} className="grid h-9 place-items-center text-[22px]">{emoji}</button>)}</div></div><button type="button" onClick={returnToKeyboard} className="h-[34px] shrink-0 rounded-lg bg-keyalt px-4 text-[12px] font-semibold">ABC</button></div>}
         {activePanel === "gif" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-bg px-4 py-3"><div className="flex items-center justify-between"><div className="flex items-center gap-2"><Icon name="gif" size={18} className="text-accent"/><span className="text-sm font-semibold">Add a GIF</span></div><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="flex flex-1 flex-col items-center justify-center text-center"><p className="max-w-[250px] text-xs leading-relaxed text-ink2">Choose an animated GIF from your device. It will stay animated in the post.</p><button type="button" onClick={() => gifInput.current?.click()} className="mt-3 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white">Choose GIF</button><p className="mt-2 font-mono text-[9px] uppercase tracking-wide text-ink2">GIF search needs a connected provider</p></div></div>}
         {activePanel === "music" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col overflow-y-auto bg-bg px-3 py-2.5"><div className="mb-2 flex items-center gap-2 rounded-full bg-chip px-3 py-2"><Icon name="magnifying-glass" size={14} className="text-ink2"/><input value={musicSearch} onChange={(event) => setMusicSearch(event.target.value)} placeholder="Search a song" className="min-w-0 flex-1 bg-transparent text-xs outline-none"/><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="mb-2 flex gap-1.5 overflow-x-auto">{["All", "Spotify", "Apple Music", "SoundCloud", "YouTube Music"].map((service) => <button key={service} type="button" onClick={() => setMusicService(service)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-[11px] py-1.5 text-[11px] font-semibold ${musicService === service ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"}`}><MusicServiceIcon service={service} size={12} color={service === musicService ? "currentColor" : musicServiceColors[service]}/>{service}</button>)}</div><p className="mb-1 px-1 font-mono text-[9px] uppercase tracking-wide text-ink2">{musicService === "All" ? "What people are listening to" : musicService}</p>{tracks.map((track) => <button key={track.title} type="button" onClick={() => { setSelectedTrack(track); returnToKeyboard(); }} className="flex w-full items-center gap-2.5 border-t border-hair py-2 text-left"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[track.title] ?? 208} 28% 46%), hsl(${((trackArtHues[track.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[track.service] }}><MusicServiceIcon service={track.service} size={11}/></span></span><span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-semibold">{track.title}</span><span className="block truncate text-[11.5px] text-ink2">{track.sub}</span></span><Icon name="plus" size={14} className="text-ink2"/></button>)}</div>}
@@ -760,7 +874,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         </div>
       )}
       {authorEditorOpen && <div className="fixed inset-0 z-[10500] flex items-end bg-black/45" onClick={() => setAuthorEditorOpen(false)}><section role="dialog" aria-modal="true" aria-label="Link authors" onClick={(event) => event.stopPropagation()} className="max-h-[80dvh] w-full overflow-y-auto rounded-t-[24px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-3 text-ink"><div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-rule"/><div className="flex items-center justify-between"><button type="button" onClick={() => setAuthorEditorOpen(false)} className="text-[13px] text-accent">Cancel</button><h2 className="font-serif text-[21px] font-semibold">Link authors</h2><button type="button" onClick={() => setAuthorEditorOpen(false)} className="text-[13px] font-semibold text-accent">Done</button></div><p className="mt-1 text-[12px] leading-[1.45] text-ink2">Add up to three authors shown by the link. Anyone not listed on the page is marked as added by you.</p>{linkAuthors.map((author, index) => <div key={index} className="mt-3 rounded-xl border border-rule bg-bg p-3"><div className="flex items-center"><span className="flex-1 font-mono text-[9px] uppercase tracking-wider text-ink2">Author {index + 1}</span><button type="button" aria-label={`Remove author ${index + 1}`} onClick={() => setLinkAuthors((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="text-[11px] text-ink2">Remove</button></div><input value={author.name} onChange={(event) => setLinkAuthors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item))} placeholder="Name" className="mt-2 h-10 w-full rounded-lg border border-rule bg-surface px-3 text-[13px] outline-none"/><input value={author.handle} onChange={(event) => setLinkAuthors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, handle: event.target.value } : item))} placeholder="@handle (optional)" className="mt-2 h-10 w-full rounded-lg border border-rule bg-surface px-3 font-mono text-[11px] outline-none"/></div>)}{linkAuthors.length < 3 && <button type="button" onClick={() => setLinkAuthors((current) => [...current, { name: "", handle: "" }])} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-rule text-[13px] font-semibold text-accent"><Icon name="plus" size={15}/>Add author</button>}</section></div>}
-      {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? "Save this as a draft?" : "Missing alt text"}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? keepUnsent ? "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it." : "Auto-save is off in Composer settings, so leaving without saving loses this post." : `${missingAltCount} ${missingAltCount === 1 ? "attachment has" : "attachments have"} no description. Screen readers will skip it.`}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2"><button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? "Save draft" : "Add alt text"}</button><button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); showToast("Posting will be available when the backend is connected"); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? "Keep writing" : "Post anyway"}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBack("/"); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">Discard post</button>}</div></section></div>}
+      {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? "Save this as a draft?" : "Missing alt text"}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? keepUnsent ? "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it." : "Auto-save is off in Composer settings, so leaving without saving loses this post." : `${missingAltCount} ${missingAltCount === 1 ? "attachment has" : "attachments have"} no description. Screen readers will skip it.`}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2"><button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? "Save draft" : "Add alt text"}</button><button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); void send(); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? "Keep writing" : "Post anyway"}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBackToOpener(); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">Discard post</button>}</div></section></div>}
       {toast && <div role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+72px)] left-1/2 z-[12000] -translate-x-1/2 rounded-full bg-ink px-4 py-2.5 text-center text-xs text-bg shadow-xl">{toast}</div>}
       </div>
     </Screen>

@@ -9,6 +9,9 @@ type RepostButtonProps = {
   count?: number;
   countClassName?: string;
   onQuote?: () => void;
+  /** Whether the person reposted it, which turns Repost into Undo repost. */
+  reposted?: boolean;
+  onRepost?: () => void;
 };
 
 const compact = new Intl.NumberFormat("en", { notation: "compact" });
@@ -19,6 +22,8 @@ export default function RepostButton({
   count,
   countClassName = "font-mono text-[11px] tabular-nums",
   onQuote,
+  reposted = false,
+  onRepost,
 }: RepostButtonProps) {
   const [open, setOpen] = useState(false);
 
@@ -26,14 +31,14 @@ export default function RepostButton({
     <span className="inline-flex">
       <button
         type="button"
-        aria-label={count ? `Repost options, ${count} reposts` : "Repost options"}
+        aria-label={`Repost options${count ? `, ${count} reposts` : ""}${reposted ? ", reposted by you" : ""}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(event) => {
           event.stopPropagation();
           setOpen((value) => !value);
         }}
-        className={className}
+        className={`${className} ${reposted ? "!text-accent" : ""}`}
       >
         <Icon name="repeat" size={size} />
         {count !== undefined && count > 0 && <span className={countClassName}>{compact.format(count)}</span>}
@@ -59,11 +64,12 @@ export default function RepostButton({
                 onClick={(event) => {
                   event.stopPropagation();
                   setOpen(false);
+                  onRepost?.();
                 }}
                 className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip"
               >
                 <Icon name="repeat" size={17} />
-                Repost
+                {reposted ? "Undo repost" : "Repost"}
               </button>
               <button
                 type="button"

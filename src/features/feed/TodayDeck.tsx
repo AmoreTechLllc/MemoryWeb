@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
 import type { Post } from '../../lib/api/types'
+import { useEngagement } from '../../lib/engagement'
 import { useSavedPost } from '../../lib/savedPosts'
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact' })
@@ -29,14 +30,10 @@ export default function TodayDeck({ posts, onOpen }: TodayDeckProps)  {
 }
 
 function TodayCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
-  // A live post's count already includes the viewer's own like.
-  const likedByYou = post.live?.likedByYou === true
-  const [liked, setLiked] = useState(likedByYou)
-  const [reposted, setReposted] = useState(post.live?.repostedByYou === true)
+  const { liked, likes, toggleLike, reposted, toggleRepost } = useEngagement(post)
   const { saved, toggleSaved } = useSavedPost(post.id, post)
   const [imageFailed, setImageFailed] = useState(false)
   const img = imageFailed ? undefined : post.images?.[0]
-  const reactions = post.reactions.reduce((n, [, count]) => n + count, 0) - (likedByYou ? 1 : 0)
 
   const action = (event: MouseEvent, run: () => void) => {
     event.stopPropagation()
@@ -86,14 +83,14 @@ function TodayCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
           type="button"
           aria-label={reposted ? 'Undo repost' : 'Repost'}
           aria-pressed={reposted}
-          onClick={(event) => action(event, () => setReposted((value) => !value))}
+          onClick={(event) => action(event, toggleRepost)}
           className={reposted ? 'text-accent' : 'text-ink2'}
         >
           <Icon name="repeat" size={17} />
         </button>
-        <button aria-label="Like" aria-pressed={liked} onClick={(e) => action(e, () => setLiked(!liked))} className={`flex items-center gap-1 ${liked ? "text-[#d74355]" : ""}`}>
+        <button aria-label="Like" aria-pressed={liked} onClick={(e) => action(e, toggleLike)} className={`flex items-center gap-1 ${liked ? "text-[#d74355]" : ""}`}>
           <Icon name="hand-heart" size={17} filled={liked} />
-          <span className="font-mono text-[11px] tabular-nums">{compact.format(reactions + (liked ? 1 : 0))}</span>
+          <span className="font-mono text-[11px] tabular-nums">{compact.format(likes)}</span>
         </button>
         <button aria-label="Save" aria-pressed={saved} onClick={(e) => action(e, toggleSaved)} className={saved ? "text-accent" : ""}>
           <Icon name="bookmark-simple" size={17} filled={saved} />
