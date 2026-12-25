@@ -549,7 +549,8 @@ export function SettingsPage() {
   const moderationActionRow = (name: string, detail: string, on: boolean, onClick: () => void, onLabel: string, offLabel: string) => <div key={name} className="flex items-center gap-3.5 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{name}</div><div className="mt-0.5 text-[11px] text-ink2">{detail}</div></div><button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold ${on ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>{on ? onLabel : offLabel}</button></div>;
 
   const moderationTools = [
-    { id: "interaction", icon: "chat-teardrop-text", label: "Reply and quote defaults", hint: "Who can reply to a new post before you change it", count: replyDefault },
+    // Signed in, a default would hold back every new post: posts can't limit who replies yet.
+    ...(podLists.signedIn ? [] : [{ id: "interaction" as const, icon: "chat-teardrop-text", label: "Reply and quote defaults", hint: "Who can reply to a new post before you change it", count: replyDefault }]),
     { id: "words", icon: "sliders", label: "Keyword filters", hint: "Hide, warn, blur, dim or tag posts by word, phrase or #Tag", count: String(keywordFilterCount) },
     { id: "lists", icon: "users-three", label: "Moderation lists", hint: "Lists other people keep, applied as mutes or blocks", count: String(podLists.signedIn ? podLists.subscriptions.filter((row) => row.on).length : moderationLists.length) },
     { id: "mutes", icon: "user", label: "Muted accounts", hint: "Still there, just never in front of you. They are not told.", count: String(podMutes.signedIn ? podMutes.count : mutedAccounts.length) },

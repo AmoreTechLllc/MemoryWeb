@@ -272,7 +272,10 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [dismissedLink, setDismissedLink] = useState("");
   const [linkAuthors, setLinkAuthors] = useState<{ name: string; handle: string }[]>([]);
   const [authorEditorOpen, setAuthorEditorOpen] = useState(false);
-  const replyDefault = useStoredSetting("paper-reply-default", "Anyone");
+  // Not a real post's default until posts can limit who replies: one chosen earlier would hold back every post.
+  const storedReplyDefault = useStoredSetting("paper-reply-default", "Anyone");
+  const { session, profile } = useCurrentProfile();
+  const replyDefault = session ? "Anyone" : storedReplyDefault;
   const [canReply, setCanReply] = useState(replyDefault);
   const [lastReplyDefault, setLastReplyDefault] = useState(replyDefault);
   if (replyDefault !== lastReplyDefault) {
@@ -593,7 +596,6 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       restoreCaretOffset(editor, caretOffset);
     }
   }, [text, formatRanges, caretOffset, activeFormat]);
-  const { session, profile } = useCurrentProfile();
   const myName = session ? currentProfileName(profile, session) : "You";
   const myHandle = session ? currentProfileHandle(profile, session) : "";
   const myAvatar = actorImageUrl(profile?.icon);
