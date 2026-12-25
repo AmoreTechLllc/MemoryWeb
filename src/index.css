@@ -383,13 +383,13 @@ body {
   }
 
   .app-shell-wide .app-tabbar {
-    left: calc(280px + (100vw - 280px) / 2);
+    left: calc(280px + (100% - 280px) / 2);
   }
 
   .app-shell-wide .app-compose-fab-anchor {
     left: 280px;
     right: auto;
-    width: calc(100vw - 280px);
+    width: calc(100% - 280px);
     max-width: none;
   }
 
@@ -397,15 +397,15 @@ body {
   .app-shell-wide .app-compose-fab-anchor {
     left: 280px;
     right: auto;
-    width: calc(100vw - 280px);
+    width: calc(100% - 280px);
     max-width: none;
     margin-inline: 0;
   }
 
   body:has(.app-shell-wide) .app-story-frame {
-    width: min(calc(100vw - 280px), 480px);
+    width: min(calc(100% - 280px), 480px);
     max-width: none;
-    margin-left: calc(280px + (100vw - 280px - min(calc(100vw - 280px), 480px)) / 2);
+    margin-left: calc(280px + (100% - 280px - min(calc(100% - 280px), 480px)) / 2);
   }
 }
 
@@ -458,6 +458,84 @@ body {
     height: 100lvh;
     min-height: 100lvh;
   }
+}
+
+/* iPhone Duo's side strip (lib/sideRail.ts). The transform makes the body what fixed elements are placed in, so
+   pages, sheets and full-screen media all stop at the strip. */
+html[data-rail] body {
+  width: calc(100% - var(--rail-width));
+  overflow: visible !important;
+  transform: translateZ(0);
+}
+
+html[data-rail="left"] body {
+  margin-left: var(--rail-width);
+}
+
+/* A closed menu waits off to the side, which would be over a strip on the left. */
+html[data-rail] .app-drawer {
+  overflow: hidden;
+}
+
+.app-rail {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  z-index: 5100;
+  display: flex;
+  width: var(--rail-width);
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  /* Clear of the camera, clock and battery, also while a Live Activity makes the camera area longer. */
+  padding: 226px 0 16px;
+  background: var(--bg);
+  box-shadow: inset 1px 0 0 var(--rule);
+}
+
+html[data-rail="left"] .app-rail {
+  right: 100%;
+  left: auto;
+  box-shadow: inset -1px 0 0 var(--rule);
+}
+
+.app-rail-tabs {
+  display: flex;
+  width: 100%;
+  min-height: 0;
+  flex: 0 1 314px;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.app-rail-item {
+  height: 44px;
+}
+
+/* Closed and held sideways */
+@media (max-height: 560px) {
+  .app-rail {
+    gap: 6px;
+    padding: 176px 0 8px;
+  }
+
+  .app-rail-tabs {
+    flex-basis: 224px;
+  }
+
+  .app-rail-item {
+    width: 36px;
+    height: 34px;
+  }
+}
+
+/* The strip isn't dimmed by what opens over the page, so its buttons wait until that is closed. */
+body:has([aria-modal="true"], .app-story-frame, > .fixed.inset-0) .app-rail > *,
+.app-shell:not(.app-shell-wide, .app-shell-book):has(.app-drawer[aria-hidden="false"]) .app-rail > * {
+  pointer-events: none;
+  opacity: 0.4;
 }
 
 /* Inline ||spoilers|| (design: Post.dc.html runs): hidden as an ink bar, open with a light accent wash. */

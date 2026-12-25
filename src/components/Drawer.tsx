@@ -4,6 +4,7 @@ import Icon from "./ui/Icon";
 import type { TabId } from "./TabBar";
 import { designAvatar } from "../lib/designAssets";
 import { backToRoot } from "../lib/nav";
+import { useSideRail } from "../lib/sideRail";
 import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
@@ -52,6 +53,7 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
   const ios = getPlatform() === "ios";
   const standalone = window.matchMedia("(display-mode: standalone)").matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const rail = useSideRail();
   const compactBrowser = !standalone && window.innerHeight < 780;
   const keepClipsPlaying = useSettingEnabled("clip-pip", true);
   const currentPath = f7.views.main?.router?.currentRoute?.path ?? "/";
@@ -119,7 +121,7 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div aria-hidden="true" className="shrink-0" style={{ height: standalone ? (ios ? 50 : 34) : 0 }} />
+        <div aria-hidden="true" className="shrink-0" style={{ height: rail ? 14 : standalone ? (ios ? 50 : 34) : 0 }} />
         <div className={`shrink-0 px-[18px] ${compactBrowser ? "pb-[10px] pt-[2px]" : "pb-[15px] pt-[6px]"}`}>
           <div className="flex items-start justify-between">
             <Avatar name={accountName} src={accountAvatar} size={54} />

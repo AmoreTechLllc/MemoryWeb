@@ -11,6 +11,7 @@ import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memory
 import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
 import { clearApiSession, readApiSession } from "./lib/api/session";
 import { dropHere, startPush } from "./lib/push";
+import { useSideRail } from "./lib/sideRail";
 import routes from "./routes";
 
 const platform = getPlatform();
@@ -24,6 +25,7 @@ const f7params = {
 
 export default function App() {
   const [drawer, setDrawer] = useState(false);
+  const rail = useSideRail();
   const [bookLayout, setBookLayout] = useState(
     () => window.matchMedia("(horizontal-viewport-segments: 2)").matches,
   );
@@ -174,9 +176,10 @@ export default function App() {
               url="/profile/"
               onTabShow={() => setTab("profile")}
             />
-            {!wideLayout && <TabBar platform={platform} active={tab} />}
+            {!wideLayout && !rail && <TabBar platform={platform} active={tab} />}
             </Views>
             <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} onSignOut={handleSignOut} activeTab={tab} />
+            {rail && onboarded && <TabBar platform={platform} active={tab} rail={rail} />}
           </div>
           {onboarded && memoryApproval.url && <MemoryAppApprovalBanner url={memoryApproval.url} onDismiss={memoryApproval.dismiss} />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
