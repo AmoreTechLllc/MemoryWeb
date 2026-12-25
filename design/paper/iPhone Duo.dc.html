@@ -103,14 +103,14 @@
     <div style="display:flex;flex-direction:column;gap:10px;padding:20px 22px;border-radius:16px;background:#fffefb;border:1px solid #ddd8ce">
       <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;text-transform:uppercase;color:#9a4a2c">Fixed</span>
       <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.45;text-wrap:pretty">
-        <span>Dynamic Island and Live Activities were hidden on Duo. They now sit at the top of the rail, grow downward when a Live Activity starts, and expand on tap.</span>
+        <span>The camera is a circle at the top of the rail, as on the device. A Live Activity stretches it downward into the Dynamic Island, which expands on tap.</span>
         <span>Thread, chat, pushed pages, sheets and compose slid under the rail on the outer display and in Split View. They now stop at the rail.</span>
         <span>Picture-in-picture could park under the rail. It now stays clear of it.</span>
         <span>Link peek on the outer display moves its controls into its own vertical bar.</span>
         <span>Pose and inner-layout pickers added to the Paper iOS v3 toolbar, next to Device.</span>
         <span>The frame label read "(iPad)" on Duo.</span>
         <span>Onboarding stops at the rail, and the rail hides tabs and compose until it's finished.</span>
-        <span>Lock Screen and Home Screen get the Duo status column (island, clock, Wi-Fi, battery) on the right edge instead of an iPad top bar.</span>
+        <span>Lock Screen and Home Screen get the Duo status column (camera, clock, Wi-Fi, battery) on the right edge instead of an iPad top bar.</span>
         <span>Tabletop pose added (1h), also in the toolbar's Pose picker.</span>
         <span>Keyboard in compose on the outer display: checked. It follows the compose sheet, which now stops at the rail.</span>
       </div>
@@ -190,8 +190,8 @@ class Component extends DCLogic {
     const sc = this.state.screen;
     const q = sc === 'profile' ? '&tab=profile' : sc === 'groups' ? '&tab=groups' : sc === 'thread' ? '&screen=thread' : sc === 'peek' ? '&screen=peek' : '';
     const F = [
-      ['1a', 'Closed, outer display', '466 × 678 pt. Tab bar, compose, status and Dynamic Island in the right rail; the timeline gets the full height.', 'closed', '', [466, 678]],
-      ['1i', 'Closed \u00b7 floating compose', '466 \u00d7 678 pt. Tabs, status and Dynamic Island in the right rail; compose floats over the timeline, bottom right, clear of the rail. Alternative; 1a is the default.', 'closed', '', [466, 678], 'float'],
+      ['1a', 'Closed, outer display', '466 × 678 pt. Tab bar, compose, status and camera in the right rail; the timeline gets the full height.', 'closed', '', [466, 678]],
+      ['1i', 'Closed \u00b7 floating compose', '466 \u00d7 678 pt. Tabs, status and camera in the right rail; compose floats over the timeline, bottom right, clear of the rail. Alternative; 1a is the default.', 'closed', '', [466, 678], 'float'],
       ['1b', 'Open landscape · sidebar', 'Tab bar becomes a sidebar, as Apple suggests for information-dense apps. Status and compose sit in a slim right rail.', 'openL', 'sidebar', [951, 669]],
       ['1c', 'Open landscape · timeline + thread', 'Split view: the timeline on the left, the selected post\u2019s thread on the right. Tabs in the right rail.', 'openL', 'split', [951, 669]],
       ['1d', 'Open landscape · two columns', 'The timeline reflows into two columns on the wide inner display. Tabs in the right rail.', 'openL', 'twocol', [951, 669]],
@@ -222,7 +222,7 @@ class Component extends DCLogic {
     const Q5 = { groups: '&tab=groups', home: '', thread: '&screen=thread', settings: '&tab=settings', chat: '&tab=messages', activity: '&tab=activity', compose: '&screen=compose', onb: '&screen=onb', profile: '&tab=profile' }[s5] || '';
     const F5 = [
       ['5a', 'Closed, portrait', '466 \u00d7 678 pt. Default: compose in the rail.', 'closed', '', [466, 678]],
-      ['5b', 'Closed, landscape', '678 \u00d7 466 pt. Still compact width; tabs, status and island in the rail.', 'closedL', '', [678, 466]],
+      ['5b', 'Closed, landscape', '678 \u00d7 466 pt. Still compact width; tabs in the rail, with the camera at its bottom end.', 'closedL', '', [678, 466]],
       ['5c', 'Open landscape \u00b7 sidebar', 'Option A for the default open layout. Tabs and compose in the right rail, as on the outer display; the sidebar keeps the rest of Paper\u2019s destinations.', 'openL', 'sidebar', [951, 669]],
       ['5d', 'Open landscape \u00b7 timeline + thread', 'Option B. Timeline pane 44% wide, thread beside it.', 'openL', 'split', [951, 669]],
       ['5g', 'Open landscape \u00b7 timeline + thread, after Back', 'Option B once Back is tapped in the thread pane: the selection clears and the pane waits for the next post. The tabs stay in the rail.', 'openL', 'split', [951, 669], '&sel=none'],

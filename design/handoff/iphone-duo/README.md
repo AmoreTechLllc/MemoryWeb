@@ -22,18 +22,20 @@ Open `iPhone Duo.dc.html` in a browser to see every pose live. Open `Paper iOS v
 | Tabletop (partially folded) | 669 × 951 | Horizontal; fold 26 tall at y = 475.5 |
 | Split View, Paper on the left half | 471 × 669 | **Left** rail (controls move to the app's outer edge) |
 
+Camera, clock and inset figures are the frames iOS 27.1 reports in the simulator ([safearea.info](https://safearea.info/iphone-duo)); they match screenshots from a real iPhone Duo in closed portrait. Read them from the system rather than hard-coding them.
+
 ## Screens / views
 
 ### Right rail (all rail poses)
 - 84 pt wide: the strip iOS reserves for the camera, clock and battery. 84 is a published measurement, so take it from the system (`safeAreaInsets` / `ReservedRegion`) and never hard-code it. An earlier version of this design drew 60 pt, which left Activity and Post partly under the clock on the device. Full height, background `var(--bg)`, 0.5 px separator on its inner edge (`var(--sep)`).
 - Order from top to bottom (HIG: navigation first, then prominent actions, then the tab bar):
-  1. Dynamic Island slot (outer display only). 30 × 74, grows to 30 × 118 while a Live Activity runs (portrait only; in closed landscape it stays at 74 so the tabs fit). Tap to expand to 378 × 172, radius 40.
-  2. Status: time (13 pt semibold) above the battery glyph. On the inner display the system's block is 108 pt tall, so the first control starts at 108 pt or lower.
+  1. Camera (outer display only): a **circle**, 37 pt across, centred 48 pt from the top and from the rail's outer edge (frame 399.67, 29.33). It is hardware, so it never changes shape; only a Live Activity stretches the black area downward from it into the Dynamic Island (drawn here as 37 × 81, a stand-in, since Apple publishes no Duo size; `?live=1` shows it). Tap to expand to 378 × 172, radius 40. In closed landscape the camera is at the **bottom** of the rail (frame 611.67, 399.67) and the system keeps 82 pt there. The other rotation puts the rail and camera at the left, camera at the top; it isn't drawn.
+  2. Status: time (15 pt semibold), then the battery ring with Wi-Fi inside and signal dots below, both centred under the camera. The system's block, camera included, is 174 pt tall closed and 124 pt open; the first control starts below it. Closed landscape and the left half of Split View have no clock in the rail. Closed landscape is inferred from the 82 pt the system keeps, so confirm it on a device.
   3. **Back** (only when a page is pushed at compact width): 44 pt circle, `var(--fill)` background, `chevron_left` at 20 pt.
   4. **Compose** (default placement): 44 pt circle, `var(--fabBg)` background, `var(--fabInk)` glyph, `square_pencil` at 19 pt, 0.5 px `var(--glassEdge)` border. In closed landscape, compose moves to overflow while Back is shown, so all tabs stay visible.
   5. Flexible spacer.
   6. Tabs: Home, Groups, Clips, Feeds, Chat, then the Profile avatar. 44 pt circles (40 pt in closed landscape). Selected: `var(--fill)` background, `var(--accentInk)` glyph. Unselected: transparent, `var(--ink2)`.
-- Gap between items: 10 pt (6 pt in closed landscape). Padding: 10 pt top in closed portrait, 14 pt top otherwise, 14 pt bottom (8 / 8 in closed landscape).
+- Gap between items: 10 pt (6 pt in closed landscape). Items are centred 48 pt from the display's edge, in line with the camera, as in Apple's bars: 12 pt outer padding on the rail. Bottom padding 14 pt; in closed landscape 12 pt top and 82 pt bottom, clear of the camera.
 - Alternative (not default): floating compose (frame 1i), 16 pt from the rail's inner edge and 16 pt from the bottom.
 
 ### Timeline (Home)
@@ -59,7 +61,7 @@ Reading stays above the fold. The thread pane, tab bar and compose move to the l
 Paper sits at compact width on the left half (471 pt). Rail on the left edge, and it hides when the user scrolls down. Safari keeps its own rail on the right.
 
 ### Outer display overlays
-Thread, chat, pushed pages, sheets, compose, stories, news pages, Clips and the clip camera stop at the rail and never slide under it, in every rail pose (inner display and Split View too). Compose draws no status bar of its own beside the rail. A link peek pulled to full height starts its controls below the camera and clock. Picture-in-picture stays clear of the rail. Link peek on the outer display moves its actions into its own vertical bar.
+Thread, chat, pushed pages, sheets, compose, stories, news pages, Clips and the clip camera stop at the rail and never slide under it, in every rail pose (inner display and Split View too). Compose draws no status bar of its own beside the rail. A link peek pulled to full height starts its controls below the camera and clock. Picture-in-picture stays clear of the rail. Link peek on the outer display in portrait moves its actions into its own vertical bar; in closed landscape it keeps its horizontal controls, because the camera sits at the bottom of the rail.
 
 ### Screens covered (Turn 5 switcher)
 Home, Thread, Compose, Chat, Activity, Settings, Profile and Onboarding. On Duo, onboarding uses Paper's **in-app** onboarding, which stops at the rail and hides the tabs and compose until it finishes. *Onboarding Guided* (the default onboarding on other devices) has no Duo layout yet.

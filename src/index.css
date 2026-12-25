@@ -489,8 +489,8 @@ html[data-rail] .app-drawer {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  /* Clear of the camera, clock and battery, also while a Live Activity makes the camera area longer. */
-  padding: 226px 0 16px;
+  /* In line with the camera, 48px from the display's edge. Clear of it, the clock and battery, also while a Live Activity makes the camera area longer. */
+  padding: 226px 12px 16px 0;
   background: var(--bg);
   box-shadow: inset 1px 0 0 var(--rule);
 }
@@ -498,6 +498,8 @@ html[data-rail] .app-drawer {
 html[data-rail="left"] .app-rail {
   right: 100%;
   left: auto;
+  padding-right: 0;
+  padding-left: 12px;
   box-shadow: inset -1px 0 0 var(--rule);
 }
 
@@ -514,20 +516,22 @@ html[data-rail="left"] .app-rail {
   height: 44px;
 }
 
-/* Closed and held sideways */
+/* Closed and held sideways: no clock in the strip, and the camera is at its bottom end, or at its top end when
+   the strip is on the left. iOS reserves 82px around it. */
 @media (max-height: 560px) {
   .app-rail {
     gap: 6px;
-    padding: 176px 0 8px;
+    padding-top: 12px;
+    padding-bottom: 88px;
+  }
+
+  html[data-rail="left"] .app-rail {
+    padding-top: 88px;
+    padding-bottom: 12px;
   }
 
   .app-rail-tabs {
-    flex-basis: 224px;
-  }
-
-  .app-rail-item {
-    width: 36px;
-    height: 34px;
+    flex-basis: 290px;
   }
 }
 
