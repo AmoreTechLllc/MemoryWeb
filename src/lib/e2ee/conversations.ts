@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { accountStreamLive, onAccountChange } from "../api/accountStream";
 import { MemoryApiRequestError } from "../api/client";
 import { readApiSession, subscribeToSession } from "../api/session";
 import { wipe } from "./bytes";
@@ -8,7 +9,8 @@ import { recoveryKeyId } from "./keys";
 
 /**
  * The signed-in account's encrypted conversations for the Chat screen: the history vault read once, then kept up to
- * date from the account's messages collection while Chat is open. Each change is written back to the vault, so the
+ * date from the account's messages collection while Chat is open: at once when the account's live stream says so, and
+ * on a timer besides. Each change is written back to the vault, so the
  * account's other devices show the same thing.
  */
 
@@ -19,6 +21,8 @@ export type ChatScreenState =
   | { status: "ready"; conversations: ChatConversation[]; self: string };
 
 const SYNC_EVERY_MS = 15_000;
+/** While the account's live stream says when to sync, this is only in case a word of it got lost. */
+const SYNC_WHEN_LIVE_MS = 60_000;
 const AS = "https://www.w3.org/ns/activitystreams";
 
 type Session = {
@@ -34,6 +38,10 @@ let state: ChatScreenState = { status: "loading" };
 let session: Session | null = null;
 let starting: Promise<void> | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
+let offLive: (() => void) | null = null;
+let syncedAt = 0;
+let ticking: Promise<void> | null = null;
+let tickAgain = false;
 let users = 0;
 const listeners = new Set<() => void>();
 
@@ -134,11 +142,30 @@ async function flush(s: Session) {
   }
 }
 
-async function tick() {
+/** One at a time: a change that comes in while a sync runs gets one more after it. */
+function tick(): Promise<void> {
+  if (ticking) {
+    tickAgain = true;
+    return ticking;
+  }
+  ticking = (async () => {
+    do {
+      tickAgain = false;
+      await syncOnce();
+    } while (tickAgain);
+  })().finally(() => {
+    ticking = null;
+  });
+  return ticking;
+}
+
+async function syncOnce() {
   const s = session;
   if (!s) return;
   try {
+    const askedAt = Date.now();
     await s.chat.sync();
+    syncedAt = askedAt;
     // A conversation another of the account's devices left or declined is gone here too.
     for (const g of s.chat.groupList()) if (s.conversations.get(g.groupId)?.closed) await s.chat.forget(g.groupId);
     await s.chat.addOwnClients();
@@ -181,8 +208,6 @@ function stop() {
   session?.off();
   session = null;
   starting = null;
-  if (timer) clearInterval(timer);
-  timer = null;
 }
 
 function ensure() {
@@ -209,7 +234,12 @@ export function useChatConversations(): ChatScreenState {
   useEffect(() => {
     users++;
     ensure();
-    if (!timer) timer = setInterval(() => void tick(), SYNC_EVERY_MS);
+    if (!timer) {
+      timer = setInterval(() => {
+        if (!accountStreamLive() || Date.now() - syncedAt >= SYNC_WHEN_LIVE_MS) void tick();
+      }, SYNC_EVERY_MS);
+    }
+    offLive ??= onAccountChange("chat", () => void tick());
     const offSession = subscribeToSession(() => refreshChat());
     return () => {
       offSession();
@@ -217,6 +247,8 @@ export function useChatConversations(): ChatScreenState {
       if (users <= 0 && timer) {
         clearInterval(timer);
         timer = null;
+        offLive?.();
+        offLive = null;
       }
     };
   }, []);
