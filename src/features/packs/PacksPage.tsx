@@ -9,7 +9,9 @@ import { go, goBack } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { followAccount } from "../../lib/api/accounts";
+import { isFeedUri } from "../../lib/api/feeds";
 import { savedFeedType } from "../../lib/api/savedFeeds";
+import { PackFeed } from "../feeds/FeedParts";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import {
   feedLabel,
@@ -247,8 +249,12 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
             const canPin = savedFeedType(feed) !== null;
             return (
               <article key={feed} className="flex items-center gap-3 border-b border-hair bg-surface px-5 py-3.5">
-                <span className="grid h-10.5 w-10.5 flex-none place-items-center rounded-[11px] border border-rule bg-chip text-ink2"><Icon name="rss" size={18} /></span>
-                <p className="min-w-0 flex-1 truncate text-[14px] font-semibold capitalize">{feedLabel(feed)}</p>
+                {isFeedUri(feed)
+                  ? <PackFeed uri={feed} fallback={feedLabel(feed)} />
+                  : <>
+                    <span className="grid h-10.5 w-10.5 flex-none place-items-center rounded-[11px] border border-rule bg-chip text-ink2"><Icon name="rss" size={18} /></span>
+                    <p className="min-w-0 flex-1 truncate text-[14px] font-semibold capitalize">{feedLabel(feed)}</p>
+                  </>}
                 {canPin && (
                   <button type="button" aria-pressed={isPinned} disabled={pinPending.includes(feed)} onClick={() => void togglePin(feed, !isPinned)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-60 ${isPinned ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>
                     <Icon name="push-pin" size={13} />{isPinned ? "Unpin" : "Pin"}
