@@ -1,0 +1,143 @@
+import { apiRequest, MemoryApiRequestError } from "./client";
+import type { ExploreCategory } from "./explore";
+import { FEED_PAGE_SIZE, requestPosts, sessionGeneration, toPosts } from "./feed";
+import { isHttpUrl } from "../sanitizeHtml";
+import type { Post } from "./types";
+
+/** A custom feed someone made: today on ATProto; "ap" is for ActivityPub once it has a standard for feeds. */
+export type CustomFeed = {
+  uri: string;
+  protocol: "at" | "ap";
+  /** "paper": served by Paper or by another app of its architecture. */
+  madeWith: "paper" | null;
+  name: string;
+  description: string | null;
+  avatarUrl: string | null;
+  creator: { did: string; handle: string | null; name: string | null; avatarUrl: string | null };
+  /** The host that runs it. */
+  service: string | null;
+  likes: number;
+  /** Different people who liked it in the last day; null when that isn't counted. */
+  likesToday: number | null;
+  category: ExploreCategory | null;
+  video: boolean;
+  /** It only works when it knows who reads. */
+  personal: boolean;
+  lastPostAt: string | null;
+};
+
+export type FeedsExplore = {
+  popular: CustomFeed[];
+  trending: CustomFeed[];
+  /** By the account's interests and hashtags. */
+  forYou: CustomFeed[];
+  fromFollows: CustomFeed[];
+  paper: CustomFeed[];
+  categories: { category: ExploreCategory; feeds: CustomFeed[] }[];
+};
+
+/** Code of the error that stands for a directory with nothing in it. */
+export const FEEDS_GATHERING = "FEEDS_GATHERING";
+
+const FEED_URI = /^at:\/\/did:[a-z]+:[A-Za-z0-9._:%-]+\/app\.bsky\.feed\.generator\/[A-Za-z0-9._:~-]+$/;
+export const isFeedUri = (uri: string) => FEED_URI.test(uri);
+
+/** Where a feed opens. */
+export const feedPath = (uri: string) => `/feed/?${new URLSearchParams({ uri })}`;
+
+const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+const number = (value: unknown) => (typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null);
+const picture = (value: unknown) => (isHttpUrl(value) ? value : null);
+
+/** A feed from the API, or null when it lacks what a row needs. */
+export function toFeed(value: unknown): CustomFeed | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  const creator = (raw.creator && typeof raw.creator === "object" ? raw.creator : {}) as Record<string, unknown>;
+  const uri = text(raw.uri);
+  const name = text(raw.name);
+  const did = text(creator.did);
+  if (!uri || !name || !did) return null;
+  return {
+    uri,
+    protocol: raw.protocol === "ap" ? "ap" : "at",
+    madeWith: raw.madeWith === "paper" ? "paper" : null,
+    name,
+    description: text(raw.description),
+    avatarUrl: picture(raw.avatarUrl),
+    creator: { did, handle: text(creator.handle)?.replace(/^@/, "") ?? null, name: text(creator.name), avatarUrl: picture(creator.avatarUrl) },
+    service: text(raw.service),
+    likes: number(raw.likes) ?? 0,
+    likesToday: number(raw.likesToday),
+    category: text(raw.category) as ExploreCategory | null,
+    video: raw.video === true,
+    personal: raw.personal === true,
+    lastPostAt: text(raw.lastPostAt),
+  };
+}
+
+const feedsIn = (value: unknown): CustomFeed[] =>
+  (Array.isArray(value) ? value : []).map(toFeed).filter((feed): feed is CustomFeed => feed !== null);
+
+/** What the Feeds page offers. Fails with FEEDS_GATHERING while there is nothing, so that answer isn't kept. */
+export async function fetchFeedsExplore(): Promise<FeedsExplore> {
+  const data = (await apiRequest<{ data?: Record<string, unknown> }>("feeds/explore")).data ?? {};
+  const found: FeedsExplore = {
+    popular: feedsIn(data.popular),
+    trending: feedsIn(data.trending),
+    forYou: feedsIn(data.forYou),
+    fromFollows: feedsIn(data.fromFollows),
+    paper: feedsIn(data.paper),
+    categories: (Array.isArray(data.categories) ? data.categories : []).flatMap((entry: { category?: unknown; feeds?: unknown } | null) => {
+      const feeds = feedsIn(entry?.feeds);
+      return typeof entry?.category === "string" && feeds.length ? [{ category: entry.category as ExploreCategory, feeds }] : [];
+    }),
+  };
+  if (!found.popular.length && !found.paper.length && !found.categories.length) {
+    throw new MemoryApiRequestError("No feeds to show yet. Paper may still be gathering them.", 503, FEEDS_GATHERING);
+  }
+  return found;
+}
+
+export async function searchFeeds(q: string, cursor: string | null = null, signal?: AbortSignal): Promise<{ feeds: CustomFeed[]; nextCursor: string | null }> {
+  const query = new URLSearchParams({ q, ...(cursor ? { cursor } : {}) });
+  const answer = await apiRequest<{ data?: unknown; nextCursor?: unknown }>(`feeds/search?${query}`, { signal });
+  return { feeds: feedsIn(answer.data), nextCursor: text(answer.nextCursor) };
+}
+
+const MOST_INFO = 50;
+
+/** What these feeds are, in the order asked; one that is gone is left out. */
+export async function fetchFeedInfo(uris: string[]): Promise<CustomFeed[]> {
+  const asked = [...new Set(uris.filter(isFeedUri))].slice(0, MOST_INFO);
+  if (!asked.length) return [];
+  const found = new Map(feedsIn((await apiRequest<{ data?: unknown }>(`feeds/info?${new URLSearchParams(asked.map((uri) => ["uri", uri]))}`)).data).map((feed) => [feed.uri, feed]));
+  return asked.flatMap((uri) => found.get(uri) ?? []);
+}
+
+/** sign-in: the feed gives nothing useful without knowing who reads. unavailable: its server didn't answer. */
+export type FeedStatus = "ok" | "sign-in" | "gone" | "unavailable";
+export type FeedPosts = { status: FeedStatus; posts: Post[]; nextCursor: string | null; /** Posts still on their way to Memory. */ arriving: number };
+
+const STATUSES: ReadonlySet<unknown> = new Set<FeedStatus>(["ok", "sign-in", "gone", "unavailable"]);
+
+/** One page of a feed, in the feed's own order. `personal` tells the feed's operator which account reads it. */
+export async function fetchFeedPosts(uri: string, personal: boolean, cursor?: string): Promise<FeedPosts> {
+  const query = new URLSearchParams({ uri, limit: String(FEED_PAGE_SIZE), ...(cursor ? { cursor } : {}), ...(personal ? { personal: "1" } : {}) });
+  const askedIn = sessionGeneration();
+  const answer = (await requestPosts(`feeds/posts?${query}`)) as Record<string, unknown> | null;
+  const items = Array.isArray(answer?.items) ? answer.items : [];
+  return {
+    status: STATUSES.has(answer?.status) ? (answer!.status as FeedStatus) : "unavailable",
+    posts: toPosts(items, askedIn).filter((post): post is Post => post !== null),
+    nextCursor: answer?.hasMore === true ? text(answer.nextCursor) : null,
+    arriving: number(answer?.arriving) ?? 0,
+  };
+}
+
+/** What the Feeds screens keep: the key each is kept under and how it is loaded. */
+export const feedLoads = {
+  explore: () => ({ key: "feeds", load: fetchFeedsExplore }),
+  info: (uris: string[]) => ({ key: `feed-info:${uris.join(" ")}`, load: () => fetchFeedInfo(uris) }),
+  posts: (uri: string, personal: boolean) => ({ key: `feed:${personal ? "me:" : ""}${uri}`, load: () => fetchFeedPosts(uri, personal) }),
+};
