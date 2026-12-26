@@ -1,3 +1,4 @@
+import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Avatar from "../../components/ui/Avatar";
@@ -355,7 +356,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
             <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold tracking-[-0.01em]">{row.name}</span><span className="block text-[12.5px] text-ink2">{meta}</span>{row.description && <span className="mt-[3px] block text-[13.5px] leading-[1.4]">{row.description}</span>}</span>
           </>;
           const style = "flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px] text-left";
-          return activeTab === "Starter Packs" ? <button key={row.uri} type="button" onClick={() => go(packPath(row.uri))} className={style}>{body}</button> : <div key={row.uri} className={style}>{body}</div>;
+          return activeTab === "Starter Packs" ? <button key={row.uri} type="button" onClick={() => go(packPath(row.uri))} className={style}>{body}</button> : activeTab === "Feeds" && isFeedUri(row.uri) ? <button key={row.uri} type="button" onClick={() => go(feedPath(row.uri))} className={style}>{body}</button> : <div key={row.uri} className={style}>{body}</div>;
         })}
         {!collection.items.length && <p role="status" className="px-5 py-8 text-center text-[13.5px] text-ink2">{collection.loading ? "Loading…" : collection.failed ? "These couldn’t be loaded. Try again in a moment." : collectionTab.empty}</p>}
       </div>}

@@ -28,6 +28,7 @@ import { setAlert } from "../../lib/api/alerts";
 import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
+import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { savedFeedType } from "../../lib/api/savedFeeds";
 import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
@@ -500,7 +501,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
               <button key={row.uri} type="button" onClick={() => go(packPath(row.uri))} className="flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px]">{body}</button>
             ) : (
               <div key={row.uri} className="flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px]">
-                {body}
+                {tab === "Feeds" && isFeedUri(row.uri) ? <button type="button" onClick={() => go(feedPath(row.uri))} className="flex min-w-0 flex-1 items-start gap-[13px]">{body}</button> : body}
                 {canPin && (
                   <button type="button" aria-pressed={isPinned} disabled={pinPending.includes(row.uri)} onClick={() => void togglePin(row.uri, !isPinned)} className={`flex shrink-0 items-center gap-1.5 self-center rounded-full border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-60 ${isPinned ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>
                     <Icon name="push-pin" size={13} />{isPinned ? "Unpin" : "Pin"}
