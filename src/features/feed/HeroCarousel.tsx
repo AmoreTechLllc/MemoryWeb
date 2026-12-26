@@ -1,9 +1,12 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Icon from "../../components/ui/Icon";
 import Avatar from "../../components/ui/Avatar";
-import type { HeroStory } from "../../lib/api/types";
+import type { HeroKind, HeroSlide, LinkCard } from "../../lib/api/types";
 import { designAvatar } from "../../lib/designAssets";
 import { useActivityBadge } from "../../lib/api/activity";
+import { useSettingEnabled } from "../../lib/settings";
+import { useEpisode } from "./useEpisode";
 
 type GlassButtonProps = {
   icon: string;
@@ -30,29 +33,75 @@ function GlassButton({ icon, label, badge, onClick }: GlassButtonProps) {
   );
 }
 
+/** What each kind is called on its slide; a post has its badge, if any. */
+const KINDS: Record<Exclude<HeroKind, "post">, { icon: string; label: string }> = {
+  article: { icon: "book-open-text", label: "Article" },
+  link: { icon: "link", label: "Link" },
+  video: { icon: "play-circle", label: "Video" },
+  podcast: { icon: "headphones", label: "Podcast" },
+};
+
+/** YouTube's stills are 4:3 with black bars above and below the picture: this much larger, the bars are cut off. */
+const zoomOf = (src: string) => (/^https:\/\/i\d?\.ytimg\.com\/.*\/(?:hq|sd)?default\.jpg/.test(src) ? 4 / 3 : 1);
+
+/** A slide's picture; without it the carousel's own colour shows. */
+function SlideImage({ src, className, style, onSize }: { src: string; className: string; style?: React.CSSProperties; onSize?: (width: number, height: number) => void }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (failed === src) return null;
+  return (
+    <img
+      src={src}
+      alt=""
+      draggable={false}
+      referrerPolicy="no-referrer"
+      onLoad={(event) => onSize?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
+      onError={() => setFailed(src)}
+      className={className}
+      style={style}
+    />
+  );
+}
+
 type HeroCarouselProps = {
-  items: HeroStory[];
+  /** Null while they load. */
+  items: HeroSlide[] | null;
+  /** Changes when the slides were replaced, which starts again at the first. */
+  revision?: number;
   radius: number;
   onMenu: () => void;
   onBell: () => void;
   onSearch: () => void;
-  onOpen?: (story: HeroStory) => void;
+  /** Opens the post behind a slide. */
+  onOpen: (slide: HeroSlide) => void;
+  /** An episode started or stopped: the slides should stay as they are while it plays. */
+  onPlaying?: (playing: boolean) => void;
 };
 
 export default function HeroCarousel({
-  items,
+  items: given,
+  revision = 0,
   radius,
   onMenu,
   onBell,
   onSearch,
   onOpen,
+  onPlaying,
 }: HeroCarouselProps) {
+  const items = given ?? [];
   const activityBadge = useActivityBadge();
+  const readerLinks = useSettingEnabled("reader-links");
+  const [reading, setReading] = useState<LinkCard | null>(null);
   const [index, setIndex] = useState(0);
   const [peek, setPeek] = useState(0);
+  /** Pictures too small to fill a slide, such as a site's logo: shown at their size, as a show's artwork is. */
+  const [small, setSmall] = useState<ReadonlySet<string>>(() => new Set());
   const drag = useRef<{ x: number; dx: number } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const moved = useRef(0);
+  const episode = useEpisode(items);
+
+  useEffect(() => { onPlaying?.(episode.playing !== null); }, [episode.playing, onPlaying]);
+  useEffect(() => { scroller.current?.scrollTo({ left: 0 }); }, [revision]);
 
   const finishDrag = () => {
     moved.current = Math.abs(drag.current?.dx ?? 0);
@@ -60,11 +109,25 @@ export default function HeroCarousel({
     setPeek(0);
   };
 
+  /** A tap opens the slide's page, the way a post's link card does, or its post. A drag or swipe opens nothing. */
+  const open = (event: React.MouseEvent, slide: HeroSlide) => {
+    // From the keyboard there is no drag before it (detail 0).
+    if (event.detail > 0 && moved.current >= 7) return event.preventDefault();
+    if (!slide.link) return onOpen(slide);
+    if (!readerLinks) return;
+    event.preventDefault();
+    setReading(slide.link);
+  };
+
+  const closed = given !== null && items.length === 0;
+
   return (
     <div
-      className="home-hero relative isolate z-[2] h-[500px] shrink-0 overflow-hidden bg-[#57655d] shadow-[0_12px_30px_rgba(12,10,8,.22)]"
-      style={{ borderRadius: `0 0 ${radius}px ${radius}px` }}
+      className={`${closed ? "" : "home-hero h-[500px]"} relative isolate z-[2] shrink-0 overflow-hidden bg-[#57655d] shadow-[0_12px_30px_rgba(12,10,8,.22)]`}
+      style={{ borderRadius: `0 0 ${radius}px ${radius}px`, ...(closed ? { height: `calc(env(safe-area-inset-top) + ${62 + radius / 2}px)` } : {}) }}
+      aria-busy={given === null}
     >
+      {given === null && <div className="absolute inset-0 animate-pulse bg-black/15 motion-reduce:animate-none" />}
       {/* Slides */}
       <div
         ref={scroller}
@@ -86,86 +149,112 @@ export default function HeroCarousel({
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
       >
-        {items.map((h) => (
-          <div
-            key={h.id}
-            role="link"
-            tabIndex={0}
-            aria-label={h.title}
-            onClick={() => {
-              // A normal click opens the story. A drag or swipe does not.
-              if (moved.current < 7) onOpen?.(h);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") onOpen?.(h);
-            }}
-            className="relative flex h-full w-full flex-none cursor-pointer snap-start flex-col justify-end overflow-hidden"
-          >
-            <div
-              className="absolute bg-cover bg-center"
-              style={{
-                inset: "-24px -30px",
-                backgroundImage: `url(${h.image})`,
-                transform: `translateX(${peek * 0.5}px) scale(${1 + Math.abs(peek) / 900})`,
-                transition: peek
-                  ? "none"
-                  : "transform .45s cubic-bezier(.32,.72,0,1)",
-              }}
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.3) 42%, rgba(0,0,0,0) 68%)",
-              }}
-            />
-            <div className="relative flex flex-col gap-2.5 px-[22px] pb-[46px]">
-              {(h.publisher || h.badge || h.why) && (
-                <div className="flex items-center gap-2">
-                  {h.publisher && (
-                    <span className="inline-flex items-center gap-[5px] rounded-[6px] bg-white/[.94] px-[9px] py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[#14120f]">
-                      <Icon name="book-open-text" size={11} />
-                      {h.publisher}
-                    </span>
-                  )}
-                  {h.badge && (
-                    <span
-                      className={`rounded-[6px] px-[9px] py-1 font-mono text-[9px] font-semibold uppercase tracking-[0.09em] ${
-                        h.hot
-                          ? "bg-accent text-white"
-                          : "bg-white/[.92] text-[#14120f]"
-                      }`}
-                    >
-                      {h.badge}
-                    </span>
-                  )}
-                  {h.why && (
-                    <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-white/70">
-                      {h.why}
+        {items.map((h) => {
+          const kind = h.kind === "post" ? null : KINDS[h.kind];
+          const cover = "absolute inset-0 z-[1] cursor-pointer outline-none focus-visible:shadow-[inset_0_0_0_3px_#fff]";
+          const label = `${kind ? `${kind.label}: ` : ""}${h.title}`;
+          const artwork = h.kind === "podcast" || small.has(h.image);
+          const isPlaying = episode.playing === h.id;
+          return (
+            <article key={h.id} className="relative flex h-full w-full flex-none snap-start flex-col justify-end overflow-hidden">
+              <SlideImage
+                src={h.image}
+                onSize={(width, height) => {
+                  if (h.kind !== "video" && h.kind !== "podcast" && Math.min(width, height) < 320 && width < 600) setSmall((was) => new Set(was).add(h.image));
+                }}
+                className={`absolute -inset-x-[30px] -inset-y-6 h-[calc(100%+48px)] w-[calc(100%+60px)] max-w-none object-cover ${artwork ? "blur-2xl brightness-75" : ""}`}
+                style={{
+                  transform: `translateX(${peek * 0.5}px) scale(${zoomOf(h.image) * (1 + Math.abs(peek) / 900)})`,
+                  transition: peek
+                    ? "none"
+                    : "transform .45s cubic-bezier(.32,.72,0,1)",
+                }}
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.52) 40%, rgba(0,0,0,0) 74%, rgba(0,0,0,.28) 100%)",
+                }}
+              />
+              {h.link ? (
+                <a href={h.link.url} target="_blank" rel="noopener noreferrer" draggable={false} aria-label={label} onClick={(event) => open(event, h)} className={cover} />
+              ) : (
+                <button type="button" aria-label={label} onClick={(event) => open(event, h)} className={cover} />
+              )}
+              {/* A show's artwork, or a small picture, is shown whole with its colours behind it. A video says that it plays. */}
+              {(artwork || h.kind === "video") && (
+                <div className="relative mt-[calc(env(safe-area-inset-top)+64px)] flex min-h-0 flex-1 items-center justify-center pb-4">
+                  {artwork ? (
+                    <SlideImage src={h.image} className="h-full max-h-[190px] min-w-0 max-w-full rounded-[18px] object-contain shadow-[0_14px_34px_rgba(0,0,0,.45)]" />
+                  ) : (
+                    <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 pl-[3px] text-white">
+                      <Icon name="play" size={27} filled />
                     </span>
                   )}
                 </div>
               )}
-              <h2 className="font-serif text-[26px] font-semibold leading-[1.17] tracking-[-0.022em] text-white [text-shadow:0_1px_16px_rgba(0,0,0,.5)] [text-wrap:pretty]">
-                {h.title}
-              </h2>
-              <div className="flex items-center gap-2.5">
-                <Avatar
-                  name={h.who}
-                  src={designAvatar(h.who)}
-                  size={22}
-                  className="border-[1.5px] border-white/[.85]"
-                />
-                <span className="text-xs font-semibold text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,.5)]">
-                  {h.who}
-                </span>
-                <span className="font-mono text-[9px] uppercase tracking-[0.07em] text-white/70">
-                  {h.meta}
-                </span>
+              <div className="pointer-events-none relative z-[2] flex flex-col gap-2.5 px-[22px] pb-[46px]">
+                {(kind || h.badge || h.why) && (
+                  <div className="flex min-w-0 items-center gap-2">
+                    {kind && (
+                      <span className="inline-flex flex-none items-center gap-[5px] rounded-[6px] bg-white/[.94] px-[9px] py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-[#14120f]">
+                        <Icon name={kind.icon} size={12} />
+                        {kind.label}
+                      </span>
+                    )}
+                    {h.badge && (
+                      <span className="flex-none rounded-[6px] bg-accent px-[9px] py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-white">
+                        {h.badge}
+                      </span>
+                    )}
+                    {h.why && (
+                      <span className="truncate font-mono text-[11px] uppercase tracking-[0.036em] text-white/75">
+                        {h.why}
+                      </span>
+                    )}
+                  </div>
+                )}
+                <h2 className="line-clamp-4 font-serif text-[26px] font-semibold leading-[1.17] tracking-[-0.022em] text-white [overflow-wrap:anywhere] [text-shadow:0_1px_16px_rgba(0,0,0,.5)] [text-wrap:pretty]">
+                  {h.title}
+                </h2>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    aria-label={`Open the post by ${h.who}`}
+                    onClick={(event) => { if (event.detail === 0 || moved.current < 7) onOpen(h); }}
+                    className="pointer-events-auto flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left"
+                  >
+                    <Avatar
+                      name={h.who}
+                      src={h.avatar ?? (h.post ? undefined : designAvatar(h.who))}
+                      size={28}
+                      className="border-[1.5px] border-white/[.85]"
+                    />
+                    <span className="flex min-w-0 flex-col gap-px [text-shadow:0_1px_10px_rgba(0,0,0,.6)]">
+                      <span className="flex min-w-0 items-baseline gap-2">
+                        <span className="truncate text-xs font-semibold text-white/95">{h.who}</span>
+                        <span className="flex-none font-mono text-[11px] uppercase tracking-[0.032em] text-white/75">{h.meta}</span>
+                      </span>
+                      {h.handle && h.handle !== h.who && <span className="truncate font-mono text-[11px] font-medium text-white/75">{h.handle}</span>}
+                    </span>
+                  </button>
+                  {h.audio && (
+                    <button
+                      type="button"
+                      aria-label={isPlaying ? "Pause the episode" : "Play the episode"}
+                      aria-pressed={isPlaying}
+                      onClick={() => episode.toggle(h)}
+                      className="pointer-events-auto grid h-11 w-11 flex-none place-items-center rounded-full bg-[#fffefb] text-[#14120f] active:opacity-80"
+                    >
+                      <Icon name={isPlaying ? "pause" : "play"} size={20} filled />
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          </div>
-        ))}
+            </article>
+          );
+        })}
       </div>
 
       {/* Header on top of the photo */}
@@ -192,7 +281,7 @@ export default function HeroCarousel({
       </div>
 
       {/* Dots and counter */}
-      <div className="pointer-events-none absolute inset-x-[22px] bottom-[15px] flex items-center gap-[9px]">
+      {items.length > 0 && <div className="pointer-events-none absolute inset-x-[22px] bottom-[15px] flex items-center gap-[9px]">
         <div className="flex min-w-0 flex-1 gap-1 overflow-hidden">
           {items.map((h, i) => (
             <span
@@ -209,9 +298,10 @@ export default function HeroCarousel({
           ))}
         </div>
         <span className="flex-none font-mono text-[11px] tracking-[0.03em] text-white/80 [text-shadow:0_1px_8px_rgba(0,0,0,.6)]">
-          {index + 1} / {items.length}
+          {Math.min(index + 1, items.length)} / {items.length}
         </span>
-      </div>
+      </div>}
+      {reading && <LinkReaderSheet link={reading} onClose={() => setReading(null)} />}
     </div>
   );
 }

@@ -219,17 +219,29 @@ export type Post = ContentSafetyFields & {
 
 // ---- Home screen ----
 
-export type HeroStory = {
+export type HeroKind = 'post' | 'article' | 'link' | 'video' | 'podcast'
+
+/** One slide of the carousel at the top of Home. */
+export type HeroSlide = {
   id: string;
-  badge?: string;
-  publisher?: string;
-  postId?: string;
-  hot?: boolean;
+  kind: HeroKind;
+  /** Above the title: the site or show, a length, or why it is here. */
   why?: string;
+  badge?: string;
   title: string;
-  who: string;
-  meta: string;
   image: string;
+  /** Who posted it. */
+  who: string;
+  handle?: string;
+  avatar?: string;
+  meta: string;
+  /** The post behind it: a live one, or a sample one by its id. */
+  post?: Post;
+  postId?: string;
+  /** The page it leads to. Without one, the slide opens its post. */
+  link?: LinkCard;
+  /** An episode's sound file. */
+  audio?: string;
 };
 
 export type StoryKind = 'text' | 'image' | 'gif' | 'video'

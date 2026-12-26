@@ -50,14 +50,14 @@ export function attachVideo(element: HTMLVideoElement, src: string, on: { ready:
   };
 }
 
-let playing: HTMLVideoElement | null = null;
+let playing: HTMLMediaElement | null = null;
 
-/** One video plays at a time: the one that starts stops the one before it. */
-export function claimPlayback(element: HTMLVideoElement) {
+/** One video or episode plays at a time: the one that starts stops the one before it. */
+export function claimPlayback(element: HTMLMediaElement) {
   if (playing && playing !== element) playing.pause();
   playing = element;
 }
 
-export function releasePlayback(element: HTMLVideoElement) {
+export function releasePlayback(element: HTMLMediaElement) {
   if (playing === element) playing = null;
 }
