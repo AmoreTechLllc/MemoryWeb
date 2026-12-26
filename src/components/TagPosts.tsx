@@ -1,0 +1,85 @@
+import { useEffect, useState } from "react";
+import { fetchTagPage } from "../lib/api/feed";
+import { exploreLoads } from "../lib/api/exploreLoads";
+import { loadKept } from "../lib/api/kept";
+import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../lib/api/keywordFilterSync";
+import type { Post } from "../lib/api/types";
+import { matchedKeywordFilter } from "../lib/keywordFilters";
+import { openPost } from "../lib/nav";
+import { takeOver } from "../lib/quietInsert";
+import { useKept } from "../lib/useKept";
+import { useQuietTimeline } from "../lib/useQuietTimeline";
+import PostCard from "./PostCard";
+import PostList from "./PostList";
+import Note from "./ui/Note";
+
+/** Fewer posts than this don't fill a screen: Memory is taking more in, so they are asked for once more after a moment. */
+const FIRST_SCREEN = 5;
+const LOOK_AGAIN_MS = 6000;
+
+/**
+ * The posts of a hashtag, newest first: those tagged with it and those that use `words` in their text, as one list.
+ * Search and the hashtag's own page show the same one.
+ */
+export default function TagPosts({ tag, words = tag }: { tag: string; words?: string }) {
+  const loads = exploreLoads.tag(tag, words);
+  const first = useKept(loads);
+  // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
+  const [grown, setGrown] = useState<{ posts: Post[]; cursor: string | null } | null>(null);
+  const [more, setMore] = useState({ busy: false, failed: false });
+  const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.value.nextCursor });
+
+  const loadMore = async () => {
+    if (!page?.cursor || more.busy) return;
+    setMore({ busy: true, failed: false });
+    try {
+      const next = await fetchTagPage(tag, page.cursor, { words });
+      // Newer posts may have joined the list meanwhile: they stay.
+      setGrown((now) => {
+        const posts = now?.posts ?? page.posts;
+        const known = new Set(posts.map((post) => post.id));
+        return { posts: [...posts, ...next.posts.filter((post) => !known.has(post.id))], cursor: next.nextCursor };
+      });
+      setMore({ busy: false, failed: false });
+    } catch {
+      setMore({ busy: false, failed: true });
+    }
+  };
+
+  const [, setFilterRevision] = useState(0);
+  useEffect(() => {
+    const refresh = () => setFilterRevision((value) => value + 1);
+    window.addEventListener(KEYWORD_FILTERS_CHANGE, refresh);
+    return () => window.removeEventListener(KEYWORD_FILTERS_CHANGE, refresh);
+  }, []);
+
+  const seen = new Set<string>();
+  const posts = (page?.posts ?? [])
+    .filter((post) => !seen.has(post.id) && Boolean(seen.add(post.id)))
+    .map((post) => ({ post, filter: matchedKeywordFilter(post, "Search results") }))
+    .filter(({ filter }) => filter?.action !== "drop");
+  const list = useQuietTimeline({
+    key: first.value ? loads.key : null,
+    rows: posts.map(({ post }) => post),
+    load: (cursor) => {
+      if (cursor) return fetchTagPage(tag, cursor, { words });
+      return loadKept(loads.key, loads.load);
+    },
+    hides: (post) => matchedKeywordFilter(post, "Search results")?.action === "drop",
+    given: first.newer,
+    news: { hashtag: tag },
+    soonMs: first.value && first.value.posts.length < FIRST_SCREEN ? LOOK_AGAIN_MS : undefined,
+    onInsert: (rows) => setGrown((now) => {
+      const before = now ?? page;
+      return { posts: takeOver(before?.posts ?? [], rows), cursor: before?.cursor ?? null };
+    }),
+  });
+  return (
+    <>
+      {posts.length > 0
+        ? <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} onOpen={() => openPost(post)}/></div>)}</PostList></div>
+        : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? "No recent public posts about this were found." : "Finding posts on both networks…"}</Note>}</div>}
+      {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? "Loading…" : more.failed ? "Didn’t load. Try again" : "Show more"}</button></div>}
+    </>
+  );
+}
