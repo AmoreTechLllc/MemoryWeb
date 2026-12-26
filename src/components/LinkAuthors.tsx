@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { personPath } from "../lib/api/accounts";
 import { useFollowState } from "../lib/api/follows";
+import { linkPath } from "../lib/api/linkConversation";
 import { toggleFollow } from "../lib/api/pageAuthors";
 import { readApiSession } from "../lib/api/session";
 import type { LinkCard, PageAuthor } from "../lib/api/types";
@@ -61,4 +62,14 @@ export default function LinkAuthors({ link, inset }: { link: LinkCard; inset: st
     return <div className="mt-[11px] border-t border-rule bg-tint">{link.authors.map((author, index) => <AuthorRow key={author.id} author={author} second={index > 0} />)}</div>;
   }
   return link.authorName ? <p className={`pb-3 pt-2 text-[12px] text-ink2 ${inset}`}>By {link.authorName}</p> : <div className="h-3" />;
+}
+
+/** Opens the page about a link: everyone talking about it, whatever post it was found in. */
+export function TalkRow({ url, inset }: { url: string; inset: string }) {
+  if (!readApiSession()) return null;
+  return (
+    <button type="button" onClick={(event) => { event.stopPropagation(); go(linkPath(url)); }} className={`flex min-h-[40px] w-full items-center gap-2 border-t border-rule text-left text-[12.5px] font-semibold text-ink2 ${inset}`}>
+      <Icon name="chat-teardrop-dots" size={15}/><span className="min-w-0 flex-1 truncate">Who’s talking about this</span><Icon name="caret-right" size={12}/>
+    </button>
+  );
 }

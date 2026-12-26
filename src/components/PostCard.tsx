@@ -4,7 +4,7 @@ import Emoji from "./ui/Emoji";
 import PostMenu from "./PostMenu";
 import { useEngagement } from "../lib/engagement";
 import Icon from "./ui/Icon";
-import LinkAuthors from "./LinkAuthors";
+import LinkAuthors, { TalkRow } from "./LinkAuthors";
 import LinkReaderSheet from "./LinkReaderSheet";
 import RepostButton from "./ui/RepostButton";
 import type { Post } from "../lib/api/types";
@@ -291,6 +291,7 @@ export default function PostCard({
               </div>
             </a>
             <LinkAuthors link={post.linkCard} inset="px-3.5" />
+            {!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-3.5" />}
           </div>}
 
           {post.audio && !coverOn && <AudioAttachment audio={post.audio} className="mx-5 mt-[11px]" />}

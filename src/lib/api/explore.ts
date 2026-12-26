@@ -42,13 +42,14 @@ export type ExploreTrend = {
 /** A post that is popular now, on the networks it was seen on (both when it is bridged). */
 export type PopularPost = { post: Post; category: ExploreCategory | null; networks: ("ap" | "at")[] };
 
-/** A web page many people on the fediverse shared in the last day. */
+/** A web page many people shared in the last day, on the networks it was counted on. */
 export type TrendingLink = {
   url: string;
   title: string;
   description: string | null;
   image: string | null;
   people: number;
+  networks?: ("ap" | "at")[];
   category: ExploreCategory | null;
 };
 

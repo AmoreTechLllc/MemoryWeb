@@ -4,6 +4,7 @@ import type { Router } from "framework7/types";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
+import ArticleList from "../../components/ArticleList";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
@@ -25,6 +26,9 @@ import {
   type ProfileCollectionKind,
 } from "../../lib/api/accounts";
 import { setAlert } from "../../lib/api/alerts";
+import { linkLoads } from "../../lib/api/linkConversation";
+import { loadKept } from "../../lib/api/kept";
+import type { AuthorArticle } from "../../lib/api/linkConversation";
 import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
@@ -41,7 +45,8 @@ import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
-const PERSON_TABS = ["Posts", "Media", "Feeds", "Starter Packs", "Lists"] as const;
+// Articles, for people who write them, is Paper's own.
+const PERSON_TABS = ["Posts", "Articles", "Media", "Feeds", "Starter Packs", "Lists"] as const;
 /** Fewer posts than this may not fill the screen. */
 const FIRST_SCREEN = 5;
 type PersonTab = (typeof PERSON_TABS)[number];
@@ -164,6 +169,16 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   }, [postsKey, authorUri, authorDid]);
   const kind = TAB_KIND[tab] ?? null;
   const profileId = profile?.id ?? null;
+  const [written, setWritten] = useState<{ key: string; articles: AuthorArticle[] } | null>(null);
+  const articlesKey = profileId && !blocked ? `${key}|${profileId}` : null;
+  useEffect(() => {
+    if (!articlesKey || !profileId) return;
+    let left = false;
+    const { key: kept, load } = linkLoads.articles(profileId);
+    // Without them the profile just has no such tab.
+    loadKept(kept, load).then((articles) => { if (!left) setWritten({ key: articlesKey, articles }); }).catch(() => undefined);
+    return () => { left = true; };
+  }, [articlesKey, profileId]);
   const collectionKey = kind && profileId && !blocked ? `${key}|${profileId}|${kind}` : null;
   useEffect(() => {
     if (!collectionKey || !kind || !profileId) return;
@@ -187,11 +202,14 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   useKeywordFiltersVersion();
   const hidden = (post: Post) => dropsPost(post, "Profiles");
   const posts = feed?.key === postsKey ? feed.posts.filter((post) => !hidden(post)) : [];
+  const articles = (written?.key === articlesKey ? written.articles : [])
+    .filter((article) => !matchedKeywordFilter({ text: `${article.title} ${article.description ?? ""}` }, "Profiles"));
+  const shownTab = tab === "Articles" && articles.length === 0 ? "Posts" : tab;
   const timeline = useQuietTimeline({
-    key: tab === "Posts" && feed?.key === postsKey ? postsKey : null,
+    key: shownTab === "Posts" && feed?.key === postsKey ? postsKey : null,
     rows: posts,
     load: (cursor) => fetchAuthorPage({ uri: authorUri, did: authorDid }, cursor),
-    news: tab === "Posts" && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
+    news: shownTab === "Posts" && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
     hides: hidden,
     onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
   });
@@ -435,19 +453,19 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         </div>
       ) : (<>
       <div role="tablist" aria-label="Profile" className={`mt-6 flex gap-2 overflow-x-auto scrollbar-none ${ios ? "mx-4 bg-chip p-[3px]" : "border-b border-rule px-4"}`} style={ios ? { borderRadius: 11 } : undefined}>
-        {PERSON_TABS.map((label) => (
-          <button key={label} role="tab" aria-selected={tab === label} type="button" onClick={() => setTab(label)} className={ios
-            ? `min-h-[38px] shrink-0 rounded-[9px] px-3 text-[13px] font-medium ${tab === label ? "bg-surface text-ink shadow-sm" : "text-ink2"}`
-            : `shrink-0 border-b-[3px] px-1 pb-[11px] pt-3 text-[14px] ${tab === label ? "border-accent font-bold text-ink" : "border-transparent font-medium text-ink2"}`}>{label}</button>
+        {PERSON_TABS.filter((label) => label !== "Articles" || articles.length > 0).map((label) => (
+          <button key={label} role="tab" aria-selected={shownTab === label} type="button" onClick={() => setTab(label)} className={ios
+            ? `min-h-[38px] shrink-0 rounded-[9px] px-3 text-[13px] font-medium ${shownTab === label ? "bg-surface text-ink shadow-sm" : "text-ink2"}`
+            : `shrink-0 border-b-[3px] px-1 pb-[11px] pt-3 text-[14px] ${shownTab === label ? "border-accent font-bold text-ink" : "border-transparent font-medium text-ink2"}`}>{label}</button>
         ))}
       </div>
 
-      {(tab === "Posts" || tab === "Media") && !showPosts ? (
+      {(shownTab === "Posts" || tab === "Media") && !showPosts ? (
         <div className="mx-5 mt-4 rounded-[16px] bg-chip px-4 py-4">
           <p className="text-[14.5px] font-semibold text-ink">Only approved followers see {first}’s posts</p>
           <p className="mt-1 text-[13px] text-ink2">{requested ? `Your request is waiting. Posts appear here once ${first} accepts.` : `Follow to send a request. ${first} approves each one by hand.`}</p>
         </div>
-      ) : tab === "Posts" ? (posts.length ? (
+      ) : shownTab === "Posts" ? (posts.length ? (
         <div ref={timeline}>
         <PostList flat>
           {posts.map((post) => <div key={post.id} data-post-row><PostCard post={post} filterContext="Profiles" onOpen={() => openPost(post)} /></div>)}
@@ -455,7 +473,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         </div>
       ) : (
         <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : unread ? `${first}’s posts couldn’t be loaded. Try again in a moment.` : `No posts from ${first} yet.`}</p>
-      )) : tab === "Media" ? (
+      )) : shownTab === "Articles" ? <ArticleList articles={articles}/>
+      : tab === "Media" ? (
         <div className="grid grid-cols-3 gap-px border-y border-rule bg-rule">
           {mediaPosts.map((post) => {
             const view = moderationView(post);

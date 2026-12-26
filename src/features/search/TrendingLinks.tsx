@@ -1,8 +1,12 @@
 import { useRef } from "react";
 import LinkAuthors from "../../components/LinkAuthors";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
+import Icon from "../../components/ui/Icon";
 import { cardOfTrend, type TrendingLink } from "../../lib/api/explore";
+import { linkLoads, linkPath } from "../../lib/api/linkConversation";
+import { prefetchKept } from "../../lib/api/kept";
 import { useLinkPreview } from "../../lib/api/linkPreview";
+import { go } from "../../lib/nav";
 
 const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
@@ -16,10 +20,12 @@ export default function TrendingLinkRow({ link }: { link: TrendingLink }) {
         <span className="min-w-0 flex-1">
           <span className="block truncate font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">{card.domain}</span>
           <span className="mt-1 line-clamp-3 font-serif text-[18px] font-semibold leading-[1.25] text-pretty">{card.title}</span>
-          <span className="mt-2 inline-block rounded-full bg-chip px-2.5 py-1 text-[12px] leading-none text-ink2">Shared by {compact.format(link.people)} {link.people === 1 ? "person" : "people"} today</span>
         </span>
         {card.image && <LinkPreviewImage src={card.image} className="h-[88px] w-[88px] shrink-0 rounded-[10px] object-cover"/>}
       </a>
+      <button type="button" onPointerDown={() => prefetchKept([linkLoads.conversation(link.url)])} onClick={() => go(linkPath(link.url))} className="ml-3.5 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-chip px-3 text-[12.5px] font-semibold leading-none text-ink">
+        Shared by {compact.format(link.people)} {link.people === 1 ? "person" : "people"} today<Icon name="caret-right" size={12}/>
+      </button>
       <LinkAuthors link={card} inset="px-3.5"/>
     </article>
   );
