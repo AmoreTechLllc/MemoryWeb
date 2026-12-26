@@ -9,6 +9,7 @@ import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
 import { useActivityBadge } from "../lib/api/activity";
+import { useChatBadge } from "../lib/chatUnread";
 import { actorCount, actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../lib/api/profile";
 
 const primaryLinks = [
@@ -48,8 +49,9 @@ type DrawerProps = {
 export default function Drawer({ open, persistent = false, onClose, onSignOut, activeTab }: DrawerProps) {
   const { session, profile, counts } = useCurrentProfile();
   const unreadActivity = useActivityBadge();
-  // The samples' badges are for signed-out visitors; Chat has no count of its own yet.
-  const badgeOf = (link: { to: string; badge?: string }) => (!session ? link.badge : link.to === "/activity/" ? unreadActivity : undefined);
+  const unreadChat = useChatBadge();
+  // The samples' badges are for signed-out visitors.
+  const badgeOf = (link: { to: string; badge?: string }) => (!session ? link.badge : link.to === "/activity/" ? unreadActivity : link.to === "/messages/" ? unreadChat : undefined);
   const ios = getPlatform() === "ios";
   const standalone = window.matchMedia("(display-mode: standalone)").matches
     || (navigator as Navigator & { standalone?: boolean }).standalone === true;

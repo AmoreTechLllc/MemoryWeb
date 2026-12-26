@@ -7,15 +7,15 @@ import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import { go, openPost } from "../../lib/nav";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
-import { MemoryApiRequestError } from "../../lib/api/client";
 import { EXPLORE_CATEGORIES, searchPeople, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
 import { fetchTagPage, markFeedsStale } from "../../lib/api/feed";
 import { useFollowedHashtags } from "../../lib/api/followedHashtags";
 import { exploreLoads } from "../../lib/api/exploreLoads";
-import { loadKept, peekKept, prefetchKept } from "../../lib/api/kept";
+import { loadKept, prefetchKept } from "../../lib/api/kept";
 import type { Post } from "../../lib/api/types";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { takeOver } from "../../lib/quietInsert";
+import { useKept, useLoaded } from "../../lib/useKept";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 
 const TYPING_PAUSE_MS = 350;
@@ -29,71 +29,6 @@ const LIST = "overflow-hidden rounded-[14px] border border-rule bg-surface";
 function asTag(query: string): string | null {
   const tag = query.replace(/^#/, "").replace(/\s+/g, "").toLocaleLowerCase();
   return /^[\p{L}\p{N}_][\p{L}\p{M}\p{N}_\u00B7\u30FB\u200C]{0,62}[\p{L}\p{M}\p{N}_]$/u.test(tag) ? tag : null;
-}
-
-function errorText(error: unknown) {
-  if (error instanceof MemoryApiRequestError && error.status === 429) return "Too many searches in a short time. Try again in a minute.";
-  return "This didn’t load. Try again in a moment.";
-}
-
-type Loaded<T> = { key: string; value: T | null; error: string | null };
-
-/** Loads for a key and keeps the answer with it, so a late answer never shows for another search. */
-function useLoaded<T>(key: string | null, load: (signal: AbortSignal) => Promise<T>) {
-  const [loaded, setLoaded] = useState<Loaded<T> | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const askedKey = key === null ? null : `${key}|${attempt}`;
-  useEffect(() => {
-    if (askedKey === null) return;
-    const controller = new AbortController();
-    load(controller.signal)
-      .then((value) => { if (!controller.signal.aborted) setLoaded({ key: askedKey, value, error: null }); })
-      .catch((error: unknown) => { if (!controller.signal.aborted) setLoaded({ key: askedKey, value: null, error: errorText(error) }); });
-    return () => controller.abort();
-    // What load reads is all in the key.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [askedKey]);
-  const current = loaded && loaded.key === askedKey ? loaded : null;
-  return { value: current?.value ?? null, error: current?.error ?? null, retry: () => setAttempt((count) => count + 1) };
-}
-
-/**
- * As useLoaded, for what Explore keeps: shown at once when it was loaded before. When that is a while ago it is asked
- * for again without changing what is on screen: the answer is in `newer`, and is what the next visit shows.
- */
-function useKept<T>({ key, load }: { key: string; load: () => Promise<T> }) {
-  const [attempt, setAttempt] = useState(0);
-  const askedKey = `${key}|${attempt}`;
-  const [state, setState] = useState<Loaded<T> & { newer: T | null } | null>(null);
-  let current = state?.key === askedKey ? state : null;
-  if (!current) {
-    const before = peekKept<T>(key);
-    if (before) {
-      current = { key: askedKey, value: before.value, error: null, newer: null };
-      setState(current);
-    }
-  }
-  useEffect(() => {
-    if (peekKept(key)?.fresh) return;
-    let left = false;
-    loadKept(key, load)
-      .then((value) => {
-        if (!left) setState((shown) => (shown?.key === askedKey && shown.value !== null ? { ...shown, newer: value } : { key: askedKey, value, error: null, newer: null }));
-      })
-      .catch((error: unknown) => {
-        // What is shown stays when only the newer answer failed.
-        if (!left) setState((shown) => (shown?.key === askedKey && shown.value !== null ? shown : { key: askedKey, value: null, error: errorText(error), newer: null }));
-      });
-    return () => { left = true; };
-    // What load reads is all in the key.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [askedKey]);
-  return {
-    value: current?.value ?? null,
-    error: current?.error ?? null,
-    newer: current?.newer ?? null,
-    retry: () => setAttempt((count) => count + 1),
-  };
 }
 
 function Note({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {

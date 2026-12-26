@@ -9,6 +9,8 @@ import { posts } from "../../mocks/posts";
 import { designPhoto } from "../../lib/designAssets";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { useSettingEnabled } from "../../lib/settings";
+import { useSignedInUserId } from "../../lib/api/session";
+import LiveFeeds from "./LiveFeeds";
 
 type Feed = { name: string; by: string; kind: string; description: string; seed: string; likes: string; postIds?: string[]; banner?: string; category?: string; discovery?: boolean };
 const feedCatalog: Feed[] = [
@@ -52,7 +54,13 @@ function readFollowed(): string[] {
   } catch { return []; }
 }
 
+/** Signed in, the page is the account's own; signed out, it shows samples, as Home does. */
 export default function FeedsPage() {
+  const accountId = useSignedInUserId();
+  return accountId === null ? <SampleFeeds/> : <LiveFeeds key={accountId}/>;
+}
+
+function SampleFeeds() {
   const { openDrawer } = useShell();
   const [followed, setFollowed] = useState<string[]>(readFollowed);
   const [selectedName, setSelectedName] = useState<string | null>(null);

@@ -383,6 +383,7 @@ export function toPost(input: unknown): Post | null {
       reposts,
       likedByYou: item.viewerHasLiked === true,
       repostedByYou,
+      article: str(item.postType) === "article" || undefined,
       remote: source === "activitypub" && item.authorId == null,
     },
   };
@@ -415,6 +416,34 @@ if (typeof window !== "undefined") {
     rememberedGeneration += 1;
     remembered.clear();
   });
+}
+
+/**
+ * Reads a post that was just edited again, so what is kept of it has the new words; its media and counts stay.
+ * `sensitive`: the mark the edit gave its media, which the thread route doesn't tell from a post without media.
+ */
+export async function rereadPost(uri: string, sensitive: boolean): Promise<Post | undefined> {
+  const askedIn = rememberedGeneration;
+  const cached = remembered.get(uri);
+  if (cached) {
+    const marked = sensitive && Boolean(cached.images || cached.video || cached.audio) ? true : undefined;
+    remembered.set(uri, {
+      ...cached,
+      // What the edit can change is taken from the answer alone, so what was taken off doesn't stay.
+      sensitive: marked,
+      sensitiveVeiled: marked,
+      sensitiveReason: undefined,
+      moderation: undefined,
+      labels: undefined,
+      // A fediverse post's link card comes from its words.
+      ...(cached.live?.source === "activitypub" ? { linkCard: undefined, previewUrl: undefined } : {}),
+    });
+  }
+  const root = await fetchThreadPage(uri).then((page) => page.root, () => null);
+  if (askedIn !== rememberedGeneration) return undefined;
+  if (root) remember([root]);
+  else remembered.delete(uri);
+  return root ?? undefined;
 }
 
 export function rememberedPost(uri: string): Post | undefined {
