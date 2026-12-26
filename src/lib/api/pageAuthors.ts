@@ -1,20 +1,11 @@
-import { useSyncExternalStore } from "react";
 import { isHttpUrl } from "../sanitizeHtml";
 import { followAccount, unfollowAccount } from "./accounts";
 import { apiRequest } from "./client";
-import { readApiSession, subscribeToSession } from "./session";
+import { noteFollow, type FollowState } from "./follows";
+import { readApiSession } from "./session";
 import type { PageAuthor, Post } from "./types";
 
 // The accounts that made a linked page. Memory only names one when the page and the account both say so.
-
-export type FollowState = Pick<PageAuthor, "following" | "requested">;
-
-/** Follows made here since the previews were read, so every card of the same author agrees. */
-const changed = new Map<string, FollowState>();
-const listeners = new Set<() => void>();
-const tell = () => listeners.forEach((listener) => listener());
-
-if (typeof window !== "undefined") subscribeToSession(() => { changed.clear(); tell(); });
 
 const words = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
 
@@ -51,24 +42,12 @@ export function isPageAuthor(authors: PageAuthor[] | undefined, id: string | und
   return Boolean(id && authors?.some((author) => author.ids.includes(id)));
 }
 
-export function useFollowState(author: PageAuthor): FollowState {
-  const state = useSyncExternalStore((listener) => {
-    listeners.add(listener);
-    return () => { listeners.delete(listener); };
-  }, () => changed.get(author.id));
-  return state ?? author;
-}
-
 /** Follows, asks to follow, or takes either back. Signed out, on the samples, it only changes the button. */
-export async function toggleFollow(author: PageAuthor, now: FollowState): Promise<void> {
+export async function toggleFollow(author: { id: string; locked?: boolean }, now: FollowState): Promise<void> {
   const on = now.following || now.requested;
-  let next: FollowState = { following: !on && !author.locked, requested: !on && author.locked };
-  if (readApiSession()) {
-    if (on) await unfollowAccount(author.id);
-    else next = await followAccount(author.id);
-  }
-  changed.set(author.id, { following: next.following, requested: next.requested });
-  tell();
+  if (!readApiSession()) noteFollow(author.id, { following: !on && !author.locked, requested: !on && author.locked === true });
+  else if (on) await unfollowAccount(author.id);
+  else await followAccount(author.id);
 }
 
 export type AuthorCredit = { handle: string; domains: string[] };

@@ -180,6 +180,8 @@ export function useCurrentProfile() {
 export async function updateCurrentProfile(actor: ActivityProfile) {
   const session = readApiSession();
   if (!session) throw new Error("Sign in before updating your profile.");
+  // The Pod takes a whole profile. The one read when Paper opened may be from before a new photo, so it is read again.
+  profileRequests.delete(session.token);
   const currentProfile = await requestProfile(session);
   const updated = await apiRequest<ActivityProfile>("profile", {
     method: "PUT",

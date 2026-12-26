@@ -3,6 +3,10 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
 import { personPath } from "../../lib/api/accounts";
+import { askRelationships, useRelationship, type FollowState } from "../../lib/api/follows";
+import { markFeedsStale } from "../../lib/api/feed";
+import { toggleFollow } from "../../lib/api/pageAuthors";
+import { toast } from "../../lib/toast";
 import { useShell } from "../../components/shell";
 import { designAvatar } from "../../lib/designAssets";
 import { go } from "../../lib/nav";
@@ -126,6 +130,8 @@ function shownAs({ name, handle }: { name: string; handle: string | null }) {
   const shown = handle && !/^@?did:/.test(handle) ? handle : null;
   return { name: name && !name.startsWith("did:") ? name : shown?.replace(/^@/, "") || "Bluesky account", handle: shown };
 }
+
+const isLoneFollower = (row: ActivityRow) => row.kind === "follow" && row.people.length === 1 && row.total === 1;
 
 function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
   const at = new Date(item.latestAt);
@@ -302,6 +308,37 @@ function Notice({ icon, title, detail, action }: { icon: string; title: string; 
   );
 }
 
+/** The round follow button beside someone in a row. `back`: the row says that they follow the account. */
+function FollowButton({ name, state, back, busy, onPress }: { name: string; state: FollowState; back: boolean; busy?: boolean; onPress: () => void }) {
+  const label = state.requested ? "Cancel follow request to" : state.following ? "Unfollow" : back ? "Follow back" : "Follow";
+  return (
+    <button type="button" aria-label={`${label} ${name}`} aria-pressed={state.following || state.requested} disabled={busy} onClick={(event) => { event.stopPropagation(); onPress(); }}
+      className={`grid h-9.5 w-9.5 flex-none place-items-center rounded-full border transition-colors disabled:opacity-60 ${state.requested ? "border-current bg-amber-600/15 text-amber-700 dark:text-amber-400" : state.following ? "border-[#43815f]/30 bg-[#43815f]/10 text-[#43815f]" : "border-rule bg-surface text-ink"}`}>
+      <Icon name={state.requested ? "hourglass" : !state.following ? "user-plus" : back ? "users" : "user-check"} size={16} filled={state.following && back} />
+    </button>
+  );
+}
+
+/** The same for a real account: nothing until it is known whether the account follows them. */
+function LiveFollowButton({ id, name, back }: { id: string | undefined; name: string; back: boolean }) {
+  const state = useRelationship(id);
+  const [busy, setBusy] = useState(false);
+  if (!id || !state) return <span className="h-9.5 w-9.5 flex-none" />;
+  if (state.isSelf) return null;
+  const press = async () => {
+    setBusy(true);
+    try {
+      await toggleFollow({ id }, state);
+      markFeedsStale();
+    } catch (error) {
+      toast(error instanceof MemoryApiRequestError && error.message ? error.message : state.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <FollowButton name={name} state={state} back={back} busy={busy} onPress={() => void press()} />;
+}
+
 export default function ActivityPage() {
   const { openDrawer } = useShell();
   // Signed in, Activity shows the account's live activity; signed out, Paper's samples (as Home does).
@@ -319,6 +356,7 @@ export default function ActivityPage() {
   const revealKey = (row: ActivityRow) => `${accountId ?? ""} ${row.id} ${row.latestId} ${row.warning ?? ""}`;
   const [expanded, setExpanded] = useState<string[]>([]);
   const [following, setFollowing] = useState<string[]>(["Kenji Alvarez", "Theo Ruiz"]);
+  const toggleSample = (name: string) => setFollowing((current) => (current.includes(name) ? current.filter((one) => one !== name) : [...current, name]));
   const { states: requestStates, pending: pendingRequests } = useFollowRequests();
   const requestsEnabled = useSettingEnabled("approve-followers", true);
   const alertAccountSnapshot = useStoredSetting("paper-alert-accounts", "");
@@ -350,6 +388,13 @@ export default function ActivityPage() {
     }),
   })).filter((row) => row.people.length > 0);
   const sections = (["Today", "This week", "Earlier"] as const).filter((section) => visibleRows.some((row) => row.section === section));
+
+  // Who has a follow button on screen: a lone new follower, and everyone in an opened row.
+  const buttonIds = live ? visibleRows.flatMap((row) => (isLoneFollower(row) || expanded.includes(row.id) ? row.people.flatMap(({ id }) => id ?? []) : [])) : [];
+  const buttonKey = buttonIds.join("\n");
+  useEffect(() => {
+    if (buttonKey) void askRelationships(buttonKey.split("\n"));
+  }, [buttonKey, state.items]);
 
   const markAllRead = () => {
     markRowsRead(visibleRows.filter((row) => row.unread));
@@ -424,7 +469,9 @@ export default function ActivityPage() {
                 {isExpanded && grouped && <div className="-mt-1 mb-1 flex flex-col">
                   {row.people.map((person, index) => <div key={`${person.name}-${index}`} className="flex items-center gap-2.75 py-1.5" onClick={(event) => event.stopPropagation()}>
                     <Avatar name={person.name} src={person.src} size={34}/><div className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{person.name}</span>{person.handle && <span className="block truncate font-mono text-[10px] text-ink2">{person.handle}</span>}</div>
-                    {!live && <button type="button" aria-label={following.includes(person.name) ? "Following" : "Follow back"} onClick={() => setFollowing((current) => current.includes(person.name) ? current.filter((name) => name !== person.name) : [...current, person.name])} className={`grid h-9.5 w-9.5 place-items-center rounded-full border ${following.includes(person.name) ? "border-[#43815f]/30 bg-[#43815f]/10 text-[#43815f]" : "border-rule bg-surface text-ink"}`}><Icon name={following.includes(person.name) ? "check" : row.kind === "follow" ? "users" : "user-plus"} size={16} filled={following.includes(person.name)}/></button>}
+                    {live
+                      ? <LiveFollowButton id={person.id} name={person.name} back={row.kind === "follow"} />
+                      : <FollowButton name={person.name} state={{ following: following.includes(person.name), requested: false }} back={row.kind === "follow"} onPress={() => toggleSample(person.name)} />}
                   </div>)}
                 </div>}
 
@@ -434,6 +481,11 @@ export default function ActivityPage() {
                 {row.reply && !hidden && <p className="font-serif text-[16px] leading-[1.35]">{row.reply}</p>}
                 {row.post && <p className="font-mono text-[11px] leading-[1.45] text-ink2">“{row.post}”</p>}
               </div>
+              {isLoneFollower(row) && <div className="self-center">
+                {live
+                  ? <LiveFollowButton id={row.people[0].id} name={row.people[0].name} back />
+                  : <FollowButton name={row.people[0].name} state={{ following: following.includes(row.people[0].name), requested: false }} back onPress={() => toggleSample(row.people[0].name)} />}
+              </div>}
             </article>;
           })}
         </div>
