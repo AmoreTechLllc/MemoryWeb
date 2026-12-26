@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MemoryApiRequestError } from "./api/client";
 import { FEEDS_GATHERING } from "./api/feeds";
-import { loadKept, peekKept } from "./api/kept";
+import { dropKept, loadKept, peekKept } from "./api/kept";
 
 function errorText(error: unknown) {
   if (error instanceof MemoryApiRequestError && error.status === 429) return "Too many searches in a short time. Try again in a minute.";
@@ -65,6 +65,7 @@ export function useKept<T>({ key, load }: { key: string; load: () => Promise<T> 
     value: current?.value ?? null,
     error: current?.error ?? null,
     newer: current?.newer ?? null,
-    retry: () => setAttempt((count) => count + 1),
+    // An answer can say that something didn't work, so the one that is kept isn't shown again.
+    retry: () => { dropKept(key); setAttempt((count) => count + 1); },
   };
 }

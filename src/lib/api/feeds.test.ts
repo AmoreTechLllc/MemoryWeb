@@ -54,6 +54,8 @@ it("answers what is known of the feeds asked for, in that order", async () => {
   asked.length = 0;
   expect(await fetchFeedInfo([])).toEqual([]);
   expect(asked).toEqual([]);
+  await fetchFeedInfo(Array.from({ length: 120 }, (_, index) => uri(`f${index}`)));
+  expect(asked.map((path) => new URLSearchParams(path.split("?")[1]).getAll("uri").length)).toEqual([50, 50, 20]);
 });
 
 it("names the reader only when told to", async () => {

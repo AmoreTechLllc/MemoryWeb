@@ -30,7 +30,7 @@ const EMPTY_PAGES = 4;
 
 const drops = (post: Post) => matchedKeywordFilter(post, FILTERED_AS)?.action === "drop";
 
-function Posts({ uri, personal }: { uri: string; personal: boolean }) {
+function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; onStatus: (status: FeedStatus) => void }) {
   const loads = feedLoads.posts(uri, personal);
   const first = useKept(loads);
   // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
@@ -44,6 +44,8 @@ function Posts({ uri, personal }: { uri: string; personal: boolean }) {
     window.addEventListener(KEYWORD_FILTERS_CHANGE, refresh);
     return () => window.removeEventListener(KEYWORD_FILTERS_CHANGE, refresh);
   }, []);
+  const status = first.value?.status;
+  useEffect(() => { if (status) onStatus(status); }, [status, onStatus]);
   const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.value.nextCursor });
 
   const loading = useRef(false);
@@ -103,7 +105,7 @@ function Posts({ uri, personal }: { uri: string; personal: boolean }) {
 
   if (posts.length) return (
     <>
-      <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} onOpen={() => openPost(post)}/></div>)}</PostList></div>
+      <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} filterContext={FILTERED_AS} onOpen={() => openPost(post)}/></div>)}</PostList></div>
       {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? "Loading…" : more === "failed" ? "Didn’t load. Try again" : "Show more"}</button></div>}
     </>
   );
@@ -159,7 +161,7 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
   const followed = pinned.includes(uri);
   const [known, setKnown] = usePersonalFeed(accountId, uri);
   // The feed's own answer says it too, for one that isn't marked as personal.
-  const status = useKept(feedLoads.posts(uri, known)).value?.status;
+  const [status, setStatus] = useState<FeedStatus | null>(null);
   const asksWho = known || feed?.personal || status === "sign-in" || status === "unavailable";
   return (
     <>
@@ -178,7 +180,7 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
         </>}
         {asksWho && <KnownReader service={feed?.service ?? null} known={known} onChange={setKnown}/>}
       </section>
-      <Posts key={String(known)} uri={uri} personal={known}/>
+      <Posts key={String(known)} uri={uri} personal={known} onStatus={setStatus}/>
     </>
   );
 }

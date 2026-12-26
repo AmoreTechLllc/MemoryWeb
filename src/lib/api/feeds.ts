@@ -108,13 +108,15 @@ export async function searchFeeds(q: string, cursor: string | null = null, signa
   return { feeds: feedsIn(answer.data), nextCursor: text(answer.nextCursor) };
 }
 
+/** Feeds the API tells about at once. */
 const MOST_INFO = 50;
 
 /** What these feeds are, in the order asked; one that is gone is left out. */
 export async function fetchFeedInfo(uris: string[]): Promise<CustomFeed[]> {
-  const asked = [...new Set(uris.filter(isFeedUri))].slice(0, MOST_INFO);
-  if (!asked.length) return [];
-  const found = new Map(feedsIn((await apiRequest<{ data?: unknown }>(`feeds/info?${new URLSearchParams(asked.map((uri) => ["uri", uri]))}`)).data).map((feed) => [feed.uri, feed]));
+  const asked = [...new Set(uris.filter(isFeedUri))];
+  const pages = Array.from({ length: Math.ceil(asked.length / MOST_INFO) }, (_, page) => asked.slice(page * MOST_INFO, (page + 1) * MOST_INFO));
+  const answers = await Promise.all(pages.map((page) => apiRequest<{ data?: unknown }>(`feeds/info?${new URLSearchParams(page.map((uri) => ["uri", uri]))}`)));
+  const found = new Map(answers.flatMap((answer) => feedsIn(answer.data)).map((feed) => [feed.uri, feed]));
   return asked.flatMap((uri) => found.get(uri) ?? []);
 }
 
