@@ -20,6 +20,8 @@ const f7params = {
   name: "Paper",
   theme: platform === "ios" ? ("ios" as const) : ("md" as const),
   colors: { primary: "#6364ff" },
+  // Framework7 cancels a tap on every link it isn't told is external, before the link's own handler runs.
+  clicks: { externalLinks: '.external, a[target="_blank"]' },
   routes,
 };
 
