@@ -33,6 +33,8 @@ export type FeedsExplore = {
   forYou: CustomFeed[];
   fromFollows: CustomFeed[];
   paper: CustomFeed[];
+  /** Made with Surf (surf.social). */
+  surf: CustomFeed[];
   categories: { category: ExploreCategory; feeds: CustomFeed[] }[];
 };
 
@@ -88,6 +90,7 @@ export async function fetchFeedsExplore(): Promise<FeedsExplore> {
     forYou: feedsIn(data.forYou),
     fromFollows: feedsIn(data.fromFollows),
     paper: feedsIn(data.paper),
+    surf: feedsIn(data.surf),
     categories: (Array.isArray(data.categories) ? data.categories : []).flatMap((entry: { category?: unknown; feeds?: unknown } | null) => {
       const feeds = feedsIn(entry?.feeds);
       return typeof entry?.category === "string" && feeds.length ? [{ category: entry.category as ExploreCategory, feeds }] : [];

@@ -106,6 +106,7 @@ function Browse({ following, loaded }: { following: Following; loaded: boolean }
           {feeds.fromFollows.length > 0 && <Section title="Made by people you follow"><Tiles feeds={feeds.fromFollows} following={following}/></Section>}
           {feeds.trending.length > 0 && <Section title="Trending feeds" detail="Being liked more than usual today."><Rows feeds={feeds.trending.slice(0, 5)} following={following} numbered detail={feedRise}/></Section>}
           {feeds.paper.length > 0 && <Section title="Made with Paper" detail="By people and apps that use Paper’s own way of making feeds."><Tiles feeds={feeds.paper} following={following}/></Section>}
+          {feeds.surf.length > 0 && <Section title="From Surf" detail="Made by people, newsrooms and communities on surf.social."><Tiles feeds={feeds.surf} following={following}/></Section>}
           {feeds.popular.length > 0 && <Section title="Most liked"><Rows feeds={feeds.popular.slice(0, 5)} following={following} numbered/></Section>}
           {categories.map(({ category, feeds: inCategory }) => (
             <Section key={category} title={EXPLORE_CATEGORIES[category]} action={<button type="button" aria-label={`See all ${EXPLORE_CATEGORIES[category]} feeds`} onClick={() => setPicked(category)} className="text-[13px] font-semibold text-accent">See all</button>}><Tiles feeds={inCategory.slice(0, 8)} following={following}/></Section>

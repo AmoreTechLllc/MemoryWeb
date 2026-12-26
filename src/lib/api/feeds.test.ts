@@ -39,9 +39,11 @@ it("tells feeds from lists, and opens one by its address", () => {
 it("fails while there is nothing to offer, so the empty answer isn't kept", async () => {
   answer = { data: { popular: [], categories: [] } };
   await expect(fetchFeedsExplore()).rejects.toMatchObject({ code: FEEDS_GATHERING });
-  answer = { data: { popular: [raw("a"), {}], categories: [{ category: "news", feeds: [raw("b")] }, { category: "arts", feeds: [] }] } };
+  answer = { data: { popular: [raw("a"), {}], surf: [raw("s")], categories: [{ category: "news", feeds: [raw("b")] }, { category: "arts", feeds: [] }] } };
   const found = await fetchFeedsExplore();
   expect(found.popular.map(({ name }) => name)).toEqual(["a"]);
+  expect(found.surf.map(({ name }) => name)).toEqual(["s"]);
+  expect(found.trending).toEqual([]);
   expect(found.categories.map(({ category }) => category)).toEqual(["news"]);
 });
 
