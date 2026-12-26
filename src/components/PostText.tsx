@@ -1,6 +1,6 @@
 import { personPath } from "../lib/api/accounts";
 import { go, openTag } from "../lib/nav";
-import { pressed, type InputEvent } from "../lib/tappedTag";
+import { pressed, type InputEvent } from "../lib/postLinks";
 import { textRuns, type TextLink } from "../lib/textLinks";
 
 /** Plain post text with its hashtags, addresses and mentions as links. */

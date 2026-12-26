@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstLink, tagOf, textRuns } from "./textLinks";
+import { firstLink, mentionOf, tagOf, textRuns } from "./textLinks";
 
 const links = (text: string, given?: Parameters<typeof textRuns>[1]) => textRuns(text, given).filter((run) => run.link).map((run) => [run.text, run.link!.type, run.link!.value]);
 
@@ -31,4 +31,24 @@ it("reads a hashtag only from text that is one", () => {
 it("finds the page a plain text links to, past its hashtags", () => {
   expect(firstLink("#art https://a.example.", undefined)).toBe("https://a.example");
   expect(firstLink("#art", undefined)).toBeUndefined();
+});
+
+describe("mentionOf", () => {
+  it("reads whose profile a mention opens", () => {
+    expect(mentionOf("@forestfern", "https://mastodon.world/@forestfern")).toBe("@forestfern@mastodon.world");
+    expect(mentionOf("@Ada", "https://www.s.example/users/ada")).toBe("@Ada@s.example");
+    expect(mentionOf("@ada@s.example", "https://social.s.example/@ada")).toBe("@ada@s.example");
+    expect(mentionOf("@ada.bsky.social", "https://bsky.app/profile/ada.bsky.social")).toBe("ada.bsky.social");
+    expect(mentionOf("@ada.bsky.social", "https://bsky.brid.gy/ap/did:plc:abc")).toBe("https://bsky.brid.gy/ap/did:plc:abc");
+  });
+  it("leaves other links alone", () => {
+    expect(mentionOf("a page", "https://s.example/@ada")).toBeNull();
+    expect(mentionOf("@ada", "https://s.example/notes/9f3")).toBeNull();
+    expect(mentionOf("@ada", "javascript:alert(1)")).toBeNull();
+    expect(mentionOf("@ada", "https://s.example/%E0%A4%A")).toBeNull();
+  });
+});
+
+it("finds a full address in plain text, but not an email", () => {
+  expect(links("Hi @ada@s.example, mail ada@s.example")).toEqual([["@ada@s.example", "mention", "@ada@s.example"]]);
 });

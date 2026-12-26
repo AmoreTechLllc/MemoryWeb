@@ -487,10 +487,12 @@ html[data-rail] .app-drawer {
   width: var(--rail-width);
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  /* In line with the camera, 48px from the display's edge. Clear of it, the clock and battery, also while a Live Activity makes the camera area longer. */
-  padding: 226px 12px 16px 0;
+  /* New post stays with the tabs, at the end away from the clock. */
+  justify-content: flex-end;
+  gap: 12px;
+  /* In line with the camera, 48px from the display's edge. On a real iPhone Duo the camera, clock and battery reach
+     251px down with two Live Activities and a Focus on, the most iOS shows there. */
+  padding: 256px 12px 16px 0;
   background: var(--bg);
   box-shadow: inset 1px 0 0 var(--rule);
 }

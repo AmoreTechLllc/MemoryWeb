@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { KeyboardEvent, MouseEvent } from "react";
 import PostText from "./PostText";
-import { openTappedTag } from "../lib/tappedTag";
+import { openTapped } from "../lib/postLinks";
 import { linkedHtml, type TextLink } from "../lib/textLinks";
 import Icon from "./ui/Icon";
 import { go } from "../lib/nav";
@@ -128,7 +128,7 @@ function SpoilerAllButton({ hidden, total, onClick, inset }: { hidden: number; t
 
 /**
  * A post body with ||inline spoilers||: each hidden behind an ink bar until tapped, and tapped again to hide.
- * `html` is already sanitized; only its text between tags is touched. Hashtags open in Paper; `links` are those the
+ * `html` is already sanitized; only its text between tags is touched. Hashtags and mentions open in Paper; `links` are those the
  * network gave with a plain text.
  */
 export function SpoilerBody({ text, html, links, className, inset = "mx-5" }: { text: string; html?: string; links?: TextLink[]; className: string; inset?: string }) {
@@ -150,7 +150,7 @@ export function SpoilerBody({ text, html, links, className, inset = "mx-5" }: { 
     const marked = total > 0 ? spoilerHtml(linked, open) : null;
     const onPress = (event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => {
       const target = (event.target as HTMLElement).closest<HTMLElement>("[data-spoiler]");
-      if (!target) return void openTappedTag(event);
+      if (!target) return openTapped(event);
       if ("key" in event && event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       event.stopPropagation();
