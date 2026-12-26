@@ -79,6 +79,25 @@ it("saves quick taps one after another, and the last one wins", async () => {
   expect(useFollowedHashtags().tags).toEqual([]);
 });
 
+it("keeps showing the last of three quick taps while the earlier ones are saved", async () => {
+  apiRequest.mockResolvedValueOnce(list());
+  await loadFollowedHashtags();
+  const answers: ((value: unknown) => void)[] = [];
+  apiRequest.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+  const taps = [true, false, true].map((follow) => setHashtagFollowed("jazz", follow));
+  const save = async (index: number, answer: unknown) => {
+    await vi.waitFor(() => expect(answers).toHaveLength(index + 1));
+    answers[index]!(answer);
+    await taps[index];
+  };
+  await save(0, list("jazz"));
+  expect(useFollowedHashtags().follows("jazz")).toBe(true);
+  await save(1, list());
+  expect(useFollowedHashtags().follows("jazz")).toBe(true);
+  await save(2, list("jazz"));
+  expect(useFollowedHashtags().tags).toEqual(["jazz"]);
+});
+
 it("keeps nothing for another account, not even a late answer", async () => {
   let answer: (value: unknown) => void = () => undefined;
   apiRequest.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve; }));

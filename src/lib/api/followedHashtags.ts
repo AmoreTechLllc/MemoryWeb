@@ -12,11 +12,14 @@ import { readApiSession, subscribeToSession } from "./session";
 /** Older than this, the list is read again when a screen that shows it opens: it may have changed on another device. */
 const FRESH_MS = 60_000;
 
+/** Each tap is its own object, so a save only ever settles the tap it was for. */
+type Change = { follow: boolean };
+
 type State = {
   /** The list as Memory last gave it; null until it is known. */
   saved: string[] | null;
-  /** What was tapped and isn't saved yet: true to follow, false to unfollow. It shows at once, and goes if the save fails. */
-  changes: ReadonlyMap<string, boolean>;
+  /** What was tapped last and isn't saved yet, by hashtag. It shows at once, and goes if the save fails. */
+  changes: ReadonlyMap<string, Change>;
   failed: boolean;
 };
 const EMPTY: State = { saved: null, changes: new Map(), failed: false };
@@ -87,12 +90,13 @@ export function setHashtagFollowed(tag: string, follow: boolean): Promise<void> 
   forAccount();
   const askedFor = account;
   if (askedFor === null) return Promise.resolve();
-  set({ changes: new Map(state.changes).set(tag, follow) });
+  const change: Change = { follow };
+  set({ changes: new Map(state.changes).set(tag, change) });
   saves += 1;
   const settle = (next: Partial<State>) => {
     const changes = new Map(state.changes);
     // Tapped again meanwhile: that later change is still on its way.
-    if (changes.get(tag) === follow) changes.delete(tag);
+    if (changes.get(tag) === change) changes.delete(tag);
     set({ ...next, changes });
   };
   const run = async () => {
@@ -126,8 +130,8 @@ const snapshot = () => state;
 export function useFollowedHashtags() {
   const { saved, changes, failed } = useSyncExternalStore(subscribe, snapshot);
   useEffect(() => { void loadFollowedHashtags(); }, []);
-  const follows = (tag: string) => changes.get(tag) ?? saved?.includes(tag) ?? false;
-  const added = [...changes].filter(([tag, follow]) => follow && !saved?.includes(tag)).map(([tag]) => tag);
+  const follows = (tag: string) => changes.get(tag)?.follow ?? saved?.includes(tag) ?? false;
+  const added = [...changes].filter(([tag, { follow }]) => follow && !saved?.includes(tag)).map(([tag]) => tag);
   return {
     tags: [...(saved ?? []).filter(follows), ...added],
     follows,
