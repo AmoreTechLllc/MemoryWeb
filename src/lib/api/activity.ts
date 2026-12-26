@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { apiRequest, apiStream } from "./client";
+import { onAccountChange } from "./accountStream";
+import { apiRequest } from "./client";
 import { readApiSession, subscribeToSession, useSignedInUserId } from "./session";
 import { hasNotificationHideFilters, notificationFilterOf } from "../keywordFilters";
 
@@ -82,6 +83,7 @@ export async function markActivityRead(lastReadId?: string) {
 }
 
 const POLL_MS = 60_000;
+const RETRY_MS = 5_000;
 
 // One reader of the unread count for every bell on screen: started by the first, stopped with the last. The count
 // is kept with the account it was read for, so another account's count never shows.
@@ -89,102 +91,12 @@ let badgeState: { account: number | null; value: string | undefined } = { accoun
 const badgeListeners = new Set<() => void>();
 let stopBadge: (() => void) | null = null;
 
-/**
- * Holds Memory's live stream (GET /activity/stream) open while Paper is on screen and signed in, and calls changed
- * each time it says something changed. Off screen it closes: pushes cover that, and the timer still reads on return.
- * It reconnects after a drop, waiting longer each time (5 s up to 2 min; 5 min when Memory has no stream now), and
- * stops for an account the Pod no longer accepts until the session changes. Returns its stop.
- */
-function startLive(changed: () => void): () => void {
-  let stopped = false;
-  let controller: AbortController | null = null;
-  let retry: number | undefined;
-  let wait = 5_000;
-  let refusedFor: number | null = null;
-  const close = () => {
-    window.clearTimeout(retry);
-    controller?.abort();
-    controller = null;
-  };
-  const later = (ms: number) => {
-    window.clearTimeout(retry);
-    retry = window.setTimeout(connect, ms);
-  };
-  async function connect() {
-    if (stopped || controller || document.visibilityState !== "visible") return;
-    const account = readApiSession()?.user.id ?? null;
-    if (account === null || account === refusedFor) return;
-    const mine = new AbortController();
-    controller = mine;
-    try {
-      const response = await apiStream("activity/stream", mine.signal);
-      if (response.status === 401) {
-        refusedFor = account;
-        return;
-      }
-      if (!response.ok || !response.body) {
-        later(response.status === 503 ? 300_000 : wait);
-        wait = Math.min(wait * 2, 120_000);
-        return;
-      }
-      // Something may have come while no stream was open.
-      changed();
-      const openedAt = Date.now();
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      for (;;) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true }).replace(/\r\n?/g, "\n");
-        let end = buffer.indexOf("\n\n");
-        while (end >= 0) {
-          const frame = buffer.slice(0, end);
-          buffer = buffer.slice(end + 2);
-          if (/^event: activity$/m.test(frame) && (readApiSession()?.user.id ?? null) === account) changed();
-          end = buffer.indexOf("\n\n");
-        }
-        if (buffer.length > 65_536) break;
-      }
-      // A stream that stayed up a while starts the waits over; one that keeps dropping at once waits longer each time.
-      if (Date.now() - openedAt > 60_000) wait = 5_000;
-      later(wait);
-      wait = Math.min(wait * 2, 120_000);
-    } catch {
-      if (!mine.signal.aborted) {
-        later(wait);
-        wait = Math.min(wait * 2, 120_000);
-      }
-    } finally {
-      if (controller === mine) controller = null;
-    }
-  }
-  const onVisibility = () => {
-    if (document.visibilityState === "visible") void connect();
-    else close();
-  };
-  const onSession = () => {
-    // Another account, or signed out: start again for whoever is signed in now.
-    refusedFor = null;
-    wait = 5_000;
-    close();
-    void connect();
-  };
-  document.addEventListener("visibilitychange", onVisibility);
-  const unsubscribe = subscribeToSession(onSession);
-  void connect();
-  return () => {
-    stopped = true;
-    close();
-    document.removeEventListener("visibilitychange", onVisibility);
-    unsubscribe();
-  };
-}
-
 function startBadge() {
   let stopped = false;
   let latest = 0;
-  const read = () => {
+  let retry: number | undefined;
+  /** With `again`, a read that fails is tried once more: the live word that asked for it won't come twice. */
+  const readCount = (again: boolean) => {
     if (document.visibilityState !== "visible") return;
     const account = readApiSession()?.user.id ?? null;
     if (account === null) return;
@@ -198,13 +110,17 @@ function startBadge() {
         showOnAppIcon(count);
         for (const listener of badgeListeners) listener();
       })
-      .catch(() => { /* Keep the last count: the next tick reads again. */ });
+      .catch(() => {
+        // Keep the last count: the next tick reads again.
+        if (again && !stopped && asked === latest) retry = window.setTimeout(() => readCount(false), RETRY_MS);
+      });
   };
+  const read = () => readCount(false);
   read();
   const timer = window.setInterval(read, POLL_MS);
-  const stopLive = startLive(() => {
+  const stopLive = onAccountChange("activity", () => {
     window.dispatchEvent(new Event(ACTIVITY_CHANGED_EVENT));
-    read();
+    readCount(true);
   });
   document.addEventListener("visibilitychange", read);
   window.addEventListener(ACTIVITY_READ_EVENT, read);
@@ -214,6 +130,7 @@ function startBadge() {
     stopLive();
     badgeState = { account: null, value: undefined };
     window.clearInterval(timer);
+    window.clearTimeout(retry);
     document.removeEventListener("visibilitychange", read);
     window.removeEventListener(ACTIVITY_READ_EVENT, read);
     unsubscribe();
@@ -222,7 +139,7 @@ function startBadge() {
 
 /**
  * The bell's badge: the unread count while signed in (none at 0, "99+" past 99), read every minute while Paper is
- * in front, when it comes back to the front, and when this device marks activity read. Signed out, the sample "3".
+ * in front, when the account's live stream says something changed, when it comes back to the front, and when this device marks activity read. Signed out, the sample "3".
  */
 function subscribeToBadge(onChange: () => void) {
   badgeListeners.add(onChange);
