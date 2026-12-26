@@ -23,7 +23,7 @@ const FEEDS = LIVE_FEED_TABS.filter((tab) => !tab.comingSoon);
 const AHEAD = 2;
 const PILL = "border border-white/15 bg-black/40 backdrop-blur-md";
 /** Where the feed's keyword filters apply, as on Home. */
-const contextOf = (feed: string) => (feed === "following" ? "Home feed" : "Subscribed feeds");
+const contextOf = (feed: string) => (feed === "following" || feed === "foryou" ? "Home feed" : "Subscribed feeds");
 
 /** A post's page on its own network, to share. */
 function shareAddress(post: Post): string | null {

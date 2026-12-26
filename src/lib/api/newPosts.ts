@@ -2,7 +2,7 @@ import { followStream } from "./liveStream";
 
 /** Which timeline to hear of new posts in, as GET /v1/streams/new-posts names them. */
 export type NewPostsIn =
-  | { feed: "following" | "everything" | "fediverse" | "bluesky" }
+  | { feed: "following" | "foryou" | "everything" | "fediverse" | "bluesky" }
   | { hashtag: string }
   | { threadUri: string }
   | { authorUri: string | null; authorDid: string | null };
