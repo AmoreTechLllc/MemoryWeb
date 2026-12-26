@@ -24,6 +24,8 @@ import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "..
 import VideoPlayer from "../../components/VideoPlayer";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "../../components/MediaCover";
 import { usePostWarnings } from "../../lib/usePostWarnings";
+import LinkPreviewImage from "../../components/LinkPreviewImage";
+import { useLinkPreview } from "../../lib/api/linkPreview";
 import { blursAuthor } from "../../lib/moderationView";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
@@ -46,7 +48,9 @@ type MoreReplies = {
 /** Where a keyword filter must apply for a thread. */
 const THREAD_CONTEXT = "Replies and threads";
 
-function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreReplies }) {
+function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: MoreReplies }) {
+  const article = useRef<HTMLElement>(null);
+  const post = useLinkPreview(given, article, THREAD_CONTEXT);
   // Opened directly, what would hide the post in a list covers it instead (Memory decides it for the thread).
   const filter = useKeywordFilter(post, THREAD_CONTEXT);
   const warnings = usePostWarnings(post, filter?.action === "blur");
@@ -75,7 +79,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
 
   return (
     <>
-      <article className="bg-surface px-5 pb-4 pt-4">
+      <article ref={article} className="bg-surface px-5 pb-4 pt-4">
         {/* Author */}
         <div className="flex items-center gap-2.5">
           <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
@@ -145,6 +149,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
             ) : (
               <SpoilerBody
                 text={post.text}
+                links={post.live?.textLinks}
                 inset="mx-0"
                 className="mt-4 whitespace-pre-line font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]"
               />
@@ -195,7 +200,7 @@ function ThreadBody({ post, moreReplies }: { post: Post; moreReplies?: MoreRepli
               </div>
             )}
 
-            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block px-4 py-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</a>{post.linkCard.authorName && <div className="px-4 pb-3"><span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 py-1.5 text-[12px]"><span className="font-semibold">{post.linkCard.authorName}</span>{post.linkCard.authorConfirmed && <><span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[9px] uppercase text-white">Author</span><span className="font-mono text-[10px] text-ink2">{post.linkCard.authorHandle}</span></>}</span></div>}</div>}
+            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">{post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="aspect-[1.91/1] w-full object-cover"/>}<span className="block px-4 py-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a>{post.linkCard.authorName && <div className="px-4 pb-3"><span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 py-1.5 text-[12px]"><span className="font-semibold">{post.linkCard.authorName}</span>{post.linkCard.authorConfirmed && <><span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[9px] uppercase text-white">Author</span><span className="font-mono text-[10px] text-ink2">{post.linkCard.authorHandle}</span></>}</span></div>}</div>}
 
             {post.audio && !coverOn && <AudioAttachment audio={post.audio} className="mt-4" />}
 
@@ -359,7 +364,9 @@ function ReplyActions({ post }: { post: Post }) {
 }
 
 /** A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one. */
-function LiveReply({ reply }: { reply: Reply }) {
+function LiveReply({ reply: given }: { reply: Reply }) {
+  const row = useRef<HTMLDivElement>(null);
+  const reply = useLinkPreview(given, row, THREAD_CONTEXT);
   const filter = useKeywordFilter(reply, THREAD_CONTEXT);
   const warnings = usePostWarnings(reply, filter?.action === "blur");
   const { view: labelView, labelOpen, cwHidden, coverOn } = warnings;
@@ -373,7 +380,7 @@ function LiveReply({ reply }: { reply: Reply }) {
   const videoAlone = Boolean(reply.video) && (reply.mediaKind === "video" || reply.mediaKind === "gif");
   const images = videoAlone ? [] : reply.images ?? [];
   return (
-    <div className={`bg-surface px-5 py-3.5 ${filter?.action === "dim" ? "opacity-50" : ""}`}>
+    <div ref={row} className={`bg-surface px-5 py-3.5 ${filter?.action === "dim" ? "opacity-50" : ""}`}>
       <div className="flex items-center gap-[9px]">
         <button type="button" aria-label={`Open ${reply.who}'s profile`} disabled={!reply.post?.author.id} onClick={() => go(personPath(reply.post!.author.id!))} className="flex min-w-0 flex-1 items-center gap-[9px] text-left">
           <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
@@ -405,9 +412,18 @@ function LiveReply({ reply }: { reply: Reply }) {
         // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
         <SpoilerBody text={reply.text} html={reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       ) : (
-        <SpoilerBody text={reply.text} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <SpoilerBody text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       )}
       {!covered && coverOn && <MediaCover item={reply} labels={reply.labels} warnings={warnings} keyword={filter?.word} ratio="16 / 10" className="mt-2.5 rounded-xl" onWhy={() => setWhyOpen(true)} />}
+      {!covered && !coverOn && reply.linkCard && (
+        <a href={reply.linkCard.url} target="_blank" rel="noopener noreferrer" className="mt-2.5 flex min-h-[64px] items-stretch overflow-hidden rounded-xl border border-rule bg-chip/50">
+          {reply.linkCard.image && <LinkPreviewImage src={reply.linkCard.image} className="w-[84px] shrink-0 object-cover"/>}
+          <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3 py-2">
+            <span className="truncate font-mono text-[10px] uppercase tracking-wider text-ink2">{reply.linkCard.domain}</span>
+            <span className="line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{reply.linkCard.title}</span>
+          </span>
+        </a>
+      )}
       {!covered && !coverOn && reply.audio && <AudioAttachment audio={reply.audio} className="mt-2.5" />}
       {!covered && !coverOn && reply.video && (
         <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">

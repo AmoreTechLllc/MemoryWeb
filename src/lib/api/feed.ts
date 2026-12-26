@@ -4,6 +4,7 @@ import { subscribeToSession } from "./session";
 import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
+import { firstLink, type TextLink } from "../textLinks";
 
 // The Memory API's unified feed (GET /v1/at/feed) and thread (GET /v1/at/thread), mapped to Paper's Post.
 // Every field from the API is checked before use: an item of an unknown shape is skipped, never a crash.
@@ -80,6 +81,12 @@ function shortDid(did: string) {
   return did.length > 20 ? `${did.slice(0, 18)}…` : did;
 }
 
+/** The handle Memory read from the account itself; undefined when it doesn't know one. */
+function knownHandle(value: unknown): string | undefined {
+  const handle = str(value).replace(/^@/, "");
+  return handle && !handle.startsWith("did:") && !/[\s/]/.test(handle) ? `@${handle}` : undefined;
+}
+
 function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
   const name = str(item.authorName);
   const webId = str(item.authorWebId);
@@ -87,7 +94,7 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
 
   if (source === "atproto") {
     // The feed carries the account's handle (or its DID while the handle is unresolved), not a display name.
-    const handle = name && !name.startsWith("did:") ? name.replace(/^@/, "") : "";
+    const handle = knownHandle(item.authorHandle)?.slice(1) ?? (name && !name.startsWith("did:") ? name.replace(/^@/, "") : "");
     const did = webId || name;
     return { id: did.startsWith("did:") ? did : undefined, name: handle || shortDid(did) || "Bluesky account", handle: handle ? `@${handle}` : shortDid(did), avatar };
   }
@@ -98,11 +105,15 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
     const url = new URL(webId);
     host = url.host;
     username = decodeURIComponent(url.pathname.split("/").filter(Boolean).at(-1) ?? "").replace(/^@/, "");
+    // Bridgy Fed's addresses of Bluesky accounts end in a DID, which is nobody's username.
+    if (username.startsWith("did:")) username = "";
   } catch {
     // Not a URL: show the name alone.
   }
   const domain = hostOf(str(item.authorProviderEndpoint)) || host;
-  const handle = username && domain ? `@${username}@${domain}` : username ? `@${username}` : domain;
+  const known = knownHandle(item.authorHandle);
+  if (known) username = known.slice(1).split("@")[0];
+  const handle = known ?? (username && domain ? `@${username}@${domain}` : username ? `@${username}` : domain);
   const display = name && name !== webId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) ? name : username || domain || "Unknown account";
   return { id: webId.startsWith("https://") ? webId : undefined, name: display, handle, avatar };
 }
@@ -114,7 +125,7 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
 function reposterOf(actor: Raw): Author {
   const actorId = str(actor.actorId);
   const protocol = str(actor.sourceProtocol) === "atproto" || actorId.startsWith("did:") ? "atproto" : "activitypub";
-  const author = authorOf({ authorName: str(actor.displayName), authorWebId: actorId, authorAvatar: actor.avatar }, protocol);
+  const author = authorOf({ authorName: str(actor.displayName), authorWebId: actorId, authorAvatar: actor.avatar, authorHandle: actor.handle }, protocol);
   return { ...author, name: author.name || "Someone" };
 }
 
@@ -160,6 +171,12 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
 }
 
 function linkCardOf(item: Raw): LinkCard | undefined {
+  // The preview a Bluesky post carries.
+  const own = record(item.linkCard);
+  if (own && isHttpUrl(own.url)) {
+    const domain = new URL(own.url).host.replace(/^www\./, "");
+    return { url: own.url, domain, title: str(own.title) || domain, description: str(own.description) || undefined, image: isHttpUrl(own.image) ? own.image : undefined };
+  }
   const url = item.canonicalUrl;
   const title = str(item.title);
   if (str(item.postType) !== "article" || !title || !isHttpUrl(url)) return undefined;
@@ -170,6 +187,22 @@ function linkCardOf(item: Raw): LinkCard | undefined {
     title,
     description: summary ? (looksLikeHtml(summary) ? htmlToText(sanitizePostHtml(summary)) : summary) : undefined,
   };
+}
+
+const LINK_TYPES: ReadonlySet<string> = new Set(["link", "tag", "mention"]);
+
+/** Where the text of a Bluesky post leads, moved by what trimming took off the text's start. */
+function textLinksOf(value: unknown, trimmed: number, length: number): TextLink[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const links = value.map(record).flatMap((link): TextLink[] => {
+    const type = str(link?.type);
+    const target = str(link?.value);
+    if (!link || !LINK_TYPES.has(type) || !target || (type === "link" && !isHttpUrl(target))) return [];
+    const start = typeof link.start === "number" ? link.start - trimmed : NaN;
+    const end = typeof link.end === "number" ? Math.min(link.end - trimmed, length) : NaN;
+    return Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end > start ? [{ start, end, type: type as TextLink["type"], value: target }] : [];
+  });
+  return links.length > 0 ? links : undefined;
 }
 
 const ACTIONS: ReadonlySet<string> = new Set(["none", "inform", "blur-media", "cover", "hide"]);
@@ -295,7 +328,12 @@ export function toPost(input: unknown): Post | null {
 
   const { images, kind, ratio, audio, video } = mediaOf(item);
   const linkCard = linkCardOf(item);
-  const safety = contentSafetyOf(item, images.length > 0 || video !== undefined || audio !== undefined);
+  const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
+  const safety = contentSafetyOf(item, hasMedia || record(item.linkCard) !== null);
+  const textLinks = html ? undefined : textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
+  // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
+  const plain = !safety.cw && record(item.contentSafety)?.sensitive !== true && !safety.sensitive && !["blur-media", "cover", "hide"].includes(safety.moderation?.action ?? "none");
+  const previewUrl = !hasMedia && !linkCard && plain ? firstLink(text, html, textLinks) : undefined;
 
   const group = record(item.repostGroup);
   const actors = group && Array.isArray(group.actors) ? group.actors.map(record).filter((actor): actor is Raw => actor !== null) : [];
@@ -325,6 +363,7 @@ export function toPost(input: unknown): Post | null {
     audio,
     video,
     linkCard,
+    previewUrl,
     thread: [],
     reactions: likes > 0 ? [["❤️", likes]] : [],
     // A reply's thread count is its root's, so only a post that starts a thread shows it.
@@ -334,6 +373,7 @@ export function toPost(input: unknown): Post | null {
       source,
       createdAt: str(item.createdAt) || undefined,
       html,
+      textLinks,
       likes,
       reposts,
       likedByYou: item.viewerHasLiked === true,
@@ -441,12 +481,15 @@ export function toReply(post: Post): Reply {
     when: post.when,
     text: post.text,
     html: post.live?.html,
+    textLinks: post.live?.textLinks,
     cw: post.cw,
     cwKind: post.cwKind,
     images: post.images?.length ? post.images : undefined,
     mediaKind: post.images?.length || post.video ? post.kind : undefined,
     audio: post.audio,
     video: post.video,
+    linkCard: post.linkCard,
+    previewUrl: post.previewUrl,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
     sensitiveVeiled: post.sensitiveVeiled,
@@ -481,7 +524,10 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   const root = cached && fetchedRoot
     ? {
         ...cached,
+        author: knownHandle(rawRoot?.authorHandle) ? { ...cached.author, handle: fetchedRoot.author.handle } : cached.author,
         text: fetchedRoot.text,
+        linkCard: fetchedRoot.linkCard ?? cached.linkCard,
+        previewUrl: fetchedRoot.linkCard || cached.linkCard || cached.images || cached.video || cached.audio ? undefined : fetchedRoot.previewUrl,
         cw: fetchedRoot.cw,
         cwKind: fetchedRoot.cwKind,
         cwSubject: fetchedRoot.cwSubject,
@@ -494,7 +540,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         labels: fetchedRoot.labels ?? cached.labels,
         authorModeration: fetchedRoot.authorModeration ?? cached.authorModeration,
         authorLabels: fetchedRoot.authorLabels ?? cached.authorLabels,
-        live: cached.live && { ...cached.live, html: fetchedRoot.live?.html },
+        live: cached.live && { ...cached.live, html: fetchedRoot.live?.html, textLinks: fetchedRoot.live?.textLinks },
       }
     : cached ?? fetchedRoot;
   const items = Array.isArray(result?.items) ? result.items : [];

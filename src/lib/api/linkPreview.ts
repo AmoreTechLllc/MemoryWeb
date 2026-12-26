@@ -1,0 +1,110 @@
+import { useEffect, useState, type RefObject } from "react";
+import { matchedKeywordFilter } from "../keywordFilters";
+import { isHttpUrl } from "../sanitizeHtml";
+import { apiRequest, MemoryApiRequestError } from "./client";
+import { subscribeToSession } from "./session";
+import type { LinkCard, Post } from "./types";
+
+// Previews of the pages posts link to (GET /v1/link-preview), read by Memory so the page never sees the reader.
+// Asked for only as a post comes near the screen, each address once, a few at a time.
+
+const KEPT = 300;
+const AT_ONCE = 4;
+/** After a failure that may pass (offline, a busy server), the address may be asked for again. */
+const RETRY_MS = 60_000;
+
+const known = new Map<string, LinkCard | null>();
+const loading = new Map<string, Promise<LinkCard | null>>();
+const waiting: Array<() => void> = [];
+let running = 0;
+
+if (typeof window !== "undefined") subscribeToSession(() => known.clear());
+
+const words = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
+
+/** Memory's answer as a card; null when it says no more than the link itself does. */
+export function previewCardOf(url: string, answer: unknown): LinkCard | null {
+  if (!answer || typeof answer !== "object") return null;
+  const raw = answer as Record<string, unknown>;
+  const title = words(raw.title, 300);
+  const domain = new URL(url).hostname.replace(/^www\./, "");
+  const image = isHttpUrl(raw.image) && raw.image.startsWith("https:") ? raw.image : undefined;
+  if (!title || (!image && title.replace(/^www\./, "") === domain)) return null;
+  return {
+    url,
+    domain,
+    title,
+    description: words(raw.description, 300) || undefined,
+    image,
+    authorName: words(raw.authorName, 120) || undefined,
+  };
+}
+
+async function read(url: string): Promise<LinkCard | null> {
+  if (running >= AT_ONCE) await new Promise<void>((resolve) => waiting.push(resolve));
+  running += 1;
+  try {
+    return previewCardOf(url, await apiRequest<unknown>(`link-preview?url=${encodeURIComponent(url)}`));
+  } finally {
+    running -= 1;
+    waiting.shift()?.();
+  }
+}
+
+function keep(url: string, card: LinkCard | null) {
+  known.delete(url);
+  known.set(url, card);
+  if (known.size > KEPT) known.delete(known.keys().next().value as string);
+}
+
+export function loadPreview(url: string): Promise<LinkCard | null> {
+  const kept = known.get(url);
+  if (kept !== undefined) return Promise.resolve(kept);
+  const already = loading.get(url);
+  if (already) return already;
+  const request = read(url).catch((error: unknown) => {
+    // Memory's own no (a page it won't or can't read) stands; anything else may pass.
+    if (!(error instanceof MemoryApiRequestError) || ![400, 502].includes(error.status))
+      setTimeout(() => { if (known.get(url) === null) known.delete(url); }, RETRY_MS);
+    return null;
+  }).then((card) => {
+    keep(url, card);
+    loading.delete(url);
+    return card;
+  });
+  loading.set(url, request);
+  return request;
+}
+
+type Previewed = Pick<Post, "previewUrl" | "linkCard">;
+
+/**
+ * The post with a card for the page it links to, once that is read. A preview whose words match one of the reader's
+ * keyword filters is left out: the post itself was already judged without them.
+ */
+export function useLinkPreview<T extends Previewed>(post: T, element: RefObject<Element | null>, context: string): T {
+  const url = post.linkCard ? undefined : post.previewUrl;
+  const [loaded, setLoaded] = useState<{ url: string; card: LinkCard | null } | null>(null);
+  const card = url === undefined ? null : loaded?.url === url ? loaded.card : known.get(url) ?? null;
+
+  useEffect(() => {
+    const target = element.current;
+    if (!url || !target) return;
+    let current = true;
+    const load = () => void loadPreview(url).then((found) => { if (current) setLoaded({ url, card: found }); });
+    if (typeof IntersectionObserver === "undefined") {
+      load();
+      return () => { current = false; };
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      load();
+    }, { root: target.closest(".page-content"), rootMargin: "900px 0px" });
+    observer.observe(target);
+    return () => { current = false; observer.disconnect(); };
+  }, [url, element]);
+
+  if (!card || matchedKeywordFilter({ text: "", linkCard: card }, context)) return post;
+  return { ...post, linkCard: card };
+}
