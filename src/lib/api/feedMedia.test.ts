@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { coveredKind } from "../warningCover";
-import { toPost, toReply } from "./feed";
+import { rememberedPost, sessionGeneration, toPost, toPosts, toReply } from "./feed";
 
 const item = (media: unknown[], over = {}) => toPost({
   source: "activitypub", objectUri: "https://a.example/1", content: "Hi", media,
@@ -44,4 +44,12 @@ it("keeps photos and a video of one post apart, and never plays an address that 
   const both = item([{ type: "image", url: "https://a.example/1.png" }, { type: "video", url: "https://a.example/1.mp4", poster: "https://a.example/p.png" }]);
   expect(both).toMatchObject({ kind: "photo", images: [{ src: "https://a.example/1.png" }], video: { src: "https://a.example/1.mp4" } });
   expect(item([{ type: "video", url: "javascript:alert(1)", poster: "https://a.example/p.png" }]).video).toBeUndefined();
+});
+
+it("says which followed hashtag a For You post is there for, but not where the post is opened from it", () => {
+  const post = item([], { objectUri: "https://a.example/via", viaHashtag: "vinyl" });
+  expect(post.viaTag).toBe("vinyl");
+  expect(item([]).viaTag).toBeUndefined();
+  toPosts([{ source: "activitypub", objectUri: "https://a.example/via", content: "Hi", viaHashtag: "vinyl" }], sessionGeneration());
+  expect(rememberedPost("https://a.example/via")).toMatchObject({ text: "Hi", viaTag: undefined });
 });
