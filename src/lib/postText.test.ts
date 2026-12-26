@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { outgoingText } from "./postText";
+import { incomingText, outgoingText } from "./postText";
 
 it("puts hidden words between pipes, joined when typed in pieces, and keeps spaces outside", () => {
   expect(outgoingText("He dies at the end", [
@@ -21,4 +21,18 @@ it("sends plain text as it is", () => {
 
 it("sends a styled part typed letter by letter as one", () => {
   expect(outgoingText("abc", [0, 1, 2].map((start) => ({ start, end: start + 1, mark: "B" as const }))).formats).toEqual([{ start: 0, end: 3, style: "bold" }]);
+});
+
+it("brings a post back into the composer as it was sent", () => {
+  for (const [text, ranges] of [
+    ["He dies at the end", [{ start: 3, end: 7, mark: "Spoiler" }, { start: 0, end: 2, mark: "B" }, { start: 8, end: 18, mark: "I" }]],
+    ["a|b c d", [{ start: 0, end: 3, mark: "Spoiler" }, { start: 6, end: 7, mark: "Spoiler" }, { start: 4, end: 5, mark: "U" }]],
+    ["all of it", [{ start: 0, end: 9, mark: "Spoiler" }, { start: 0, end: 9, mark: "B" }]],
+    ["nothing || special", []],
+  ] as const) {
+    const sent = outgoingText(text, [...ranges]);
+    const back = incomingText(sent.content, sent.formats);
+    expect(back.text).toBe(text);
+    expect(outgoingText(back.text, back.ranges)).toEqual(sent);
+  }
 });
