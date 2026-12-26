@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import type { Router } from "framework7/types";
 import ArticleList from "../../components/ArticleList";
-import LinkAuthors from "../../components/LinkAuthors";
+import LinkAuthors, { AuthorRow } from "../../components/LinkAuthors";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
 import Icon from "../../components/ui/Icon";
-import { personPath } from "../../lib/api/accounts";
+import { packPath, personPath } from "../../lib/api/accounts";
 import { loadKept } from "../../lib/api/kept";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
-import { followedSharers, linkLoads, samePage, type LinkConversation } from "../../lib/api/linkConversation";
+import { followedSharers, linkLoads, samePage, siteVoices, type LinkConversation, type LinkSite } from "../../lib/api/linkConversation";
 import { useLinkPreview } from "../../lib/api/linkPreview";
 import { useSignedInUserId } from "../../lib/api/session";
 import type { LinkCard, PageAuthor, Post } from "../../lib/api/types";
@@ -47,6 +47,30 @@ function MoreFrom({ author, url }: { author: PageAuthor; url: string }) {
   );
 }
 
+/** The site's own account, unless the page's byline has it already, and the starter packs it made. */
+function FromSite({ site, authors }: { site: LinkSite; authors: PageAuthor[] }) {
+  const named = authors.some((author) => author.ids.some((id) => site.account.ids.includes(id)));
+  if (named && site.packs.length === 0) return null;
+  return (
+    <section className="px-4 pt-6">
+      <h2 className={`truncate px-1 pb-2 ${HEADING}`}>From this site</h2>
+      <div className="divide-y divide-hair overflow-hidden rounded-[14px] border border-rule bg-surface">
+        {!named && <AuthorRow author={site.account} label="Site"/>}
+        {site.packs.map((pack) => (
+          <button key={pack.uri} type="button" onClick={() => go(packPath(pack.uri))} className="flex min-h-[52px] w-full items-center gap-2.5 px-3 py-2.5 text-left">
+            <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-chip text-ink2"><Icon name="users-three" size={16}/></span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-[13px] font-semibold">{pack.name}</span>
+              <span className="truncate text-[12px] text-ink2">{pack.description || `Starter pack by ${site.account.name}`}</span>
+            </span>
+            <Icon name="caret-right" size={12} className="flex-none text-ink2"/>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** Reads the conversation again while some of its posts are on their way; what is on screen stays in place. */
 function useConversation(url: string) {
   const loads = linkLoads.conversation(url);
@@ -64,7 +88,7 @@ function useConversation(url: string) {
         setLater((before) => {
           const shown = (before ?? first.value)?.posts ?? [];
           const known = new Set(shown.map(({ post }) => post.id));
-          return { posts: [...shown, ...next.posts.filter(({ post }) => !known.has(post.id))], waiting: next.waiting };
+          return { posts: [...shown, ...next.posts.filter(({ post }) => !known.has(post.id))], waiting: next.waiting, site: next.site ?? (before ?? first.value)?.site ?? null };
         });
       }).catch(() => undefined).finally(() => { if (!left) setLooks((count) => count + 1); });
     }, LOOK_AGAIN_MS * (looks + 1));
@@ -91,6 +115,8 @@ function OpenLink({ url }: { url: string }) {
     .map((entry) => ({ ...entry, post: withoutCard(entry.post, url), filter: matchedKeywordFilter(entry.post, FILTERED_AS) }))
     .filter(({ filter }) => filter?.action !== "drop");
   const sharers = followedSharers(posts);
+  const site = conversation.value?.site ?? null;
+  const voices = siteVoices(posts, site);
   return (
     <>
       <section ref={top} className="px-4 pt-4">
@@ -110,6 +136,7 @@ function OpenLink({ url }: { url: string }) {
         <div className="px-5 pb-2">
           <h2 className={HEADING}>Who’s talking about it</h2>
           {sharers && <p className="mt-1.5 text-[14px] font-semibold leading-[1.4]">{sharers}</p>}
+          {voices && <p className="mt-1 text-[13px] leading-[1.4] text-ink2">{voices}</p>}
         </div>
         {posts.length > 0
           ? <PostList>{posts.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} filterContext={FILTERED_AS} onOpen={() => openPost(post)}/>)}</PostList>
@@ -117,6 +144,7 @@ function OpenLink({ url }: { url: string }) {
           : <Note>{!conversation.value || conversation.looking ? "Finding posts on both networks…" : "No public posts about this page were found."}</Note>}
         {posts.length > 0 && conversation.looking && <p role="status" className="px-5 pb-2 text-center text-[13px] text-ink2">Finding more posts…</p>}
       </section>
+      {site && <FromSite site={site} authors={card.authors ?? []}/>}
       {card.authors?.slice(0, 1).map((author) => <MoreFrom key={author.id} author={author} url={url}/>)}
     </>
   );
