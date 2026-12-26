@@ -81,7 +81,7 @@ function SearchResults({ query }: { query: string }) {
       <div className="px-4">
         {tag && <div className={`mb-4 flex items-center gap-3 pr-3.5 ${LIST}`}>
           <button type="button" onClick={() => openTag(tag, query)} className="flex min-h-[48px] min-w-0 flex-1 items-center gap-3 pl-3.5 text-left text-[14px] font-semibold"><Icon name="hash" size={17}/><span className="min-w-0 flex-1 truncate">{tag}</span></button>
-          <FollowTagButton tag={tag} small/>
+          <FollowTagButton tag={tag}/>
         </div>}
         <h2 className={`px-1 pb-2 ${HEADING}`}>People</h2>
         <div className={`${LIST} ${tag && !found.value && !found.error ? "min-h-[176px]" : ""}`}>
