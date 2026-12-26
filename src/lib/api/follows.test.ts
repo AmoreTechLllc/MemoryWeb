@@ -30,3 +30,13 @@ it("asks again after a failure", async () => {
   await askRelationships(["did:plc:a"]);
   expect(apiRequest).toHaveBeenCalledTimes(2);
 });
+
+it("tells open screens of a follow made elsewhere", async () => {
+  const { noteFollow, onFollowChange } = await import("./follows");
+  const heard: unknown[] = [];
+  const stop = onFollowChange((id, state) => heard.push([id, state]));
+  noteFollow("did:plc:a", { following: true, requested: false });
+  stop();
+  noteFollow("did:plc:a", { following: false, requested: false });
+  expect(heard).toEqual([["did:plc:a", { following: true, requested: false }]]);
+});

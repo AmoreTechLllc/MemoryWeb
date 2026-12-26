@@ -25,6 +25,7 @@ import {
   type ProfileCollectionKind,
 } from "../../lib/api/accounts";
 import { setAlert } from "../../lib/api/alerts";
+import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
 import { savedFeedType } from "../../lib/api/savedFeeds";
@@ -72,8 +73,6 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const storiesOn = useSettingEnabled("story-home", true);
   // Results are kept with the id (and account) they were read for, so a late answer never shows on another profile.
   const [loaded, setLoaded] = useState<{ key: string; profile: AccountProfile | null; failed: "missing" | "error" | null } | null>(null);
-  // A request made on this page; the profile says whether one was already waiting.
-  const [requestedHere, setRequested] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -97,6 +96,15 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     window.setTimeout(() => setNotice(""), 2200);
   };
   const setProfile = (next: AccountProfile) => setLoaded({ key, profile: next, failed: null });
+
+  // Every follow and unfollow of this person, made here or on another screen such as Activity while this one is open.
+  useEffect(() => onFollowChange((changed, { following, requested }) => {
+    setLoaded((current) => {
+      const shown = current?.profile;
+      if (!shown || ![shown.id, shown.uri, shown.did].includes(changed)) return current;
+      return { ...current, profile: { ...shown, following, requested, ...(following ? {} : { alerts: { posts: false, replies: false } }) } };
+    });
+  }), []);
 
   useEffect(() => {
     if (!session || !id) return;
@@ -221,7 +229,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     );
   }
 
-  const requested = !profile.following && (requestedHere ?? profile.requested === true);
+  const requested = !profile.following && profile.requested === true;
   const first = profile.name.split(/\s+/)[0] || profile.name;
   const bellOn = profile.alerts.posts || profile.alerts.replies;
   const bellShown = profile.following && profile.alertsAllow !== "none";
@@ -234,13 +242,9 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       if (profile.following || requested) {
         await unfollowAccount(profile.id);
         markFeedsStale();
-        setRequested(false);
-        setProfile({ ...profile, following: false, alerts: { posts: false, replies: false } });
       } else {
-        const result = await followAccount(profile.id);
+        await followAccount(profile.id);
         markFeedsStale();
-        setRequested(result.requested);
-        setProfile({ ...profile, following: result.following });
       }
     } catch {
       showNotice(profile.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
@@ -271,9 +275,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           : [profile.uri ? { subjectId: profile.uri, protocol: "activitypub" as const } : profile.did ? { subjectId: profile.did, protocol: "atproto" as const } : null];
         for (const subject of subjects) if (subject) await addModeration(action, { ...subject, private: action === "block" && reach === "private" });
         if (action === "block") {
-          setRequested(false);
           // The Pod ends a fediverse follow with the block; one made on Bluesky stays in the account's repository.
-          setProfile({ ...profile, following: profile.protocol === "atproto" && profile.following, alerts: { posts: false, replies: false } });
+          setProfile({ ...profile, following: profile.protocol === "atproto" && profile.following, requested: false, alerts: { posts: false, replies: false } });
         }
       } else {
         for (const entry of action === "block" ? blockedEntries : mutedEntries) {

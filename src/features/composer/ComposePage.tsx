@@ -351,7 +351,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     return {
       ...outgoingText(text, formatRanges),
       summary: warning ? (warningKind === "spoiler" && !/^spoiler/i.test(warning) ? `Spoiler: ${warning}` : warning) : null,
-      sensitive: source?.hasMedia === true && sensitive,
+      // Without media there is no switch: the mark stays, unless the warning it came with is taken off.
+      sensitive: source?.hasMedia ? sensitive : source?.sensitive === true && !(source.summary && !warning),
     };
   };
   const closeComposer = () => {
@@ -651,7 +652,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         setWarningText(spoiler ? (read.summary ?? "").slice(spoiler[0].length) : read.summary ?? "");
         setSensitive(read.hasMedia && read.sensitive);
         setAudienceIndex(Math.max(0, audiences.findIndex(({ value }) => value === read.audience)));
-        unchanged.current = JSON.stringify({ ...outgoingText(written, ranges), summary: read.summary && spoiler ? `Spoiler: ${read.summary.slice(spoiler[0].length).trim()}` : read.summary?.trim() || null, sensitive: read.hasMedia && read.sensitive });
+        unchanged.current = JSON.stringify({ ...outgoingText(written, ranges), summary: read.summary && spoiler ? `Spoiler: ${read.summary.slice(spoiler[0].length).trim()}` : read.summary?.trim() || null, sensitive: read.sensitive });
         setSource(read);
       })
       .catch((error: unknown) => {

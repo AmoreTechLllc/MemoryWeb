@@ -34,11 +34,20 @@ if (typeof window !== "undefined") {
 const PER_REQUEST = 20;
 const KEEP_MS = 60_000;
 
+const watchers = new Set<(id: string, state: FollowState) => void>();
+
+/** Hears of every follow and unfollow made anywhere in Paper, for a screen that keeps its own copy of a profile. */
+export function onFollowChange(watcher: (id: string, state: FollowState) => void): () => void {
+  watchers.add(watcher);
+  return () => { watchers.delete(watcher); };
+}
+
 export function noteFollow(id: string, { following, requested }: FollowState) {
   changed.set(id, { following, requested });
   const known = answered.get(id);
   if (known) answered.set(id, { ...known, following, requested });
   tell();
+  watchers.forEach((watcher) => watcher(id, { following, requested }));
 }
 
 export function useFollowState(person: FollowState & { id: string }): FollowState {
