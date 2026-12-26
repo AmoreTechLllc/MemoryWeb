@@ -171,7 +171,7 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
   return { images: pictures, kind, ratio, audio, video };
 }
 
-function linkCardOf(item: Raw): LinkCard | undefined {
+function linkCardOf(item: Raw, uri: string): LinkCard | undefined {
   // The preview a Bluesky post carries.
   const own = record(item.linkCard);
   if (own && isHttpUrl(own.url)) {
@@ -187,6 +187,9 @@ function linkCardOf(item: Raw): LinkCard | undefined {
     domain: new URL(url).host.replace(/^www\./, ""),
     title,
     description: summary ? (looksLikeHtml(summary) ? htmlToText(sanitizePostHtml(summary)) : summary) : undefined,
+    // Paper's own articles are read at the post's address. Any other page may be someone else's, which this post only
+    // says is an article of its poster's: who made it is for the page's preview to confirm.
+    own: url === uri || url === `${uri}/share` || undefined,
   };
 }
 
@@ -331,7 +334,7 @@ export function toPost(input: unknown): Post | null {
   }
 
   const { images, kind, ratio, audio, video } = mediaOf(item);
-  const linkCard = linkCardOf(item);
+  const linkCard = linkCardOf(item, uri);
   const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
   const safety = contentSafetyOf(item, hasMedia || record(item.linkCard) !== null);
   if (!html) textLinks = textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);

@@ -1,4 +1,4 @@
-import { fetchPopularPosts, fetchSuggestedPeople, fetchTrends, type ExploreCategory } from "./explore";
+import { fetchPopularPosts, fetchSuggestedPeople, fetchTrendingLinks, fetchTrends, type ExploreCategory } from "./explore";
 import { fetchTagPage } from "./feed";
 import { prefetchKept } from "./kept";
 import { fetchPackSuggestions } from "./starterPacks";
@@ -8,6 +8,7 @@ export const exploreLoads = {
   trends: (category: ExploreCategory | null) => ({ key: `trends:${category ?? ""}`, load: () => fetchTrends("trending", category) }),
   popularTags: (category: ExploreCategory | null) => ({ key: `tags:${category ?? ""}`, load: () => fetchTrends("popular-tags", category) }),
   popularPosts: (category: ExploreCategory | null) => ({ key: `popular:${category ?? ""}`, load: () => fetchPopularPosts(category) }),
+  links: (category: ExploreCategory | null) => ({ key: `links:${category ?? ""}`, load: () => fetchTrendingLinks(category) }),
   suggested: () => ({ key: "suggested", load: () => fetchSuggestedPeople() }),
   packs: () => ({ key: "packs", load: () => fetchPackSuggestions() }),
   tag: (tag: string) => ({ key: `tag:${tag}`, load: () => fetchTagPage(tag, "start") }),

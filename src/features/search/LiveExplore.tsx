@@ -7,7 +7,7 @@ import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import { go, openPost } from "../../lib/nav";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
-import { EXPLORE_CATEGORIES, searchPeople, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
+import { cardOfTrend, EXPLORE_CATEGORIES, searchPeople, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
 import { fetchTagPage, markFeedsStale } from "../../lib/api/feed";
 import { useFollowedHashtags } from "../../lib/api/followedHashtags";
 import { exploreLoads } from "../../lib/api/exploreLoads";
@@ -17,6 +17,7 @@ import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { takeOver } from "../../lib/quietInsert";
 import { useKept, useLoaded } from "../../lib/useKept";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
+import TrendingLinkRow from "./TrendingLinks";
 
 const TYPING_PAUSE_MS = 350;
 /** Fewer posts than this don't fill a screen: Memory is taking more in, so they are asked for once more after a moment. */
@@ -177,6 +178,26 @@ function CategoryChips({ picked, onPick }: { picked: ExploreCategory | null; onP
   );
 }
 
+const FIRST_LINKS = 4;
+
+function TrendingLinks({ category }: { category: ExploreCategory | null }) {
+  const found = useKept(exploreLoads.links(category));
+  const [all, setAll] = useState(false);
+  // A page has no post around it to put behind a warning, so any of the reader's filters leaves it out.
+  const links = (found.value ?? []).filter((link) => !matchedKeywordFilter({ text: "", linkCard: cardOfTrend(link) }, "Discover"));
+  return (
+    <section className="px-4 pt-5">
+      <h2 className={`px-1 pb-2 ${HEADING}`}>Trending links</h2>
+      <div className={LIST}>
+        {links.length > 0 ? links.slice(0, all ? undefined : FIRST_LINKS).map((link) => <TrendingLinkRow key={link.url} link={link}/>)
+          : found.error ? <Note onRetry={found.retry}>{found.error}</Note>
+          : <Note>{found.value ? "No links are trending right now." : "Loading links…"}</Note>}
+      </div>
+      {!all && links.length > FIRST_LINKS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more</button></div>}
+    </section>
+  );
+}
+
 /** The followed hashtags, first on Explore (design: "Yours."). Nothing while there are none. */
 function FollowedTags({ onQuery }: { onQuery: (query: string) => void }) {
   const { tags } = useFollowedHashtags();
@@ -263,6 +284,7 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
             : busy.map((trend) => <TrendRow key={trend.name} trend={trend} onQuery={onQuery}/>)}
         </div>
       </section>}
+      <TrendingLinks key={`links-${category ?? "all"}`} category={category}/>
       <PopularPosts key={category ?? "all"} category={category}/>
       <section className="px-4 pt-5">
         <h2 className={`px-1 pb-2 ${HEADING}`}>Suggested for you</h2>
@@ -291,7 +313,7 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
 const asTyped = (query: string) => query.trim().replace(/\s+/g, " ").slice(0, 100);
 
 /**
- * Explore for a signed-in account: trending topics, popular hashtags and popular posts by
+ * Explore for a signed-in account: trending topics, popular hashtags, links and posts by
  * category, suggested people and starter packs, and search. People come from the whole fediverse and Bluesky's network; posts are found by hashtag, among those that reached Memory.
  */
 export default function LiveExplore({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
