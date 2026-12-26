@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "./api/client";
-import { fetchSavedFeeds, setFeedPinned } from "./api/savedFeeds";
+import { fetchSavedFeeds, setFeedPinned, type SavedFeed } from "./api/savedFeeds";
 
 const LEGACY_PINNED_FEEDS_KEY = "paper-pinned-feeds";
+/** Tells the other screens that are open of a change saved on one of them; detail is the pinned list. */
+const PINNED_FEEDS_EVENT = "paper:pinned-feeds";
+const pinnedIn = (items: SavedFeed[]) => items.filter((item) => item.pinned).map((item) => item.value);
 
 /**
  * Pinned feeds, saved with the account the way Bluesky saves them, so they show on the Feeds screen and in any
@@ -12,6 +15,7 @@ export function usePinnedFeeds() {
   const [pinned, setPinned] = useState<string[]>([]);
   const [pending, setPending] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
   // A pin made before the saved list arrives wins over that (older) list.
   const changed = useRef(false);
   useEffect(() => {
@@ -19,13 +23,22 @@ export function usePinnedFeeds() {
     localStorage.removeItem(LEGACY_PINNED_FEEDS_KEY);
     fetchSavedFeeds()
       .then((items) => {
-        if (active && !changed.current) setPinned(items.filter((item) => item.pinned).map((item) => item.value));
+        if (active && !changed.current) setPinned(pinnedIn(items));
       })
       .catch(() => {
         if (active && !changed.current) setError("Your pinned feeds couldn't be loaded.");
+      })
+      .finally(() => {
+        if (active) setLoaded(true);
       });
+    const onChanged = (event: Event) => {
+      changed.current = true;
+      setPinned((event as CustomEvent<string[]>).detail);
+    };
+    window.addEventListener(PINNED_FEEDS_EVENT, onChanged);
     return () => {
       active = false;
+      window.removeEventListener(PINNED_FEEDS_EVENT, onChanged);
     };
   }, []);
   // Changes go to the server one after another, and only the answer to the last one replaces the list, so an
@@ -41,7 +54,7 @@ export function usePinnedFeeds() {
     const run = async () => {
       try {
         const items = await setFeedPinned(uri, pin);
-        if (queued.current === 1) setPinned(items.filter((item) => item.pinned).map((item) => item.value));
+        if (queued.current === 1) window.dispatchEvent(new CustomEvent(PINNED_FEEDS_EVENT, { detail: pinnedIn(items) }));
       } catch (failure) {
         setPinned((current) => (pin ? current.filter((value) => value !== uri) : [...new Set([...current, uri])]));
         setError(
@@ -57,5 +70,5 @@ export function usePinnedFeeds() {
     queue.current = queue.current.then(run);
     return queue.current;
   }, []);
-  return { pinned, pending, error, toggle };
+  return { pinned, pending, error, loaded, toggle };
 }
