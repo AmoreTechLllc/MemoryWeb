@@ -32,7 +32,10 @@ export function pageAuthorsOf(value: unknown): PageAuthor[] | undefined {
   return authors.length ? authors : undefined;
 }
 
-/** Whether the account with this id wrote the page a post links to, or the article the post is. */
+/**
+ * Whether the account with this id wrote the page a post links to: one of its confirmed authors, or the poster when the
+ * page is the post itself. Someone who only shares a page never counts as its author.
+ */
 export function wrotePage(post: Pick<Post, "linkCard" | "author">, id: string | undefined): boolean {
   return isPageAuthor(post.linkCard?.authors, id) || Boolean(id && post.linkCard?.own && post.author.id === id);
 }
