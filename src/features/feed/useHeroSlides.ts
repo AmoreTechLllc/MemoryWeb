@@ -77,9 +77,9 @@ export function useHeroSlides(accountId: number | null, page: RefObject<HTMLElem
     return () => document.removeEventListener("visibilitychange", onHidden);
   }, [holding, showWaiting]);
 
-  useNews(accountId !== null && mine && open ? { feed: "everything" } : null, APART_MS, page, () => read((account, slides) => {
+  useNews(accountId !== null && mine && open ? { feed: "everything" } : null, APART_MS, page, (current) => read((account, slides) => {
     // A choice with nothing in it may be a server that has just started.
-    if (!slides.length) return;
+    if (!slides.length || !current()) return;
     waiting.current = { account, slides };
     if (!holding) showWaiting();
   }));
