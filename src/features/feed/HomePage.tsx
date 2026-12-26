@@ -32,6 +32,7 @@ import type { Post } from "../../lib/api/types";
 import { useNews } from "../../lib/useNews";
 import { useOnScreen } from "../../lib/useOnScreen";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
+import { useHeroSlides } from "./useHeroSlides";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
 import { useLiveStories } from "./useLiveStories";
 
@@ -129,10 +130,16 @@ export default function HomePage() {
     waitingToday.current = { account: accountId, posts: newer };
     if (!holdToday) showWaitingToday();
   });
+  // The carousel is read again in the same way. It also waits while an episode started in it plays.
+  const hero = useRef<HTMLDivElement>(null);
+  const heroOnScreen = useOnScreen(hero);
+  const [heroPlaying, setHeroPlaying] = useState(false);
+  const { slides, revision: slidesRevision, refresh: refreshSlides } = useHeroSlides(accountId, hero, heroOnScreen || topOnScreen || belowOnScreen, heroOnScreen || heroPlaying);
   const refreshAll = useCallback((done?: () => void) => {
     refreshToday();
+    refreshSlides();
     refresh(done);
-  }, [refresh, refreshToday]);
+  }, [refresh, refreshToday, refreshSlides]);
   const filterContext = tab.id === "friends" || tab.id === "following" || tab.id === "foryou" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
@@ -166,14 +173,18 @@ export default function HomePage() {
       onPullRefresh={refreshAll}
       onReachEnd={loadMore}
     >
-      <HeroCarousel
-        items={heroStories}
-        radius={radius}
-        onMenu={openDrawer}
-        onBell={() => go("/activity/")}
-        onSearch={() => go("/search/")}
-        onOpen={(h) => go(`/post/${h.postId ?? "p1"}/`)}
-      />
+      <div ref={hero} className="relative z-[2]">
+        <HeroCarousel
+          items={liveAccount ? slides : heroStories}
+          revision={slidesRevision}
+          radius={radius}
+          onMenu={openDrawer}
+          onBell={() => go("/activity/")}
+          onSearch={() => go("/search/")}
+          onOpen={(h) => (h.post ? openPost(h.post) : go(`/post/${h.postId ?? "p1"}/`))}
+          onPlaying={setHeroPlaying}
+        />
+      </div>
 
       {/* Slides up under the rounded bottom of the hero */}
       <div
