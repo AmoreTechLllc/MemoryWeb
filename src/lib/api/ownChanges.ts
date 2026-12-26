@@ -8,7 +8,7 @@ const changedAt: Record<OwnChange, number> = { settings: -Infinity, bookmarks: -
 function changedBy(path: string, init: RequestInit): OwnChange | null {
   if ((init.method ?? "GET").toUpperCase() === "GET") return null;
   if (/^bookmarks(\?|$)/.test(path)) return "bookmarks";
-  if (/^(at\/moderation\/|accounts\/(follow|unfollow)$|follows$)/.test(path)) return "settings";
+  if (/^(at\/moderation\/|accounts\/(follow|unfollow)$|follows$|hashtags\/follows$)/.test(path)) return "settings";
   // Keyword filters are kept in the vault; its other items are encrypted chat's.
   if (path === "chat/e2ee/vault" && typeof init.body === "string" && init.body.includes('"kind":"filters"')) return "settings";
   return null;
