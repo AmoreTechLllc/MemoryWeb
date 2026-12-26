@@ -19,7 +19,7 @@ vi.mock("./session", () => ({
 }));
 // The hook's view of the store, without rendering.
 vi.mock("react", () => ({ useEffect: () => undefined, useSyncExternalStore: (_: unknown, snapshot: () => unknown) => snapshot() }));
-const { loadFollowedHashtags, setHashtagFollowed, useFollowedHashtags } = await import("./followedHashtags");
+const { loadFollowedHashtags, refreshFollowedHashtags, setHashtagFollowed, useFollowedHashtags } = await import("./followedHashtags");
 
 const signIn = (id: number | null) => { userId = id; onWindow.dispatchEvent(new Event("session")); };
 const list = (...hashtags: string[]) => ({ data: { hashtags } });
@@ -109,4 +109,20 @@ it("keeps nothing for another account, not even a late answer", async () => {
   signIn(null);
   await setHashtagFollowed("jazz", true);
   expect(apiRequest).toHaveBeenCalledTimes(1);
+});
+
+it("reads the list again after a change on another device, also when it was just being read", async () => {
+  refreshFollowedHashtags();
+  expect(apiRequest).not.toHaveBeenCalled();
+  apiRequest.mockResolvedValueOnce(list("jazz"));
+  await loadFollowedHashtags();
+  const answers: ((value: unknown) => void)[] = [];
+  apiRequest.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+  refreshFollowedHashtags();
+  refreshFollowedHashtags();
+  expect(answers).toHaveLength(1);
+  answers[0]!(list("jazz"));
+  await vi.waitFor(() => expect(answers).toHaveLength(2));
+  answers[1]!(list("jazz", "vinyl"));
+  await vi.waitFor(() => expect(useFollowedHashtags().tags).toEqual(["jazz", "vinyl"]));
 });

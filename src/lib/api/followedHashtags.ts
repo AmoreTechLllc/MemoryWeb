@@ -28,6 +28,8 @@ let state = EMPTY;
 let account: number | null = null;
 let readAt = 0;
 let reading = false;
+/** Changed on another device while the list was being read: read it once more. */
+let readAgain = false;
 /** Goes up with every save, so a list read before one never replaces the answer to it. */
 let saves = 0;
 let queue: Promise<void> = Promise.resolve();
@@ -46,6 +48,7 @@ function forAccount() {
   account = now;
   readAt = 0;
   reading = false;
+  readAgain = false;
   saves += 1;
   queue = Promise.resolve();
   set(EMPTY);
@@ -75,8 +78,19 @@ export async function loadFollowedHashtags(): Promise<void> {
   } catch {
     if (account === askedFor) set({ failed: true });
   } finally {
-    if (account === askedFor) reading = false;
+    if (account === askedFor) {
+      reading = false;
+      if (readAgain) refreshFollowedHashtags();
+    }
   }
+}
+
+/** Takes in what another device followed or unfollowed. A list no screen has asked for yet is read when one does. */
+export function refreshFollowedHashtags() {
+  readAgain = reading;
+  if (reading || state.saved === null) return;
+  readAt = 0;
+  void loadFollowedHashtags();
 }
 
 function errorText(error: unknown, tag: string, follow: boolean) {

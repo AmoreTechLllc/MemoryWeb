@@ -104,7 +104,7 @@ export function useClipFeed(tab: LiveFeedTab, accountId: number, shown: boolean,
   }, [key, tab, apply]);
 
   const current = state?.key === key ? state : null;
-  const news: NewPostsIn | null = current && onScreen && !tab.comingSoon ? { feed: tab.id as "following" | "everything" | "fediverse" | "bluesky" } : null;
+  const news: NewPostsIn | null = current && onScreen && !tab.comingSoon ? { feed: tab.id as "following" | "foryou" | "everything" | "fediverse" | "bluesky" } : null;
   useNews(news, NEWS_MS, page, async (still) => {
     const signal = controller.current?.signal;
     if (!key || !signal) return;
