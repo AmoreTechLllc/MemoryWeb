@@ -415,8 +415,17 @@ if (typeof window !== "undefined") {
   });
 }
 
-export function forgetPost(uri: string) {
-  remembered.delete(uri);
+/** Reads a post that was just edited again, so what is kept of it has the new words; its media and counts stay. */
+export async function rereadPost(uri: string): Promise<Post | undefined> {
+  const askedIn = rememberedGeneration;
+  const cached = remembered.get(uri);
+  // A fediverse post's link card comes from its words, so the earlier one may not hold.
+  if (cached?.live?.source === "activitypub") remembered.set(uri, { ...cached, linkCard: undefined, previewUrl: undefined });
+  const root = await fetchThreadPage(uri).then((page) => page.root, () => null);
+  if (askedIn !== rememberedGeneration) return undefined;
+  if (root) remember([root]);
+  else remembered.delete(uri);
+  return root ?? undefined;
 }
 
 export function rememberedPost(uri: string): Post | undefined {

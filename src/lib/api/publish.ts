@@ -1,5 +1,6 @@
 import { apiRequest } from "./client";
-import { forgetPost, markFeedsStale } from "./feed";
+import { refreshSavedPost } from "./bookmarks";
+import { markFeedsStale, rereadPost } from "./feed";
 import type { TextStyle } from "../postText";
 
 export type Audience = "public" | "followers" | "mentioned";
@@ -58,9 +59,9 @@ export type PostEdit = { content: string; formats: TextStyle[]; summary: string 
 /** Changes one of the account's own posts, on both networks. `shown`: the address it was opened by. */
 export async function editPost(uri: string, edit: PostEdit, shown = uri): Promise<void> {
   await apiRequest("posts/edit", { method: "POST", body: JSON.stringify({ uri, ...edit }) });
-  // The earlier words are kept for opening the post at once; they no longer hold.
-  for (const address of new Set([uri, shown])) forgetPost(address);
   markFeedsStale();
+  // Copies kept for opening the post at once, and in Saved, still have the earlier words.
+  for (const address of new Set([uri, shown])) void rereadPost(address).then((post) => refreshSavedPost(address, post));
 }
 
 /** Deletes one of the account's own posts, on both networks. */
