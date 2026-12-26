@@ -23,6 +23,7 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   "paper-plane-right": ["paperplane", "paperplane_fill", "send"],
   "envelope-simple": ["envelope", "envelope_fill", "mail"],
   at: ["at", null, "alternate_email"],
+  hourglass: ["hourglass", null, "hourglass_top"],
   plus: ["plus", null, "add"],
   trash: ["trash", "trash_fill", "delete"],
   check: ["checkmark", null, "check"],

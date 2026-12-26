@@ -4,6 +4,7 @@ import Emoji from "./ui/Emoji";
 import PostMenu from "./PostMenu";
 import { useEngagement } from "../lib/engagement";
 import Icon from "./ui/Icon";
+import LinkAuthors from "./LinkAuthors";
 import LinkReaderSheet from "./LinkReaderSheet";
 import RepostButton from "./ui/RepostButton";
 import type { Post } from "../lib/api/types";
@@ -277,10 +278,10 @@ export default function PostCard({
             <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">
               {post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="h-36 w-full object-cover"/>}
               <div className="px-3.5 pt-3"><span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{post.linkCard.domain}</span><h3 className="mt-1 line-clamp-3 font-serif text-[18px] font-semibold leading-[1.25]">{post.linkCard.title}</h3>
-                {!post.linkCard.authorName && post.linkCard.description && <p className="mt-1.5 line-clamp-3 text-[12px] leading-[1.4] text-ink2">{post.linkCard.description}</p>}
+                {!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-1.5 line-clamp-3 text-[12px] leading-[1.4] text-ink2">{post.linkCard.description}</p>}
               </div>
             </a>
-            {post.linkCard.authorName ? <div className="px-3.5 pb-3 pt-2">{post.linkCard.authorHandle && post.linkCard.authorConfirmed ? <button type="button" onClick={(event) => { event.stopPropagation(); go("/activity/profile/"); }} className="flex max-w-full flex-col items-start gap-0.5 text-left"><span className="flex max-w-full items-center gap-[5px]"><span className="truncate text-[12.5px] font-bold">{post.linkCard.authorName}</span><span className="flex-none rounded-full border border-accent bg-chip px-1.5 py-px font-mono text-[10px] uppercase leading-[1.2] tracking-[0.08em] text-ink2">Author</span></span><span className="max-w-full truncate font-mono text-[11px] text-ink2">{post.linkCard.authorHandle}</span></button> : <span className="text-[12px] text-ink2">By {post.linkCard.authorName}</span>}{post.linkCard.addedBy && <span className="ml-2 font-mono text-[10px] text-ink2">Added by {post.linkCard.addedBy}</span>}</div> : <div className="h-3"/>}
+            <LinkAuthors link={post.linkCard} inset="px-3.5" />
           </div>}
 
           {post.audio && !coverOn && <AudioAttachment audio={post.audio} className="mx-5 mt-[11px]" />}

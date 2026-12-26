@@ -6,6 +6,8 @@ import Icon from "../../components/ui/Icon";
 import RepostButton from "../../components/ui/RepostButton";
 import PostMenu from "../../components/PostMenu";
 import { useEngagement } from "../../lib/engagement";
+import LinkAuthors, { AuthorTag } from "../../components/LinkAuthors";
+import { isPageAuthor } from "../../lib/api/pageAuthors";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
@@ -200,7 +202,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
               </div>
             )}
 
-            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">{post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="aspect-[1.91/1] w-full object-cover"/>}<span className="block px-4 py-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a>{post.linkCard.authorName && <div className="px-4 pb-3"><span className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 py-1.5 text-[12px]"><span className="font-semibold">{post.linkCard.authorName}</span>{post.linkCard.authorConfirmed && <><span className="rounded-full bg-accent px-1.5 py-0.5 font-mono text-[9px] uppercase text-white">Author</span><span className="font-mono text-[10px] text-ink2">{post.linkCard.authorHandle}</span></>}</span></div>}</div>}
+            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">{post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="aspect-[1.91/1] w-full object-cover"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" /></div>}
 
             {post.audio && !coverOn && <AudioAttachment audio={post.audio} className="mt-4" />}
 
@@ -288,7 +290,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
 
         {post.thread.length > 0 ? (
           <div className="flex flex-col gap-px border-y border-rule bg-rule">
-            {post.thread.map((r, i) => r.id ? <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row><LiveReply reply={r} /></div> : (
+            {post.thread.map((r, i) => r.id ? <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row><LiveReply reply={r} wrote={isPageAuthor(post.linkCard?.authors, r.post?.author.id)} /></div> : (
               (() => { const relationship = replyRelationships[r.who] ?? "none"; const followed = relationship !== "none"; const mutual = relationship === "mutual"; const highlightStyle = relationshipHighlight === "glow" && followed ? { filter: `drop-shadow(0 0 5px ${mutual ? "#4d79d8" : "var(--follow)"})` } : undefined; const highlightClass = relationshipHighlight === "border" ? (mutual ? "ring-[2px] ring-offset-2 ring-offset-surface ring-[#4d79d8]" : followed ? "ring-[2px] ring-offset-2 ring-offset-surface ring-follow" : "") : ""; return <div key={i} className="bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-[9px]">
                   <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />
@@ -363,8 +365,11 @@ function ReplyActions({ post }: { post: Post }) {
   );
 }
 
-/** A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one. */
-function LiveReply({ reply: given }: { reply: Reply }) {
+/**
+ * A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one.
+ * `wrote`: its author made the page the post links to.
+ */
+function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
   const row = useRef<HTMLDivElement>(null);
   const reply = useLinkPreview(given, row, THREAD_CONTEXT);
   const filter = useKeywordFilter(reply, THREAD_CONTEXT);
@@ -387,7 +392,7 @@ function LiveReply({ reply: given }: { reply: Reply }) {
             <Avatar name={reply.who} src={reply.avatar} size={30} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12.5px] font-bold">{reply.who}</span>
+            <span className="flex min-w-0 items-center gap-[5px]"><span className="truncate text-[12.5px] font-bold">{reply.who}</span>{wrote && <AuthorTag />}</span>
             {reply.handle && <span className="block truncate font-mono text-[11px] leading-[1.35] text-ink2">{reply.handle}</span>}
           </span>
         </button>

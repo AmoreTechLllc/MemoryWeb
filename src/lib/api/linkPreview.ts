@@ -2,6 +2,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { matchedKeywordFilter } from "../keywordFilters";
 import { isHttpUrl } from "../sanitizeHtml";
 import { apiRequest, MemoryApiRequestError } from "./client";
+import { pageAuthorsOf } from "./pageAuthors";
 import { subscribeToSession } from "./session";
 import type { LinkCard, Post } from "./types";
 
@@ -28,8 +29,9 @@ export function previewCardOf(url: string, answer: unknown): LinkCard | null {
   const raw = answer as Record<string, unknown>;
   const title = words(raw.title, 300);
   const domain = new URL(url).hostname.replace(/^www\./, "");
+  const authors = pageAuthorsOf(raw.authors);
   const image = isHttpUrl(raw.image) && raw.image.startsWith("https:") ? raw.image : undefined;
-  if (!title || (!image && title.replace(/^www\./, "") === domain)) return null;
+  if (!title || (!image && !authors && title.replace(/^www\./, "") === domain)) return null;
   return {
     url,
     domain,
@@ -37,6 +39,7 @@ export function previewCardOf(url: string, answer: unknown): LinkCard | null {
     description: words(raw.description, 300) || undefined,
     image,
     authorName: words(raw.authorName, 120) || undefined,
+    authors,
   };
 }
 
@@ -79,11 +82,12 @@ export function loadPreview(url: string): Promise<LinkCard | null> {
 type Previewed = Pick<Post, "previewUrl" | "linkCard">;
 
 /**
- * The post with a card for the page it links to, once that is read. A preview whose words match one of the reader's
+ * The post with a card for the page it links to, once that is read. A card the post brought (Bluesky's) stays as it
+ * is and only gains who made the page. A preview whose words match one of the reader's
  * keyword filters is left out: the post itself was already judged without them.
  */
 export function useLinkPreview<T extends Previewed>(post: T, element: RefObject<Element | null>, context: string): T {
-  const url = post.linkCard ? undefined : post.previewUrl;
+  const url = post.previewUrl;
   const [loaded, setLoaded] = useState<{ url: string; card: LinkCard | null } | null>(null);
   const card = url === undefined ? null : loaded?.url === url ? loaded.card : known.get(url) ?? null;
 
@@ -105,6 +109,7 @@ export function useLinkPreview<T extends Previewed>(post: T, element: RefObject<
     return () => { current = false; observer.disconnect(); };
   }, [url, element]);
 
+  if (card && post.linkCard) return { ...post, linkCard: { ...post.linkCard, authorName: card.authorName, authors: card.authors } };
   if (!card || matchedKeywordFilter({ text: "", linkCard: card }, context)) return post;
   return { ...post, linkCard: card };
 }

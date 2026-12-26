@@ -336,7 +336,7 @@ export function toPost(input: unknown): Post | null {
   if (!html) textLinks = textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
   const plain = !safety.cw && record(item.contentSafety)?.sensitive !== true && !safety.sensitive && !["blur-media", "cover", "hide"].includes(safety.moderation?.action ?? "none");
-  const previewUrl = !hasMedia && !linkCard && plain ? firstLink(text, html, textLinks) : undefined;
+  const previewUrl = !plain ? undefined : linkCard ? linkCard.url : hasMedia ? undefined : firstLink(text, html, textLinks);
 
   const group = record(item.repostGroup);
   const actors = group && Array.isArray(group.actors) ? group.actors.map(record).filter((actor): actor is Raw => actor !== null) : [];
@@ -530,7 +530,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         author: knownHandle(rawRoot?.authorHandle) ? { ...cached.author, handle: fetchedRoot.author.handle } : cached.author,
         text: fetchedRoot.text,
         linkCard: fetchedRoot.linkCard ?? cached.linkCard,
-        previewUrl: fetchedRoot.linkCard || cached.linkCard || cached.images || cached.video || cached.audio ? undefined : fetchedRoot.previewUrl,
+        previewUrl: cached.linkCard ? cached.previewUrl : cached.images || cached.video || cached.audio ? undefined : fetchedRoot.previewUrl,
         cw: fetchedRoot.cw,
         cwKind: fetchedRoot.cwKind,
         cwSubject: fetchedRoot.cwSubject,

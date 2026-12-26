@@ -30,7 +30,7 @@ export default function LinkReaderSheet({ link, onClose }: { link: LinkCard; onC
         {link.image && <img src={link.image} alt="" className="mt-3 max-h-48 w-full rounded-xl object-cover"/>}
         <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-ink2">{link.domain}</p>
         <h2 className="mt-1 font-serif text-[24px] font-semibold leading-[1.2]">{link.title}</h2>
-        {link.authorName && <p className="mt-2 text-[12px] text-ink2">By <span className="font-semibold text-ink">{link.authorName}</span>{link.authorHandle ? ` - ${link.authorHandle}` : ""}</p>}
+        {(link.authors || link.authorName) && <p className="mt-2 text-[12px] text-ink2">By <span className="font-semibold text-ink">{link.authors?.map((author) => author.name).join(", ") ?? link.authorName}</span></p>}
         {link.description && <p className="mt-3 text-ink/90" style={bodyStyle}>{link.description}</p>}
         <p className="mt-4 rounded-xl bg-chip px-3 py-2.5 text-[12px] leading-[1.45] text-ink2">This preview uses the link details attached to the post. Open the original site to read the full article.</p>
         <div className="mt-4 flex gap-2"><button type="button" onClick={onClose} className="min-h-11 flex-1 rounded-full border border-rule text-[13px] font-semibold">Close</button><a href={link.url} target="_blank" rel="noopener noreferrer" onClick={onClose} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-semibold text-bg">Open original <Icon name="arrow-up-right" size={14}/></a></div>
