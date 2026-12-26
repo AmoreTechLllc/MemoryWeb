@@ -10,6 +10,7 @@ import { prepareClipTabChange } from "../lib/clipPlayback";
 import type { Platform } from "../lib/platform";
 import type { SideRail } from "../lib/sideRail";
 import { actorImageUrl, currentProfileName, useCurrentProfile } from "../lib/api/profile";
+import { useChatBadge } from "../lib/chatUnread";
 
 export type TabId =
   | "home"
@@ -23,7 +24,6 @@ type Tab = {
   id: TabId;
   label: string;
   icon?: string;
-  badge?: string;
   avatar?: boolean;
 };
 
@@ -32,7 +32,7 @@ const tabs: Tab[] = [
   { id: "groups", label: "Groups", icon: "users-three" },
   { id: "clips", label: "Clips", icon: "play-circle" },
   { id: "feeds", label: "Feeds", icon: "squares-four" },
-  { id: "messages", label: "Chat", icon: "chat-teardrop-dots", badge: "9+" },
+  { id: "messages", label: "Chat", icon: "chat-teardrop-dots" },
   { id: "profile", label: "Profile", avatar: true },
 ];
 
@@ -49,6 +49,7 @@ export default function TabBar({
   rail?: SideRail | null;
 }) {
   const { session, profile } = useCurrentProfile();
+  const chatBadge = useChatBadge();
   const ios = platform === "ios";
   const hidden = useBarsHidden();
   const keepClipsPlaying = useSettingEnabled("clip-pip", true);
@@ -103,11 +104,12 @@ export default function TabBar({
 
   const items = tabs.map((t) => {
     const isActive = active === t.id;
+    const badge = t.id === "messages" ? chatBadge : undefined;
     return (
       <button
         key={t.id}
         type="button"
-        aria-label={t.label}
+        aria-label={badge ? `${t.label}, ${badge} unread` : t.label}
         aria-current={isActive ? "page" : undefined}
         onClick={() => selectTab(t.id)}
         className={`flex min-w-0 items-center justify-center ${
@@ -136,9 +138,9 @@ export default function TabBar({
               size={ios ? 24 : 23}
             />
           )}
-          {t.badge && !session && (
+          {badge && (
             <span className="absolute right-2 top-px grid h-4 min-w-4 place-items-center rounded-full border-[1.5px] border-surface bg-[#c8412a] px-1 font-mono text-[11px] font-semibold leading-none text-white">
-              {t.badge}
+              {badge}
             </span>
           )}
         </span>

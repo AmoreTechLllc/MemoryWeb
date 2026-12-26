@@ -157,6 +157,14 @@ function show(uri: string, isSaved: boolean, post: Post) {
   publish();
 }
 
+/** Puts a saved post's new words in place of the ones kept here, or has them read again when there is no new copy. */
+export function refreshSavedPost(uri: string, post: Post | undefined) {
+  if (!saved.has(uri)) return;
+  if (post) resolved.set(uri, post);
+  else resolved.delete(uri);
+  publish();
+}
+
 /**
  * Saves or unsaves a live post on the Memory API. The change shows at once. Requests for one post run one
  * after another, and only the newest ask is undone if the API refuses it, back to what the API last
@@ -228,7 +236,9 @@ export function useLiveSavedPosts(): { posts: Post[]; loading: boolean } {
         }),
       ),
     ).then(() => {
-      if (!controller.signal.aborted) setSettledKey(missingKey);
+      if (controller.signal.aborted) return;
+      setSettledKey(missingKey);
+      publish();
     });
     return () => controller.abort();
   }, [missingKey]);

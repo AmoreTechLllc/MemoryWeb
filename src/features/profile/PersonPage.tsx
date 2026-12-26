@@ -25,8 +25,10 @@ import {
   type ProfileCollectionKind,
 } from "../../lib/api/accounts";
 import { setAlert } from "../../lib/api/alerts";
+import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
+import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { savedFeedType } from "../../lib/api/savedFeeds";
 import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
@@ -72,8 +74,6 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const storiesOn = useSettingEnabled("story-home", true);
   // Results are kept with the id (and account) they were read for, so a late answer never shows on another profile.
   const [loaded, setLoaded] = useState<{ key: string; profile: AccountProfile | null; failed: "missing" | "error" | null } | null>(null);
-  // A request made on this page; the profile says whether one was already waiting.
-  const [requestedHere, setRequested] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -97,6 +97,15 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     window.setTimeout(() => setNotice(""), 2200);
   };
   const setProfile = (next: AccountProfile) => setLoaded({ key, profile: next, failed: null });
+
+  // Every follow and unfollow of this person, made here or on another screen such as Activity while this one is open.
+  useEffect(() => onFollowChange((changed, { following, requested }) => {
+    setLoaded((current) => {
+      const shown = current?.profile;
+      if (!shown || ![shown.id, shown.uri, shown.did].includes(changed)) return current;
+      return { ...current, profile: { ...shown, following, requested, ...(following ? {} : { alerts: { posts: false, replies: false } }) } };
+    });
+  }), []);
 
   useEffect(() => {
     if (!session || !id) return;
@@ -221,7 +230,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     );
   }
 
-  const requested = !profile.following && (requestedHere ?? profile.requested === true);
+  const requested = !profile.following && profile.requested === true;
   const first = profile.name.split(/\s+/)[0] || profile.name;
   const bellOn = profile.alerts.posts || profile.alerts.replies;
   const bellShown = profile.following && profile.alertsAllow !== "none";
@@ -232,15 +241,11 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     setBusy(true);
     try {
       if (profile.following || requested) {
-        await unfollowAccount(profile.id);
+        await unfollowAccount(profile.id, [profile.uri, profile.did]);
         markFeedsStale();
-        setRequested(false);
-        setProfile({ ...profile, following: false, alerts: { posts: false, replies: false } });
       } else {
-        const result = await followAccount(profile.id);
+        await followAccount(profile.id, [profile.uri, profile.did]);
         markFeedsStale();
-        setRequested(result.requested);
-        setProfile({ ...profile, following: result.following });
       }
     } catch {
       showNotice(profile.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
@@ -271,9 +276,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           : [profile.uri ? { subjectId: profile.uri, protocol: "activitypub" as const } : profile.did ? { subjectId: profile.did, protocol: "atproto" as const } : null];
         for (const subject of subjects) if (subject) await addModeration(action, { ...subject, private: action === "block" && reach === "private" });
         if (action === "block") {
-          setRequested(false);
           // The Pod ends a fediverse follow with the block; one made on Bluesky stays in the account's repository.
-          setProfile({ ...profile, following: profile.protocol === "atproto" && profile.following, alerts: { posts: false, replies: false } });
+          setProfile({ ...profile, following: profile.protocol === "atproto" && profile.following, requested: false, alerts: { posts: false, replies: false } });
         }
       } else {
         for (const entry of action === "block" ? blockedEntries : mutedEntries) {
@@ -497,7 +501,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
               <button key={row.uri} type="button" onClick={() => go(packPath(row.uri))} className="flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px]">{body}</button>
             ) : (
               <div key={row.uri} className="flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px]">
-                {body}
+                {tab === "Feeds" && isFeedUri(row.uri) ? <button type="button" onClick={() => go(feedPath(row.uri))} className="flex min-w-0 flex-1 items-start gap-[13px]">{body}</button> : body}
                 {canPin && (
                   <button type="button" aria-pressed={isPinned} disabled={pinPending.includes(row.uri)} onClick={() => void togglePin(row.uri, !isPinned)} className={`flex shrink-0 items-center gap-1.5 self-center rounded-full border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-60 ${isPinned ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>
                     <Icon name="push-pin" size={13} />{isPinned ? "Unpin" : "Pin"}

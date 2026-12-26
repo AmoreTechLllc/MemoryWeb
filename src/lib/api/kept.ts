@@ -41,6 +41,11 @@ export function peekKept<T>(key: string): { value: T; fresh: boolean } | null {
   return entry && age < KEEP_MS ? { value: entry.value as T, fresh: age < FRESH_MS } : null;
 }
 
+/** Forgets one answer, so that it is asked for again when someone says so. */
+export function dropKept(key: string) {
+  kept.delete(key);
+}
+
 /** Loads and keeps the answer. Asked for the same key while a load runs, answers with that one. */
 export function loadKept<T>(key: string, load: () => Promise<T>): Promise<T> {
   const known = running.get(key) as Promise<T> | undefined;
