@@ -84,7 +84,9 @@ function usePeople(ids: string[]): Map<string, Person> {
 function fallbackName(actor: string) {
   try {
     const url = new URL(actor);
-    return `@${url.pathname.split("/").filter(Boolean).pop() ?? url.hostname}@${url.hostname}`;
+    const last = url.pathname.split("/").filter(Boolean).pop();
+    // Bridgy Fed's addresses of Bluesky accounts end in a DID, which is nobody's username.
+    return last && !last.startsWith("did:") ? `@${last}@${url.hostname}` : url.hostname;
   } catch {
     return actor;
   }

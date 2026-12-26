@@ -10,6 +10,11 @@ export function openPost(post: Post) {
   go(post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
 }
 
+/** Opens the posts with a hashtag, given without its #. */
+export function openTag(tag: string) {
+  go(`/search/?q=${encodeURIComponent(`#${tag}`)}`);
+}
+
 export function goBack(fallback = "/") {
   f7.views.current.router.back(fallback, { force: true });
 }

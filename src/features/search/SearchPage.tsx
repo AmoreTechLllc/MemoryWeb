@@ -4,7 +4,8 @@ import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
-import { go } from "../../lib/nav";
+import type { Router } from "framework7/types";
+import { go, goBackToOpener } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
 import { designAvatar, designPhoto } from "../../lib/designAssets";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
@@ -49,8 +50,10 @@ function searchPeople(query: string) {
   return [...unique.values()].filter((person) => !normalizedQuery || `${person.name} ${person.handle}`.toLocaleLowerCase().includes(normalizedQuery)).slice(0, 6);
 }
 
-export default function SearchPage() {
-  const [query, setQuery] = useState("");
+export default function SearchPage({ f7route }: { f7route?: Router.Route }) {
+  // A tapped hashtag opens this page with its posts.
+  const asked = f7route?.query?.q ?? "";
+  const [query, setQuery] = useState(asked);
   // Signed in, the page is the account's own; signed out, it shows samples, as Home does.
   const accountId = useSignedInUserId();
   const [revealedScores, setRevealedScores] = useState<string[]>([]);
@@ -78,7 +81,8 @@ export default function SearchPage() {
 
   return (
     <Screen ownHeader contentClassName="app-explore-page p-0 pb-[calc(84px+env(safe-area-inset-bottom))]">
-      <header className="px-5 pb-2 pt-[calc(env(safe-area-inset-top)+10px)]">
+      <header className="flex items-center gap-3 px-5 pb-2 pt-[calc(env(safe-area-inset-top)+10px)]">
+        {asked && <button type="button" aria-label="Back" onClick={() => goBackToOpener()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip"><Icon name="caret-left" size={18}/></button>}
         <h1 className="font-serif text-[30px] font-semibold tracking-[-0.02em]">Explore.</h1>
       </header>
       <div className="px-4 pb-5 pt-1">

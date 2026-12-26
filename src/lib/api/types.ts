@@ -1,3 +1,4 @@
+import type { TextLink } from "../textLinks";
 export type MemoryApiUser = {
   id: number;
   name: string;
@@ -131,6 +132,8 @@ export type Reply = ContentSafetyFields & {
   handle?: string
   avatar?: string
   html?: string
+  /** Live replies only: where the plain text leads, as the network gave it (Bluesky). */
+  textLinks?: TextLink[]
   /** Live replies only: a content warning; the reply's text stays hidden until revealed. */
   cw?: string
   cwKind?: string
@@ -140,8 +143,10 @@ export type Reply = ContentSafetyFields & {
   mediaKind?: PostKind
   audio?: PostAudio
   video?: PostVideo
+  linkCard?: LinkCard
+  /** The page the reply links to, whose preview is read as it comes near the screen. */
+  previewUrl?: string
   /** Never set on a reply; here so a reply reads like a post where its media is covered. */
-  linkCard?: undefined
   audioEmbed?: undefined
   duration?: undefined
   sensitive?: boolean
@@ -166,6 +171,8 @@ export type Post = ContentSafetyFields & {
   duration?: string
   gifLabel?: string
   linkCard?: LinkCard
+  /** The page the post links to, whose preview is read as it comes near the screen. */
+  previewUrl?: string
   audioEmbed?: AudioEmbed
   /** Live posts only: the first audio attachment. */
   audio?: PostAudio
@@ -184,6 +191,8 @@ export type Post = ContentSafetyFields & {
     createdAt?: string
     /** Sanitized HTML body, when the post arrived as HTML. */
     html?: string
+    /** Where the plain text leads, as the network gave it (Bluesky). */
+    textLinks?: TextLink[]
     likes: number
     reposts: number
     likedByYou: boolean

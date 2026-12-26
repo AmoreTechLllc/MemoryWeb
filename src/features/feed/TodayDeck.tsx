@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { MouseEvent } from 'react'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
+import PostText from '../../components/PostText'
 import type { Post } from '../../lib/api/types'
 import { useEngagement } from '../../lib/engagement'
 import { useSavedPost } from '../../lib/savedPosts'
@@ -63,7 +64,7 @@ function TodayCard({ post, onOpen }: { post: Post; onOpen: () => void }) {
             img ? "line-clamp-2 text-[16.5px] leading-[1.36] tracking-[-0.005em]" : "line-clamp-5 text-[21px] leading-[1.32] tracking-[-0.012em]"
           }`}
         >
-          {post.text}
+          <PostText text={post.text} links={post.live?.textLinks}/>
         </p>
       </div>
       {img && (

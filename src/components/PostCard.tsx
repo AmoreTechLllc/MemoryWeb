@@ -20,6 +20,8 @@ import { blursAuthor } from "../lib/moderationView";
 import { usePostWarnings } from "../lib/usePostWarnings";
 import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "./ContentLabels";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
+import LinkPreviewImage from "./LinkPreviewImage";
+import { useLinkPreview } from "../lib/api/linkPreview";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "./MediaCover";
 
 const REACTIONS = ["❤️", "🌊", "👏", "🤔", "🥹", "🔥", "🫡"];
@@ -43,7 +45,7 @@ const ALT_POS = {
 } as const;
 
 export default function PostCard({
-  post,
+  post: given,
   onOpen,
   keywordFilter,
   filterContext = "Home feed",
@@ -53,11 +55,13 @@ export default function PostCard({
   keywordFilter?: KeywordFilter;
   filterContext?: string;
 }) {
+  const card = useRef<HTMLElement>(null);
+  const post = useLinkPreview(given, card, filterContext);
   const cards = usePostListStyle() === "cards";
   const android = getPlatform() === "android";
   // Media sits inset with rounded, square frames in both post styles (design: photoStyle).
   const mediaFrame = `relative mx-3 mt-[11px] aspect-square overflow-hidden ${android ? "rounded-[28px]" : "rounded-[24px]"}`;
-  const activeKeywordFilter = useKeywordFilter(post, filterContext, keywordFilter);
+  const activeKeywordFilter = useKeywordFilter(given, filterContext, keywordFilter);
   const keywordBlur = activeKeywordFilter?.action === "blur";
   const warnings = usePostWarnings(post, keywordBlur);
   const { view: labelView, covered, labelOpen, cwHidden, coverOn } = warnings;
@@ -143,6 +147,7 @@ export default function PostCard({
 
   return (
     <article
+      ref={card}
       onClick={(e) => {
         // Taps on buttons and links do their own thing; anywhere else opens the thread
         if ((e.target as HTMLElement).closest("button, a")) return;
@@ -261,6 +266,7 @@ export default function PostCard({
           ) : post.text && (
             <SpoilerBody
               text={post.text}
+              links={post.live?.textLinks}
               className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
           )}
@@ -269,9 +275,9 @@ export default function PostCard({
 
           {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
             <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">
-              {post.linkCard.image && <img src={post.linkCard.image} alt="" className="h-36 w-full object-cover" loading="lazy"/>}
-              <div className="px-3.5 pt-3"><span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{post.linkCard.domain}</span><h3 className="mt-1 font-serif text-[18px] font-semibold leading-[1.25]">{post.linkCard.title}</h3>
-                {!post.linkCard.authorName && post.linkCard.description && <p className="mt-1.5 text-[12px] leading-[1.4] text-ink2">{post.linkCard.description}</p>}
+              {post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="h-36 w-full object-cover"/>}
+              <div className="px-3.5 pt-3"><span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{post.linkCard.domain}</span><h3 className="mt-1 line-clamp-3 font-serif text-[18px] font-semibold leading-[1.25]">{post.linkCard.title}</h3>
+                {!post.linkCard.authorName && post.linkCard.description && <p className="mt-1.5 line-clamp-3 text-[12px] leading-[1.4] text-ink2">{post.linkCard.description}</p>}
               </div>
             </a>
             {post.linkCard.authorName ? <div className="px-3.5 pb-3 pt-2">{post.linkCard.authorHandle && post.linkCard.authorConfirmed ? <button type="button" onClick={(event) => { event.stopPropagation(); go("/activity/profile/"); }} className="flex max-w-full flex-col items-start gap-0.5 text-left"><span className="flex max-w-full items-center gap-[5px]"><span className="truncate text-[12.5px] font-bold">{post.linkCard.authorName}</span><span className="flex-none rounded-full border border-accent bg-chip px-1.5 py-px font-mono text-[10px] uppercase leading-[1.2] tracking-[0.08em] text-ink2">Author</span></span><span className="max-w-full truncate font-mono text-[11px] text-ink2">{post.linkCard.authorHandle}</span></button> : <span className="text-[12px] text-ink2">By {post.linkCard.authorName}</span>}{post.linkCard.addedBy && <span className="ml-2 font-mono text-[10px] text-ink2">Added by {post.linkCard.addedBy}</span>}</div> : <div className="h-3"/>}
