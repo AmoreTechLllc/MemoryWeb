@@ -96,7 +96,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
           onClick={(event) => event.stopPropagation()}
           className="block flex-none overflow-hidden rounded-xl border border-rule bg-chip/50"
         >
-          {page.image && <LinkPreviewImage src={page.image} className="h-[132px] w-full object-cover" />}
+          {page.image && <LinkPreviewImage src={page.image} className="h-[116px] w-full object-cover" />}
           <span className="block px-3 pb-2.5 pt-2">
             <span className="block truncate font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{page.domain}</span>
             <span className="mt-0.5 line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{page.title}</span>
