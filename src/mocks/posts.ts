@@ -513,7 +513,7 @@ const samples: Post[] = [
   {
     id: "p15",
     kind: "link",
-    linkCard: { url: "https://fieldnotes.science/shingle", domain: "fieldnotes.science", title: "One winter, forty metres: measuring shingle transport", description: "Twelve survey lines across Dungeness, winter 2025.", authorName: "Nnamdi Eze", authorHandle: "@nnamdi@fieldnotes.science", authorConfirmed: true },
+    linkCard: { url: "https://fieldnotes.science/shingle", domain: "fieldnotes.science", title: "One winter, forty metres: measuring shingle transport", description: "Twelve survey lines across Dungeness, winter 2025.", authors: [{ id: "sample-nnamdi", ids: ["sample-nnamdi"], name: "Nnamdi Eze", handle: "@nnamdi@fieldnotes.science", locked: false, isSelf: false, following: false, requested: false }] },
     author: {
       name: "Nnamdi Eze",
       handle: "@nnamdi@fieldnotes.science",

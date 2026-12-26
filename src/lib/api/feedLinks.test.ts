@@ -24,7 +24,8 @@ describe("links", () => {
     const post = item({ source: "atproto", atUri: "at://a/1", linkCard: { url: "https://www.a.example/x", title: "X", image: "javascript:1" } });
     expect(post).toMatchObject({ kind: "link", linkCard: { url: "https://www.a.example/x", domain: "a.example", title: "X" } });
     expect(post.linkCard?.image).toBeUndefined();
-    expect(post.previewUrl).toBeUndefined();
+    // Read for the page's authors only.
+    expect(post.previewUrl).toBe("https://www.a.example/x");
   });
   it("moves the text's links by the space taken off its start", () => {
     const post = item({ source: "atproto", atUri: "at://a/1", content: "  #art", textLinks: [{ start: 2, end: 6, type: "tag", value: "art" }, { start: 0, end: 2, type: "tag", value: "x" }, { start: 2, end: 6, type: "link", value: "javascript:1" }] });

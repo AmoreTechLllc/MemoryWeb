@@ -43,10 +43,25 @@ export type LinkCard = {
   title: string;
   description?: string;
   image?: string;
+  /** The name the page gives, when no account of its author is confirmed. */
   authorName?: string;
-  authorHandle?: string;
-  authorConfirmed?: boolean;
-  addedBy?: string;
+  /** The accounts that made the page, each confirmed from both sides. */
+  authors?: PageAuthor[];
+}
+
+export type PageAuthor = {
+  /** Their actor URI (fediverse) or DID (Bluesky): what to open and follow. */
+  id: string;
+  /** Every id their posts can carry, to recognise them in the replies. */
+  ids: string[];
+  name: string;
+  handle: string;
+  avatar?: string;
+  /** Follows wait for their approval. */
+  locked: boolean;
+  isSelf: boolean;
+  following: boolean;
+  requested: boolean;
 }
 
 export type AudioEmbed = {
@@ -144,7 +159,7 @@ export type Reply = ContentSafetyFields & {
   audio?: PostAudio
   video?: PostVideo
   linkCard?: LinkCard
-  /** The page the reply links to, whose preview is read as it comes near the screen. */
+  /** The page the reply links to, whose preview (or, for a card the post brought, whose authors) is read near the screen. */
   previewUrl?: string
   /** Never set on a reply; here so a reply reads like a post where its media is covered. */
   audioEmbed?: undefined
@@ -171,7 +186,7 @@ export type Post = ContentSafetyFields & {
   duration?: string
   gifLabel?: string
   linkCard?: LinkCard
-  /** The page the post links to, whose preview is read as it comes near the screen. */
+  /** The page the post links to, whose preview (or, for a card the post brought, whose authors) is read near the screen. */
   previewUrl?: string
   audioEmbed?: AudioEmbed
   /** Live posts only: the first audio attachment. */
