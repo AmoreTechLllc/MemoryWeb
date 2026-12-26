@@ -4,6 +4,7 @@ import ThreadPage from "./features/feed/ThreadPage";
 import GroupsPage from "./features/groups/GroupsPage";
 import ClipsPage from "./features/clips/ClipsPage";
 import FeedsPage from "./features/feeds/FeedsPage";
+import LinkPage from "./features/link/LinkPage";
 import FeedPage from "./features/feeds/FeedPage";
 import ActivityPage from "./features/activity/ActivityPage";
 import RequestsPage from "./features/activity/RequestsPage";
@@ -24,6 +25,7 @@ const routes: Router.RouteParameters[] = [
   { path: "/clips/", component: ClipsPage },
   { path: "/feeds/", component: FeedsPage },
   { path: "/feed/", component: FeedPage },
+  { path: "/link/", component: LinkPage },
   { path: "/search/", component: SearchPage },
   { path: "/messages/", component: MessagesPage },
   { path: "/profile/", component: ProfilePage },

@@ -6,7 +6,7 @@ import Icon from "../../components/ui/Icon";
 import RepostButton from "../../components/ui/RepostButton";
 import PostMenu from "../../components/PostMenu";
 import { useEngagement } from "../../lib/engagement";
-import LinkAuthors, { AuthorTag } from "../../components/LinkAuthors";
+import LinkAuthors, { AuthorTag, TalkRow } from "../../components/LinkAuthors";
 import { wrotePage } from "../../lib/api/pageAuthors";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Screen from "../../components/Screen";
@@ -202,7 +202,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
               </div>
             )}
 
-            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">{post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="aspect-[1.91/1] w-full object-cover"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" /></div>}
+            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">{post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="aspect-[1.91/1] w-full object-cover"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" />{!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-4" />}</div>}
 
             {post.audio && !coverOn && <AudioAttachment audio={post.audio} className="mt-4" />}
 
