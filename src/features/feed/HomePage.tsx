@@ -64,6 +64,8 @@ function LiveFeedStatus({ tabId, comingSoon, state, onRetry }: { tabId: string; 
   if (state.posts.length === 0) {
     return tabId === "following"
       ? <FeedNotice icon="users" title="Nothing here yet" detail="Posts from people you follow show up here. Follow people from Search or a starter pack." />
+      : tabId === "foryou"
+      ? <FeedNotice icon="hash" title="Nothing here yet" detail="Follow people and hashtags from Search, and their posts show up here." />
       : <FeedNotice icon="rss" title="No posts yet" detail="Nothing has reached this feed yet. Pull down to check again." />;
   }
   return null;
@@ -138,7 +140,7 @@ export default function HomePage() {
     refreshSlides();
     refresh(done);
   }, [refresh, refreshToday, refreshSlides]);
-  const filterContext = tab.id === "friends" || tab.id === "following" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
+  const filterContext = tab.id === "friends" || tab.id === "following" || tab.id === "foryou" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
 
@@ -147,7 +149,7 @@ export default function HomePage() {
     rows: liveAccount ? list.map(({ post }) => post) : [],
     load: (cursor) => (liveTab ? fetchFeedPage(liveTab, cursor) : Promise.resolve({ posts: [], nextCursor: null })),
     hides: (post) => matchedKeywordFilter(post, filterContext)?.action === "drop",
-    news: liveTab && !liveTab.comingSoon ? { feed: liveTab.id as "following" | "everything" | "fediverse" | "bluesky" } : undefined,
+    news: liveTab && !liveTab.comingSoon ? { feed: liveTab.id as "following" | "foryou" | "everything" | "fediverse" | "bluesky" } : undefined,
     onInsert: insert,
   });
 

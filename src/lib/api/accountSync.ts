@@ -2,6 +2,7 @@ import { onAccountChange } from "./accountStream";
 import { refreshLiveBookmarks } from "./bookmarks";
 import { reloadLabelSettings } from "./contentLabels";
 import { markFeedsStale } from "./feed";
+import { refreshFollowedHashtags } from "./followedHashtags";
 import { refreshKeywordFilters } from "./keywordFilterSync";
 import { changedHereLately } from "./ownChanges";
 
@@ -12,7 +13,7 @@ const TOGETHER_MS = 1_000;
 const TOGETHER_AT_MOST_MS = 5_000;
 
 /**
- * Keeps this device's copy of the account's filters, label settings and bookmarks, and what its feeds show, in step with
+ * Keeps this device's copy of the account's filters, label settings, followed hashtags and bookmarks, and what its feeds show, in step with
  * changes made on another device. Returns its stop.
  */
 export function followAccountChanges(): () => void {
@@ -25,6 +26,7 @@ export function followAccountChanges(): () => void {
     timer = 0;
     refreshKeywordFilters();
     void reloadLabelSettings();
+    refreshFollowedHashtags();
     // A muted person's posts leave the page, a followed one's come in.
     if (feedsToo) markFeedsStale();
     feedsToo = false;

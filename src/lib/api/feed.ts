@@ -23,13 +23,14 @@ export type LiveFeedTab = {
   label: string;
   description: string;
   topic: boolean;
-  mode?: "following" | "balanced" | "chronological";
+  mode?: "following" | "foryou" | "balanced" | "chronological";
   source?: "activitypods" | "atproto";
   comingSoon?: string;
 };
 
 export const LIVE_FEED_TABS: LiveFeedTab[] = [
   { id: "following", label: "Following", description: "People you follow, newest first", topic: false, mode: "following" },
+  { id: "foryou", label: "For You", description: "People and hashtags you follow", topic: false, mode: "foryou" },
   { id: "everything", label: "Everything", description: "Following, hashtags and relays, mixed", topic: false, mode: "balanced" },
   { id: "fediverse", label: "Fediverse", description: "ActivityPub posts, newest first", topic: false, mode: "chronological", source: "activitypods" },
   { id: "bluesky", label: "Bluesky", description: "AT Protocol posts, newest first", topic: false, mode: "chronological", source: "atproto" },
@@ -357,6 +358,7 @@ export function toPost(input: unknown): Post | null {
     kind: images.length > 0 || video ? kind : audio ? "audio" : linkCard ? "link" : "text",
     author: authorOf(item, source),
     repostBy,
+    viaTag: str(item.viaHashtag) || undefined,
     when: formatWhen(item.createdAt),
     text,
     ...safety,
@@ -396,7 +398,8 @@ function remember(posts: Post[]) {
   for (const post of posts) {
     if (!post.live) continue;
     remembered.delete(post.live.uri);
-    remembered.set(post.live.uri, post);
+    // Why For You showed it says nothing where it is opened from here.
+    remembered.set(post.live.uri, post.viaTag ? { ...post, viaTag: undefined } : post);
   }
   while (remembered.size > REMEMBER_LIMIT) {
     const oldest = remembered.keys().next().value;
