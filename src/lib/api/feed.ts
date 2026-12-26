@@ -4,7 +4,7 @@ import { subscribeToSession } from "./session";
 import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
-import { firstLink, type TextLink } from "../textLinks";
+import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
 
 // The Memory API's unified feed (GET /v1/at/feed) and thread (GET /v1/at/thread), mapped to Paper's Post.
 // Every field from the API is checked before use: an item of an unknown shape is skipped, never a crash.
@@ -321,16 +321,19 @@ export function toPost(input: unknown): Post | null {
   const content = typeof item.content === "string" ? item.content : "";
   let html: string | undefined;
   let text = content.trim();
+  let textLinks: TextLink[] | undefined;
   if (source === "activitypub" && looksLikeHtml(content)) {
     html = sanitizePostHtml(content).trim() || undefined;
-    text = html ? htmlToText(html) : "";
+    const plain = html ? htmlToLinkedText(html) : null;
+    text = plain?.text ?? "";
+    textLinks = plain?.links.length ? plain.links : undefined;
   }
 
   const { images, kind, ratio, audio, video } = mediaOf(item);
   const linkCard = linkCardOf(item);
   const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
   const safety = contentSafetyOf(item, hasMedia || record(item.linkCard) !== null);
-  const textLinks = html ? undefined : textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
+  if (!html) textLinks = textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
   const plain = !safety.cw && record(item.contentSafety)?.sensitive !== true && !safety.sensitive && !["blur-media", "cover", "hide"].includes(safety.moderation?.action ?? "none");
   const previewUrl = !hasMedia && !linkCard && plain ? firstLink(text, html, textLinks) : undefined;

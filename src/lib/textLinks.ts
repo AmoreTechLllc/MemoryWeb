@@ -8,12 +8,34 @@ export type TextRun = { text: string; link?: Pick<TextLink, "type" | "value"> };
 
 /** A hashtag as Memory keeps them: letters, digits and _, not digits alone. */
 const TAG = /^[\p{L}\p{M}\p{N}_]{1,64}$/u;
-const FOUND = /(?<url>https?:\/\/[^\s<>"“”]+)|(?<=^|[\s([{"'“‘«.,;:!?¿¡/|—–-])[#＃](?<tag>[\p{L}\p{M}\p{N}_]{1,64})(?![\p{L}\p{M}\p{N}_])/giu;
+const FOUND = /(?<url>https?:\/\/[^\s<>"“”]+)|(?<=^|[\s([{"'“‘«.,;:!?¿¡/|—–-])(?<mention>@[\w.~-]{1,64}@(?:[a-z0-9-]+\.)+[a-z]{2,63})(?![\w@-])|(?<=^|[\s([{"'“‘«.,;:!?¿¡/|—–-])[#＃](?<tag>[\p{L}\p{M}\p{N}_]{1,64})(?![\p{L}\p{M}\p{N}_])/giu;
 
 /** The hashtag a link's own text names (#art), without its #; null when the text is anything else. */
 export function tagOf(text: string): string | null {
   const tag = text.trim().replace(/^[#＃]/, "");
   return tag !== text.trim() && TAG.test(tag) && !/^\p{N}+$/u.test(tag) ? tag : null;
+}
+
+/**
+ * The account a link in a post's HTML mentions, as Paper opens it: @user@host, a Bluesky handle or an actor's address.
+ * Null when the link isn't a mention, or its address doesn't say whose profile it is.
+ */
+export function mentionOf(text: string, href: string | null | undefined): string | null {
+  const [, name, host] = /^@([^\s@/]+)(?:@([^\s@/]+))?$/.exec(text.trim()) ?? [];
+  if (!name || !isHttpUrl(href)) return null;
+  if (host?.includes(".")) return `@${name}@${host}`;
+  const url = new URL(href);
+  let path: string[];
+  try {
+    path = decodeURIComponent(url.pathname).split("/").filter(Boolean);
+  } catch {
+    return null;
+  }
+  const last = path.at(-1) ?? "";
+  if (url.hostname === "bsky.app") return path[0] === "profile" && path[1] ? path[1] : null;
+  // Bridgy Fed's address of a Bluesky account.
+  if (last.startsWith("did:")) return url.protocol === "https:" ? href : null;
+  return last.replace(/^@/, "").toLowerCase() === name.toLowerCase() ? `@${name}@${url.host.replace(/^www\./, "")}` : null;
 }
 
 /** A web address in running text ends before the punctuation of the sentence, and before a bracket it didn't open. */
@@ -35,6 +57,7 @@ function findLinks(text: string): TextLink[] {
       const value = trimUrl(match.groups.url);
       return isHttpUrl(value) ? [{ start, end: start + value.length, type: "link", value }] : [];
     }
+    if (match.groups?.mention) return [{ start, end: start + match[0].length, type: "mention", value: match[0] }];
     const value = tagOf(match[0]);
     return value ? [{ start, end: start + match[0].length, type: "tag", value }] : [];
   });
@@ -75,6 +98,53 @@ export function firstLink(text: string, html: string | undefined, given?: TextLi
   return allLinks(doc.body.textContent ?? "").find((link) => link.type === "link")?.value;
 }
 
+const BLOCKS = new Set(["P", "LI", "BLOCKQUOTE", "PRE", "UL", "OL"]);
+
+/**
+ * Sanitized post HTML as plain text, for cards that show only that, with the places its links had. Spaces are those a
+ * browser shows: a line break in the HTML source is one space, and only paragraphs and <br> start a new line.
+ */
+export function htmlToLinkedText(html: string): { text: string; links: TextLink[] } {
+  let text = "";
+  const links: TextLink[] = [];
+  const newLines = (count: number) => {
+    text = text.replace(/ +$/, "");
+    if (text) text = text.replace(/\n*$/, (had) => "\n".repeat(Math.min(2, Math.max(had.length, count === 1 ? had.length + 1 : 2))));
+  };
+  const walk = (parent: Node, pre: boolean) => {
+    for (const node of parent.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const value = pre ? node.nodeValue ?? "" : (node.nodeValue ?? "").replace(/[ \t\r\n\f]+/g, " ");
+        text += !text || /[ \n]$/.test(text) ? value.replace(/^ /, "") : value;
+        continue;
+      }
+      if (!(node instanceof Element)) continue;
+      if (node.tagName === "BR") {
+        newLines(1);
+        continue;
+      }
+      const block = BLOCKS.has(node.tagName);
+      if (block) newLines(2);
+      const from = text.length;
+      walk(node, pre || node.tagName === "PRE");
+      if (node.tagName === "A") {
+        const said = text.slice(from);
+        const start = from + said.length - said.trimStart().length;
+        const end = from + said.trimEnd().length;
+        const href = node.getAttribute("href");
+        const tag = tagOf(said);
+        const mention = mentionOf(said, href);
+        if (end > start && tag) links.push({ start, end, type: "tag", value: tag });
+        else if (end > start && mention) links.push({ start, end, type: "mention", value: mention });
+        else if (end > start && isHttpUrl(href)) links.push({ start, end, type: "link", value: href });
+      }
+      if (block) newLines(2);
+    }
+  };
+  walk(new DOMParser().parseFromString(html, "text/html").body, false);
+  return { text: text.trimEnd(), links };
+}
+
 /**
  * Sanitized post HTML in which hashtags and addresses that the server left as plain text can be tapped too. Only text
  * outside links and code is touched, through the DOM.
@@ -105,7 +175,7 @@ export function linkedHtml(html: string): string {
       }
       const tag = document.createElement("span");
       tag.className = "post-link";
-      tag.dataset.tag = run.link.value;
+      tag.dataset[run.link.type] = run.link.value;
       tag.setAttribute("role", "link");
       tag.tabIndex = 0;
       tag.textContent = run.text;
