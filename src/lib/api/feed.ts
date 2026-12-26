@@ -381,6 +381,7 @@ export function toPost(input: unknown): Post | null {
       reposts,
       likedByYou: item.viewerHasLiked === true,
       repostedByYou,
+      article: str(item.postType) === "article" || undefined,
       remote: source === "activitypub" && item.authorId == null,
     },
   };
@@ -412,6 +413,10 @@ if (typeof window !== "undefined") {
     rememberedGeneration += 1;
     remembered.clear();
   });
+}
+
+export function forgetPost(uri: string) {
+  remembered.delete(uri);
 }
 
 export function rememberedPost(uri: string): Post | undefined {

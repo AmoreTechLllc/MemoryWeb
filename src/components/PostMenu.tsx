@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import Icon from "./ui/Icon";
 import { addModeration } from "../lib/api/moderation";
 import { deletePost } from "../lib/api/publish";
+import { go } from "../lib/nav";
 import { readApiSession } from "../lib/api/session";
 import type { Post } from "../lib/api/types";
 import { toast } from "../lib/toast";
@@ -23,7 +24,7 @@ function isOwn(post: Post): boolean {
 const ROW = "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip";
 const DANGER = "text-[#c8412a]";
 
-/** The ⋯ button of a post and its menu: share, copy link, mute the author, or delete the person's own post. */
+/** The ⋯ button of a post and its menu: share, copy link, mute the author, or edit and delete the person's own post. */
 export default function PostMenu({ post, size, className, onDeleted }: { post: Post; size: number; className: string; onDeleted?: () => void }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -128,6 +129,12 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
                   <Icon name="link" size={17} />
                   Copy link
                 </button>
+                {isOwn(post) && !live.article && (
+                  <button type="button" role="menuitem" onClick={() => { close(); go(`/compose/?edit=${encodeURIComponent(live.uri)}`); }} className={ROW}>
+                    <Icon name="pencil-simple-line" size={17} />
+                    Edit post
+                  </button>
+                )}
                 {isOwn(post) ? (
                   <button type="button" role="menuitem" onClick={() => setConfirming(true)} className={`${ROW} ${DANGER}`}>
                     <Icon name="trash" size={17} />

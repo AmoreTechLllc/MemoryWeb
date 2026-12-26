@@ -1,5 +1,5 @@
 import { apiRequest } from "./client";
-import { markFeedsStale } from "./feed";
+import { forgetPost, markFeedsStale } from "./feed";
 import type { TextStyle } from "../postText";
 
 export type Audience = "public" | "followers" | "mentioned";
@@ -34,6 +34,33 @@ export async function publishPost(post: OutgoingPost): Promise<PublishedPost> {
   const published = await apiRequest<PublishedPost>("posts", { method: "POST", body: JSON.stringify(post) });
   markFeedsStale();
   return published;
+}
+
+/** One of the account's own posts as it was written, to be edited. Its pictures, audience and what it answers stay. */
+export type PostSource = {
+  uri: string;
+  network: "activitypods" | "atproto";
+  postType: "note" | "article";
+  content: string;
+  formats: TextStyle[];
+  summary: string | null;
+  sensitive: boolean;
+  audience: Audience;
+  hasMedia: boolean;
+};
+
+export function fetchPostSource(uri: string, signal?: AbortSignal): Promise<PostSource> {
+  return apiRequest<PostSource>(`posts/source?${new URLSearchParams({ uri })}`, { signal });
+}
+
+export type PostEdit = { content: string; formats: TextStyle[]; summary: string | null; sensitive: boolean };
+
+/** Changes one of the account's own posts, on both networks. `shown`: the address it was opened by. */
+export async function editPost(uri: string, edit: PostEdit, shown = uri): Promise<void> {
+  await apiRequest("posts/edit", { method: "POST", body: JSON.stringify({ uri, ...edit }) });
+  // The earlier words are kept for opening the post at once; they no longer hold.
+  for (const address of new Set([uri, shown])) forgetPost(address);
+  markFeedsStale();
 }
 
 /** Deletes one of the account's own posts, on both networks. */

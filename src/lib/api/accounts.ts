@@ -1,5 +1,6 @@
 import { apiRequest } from "./client";
 import type { AlertAllow } from "./alerts";
+import { noteFollow } from "./follows";
 
 /**
  * Another account's profile, read by Memory from where the account lives (its own fediverse server, or Bluesky),
@@ -31,14 +32,17 @@ export async function fetchAccount(id: string, signal?: AbortSignal): Promise<Ac
 }
 
 export async function followAccount(id: string): Promise<{ following: boolean; requested: boolean }> {
-  return (await apiRequest<{ data: { following: boolean; requested: boolean } }>("accounts/follow", {
+  const { data } = await apiRequest<{ data: { following: boolean; requested: boolean } }>("accounts/follow", {
     method: "POST",
     body: JSON.stringify({ id }),
-  })).data;
+  });
+  noteFollow(id, data);
+  return data;
 }
 
 export async function unfollowAccount(id: string): Promise<void> {
   await apiRequest("accounts/unfollow", { method: "POST", body: JSON.stringify({ id }) });
+  noteFollow(id, { following: false, requested: false });
 }
 
 /** A row of another account's Feeds, Starter Packs or Lists tab (Memory's ProfileCollectionItem). */

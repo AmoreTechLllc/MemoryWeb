@@ -9,10 +9,10 @@ import { getPlatform } from "../../lib/platform";
 import { posts } from "../../mocks/posts";
 import { rememberedPost } from "../../lib/api/feed";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
-import { publishPost, uploadMedia, type Audience } from "../../lib/api/publish";
+import { editPost, fetchPostSource, publishPost, uploadMedia, type Audience, type PostSource } from "../../lib/api/publish";
 import { AttachmentPreview } from "./AttachmentPreview";
 import { blueskyLeavesOut, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
-import { outgoingText, type FormatMark, type FormatRange } from "../../lib/postText";
+import { incomingText, outgoingText, type FormatMark, type FormatRange } from "../../lib/postText";
 import { setSettingEnabled, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { toast as shellToast } from "../../lib/toast";
 
@@ -303,12 +303,19 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const replyToId = composeParams.get("replyTo");
   const quoteToId = composeParams.get("quoteTo");
   const parentId = replyToId ?? quoteToId;
+  /** The person's own post that is being changed, by its address, and as it was written once that is read. */
+  const editUri = composeParams.get("edit");
+  const [source, setSource] = useState<PostSource | null>(null);
+  const [sourceFailed, setSourceFailed] = useState("");
+  const [sourceTry, setSourceTry] = useState(0);
+  const unchanged = useRef("");
   // A sample post, or a live post (its id is its address) already loaded by the feed or a thread.
   const parent = parentId ? posts.find((post) => post.id === parentId) ?? rememberedPost(parentId) : undefined;
   const isReply = !!replyToId && !!parent;
   const isQuote = !isReply && !!quoteToId && !!parent;
   const characterCount = Array.from(text).length;
-  const characterLimit = parent?.live?.source === "atproto" ? BLUESKY_LIMIT : POST_LIMIT;
+  // A longer post, written in another app, can be changed without having to shorten it.
+  const characterLimit = parent?.live?.source === "atproto" || source?.network === "atproto" ? BLUESKY_LIMIT : Math.max(POST_LIMIT, Array.from(source?.content ?? "").length);
   const warningBadge = warningKind === "spoiler" ? "Spoiler" : warningKind === "inline" ? "Hidden words" : "Content warning";
   const previewBodyGated = warningOpen && warningKind !== "inline" && !previewOpened && !gateOpen;
   const previewBodyClipped = !previewOpened && characterCount > 210 && !gateOpen;
@@ -316,12 +323,13 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const visibleLink = detectedLink && detectedLink !== dismissedLink ? detectedLink : "";
   const linkHost = visibleLink ? visibleLink.replace(/^https?:\/\//, "").split(/[/?#]/)[0] : "";
   // What is written under a Bluesky post is a Bluesky post too: always public, and within Bluesky's own length.
-  const underBlueskyPost = parent?.live?.source === "atproto";
+  const underBlueskyPost = parent?.live?.source === "atproto" || source?.network === "atproto";
   const audience = audiences[underBlueskyPost ? 0 : audienceIndex];
   const overBluesky = audience.value === "public" && !underBlueskyPost && characterCount > BLUESKY_LIMIT;
   const blueskyNote = audience.value === "public" ? blueskyLeavesOut(media.map((item) => item.kind)) : null;
   const cycleAudience = () => {
-    if (underBlueskyPost) showToast(`A ${isQuote ? "quote of" : "reply to"} a Bluesky post is always public`);
+    if (editUri) showToast("Who can see a post stays as it was");
+    else if (underBlueskyPost) showToast(`A ${isQuote ? "quote of" : "reply to"} a Bluesky post is always public`);
     else setAudienceIndex((current) => (current + 1) % audiences.length);
   };
   const replyOptions = ["Anyone", "People you follow", "Mentioned only", "Nobody"];
@@ -337,7 +345,21 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     { title: "Nightswimming", sub: "R.E.M. — Automatic for the People", service: "YouTube Music" },
     { title: "Dungeness", sub: "Hannah Peel — Fir Wave", service: "Spotify" },
   ].filter((track) => (musicService === "All" || track.service === musicService) && `${track.title} ${track.sub}`.toLowerCase().includes(musicSearch.toLowerCase()));
+  /** What an edit would send, to see whether anything was changed. */
+  const editOf = () => {
+    const warning = warningOpen && warningKind !== "inline" ? warningText.trim() : "";
+    return {
+      ...outgoingText(text, formatRanges),
+      summary: warning ? (warningKind === "spoiler" && !/^spoiler/i.test(warning) ? `Spoiler: ${warning}` : warning) : null,
+      sensitive: source?.hasMedia === true && sensitive,
+    };
+  };
   const closeComposer = () => {
+    if (editUri) {
+      if (source && JSON.stringify(editOf()) !== unchanged.current) setLeavePrompt(true);
+      else goBackToOpener();
+      return;
+    }
     if (text.trim() || media.length || pollOpen || warningOpen || selectedTrack || voiceClip) {
       setLeavePrompt(true);
       return;
@@ -513,6 +535,10 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   }, []);
   const addFiles = (files: FileList | File[] | null) => {
     if (!files) return;
+    if (editUri) {
+      showToast("Media can’t be added to a post that is already out");
+      return;
+    }
     const { taken, problem } = takeFiles(Array.from(files), media.map((item) => item.kind));
     if (problem) showToast(problem);
     const additions = taken.map(({ file, kind }) => ({ url: URL.createObjectURL(file), name: file.name, alt: "", file, kind }));
@@ -605,6 +631,34 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       restoreCaretOffset(editor, caretOffset);
     }
   }, [text, formatRanges, caretOffset, activeFormat]);
+  useEffect(() => {
+    if (!editUri || !session) return;
+    const controller = new AbortController();
+    fetchPostSource(editUri, controller.signal)
+      .then((read) => {
+        if (controller.signal.aborted) return;
+        if (read.postType === "article") {
+          setSourceFailed("Articles can’t be edited here yet.");
+          return;
+        }
+        const { text: written, ranges } = incomingText(read.content, read.formats);
+        const spoiler = /^spoiler: *(?=\S)/i.exec(read.summary ?? "");
+        setText(written);
+        setFormatRanges(ranges);
+        setCaretOffset(written.length);
+        setWarningKind(read.summary ? (spoiler ? "spoiler" : "cw") : "");
+        setWarningOpen(Boolean(read.summary));
+        setWarningText(spoiler ? (read.summary ?? "").slice(spoiler[0].length) : read.summary ?? "");
+        setSensitive(read.hasMedia && read.sensitive);
+        setAudienceIndex(Math.max(0, audiences.findIndex(({ value }) => value === read.audience)));
+        unchanged.current = JSON.stringify({ ...outgoingText(written, ranges), summary: read.summary && spoiler ? `Spoiler: ${read.summary.slice(spoiler[0].length).trim()}` : read.summary?.trim() || null, sensitive: read.hasMedia && read.sensitive });
+        setSource(read);
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setSourceFailed(error instanceof Error && error.message ? error.message : "The post couldn’t be opened. Try again.");
+      });
+    return () => controller.abort();
+  }, [editUri, session, sourceTry]);
   const myName = session ? currentProfileName(profile, session) : "You";
   const myHandle = session ? currentProfileHandle(profile, session) : "";
   const myAvatar = actorImageUrl(profile?.icon);
@@ -646,9 +700,26 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     }
   };
 
+  const save = async (post: PostSource, shown: string) => {
+    setPosting(true);
+    try {
+      await editPost(post.uri, editOf(), shown);
+      shellToast("Post updated");
+      goBackToOpener();
+    } catch (error) {
+      showToast(error instanceof Error && error.message ? error.message : "Your edit wasn’t saved. Try again.");
+    } finally {
+      setPosting(false);
+    }
+  };
+
   const handlePost = () => {
-    if (posting) return;
-    if (!text.trim() && !media.length && !pollOpen && !selectedTrack && !voiceClip) return;
+    if (posting || (editUri && !source)) return;
+    if (editUri && !text.trim() && !source?.hasMedia) {
+      showToast("Add text before saving the edit");
+      return;
+    }
+    if (!editUri && !text.trim() && !media.length && !pollOpen && !selectedTrack && !voiceClip) return;
     if (!session) {
       showToast("Sign in to post");
       return;
@@ -658,7 +729,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       return;
     }
     // Not connected yet: said here, rather than posting without them.
-    const missing = pollOpen ? "Polls aren’t" : selectedTrack ? "Songs aren’t" : voiceClip ? "Voice notes aren’t" : canReply !== "Anyone" ? "Choosing who can reply isn’t" : "";
+    const missing = editUri ? "" : pollOpen ? "Polls aren’t" : selectedTrack ? "Songs aren’t" : voiceClip ? "Voice notes aren’t" : canReply !== "Anyone" ? "Choosing who can reply isn’t" : "";
     if (missing) {
       showToast(`${missing} connected yet. ${canReply !== "Anyone" && !pollOpen && !selectedTrack && !voiceClip ? "Set it to Anyone to post" : "Remove it to post"}`);
       return;
@@ -669,6 +740,10 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     }
     if (characterCount > characterLimit) {
       showToast(`${characterLimit === BLUESKY_LIMIT ? "Posts under a Bluesky post" : "Posts"} can be up to ${characterLimit} characters`);
+      return;
+    }
+    if (editUri) {
+      if (source) void (JSON.stringify(editOf()) === unchanged.current ? goBackToOpener() : save(source, editUri));
       return;
     }
     if (altNag && missingAltCount) {
@@ -686,14 +761,14 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           <Icon name="caret-left" size={17} />
         </button>
         <h1 className="flex-1 text-center font-serif text-[25px] font-semibold leading-none tracking-[-0.022em]">
-          {isReply ? "reply." : isQuote ? "quote." : "new post."}
+          {editUri ? "edit post." : isReply ? "reply." : isQuote ? "quote." : "new post."}
         </h1>
         <div className="flex shrink-0 items-center gap-2">
-          <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Post settings" className="grid h-9 w-9 place-items-center rounded-full bg-chip text-ink">
+          {!editUri && <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Post settings" className="grid h-9 w-9 place-items-center rounded-full bg-chip text-ink">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[17px] w-[17px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2" fill="var(--chip)"/><circle cx="15" cy="16" r="2" fill="var(--chip)"/></svg>
-          </button>
-          <button type="button" onClick={handlePost} disabled={posting} aria-busy={posting} title="Post" aria-label={posting ? "Posting" : isReply ? "Post reply" : "Post"} className="grid h-9 w-9 place-items-center rounded-full bg-accent text-white disabled:opacity-60">
-            {posting ? <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="paper-plane-right" size={17} filled />}
+          </button>}
+          <button type="button" onClick={handlePost} disabled={posting || Boolean(editUri && !source)} aria-busy={posting} title={editUri ? "Save" : "Post"} aria-label={editUri ? (posting ? "Saving" : "Save edit") : posting ? "Posting" : isReply ? "Post reply" : "Post"} className="grid h-9 w-9 place-items-center rounded-full bg-accent text-white disabled:opacity-60">
+            {posting ? <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name={editUri ? "check" : "paper-plane-right"} size={17} filled />}
           </button>
         </div>
       </header>
@@ -720,21 +795,21 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           <div className="mb-3 flex items-center gap-2.5">
             <Avatar name={myName} src={myAvatar} size={34} />
             <span className="min-w-0 truncate text-[14px] font-bold">{myName}</span>
-            <button type="button" onClick={cycleAudience} aria-label={`Audience: ${audience.label}. Change audience`} className="ml-auto flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">
+            <button type="button" onClick={cycleAudience} aria-label={editUri ? `Audience: ${audience.label}` : `Audience: ${audience.label}. Change audience`} className="ml-auto flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border border-rule bg-surface px-2.5 font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">
               <Icon name={audience.icon} size={13} phosphor />
               {audience.label}
             </button>
           </div>
           <div
             ref={textInput}
-            contentEditable
+            contentEditable={!editUri || Boolean(source)}
             autoFocus
             suppressContentEditableWarning
             inputMode={useNativeKeyboard ? "text" : "none"}
             role="textbox"
             aria-multiline="true"
-            aria-label={isReply ? "Write your reply" : isQuote ? "Write your quote" : "Write your post"}
-            data-placeholder={isReply ? "Write your reply" : "What’s happening?"}
+            aria-label={editUri ? "Edit your post" : isReply ? "Write your reply" : isQuote ? "Write your quote" : "Write your post"}
+            data-placeholder={editUri ? (source ? "Your post" : sourceFailed ? "" : "Opening your post…") : isReply ? "Write your reply" : "What’s happening?"}
             onInput={(event) => {
               const element = event.currentTarget;
               const next = readEditorText(element);
@@ -752,6 +827,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             onMouseUp={(event) => setCaretOffset(readCaretOffset(event.currentTarget) ?? caretOffset)}
             className="min-h-[150px] w-full flex-1 whitespace-pre-wrap break-words border-0 bg-transparent p-0 font-serif text-[17px] leading-[1.42] text-ink outline-none empty:before:pointer-events-none empty:before:content-[attr(data-placeholder)] empty:before:text-ink2 focus:ring-0"
           />
+          {sourceFailed && <div role="alert" className="mt-2 text-[13px] text-ink2">{sourceFailed} <button type="button" onClick={() => { setSourceFailed(""); setSourceTry((count) => count + 1); }} className="font-semibold text-accent">Try again</button></div>}
           {visibleLink && <div className="mt-2 flex min-h-[64px] overflow-hidden rounded-[12px] border border-rule bg-tint">
             <span aria-hidden="true" className="w-16 shrink-0 bg-cover bg-center" style={{ backgroundImage: `url("${designPhoto("paper-hero-1", 220)}")` }} />
             <span className="min-w-0 flex-1 self-center px-3 py-2"><span className="block truncate font-mono text-[8px] uppercase tracking-[0.08em] text-ink2">{linkHost}</span><span className="mt-0.5 block text-[12px] font-semibold leading-tight">{linkHost}</span></span>
@@ -762,7 +838,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           {selectedTrack && <div className="mt-3 flex items-center gap-2.5 rounded-[14px] border border-rule bg-tint p-2.5"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[selectedTrack.title] ?? 208} 28% 46%), hsl(${((trackArtHues[selectedTrack.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[selectedTrack.service] }}><MusicServiceIcon service={selectedTrack.service} size={11}/></span></span><span className="min-w-0 flex-1"><b className="block truncate text-xs">{selectedTrack.title}</b><span className="block truncate text-[10px] text-ink2">{selectedTrack.sub}</span></span><button type="button" onClick={() => setSelectedTrack(null)} aria-label="Remove song"><Icon name="x" size={14}/></button></div>}
           {voiceClip && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rule bg-tint px-3 py-2 text-xs"><Icon name="microphone" size={16} className="text-accent"/><span className="font-semibold">Voice note - {formatDuration(voiceClip.duration)}</span><audio controls src={voiceClip.url} aria-label="Play attached voice note" className="h-8 min-w-0 flex-1"/><button type="button" onClick={() => { URL.revokeObjectURL(voiceClip.url); voiceUrlRef.current = null; setVoiceClip(null); setVoiceDuration(0); }} aria-label="Remove voice note"><Icon name="x" size={14}/></button></div>}
           <div className="mt-3 flex items-center justify-between border-t border-hair pt-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{overBluesky ? "Bluesky shows the first 300" : blueskyNote ? blueskyNote : media.length ? (missingAltCount ? "Alt text missing" : "All media described") : "Draft"}</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{editUri && source?.hasMedia ? "Media stays as it is" : overBluesky ? "Bluesky shows the first 300" : blueskyNote ? blueskyNote : media.length ? (missingAltCount ? "Alt text missing" : "All media described") : editUri ? "Editing" : "Draft"}</span>
             <span className={`text-[11.5px] ${characterCount > characterLimit ? "font-semibold text-[#c8412a]" : "text-ink2"}`}>
               <strong className="font-semibold">{characterCount}</strong> of {characterLimit} characters
             </span>
@@ -782,7 +858,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           { id: "poll", label: "Poll", icon: "chart-bar-horizontal", phosphor: true },
           { id: "voice", label: "Voice", icon: "microphone", filled: true, phosphor: true },
           { id: "warn", label: "Warn", icon: "eye-slash", phosphor: true },
-        ].map((tool) => {
+          // An edit changes the words and the warning; what is attached stays.
+        ].filter((tool) => !editUri || tool.id === "format" || tool.id === "warn").map((tool) => {
           const active = (tool.label === "Format" && formatOpen)
             || (tool.label === "Media" && media.length > 0)
             || (tool.label === "GIF" && activePanel === "gif")
@@ -885,7 +962,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         </div>
       )}
       {authorEditorOpen && <div className="fixed inset-0 z-[10500] flex items-end bg-black/45" onClick={() => setAuthorEditorOpen(false)}><section role="dialog" aria-modal="true" aria-label="Link authors" onClick={(event) => event.stopPropagation()} className="max-h-[80dvh] w-full overflow-y-auto rounded-t-[24px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-3 text-ink"><div className="mx-auto mb-3 h-[5px] w-9 rounded-full bg-rule"/><div className="flex items-center justify-between"><button type="button" onClick={() => setAuthorEditorOpen(false)} className="text-[13px] text-accent">Cancel</button><h2 className="font-serif text-[21px] font-semibold">Link authors</h2><button type="button" onClick={() => setAuthorEditorOpen(false)} className="text-[13px] font-semibold text-accent">Done</button></div><p className="mt-1 text-[12px] leading-[1.45] text-ink2">Add up to three authors shown by the link. Anyone not listed on the page is marked as added by you.</p>{linkAuthors.map((author, index) => <div key={index} className="mt-3 rounded-xl border border-rule bg-bg p-3"><div className="flex items-center"><span className="flex-1 font-mono text-[9px] uppercase tracking-wider text-ink2">Author {index + 1}</span><button type="button" aria-label={`Remove author ${index + 1}`} onClick={() => setLinkAuthors((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="text-[11px] text-ink2">Remove</button></div><input value={author.name} onChange={(event) => setLinkAuthors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, name: event.target.value } : item))} placeholder="Name" className="mt-2 h-10 w-full rounded-lg border border-rule bg-surface px-3 text-[13px] outline-none"/><input value={author.handle} onChange={(event) => setLinkAuthors((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, handle: event.target.value } : item))} placeholder="@handle (optional)" className="mt-2 h-10 w-full rounded-lg border border-rule bg-surface px-3 font-mono text-[11px] outline-none"/></div>)}{linkAuthors.length < 3 && <button type="button" onClick={() => setLinkAuthors((current) => [...current, { name: "", handle: "" }])} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-rule text-[13px] font-semibold text-accent"><Icon name="plus" size={15}/>Add author</button>}</section></div>}
-      {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? "Save this as a draft?" : "Missing alt text"}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? keepUnsent ? "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it." : "Auto-save is off in Composer settings, so leaving without saving loses this post." : `${missingAltCount} ${missingAltCount === 1 ? "attachment has" : "attachments have"} no description. Screen readers will skip it.`}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2"><button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? "Save draft" : "Add alt text"}</button><button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); void send(); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? "Keep writing" : "Post anyway"}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBackToOpener(); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">Discard post</button>}</div></section></div>}
+      {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? (editUri ? "Leave without saving?" : "Save this as a draft?") : "Missing alt text"}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? editUri ? "Your post stays as it was before this edit." : keepUnsent ? "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it." : "Auto-save is off in Composer settings, so leaving without saving loses this post." : `${missingAltCount} ${missingAltCount === 1 ? "attachment has" : "attachments have"} no description. Screen readers will skip it.`}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2">{!(leavePrompt && editUri) && <button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? "Save draft" : "Add alt text"}</button>}<button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); void send(); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? (editUri ? "Keep editing" : "Keep writing") : "Post anyway"}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBackToOpener(); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">{editUri ? "Discard changes" : "Discard post"}</button>}</div></section></div>}
       {toast && <div role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+72px)] left-1/2 z-[12000] -translate-x-1/2 rounded-full bg-ink px-4 py-2.5 text-center text-xs text-bg shadow-xl">{toast}</div>}
       </div>
     </Screen>

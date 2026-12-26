@@ -23,7 +23,12 @@ import { packPath, personPath, type ProfileCollectionKind } from "../../lib/api/
 import { useOwnCollection, useOwnPosts } from "./useOwnPosts";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource } from "../../lib/livePulse";
 import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
-import { actorCount, actorImageUrl, actorText, currentProfileHandle, currentProfileName, updateCurrentProfile, useCurrentProfile } from "../../lib/api/profile";
+import { uploadProfileImage } from "../../lib/api/onboarding";
+import { actorCount, actorImageUrl, actorText, currentProfileHandle, currentProfileName, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile } from "../../lib/api/profile";
+
+type ProfilePicture = "icon" | "image";
+const PICTURE_TYPES = "image/avif,image/gif,image/jpeg,image/png,image/webp";
+const MAX_PICTURE_BYTES = 10 * 1024 * 1024;
 
 const profileTabs = ["Posts", "Media", "Bookmarks", "Feeds", "Starter Packs", "Lists"] as const;
 type ProfileTab = (typeof profileTabs)[number];
@@ -73,6 +78,62 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const [displayName, setDisplayName] = useState(() => session ? currentProfileName(null, session) : "Damon Outlaw");
   const [bio, setBio] = useState(() => session ? "" : profileBio);
   const [profileSaving, setProfileSaving] = useState(false);
+  const [profileProblem, setProfileProblem] = useState("");
+  /** A new photo and banner, picked and not saved yet. */
+  const [pictures, setPictures] = useState<Partial<Record<ProfilePicture, { file: File; url: string }>>>({});
+  const pickPicture = (kind: ProfilePicture, picked: { file: File; url: string } | undefined) => {
+    if (pictures[kind]) URL.revokeObjectURL(pictures[kind].url);
+    setPictures((current) => ({ ...current, [kind]: picked }));
+  };
+  const choosePicture = (kind: ProfilePicture, file: File | undefined) => {
+    if (!file) return;
+    if (!PICTURE_TYPES.split(",").includes(file.type)) setProfileProblem("Use an AVIF, GIF, JPEG, PNG or WebP picture.");
+    else if (file.size > MAX_PICTURE_BYTES) setProfileProblem("Pictures can be up to 10 MB.");
+    else {
+      setProfileProblem("");
+      pickPicture(kind, { file, url: URL.createObjectURL(file) });
+    }
+  };
+  const openEdit = () => {
+    setProfileProblem("");
+    setEditOpen(true);
+  };
+  const closeEdit = () => {
+    if (profileSaving) return;
+    pickPicture("icon", undefined);
+    pickPicture("image", undefined);
+    setDisplayName(session ? currentProfileName(apiProfile, session) : displayName);
+    setBio(session ? actorText(apiProfile?.summary) : bio);
+    setEditOpen(false);
+  };
+  const saveProfile = async () => {
+    setProfileSaving(true);
+    setProfileProblem("");
+    let saved = apiProfile;
+    try {
+      // One after the other: each answer is the whole profile, and the next change is made to it.
+      for (const kind of ["icon", "image"] as const) {
+        const picture = pictures[kind];
+        if (!picture) continue;
+        saved = await uploadProfileImage(kind, picture.file);
+        pickPicture(kind, undefined);
+      }
+      const name = displayName.trim();
+      const summary = bio.trim();
+      if (!session || !saved || name !== currentProfileName(saved, session) || summary !== actorText(saved.summary)) saved = await updateCurrentProfile({ ...(saved ?? {}), name, summary });
+      setEditOpen(false);
+      showNotice("Profile updated");
+    } catch (error) {
+      setProfileProblem(error instanceof Error && error.message ? error.message : "Couldn’t save profile. Try again.");
+    } finally {
+      // What was saved before a failure stays saved, so it shows too.
+      if (saved !== apiProfile) {
+        invalidateCurrentProfile();
+        setApiProfile(saved);
+      }
+      setProfileSaving(false);
+    }
+  };
   const [notice, setNotice] = useState("");
   const [noteEditorOpen, setNoteEditorOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
@@ -118,11 +179,11 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 1800);
   };
-  // Fill the form whenever a new profile arrives from the API
+  // Fill the form whenever a new profile arrives from the API, but never over what is being typed
   const [lastApiProfile, setLastApiProfile] = useState<typeof apiProfile>(null);
   if (apiProfile !== lastApiProfile) {
     setLastApiProfile(apiProfile);
-    if (apiProfile && session) {
+    if (apiProfile && session && (!editOpen || !lastApiProfile)) {
       setDisplayName(currentProfileName(apiProfile, session));
       setBio(actorText(apiProfile.summary));
     }
@@ -179,7 +240,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         </div>
         {menuOpen && <div role="menu" className={`absolute right-5 top-[48px] z-30 w-[220px] overflow-hidden border border-rule bg-surface shadow-xl ${ios ? "rounded-[16px]" : "rounded-[18px]"}`}>
           {[
-            ["Edit profile", "pencil-simple-line", () => { setMenuOpen(false); setEditOpen(true); }],
+            ["Edit profile", "pencil-simple-line", () => { setMenuOpen(false); openEdit(); }],
             ["Private note", "pencil-simple-line", () => { setMenuOpen(false); setNoteDraft(profileNote); setNoteEditorOpen(true); }],
             ["Share profile", "share-network", () => { setMenuOpen(false); void shareProfile(); }],
             ["Saved posts", "bookmark-simple", () => { setMenuOpen(false); go("/saved/"); }],
@@ -318,18 +379,27 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       {noteEditorOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setNoteEditorOpen(false)}><form onSubmit={(event) => { event.preventDefault(); localStorage.setItem("paper-profile-private-note", noteDraft.trim()); notifySettingsChanged(); setNoteEditorOpen(false); showNotice("Private note saved"); }} onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}><div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-rule"/><div className="mb-3 flex items-center justify-between"><button type="button" onClick={() => setNoteEditorOpen(false)} className="text-[14px] text-accent">Cancel</button><h2 className="font-serif text-[20px] font-semibold">Private note</h2><button type="submit" className="text-[14px] font-semibold text-accent">Save</button></div><p className="mb-3 text-[12px] text-ink2">Only you can see this note.</p><textarea autoFocus value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} maxLength={500} rows={4} placeholder="Add a private note about this account" className="w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-[14px] leading-[1.45] outline-none"/></form></div>}
       {notice && <div role="status" className="fixed bottom-[calc(82px+env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-xs font-medium text-bg shadow-lg">{notice}</div>}
       {presenceOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setPresenceOpen(false)}><section role="dialog" aria-modal="true" aria-label="LivePulse sources" onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}><div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-rule"/><div className="flex items-center justify-between"><h2 className="font-serif text-[22px] font-semibold">LivePulse sources</h2><button type="button" aria-label="Close" onClick={() => setPresenceOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={16}/></button></div><p className="mt-1 text-[12.5px] leading-[1.45] text-ink2">Choose what can share your current listening, gaming or viewing activity. Activity stays private until a source is connected.</p><div className="mt-3 max-h-[48dvh] divide-y divide-hair overflow-y-auto">{["Spotify", "Apple Music", "SoundCloud", "YouTube Music", "Last.fm", "Steam", "Xbox", "PlayStation Network", "Nintendo Switch", "Twitch", "Plex", "Jellyfin", "Trakt", "Letterboxd", "YouTube", "Netflix", "Pocket Casts", "Overcast", "Audible", "StoryGraph"].map((source) => { const connected = connectedSources.includes(source); const manual = source === "Nintendo Switch" || source === "Netflix"; const note = source === "Nintendo Switch" ? "No public presence API — add manually" : "No public API — log through Trakt"; return <button key={source} type="button" disabled={manual} aria-pressed={connected} onClick={() => setConnectedSources(toggleLivePulseSource(source))} className="flex min-h-[48px] w-full items-center gap-3 text-left disabled:cursor-default"><span className="min-w-0 flex-1"><span className="block text-[14px] font-medium">{source}</span>{manual && <span className="block text-[11px] text-ink2">{note}</span>}</span><span className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${connected || manual ? "bg-chip text-ink2" : "bg-ink text-bg"}`}>{manual ? "Manual" : connected ? "Connected" : "Connect"}</span></button>; })}</div><p className="mt-3 font-mono text-[10px] leading-[1.5] text-ink2">Disconnecting a source removes its activity from your profile.</p></section></div>}
-      {editOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setEditOpen(false)}>
+      {editOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={closeEdit}>
         <form onSubmit={(event) => {
           event.preventDefault();
-          if (!session) { setEditOpen(false); showNotice("Profile updated"); return; }
-          setProfileSaving(true);
-          void updateCurrentProfile({ ...(apiProfile ?? {}), name: displayName.trim(), summary: bio.trim() })
-            .then((updated) => { setApiProfile(updated); setEditOpen(false); showNotice("Profile updated"); })
-            .catch(() => showNotice("Couldn’t save profile. Try again."))
-            .finally(() => setProfileSaving(false));
+          if (!session) { closeEdit(); showNotice("Profile updated"); return; }
+          if (!profileSaving) void saveProfile();
         }} onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-3 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}>
           <span className="mx-auto mb-4 block h-[5px] w-9 rounded-full bg-rule" />
-          <div className="mb-4 flex items-center justify-between"><button type="button" onClick={() => setEditOpen(false)} className="text-[15px] text-accent">Cancel</button><h2 className="font-serif text-[20px] font-semibold">Edit profile</h2><button type="submit" disabled={profileSaving} className="text-[15px] font-semibold text-accent disabled:opacity-50">{profileSaving ? "Saving…" : "Save"}</button></div>
+          <div className="mb-4 flex items-center justify-between"><button type="button" onClick={closeEdit} className="text-[15px] text-accent">Cancel</button><h2 className="font-serif text-[20px] font-semibold">Edit profile</h2><button type="submit" disabled={profileSaving} className="text-[15px] font-semibold text-accent disabled:opacity-50">{profileSaving ? "Saving…" : "Save"}</button></div>
+          <div className="relative mb-9">
+            <label className="relative block aspect-[3/1] w-full cursor-pointer overflow-hidden rounded-[14px] border border-rule bg-chip">
+              {(pictures.image?.url ?? profileBanner) && <img src={pictures.image?.url ?? profileBanner} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+              <span className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white"><Icon name="camera" size={16} /></span>
+              <input type="file" accept={PICTURE_TYPES} disabled={profileSaving} aria-label="Change banner" className="absolute inset-0 cursor-pointer opacity-0" onChange={(event) => { choosePicture("image", event.target.files?.[0]); event.target.value = ""; }} />
+            </label>
+            <label className="absolute -bottom-7 left-3 block h-[72px] w-[72px] cursor-pointer overflow-hidden rounded-full border-[3px] border-surface bg-chip">
+              <Avatar name={displayName || "You"} src={pictures.icon?.url ?? profileAvatar} size={66} />
+              <span className="absolute inset-0 grid place-items-center rounded-full bg-black/35 text-white"><Icon name="camera" size={18} /></span>
+              <input type="file" accept={PICTURE_TYPES} disabled={profileSaving} aria-label="Change profile photo" className="absolute inset-0 cursor-pointer opacity-0" onChange={(event) => { choosePicture("icon", event.target.files?.[0]); event.target.value = ""; }} />
+            </label>
+          </div>
+          {profileProblem && <p role="alert" className="mb-3 text-[13px] text-[#c8412a]">{profileProblem}</p>}
           <label className="mb-3 block text-xs font-semibold">Name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-rule bg-bg px-3 text-sm outline-none" /></label>
           <label className="block text-xs font-semibold">Bio<textarea value={bio} onChange={(event) => setBio(event.target.value)} rows={4} className="mt-1.5 w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none" /></label>
         </form>
