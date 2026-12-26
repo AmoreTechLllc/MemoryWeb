@@ -415,12 +415,27 @@ if (typeof window !== "undefined") {
   });
 }
 
-/** Reads a post that was just edited again, so what is kept of it has the new words; its media and counts stay. */
-export async function rereadPost(uri: string): Promise<Post | undefined> {
+/**
+ * Reads a post that was just edited again, so what is kept of it has the new words; its media and counts stay.
+ * `sensitive`: the mark the edit gave its media, which the thread route doesn't tell from a post without media.
+ */
+export async function rereadPost(uri: string, sensitive: boolean): Promise<Post | undefined> {
   const askedIn = rememberedGeneration;
   const cached = remembered.get(uri);
-  // A fediverse post's link card comes from its words, so the earlier one may not hold.
-  if (cached?.live?.source === "activitypub") remembered.set(uri, { ...cached, linkCard: undefined, previewUrl: undefined });
+  if (cached) {
+    const marked = sensitive && Boolean(cached.images || cached.video || cached.audio) ? true : undefined;
+    remembered.set(uri, {
+      ...cached,
+      // What the edit can change is taken from the answer alone, so what was taken off doesn't stay.
+      sensitive: marked,
+      sensitiveVeiled: marked,
+      sensitiveReason: undefined,
+      moderation: undefined,
+      labels: undefined,
+      // A fediverse post's link card comes from its words.
+      ...(cached.live?.source === "activitypub" ? { linkCard: undefined, previewUrl: undefined } : {}),
+    });
+  }
   const root = await fetchThreadPage(uri).then((page) => page.root, () => null);
   if (askedIn !== rememberedGeneration) return undefined;
   if (root) remember([root]);

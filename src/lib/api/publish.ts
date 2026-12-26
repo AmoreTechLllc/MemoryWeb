@@ -61,7 +61,7 @@ export async function editPost(uri: string, edit: PostEdit, shown = uri): Promis
   await apiRequest("posts/edit", { method: "POST", body: JSON.stringify({ uri, ...edit }) });
   markFeedsStale();
   // Copies kept for opening the post at once, and in Saved, still have the earlier words.
-  for (const address of new Set([uri, shown])) void rereadPost(address).then((post) => refreshSavedPost(address, post));
+  for (const address of new Set([uri, shown])) void rereadPost(address, edit.sensitive).then((post) => refreshSavedPost(address, post));
 }
 
 /** Deletes one of the account's own posts, on both networks. */
