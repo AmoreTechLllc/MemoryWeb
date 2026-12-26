@@ -46,10 +46,12 @@ test("one stream serves notifications and chat, each hears its own, and it close
   await vi.waitFor(() => expect(opened).toHaveLength(1));
   await settle();
   expect(accountStreamLive()).toBe(true);
-  opened[0]!.push({ items: [{ changed: "chat" }, { changed: "chat" }] });
-  expect([activity.mock.calls.length, chat.mock.calls.length]).toEqual([0, 1]);
-  opened[0]!.push({ items: [{ changed: "activity" }] });
+  // What came in between the first reads and the stream's opening is read then.
   expect([activity.mock.calls.length, chat.mock.calls.length]).toEqual([1, 1]);
+  opened[0]!.push({ items: [{ changed: "chat" }, { changed: "chat" }] });
+  expect([activity.mock.calls.length, chat.mock.calls.length]).toEqual([1, 2]);
+  opened[0]!.push({ items: [{ changed: "activity" }] });
+  expect([activity.mock.calls.length, chat.mock.calls.length]).toEqual([2, 2]);
   stops[0]!();
   expect(opened[0]!.signal.aborted).toBe(false);
   stops[1]!();
@@ -61,6 +63,8 @@ test("after a stream that ended, everything is read once when it is back", async
   const activity = vi.fn();
   stops = [onAccountChange("activity", activity)];
   await vi.waitFor(() => expect(opened).toHaveLength(1));
+  await settle();
+  activity.mockClear();
   opened[0]!.end();
   await settle();
   expect(accountStreamLive()).toBe(false);
@@ -76,6 +80,7 @@ test("a renewed session starts the stream over without losing a change in betwee
   stops = [onAccountChange("chat", chat)];
   await vi.waitFor(() => expect(opened).toHaveLength(1));
   await settle();
+  chat.mockClear();
   onSession();
   await vi.waitFor(() => expect(opened).toHaveLength(2));
   await settle();
@@ -97,6 +102,7 @@ test("everything is read again when the device has its connection back", async (
   const chat = vi.fn();
   stops = [onAccountChange("chat", chat)];
   await settle();
+  chat.mockClear();
   network.dispatchEvent(new Event("online"));
   expect(chat).toHaveBeenCalledTimes(1);
   stops[0]!();

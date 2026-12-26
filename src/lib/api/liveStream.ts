@@ -7,19 +7,20 @@ const AGAIN_MS = 30_000;
 /**
  * Follows one of Memory's Durable Streams (GET /v1/streams/...) from now on, with the protocol's own client: it goes on
  * from its last offset after a dropped connection or a while in the background, so nothing in between is missed.
- * onMissed is called when that wasn't possible and something may have been missed. onLive says when the stream is and
+ * onMissed is called when that wasn't possible and something may have been missed; with `atFirst` also when the stream
+ * first opens, for callers whose own first read came before it and may be old by then. onLive says when the stream is and
  * isn't there: without one, callers go by their own timer. Returns its stop.
  */
 export function followStream<T>(path: string, params: Record<string, string>, on: {
   items: (items: readonly T[]) => void;
   missed: () => void;
   live?: (live: boolean) => void;
-}): () => void {
+}, { atFirst = false } = {}): () => void {
   let stopped = false;
   let reading: AbortController | null = null;
   let retry: number | undefined;
-  // The last read ended without a place to go on from.
-  let missed = false;
+  // The last read ended without a place to go on from, or there was none yet.
+  let missed = atFirst;
 
   const start = async () => {
     window.clearTimeout(retry);

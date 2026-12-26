@@ -32,7 +32,7 @@ function start() {
     live: (now) => {
       live = now;
     },
-  });
+  }, { atFirst: true });
   return () => {
     window.removeEventListener("online", tellAll);
     stopStream();
