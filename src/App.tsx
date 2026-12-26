@@ -7,6 +7,7 @@ import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
 import { isPodLaunch, isPodSignInCallback, leavePodSignInCallback, POD_LAUNCH_PATH, POD_SIGN_IN_CALLBACK_PATH, refreshSignedInUser, signOut } from "./lib/api/auth";
+import { followAccountChanges } from "./lib/api/accountSync";
 import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memoryApp";
 import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
 import { clearApiSession, readApiSession } from "./lib/api/session";
@@ -71,6 +72,8 @@ export default function App() {
 
   // Pushes: a tapped one opens its screen, and this device's subscription follows the account's choices.
   useEffect(() => startPush(), []);
+  // A filter, mute, follow or bookmark made on another device shows here too.
+  useEffect(() => followAccountChanges(), []);
   // The account's Bluesky identity is often linked after sign-in: pick it up once Paper opens.
   useEffect(() => void refreshSignedInUser({ force: true }), []);
 

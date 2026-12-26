@@ -588,6 +588,11 @@ export function reloadKeywordFilters() {
   publish();
 }
 
+/** Takes in what another device changed; the filters here stay in place until then. */
+export function refreshKeywordFilters() {
+  if (store?.status === "ready") void load(store);
+}
+
 /** Where the signed-in account's filters stand, or null signed out. */
 export function keywordFilterState(): Readonly<Store> | null {
   return ensureStore();

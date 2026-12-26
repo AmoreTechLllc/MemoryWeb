@@ -1,3 +1,4 @@
+import { noteSent } from "./ownChanges";
 import { clearApiSession, readApiSession } from "./session";
 import type { MemoryApiError } from "./types";
 
@@ -28,6 +29,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   const session = readApiSession();
   if (session) headers.set("Authorization", `Bearer ${session.token}`);
 
+  noteSent(path, init);
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}/v1/${path.replace(/^\/+/, "")}`, { ...init, headers });
@@ -39,6 +41,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     );
   }
 
+  noteSent(path, init);
   let body: unknown;
   try {
     body = await response.json();

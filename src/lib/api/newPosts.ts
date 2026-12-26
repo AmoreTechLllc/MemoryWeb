@@ -9,9 +9,9 @@ export type NewPostsIn =
 
 /**
  * Calls onNew when the timeline may have a new post, within a second or two of Memory storing it. Without a live stream
- * it stays silent: callers keep a timer too. Returns its stop.
+ * it stays silent: callers keep a timer too. With `atFirst` it is also called when the stream opens. Returns its stop.
  */
-export function followNewPosts(timeline: NewPostsIn, onNew: () => void): () => void {
+export function followNewPosts(timeline: NewPostsIn, onNew: () => void, options: { atFirst?: boolean } = {}): () => void {
   const params = Object.fromEntries(Object.entries(timeline).filter((entry): entry is [string, string] => Boolean(entry[1])));
-  return followStream("new-posts", params, { items: onNew, missed: onNew });
+  return followStream("new-posts", params, { items: onNew, missed: onNew }, options);
 }

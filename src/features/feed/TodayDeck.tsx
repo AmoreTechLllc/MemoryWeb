@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { MouseEvent } from 'react'
+import type { MouseEvent, Ref } from 'react'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
 import LinkPreviewImage from '../../components/LinkPreviewImage'
@@ -17,11 +17,12 @@ const compact = new Intl.NumberFormat('en', { notation: 'compact' })
 type TodayDeckProps = {
   posts: Post[]
   onOpen: (post: Post) => void
+  ref?: Ref<HTMLDivElement>
 }
 
-export default function TodayDeck({ posts, onOpen }: TodayDeckProps)  {
+export default function TodayDeck({ posts, onOpen, ref }: TodayDeckProps)  {
   return (
-    <div>
+    <div ref={ref}>
       <div className="flex items-center justify-between px-5 pb-[9px] pt-[11px]">
         <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">Today</span>
         <Icon name="arrow_forward" size={16} className="text-ink2" />
