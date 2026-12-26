@@ -173,6 +173,8 @@ export type Post = ContentSafetyFields & {
   kind: PostKind
   author: Author
   repostBy?: Author & { you?: boolean }
+  /** In For You only for this followed hashtag (without the #): nobody the account follows posted it. */
+  viaTag?: string
   when: string
   text: string
   cw?: string

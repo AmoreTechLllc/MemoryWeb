@@ -10,7 +10,7 @@ import RepostButton from "./ui/RepostButton";
 import type { Post } from "../lib/api/types";
 import { useSavedPost } from "../lib/savedPosts";
 import { useSettingEnabled } from "../lib/settings";
-import { go } from "../lib/nav";
+import { go, openTag } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { usePostListStyle } from "../lib/postStyle";
 import { personPath } from "../lib/api/accounts";
@@ -174,6 +174,15 @@ export default function PostCard({
             </span>{" "}
             reposted
           </span>
+        </div>
+      )}
+
+      {post.viaTag && (
+        <div className="-mb-1.5 flex min-w-0 pl-16 pr-5 pt-3">
+          <button type="button" aria-label={`Open #${post.viaTag}. Shown because you follow this tag`} onClick={() => openTag(post.viaTag!)} className="flex min-h-6 min-w-0 items-center gap-[5px] rounded-full bg-chip pl-2 pr-2.5 text-[11.5px] font-semibold text-ink2">
+            <Icon name="hash" size={12} className="shrink-0" />
+            <span className="min-w-0 truncate">{post.viaTag}</span>
+          </button>
         </div>
       )}
 
