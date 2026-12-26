@@ -117,14 +117,20 @@ export function useLiveBookmarks(): readonly string[] {
   return accountId === null ? [] : uris;
 }
 
+/** When the list was being read or changed here just then. */
+const AGAIN_MS = 2_000;
+
 /** Takes in what another device saved or unsaved; a post being saved or unsaved here right now keeps its state. */
-export function refreshLiveBookmarks() {
-  if (loadedFor === null || loading) return;
+export function refreshLiveBookmarks(tries = 3) {
+  if (loadedFor === null) return;
+  const again = () => { if (tries > 1) window.setTimeout(() => refreshLiveBookmarks(tries - 1), AGAIN_MS); };
+  if (loading) return again();
   const mine = generation;
   const asked = askCounter;
   apiRequest<ApiBookmark[]>("bookmarks").then((rows) => {
     // Something was saved or unsaved here since: that list may be from before it.
-    if (mine !== generation || !Array.isArray(rows) || queues.size || asked !== askCounter) return;
+    if (mine !== generation || !Array.isArray(rows)) return;
+    if (queues.size || asked !== askCounter) return again();
     // The API lists oldest first.
     const next = new Map([...rows].reverse().flatMap((row) => {
       const uri = row.atUri ?? row.objectUri;
@@ -154,6 +160,14 @@ function show(uri: string, isSaved: boolean, post: Post) {
     saved.delete(uri);
     resolved.delete(uri);
   }
+  publish();
+}
+
+/** Puts a saved post's new words in place of the ones kept here, or has them read again when there is no new copy. */
+export function refreshSavedPost(uri: string, post: Post | undefined) {
+  if (!saved.has(uri)) return;
+  if (post) resolved.set(uri, post);
+  else resolved.delete(uri);
   publish();
 }
 
@@ -228,7 +242,9 @@ export function useLiveSavedPosts(): { posts: Post[]; loading: boolean } {
         }),
       ),
     ).then(() => {
-      if (!controller.signal.aborted) setSettledKey(missingKey);
+      if (controller.signal.aborted) return;
+      setSettledKey(missingKey);
+      publish();
     });
     return () => controller.abort();
   }, [missingKey]);

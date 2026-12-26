@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { personPath } from "../lib/api/accounts";
-import { toggleFollow, useFollowState } from "../lib/api/pageAuthors";
+import { useFollowState } from "../lib/api/follows";
+import { toggleFollow } from "../lib/api/pageAuthors";
 import { readApiSession } from "../lib/api/session";
 import type { LinkCard, PageAuthor } from "../lib/api/types";
 import { go } from "../lib/nav";

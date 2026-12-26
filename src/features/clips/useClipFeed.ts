@@ -105,11 +105,11 @@ export function useClipFeed(tab: LiveFeedTab, accountId: number, shown: boolean,
 
   const current = state?.key === key ? state : null;
   const news: NewPostsIn | null = current && onScreen && !tab.comingSoon ? { feed: tab.id as "following" | "everything" | "fediverse" | "bluesky" } : null;
-  useNews(news, NEWS_MS, page, async () => {
+  useNews(news, NEWS_MS, page, async (still) => {
     const signal = controller.current?.signal;
     if (!key || !signal) return;
     const read = await readNewClips(tab, top.current?.key === key ? top.current.ids : new Set());
-    if (signal.aborted) return;
+    if (signal.aborted || !still()) return;
     top.current = { key, ids: read.top };
     const known = new Set(current?.posts.map((post) => post.id));
     if (read.found.every((post) => known.has(post.id))) return;

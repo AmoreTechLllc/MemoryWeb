@@ -37,6 +37,7 @@ import {
   type BlueskyMember,
   type BlueskyMessage,
 } from "../../lib/api/blueskyChat";
+import { setChatUnread } from "../../lib/chatUnread";
 import { go } from "../../lib/nav";
 import SampleChat, { MessageHeader } from "./SampleChat";
 import { BlueskyGroupInfo, JoinWithCode } from "./BlueskyGroup";
@@ -155,6 +156,10 @@ function LiveChat({ startWith }: { startWith: string | null }) {
   const bskyTitle = (c: BlueskyConversation) => c.group?.name ?? (bskyOthers(c).map(m => m.name).join(", ") || "Only you");
   const bskyInbox = bskyConversations.filter(c => !c.request);
   const bskyRequests = bskyConversations.filter(c => c.request);
+  // Requests and muted chats don't count: neither should call the person over.
+  const unreadTotal = inbox.reduce((sum, c) => sum + unreadCount(c, self), 0) + bskyInbox.reduce((sum, c) => sum + (c.muted ? 0 : c.unread), 0);
+  const account = useSignedInUserId();
+  useEffect(() => setChatUnread(account, unreadTotal), [account, unreadTotal]);
   const titleOf = (c: ChatConversation) => {
     const names = others(c).map(id => known.get(id)?.name ?? fallbackName(id));
     return names.length ? names.join(", ") : "Only you";

@@ -7,7 +7,7 @@ vi.stubGlobal("navigator", {});
 vi.mock("./feed", () => ({ FEEDS_STALE_EVENT: "stale" }));
 vi.mock("./client", () => ({ MODERATION_CHANGED_EVENT: "moderated" }));
 vi.mock("./session", () => ({ subscribeToSession: (onChange: () => void) => onWindow.addEventListener("session", onChange) }));
-const { FRESH_MS, KEEP_MS, forgetKept, loadKept, peekKept, prefetchKept } = await import("./kept");
+const { FRESH_MS, KEEP_MS, dropKept, forgetKept, loadKept, peekKept, prefetchKept } = await import("./kept");
 
 beforeEach(() => { vi.useFakeTimers(); forgetKept(); });
 afterEach(() => vi.useRealTimers());
@@ -15,6 +15,9 @@ afterEach(() => vi.useRealTimers());
 it("shows what was loaded, asks again when it is a while old, and drops it later", async () => {
   await loadKept("tag:nba", async () => ["a"]);
   expect(peekKept("tag:nba")).toEqual({ value: ["a"], fresh: true });
+  await loadKept("feed", async () => "unavailable");
+  dropKept("feed");
+  expect(peekKept("feed")).toBeNull();
   vi.advanceTimersByTime(FRESH_MS);
   expect(peekKept("tag:nba")).toEqual({ value: ["a"], fresh: false });
   vi.advanceTimersByTime(KEEP_MS);
