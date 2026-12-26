@@ -26,7 +26,8 @@ import { useSignedInUserId } from "../../lib/api/session";
 import { LIVE_FEED_TABS } from "../../lib/api/feed";
 import Icon from "../../components/ui/Icon";
 import { prefetchExplore } from "../../lib/api/exploreLoads";
-import { fetchFeedPage } from "../../lib/api/feed";
+import { MODERATION_CHANGED_EVENT } from "../../lib/api/client";
+import { FEEDS_STALE_EVENT, fetchFeedPage } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
 import { useNews } from "../../lib/useNews";
 import { useOnScreen } from "../../lib/useOnScreen";
@@ -107,11 +108,23 @@ export default function HomePage() {
     waitingToday.current = null;
     if (waiting && waiting.account === accountId) insertToday(waiting.posts);
   }, [accountId, insertToday]);
+  // Those waiting were read before whom the reader hides or follows changed.
+  useEffect(() => {
+    const drop = () => { waitingToday.current = null; };
+    window.addEventListener(FEEDS_STALE_EVENT, drop);
+    window.addEventListener(MODERATION_CHANGED_EVENT, drop);
+    return () => {
+      window.removeEventListener(FEEDS_STALE_EVENT, drop);
+      window.removeEventListener(MODERATION_CHANGED_EVENT, drop);
+    };
+  }, []);
   const holdToday = topOnScreen && today.length > 0;
   useEffect(() => { if (!holdToday) showWaitingToday(); }, [holdToday, showWaitingToday]);
-  useNews(liveAccount && todayState?.status === "ready" && (topOnScreen || belowOnScreen) ? { feed: "everything" } : null, TODAY_MS, top, async () => {
+  useNews(liveAccount && todayState?.status === "ready" && (topOnScreen || belowOnScreen) ? { feed: "everything" } : null, TODAY_MS, top, async (still) => {
     if (!TODAY_FEED) return;
-    waitingToday.current = { account: accountId, posts: (await fetchFeedPage(TODAY_FEED)).posts };
+    const { posts: newer } = await fetchFeedPage(TODAY_FEED);
+    if (!still()) return;
+    waitingToday.current = { account: accountId, posts: newer };
     if (!holdToday) showWaitingToday();
   });
   const refreshAll = useCallback((done?: () => void) => {

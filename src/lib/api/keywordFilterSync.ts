@@ -377,13 +377,20 @@ async function syncReadable(current: () => Store, doc: FilterDoc): Promise<Filte
   return next;
 }
 
-async function load(mine: Store) {
+/** Reads the account's filters. With `again` they are in use already: they stay in use, and one changed meanwhile keeps its change. */
+async function load(mine: Store, again = false) {
   await exclusive(mine, async (current) => {
     const local = await readLocal(mine.actor);
-    let doc = local?.doc ?? emptyDoc();
-    if (local) set({ doc, known: true }, current());
+    let doc = again ? current().doc : local?.doc ?? emptyDoc();
+    if (local && !again) set({ doc, known: true }, current());
+    let shown = current().doc;
+    const show = (next: FilterDoc, rest: Partial<Store> = {}) => {
+      const now = current().doc;
+      shown = now === shown ? next : mergeDocs(next, now);
+      set({ ...rest, doc: shown }, current());
+    };
     let privacy: FilterPrivacy;
-    vault = null;
+    if (!again) vault = null;
     try {
       const recoveryKey = await deviceRecoveryKey(mine.actor).catch(() => null);
       if (recoveryKey) {
@@ -398,15 +405,19 @@ async function load(mine: Store) {
         vault = next;
         privacy = "private";
         set({ privacy }, current());
-        doc = local?.pending || JSON.stringify(merged) !== JSON.stringify(remote) ? await next.write(merged) : merged;
+        doc = merged;
+        if (local?.pending || JSON.stringify(merged) !== JSON.stringify(remote)) doc = await next.write(merged);
       } else {
+        vault = null;
         privacy = (await recoveryMethods()).keyIds.length === 0 ? "new" : "locked";
       }
     } catch (error) {
       privacy = isCode(error, "CHAT_ACCESS_REQUIRED") ? "access" : "unavailable";
+      // Out of reach for a moment: what was in use goes on.
+      if (again && privacy === "unavailable") return show(doc);
       vault = null;
     }
-    set({ privacy, doc }, current());
+    show(doc, { privacy });
     const before = JSON.stringify(doc);
     try {
       doc = await syncReadable(current, doc);
@@ -416,7 +427,7 @@ async function load(mine: Store) {
     // The vault already has the doc unless the readable copy changed it.
     if (JSON.stringify(doc) !== before || privacy !== "private") doc = await persist(current, doc);
     else await writeLocal(mine.actor, doc, false).catch(() => undefined);
-    set({ doc, status: "ready", known: true }, current());
+    show(doc, { status: "ready", known: true });
   });
 }
 
@@ -590,7 +601,7 @@ export function reloadKeywordFilters() {
 
 /** Takes in what another device changed; the filters here stay in place until then. */
 export function refreshKeywordFilters() {
-  if (store?.status === "ready") void load(store);
+  if (store?.status === "ready") void load(store, true);
 }
 
 /** Where the signed-in account's filters stand, or null signed out. */

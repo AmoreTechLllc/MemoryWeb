@@ -252,6 +252,43 @@ describe("private keyword filters", () => {
     expect(mergeDocs(removedHere, changedLater).filters.map(f => f.word)).toEqual(["season 4"]);
   });
 
+  it("takes in another device's change without losing one made here meanwhile, or the filters when the Pod is away", async () => {
+    const rk = await setUpAccount();
+    const first = await device(rk);
+    first.sync.readKeywordFilters();
+    await settle(first.sync);
+    first.sync.changeKeywordFilters([filter("f1", "season 4")]);
+    await settle(first.sync);
+    const second = await device(rk);
+    second.sync.readKeywordFilters();
+    await settle(second.sync);
+    first.sync.changeKeywordFilters([...first.sync.readKeywordFilters(), filter("f2", "crypto")]);
+    await settle(first.sync);
+
+    second.sync.refreshKeywordFilters();
+    second.sync.changeKeywordFilters([...second.sync.readKeywordFilters(), filter("f3", "spoilers")]);
+    await settle(second.sync);
+    const words = () => second.sync.readKeywordFilters().map(f => f.word).sort();
+    expect(words()).toEqual(["crypto", "season 4", "spoilers"]);
+
+    // Nothing new: the refresh writes nothing, so two devices don't keep telling each other.
+    const written = pod.writes.length;
+    second.sync.refreshKeywordFilters();
+    await new Promise(r => setTimeout(r, 100));
+    expect(pod.writes.length).toBe(written);
+
+    const read = pod.vault.get.bind(pod.vault);
+    pod.vault.get = () => { throw new ApiError("away", 503, "UNAVAILABLE"); };
+    try {
+      second.sync.refreshKeywordFilters();
+      await new Promise(r => setTimeout(r, 100));
+    } finally {
+      pod.vault.get = read;
+    }
+    expect(second.sync.keywordFilterState()!.privacy).toBe("private");
+    expect(words()).toEqual(["crypto", "season 4", "spoilers"]);
+  });
+
   it("brings a device's own filters into the vault once it gets the recovery key", async () => {
     const rk = await setUpAccount();
     globalThis.indexedDB = new IDBFactory();
