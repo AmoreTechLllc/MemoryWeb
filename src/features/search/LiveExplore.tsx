@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
+import FollowTagButton from "../../components/FollowTagButton";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
@@ -8,6 +9,7 @@ import { go, openPost } from "../../lib/nav";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
 import { cardOfTrend, EXPLORE_CATEGORIES, searchPeople, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
 import { fetchTagPage, markFeedsStale } from "../../lib/api/feed";
+import { useFollowedHashtags } from "../../lib/api/followedHashtags";
 import { exploreLoads } from "../../lib/api/exploreLoads";
 import { loadKept, prefetchKept } from "../../lib/api/kept";
 import type { Post } from "../../lib/api/types";
@@ -24,10 +26,10 @@ const LOOK_AGAIN_MS = 6000;
 const HEADING = "font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2";
 const LIST = "overflow-hidden rounded-[14px] border border-rule bg-surface";
 
-/** The hashtag a search could mean: letters, digits and _ only, as Memory keeps tags. Null when it can't be one. */
+/** The hashtag a search could mean: letters, their marks, digits and _, with the dots a tag may have inside, as Memory keeps tags. Null when it can't be one. */
 function asTag(query: string): string | null {
   const tag = query.replace(/^#/, "").replace(/\s+/g, "").toLocaleLowerCase();
-  return /^[\p{L}\p{M}\p{N}_]{2,64}$/u.test(tag) ? tag : null;
+  return /^[\p{L}\p{N}_][\p{L}\p{M}\p{N}_\u00B7\u30FB\u200C]{0,62}[\p{L}\p{M}\p{N}_]$/u.test(tag) ? tag : null;
 }
 
 function Note({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {
@@ -132,7 +134,10 @@ function TagPosts({ tag }: { tag: string }) {
   });
   return (
     <section>
-      <h2 className={`px-5 pb-2 ${HEADING}`}>Posts tagged #{tag}</h2>
+      <div className="flex items-center justify-between gap-3 px-5 pb-3">
+        <h2 className={`min-w-0 break-words ${HEADING}`}>Posts tagged #{tag}</h2>
+        <FollowTagButton tag={tag}/>
+      </div>
       {posts.length > 0
         ? <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} onOpen={() => openPost(post)}/></div>)}</PostList></div>
         : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? "No recent public posts with this tag were found." : "Finding posts on both networks…"}</Note>}</div>}
@@ -146,7 +151,10 @@ function SearchResults({ query, onQuery }: { query: string; onQuery: (query: str
   const tag = asTag(query);
   return (
     <div className="px-4">
-      {tag && <button type="button" onClick={() => onQuery(`#${tag}`)} className={`mb-4 flex min-h-[48px] w-full items-center gap-3 px-3.5 text-left text-[14px] font-semibold ${LIST}`}><Icon name="hash" size={17}/><span className="min-w-0 flex-1 truncate">Posts tagged #{tag}</span><Icon name="caret-right" size={14} className="text-ink2"/></button>}
+      {tag && <div className={`mb-4 flex items-center gap-3 pr-3.5 ${LIST}`}>
+        <button type="button" onClick={() => onQuery(`#${tag}`)} className="flex min-h-[48px] min-w-0 flex-1 items-center gap-3 pl-3.5 text-left text-[14px] font-semibold"><Icon name="hash" size={17}/><span className="min-w-0 flex-1 truncate">Posts tagged #{tag}</span></button>
+        <FollowTagButton tag={tag} small/>
+      </div>}
       <h2 className={`px-1 pb-2 ${HEADING}`}>People</h2>
       <div className={LIST}>
         {found.error ? <Note onRetry={found.retry}>{found.error}</Note>
@@ -186,6 +194,28 @@ function TrendingLinks({ category }: { category: ExploreCategory | null }) {
           : <Note>{found.value ? "No links are trending right now." : "Loading links…"}</Note>}
       </div>
       {!all && links.length > FIRST_LINKS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more</button></div>}
+    </section>
+  );
+}
+
+/** The followed hashtags, first on Explore (design: "Yours."). Nothing while there are none. */
+function FollowedTags({ onQuery }: { onQuery: (query: string) => void }) {
+  const { tags } = useFollowedHashtags();
+  if (tags.length === 0) return null;
+  return (
+    <section className="pb-5">
+      <div className="flex items-baseline justify-between gap-3 px-5 pb-2.5">
+        <h2 className="font-serif text-[22px] font-semibold tracking-[-0.02em]">Yours.</h2>
+        <span className="font-mono text-[10.5px] uppercase tracking-[0.05em] text-ink2">Tags you follow</span>
+      </div>
+      <div className="no-scrollbar flex gap-2 overflow-x-auto px-4">
+        {tags.map((tag) => (
+          <button key={tag} type="button" aria-label={`Open #${tag}`} onPointerDown={() => prefetchKept([exploreLoads.tag(tag)])} onClick={() => onQuery(`#${tag}`)} className="flex max-w-[240px] flex-none items-center gap-2.5 rounded-[16px] border border-hair bg-surface py-1.5 pl-1.5 pr-3.5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-chip text-accent-ico"><Icon name="hash" size={17}/></span>
+            <span className="min-w-0 truncate text-[14px] font-bold">{tag}</span>
+          </button>
+        ))}
+      </div>
     </section>
   );
 }
@@ -235,6 +265,7 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
   }, [ahead]);
   return (
     <>
+      <FollowedTags onQuery={onQuery}/>
       <CategoryChips picked={category} onPick={setCategory}/>
       <section className="px-4">
         <h2 className={`px-1 pb-2 ${HEADING}`}>Trending</h2>
