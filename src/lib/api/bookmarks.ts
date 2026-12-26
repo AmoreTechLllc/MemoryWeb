@@ -117,6 +117,31 @@ export function useLiveBookmarks(): readonly string[] {
   return accountId === null ? [] : uris;
 }
 
+/** When the list was being read or changed here just then. */
+const AGAIN_MS = 2_000;
+
+/** Takes in what another device saved or unsaved; a post being saved or unsaved here right now keeps its state. */
+export function refreshLiveBookmarks(tries = 3) {
+  if (loadedFor === null) return;
+  const again = () => { if (tries > 1) window.setTimeout(() => refreshLiveBookmarks(tries - 1), AGAIN_MS); };
+  if (loading) return again();
+  const mine = generation;
+  const asked = askCounter;
+  apiRequest<ApiBookmark[]>("bookmarks").then((rows) => {
+    // Something was saved or unsaved here since: that list may be from before it.
+    if (mine !== generation || !Array.isArray(rows)) return;
+    if (queues.size || asked !== askCounter) return again();
+    // The API lists oldest first.
+    const next = new Map([...rows].reverse().flatMap((row) => {
+      const uri = row.atUri ?? row.objectUri;
+      return uri ? [[uri, row.source] as const] : [];
+    }));
+    for (const uri of [...confirmed.keys(), ...next.keys()]) confirmed.set(uri, next.has(uri));
+    saved = next;
+    publish();
+  }).catch(() => undefined);
+}
+
 // Per post: the newest state the user asked for, and the chain of requests that carries it out in order.
 const queues = new Map<string, Promise<void>>();
 const latestAsk = new Map<string, number>();

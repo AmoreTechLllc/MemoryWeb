@@ -1,12 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { FEEDS_STALE_EVENT, fetchFeedPage, type FeedPage, type LiveFeedTab } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
+import type { NewPostsIn } from "../../lib/api/newPosts";
+import { useNews } from "../../lib/useNews";
 import { feedErrorText } from "../feed/useLiveFeed";
 
 /** Feed pages read for one ask, at most: videos are a small part of most feeds. */
 const PAGES_PER_ASK = 5;
 /** An ask is over once it has found this many. */
 const ENOUGH = 6;
+
+/** New videos are looked for this often at most, and this many pages back. */
+const NEWS_MS = 60_000;
+const MOST_NEW_PAGES = 3;
 
 type State = { key: string; posts: Post[]; cursor: string | null; status: "loading" | "ready" | "error"; error?: string };
 
@@ -30,8 +36,33 @@ export async function readClips(tab: LiveFeedTab, from: string, signal: AbortSig
   return { found, cursor };
 }
 
-/** The videos of one of the account's feeds, newest page first; `more` reads further back. Nothing is read while not `shown`. */
-export function useClipFeed(tab: LiveFeedTab, accountId: number, shown: boolean) {
+/** The videos that came in since `known`, the posts of the first page as it was last read, and that page's posts now. */
+export async function readNewClips(tab: LiveFeedTab, known: ReadonlySet<string>, load: typeof fetchFeedPage = fetchFeedPage): Promise<{ found: Post[]; top: Set<string> }> {
+  const first: FeedPage = await load(tab);
+  const top = new Set(first.posts.map((post) => post.id));
+  const fresh = [...first.posts];
+  let cursor = first.nextCursor;
+  for (let pages = 1; pages < MOST_NEW_PAGES && cursor && known.size && !fresh.some((post) => known.has(post.id)); pages++) {
+    const page: FeedPage = await load(tab, cursor);
+    fresh.push(...page.posts);
+    cursor = page.nextCursor;
+  }
+  return { found: fresh.filter(isClip), top };
+}
+
+type Live = {
+  /** An element of the page, and whether it is on screen: only then is there word of new posts. */
+  page: RefObject<HTMLElement | null>;
+  onScreen: boolean;
+  /** Called just before newer videos go in front of the list, so the one being watched can be held. */
+  onNewer: () => void;
+};
+
+/**
+ * The videos of one of the account's feeds, newest page first; `more` reads further back, and new ones go in front as they
+ * come in. Nothing is read while not `shown`.
+ */
+export function useClipFeed(tab: LiveFeedTab, accountId: number, shown: boolean, { page, onScreen, onNewer }: Live) {
   const [generation, setGeneration] = useState(0);
   const key = !shown ? null : `${accountId}:${tab.id}:${generation}`;
   const [state, setState] = useState<State | null>(null);
@@ -51,13 +82,20 @@ export function useClipFeed(tab: LiveFeedTab, accountId: number, shown: boolean)
     return { key: forKey, posts, cursor, status: error ? "error" : "ready", error };
   }), []);
 
+  // The feed's first page as last read, videos or not.
+  const top = useRef<{ key: string; ids: Set<string> } | null>(null);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => {
     if (!key) return;
     const mine = new AbortController();
     controller.current = mine;
     busy.current = key;
-    void readClips(tab, "start", mine.signal).then((result) => {
+    const load: typeof fetchFeedPage = async (from, cursor, signal) => {
+      const read = await fetchFeedPage(from, cursor, signal);
+      if (cursor === "start") top.current = { key, ids: new Set(read.posts.map((post) => post.id)) };
+      return read;
+    };
+    void readClips(tab, "start", mine.signal, load).then((result) => {
       if (mine.signal.aborted) return;
       busy.current = null;
       apply(key, result);
@@ -66,6 +104,22 @@ export function useClipFeed(tab: LiveFeedTab, accountId: number, shown: boolean)
   }, [key, tab, apply]);
 
   const current = state?.key === key ? state : null;
+  const news: NewPostsIn | null = current && onScreen && !tab.comingSoon ? { feed: tab.id as "following" | "foryou" | "everything" | "fediverse" | "bluesky" } : null;
+  useNews(news, NEWS_MS, page, async (still) => {
+    const signal = controller.current?.signal;
+    if (!key || !signal) return;
+    const read = await readNewClips(tab, top.current?.key === key ? top.current.ids : new Set());
+    if (signal.aborted || !still()) return;
+    top.current = { key, ids: read.top };
+    const known = new Set(current?.posts.map((post) => post.id));
+    if (read.found.every((post) => known.has(post.id))) return;
+    onNewer();
+    setState((now) => {
+      if (now?.key !== key) return now;
+      const have = new Set(now.posts.map((post) => post.id));
+      return { ...now, posts: [...read.found.filter((post) => !have.has(post.id)), ...now.posts] };
+    });
+  });
   const more = useCallback(() => {
     const signal = controller.current?.signal;
     if (!key || busy.current === key || !current?.cursor || !signal) return;

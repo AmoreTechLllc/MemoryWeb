@@ -191,7 +191,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     key: tab === "Posts" && feed?.key === postsKey ? postsKey : null,
     rows: posts,
     load: (cursor) => fetchAuthorPage({ uri: authorUri, did: authorDid }, cursor),
-    news: { authorUri, authorDid },
+    news: tab === "Posts" && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
     hides: hidden,
     onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
   });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { go, openPost } from "../../lib/nav";
 import PostCard from "../../components/PostCard";
@@ -26,12 +26,18 @@ import { useSignedInUserId } from "../../lib/api/session";
 import { LIVE_FEED_TABS } from "../../lib/api/feed";
 import Icon from "../../components/ui/Icon";
 import { prefetchExplore } from "../../lib/api/exploreLoads";
-import { fetchFeedPage } from "../../lib/api/feed";
+import { MODERATION_CHANGED_EVENT } from "../../lib/api/client";
+import { FEEDS_STALE_EVENT, fetchFeedPage } from "../../lib/api/feed";
+import type { Post } from "../../lib/api/types";
+import { useNews } from "../../lib/useNews";
+import { useOnScreen } from "../../lib/useOnScreen";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
 import { useLiveStories } from "./useLiveStories";
 
 const TODAY_FEED = LIVE_FEED_TABS.find((tab) => tab.id === "everything") ?? null;
+/** Whole networks always have something new: Today is read again this often at most. */
+const TODAY_MS = 60_000;
 
 /** Asks the app to show sign-in again (App listens for this). */
 function requestSignIn() {
@@ -90,8 +96,39 @@ export default function HomePage() {
     return () => window.clearTimeout(timer);
   }, [homeReady, accountId]);
   // Today draws on everything the account reads, whichever tab is open; signed out, on the samples.
-  const { state: todayState, refresh: refreshToday } = useLiveFeed(liveAccount ? TODAY_FEED : null, accountId);
+  const { state: todayState, refresh: refreshToday, insert: insertToday } = useLiveFeed(liveAccount ? TODAY_FEED : null, accountId);
   const today = todayPosts(liveAccount ? (todayState?.status === "ready" ? todayState.posts : []) : posts);
+  // New posts for Today are read as they come in while Home is open, and wait while the row is on screen: its cards
+  // don't change under the reader.
+  const top = useRef<HTMLDivElement>(null);
+  const below = useRef<HTMLDivElement>(null);
+  const topOnScreen = useOnScreen(top);
+  const belowOnScreen = useOnScreen(below);
+  const waitingToday = useRef<{ account: number | null; posts: Post[] } | null>(null);
+  const showWaitingToday = useCallback(() => {
+    const waiting = waitingToday.current;
+    waitingToday.current = null;
+    if (waiting && waiting.account === accountId) insertToday(waiting.posts);
+  }, [accountId, insertToday]);
+  // Those waiting were read before whom the reader hides or follows changed.
+  useEffect(() => {
+    const drop = () => { waitingToday.current = null; };
+    window.addEventListener(FEEDS_STALE_EVENT, drop);
+    window.addEventListener(MODERATION_CHANGED_EVENT, drop);
+    return () => {
+      window.removeEventListener(FEEDS_STALE_EVENT, drop);
+      window.removeEventListener(MODERATION_CHANGED_EVENT, drop);
+    };
+  }, []);
+  const holdToday = topOnScreen && today.length > 0;
+  useEffect(() => { if (!holdToday) showWaitingToday(); }, [holdToday, showWaitingToday]);
+  useNews(liveAccount && todayState?.status === "ready" && (topOnScreen || belowOnScreen) ? { feed: "everything" } : null, TODAY_MS, top, async (still) => {
+    if (!TODAY_FEED) return;
+    const { posts: newer } = await fetchFeedPage(TODAY_FEED);
+    if (!still()) return;
+    waitingToday.current = { account: accountId, posts: newer };
+    if (!holdToday) showWaitingToday();
+  });
   const refreshAll = useCallback((done?: () => void) => {
     refreshToday();
     refresh(done);
@@ -140,6 +177,7 @@ export default function HomePage() {
 
       {/* Slides up under the rounded bottom of the hero */}
       <div
+        ref={top}
         className="relative z-[1] bg-surface"
         style={{ marginTop: -radius, paddingTop: radius }}
       >
@@ -148,7 +186,7 @@ export default function HomePage() {
       </div>
 
       {/* The page colour shows between and below the cards, down past the floating tab bar */}
-      <div className="-mb-32 min-h-[60vh] bg-bg pb-32">
+      <div ref={below} className="-mb-32 min-h-[60vh] bg-bg pb-32">
       <FeedTabs tabs={tabs} active={tab.id} onPick={setFeed} />
 
       {!liveAccount && (
