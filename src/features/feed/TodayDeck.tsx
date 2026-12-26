@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
+import LinkPreviewImage from '../../components/LinkPreviewImage'
 import PostText from '../../components/PostText'
 import type { Post } from '../../lib/api/types'
 import { useLinkPreview } from '../../lib/api/linkPreview'
@@ -40,12 +41,10 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
   const { liked, likes, toggleLike, reposted, toggleRepost } = useEngagement(post)
   const { saved, toggleSaved } = useSavedPost(post.id, post)
   const [failed, setFailed] = useState<string | null>(null)
-  // The post's own picture, or else that of the page it links to, with the page's site named on it.
   const own = post.images?.[0]
-  const page = own ? undefined : post.linkCard
-  const src = own?.src ?? page?.image
-  const picture = src && src !== failed ? src : undefined
-  const large = !picture && post.text.length <= SHORT
+  const picture = own && own.src !== failed ? own.src : undefined
+  const page = picture ? undefined : post.linkCard
+  const large = !picture && !page && post.text.length <= SHORT
 
   const action = (event: MouseEvent, run: () => void) => {
     event.stopPropagation()
@@ -56,7 +55,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
     <div
       ref={card}
       onClick={onOpen}
-      className="flex h-[322px] w-[min(300px,calc(100%-28px))] cursor-pointer flex-none snap-start flex-col gap-[11px] rounded-[26px] border border-rule bg-bg p-4 pb-3"
+      className="flex h-[400px] w-[min(300px,calc(100%-28px))] cursor-pointer flex-none snap-start flex-col gap-[11px] rounded-[26px] border border-rule bg-bg p-4 pb-3"
     >
       <div className="flex items-center gap-2.5">
         <Avatar name={post.author.name} src={post.author.avatar} size={34} />
@@ -70,30 +69,39 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
         </div>
       </div>
       {/* The clamp sits inside the stretching box: on the box itself, lines past the clamp still paint and get cut. */}
-      <div className={`min-h-0 flex-1 overflow-hidden ${large ? "flex items-center" : ""}`}>
+      <div className="min-h-0 flex-1 overflow-hidden">
         <p
-          className={`w-full whitespace-pre-line font-serif [overflow-wrap:anywhere] [text-wrap:pretty] ${
-            large ? "line-clamp-7 text-[21px] leading-[1.32] tracking-[-0.012em]" : `text-[16.5px] leading-[1.42] tracking-[-0.005em] ${picture ? "line-clamp-3" : "line-clamp-8"}`
+          className={`whitespace-pre-line font-serif [overflow-wrap:anywhere] [text-wrap:pretty] ${
+            large
+              ? "line-clamp-9 text-[21px] leading-[1.32] tracking-[-0.012em]"
+              : `text-[16.5px] leading-[1.42] tracking-[-0.005em] ${picture || page ? "line-clamp-3" : "line-clamp-11"}`
           }`}
         >
           <PostText text={post.text} links={post.live?.textLinks}/>
         </p>
       </div>
       {picture && (
-        <div className="relative h-32 w-full flex-none overflow-hidden rounded-2xl bg-chip">
-          <img
-            src={picture}
-            alt={own?.alt ?? ""}
-            referrerPolicy={page ? "no-referrer" : undefined}
-            onError={() => setFailed(picture)}
-            className="size-full object-cover"
-          />
-          {page && (
-            <span className="absolute inset-x-0 bottom-0 truncate bg-[linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0))] px-2.5 pb-2 pt-6 font-mono text-[11px] uppercase tracking-[0.036em] text-[#fffefb]">
-              {page.domain}
-            </span>
-          )}
-        </div>
+        <img
+          src={picture}
+          alt={own?.alt ?? ""}
+          onError={() => setFailed(picture)}
+          className="h-48 w-full flex-none rounded-2xl bg-chip object-cover"
+        />
+      )}
+      {page && (
+        <a
+          href={page.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(event) => event.stopPropagation()}
+          className="block flex-none overflow-hidden rounded-xl border border-rule bg-chip/50"
+        >
+          {page.image && <LinkPreviewImage src={page.image} className="h-[116px] w-full object-cover" />}
+          <span className="block px-3 pb-2.5 pt-2">
+            <span className="block truncate font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{page.domain}</span>
+            <span className="mt-0.5 line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{page.title}</span>
+          </span>
+        </a>
       )}
       <div className="relative mt-auto flex items-center justify-between border-t border-rule pt-2 text-ink2">
         <button aria-label="Comment" onClick={(e) => action(e, onOpen)} className="flex items-center gap-1">
