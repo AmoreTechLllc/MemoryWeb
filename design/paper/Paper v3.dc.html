@@ -230,7 +230,7 @@ a{color:var(--accentIco,#9a4a2c);text-decoration:none}a:hover{color:var(--accent
                           </div>
                         </sc-if>
                         <sc-if value="{{ c.noImage }}" hint-placeholder-val="{{ false }}">
-                          <div style="flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;font-family:Newsreader,serif;font-size:21px;line-height:1.32;color:var(--ink);letter-spacing:-0.012em;text-wrap:pretty">
+                          <div style="flex:1;min-height:0;overflow:hidden;font-family:Newsreader,serif;font-size:21px;line-height:1.32;color:var(--ink);letter-spacing:-0.012em;text-wrap:pretty">
                             <div>
                               <sc-for list="{{ c.runs }}" as="rn" hint-placeholder-count="1"><span onClick="{{ rn.tap }}" onPointerDown="{{ rn.hold }}" style="{{ rn.style }}">{{ rn.text }}<sc-if value="{{ rn.kids }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ rn.kids }}" as="rk" hint-placeholder-count="1"><span onClick="{{ rk.tap }}" aria-label="{{ rk.label }}" style="{{ rk.style }}">{{ rk.text }}</span></sc-for></sc-if></span></sc-for>
                             </div>
@@ -7411,7 +7411,7 @@ class Component extends DCLogic {
         noImage: !c.hasImage,
         runs: this.linkify(c.text, (this._accentInk || accent), (tg) => this.openTag(tg), (u) => this.openUser(u)).map(r => ({ ...r, hold: r.tap ? (e) => e.stopPropagation() : null })),
         cardStyle: {
-          flex: 'none', width: 'min(300px, calc(100% - 28px))', height: '322px', boxSizing: 'border-box', scrollSnapAlign: 'start', background: pal['--bg'],
+          flex: 'none', width: 'min(300px, calc(100% - 28px))', height: '400px', boxSizing: 'border-box', scrollSnapAlign: 'start', background: pal['--bg'],
           border: '1px solid ' + pal['--rule'], borderRadius: ios ? '26px' : '28px',
           padding: '16px 16px 12px', cursor: 'grab', display: 'flex',
           flexDirection: 'column', gap: '11px', touchAction: 'pan-x',
@@ -7435,7 +7435,7 @@ class Component extends DCLogic {
             replyTap: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fullCompose: os, composeMode: 'Reply', engaged: true, replyParent: { name: c.name, handle: this.FACE_ALIAS[c.name] || '', when: '', verified: false, avatar: this.face(c.name), text: c.text } }); }
           };
         })(),
-        imgStyle: { height: '112px', flex: 'none', borderRadius: '16px', overflow: 'hidden', background: (c.slot ? 'linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%), ' : '') + this.photo(c.pic, 500), display: 'flex', alignItems: 'flex-end', padding: '8px 10px' },
+        imgStyle: { height: '176px', flex: 'none', borderRadius: '16px', overflow: 'hidden', background: (c.slot ? 'linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%), ' : '') + this.photo(c.pic, 500), display: 'flex', alignItems: 'flex-end', padding: '8px 10px' },
         hasSlot: !!c.slot,
         cardDown: (e) => {
           if (e.target && e.target.closest && e.target.closest('[data-actbar], button')) return;
