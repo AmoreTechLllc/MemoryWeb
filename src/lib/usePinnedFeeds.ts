@@ -9,12 +9,14 @@ const pinnedIn = (items: SavedFeed[]) => items.filter((item) => item.pinned).map
 
 /**
  * Pinned feeds, saved with the account the way Bluesky saves them, so they show on the Feeds screen and in any
- * Bluesky app signed in to the same Pod. A change shows at once and goes back if the save fails.
+ * Bluesky app signed in to the same Pod. A change shows at once and goes back if the save fails: `error` says so.
+ * `unread` is for the screen that lists them: the list couldn't be read, which elsewhere is no news to anyone.
  */
 export function usePinnedFeeds() {
   const [pinned, setPinned] = useState<string[]>([]);
   const [pending, setPending] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [unread, setUnread] = useState(false);
   const [loaded, setLoaded] = useState(false);
   // A pin made before the saved list arrives wins over that (older) list.
   const changed = useRef(false);
@@ -26,13 +28,14 @@ export function usePinnedFeeds() {
         if (active && !changed.current) setPinned(pinnedIn(items));
       })
       .catch(() => {
-        if (active && !changed.current) setError("Your pinned feeds couldn't be loaded.");
+        if (active && !changed.current) setUnread(true);
       })
       .finally(() => {
         if (active) setLoaded(true);
       });
     const onChanged = (event: Event) => {
       changed.current = true;
+      setUnread(false);
       setPinned((event as CustomEvent<string[]>).detail);
     };
     window.addEventListener(PINNED_FEEDS_EVENT, onChanged);
@@ -59,8 +62,8 @@ export function usePinnedFeeds() {
         setPinned((current) => (pin ? current.filter((value) => value !== uri) : [...new Set([...current, uri])]));
         setError(
           failure instanceof MemoryApiRequestError && failure.status === 409
-            ? "Pinned feeds need the Bluesky side of your account, which isn't set up yet."
-            : `That feed couldn't be ${pin ? "pinned" : "unpinned"}. Try again in a moment.`,
+            ? "Following a feed needs the Bluesky side of your account, which isn't set up yet."
+            : `That feed couldn't be ${pin ? "followed" : "unfollowed"}. Try again in a moment.`,
         );
       } finally {
         queued.current -= 1;
@@ -70,5 +73,5 @@ export function usePinnedFeeds() {
     queue.current = queue.current.then(run);
     return queue.current;
   }, []);
-  return { pinned, pending, error, loaded, toggle };
+  return { pinned, pending, error, unread, loaded, toggle };
 }
