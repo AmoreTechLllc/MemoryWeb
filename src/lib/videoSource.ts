@@ -4,9 +4,12 @@ export const isHls = (src: string) => /\.m3u8(?:[?#]|$)/i.test(src);
 /** A moving file behind a "gif": the media pipeline republishes GIFs as short silent videos. */
 export const isVideoFile = (src: string) => /\.(?:mp4|m4v|mov|webm|m3u8)(?:[?#]|$)/i.test(src);
 
+/** HLS plays best natively on Apple's browsers. Chrome says it can too, but its own player fails on Bluesky's videos. */
+const playsHlsWell = () => navigator.vendor.startsWith("Apple");
+
 /**
- * Gives the element its video. HLS plays natively where the browser can (Safari, Chrome on phones), and through
- * hls.js, fetched only then, where it can't. Returns what lets go of it again.
+ * Gives the element its video. HLS goes through hls.js, fetched only then, except on Apple's browsers and where
+ * hls.js can't run. Returns what lets go of it again.
  */
 export function attachVideo(element: HTMLVideoElement, src: string, on: { ready: () => void; failed: () => void }): () => void {
   const release = () => {
@@ -14,9 +17,13 @@ export function attachVideo(element: HTMLVideoElement, src: string, on: { ready:
     element.removeAttribute("src");
     element.load();
   };
-  if (!isHls(src) || element.canPlayType("application/vnd.apple.mpegurl")) {
+  const native = Boolean(element.canPlayType("application/vnd.apple.mpegurl"));
+  const playItself = () => {
     element.src = src;
     on.ready();
+  };
+  if (!isHls(src) || (native && playsHlsWell())) {
+    playItself();
     return release;
   }
   let left = false;
@@ -24,7 +31,7 @@ export function attachVideo(element: HTMLVideoElement, src: string, on: { ready:
   import("hls.js")
     .then(({ default: Hls }) => {
       if (left) return;
-      if (!Hls.isSupported()) return on.failed();
+      if (!Hls.isSupported()) return native ? playItself() : on.failed();
       const hls = new Hls({ capLevelToPlayerSize: true });
       stop = () => hls.destroy();
       let recovered = false;
@@ -42,7 +49,11 @@ export function attachVideo(element: HTMLVideoElement, src: string, on: { ready:
       hls.attachMedia(element);
       on.ready();
     })
-    .catch(() => { if (!left) on.failed(); });
+    .catch(() => {
+      if (left) return;
+      if (native) playItself();
+      else on.failed();
+    });
   return () => {
     left = true;
     stop?.();

@@ -12,9 +12,10 @@ const APART_MS = 5 * 60_000;
 
 /** A slide has no room for a warning, so one whose post or page would need one isn't shown. */
 export function showableSlides(slides: HeroSlide[]): HeroSlide[] {
-  return slides.filter(({ post, link }) => {
-    if (!post || needsCover(post)) return false;
-    const filter = link && matchedKeywordFilter({ text: "", linkCard: link }, "Home feed");
+  return slides.filter(({ post, link, who, handle }) => {
+    if (post ? needsCover(post) : !link) return false;
+    // An episode without a post has its show for an author.
+    const filter = link && matchedKeywordFilter({ text: post ? "" : [who, handle].join("\n"), linkCard: link }, "Home feed");
     return !filter || filter.action === "tag";
   });
 }

@@ -62,6 +62,34 @@ function SlideImage({ src, className, style, onSize }: { src: string; className:
   );
 }
 
+/** Who posted it, which opens the post. An episode without one has its show here, and a tap opens its page as elsewhere on the slide. */
+function Sharer({ slide, onOpen }: { slide: HeroSlide; onOpen: (event: React.MouseEvent) => void }) {
+  const row = "flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left";
+  const content = (
+    <>
+      <Avatar
+        name={slide.who}
+        src={slide.avatar ?? (slide.post ? undefined : designAvatar(slide.who))}
+        size={28}
+        className="border-[1.5px] border-white/[.85]"
+      />
+      <span className="flex min-w-0 flex-col gap-px [text-shadow:0_1px_10px_rgba(0,0,0,.6)]">
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span className="truncate text-xs font-semibold text-white/95">{slide.who}</span>
+          <span className="flex-none font-mono text-[11px] uppercase tracking-[0.032em] text-white/75">{slide.meta}</span>
+        </span>
+        {slide.handle && slide.handle !== slide.who && <span className="truncate font-mono text-[11px] font-medium text-white/75">{slide.handle}</span>}
+      </span>
+    </>
+  );
+  if (!slide.post && !slide.postId) return <div className={row}>{content}</div>;
+  return (
+    <button type="button" aria-label={`Open the post by ${slide.who}`} onClick={onOpen} className={`pointer-events-auto ${row}`}>
+      {content}
+    </button>
+  );
+}
+
 type HeroCarouselProps = {
   /** Null while they load. */
   items: HeroSlide[] | null;
@@ -219,26 +247,7 @@ export default function HeroCarousel({
                   {h.title}
                 </h2>
                 <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    aria-label={`Open the post by ${h.who}`}
-                    onClick={(event) => { if (event.detail === 0 || moved.current < 7) onOpen(h); }}
-                    className="pointer-events-auto flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left"
-                  >
-                    <Avatar
-                      name={h.who}
-                      src={h.avatar ?? (h.post ? undefined : designAvatar(h.who))}
-                      size={28}
-                      className="border-[1.5px] border-white/[.85]"
-                    />
-                    <span className="flex min-w-0 flex-col gap-px [text-shadow:0_1px_10px_rgba(0,0,0,.6)]">
-                      <span className="flex min-w-0 items-baseline gap-2">
-                        <span className="truncate text-xs font-semibold text-white/95">{h.who}</span>
-                        <span className="flex-none font-mono text-[11px] uppercase tracking-[0.032em] text-white/75">{h.meta}</span>
-                      </span>
-                      {h.handle && h.handle !== h.who && <span className="truncate font-mono text-[11px] font-medium text-white/75">{h.handle}</span>}
-                    </span>
-                  </button>
+                  <Sharer slide={h} onOpen={(event) => { if (event.detail === 0 || moved.current < 7) onOpen(h); }} />
                   {h.audio && (
                     <button
                       type="button"

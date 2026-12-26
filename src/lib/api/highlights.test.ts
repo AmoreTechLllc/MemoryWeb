@@ -52,3 +52,17 @@ test("lengths and titles", () => {
   expect(titleOf("\n  Hello  \nmore")).toBe("Hello");
   expect(titleOf("word ".repeat(60)).length).toBeLessThanOrEqual(141);
 });
+
+test("an episode from a podcast platform is shown with its show, without a post", () => {
+  const source = { platform: "castopod", publishedAt: new Date(Date.now() - 2 * 86_400_000).toISOString(), account: { id: "https://pod.example/@show", handle: "@show@pod.example" } };
+  const slide = toHeroSlide(entry({ source, item: null }), null)!;
+  expect(slide).toMatchObject({ who: "The Show", handle: "@show@pod.example", why: "Castopod · 30 min", meta: "2d", avatar: "https://pod.example/1.jpg", audio: "https://pod.example/1.mp3" });
+  expect(slide.post).toBeUndefined();
+  expect(toHeroSlide(entry({ source, kind: "link" }), null)).toBeNull();
+  expect(toHeroSlide(entry({ source, title: "" }), null)).toBeNull();
+  expect(toHeroSlide(entry({ source }), post())).toMatchObject({ who: "a.example", why: "The Show · 30 min" });
+  expect(showableSlides([slide])).toEqual([slide]);
+  filters.list = [{ word: "the show", action: "drop", contexts: ["Home feed"], group: "", paused: false }];
+  expect(showableSlides([slide])).toEqual([]);
+  filters.list = [];
+});
