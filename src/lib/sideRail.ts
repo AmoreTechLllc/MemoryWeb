@@ -13,6 +13,7 @@ type Window = {
   left: number;
   right: number;
   width: number;
+  height: number;
   screen: [number, number];
   /** Opened from the Home Screen, where the page also lies under the strip. */
   standalone: boolean;
@@ -21,22 +22,24 @@ type Window = {
 const DUO_STRIP = 84;
 /** Narrower insets are not a strip that controls fit in. */
 const NARROWEST = 60;
-/** The full window width at which the strip shows, by the display's size in points (short side, long side). */
-const DUO_DISPLAYS = [
-  { display: [466, 678], width: 466 },
-  { display: [669, 951], width: 951 },
+/** The full window's size in points when the strip shows: closed, and open in landscape. */
+const DUO_WINDOWS = [
+  { width: 466, height: 678 },
+  { width: 951, height: 669 },
 ];
+/** No iPad's short side is less than this; an iPad window can have any size, also one of iPhone Duo's. */
+const IPAD_SHORT_SIDE = 744;
 
-export function sideRailOf({ left, right, width, screen, standalone }: Window): SideRail | null {
+export function sideRailOf({ left, right, width, height, screen, standalone }: Window): SideRail | null {
   // Other iPhones held sideways have the same inset on both sides, which is not a strip.
   if (right >= NARROWEST && left < NARROWEST) return { side: "right", width: right };
   if (left >= NARROWEST && right < NARROWEST) return { side: "left", width: left };
   // Some iOS 26 and 27 releases report no insets to Home Screen apps while still drawing over them (WebKit bug 301994).
-  if (standalone && left === 0 && right === 0) {
-    const [short, long] = [Math.min(...screen), Math.max(...screen)];
-    if (DUO_DISPLAYS.some((duo) => duo.display[0] === short && duo.display[1] === long && duo.width === width))
-      return { side: "right", width: DUO_STRIP };
-  }
+  // The window's own size tells: on a real iPhone Duo the display's reported size didn't. A window can be a little
+  // shorter than the display, so only its width has to match.
+  if (standalone && Math.min(...screen) < IPAD_SHORT_SIDE
+    && DUO_WINDOWS.some((duo) => Math.abs(duo.width - width) <= 1 && height <= duo.height + 1 && height > duo.height * 0.8))
+    return { side: "right", width: DUO_STRIP };
   return null;
 }
 
@@ -60,6 +63,7 @@ export function startSideRail() {
       left: left.offsetWidth,
       right: right.offsetWidth,
       width: window.innerWidth,
+      height: window.innerHeight,
       screen: [window.screen.width, window.screen.height],
       standalone: window.matchMedia("(display-mode: standalone)").matches
         || (navigator as Navigator & { standalone?: boolean }).standalone === true,

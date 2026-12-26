@@ -38,7 +38,7 @@ function addressLabel(subjectId: string) {
   try {
     const url = new URL(subjectId);
     const last = url.pathname.split("/").filter(Boolean).pop();
-    return last ? `@${last.replace(/^@/, "")}@${url.host}` : url.host;
+    return last && !last.startsWith("did:") ? `@${last.replace(/^@/, "")}@${url.host}` : url.host;
   } catch {
     return subjectId;
   }

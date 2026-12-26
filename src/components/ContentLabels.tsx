@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { KeyboardEvent, MouseEvent } from "react";
+import PostText from "./PostText";
+import { openTappedTag } from "../lib/tappedTag";
+import { linkedHtml, type TextLink } from "../lib/textLinks";
 import Icon from "./ui/Icon";
 import { go } from "../lib/nav";
 import { useSettingEnabled } from "../lib/settings";
@@ -125,9 +128,10 @@ function SpoilerAllButton({ hidden, total, onClick, inset }: { hidden: number; t
 
 /**
  * A post body with ||inline spoilers||: each hidden behind an ink bar until tapped, and tapped again to hide.
- * `html` is already sanitized; only its text between tags is touched.
+ * `html` is already sanitized; only its text between tags is touched. Hashtags open in Paper; `links` are those the
+ * network gave with a plain text.
  */
-export function SpoilerBody({ text, html, className, inset = "mx-5" }: { text: string; html?: string; className: string; inset?: string }) {
+export function SpoilerBody({ text, html, links, className, inset = "mx-5" }: { text: string; html?: string; links?: TextLink[]; className: string; inset?: string }) {
   const revealSpoilers = useSettingEnabled("reveal-spoilers");
   const [toggled, setToggled] = useState<Record<number, boolean>>({});
   const isOpen = (index: number) => toggled[index] ?? revealSpoilers;
@@ -141,26 +145,29 @@ export function SpoilerBody({ text, html, className, inset = "mx-5" }: { text: s
     setToggled(Object.fromEntries(Array.from({ length: total }, (_, index) => [index, show])));
   };
 
+  const linked = useMemo(() => (html ? linkedHtml(html) : ""), [html]);
   if (html) {
-    const marked = total > 0 ? spoilerHtml(html, open) : null;
-    const onSpoiler = (event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => {
+    const marked = total > 0 ? spoilerHtml(linked, open) : null;
+    const onPress = (event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>) => {
       const target = (event.target as HTMLElement).closest<HTMLElement>("[data-spoiler]");
-      if (!target) return;
+      if (!target) return void openTappedTag(event);
       if ("key" in event && event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       event.stopPropagation();
       flip(Number(target.dataset.spoiler));
     };
     return <>
-      {/* Sanitized by sanitizePostHtml before it reaches here; spoilerHtml only wraps text runs in spans. */}
-      <div className={className} onClick={marked ? onSpoiler : undefined} onKeyDown={marked ? onSpoiler : undefined} dangerouslySetInnerHTML={{ __html: marked?.html ?? html }}/>
+      {/* Sanitized by sanitizePostHtml before it reaches here; linkedHtml and spoilerHtml only wrap text runs. */}
+      <div className={className} onClick={onPress} onKeyDown={onPress} dangerouslySetInnerHTML={{ __html: marked?.html ?? linked }}/>
       <SpoilerAllButton hidden={total - open.size} total={total} onClick={all} inset={inset}/>
     </>;
   }
-  if (!runs) return text ? <div className={className}>{text}</div> : null;
+  if (!runs) return text ? <div className={className}><PostText text={text} links={links}/></div> : null;
+  // Where each run starts in the text, the || marks included, to move the links with it.
+  const starts = runs.map((_, position) => runs.slice(0, position).reduce((at, run) => at + run.text.length + (run.index === null ? 0 : 4), 0));
   return <>
     <div className={className}>{runs.map((run, position) => {
-      if (run.index === null) return <span key={position}>{run.text}</span>;
+      if (run.index === null) return <span key={position}><PostText text={run.text} links={links?.map((link) => ({ ...link, start: link.start - starts[position], end: link.end - starts[position] }))}/></span>;
       const mine = run.index;
       const shown = open.has(mine);
       return <span key={position} role="button" tabIndex={0} aria-label={shown ? "Hide spoiler" : "Show spoiler"} onClick={(event) => { event.stopPropagation(); flip(mine); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(mine); } }} className={`paper-spoiler${shown ? " paper-spoiler-open" : ""}`}>{run.text}</span>;
