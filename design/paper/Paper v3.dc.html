@@ -217,15 +217,15 @@ a{color:var(--accentIco,#9a4a2c);text-decoration:none}a:hover{color:var(--accent
                   <div class="fs" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;gap:10px;padding:2px 16px 20px">
                     <sc-for list="{{ f.deck }}" as="c" hint-placeholder-count="3">
                       <div onPointerDown="{{ c.cardDown }}" onPointerMove="{{ c.cardMove }}" onPointerUp="{{ c.cardUp }}" onPointerCancel="{{ c.cardCancel }}" style="{{ c.cardStyle }}">
-                        <div style="display:flex;align-items:center;gap:9px">
+                        <div style="display:flex;align-items:center;gap:10px">
                           <div style="{{ c.avatarStyle }}"></div>
                           <div style="{{ f.hdRow }}">
-                            <div style="flex:none;max-width:100%;font-size:11.5px;font-weight:700;color:var(--ink);letter-spacing:-0.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.name }}</div>
+                            <div style="flex:none;max-width:100%;font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-0.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.name }}</div>
                             <div style="flex:0 2 auto;min-width:0;max-width:100%;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accentIco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.handle }}</div>
                           </div>
                         </div>
                         <sc-if value="{{ c.hasImage }}" hint-placeholder-val="{{ true }}">
-                          <div style="flex:1;min-height:0;overflow:hidden;font-family:Newsreader,serif;font-size:16.5px;line-height:1.36;color:var(--ink);letter-spacing:-0.005em;text-wrap:pretty">
+                          <div style="flex:1;min-height:0;overflow:hidden;font-family:Newsreader,serif;font-size:16.5px;line-height:1.42;color:var(--ink);letter-spacing:-0.005em;text-wrap:pretty">
                             <sc-for list="{{ c.runs }}" as="rn" hint-placeholder-count="1"><span onClick="{{ rn.tap }}" onPointerDown="{{ rn.hold }}" style="{{ rn.style }}">{{ rn.text }}<sc-if value="{{ rn.kids }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ rn.kids }}" as="rk" hint-placeholder-count="1"><span onClick="{{ rk.tap }}" aria-label="{{ rk.label }}" style="{{ rk.style }}">{{ rk.text }}</span></sc-for></sc-if></span></sc-for>
                           </div>
                         </sc-if>
@@ -7411,15 +7411,15 @@ class Component extends DCLogic {
         noImage: !c.hasImage,
         runs: this.linkify(c.text, (this._accentInk || accent), (tg) => this.openTag(tg), (u) => this.openUser(u)).map(r => ({ ...r, hold: r.tap ? (e) => e.stopPropagation() : null })),
         cardStyle: {
-          flex: 'none', width: '228px', scrollSnapAlign: 'start', background: pal['--bg'],
-          border: '1px solid ' + pal['--rule'], borderRadius: ios ? '22px' : '24px',
-          padding: '15px 15px 16px', cursor: 'grab', display: 'flex',
-          flexDirection: 'column', gap: '10px', touchAction: 'pan-x',
+          flex: 'none', width: 'min(300px, calc(100% - 28px))', height: '322px', boxSizing: 'border-box', scrollSnapAlign: 'start', background: pal['--bg'],
+          border: '1px solid ' + pal['--rule'], borderRadius: ios ? '26px' : '28px',
+          padding: '16px 16px 12px', cursor: 'grab', display: 'flex',
+          flexDirection: 'column', gap: '11px', touchAction: 'pan-x',
           transform: 'translateY(' + lifted + 'px)',
           transition: lifted ? 'none' : 'transform .3s cubic-bezier(.32,.72,0,1)',
           boxShadow: lifted ? '0 -10px 30px rgba(0,0,0,.18)' : 'none'
         },
-        avatarStyle: { width: '30px', height: '30px', borderRadius: '50%', flex: 'none', background: this.face(c.name) },
+        avatarStyle: { width: '34px', height: '34px', borderRadius: '50%', flex: 'none', background: this.face(c.name) },
         stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
         ...(() => {
           const rx = !!(this.state.deckReact || {})[i], bx = !!(this.state.deckBoost || {})[i], sx = !!(this.state.deckSave || {})[i];
@@ -7435,7 +7435,7 @@ class Component extends DCLogic {
             replyTap: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ fullCompose: os, composeMode: 'Reply', engaged: true, replyParent: { name: c.name, handle: this.FACE_ALIAS[c.name] || '', when: '', verified: false, avatar: this.face(c.name), text: c.text } }); }
           };
         })(),
-        imgStyle: { height: '124px', flex: 'none', borderRadius: '12px', overflow: 'hidden', background: (c.slot ? 'linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%), ' : '') + this.photo(c.pic, 500), display: 'flex', alignItems: 'flex-end', padding: '8px 10px' },
+        imgStyle: { height: '112px', flex: 'none', borderRadius: '16px', overflow: 'hidden', background: (c.slot ? 'linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 100%), ' : '') + this.photo(c.pic, 500), display: 'flex', alignItems: 'flex-end', padding: '8px 10px' },
         hasSlot: !!c.slot,
         cardDown: (e) => {
           if (e.target && e.target.closest && e.target.closest('[data-actbar], button')) return;
