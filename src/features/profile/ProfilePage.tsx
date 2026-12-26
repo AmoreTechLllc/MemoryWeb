@@ -121,7 +121,10 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       }
       const name = displayName.trim();
       const summary = bio.trim();
-      if (!session || !saved || name !== currentProfileName(saved, session) || summary !== actorText(saved.summary)) saved = await updateCurrentProfile({ ...(saved ?? {}), name, summary });
+      if (!session || !saved || name !== currentProfileName(saved, session) || summary !== actorText(saved.summary)) {
+        // Only what was changed here: the rest, such as a photo set on another device, stays as the Pod has it now.
+        saved = await updateCurrentProfile({ name, summary });
+      }
       setEditOpen(false);
       showNotice("Profile updated");
     } catch (error) {

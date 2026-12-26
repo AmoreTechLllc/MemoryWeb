@@ -309,6 +309,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [sourceFailed, setSourceFailed] = useState("");
   const [sourceTry, setSourceTry] = useState(0);
   const unchanged = useRef("");
+  /** The account and post the composer holds the words of. */
+  const readFor = useRef("");
   // A sample post, or a live post (its id is its address) already loaded by the feed or a thread.
   const parent = parentId ? posts.find((post) => post.id === parentId) ?? rememberedPost(parentId) : undefined;
   const isReply = !!replyToId && !!parent;
@@ -632,8 +634,12 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       restoreCaretOffset(editor, caretOffset);
     }
   }, [text, formatRanges, caretOffset, activeFormat]);
+  const accountId = session?.user.id;
   useEffect(() => {
-    if (!editUri || !session) return;
+    if (!editUri || accountId === undefined) return;
+    // Signing in again while the post is open doesn't put its old words over what was typed.
+    const reading = `${accountId} ${editUri}`;
+    if (readFor.current === reading) return;
     const controller = new AbortController();
     fetchPostSource(editUri, controller.signal)
       .then((read) => {
@@ -653,13 +659,14 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         setSensitive(read.hasMedia && read.sensitive);
         setAudienceIndex(Math.max(0, audiences.findIndex(({ value }) => value === read.audience)));
         unchanged.current = JSON.stringify({ ...outgoingText(written, ranges), summary: read.summary && spoiler ? `Spoiler: ${read.summary.slice(spoiler[0].length).trim()}` : read.summary?.trim() || null, sensitive: read.sensitive });
+        readFor.current = reading;
         setSource(read);
       })
       .catch((error: unknown) => {
         if (!controller.signal.aborted) setSourceFailed(error instanceof Error && error.message ? error.message : "The post couldn’t be opened. Try again.");
       });
     return () => controller.abort();
-  }, [editUri, session, sourceTry]);
+  }, [editUri, accountId, sourceTry]);
   const myName = session ? currentProfileName(profile, session) : "You";
   const myHandle = session ? currentProfileHandle(profile, session) : "";
   const myAvatar = actorImageUrl(profile?.icon);

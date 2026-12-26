@@ -241,10 +241,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     setBusy(true);
     try {
       if (profile.following || requested) {
-        await unfollowAccount(profile.id);
+        await unfollowAccount(profile.id, [profile.uri, profile.did]);
         markFeedsStale();
       } else {
-        await followAccount(profile.id);
+        await followAccount(profile.id, [profile.uri, profile.did]);
         markFeedsStale();
       }
     } catch {

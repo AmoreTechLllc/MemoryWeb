@@ -40,3 +40,14 @@ it("tells open screens of a follow made elsewhere", async () => {
   noteFollow("did:plc:a", { following: false, requested: false });
   expect(heard).toEqual([["did:plc:a", { following: true, requested: false }]]);
 });
+
+it("changes the buttons of every address of the same person", async () => {
+  const { askRelationships, onFollowChange } = await import("./follows");
+  const { followAccount } = await import("./accounts");
+  apiRequest.mockImplementation(async (path: string, ...rest) => (path === "accounts/follow" ? { data: { following: true, requested: false } } : answer(idsOf([path, ...rest]))));
+  await askRelationships(["did:plc:a"]);
+  const heard: string[] = [];
+  onFollowChange((id) => heard.push(id));
+  await followAccount("https://s.example/a", ["https://s.example/a", "did:plc:a", null]);
+  expect(heard).toEqual(["https://s.example/a", "did:plc:a"]);
+});
