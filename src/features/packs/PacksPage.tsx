@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { Router } from "framework7/types";
 import Avatar from "../../components/ui/Avatar";
+import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
 import { go, goBack } from "../../lib/nav";
@@ -174,11 +175,11 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
           </button>
         )}
       />
-      {pack.banner && <div className="mx-3.5 h-28 rounded-[14px] border border-rule bg-cover bg-center" style={{ backgroundImage: `url("${pack.banner}")` }} role="img" aria-label="Pack banner" />}
+      {pack.banner && <div className="mx-3.5 h-28 rounded-[14px] border border-rule bg-cover bg-center" style={{ backgroundImage: cssImage(pack.banner) }} role="img" aria-label="Pack banner" />}
       <div className="px-5 pb-4 pt-3">
         <div className="flex items-end gap-3.5">
           {pack.avatar
-            ? <div className="h-16 w-16 shrink-0 rounded-[15px] border border-rule bg-cover bg-center shadow-lg" style={{ backgroundImage: `url("${pack.avatar}")` }} role="img" aria-label="Pack picture" />
+            ? <div className="h-16 w-16 shrink-0 rounded-[15px] border border-rule bg-cover bg-center shadow-lg" style={{ backgroundImage: cssImage(pack.avatar) }} role="img" aria-label="Pack picture" />
             : <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[15px] border border-rule bg-chip text-ink2"><Icon name="users-three" size={26} /></span>}
           <h1 className="min-w-0 flex-1 pb-0.5 font-serif text-[26px] font-bold leading-[1.1] tracking-[-0.022em]">{pack.name}</h1>
         </div>
@@ -271,7 +272,7 @@ function PackRow({ pack, onOpen }: { pack: ListedPack; onOpen: () => void }) {
     <button type="button" onClick={onOpen} className="block w-full border-b border-rule px-5 py-4 text-left">
       <span className="flex items-start gap-3.25">
         {pack.avatar
-          ? <span className="h-13 w-13 flex-none rounded-[13px] border border-rule bg-cover bg-center" style={{ backgroundImage: `url("${pack.avatar}")` }} />
+          ? <span className="h-13 w-13 flex-none rounded-[13px] border border-rule bg-cover bg-center" style={{ backgroundImage: cssImage(pack.avatar) }} />
           : <span className="grid h-13 w-13 flex-none place-items-center rounded-[13px] border border-rule bg-chip text-ink2"><Icon name="users-three" size={22} /></span>}
         <span className="min-w-0 flex-1">
           <span className="block font-serif text-[20px] font-semibold leading-[1.15] tracking-[-0.018em]">{pack.name}</span>
