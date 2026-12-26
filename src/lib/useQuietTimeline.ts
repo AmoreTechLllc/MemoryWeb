@@ -130,7 +130,7 @@ type Timeline<T extends Row> = {
   onInsert: (rows: T[]) => void;
   /** A newer first page that was read already. */
   given?: Page<T> | null;
-  /** Where to hear of new posts as they come in. */
+  /** Where to hear of new posts as they come in. Best given before `key` is, while the first page loads. */
   news?: NewPostsIn;
   /** Looks once more after this long: more posts are known to be on their way. */
   soonMs?: number;
@@ -168,6 +168,17 @@ export function useQuietTimeline<T extends Row>({ key, rows, load, hides, onInse
   const list = useRef<HTMLDivElement>(null);
   // As text, so that an equal value made anew at each render doesn't start the stream over.
   const newsIn = news ? JSON.stringify(news) : null;
+  // Followed while the first page is still on its way: a post stored just after that page was read isn't missed.
+  const hear = useRef<(() => void) | null>(null);
+  const heardEarly = useRef(false);
+  useEffect(() => {
+    heardEarly.current = false;
+    if (!newsIn) return;
+    return followNewPosts(JSON.parse(newsIn) as NewPostsIn, () => {
+      if (hear.current) hear.current();
+      else heardEarly.current = true;
+    });
+  }, [newsIn]);
   useEffect(() => {
     if (key === null) return;
     let left = false;
@@ -213,7 +224,11 @@ export function useQuietTimeline<T extends Row>({ key, rows, load, hides, onInse
       owed = true;
       if (!newsTimer) lookForNews();
     };
-    const stopNews = newsIn ? followNewPosts(JSON.parse(newsIn) as NewPostsIn, onNews) : undefined;
+    hear.current = onNews;
+    if (heardEarly.current) {
+      heardEarly.current = false;
+      onNews();
+    }
     const onHiddenChanged = () => {
       asked.current += 1;
       setArrivals(null);
@@ -231,7 +246,7 @@ export function useQuietTimeline<T extends Row>({ key, rows, load, hides, onInse
     window.addEventListener(MODERATION_CHANGED_EVENT, onHiddenChanged);
     return () => {
       left = true;
-      stopNews?.();
+      hear.current = null;
       window.clearTimeout(newsTimer);
       window.clearTimeout(soon);
       window.clearInterval(timer);

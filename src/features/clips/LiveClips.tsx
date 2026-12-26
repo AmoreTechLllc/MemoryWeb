@@ -13,6 +13,7 @@ import { dropsPost } from "../../lib/keywordFilters";
 import { blursAuthor, spoilerRuns } from "../../lib/moderationView";
 import { go, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
+import { useOnScreen } from "../../lib/useOnScreen";
 import { useSavedPost } from "../../lib/savedPosts";
 import { coversPost, useKeywordFilter } from "../../lib/useKeywordFilter";
 import { usePostWarnings } from "../../lib/usePostWarnings";
@@ -38,21 +39,20 @@ export default function LiveClips({ accountId }: { accountId: number }) {
   const ios = getPlatform() === "ios";
   const [feedId, setFeedId] = useState("following");
   // Every tab of the app is on the page from the start: nothing is read before this one is first opened.
-  const [shown, setShown] = useState(false);
   const page = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (shown || !page.current) return;
-    const observer = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) setShown(true); });
-    observer.observe(page.current);
-    return () => observer.disconnect();
-  }, [shown]);
+  const onScreen = useOnScreen(page);
+  const [shown, setShown] = useState(false);
+  if (onScreen && !shown) setShown(true);
   const tab = FEEDS.find((feed) => feed.id === feedId) ?? FEEDS[0]!;
-  const { posts, status, error, hasMore, more, again } = useClipFeed(tab, accountId, shown);
+  // The clip on screen, by its post: a filter that drops one before it doesn't move the reader.
+  const [at, setAt] = useState<{ id: string; index: number } | null>(null);
+  const watching = useRef<{ id: string; index: number } | null>(null);
+  const { posts, status, error, hasMore, more, again } = useClipFeed(tab, accountId, shown, {
+    page, onScreen, onNewer: () => setAt((now) => now ?? watching.current),
+  });
   const [picking, setPicking] = useState(false);
   const [muted, setMuted] = useState(true);
   const [notice, setNotice] = useState("");
-  // The clip on screen, by its post: a filter that drops one before it doesn't move the reader.
-  const [at, setAt] = useState<{ id: string; index: number } | null>(null);
   const touchStart = useRef<number | null>(null);
   const lastWheel = useRef(0);
 
@@ -62,6 +62,7 @@ export default function LiveClips({ accountId }: { accountId: number }) {
   const found = at ? clips.findIndex((post) => post.id === at.id) : 0;
   const index = Math.max(0, found >= 0 ? found : Math.min(at?.index ?? 0, clips.length - 1));
   const clip = clips[index];
+  useEffect(() => { watching.current = clip ? { id: clip.id, index } : null; });
   const nearEnd = index >= clips.length - AHEAD;
 
   useEffect(() => {
