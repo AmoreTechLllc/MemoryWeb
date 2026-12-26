@@ -7,7 +7,7 @@ import RepostButton from "../../components/ui/RepostButton";
 import PostMenu from "../../components/PostMenu";
 import { useEngagement } from "../../lib/engagement";
 import LinkAuthors, { AuthorTag } from "../../components/LinkAuthors";
-import { isPageAuthor } from "../../lib/api/pageAuthors";
+import { wrotePage } from "../../lib/api/pageAuthors";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
@@ -290,7 +290,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
 
         {post.thread.length > 0 ? (
           <div className="flex flex-col gap-px border-y border-rule bg-rule">
-            {post.thread.map((r, i) => r.id ? <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row><LiveReply reply={r} wrote={isPageAuthor(post.linkCard?.authors, r.post?.author.id)} /></div> : (
+            {post.thread.map((r, i) => r.id ? <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row><LiveReply reply={r} wrote={wrotePage(post, r.post?.author.id)} /></div> : (
               (() => { const relationship = replyRelationships[r.who] ?? "none"; const followed = relationship !== "none"; const mutual = relationship === "mutual"; const highlightStyle = relationshipHighlight === "glow" && followed ? { filter: `drop-shadow(0 0 5px ${mutual ? "#4d79d8" : "var(--follow)"})` } : undefined; const highlightClass = relationshipHighlight === "border" ? (mutual ? "ring-[2px] ring-offset-2 ring-offset-surface ring-[#4d79d8]" : followed ? "ring-[2px] ring-offset-2 ring-offset-surface ring-follow" : "") : ""; return <div key={i} className="bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-[9px]">
                   <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />

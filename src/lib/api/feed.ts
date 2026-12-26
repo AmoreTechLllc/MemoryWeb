@@ -186,6 +186,7 @@ function linkCardOf(item: Raw): LinkCard | undefined {
     domain: new URL(url).host.replace(/^www\./, ""),
     title,
     description: summary ? (looksLikeHtml(summary) ? htmlToText(sanitizePostHtml(summary)) : summary) : undefined,
+    own: true,
   };
 }
 

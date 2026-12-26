@@ -47,6 +47,8 @@ export type LinkCard = {
   authorName?: string;
   /** The accounts that made the page, each confirmed from both sides. */
   authors?: PageAuthor[];
+  /** The post is the linked article itself, so whoever posted it wrote it. */
+  own?: true;
 }
 
 export type PageAuthor = {

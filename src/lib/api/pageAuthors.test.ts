@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { previewCardOf } from "./linkPreview";
-import { creatorTag, isPageAuthor, pageAuthorsOf, siteOf } from "./pageAuthors";
+import { creatorTag, isPageAuthor, pageAuthorsOf, siteOf, wrotePage } from "./pageAuthors";
 
 const ana = { id: "https://s.example/users/ana", ids: ["https://s.example/users/ana", "did:plc:abc"], name: "Ana", handle: "@ana@s.example", avatarUrl: "javascript:1", locked: true, isSelf: false, following: false, requested: true };
 
@@ -31,4 +31,15 @@ it("reads a site from what was typed or pasted", () => {
 
 it("writes the tag a page needs", () => {
   expect(creatorTag('@ana@s.example')).toBe('<meta name="fediverse:creator" content="@ana@s.example">');
+});
+
+describe("wrotePage", () => {
+  const card = { url: "https://news.example/a", domain: "news.example", title: "A" };
+  const author = { id: "https://news.example/users/ana", name: "Ana", handle: "@ana@news.example" };
+  it("knows an article's poster as its author, but not the poster of someone else's page", () => {
+    expect(wrotePage({ author, linkCard: { ...card, own: true } }, author.id)).toBe(true);
+    expect(wrotePage({ author, linkCard: { ...card, own: true } }, "https://news.example/users/ben")).toBe(false);
+    expect(wrotePage({ author, linkCard: card }, author.id)).toBe(false);
+    expect(wrotePage({ author: { ...author, id: undefined }, linkCard: { ...card, own: true } }, undefined)).toBe(false);
+  });
 });
