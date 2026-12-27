@@ -60,6 +60,19 @@ export async function connectMemoryApp(): Promise<string | null> {
   return safeApprovalUrl(status.authorizeUrl);
 }
 
+/**
+ * Where the person can let Memory change their profile, when `error` says that their Pod doesn't yet. Null for any
+ * other error, and when the page can't be read just now: the error's own words still say what to do.
+ */
+export async function profilePermissionPage(error: unknown): Promise<string | null> {
+  if (!(error instanceof MemoryApiRequestError) || error.code !== "PROFILE_PERMISSION_NEEDED") return null;
+  try {
+    return safeApprovalUrl((await readStatus()).authorizeUrl);
+  } catch {
+    return null;
+  }
+}
+
 /** Called on the callback address the Pod returns to after approval: a fresh check may ask again. */
 export function markReturnedFromApproval() {
   try {
