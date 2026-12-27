@@ -184,5 +184,9 @@ it("has the headphones' buttons only while it is what is heard", () => {
   expect(buttons.get("pause")).toBeTypeOf("function");
   player.playInMiniPlayer(video, { muted: true });
   expect(buttons.get("pause")).toBeNull();
+  player.muteMiniPlayer();
+  expect(buttons.get("pause")).toBeTypeOf("function");
+  player.muteMiniPlayer();
+  expect([player.miniPlayer().playing, buttons.get("pause")]).toEqual([true, null]);
   vi.stubGlobal("navigator", undefined);
 });
