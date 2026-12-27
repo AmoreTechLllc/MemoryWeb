@@ -17,6 +17,7 @@ import { ATTACHMENT_LIMIT, blueskyLeavesOut, isGif, pickerTypes, takeFiles, type
 import { GifPanel } from "./GifPanel";
 import { CaptionsSheet } from "./CaptionsSheet";
 import { useClipCaptions } from "./clipCaptions";
+import { MemoryApiRequestError } from "../../lib/api/client";
 import { dropCaptions, saveCaptions } from "../../lib/api/clipCaptions";
 import { reportUse, type KlipyGif } from "../../lib/klipy";
 import { incomingText, outgoingText, type FormatMark, type FormatRange } from "../../lib/postText";
@@ -775,6 +776,11 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       shellToast(published.pendingApproval ? "Sent. The author approves replies first" : missingAltCount ? "Posted without alt text" : "Posted");
       goBackToOpener();
     } catch (error) {
+      // The server keeps a file without a post for a day. After that, the next try sends it again.
+      if (error instanceof MemoryApiRequestError && (error.status === 404 || error.status === 409)) {
+        uploads.current.clear();
+        captionsSent.current.clear();
+      }
       showToast(error instanceof Error && error.message ? error.message : "Your post didn’t go out. Try again.");
     } finally {
       setPosting(false);
