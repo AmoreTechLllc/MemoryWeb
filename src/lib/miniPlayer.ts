@@ -108,7 +108,7 @@ let movedItself = false;
 /** What to do when what is in it can't be played: ask again, or give up. */
 let failed: () => void = fail;
 let failures = 0;
-/** Set while its address is looked up, and between asking for a file and asking for it again: whether it plays then. */
+/** Set until it has something to play (its address is looked up, its player loads, its file is asked for again): whether it plays then. */
 let waiting: { goOn: boolean } | null = null;
 /** The picture, for the mini player to show. */
 export const miniPlayerVideo = () => players().video;
@@ -158,21 +158,26 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
   failures = 0;
   failed = fail;
   const load = (src: string, from = at, wanted = true) => {
-    const begin = () => { if (wanted) start(element); };
+    // Paused in the meantime, by the reader or for something else that is heard, it stays so.
+    const wait = waiting = { goOn: wanted };
+    const begin = () => {
+      if (mine !== turn) return;
+      waiting = null;
+      if (wait.goOn) return start(element);
+      element.pause();
+      set({ loading: false, playing: false });
+    };
     failed = () => {
       // Our media pipeline may still be fetching it from its server: then it is asked for again.
       const delay = retryDelay(src, ++failures);
       if (delay === null) return fail();
       const time = state.time || from;
-      const wait = waiting = { goOn: !element.paused };
+      const wait = waiting = { goOn: waiting?.goOn ?? !element.paused };
       set({ loading: true, playing: wait.goOn });
       setTimeout(() => {
         if (mine !== turn) return;
         release?.();
-        waiting = null;
         load(src, time, wait.goOn);
-        // Paused while it waited, it stays so.
-        if (!wait.goOn) set({ loading: false, playing: false });
       }, delay);
     };
     if (from > 0) element.addEventListener("loadedmetadata", () => { if (mine === turn) element.currentTime = from; }, { once: true });
@@ -192,11 +197,6 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
   const wait = waiting = { goOn: true };
   find().then((src) => {
     if (mine !== turn) return;
-    waiting = null;
-    if (!wait.goOn) {
-      element.pause();
-      set({ loading: false, playing: false });
-    }
     load(src, at, wait.goOn);
   }, () => { if (mine === turn) fail(); });
 }
@@ -277,7 +277,8 @@ function play(on: boolean) {
   if (waiting) {
     waiting.goOn = on;
     set({ playing: on });
-  } else if (on && element) start(element);
+  }
+  if (on && element) start(element);
   else element?.pause();
 }
 

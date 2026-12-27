@@ -3,6 +3,17 @@ import { beforeEach, expect, it, vi } from "vitest";
 const f7 = vi.hoisted(() => ({ views: { current: { router: { currentRoute: { url: "/" }, navigate: vi.fn() } } }, tab: { show: vi.fn() }, toast: { create: vi.fn(() => ({ open: vi.fn() })) } }));
 vi.mock("framework7-react", () => ({ f7 }));
 
+/** Set, a video waits for this before it has something to play, as while hls.js is fetched. */
+const hls = vi.hoisted(() => ({ ready: null as (() => void) | null }));
+vi.mock("./videoSource", async (original) => {
+  const real = await original<typeof import("./videoSource")>();
+  return { ...real, attachVideo: (...[element, src, on]: Parameters<typeof real.attachVideo>) => {
+    if (!hls.ready) return real.attachVideo(element, src, on);
+    hls.ready = on.ready;
+    return () => element.pause();
+  } };
+});
+
 /** As much of a media element as the mini player uses; events are told at once. */
 class Media extends EventTarget {
   paused = true;
@@ -235,6 +246,27 @@ it("stays paused when it was paused while its video was looked up", async () => 
     await vi.waitFor(() => expect(picture().src).toBe("https://a.example/found.mp4"));
     expect([picture().paused, player.miniPlayer().playing, player.miniPlayer().loading]).toEqual([true, false, false]);
   }
+});
+
+it("stays paused when it was paused while the player for its playlist loaded, and takes its turn when played again", async () => {
+  hls.ready = () => {};
+  const playlist = { ...video, src: "https://a.example/1.m3u8" };
+  const other = new Media();
+  for (const pause of [player.toggleMiniPlayer, () => claimPlayback(other as unknown as HTMLMediaElement)]) {
+    player.playInMiniPlayer(playlist);
+    pause();
+    expect(player.miniPlayer().playing).toBe(false);
+    hls.ready();
+    expect([picture().paused, player.miniPlayer().playing, player.miniPlayer().loading]).toEqual([true, false, false]);
+  }
+  player.playInMiniPlayer(playlist);
+  claimPlayback(other as unknown as HTMLMediaElement);
+  void other.play();
+  player.toggleMiniPlayer();
+  expect([other.paused, player.miniPlayer().playing]).toEqual([true, true]);
+  hls.ready();
+  expect(picture().paused).toBe(false);
+  hls.ready = null;
 });
 
 it("has the headphones' buttons only while it is what is heard", () => {
