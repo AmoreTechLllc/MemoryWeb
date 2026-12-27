@@ -3,6 +3,7 @@ import { App as F7App, Views, View } from "framework7-react";
 import ThemeProvider from "./theme/ThemeProvider";
 import TabBar, { type TabId } from "./components/TabBar";
 import Drawer from "./components/Drawer";
+import QuickLook from "./components/QuickLook";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
@@ -187,6 +188,7 @@ export default function App() {
             {rail && onboarded && <TabBar platform={platform} active={tab} rail={rail} />}
           </div>
           {onboarded && memoryApproval.url && <MemoryAppApprovalBanner url={memoryApproval.url} onDismiss={memoryApproval.dismiss} />}
+          {onboarded && <QuickLook />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
         </F7App>
       </ShellProvider>

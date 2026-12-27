@@ -20,6 +20,7 @@ import { takeOver } from "../../lib/quietInsert";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedErrorText } from "./useLiveFeed";
 import { go, goBack } from "../../lib/nav";
+import { lookData } from "../../lib/quickLook";
 import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "../../components/ContentLabels";
@@ -51,7 +52,8 @@ type MoreReplies = {
 /** Where a keyword filter must apply for a thread. */
 const THREAD_CONTEXT = "Replies and threads";
 
-function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: MoreReplies }) {
+/** `onDeleted`: what happens once the person deletes the post; without it, the page goes back. */
+function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }: { post: Post; moreReplies?: MoreReplies; onDeleted?: () => void }) {
   const article = useRef<HTMLElement>(null);
   const post = useLinkPreview(given, article, THREAD_CONTEXT);
   // Opened directly, what would hide the post in a list covers it instead (Memory decides it for the thread).
@@ -272,7 +274,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
             active={saved}
             onClick={toggleSaved}
           />
-          <PostMenu post={post} onDeleted={() => goBack("/")} size={20} className="flex items-center rounded-full py-1 text-ink2 transition-opacity active:opacity-60" />
+          <PostMenu post={post} onDeleted={onDeleted} size={20} className="flex items-center rounded-full py-1 text-ink2 transition-opacity active:opacity-60" />
         </div>
       </article>
 
@@ -388,7 +390,7 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
   return (
     <div ref={row} className={`bg-surface px-5 py-3.5 ${filter?.action === "dim" ? "opacity-50" : ""}`}>
       <div className="flex items-center gap-[9px]">
-        <button type="button" aria-label={`Open ${reply.who}'s profile`} disabled={!reply.post?.author.id} onClick={() => go(personPath(reply.post!.author.id!))} className="flex min-w-0 flex-1 items-center gap-[9px] text-left">
+        <button type="button" aria-label={`Open ${reply.who}'s profile`} disabled={!reply.post?.author.id} onClick={() => go(personPath(reply.post!.author.id!))} data-look={reply.post?.author.id && lookData({ kind: "person", id: reply.post.author.id })} className="flex min-w-0 flex-1 items-center gap-[9px] text-left">
           <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
             <Avatar name={reply.who} src={reply.avatar} size={30} />
           </span>
@@ -651,14 +653,24 @@ function useLiveThread(uri: string, accountId: number | null) {
 }
 
 function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
-  const { state, replies, loadMore, refresh, list } = useLiveThread(uri, accountId);
+  const thread = useLiveThread(uri, accountId);
+  return (
+    <Screen ownHeader onPullRefresh={thread.refresh} onReachEnd={thread.loadMore}>
+      <CloseButton />
+      <LiveThreadBody thread={thread} />
+    </Screen>
+  );
+}
+
+/** `onDeleted` as in ThreadBody. */
+function LiveThreadBody({ thread, onDeleted }: { thread: ReturnType<typeof useLiveThread>; onDeleted?: () => void }) {
+  const { state, replies, loadMore, refresh, list } = thread;
   const { root } = state;
   // As Memory does with the filters it knows: a hide filter leaves the post out opened directly, too.
   const rootFilter = root ? matchedKeywordFilter(root, THREAD_CONTEXT) : undefined;
 
   return (
-    <Screen ownHeader onPullRefresh={refresh} onReachEnd={loadMore}>
-      <CloseButton />
+    <>
       {root && rootFilter?.action === "drop" ? (
         <ThreadNotice
           title="Hidden by your keyword filter"
@@ -670,6 +682,7 @@ function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
           // A warning that appears or changes on a fresh read starts the post over, collapsed again.
           key={`${root.id}:${root.cw ?? ""}:${root.sensitive ? 1 : 0}:${root.moderation?.action ?? ""}`}
           post={{ ...root, thread: replies, replies: Math.max(state.replyCount, replies.length) }}
+          onDeleted={onDeleted}
           moreReplies={{
             list,
             hasMore: Boolean(state.cursor),
@@ -689,12 +702,31 @@ function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
         <ThreadNotice
           title="This post isn't available"
           detail={state.refreshing
-            ? "Memory is fetching it from its server. Pull down in a moment to check again."
+            ? "Memory is fetching it from its server. Check again in a moment."
             : "It may have been deleted, or it's hidden by your filters."}
+          action={state.refreshing ? { label: "Check again", onClick: () => refresh() } : undefined}
         />
       )}
-    </Screen>
+    </>
   );
+}
+
+/** A post and its replies for a quick look, without the page around them. */
+export function ThreadLook({ uri, sampleId, onClose }: { uri?: string; sampleId?: string; onClose: () => void }) {
+  const accountId = useSignedInUserId();
+  if (uri) return accountId !== null
+    ? <LiveThreadLook key={`${accountId}:${uri}`} uri={uri} accountId={accountId} onClose={onClose} />
+    : <SignedOut />;
+  const post = posts.find((p) => p.id === sampleId);
+  return post ? <ThreadBody post={post} /> : <p className="px-5 py-10 text-ink2">That post could not be found.</p>;
+}
+
+function LiveThreadLook({ uri, accountId, onClose }: { uri: string; accountId: number; onClose: () => void }) {
+  return <LiveThreadBody thread={useLiveThread(uri, accountId)} onDeleted={onClose} />;
+}
+
+function SignedOut() {
+  return <ThreadNotice title="You're signed out" detail="Sign in to read this thread." action={{ label: "Sign in", onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />;
 }
 
 function CloseButton() {
@@ -730,7 +762,7 @@ export default function ThreadPage({ f7route }: ThreadPageProps) {
     ) : (
       <Screen ownHeader>
         <CloseButton />
-        <ThreadNotice title="You're signed out" detail="Sign in to read this thread." action={{ label: "Sign in", onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />
+        <SignedOut />
       </Screen>
     );
   }

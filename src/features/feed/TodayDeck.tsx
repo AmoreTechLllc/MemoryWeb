@@ -8,6 +8,7 @@ import PostText from '../../components/PostText'
 import type { Post } from '../../lib/api/types'
 import { useLinkPreview } from '../../lib/api/linkPreview'
 import { useEngagement } from '../../lib/engagement'
+import { lookData, postLook } from '../../lib/quickLook'
 import { useSavedPost } from '../../lib/savedPosts'
 
 /** Posts up to this long, without a picture, are set in larger text. */
@@ -56,6 +57,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
     <div
       ref={card}
       onClick={onOpen}
+      data-look={lookData(postLook(post))}
       className="flex h-[400px] w-[min(300px,calc(100%-28px))] cursor-pointer flex-none snap-start flex-col gap-[11px] rounded-[26px] border border-rule bg-bg p-4 pb-3"
     >
       <div className="flex items-center gap-2.5">
@@ -95,6 +97,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
           target="_blank"
           rel="noopener noreferrer"
           onClick={(event) => event.stopPropagation()}
+          data-look={lookData({ kind: 'link', url: page.url, card: page })}
           className="block flex-none overflow-hidden rounded-xl border border-rule bg-chip/50"
         >
           {page.image && <LinkPreviewImage src={page.image} className="h-[116px] w-full object-cover" />}
