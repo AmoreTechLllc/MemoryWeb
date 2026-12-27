@@ -1,7 +1,7 @@
 /*
  * Paper's service worker: shows the pushes the account's Pod sends (Web Push, encrypted for this device;
  * the browser decrypts them), keeps the Home Screen badge at the unread count, and opens Activity on a tap.
- * It caches nothing.
+ * It caches nothing, and makes every start of Paper ask the server for the newest version.
  *
  * The account's keyword filters are private (the Pod can't read them), so the Pod sends every push and this
  * worker checks someone's words against the filters kept on this device (IndexedDB "paper-e2ee", store "filters",
@@ -10,6 +10,16 @@
  */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
+/**
+ * A Home Screen app could go on starting from a page the phone stored before the server said to check for a newer one,
+ * so no fix reached it. Such a page still fetches this worker, which asks the server at each start. Only a start is
+ * touched, so nothing being written is lost. Offline, the stored page opens as before.
+ */
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate" || event.request.method !== "GET") return;
+  event.respondWith(fetch(event.request, { cache: "no-cache" }).catch(() => fetch(event.request)));
+});
 
 const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
 
