@@ -1,7 +1,7 @@
 /*
  * Paper's service worker: shows the pushes the account's Pod sends (Web Push, encrypted for this device;
  * the browser decrypts them), keeps the Home Screen badge at the unread count, and opens Activity on a tap.
- * It caches nothing.
+ * It caches nothing. When a new worker starts, it also replaces open pages from before Paper updated itself.
  *
  * The account's keyword filters are private (the Pod can't read them), so the Pod sends every push and this
  * worker checks someone's words against the filters kept on this device (IndexedDB "paper-e2ee", store "filters",
@@ -9,7 +9,42 @@
  * "New activity", quietly: a browser must show something for every push, so it can't be left out altogether.
  */
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim().then(replaceOldPages)));
+
+// ---- Pages of an old version ----
+
+/**
+ * A Home Screen app could go on starting from a page the phone stored before the server said to check for a newer
+ * one, so no fix reached it. Such a page still fetches this worker. Pages since then update themselves
+ * (src/lib/appUpdate.ts) and say so when asked; one that doesn't answer is opened again from the server.
+ */
+async function replaceOldPages() {
+  const pages = await self.clients.matchAll({ type: "window" });
+  const old = (await Promise.all(pages.map(async (page) => ((await updatesItself(page)) ? null : page)))).filter(Boolean);
+  if (old.length === 0) return;
+  // Stored in place of the old one, for the next start. Offline, the old page stays.
+  const fresh = await fetch("/", { cache: "reload" }).catch(() => null);
+  if (!fresh || !fresh.ok) return;
+  await fresh.text();
+  await Promise.all(old.map(async (page) => {
+    const url = new URL(page.url);
+    // Signing in passes through its own addresses, whose codes work once.
+    if (url.pathname !== "/" || url.search) return;
+    await page.navigate(`/?fresh=${Date.now()}`).catch(() => undefined);
+  }));
+}
+
+function updatesItself(page) {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(false), 4000);
+    channel.port1.onmessage = () => {
+      clearTimeout(timer);
+      resolve(true);
+    };
+    page.postMessage({ type: "paper-updates-itself?" }, [channel.port2]);
+  });
+}
 
 const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
 

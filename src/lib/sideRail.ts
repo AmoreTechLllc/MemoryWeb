@@ -17,29 +17,32 @@ type Window = {
   screen: [number, number];
   /** Opened from the Home Screen, where the page also lies under the strip. */
   standalone: boolean;
+  /** `window.orientation`: 90 with the phone turned to the left, -90 to the right. */
+  turned?: number;
 };
 
 const DUO_STRIP = 84;
 /** Narrower insets are not a strip that controls fit in. */
 const NARROWEST = 60;
-/** The full window's size in points when the strip shows: closed, and open in landscape. */
-const DUO_WINDOWS = [
-  { width: 466, height: 678 },
-  { width: 951, height: 669 },
-];
+/** The full window's size in points when the strip shows. iPhone Duo has no Display Zoom, so there are no others. */
+const CLOSED = { width: 466, height: 678 };
+const CLOSED_SIDEWAYS = { width: 678, height: 466 };
+const OPEN_LANDSCAPE = { width: 951, height: 669 };
 /** No iPad's short side is less than this; an iPad window can have any size, also one of iPhone Duo's. */
 const IPAD_SHORT_SIDE = 744;
 
-export function sideRailOf({ left, right, width, height, screen, standalone }: Window): SideRail | null {
+export function sideRailOf({ left, right, width, height, screen, standalone, turned }: Window): SideRail | null {
   // Other iPhones held sideways have the same inset on both sides, which is not a strip.
   if (right >= NARROWEST && left < NARROWEST) return { side: "right", width: right };
   if (left >= NARROWEST && right < NARROWEST) return { side: "left", width: left };
   // Some iOS 26 and 27 releases report no insets to Home Screen apps while still drawing over them (WebKit bug 301994).
-  // The window's own size tells: on a real iPhone Duo the display's reported size didn't. A window can be a little
-  // shorter than the display, so only its width has to match.
-  if (standalone && Math.min(...screen) < IPAD_SHORT_SIDE
-    && DUO_WINDOWS.some((duo) => Math.abs(duo.width - width) <= 1 && height <= duo.height + 1 && height > duo.height * 0.8))
-    return { side: "right", width: DUO_STRIP };
+  // The window's own size tells: on a real iPhone Duo the display's reported size didn't. The keyboard and the system
+  // can take any part of the height, so only the width has to match. No other iPhone has these widths.
+  if (!standalone || Math.min(...screen) >= IPAD_SHORT_SIDE) return null;
+  const fits = (duo: { width: number; height: number }) => Math.abs(duo.width - width) <= 1 && height <= duo.height + 1;
+  if (fits(CLOSED) || fits(OPEN_LANDSCAPE)) return { side: "right", width: DUO_STRIP };
+  // The strip stays at the camera's end, which goes to the left with the phone turned to the left.
+  if (fits(CLOSED_SIDEWAYS)) return { side: turned === 90 ? "left" : "right", width: DUO_STRIP };
   return null;
 }
 
@@ -49,6 +52,8 @@ const listeners = new Set<() => void>();
 /** Follows the strip as the phone is folded, opened, turned or put in Split View. Call once, before the app renders. */
 export function startSideRail() {
   if (getPlatform() !== "ios") return;
+  // Add ?os=ios&rail=right (or left) to the address to see the strip's layout in any browser.
+  const forced = new URLSearchParams(window.location.search).get("rail");
   const probe = (side: "left" | "right") => {
     const element = document.createElement("div");
     element.setAttribute("aria-hidden", "true");
@@ -59,7 +64,7 @@ export function startSideRail() {
   const left = probe("left");
   const right = probe("right");
   const measure = () => {
-    const next = sideRailOf({
+    const next: SideRail | null = forced === "left" || forced === "right" ? { side: forced, width: DUO_STRIP } : sideRailOf({
       left: left.offsetWidth,
       right: right.offsetWidth,
       width: window.innerWidth,
@@ -67,6 +72,7 @@ export function startSideRail() {
       screen: [window.screen.width, window.screen.height],
       standalone: window.matchMedia("(display-mode: standalone)").matches
         || (navigator as Navigator & { standalone?: boolean }).standalone === true,
+      turned: (window as unknown as { orientation?: number }).orientation,
     });
     if (next?.side === rail?.side && next?.width === rail?.width) return;
     rail = next;
@@ -84,6 +90,11 @@ export function startSideRail() {
   };
   measure();
   window.addEventListener("resize", measure);
+  // Turned upside down sideways, the strip changes sides while the window keeps its size.
+  window.addEventListener("orientationchange", measure);
+  // Folded or opened while Paper was in the background.
+  window.addEventListener("pageshow", measure);
+  document.addEventListener("visibilitychange", measure);
   // The insets can settle after the window has its new size.
   const observer = new ResizeObserver(measure);
   observer.observe(left);
