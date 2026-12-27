@@ -159,3 +159,63 @@ it("asks again for a file our pipeline is still fetching, and gives up on any ot
     vi.useRealTimers();
   }
 });
+
+it("follows a reader who leaves, and comes back with them, unless they chose what is in it", () => {
+  expect(player.followReader(video, 7)).toBe(true);
+  picture().dispatchEvent(new Event("loadedmetadata"));
+  expect(player.miniPlayer()).toMatchObject({ item: video, playing: true });
+  expect(player.comeBack("https://a.example/other.mp4")).toBeNull();
+  expect(player.comeBack(video.src)).toEqual({ src: video.src, time: 7, muted: false });
+  expect(player.miniPlayer().item).toBeNull();
+
+  player.playInMiniPlayer(video);
+  expect(player.comeBack(video.src)).toBeNull();
+  player.toggleAudio(episode);
+  player.toggleAudio(episode);
+  expect(player.followReader(video, 7)).toBe(false);
+  expect(player.miniPlayer().item).toEqual(episode);
+});
+
+it("plays an episode at the speed the last one had, and videos at their own", () => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) });
+  player.toggleAudio(episode);
+  player.nextRate();
+  expect(sound()).toMatchObject({ playbackRate: 1.25, defaultPlaybackRate: 1.25 });
+  player.playInMiniPlayer(video);
+  expect(player.miniPlayer().rate).toBe(1);
+  player.toggleAudio({ ...episode, src: "https://a.example/2.mp3" });
+  expect(player.miniPlayer().rate).toBe(1.25);
+  vi.unstubAllGlobals();
+  vi.stubGlobal("document", { createElement: () => new Media() });
+});
+
+it("works YouTube's player, which stops for what is heard elsewhere", () => {
+  vi.useFakeTimers();
+  const hears = new EventTarget();
+  vi.stubGlobal("window", hears);
+  try {
+    const told: string[] = [];
+    const inFrame = { postMessage: (data: string, to: string) => { if (to === "https://www.youtube-nocookie.com") told.push((JSON.parse(data) as { func?: string }).func ?? "hello"); } };
+    const says = (info: object, origin = "https://www.youtube-nocookie.com") => hears.dispatchEvent(Object.assign(new Event("message"), { origin, source: inFrame, data: JSON.stringify({ event: "infoDelivery", info }) }));
+    const tube = { kind: "youtube" as const, src: "https://youtu.be/aqz-KE-bpKQ", title: "Bunny" };
+    player.playInMiniPlayer(tube);
+    const letGo = player.youtubeOnPage({ contentWindow: inFrame } as unknown as HTMLIFrameElement);
+    vi.advanceTimersByTime(300);
+    expect(told).toEqual(["hello"]);
+    says({ playerState: 1 }, "https://evil.example");
+    expect(player.miniPlayer().playing).toBe(false);
+    says({ playerState: 1, currentTime: 3, duration: 60, muted: false });
+    expect(player.miniPlayer()).toMatchObject({ playing: true, time: 3, duration: 60 });
+    claimPlayback(new Media() as unknown as HTMLMediaElement);
+    player.skipMiniPlayer(-15);
+    expect(told.slice(1)).toEqual(["pauseVideo", "seekTo"]);
+    letGo();
+    says({ playerState: 2 });
+    expect(player.miniPlayer().playing).toBe(true);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.stubGlobal("document", { createElement: () => new Media() });
+    vi.useRealTimers();
+  }
+});

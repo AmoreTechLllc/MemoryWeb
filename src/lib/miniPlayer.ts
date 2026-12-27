@@ -4,14 +4,16 @@ import { retryDelay } from "./mediaRetry";
 import { go } from "./nav";
 import { toast } from "./toast";
 import { attachVideo, claimPlayback, releasePlayback } from "./videoSource";
+import { connectYouTube, type YouTubeRemote } from "./youtube";
 
 // The mini player (design: Paper v3.dc.html, "Picture in picture"): what plays in it goes on whatever page or tab is
 // opened. A video moves into it from its post or from Clips; episodes and posts' audio always play in it. There is one
 // element for each kind, kept for as long as the app runs: iOS lets an element that a tap has started once play again.
+// A video on YouTube plays there too, in YouTube's own player, which the component puts on the page.
 
 export type MediaItem = {
-  kind: "video" | "audio";
-  /** The file or stream; for a video that has to be looked up, its page. */
+  kind: "video" | "audio" | "youtube";
+  /** The file or stream; for a video that has to be looked up, or is on YouTube, its page. */
   src: string;
   title: string;
   by?: string;
@@ -26,10 +28,10 @@ export type MediaItem = {
   clip?: boolean;
 };
 
-export type MiniPlayer = { item: MediaItem | null; playing: boolean; loading: boolean; muted: boolean; time: number; duration: number };
+export type MiniPlayer = { item: MediaItem | null; playing: boolean; loading: boolean; muted: boolean; time: number; duration: number; rate: number };
 type Place = { src: string; time: number; muted: boolean };
 
-const NOTHING: MiniPlayer = { item: null, playing: false, loading: false, muted: false, time: 0, duration: 0 };
+const NOTHING: MiniPlayer = { item: null, playing: false, loading: false, muted: false, time: 0, duration: 0, rate: 1 };
 let state = NOTHING;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
@@ -82,7 +84,11 @@ function players() {
   return (elements = { video, audio });
 }
 
-const current = (): HTMLMediaElement | null => (state.item ? players()[state.item.kind] : null);
+const current = (): HTMLMediaElement | null => (state.item && state.item.kind !== "youtube" ? players()[state.item.kind] : null);
+/** YouTube's player, while it is on the page. */
+let youtube: YouTubeRemote | null = null;
+/** The reader left the video that is in it, rather than moving it here: it goes back when they do. */
+let movedItself = false;
 /** What to do when what is in it can't be played: ask again, or give up. */
 let failed: () => void = fail;
 let failures = 0;
@@ -99,11 +105,12 @@ const start = (element: HTMLMediaElement) => void element.play().catch((error: u
 function fail() {
   const item = state.item;
   closeMiniPlayer();
-  if (item) toast(`This ${item.kind === "video" ? "video" : item.link ? "episode" : "audio"} can’t be played here.${item.link ? " Open its page instead." : ""}`);
+  if (item) toast(`This ${item.kind !== "audio" ? "video" : item.link ? "episode" : "audio"} can’t be played here.${item.link ? " Open its page instead." : ""}`);
 }
 
 function empty() {
   turn += 1;
+  movedItself = false;
   const element = current();
   waiting = null;
   release?.();
@@ -119,7 +126,16 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
   empty();
   const mine = turn;
   set({ ...NOTHING, item, muted, time: at, loading: true });
+  if (item.kind === "youtube") {
+    // It starts by itself once it is on the page, or, where the browser wants a tap on it, when it is tapped.
+    describe(null);
+    return;
+  }
   const element = players()[item.kind];
+  const rate = item.kind === "audio" ? audioRate() : 1;
+  element.defaultPlaybackRate = rate;
+  element.playbackRate = rate;
+  set({ rate });
   element.muted = muted;
   element.loop = item.loop === true;
   // Starts once it has something to play. Asked for now, while the tap still counts, also when the address comes later.
@@ -161,6 +177,58 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
   find().then((src) => { if (mine === turn) load(src); }, () => { if (mine === turn) fail(); });
 }
 
+/** The component has put YouTube's player on the page. Returns what lets go of it. */
+export function youtubeOnPage(frame: HTMLIFrameElement): () => void {
+  const mine = turn;
+  const remote = connectYouTube(frame, {
+    news: (news) => {
+      if (mine !== turn) return;
+      const was = state;
+      set(news);
+      sound.muted = state.muted;
+      if (state.playing && (!was.playing || was.muted !== state.muted)) claimPlayback(sound, { apart: true });
+    },
+    failed: () => { if (mine === turn) fail(); },
+  });
+  /** It takes its turn at being heard like any other. */
+  const sound = { muted: false, pause: remote.pause };
+  youtube = remote;
+  // The player shows for itself that it loads, and that it waits for a tap.
+  set({ loading: false });
+  return () => {
+    remote.disconnect();
+    releasePlayback(sound);
+    if (youtube === remote) youtube = null;
+  };
+}
+
+/**
+ * For a video that is left while it is heard: moves it here, unless the reader put something else in themselves, whose
+ * place would be lost. Says whether it did.
+ */
+export function followReader(item: MediaItem, at: number): boolean {
+  if (state.item && !movedItself) return false;
+  playInMiniPlayer(item, { at });
+  movedItself = true;
+  return true;
+}
+
+/** The reader is back at a video that followed them: takes it out while it plays, to go on in its place. */
+export function comeBack(src: string): Place | null {
+  return movedItself && state.playing && state.item?.src === src ? takeOut() : null;
+}
+
+/** Whether the browser may start the picture without a tap; see `readyToFollow`. */
+let ready = false;
+/** Call from a tap on a video: iOS then lets the mini player go on with it, when it is left later without one. */
+export function readyToFollow() {
+  if (ready || state.item) return;
+  ready = true;
+  const { video } = players();
+  void video.play().catch(() => undefined);
+  video.pause();
+}
+
 export function closeMiniPlayer() {
   if (!state.item) return;
   empty();
@@ -174,11 +242,13 @@ export function closeMedia(...sources: Array<string | undefined>) {
 }
 
 export function toggleMiniPlayer() {
+  if (state.item?.kind === "youtube") return play(!state.playing);
   const element = current();
   if (element) play(waiting ? !waiting.goOn : element.paused);
 }
 
 function play(on: boolean) {
+  if (youtube) return on ? youtube.play() : youtube.pause();
   const element = current();
   if (waiting) {
     waiting.goOn = on;
@@ -194,14 +264,51 @@ export function toggleAudio(item: MediaItem) {
 }
 
 export function muteMiniPlayer() {
+  youtube?.mute(!state.muted);
   const element = current();
   if (element) element.muted = !element.muted;
 }
 
 export function seekMiniPlayer(time: number) {
   const element = current();
+  if (youtube && state.duration) youtube.seek(Math.max(0, Math.min(state.duration, time)));
   if (!element || !Number.isFinite(element.duration)) return;
   element.currentTime = Math.max(0, Math.min(element.duration, time));
+}
+
+export const skipMiniPlayer = (seconds: number) => seekMiniPlayer((current()?.currentTime ?? state.time) + seconds);
+
+/** As podcast apps have it: a little back to hear a sentence again, further on past what isn't wanted. */
+export const BACK = -15;
+export const forwardFor = (kind: MediaItem["kind"]) => (kind === "audio" ? 30 : 15);
+
+const RATES = [1, 1.25, 1.5, 1.75, 2, 0.75];
+const RATE_KEY = "paper-playback-rate";
+
+/** Episodes start at the speed the last one was listened to. */
+function audioRate(): number {
+  try {
+    const kept = Number(localStorage.getItem(RATE_KEY));
+    return RATES.includes(kept) ? kept : 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function nextRate() {
+  const element = current();
+  if (!element || !state.item) return;
+  const rate = RATES[(RATES.indexOf(state.rate) + 1) % RATES.length]!;
+  // The default is what a file loaded again starts with.
+  element.defaultPlaybackRate = rate;
+  element.playbackRate = rate;
+  set({ rate });
+  if (state.item.kind !== "audio") return;
+  try {
+    localStorage.setItem(RATE_KEY, String(rate));
+  } catch {
+    // It holds for this episode.
+  }
 }
 
 /** Takes a video out, to go on where it was in its own place. */
@@ -266,13 +373,12 @@ function describe(item: MediaItem | null) {
   if (typeof navigator === "undefined" || !("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
   const session = navigator.mediaSession;
   session.metadata = item && new MediaMetadata({ title: item.title, artist: item.by ?? "", artwork: item.image ? [{ src: item.image }] : [] });
-  const skip = (seconds: number) => () => seekMiniPlayer((current()?.currentTime ?? 0) + seconds);
   const actions: Array<[MediaSessionAction, MediaSessionActionHandler]> = [
     ["play", () => play(true)],
     ["pause", () => play(false)],
     ["stop", closeMiniPlayer],
-    ["seekbackward", skip(-15)],
-    ["seekforward", skip(30)],
+    ["seekbackward", () => skipMiniPlayer(BACK)],
+    ["seekforward", () => skipMiniPlayer(forwardFor(item?.kind ?? "audio"))],
     ["seekto", ({ seekTime }) => { if (seekTime !== undefined) seekMiniPlayer(seekTime); }],
   ];
   for (const [action, handler] of actions) {

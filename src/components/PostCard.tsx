@@ -286,7 +286,7 @@ export default function PostCard({
           {coverOn && <MediaCover item={post} labels={post.labels} warnings={warnings} keyword={activeKeywordFilter?.word} className={`mx-3 mt-[11px] ${android ? "rounded-[28px]" : "rounded-[24px]"}`} onWhy={() => setWhyOpen(true)} />}
 
           {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
-            <LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} className="h-36" />
+            <LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} className="h-36 w-full" />
             <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">
               {post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="h-36 w-full object-cover"/>}
               <div className="px-3.5 pt-3"><span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{post.linkCard.domain}</span><h3 className="mt-1 line-clamp-3 font-serif text-[18px] font-semibold leading-[1.25]">{post.linkCard.title}</h3>

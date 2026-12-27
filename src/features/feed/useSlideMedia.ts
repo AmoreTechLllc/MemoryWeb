@@ -4,15 +4,17 @@ import { isHttpUrl } from "../../lib/sanitizeHtml";
 import { playInMiniPlayer, toggleAudio, toggleMiniPlayer, useMiniPlayer, miniPlayer } from "../../lib/miniPlayer";
 import { postPage } from "../../lib/nav";
 import { findPeertubeVideo, peertubeApi } from "../../lib/peertube";
+import { youtubeVideo } from "../../lib/youtube";
 
-/** What a slide plays in the mini player: an episode, a post's own video, or one on a PeerTube server. Other sites play theirs on their page. */
+/** What a slide plays in the mini player: an episode, a post's own video, or one on YouTube or a PeerTube server. Other sites play theirs on their page. */
 export function mediaOf(slide: HeroSlide) {
   const video = slide.kind === "video" ? slide.post?.video : undefined;
   const lookedUp = slide.kind === "video" && !video && slide.link && peertubeApi(slide.link.url) !== null;
-  const src = slide.kind === "podcast" ? slide.audio : video?.src ?? (lookedUp ? slide.link!.url : undefined);
+  const youtube = slide.kind === "video" && !video && slide.link && youtubeVideo(slide.link.url) !== null;
+  const src = slide.kind === "podcast" ? slide.audio : video?.src ?? (lookedUp || youtube ? slide.link!.url : undefined);
   if (!src) return null;
   return {
-    kind: slide.kind === "podcast" ? ("audio" as const) : ("video" as const),
+    kind: slide.kind === "podcast" ? ("audio" as const) : youtube ? ("youtube" as const) : ("video" as const),
     src,
     title: slide.title,
     by: slide.who,

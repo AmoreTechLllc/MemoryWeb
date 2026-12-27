@@ -5,7 +5,7 @@ import type { PostVideo } from "../lib/api/types";
 import { useSettingEnabled } from "../lib/settings";
 import { setShownClip } from "../lib/clipPlayback";
 import { comesThroughPipeline, retryDelay } from "../lib/mediaRetry";
-import { miniPlayer, offerPlace, playInMiniPlayer, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
+import { comeBack, followReader, miniPlayer, offerPlace, playInMiniPlayer, readyToFollow, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
 import { attachVideo, claimPlayback, releasePlayback } from "../lib/videoSource";
 
 const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,11 +24,15 @@ type Props = {
   from?: { title: string; by?: string; page?: string };
 };
 
+/** iOS starts a video with sound only where that very one was tapped before; other browsers need one tap anywhere. */
+const eachNeedsATap = () => navigator.vendor.startsWith("Apple");
+
 /**
  * A post's video, in its frame. With "Autoplay video" on it plays muted while it is on screen; off, it waits for a
  * tap. Nothing but the still image is fetched before it plays. It is only ever mounted where nothing covers it, so a
  * covered or locked video isn't fetched, and covering it again stops it. A GIF loops without sound, and a tap stops it.
- * A video can be moved into the mini player, and goes on here when it comes back.
+ * A video can be moved into the mini player, and goes on here when it comes back. One that is heard moves there by
+ * itself when the reader leaves it, and back when they return.
  */
 export default function VideoPlayer({ video, className = "", contain = false, clip, from }: Props) {
   const frame = useRef<HTMLDivElement>(null);
@@ -49,6 +53,10 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
   // The reader stopped it: scrolling back to it doesn't start it again.
   const stopped = useRef(false);
   const inView = useRef(false);
+  /** Not all of it is in view, but enough to still be watching it. */
+  const glimpsed = useRef(false);
+  const everTapped = useRef(false);
+  const follows = useSettingEnabled("clip-pip", true);
   // In view, on the page in front, in the tab in front.
   const watched = useRef(false);
   const onMuted = clip?.onMuted;
@@ -130,6 +138,19 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     };
   }, [started, failed, video.src, attempt, fail]);
 
+  // What the page's coming and going does to it, kept apart so that following it starts only once.
+  const leave = useRef<(target: HTMLVideoElement) => boolean>(() => false);
+  const returnTo = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    leave.current = (target) => Boolean(from) && follows && !loops && !target.muted && target.volume > 0 && !target.ended && followReader(item, target.currentTime);
+    returnTo.current = () => {
+      if (!from || loops || (eachNeedsATap() && !everTapped.current)) return false;
+      const place = comeBack(video.src);
+      if (place) resume(place);
+      return place !== null;
+    };
+  }, [from, follows, loops, item, resume, video.src]);
+
   // Plays on screen, rests off it: scrolled away, behind another tab of the app, or under a page opened on top.
   useEffect(() => {
     const box = frame.current;
@@ -140,6 +161,7 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
       const target = element.current;
       watched.current = inView.current && !covered && !document.hidden;
       if (watched.current) {
+        if (returnTo.current()) return;
         if (!autoplay || stopped.current) return;
         setStarted(true);
         if (target?.currentSrc) void target.play().catch(() => undefined);
@@ -147,12 +169,18 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
         // Another tab was opened. From a tap, prepareClipTabChange has moved the clip into the mini player already.
         if (target && !target.paused && document.pictureInPictureElement !== target) target.pause();
       } else if (target && !target.paused && document.pictureInPictureElement !== target) {
+        if (!document.hidden) {
+          if (!covered && glimpsed.current && !target.muted) return;
+          if (leave.current(target)) return;
+        }
         target.pause();
       }
     };
     const observer = new IntersectionObserver(([entry]) => {
-      // Most of it is seen, or it fills most of the screen: on a wide one a tall video never fits whole.
-      inView.current = entry !== undefined && (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6);
+      // Most of it is seen, or it fills most of the screen: on a wide one a tall video never fits whole. In a tab that
+      // was left, the screen counts as nothing high, and so would the video that fills it.
+      inView.current = entry !== undefined && entry.isIntersecting && (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6);
+      glimpsed.current = entry !== undefined && entry.intersectionRatio >= 0.3;
       follow();
     }, { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6] });
     const onOut = () => { covered = true; follow(); };
@@ -194,7 +222,7 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
 
   return (
     // A tap on the player is for the player, not for opening the post.
-    <div ref={frame} onClick={(event) => event.stopPropagation()} className={`relative h-full w-full overflow-hidden bg-[#100f0d] ${className}`}>
+    <div ref={frame} onClick={(event) => { event.stopPropagation(); everTapped.current = true; if (from && !loops) readyToFollow(); }} className={`relative h-full w-full overflow-hidden bg-[#100f0d] ${className}`}>
       <video
         ref={element}
         poster={stillApart ? undefined : video.poster}
