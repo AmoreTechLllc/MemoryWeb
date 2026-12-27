@@ -4,6 +4,7 @@ import ThemeProvider from "./theme/ThemeProvider";
 import TabBar, { type TabId } from "./components/TabBar";
 import Drawer from "./components/Drawer";
 import MiniPlayer from "./components/MiniPlayer";
+import QuickLook from "./components/QuickLook";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
@@ -193,6 +194,7 @@ export default function App() {
           </div>
           {onboarded && <MiniPlayer />}
           {onboarded && memoryApproval.needed && <MemoryAppApprovalBanner {...memoryApproval.needed} onDismiss={memoryApproval.dismiss} />}
+          {onboarded && <QuickLook />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
         </F7App>
       </ShellProvider>
