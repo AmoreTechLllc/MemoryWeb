@@ -162,7 +162,7 @@ function OpenLink({ url }: { url: string }) {
 /** A linked page: what it is, who made it, who is talking about it on both networks, and more from its author. */
 export default function LinkPage({ f7route }: { f7route?: Router.Route }) {
   const url = f7route?.query?.url;
-  const signedIn = useSignedInUserId() !== null;
+  const userId = useSignedInUserId();
   return (
     <Screen ownHeader contentClassName="pb-[calc(84px+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]">
@@ -170,8 +170,8 @@ export default function LinkPage({ f7route }: { f7route?: Router.Route }) {
         <span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">Link</span>
       </header>
       {!isHttpUrl(url) ? <Note>This isn’t the address of a web page.</Note>
-        : !signedIn ? <Note>Sign in to see who’s talking about this page.</Note>
-        : <OpenLink key={url} url={url}/>}
+        : userId === null ? <Note>Sign in to see who’s talking about this page.</Note>
+        : <OpenLink key={`${userId} ${url}`} url={url}/>}
     </Screen>
   );
 }

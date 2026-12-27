@@ -374,8 +374,8 @@ export function toPost(input: unknown): Post | null {
     previewUrl,
     thread: [],
     reactions: likes > 0 ? [["❤️", likes]] : [],
-    // A reply's thread count is its root's, so only a post that starts a thread shows it.
-    replies: isReply ? 0 : count(item.threadReplyCount),
+    // What opening the post lists. An older Memory only gives the thread's count, which for a reply is its root's.
+    replies: typeof item.replyCount === "number" ? count(item.replyCount) : isReply ? 0 : count(item.threadReplyCount),
     live: {
       uri,
       source,
@@ -458,6 +458,8 @@ export type FeedPage = {
   nextCursor: string | null;
   /** On a profile without posts to show: they couldn't be read from where the account lives. */
   unread?: boolean;
+  /** On a profile: more of these posts are on their way to Memory. */
+  arriving?: boolean;
 };
 
 /** One page of a Home feed tab: `cursor` is "start" for the first page, then the page's nextCursor. */
@@ -474,17 +476,18 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   return { posts, nextCursor };
 }
 
-/** One account's posts that Memory has, newest first: its fediverse address and/or its Bluesky DID. */
-export async function fetchAuthorPage(author: { uri: string | null; did: string | null }, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
+/** One account's posts that Memory has, newest first: its fediverse address and/or its Bluesky DID; with `tag` (without #) only those. */
+export async function fetchAuthorPage(author: { uri: string | null; did: string | null }, cursor = "start", signal?: AbortSignal, tag?: string): Promise<FeedPage> {
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), context: "account" });
   if (author.uri) query.set("authorUri", author.uri);
   if (author.did) query.set("authorDid", author.did);
+  if (tag) query.set("hashtag", tag);
   const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];
   const posts = items.map(toPost).filter((post): post is Post => post !== null);
   remember(posts);
   const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
-  return { posts, nextCursor, unread: result?.originUnread === true };
+  return { posts, nextCursor, unread: result?.originUnread === true, arriving: result?.arriving === true };
 }
 
 /** Posts with a hashtag (without #) or with these words that Memory has, newest first, from both networks. */
