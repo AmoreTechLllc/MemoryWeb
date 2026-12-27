@@ -1,3 +1,4 @@
+import type { ShownWords } from "../replyContext";
 import type { TextLink } from "../textLinks";
 export type MemoryApiUser = {
   id: number;
@@ -232,6 +233,10 @@ export type Post = ContentSafetyFields & {
     source: 'activitypub' | 'atproto'
     /** On a reply: the address of the post it answers. */
     parentUri?: string
+    /** On a reply: whom it answers, when Memory has that post and may show it. */
+    replyTo?: { name: string; id?: string }
+    /** The words without the names a conversation carries along, when that leaves any out (see wordsOf). */
+    shown?: ShownWords
     /** When it was posted (ISO 8601), when the API gives it. */
     createdAt?: string
     /** Sanitized HTML body, when the post arrived as HTML. */
@@ -282,6 +287,10 @@ export type StoryFrame = {
   kind: StoryKind
   when: string
   text: string
+  /** The words without the names their conversation carries along; filters read `text`. */
+  shown?: string
+  /** On a reply: whom it answers. */
+  replyTo?: string
   image?: string
   duration?: string
   /** A live post: tapping Open post goes to it. */

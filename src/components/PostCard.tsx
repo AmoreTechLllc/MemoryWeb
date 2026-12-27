@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
+import Contained from "./Contained";
 import PostMenu from "./PostMenu";
 import { useEngagement } from "../lib/engagement";
 import Icon from "./ui/Icon";
@@ -13,6 +14,8 @@ import { useSettingEnabled } from "../lib/settings";
 import { go, openTag, postPage } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { usePostListStyle } from "../lib/postStyle";
+import { wordsOf } from "../lib/replyContext";
+import ReplyTo from "./ReplyTo";
 import { personPath } from "../lib/api/accounts";
 import type { KeywordFilter } from "../lib/keywordFilters";
 import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
@@ -50,17 +53,23 @@ const ALT_POS = {
   carousel: "bottom-[9px] left-[11px]",
 } as const;
 
-export default function PostCard({
-  post: given,
-  onOpen,
-  keywordFilter,
-  filterContext = "Home feed",
-}: {
+type Props = {
   post: Post;
   onOpen: () => void;
   keywordFilter?: KeywordFilter;
   filterContext?: string;
-}) {
+};
+
+/** A post in a list. One that can't be drawn says so in its place, and the rest of the list stays. */
+export default function PostCard(props: Props) {
+  return (
+    <Contained fallback={<p role="status" className="px-5 py-4 text-[13px] text-ink2">This post couldn’t be shown.</p>}>
+      <Card {...props} />
+    </Contained>
+  );
+}
+
+function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" }: Props) {
   const card = useRef<HTMLElement>(null);
   const post = useLinkPreview(given, card, filterContext);
   const cards = usePostListStyle() === "cards";
@@ -98,6 +107,7 @@ export default function PostCard({
     ? engagement.likes
     : post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0);
   // Several files with a video among them are shown by MediaSlides.
+  const words = wordsOf(post);
   const images = post.slides ? [] : post.images ?? [];
   const first = images[0];
   const kind =
@@ -209,6 +219,8 @@ export default function PostCard({
         </span>
       </div>
 
+      {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another post" className="pl-16 pr-5 pt-[5px]" />}
+
       {covered && labelView.cover && (
         <LabelCover view={labelView.cover} labels={post.labels} onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />
       )}
@@ -245,21 +257,21 @@ export default function PostCard({
         <>
           {cwHidden ? (
             <CoveredText
-              text={post.text}
+              text={words.text}
               onReveal={warnings.reveal}
               className="px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] text-ink"
             />
-          ) : post.live?.html ? (
+          ) : words.html ? (
             // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
             <SpoilerBody
-              text={post.text}
-              html={post.live.html}
+              text={words.text}
+              html={words.html}
               className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
-          ) : post.text && (
+          ) : words.text && (
             <SpoilerBody
-              text={post.text}
-              links={post.live?.textLinks}
+              text={words.text}
+              links={words.textLinks}
               className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
           )}

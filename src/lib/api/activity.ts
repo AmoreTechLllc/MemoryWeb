@@ -26,6 +26,8 @@ export type LiveActivityItem = {
   people: ActivityPerson[];
   emoji: { name: string; url: string | null } | null;
   text: string | null;
+  /** What foldedNames reads: their post's mentions and whom it answers. */
+  place?: unknown;
   post: { uri: string; text: string | null } | null;
   statusUri: string | null;
   warning: string | null;
