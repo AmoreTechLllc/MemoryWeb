@@ -63,10 +63,10 @@ function players() {
   for (const element of [video, audio]) {
     const mine = () => state.item !== null && current() === element;
     const on = (names: string[], listener: () => void) => names.forEach((name) => element.addEventListener(name, () => { if (mine()) listener(); }));
-    // Muted, it leaves the lock screen and headphones to what is heard.
+    // Muted, it leaves the lock screen and headphones to what is heard, also when it had them.
     const claim = () => {
       claimPlayback(heard[element === video ? "video" : "audio"], { apart: true });
-      if (!element.muted) describe(state.item);
+      describe(element.muted ? null : state.item);
     };
     on(["play"], () => {
       set({ playing: true });
