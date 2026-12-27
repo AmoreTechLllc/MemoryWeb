@@ -59,7 +59,7 @@ export default function TabBar({
   // Settings, the composer and a conversation use the bottom of the screen themselves, in whichever tab they were opened.
   const [path, setPath] = useState("");
   const composing = path.startsWith("/compose/");
-  const routeHides = path.startsWith("/settings/") || path.startsWith("/thread/") || path.startsWith("/post/") || composing;
+  const routeHides = path.startsWith("/settings/") || /^\/(thread|post|activity\/post)\//.test(path) || composing;
 
   useEffect(() => {
     const syncRoute = () => {

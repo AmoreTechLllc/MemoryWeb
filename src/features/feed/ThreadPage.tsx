@@ -25,7 +25,7 @@ import { placeReplies, threadLayout, threadRows, type ThreadItem, type ThreadRow
 import { keepPlace, useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedErrorText } from "./useLiveFeed";
 import { commentCount, replyCount } from "../../lib/i18n/counts";
-import { go, goBack } from "../../lib/nav";
+import { go, goBack, goBackToOpener } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
 import { actorImageUrl, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useSavedPost } from "../../lib/savedPosts";
@@ -79,7 +79,7 @@ const composeReply = (id: string) => go(`/compose/?replyTo=${encodeURIComponent(
  * `onDeleted`: what happens once the person deletes the post; without it, the page goes back.
  * `onPage`: the thread has the screen to itself, so the field to answer stays at its bottom.
  */
-function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), onPage = false }: { post: Post; moreReplies?: MoreReplies; onDeleted?: () => void; onPage?: boolean }) {
+function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), onPage = false, continuation }: { post: Post; moreReplies?: MoreReplies; onDeleted?: () => void; onPage?: boolean; continuation?: string[] | null }) {
   const article = useRef<HTMLElement>(null);
   const post = useLinkPreview(given, article, THREAD_CONTEXT);
   // Opened directly, what would hide the post in a list covers it instead (Memory decides it for the thread).
@@ -105,7 +105,10 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
   const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
   const rows = useMemo(() => threadRows(given.thread, given), [given]);
   const [opened, setOpened] = useState<Record<string, boolean>>({});
-  const { items, parts, folds } = useMemo(() => threadLayout(rows, given, opened), [rows, given, opened]);
+  const { items, parts, folds, short } = useMemo(() => threadLayout(rows, { ...given, continuation }, opened), [rows, given, continuation, opened]);
+  // A branch that showed stays open when more answers join it: what is being read doesn't fold away.
+  const shown = short.filter((branch) => !(branch in opened));
+  if (shown.length) setOpened({ ...opened, ...Object.fromEntries(shown.map((branch) => [branch, true])) });
   const someFolded = folds.some((branch) => !opened[branch]);
   const [newSince] = useState(() => Date.now() - NEW_MS);
   const me = readApiSession()?.user;
@@ -330,7 +333,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
             <h2 className="min-w-0 truncate font-serif text-[20px] font-semibold tracking-[-0.015em]">{commentCount(post.replies)}</h2>
             <div className="flex shrink-0 items-center gap-2.5">
               {newReplies > 0 && <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-accent-ico"><Trans>{newReplies} new</Trans></span>}
-              {folds.length > 0 && <button type="button" onClick={() => setOpened(Object.fromEntries(folds.map((branch) => [branch, someFolded])))} className={`${PILL} h-8 px-[13px] text-[13px]`}>{someFolded ? t`Expand all` : t`Collapse all`}</button>}
+              {folds.length > 0 && <button type="button" onClick={() => setOpened((now) => ({ ...now, ...Object.fromEntries(folds.map((branch) => [branch, someFolded])) }))} className={`${PILL} h-8 px-[13px] text-[13px]`}>{someFolded ? t`Expand all` : t`Collapse all`}</button>}
             </div>
           </div>
           {summariesEnabled && post.summary && (
@@ -345,8 +348,8 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
             {items.map((item, i) => {
               if (item.kind === "fold") return <BranchFold key={`fold:${item.branch}`} {...item} news={item.answers.filter(isNew).length} onToggle={() => setOpened((now) => ({ ...now, [item.branch]: !item.open }))} />;
               if (item.kind === "join") return (
-                <div key={`join:${item.branch}`} className="pb-2.5 pl-[55px] pr-3 pt-1">
-                  <button type="button" onClick={() => (onPage ? setJoined(item.branch) : composeReply(item.branch))} className={`${PILL} h-[30px] max-w-full gap-1.5 px-[11px] text-[12.5px]`}>
+                <div key={`join:${item.to}`} className="pb-2.5 pl-[55px] pr-3 pt-1">
+                  <button type="button" onClick={() => (onPage ? setJoined(item.to) : composeReply(item.to))} className={`${PILL} h-[30px] max-w-full gap-1.5 px-[11px] text-[12.5px]`}>
                     <Icon name="chat-teardrop-text" size={13} className="shrink-0" />
                     <span className="truncate"><Trans>Reply in {item.who}’s branch</Trans></span>
                   </button>
@@ -556,6 +559,8 @@ type LiveThreadState = {
   status: "loading" | "ready" | "error" | "signed-out";
   root: Post | null;
   replies: Reply[];
+  /** The replies in which the post's author goes on, as the last first page named them; null while that isn't known. */
+  continuation: string[] | null;
   replyCount: number;
   cursor: string | null;
   pages: number;
@@ -567,6 +572,8 @@ type LiveThreadState = {
   /** Which request moreError came from, so Try again repeats that one: a first-page read, or older replies. */
   moreErrorFrom?: "refresh" | "more";
 };
+
+const rootOf = ({ root, continuation }: LiveThreadState) => root && { ...root, continuation };
 
 function mergeReplies(first: Reply[], rest: Reply[]) {
   const seen = new Set(first.map((reply) => reply.id));
@@ -584,11 +591,13 @@ function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThread
   // A fresh page with no cursor is the whole thread: it replaces what was loaded, so deleted replies go.
   const reachesLoaded = Boolean(page.nextCursor) && page.replies.some((reply) => loaded.has(reply.id));
   const keepOlder = state.pages > 1 && reachesLoaded;
+  const root = page.root ?? state.root;
   return {
     ...state,
     status: "ready",
-    root: page.root ?? state.root,
-    replies: placeReplies(mergeReplies([...page.replies, ...page.parents], keepOlder ? state.replies : []), [], "after", page.root ?? state.root),
+    root,
+    replies: placeReplies(mergeReplies([...page.replies, ...page.parents], keepOlder ? state.replies : []), [], "after", root && { ...root, continuation: page.continuation }),
+    continuation: page.continuation,
     replyCount: Math.max(page.replyCount, state.pages > 0 ? 0 : state.replyCount),
     cursor: keepOlder ? state.cursor : page.nextCursor,
     pages: keepOlder ? state.pages : 1,
@@ -609,6 +618,7 @@ function withLatest(state: LiveThreadState, page: ThreadPageData): LiveThreadSta
     ...state,
     root: page.root ?? state.root,
     replyCount: Math.max(page.replyCount, state.replies.length),
+    continuation: page.continuation ?? state.continuation,
     replies: state.replies.map((reply) => latest.get(reply.id) ?? reply),
   };
 }
@@ -620,7 +630,7 @@ function threadError(state: LiveThreadState, error: unknown, from: "refresh" | "
 
 function initialThreadState(uri: string): LiveThreadState {
   const cached = rememberedPost(uri);
-  return { status: "loading", root: cached ?? null, replies: [], replyCount: cached?.replies ?? 0, cursor: null, pages: 0, refreshing: false, loadingMore: false };
+  return { status: "loading", root: cached ?? null, replies: [], continuation: null, replyCount: cached?.replies ?? 0, cursor: null, pages: 0, refreshing: false, loadingMore: false };
 }
 
 function ThreadNotice({ title, detail, action }: { title: string; detail: string; action?: { label: string; onClick: () => void } }) {
@@ -685,7 +695,7 @@ function useLiveThread(uri: string, accountId: number | null) {
         // An older answer goes under what it answers, which can be above what is read.
         keepPlace(listOf.current?.current ?? null, () => setState((current) => current.cursor !== cursor ? { ...current, loadingMore: false } : {
           ...current,
-          replies: placeReplies(mergeReplies(current.replies, [...page.replies, ...page.parents]), current.replies, "after", current.root),
+          replies: placeReplies(mergeReplies(current.replies, [...page.replies, ...page.parents]), current.replies, "after", rootOf(current)),
           cursor: page.nextCursor,
           pages: current.pages + 1,
           loadingMore: false,
@@ -744,7 +754,7 @@ function useLiveThread(uri: string, accountId: number | null) {
           parents.push(up);
         }
       }
-      return placeReplies([...rows, ...newer.filter((reply) => !rows.some((row) => row.id === reply.id)), ...parents], rows, "before", state.root);
+      return placeReplies([...rows, ...newer.filter((reply) => !rows.some((row) => row.id === reply.id)), ...parents], rows, "before", rootOf(state));
     },
     // The API asked the origin server for this thread: look again to show what came back.
     soonMs: state.refreshing ? ORIGIN_REFRESH_DELAY_MS : undefined,
@@ -759,7 +769,7 @@ function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
   const thread = useLiveThread(uri, accountId);
   return (
     <Screen ownHeader contentClassName={PAGE} onPullRefresh={thread.refresh} onReachEnd={thread.loadMore}>
-      <PageHeader title={t`Conversation`} />
+      <PageHeader title={t`Conversation`} onBack={goBackToOpener} />
       <LiveThreadBody thread={thread} onPage />
     </Screen>
   );
@@ -787,6 +797,7 @@ function LiveThreadBody({ thread, onDeleted, onPage }: { thread: ReturnType<type
           post={{ ...root, thread: replies, replies: Math.max(state.replyCount, replies.length) }}
           onDeleted={onDeleted}
           onPage={onPage}
+          continuation={state.continuation}
           moreReplies={{
             list,
             hasMore: Boolean(state.cursor),
@@ -849,7 +860,7 @@ export default function ThreadPage({ f7route }: ThreadPageProps) {
       <LiveThread key={`${accountId}:${uri}`} uri={uri} accountId={accountId} />
     ) : (
       <Screen ownHeader contentClassName={PAGE}>
-        <PageHeader title={t`Conversation`} />
+        <PageHeader title={t`Conversation`} onBack={goBackToOpener} />
         <SignedOut />
       </Screen>
     );
@@ -859,7 +870,7 @@ export default function ThreadPage({ f7route }: ThreadPageProps) {
 
   return (
     <Screen ownHeader contentClassName={PAGE}>
-      <PageHeader title={t`Conversation`} />
+      <PageHeader title={t`Conversation`} onBack={goBackToOpener} />
       {post ? (
         <ThreadBody key={post.id} post={post} onPage />
       ) : (

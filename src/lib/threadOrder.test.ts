@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import type { Post, Reply } from "./api/types";
-import { placeReplies, threadLayout, threadRows } from "./threadOrder";
+import { continuation, placeReplies, threadLayout, threadRows } from "./threadOrder";
 
 /** "b<a@3" is b, answering a, written at minute 3. */
 const reply = (said: string): Reply => {
@@ -75,18 +75,29 @@ describe("the author's own thread", () => {
 
   const layout = (said: string, opened?: Record<string, boolean>) => {
     const { items, ...rest } = threadLayout(threadRows(placeReplies(list(said), [], "after", post), post), post, opened);
-    const drawn = items.map((item) => item.kind === "reply" ? `${item.row.nested ? ">" : ""}${item.row.reply.id}${item.part ? `:${item.part}` : ""}${item.folded ? "-" : ""}` : `${item.kind}(${item.branch})`);
+    const drawn = items.map((item) => item.kind === "reply" ? `${item.row.nested ? ">" : ""}${item.row.reply.id}${item.part ? `:${item.part}` : ""}${item.folded ? "-" : ""}` : `${item.kind}(${item.kind === "fold" ? item.branch : item.to})`);
     return { drawn: drawn.join(" "), ...rest };
   };
 
   it("numbers its parts, and folds a branch with more than three answers", () => {
     const long = "me1<root@1 me2<me1@2 a<root@3 b<a@4 c<b@5 d<a@6 e<a@7 f<root@2 g<f@3";
-    expect(layout(long)).toEqual({ drawn: "me1:2 me2:3 a fold(a) >b- >c- >d- >e- f >g join(f)", parts: 3, folds: ["a"] });
+    expect(layout(long)).toEqual({ drawn: "me1:2 me2:3 a fold(a) >b- >c- >d- >e- f >g join(f)", parts: 3, folds: ["a"], short: ["f"] });
     expect(layout(long, { a: true }).drawn).toBe("me1:2 me2:3 a fold(a) >b >c >d >e join(a) f >g join(f)");
   });
 
   it("joins the last part's branch with answers to any part", () => {
-    expect(layout("me1<root@1 me2<me1@2 x<me1@3")).toEqual({ drawn: "me1:2 me2:3 >x join(me2)", parts: 3, folds: [] });
-    expect(layout("")).toEqual({ drawn: "", parts: 0, folds: [] });
+    expect(layout("me1<root@1 me2<me1@2 x<me1@3")).toEqual({ drawn: "me1:2 me2:3 >x join(me2)", parts: 3, folds: [], short: ["me1"] });
+    expect(layout("")).toEqual({ drawn: "", parts: 0, folds: [], short: [] });
+  });
+
+  it("goes by what Memory says the parts are, where it does", () => {
+    const said = { ...post, continuation: ["me1", "me2", "me3"] };
+    // The late comment isn't a part; the second part is hidden from the viewer.
+    const rows = threadRows(placeReplies(list("me9<root@90 me3<me2@3 me1<root@1"), [], "after", said), said);
+    expect(ids(rows.map(({ reply }) => reply))).toBe("me1 me3 me9");
+    const { items, parts } = threadLayout(rows, said);
+    expect(items.map((item) => item.kind === "reply" && item.part)).toEqual([2, 4, undefined]);
+    expect(parts).toBe(4);
+    expect(continuation(list("me9<root@90"), { ...post, continuation: null })).toEqual([]);
   });
 });

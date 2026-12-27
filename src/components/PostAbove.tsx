@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { fetchThreadPage, rememberedPost } from "../lib/api/feed";
 import type { Post } from "../lib/api/types";
 import { matchedKeywordFilter } from "../lib/keywordFilters";
-import { blursAuthor } from "../lib/moderationView";
+import { blursAuthor, withoutSpoilers } from "../lib/moderationView";
 import { openPost } from "../lib/nav";
 import { lookData } from "../lib/quickLook";
 import { wordsOf } from "../lib/replyContext";
@@ -25,7 +25,7 @@ export default function PostAbove({ uri, context }: { uri: string; context: stri
     return () => stop.abort();
   }, [uri, known]);
   if (!post || matchedKeywordFilter(post, context)?.action === "drop") return null;
-  const words = plain(post, context) ? wordsOf(post).text : "";
+  const words = plain(post, context) ? withoutSpoilers(wordsOf(post).text) : "";
   return (
     <button type="button" onClick={() => openPost(post)} data-look={lookData({ kind: "post", uri })} className="relative flex w-full items-start gap-2.5 bg-surface px-5 pb-1 pt-4 text-left transition-opacity active:opacity-60">
       <span className="flex w-10 shrink-0 justify-center self-stretch">

@@ -26,10 +26,15 @@ function topOf(reply: Reply, byId: ReadonlyMap<string, Reply>): Reply {
 const timeOf = (reply: Reply) => Date.parse(reply.post?.live?.createdAt ?? "") || 0;
 const idsOf = (replies: Reply[]) => new Map(replies.flatMap((reply) => (reply.id ? [[reply.id, reply] as const] : [])));
 
-type Root = Pick<Post, "id" | "author">;
+/** `continuation`: the replies in which its author goes on, as Memory names them, or null while that can't be known. */
+type Root = Pick<Post, "id" | "author"> & { continuation?: string[] | null };
 
 /** The parts of a thread the author wrote after its first post: their own answer to it, their answer to that, and so on. */
 export function continuation<T extends Reply>(replies: T[], root: Root): T[] {
+  if (root.continuation !== undefined) {
+    const byId = idsOf(replies) as Map<string, T>;
+    return (root.continuation ?? []).flatMap((id) => byId.get(id) ?? []);
+  }
   const parts: T[] = [];
   const passed = new Set<string>([root.id]);
   if (!root.author.id) return parts;
@@ -63,10 +68,12 @@ export function placeReplies<T extends Reply>(replies: T[], shown: Reply[] = [],
   for (const list of answers.values()) list.sort((a, b) => timeOf(b) - timeOf(a));
   const listed = [...branches].filter(([, branch]) => branch.place !== Infinity).sort(([, a], [, b]) => a.place - b.place);
   const added = [...branches].filter(([, branch]) => branch.place === Infinity).sort(([, a], [, b]) => b.latest - a.latest);
-  const parts = root ? continuation(all, root) : [];
-  const inOnePiece = new Set(parts);
   const ordered = (others === "before" ? [...added, ...listed] : [...listed, ...added]).map(([top]) => top);
-  return (parts[0] && ordered.includes(parts[0]) ? [parts[0], ...ordered.filter((top) => top !== parts[0])] : ordered).flatMap((top) => {
+  const said = root ? continuation(all, root) : [];
+  const parts = said[0] && ordered.includes(said[0]) ? said : [];
+  const inOnePiece = new Set(parts);
+  // A part whose own part above is hidden would start a branch by itself.
+  return [...parts.slice(0, 1), ...ordered.filter((top) => !inOnePiece.has(top))].flatMap((top) => {
     const own = top === parts[0] ? parts : [];
     const branch: T[] = [...own];
     // Each list is newest first, so the oldest answer comes off the end first.
@@ -124,16 +131,21 @@ const MOST_OPEN = 3;
 export type ThreadItem =
   /** `part`: which part of the author's own thread this is, the post itself being 1. Folded away, only its place is drawn. */
   | { kind: "reply"; row: ThreadRow; part?: number; folded: boolean }
-  /** Stands before the answers of a long branch, to open and close it. */
+  /** Stands before the answers of a long branch, to open and close it. A branch goes by the reply it starts with. */
   | { kind: "fold"; branch: string; answers: Reply[]; open: boolean }
   /** Ends a branch whose answers show: the way to join it. */
-  | { kind: "join"; branch: string; who: string };
+  | { kind: "join"; to: string; who: string };
 
-/** The page's rows with long branches folded, unless `opened` says otherwise. Every row stays in it, in the same order. */
-export function threadLayout(rows: ThreadRow[], root: Root, opened: Readonly<Record<string, boolean>> = {}): { items: ThreadItem[]; parts: number; folds: string[] } {
-  const own = new Map(continuation(rows.map(({ reply }) => reply), root).map((reply, index) => [reply, index + 2]));
+/**
+ * The page's rows with long branches folded, unless `opened` says otherwise. Every row stays in it, in the same order.
+ * `short`: the branches that show without a fold; they are to stay open when they grow under a reader.
+ */
+export function threadLayout(rows: ThreadRow[], root: Root, opened: Readonly<Record<string, boolean>> = {}): { items: ThreadItem[]; parts: number; folds: string[]; short: string[] } {
+  const parts = continuation(rows.map(({ reply }) => reply), root);
+  const own = new Map(parts.map((reply, index) => [reply, (root.continuation ? root.continuation.indexOf(reply.id!) : index) + 2]));
   const items: ThreadItem[] = [];
   const folds: string[] = [];
+  const short: string[] = [];
   for (let start = 0; start < rows.length;) {
     let end = start + 1;
     while (end < rows.length && rows[end]!.nested) end++;
@@ -146,16 +158,17 @@ export function threadLayout(rows: ThreadRow[], root: Root, opened: Readonly<Rec
     }
     const last = rows[heads - 1]!.reply;
     const answers = rows.slice(heads, end);
-    const branch = last.id;
+    const branch = rows[start]!.reply.id;
     const long = branch !== undefined && answers.length > MOST_OPEN;
     const open = !long || opened[branch] === true;
     if (long) {
       folds.push(branch);
       items.push({ kind: "fold", branch, answers: answers.map(({ reply }) => reply), open });
     }
+    else if (branch && answers.length) short.push(branch);
     for (const row of answers) items.push({ kind: "reply", row, folded: !open });
-    if (branch && answers.length && open) items.push({ kind: "join", branch, who: last.who });
+    if (last.id && answers.length && open) items.push({ kind: "join", to: last.id, who: last.who });
     start = end;
   }
-  return { items, parts: own.size && own.size + 1, folds };
+  return { items, parts: own.size && (root.continuation?.length ?? own.size) + 1, folds, short };
 }

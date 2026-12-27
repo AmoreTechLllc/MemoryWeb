@@ -607,6 +607,8 @@ export type ThreadPage = {
   replies: Reply[];
   /** Older replies that these answer; they come again with their own page. */
   parents: Reply[];
+  /** The replies in which the post's author goes on, in order; null on later pages and when Memory can't say. */
+  continuation: string[] | null;
   replyCount: number;
   nextCursor: string | null;
 };
@@ -652,7 +654,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   const postsIn = (items: unknown) => (Array.isArray(items) ? items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri) : []);
   const replies = postsIn(result?.items);
   const parents = postsIn(result?.parents);
-  if (askedIn === rememberedGeneration) remember([...parents, ...replies]);
+  if (askedIn === rememberedGeneration) remember([...(root && !cached ? [root] : []), ...parents, ...replies]);
   const replyCount = Math.max(count(result?.replyCount), root?.replies ?? 0);
   return {
     root: root ? { ...root, replies: replyCount } : null,
@@ -660,6 +662,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
     refreshing: !rawRoot || str(rawRoot.source) === "atproto" || rawRoot.authorId == null || replyCount > 0,
     replies: replies.map(toReply),
     parents: parents.map(toReply),
+    continuation: Array.isArray(result?.continuation) ? result.continuation.filter((uri): uri is string => typeof uri === "string") : null,
     replyCount,
     nextCursor: result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null,
   };
