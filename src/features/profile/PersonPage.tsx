@@ -15,7 +15,7 @@ import { go, goBack, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { useSettingEnabled } from "../../lib/settings";
 import { useSignedInUserId } from "../../lib/api/session";
-import { MemoryApiRequestError } from "../../lib/api/client";
+import { MemoryApiRequestError, RIGHT_MISSING } from "../../lib/api/client";
 import { BlockReachChoice } from "../../components/BlockReachChoice";
 import type { BlockReach } from "../../lib/blockReach";
 import {
@@ -324,8 +324,9 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         await followAccount(profile.id, [profile.uri, profile.did]);
         markFeedsStale();
       }
-    } catch {
-      showNotice(profile.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
+    } catch (error) {
+      if (error instanceof MemoryApiRequestError && error.code === RIGHT_MISSING) showNotice(error.message);
+      else showNotice(profile.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
     } finally {
       setBusy(false);
     }
