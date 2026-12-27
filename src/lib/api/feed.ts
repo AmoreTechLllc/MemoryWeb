@@ -374,8 +374,8 @@ export function toPost(input: unknown): Post | null {
     previewUrl,
     thread: [],
     reactions: likes > 0 ? [["❤️", likes]] : [],
-    // A reply's thread count is its root's, so only a post that starts a thread shows it.
-    replies: isReply ? 0 : count(item.threadReplyCount),
+    // What opening the post lists. An older Memory only gives the thread's count, which for a reply is its root's.
+    replies: typeof item.replyCount === "number" ? count(item.replyCount) : isReply ? 0 : count(item.threadReplyCount),
     live: {
       uri,
       source,
