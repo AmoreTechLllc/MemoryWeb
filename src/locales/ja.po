@@ -750,7 +750,7 @@ msgstr "アクティビティはLivePulseが公開するまでデバイスに残
 
 #: src/features/activity/ActivityPage.tsx
 msgid "Activity."
-msgstr "アクティビティ。"
+msgstr "通知。"
 
 #: src/lib/api/feed.ts
 msgid "ActivityPub posts, newest first"
@@ -1631,6 +1631,7 @@ msgstr "チャットの準備ができていません。"
 msgid "Chat."
 msgstr "チャット。"
 
+#: src/features/feed/ThreadPage.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Check again"
 msgstr "もう一度確認"
@@ -1763,8 +1764,8 @@ msgstr "クリップ"
 msgid "Clips feed"
 msgstr "クリップのフィード"
 
-#: src/components/LinkReaderSheet.tsx
 #: src/components/ProfileLinks.tsx
+#: src/components/QuickSheet.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Close"
@@ -1802,10 +1803,6 @@ msgstr "投稿を閉じる"
 #: src/features/composer/ComposePage.tsx
 msgid "Close post settings"
 msgstr "投稿の設定を閉じる"
-
-#: src/components/LinkReaderSheet.tsx
-msgid "Close reader"
-msgstr "リーダーを閉じる"
 
 #: src/features/feed/StoryViewer.tsx
 msgid "Close story"
@@ -1954,6 +1951,7 @@ msgstr "アラートを変更できませんでした。もう一度お試しく
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Couldn’t follow. Try again."
 msgstr "フォローできませんでした。もう一度お試しください。"
 
@@ -1980,6 +1978,7 @@ msgstr "{first}さんのブロックを解除できませんでした。もう�
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Couldn’t unfollow. Try again."
 msgstr "フォローを解除できませんでした。もう一度お試しください。"
 
@@ -2674,6 +2673,7 @@ msgid "Follower approval is saved now and switches on in a later update."
 msgstr "フォロワーの承認設定は保存され、今後のアップデートで有効になります。"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "followers"
 msgstr "フォロワー"
@@ -2683,6 +2683,7 @@ msgid "Followers"
 msgstr "フォロワー"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "following"
 msgstr "フォロー中"
@@ -3256,6 +3257,10 @@ msgstr "この投稿の言語"
 msgid "Latest"
 msgstr "最新"
 
+#: src/features/profile/ProfileLook.tsx
+msgid "Latest posts"
+msgstr "最近の投稿"
+
 #. placeholder {0}: entry.latest
 #: src/features/more/MorePages.tsx
 msgid "Latest: {0}"
@@ -3517,11 +3522,13 @@ msgstr "投稿を読み込み中…"
 
 #: src/features/feed/HomePage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading posts…"
 msgstr "投稿を読み込み中…"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Loading profile…"
 msgstr "プロフィールを読み込み中…"
 
@@ -3576,6 +3583,7 @@ msgid "locked"
 msgstr "ロック中"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Locked account"
 msgstr "鍵アカウント"
 
@@ -3673,7 +3681,7 @@ msgstr "手動"
 
 #: src/features/activity/ActivityPage.tsx
 msgid "Mark all read"
-msgstr "すべて既読にする"
+msgstr "すべて既読"
 
 #: src/features/more/MorePages.tsx
 msgid "Mark as read when opened"
@@ -3736,8 +3744,8 @@ msgid "Memory couldn't start your session. Please sign in again."
 msgstr "Memoryがセッションを開始できませんでした。もう一度サインインしてください。"
 
 #: src/features/feed/ThreadPage.tsx
-msgid "Memory is fetching it from its server. Pull down in a moment to check again."
-msgstr "Memoryが相手のサーバーから取得しています。しばらくしてから下に引いて再確認してください。"
+msgid "Memory is fetching it from its server. Check again in a moment."
+msgstr "Memoryがサーバーから取得しています。しばらくしてからもう一度確認してください。"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Memory needs your Pod's Chat permission. Open your Pod's Settings, go to Apps, and allow Chat for Memory."
@@ -4161,6 +4169,7 @@ msgstr "今週の投稿はありません"
 msgid "No posts yet"
 msgstr "投稿はまだありません"
 
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "No posts yet."
 msgstr "投稿はまだありません。"
@@ -4465,6 +4474,10 @@ msgstr "少々お待ちください。"
 msgid "Only approved followers see {first}’s posts"
 msgstr "{first}さんの投稿は、承認されたフォロワーだけが見られます"
 
+#: src/features/profile/ProfileLook.tsx
+msgid "Only approved followers see their posts."
+msgstr "投稿を見られるのは、承認されたフォロワーだけです。"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Only people on Bluesky can be in a Bluesky group. People on the fediverse get encrypted Chat instead."
 msgstr "Blueskyグループに参加できるのはBlueskyの利用者だけです。Fediverseの人とは暗号化チャットを使います。"
@@ -4575,6 +4588,7 @@ msgstr "元のページを開く"
 msgid "Open panel"
 msgstr "パネルを開く"
 
+#: src/components/QuickLook.tsx
 #: src/features/feed/StoryViewer.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/features/search/SearchPage.tsx
@@ -4587,6 +4601,10 @@ msgstr "投稿を開く"
 #: src/features/profile/ProfilePage.tsx
 msgid "Open post by {0}"
 msgstr "{0}さんの投稿を開く"
+
+#: src/components/QuickLook.tsx
+msgid "Open profile"
+msgstr "プロフィールを開く"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Open Settings"
@@ -4695,6 +4713,10 @@ msgstr "Paperチャットのリカバリーフレーズ"
 #: src/features/more/MorePages.tsx
 msgid "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
 msgstr "Paperはドメイン側からの相互リンクを確認します。信頼済みのソースは、ホストしているアカウントを保証できます。"
+
+#: src/components/LinkReaderSheet.tsx
+msgid "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
+msgstr "Paperはこのアドレスを確認できませんでした。安全でないか、存在しない可能性があります。信頼できる場合だけ開いてください。"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper couldn't reach your Pod, so these are the filters on this device."
@@ -5031,6 +5053,11 @@ msgstr "人気の投稿"
 msgid "Post"
 msgstr "投稿"
 
+#: src/components/QuickLook.tsx
+msgctxt "A post, as a heading"
+msgid "Post"
+msgstr "投稿"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Post anyway"
 msgstr "このまま投稿"
@@ -5092,6 +5119,7 @@ msgid "Posting"
 msgstr "投稿中"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "posts"
 msgstr "投稿"
@@ -5164,6 +5192,7 @@ msgid "Private note saved"
 msgstr "非公開メモを保存しました"
 
 #: src/components/Drawer.tsx
+#: src/components/QuickLook.tsx
 #: src/components/TabBar.tsx
 #: src/features/link/LinkPage.tsx
 #: src/features/profile/PersonPage.tsx
@@ -5218,6 +5247,10 @@ msgstr "公開"
 #: src/features/more/NotificationSettings.tsx
 msgid "Push notifications"
 msgstr "プッシュ通知"
+
+#: src/components/PostMenu.tsx
+msgid "Quick look"
+msgstr "クイックルック"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Quiet"
@@ -5515,6 +5548,10 @@ msgstr "承認待ち"
 #: src/features/profile/PersonPage.tsx
 msgid "Request sent. {first} approves followers by hand."
 msgstr "リクエストを送りました。{first}さんがフォロワーを手動で承認します。"
+
+#: src/features/profile/ProfileLook.tsx
+msgid "Request sent. They approve followers by hand."
+msgstr "リクエストを送信しました。このアカウントはフォロワーを手動で承認しています。"
 
 #: src/components/LinkAuthors.tsx
 msgid "Request to follow"
@@ -6004,6 +6041,7 @@ msgid "Sign in to read this thread."
 msgstr "このスレッドを読むにはサインインしてください。"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Sign in to see this profile."
 msgstr "このプロフィールを見るにはサインインしてください。"
 
@@ -6691,6 +6729,14 @@ msgstr "文字起こしを開けませんでした。もう一度お試しくだ
 msgid "Their posts and replies are hidden from you. They aren’t told."
 msgstr "この人の投稿と返信は表示されません。相手に通知されることはありません。"
 
+#: src/features/profile/ProfileLook.tsx
+msgid "Their posts couldn’t be loaded."
+msgstr "投稿を読み込めませんでした。"
+
+#: src/features/profile/ProfileLook.tsx
+msgid "Their posts couldn’t be loaded. Try again in a moment."
+msgstr "投稿を読み込めませんでした。しばらくしてからもう一度お試しください。"
+
 #: src/features/profile/PersonPage.tsx
 msgid "Their replies to other people as well"
 msgstr "ほかの人への返信も含む"
@@ -6764,6 +6810,10 @@ msgstr "この説明文にはネタバレが含まれています。読むには
 #: src/features/clips/LiveClips.tsx
 msgid "This clip has no link to share"
 msgstr "このクリップには共有できるリンクがありません"
+
+#: src/components/QuickLook.tsx
+msgid "This couldn’t be shown."
+msgstr "表示できませんでした。"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
@@ -6909,8 +6959,12 @@ msgid "This post matches “{0}”, which you set to hide."
 msgstr "この投稿は、非表示に設定した「{0}」に一致しています。"
 
 #: src/components/LinkReaderSheet.tsx
-msgid "This preview uses the link details attached to the post. Open the original site to read the full article."
-msgstr "このプレビューは投稿に付いたリンク情報を使っています。全文を読むには元のサイトを開いてください。"
+msgid "This preview uses the page’s own title and description. Open the original site to read the full article."
+msgstr "このプレビューは、ページ自体のタイトルと説明を使っています。記事の全文は元のサイトで読めます。"
+
+#: src/features/profile/ProfileLook.tsx
+msgid "This profile couldn’t be loaded."
+msgstr "プロフィールを読み込めませんでした。"
 
 #: src/features/profile/PersonPage.tsx
 msgid "This profile couldn’t be loaded. Try again in a moment."
@@ -7591,6 +7645,10 @@ msgstr "新しいフォロワーは手動で承認します。承認するまで
 #: src/features/profile/PersonPage.tsx
 msgid "You blocked {first}"
 msgstr "{first}さんをブロックしています"
+
+#: src/features/profile/ProfileLook.tsx
+msgid "You blocked this account."
+msgstr "このアカウントをブロックしています。"
 
 #: src/features/composer/CaptionsSheet.tsx
 msgid "You can close this and keep writing."

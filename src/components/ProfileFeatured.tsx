@@ -7,6 +7,7 @@ import { cssImage } from "../lib/cssImage";
 import { matchedKeywordFilter } from "../lib/keywordFilters";
 import { moderationView, withoutSpoilers } from "../lib/moderationView";
 import { openPost, openTag } from "../lib/nav";
+import { lookData, postLook } from "../lib/quickLook";
 import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
 import { lineOf } from "../lib/replyContext";
@@ -87,7 +88,7 @@ export function PinnedPosts({ posts }: { posts: Post[] }) {
       {pins.length <= 3 ? (
         <div className="flex flex-col gap-px border-y border-rule bg-rule">
           {pins.map(({ post, label, title, meta, image, hidden }) => (
-            <button key={post.id} type="button" onClick={() => openPost(post)} className="flex w-full items-center gap-3.5 bg-surface px-5 py-4 text-left">
+            <button key={post.id} type="button" onClick={() => openPost(post)} data-look={lookData(postLook(post))} className="flex w-full items-center gap-3.5 bg-surface px-5 py-4 text-left">
               <span className="min-w-0 flex-1">
                 <Label text={label} />
                 <span className="mt-1.5 block break-words font-serif text-[18px] font-semibold leading-[1.28] tracking-[-0.015em] text-ink">{title}</span>
@@ -100,7 +101,7 @@ export function PinnedPosts({ posts }: { posts: Post[] }) {
       ) : (
         <div className="flex gap-3 overflow-x-auto px-5 pb-1 scrollbar-none">
           {pins.map(({ post, label, title, meta, image, hidden }) => (
-            <button key={post.id} type="button" onClick={() => openPost(post)} className="flex w-[196px] flex-none flex-col overflow-hidden rounded-[14px] border border-rule bg-surface text-left">
+            <button key={post.id} type="button" onClick={() => openPost(post)} data-look={lookData(postLook(post))} className="flex w-[196px] flex-none flex-col overflow-hidden rounded-[14px] border border-rule bg-surface text-left">
               {(image || hidden) && <span className="grid h-[118px] w-full flex-none place-items-center bg-chip bg-cover bg-center text-ink2" style={{ backgroundImage: cssImage(image ?? undefined) }}>{hidden && <Icon name="eye-slash" size={20} />}</span>}
               <span className="flex w-full flex-1 flex-col gap-1.5 px-3.5 pb-3.5 pt-3">
                 <Label text={label} />

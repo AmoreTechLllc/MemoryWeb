@@ -1631,6 +1631,7 @@ msgstr "O chat ainda não está pronto."
 msgid "Chat."
 msgstr "Chat."
 
+#: src/features/feed/ThreadPage.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Check again"
 msgstr "Verificar de novo"
@@ -1763,8 +1764,8 @@ msgstr "Clips"
 msgid "Clips feed"
 msgstr "Feed de clips"
 
-#: src/components/LinkReaderSheet.tsx
 #: src/components/ProfileLinks.tsx
+#: src/components/QuickSheet.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Close"
@@ -1802,10 +1803,6 @@ msgstr "Fechar post"
 #: src/features/composer/ComposePage.tsx
 msgid "Close post settings"
 msgstr "Fechar configurações do post"
-
-#: src/components/LinkReaderSheet.tsx
-msgid "Close reader"
-msgstr "Fechar leitor"
 
 #: src/features/feed/StoryViewer.tsx
 msgid "Close story"
@@ -1954,6 +1951,7 @@ msgstr "Não foi possível mudar os alertas. Tente de novo."
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Couldn’t follow. Try again."
 msgstr "Não foi possível seguir. Tente de novo."
 
@@ -1980,6 +1978,7 @@ msgstr "Não foi possível desbloquear {first}. Tente de novo."
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Couldn’t unfollow. Try again."
 msgstr "Não foi possível deixar de seguir. Tente de novo."
 
@@ -2674,6 +2673,7 @@ msgid "Follower approval is saved now and switches on in a later update."
 msgstr "A aprovação de seguidores já fica salva e começa a funcionar em uma atualização futura."
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "followers"
 msgstr "seguidores"
@@ -2683,6 +2683,7 @@ msgid "Followers"
 msgstr "Seguidores"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "following"
 msgstr "seguindo"
@@ -3256,6 +3257,10 @@ msgstr "Idioma deste post"
 msgid "Latest"
 msgstr "Mais recentes"
 
+#: src/features/profile/ProfileLook.tsx
+msgid "Latest posts"
+msgstr "Posts recentes"
+
 #. placeholder {0}: entry.latest
 #: src/features/more/MorePages.tsx
 msgid "Latest: {0}"
@@ -3517,11 +3522,13 @@ msgstr "Carregando post…"
 
 #: src/features/feed/HomePage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading posts…"
 msgstr "Carregando posts…"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Loading profile…"
 msgstr "Carregando perfil…"
 
@@ -3576,6 +3583,7 @@ msgid "locked"
 msgstr "trancado"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Locked account"
 msgstr "Conta trancada"
 
@@ -3736,8 +3744,8 @@ msgid "Memory couldn't start your session. Please sign in again."
 msgstr "O Memory não conseguiu iniciar sua sessão. Entre de novo."
 
 #: src/features/feed/ThreadPage.tsx
-msgid "Memory is fetching it from its server. Pull down in a moment to check again."
-msgstr "O Memory está buscando no servidor de origem. Puxe para baixo daqui a pouco para verificar de novo."
+msgid "Memory is fetching it from its server. Check again in a moment."
+msgstr "O Memory está buscando o post no servidor dele. Verifique de novo daqui a pouco."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Memory needs your Pod's Chat permission. Open your Pod's Settings, go to Apps, and allow Chat for Memory."
@@ -4161,6 +4169,7 @@ msgstr "Nenhum post esta semana"
 msgid "No posts yet"
 msgstr "Ainda não há posts"
 
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "No posts yet."
 msgstr "Ainda não há posts."
@@ -4465,6 +4474,10 @@ msgstr "Um momento."
 msgid "Only approved followers see {first}’s posts"
 msgstr "Só seguidores aprovados veem os posts de {first}"
 
+#: src/features/profile/ProfileLook.tsx
+msgid "Only approved followers see their posts."
+msgstr "Só seguidores aprovados veem os posts desta conta."
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Only people on Bluesky can be in a Bluesky group. People on the fediverse get encrypted Chat instead."
 msgstr "Só pessoas no Bluesky podem participar de um grupo do Bluesky. Pessoas no fediverso usam o Chat criptografado."
@@ -4575,6 +4588,7 @@ msgstr "Abrir original"
 msgid "Open panel"
 msgstr "Abrir painel"
 
+#: src/components/QuickLook.tsx
 #: src/features/feed/StoryViewer.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/features/search/SearchPage.tsx
@@ -4587,6 +4601,10 @@ msgstr "Abrir post"
 #: src/features/profile/ProfilePage.tsx
 msgid "Open post by {0}"
 msgstr "Abrir post de {0}"
+
+#: src/components/QuickLook.tsx
+msgid "Open profile"
+msgstr "Abrir perfil"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Open Settings"
@@ -4695,6 +4713,10 @@ msgstr "Frase de recuperação do Chat do Paper"
 #: src/features/more/MorePages.tsx
 msgid "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
 msgstr "O Paper procura um link de volta no próprio domínio. Fontes confiáveis podem atestar as contas que hospedam."
+
+#: src/components/LinkReaderSheet.tsx
+msgid "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
+msgstr "O Paper não conseguiu verificar este endereço. Ele pode não ser seguro ou não existir, então abra só se confiar nele."
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper couldn't reach your Pod, so these are the filters on this device."
@@ -5031,6 +5053,11 @@ msgstr "Posts populares"
 msgid "Post"
 msgstr "Publicar"
 
+#: src/components/QuickLook.tsx
+msgctxt "A post, as a heading"
+msgid "Post"
+msgstr "Post"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Post anyway"
 msgstr "Publicar mesmo assim"
@@ -5092,6 +5119,7 @@ msgid "Posting"
 msgstr "Publicando"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "posts"
 msgstr "posts"
@@ -5164,6 +5192,7 @@ msgid "Private note saved"
 msgstr "Nota privada salva"
 
 #: src/components/Drawer.tsx
+#: src/components/QuickLook.tsx
 #: src/components/TabBar.tsx
 #: src/features/link/LinkPage.tsx
 #: src/features/profile/PersonPage.tsx
@@ -5218,6 +5247,10 @@ msgstr "Público"
 #: src/features/more/NotificationSettings.tsx
 msgid "Push notifications"
 msgstr "Notificações push"
+
+#: src/components/PostMenu.tsx
+msgid "Quick look"
+msgstr "Visão rápida"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Quiet"
@@ -5515,6 +5548,10 @@ msgstr "Pedido pendente"
 #: src/features/profile/PersonPage.tsx
 msgid "Request sent. {first} approves followers by hand."
 msgstr "Pedido enviado. {first} aprova seguidores manualmente."
+
+#: src/features/profile/ProfileLook.tsx
+msgid "Request sent. They approve followers by hand."
+msgstr "Pedido enviado. Esta conta aprova seguidores manualmente."
 
 #: src/components/LinkAuthors.tsx
 msgid "Request to follow"
@@ -6004,6 +6041,7 @@ msgid "Sign in to read this thread."
 msgstr "Entre para ler esta conversa."
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Sign in to see this profile."
 msgstr "Entre para ver este perfil."
 
@@ -6691,6 +6729,14 @@ msgstr "Não foi possível abrir a transcrição. Tente de novo."
 msgid "Their posts and replies are hidden from you. They aren’t told."
 msgstr "Os posts e as respostas dessa pessoa ficam ocultos para você. Ela não é avisada."
 
+#: src/features/profile/ProfileLook.tsx
+msgid "Their posts couldn’t be loaded."
+msgstr "Não foi possível carregar os posts desta conta."
+
+#: src/features/profile/ProfileLook.tsx
+msgid "Their posts couldn’t be loaded. Try again in a moment."
+msgstr "Não foi possível carregar os posts desta conta. Tente de novo daqui a pouco."
+
 #: src/features/profile/PersonPage.tsx
 msgid "Their replies to other people as well"
 msgstr "As respostas dessa pessoa a outras também"
@@ -6764,6 +6810,10 @@ msgstr "Esta legenda tem um spoiler. Abra o post para lê-la."
 #: src/features/clips/LiveClips.tsx
 msgid "This clip has no link to share"
 msgstr "Este clip não tem link para compartilhar"
+
+#: src/components/QuickLook.tsx
+msgid "This couldn’t be shown."
+msgstr "Não foi possível mostrar isto."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
@@ -6909,8 +6959,12 @@ msgid "This post matches “{0}”, which you set to hide."
 msgstr "Este post corresponde a “{0}”, que você definiu para ocultar."
 
 #: src/components/LinkReaderSheet.tsx
-msgid "This preview uses the link details attached to the post. Open the original site to read the full article."
-msgstr "Esta prévia usa os detalhes do link anexados ao post. Abra o site original para ler o artigo completo."
+msgid "This preview uses the page’s own title and description. Open the original site to read the full article."
+msgstr "Esta prévia usa o título e a descrição da própria página. Abra o site original para ler o artigo completo."
+
+#: src/features/profile/ProfileLook.tsx
+msgid "This profile couldn’t be loaded."
+msgstr "Não foi possível carregar este perfil."
 
 #: src/features/profile/PersonPage.tsx
 msgid "This profile couldn’t be loaded. Try again in a moment."
@@ -7591,6 +7645,10 @@ msgstr "Você aprova novos seguidores manualmente. Até você aceitar, eles só 
 #: src/features/profile/PersonPage.tsx
 msgid "You blocked {first}"
 msgstr "Você bloqueou {first}"
+
+#: src/features/profile/ProfileLook.tsx
+msgid "You blocked this account."
+msgstr "Você bloqueou esta conta."
 
 #: src/features/composer/CaptionsSheet.tsx
 msgid "You can close this and keep writing."

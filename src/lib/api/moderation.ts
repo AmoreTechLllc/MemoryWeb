@@ -62,6 +62,12 @@ export function moderatedAccountOf(raw: ApiAccount): ModeratedAccount | null {
   };
 }
 
+const sameId = (a: string, b: string) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
+/** The Pod entries (blocks or mutes) that name this person, on either network. */
+export function moderationEntries(list: ModeratedAccount[], person: { uri: string | null; did: string | null }): ModeratedAccount[] {
+  return list.filter((entry) => (person.uri && sameId(entry.subjectId, person.uri)) || (person.did && entry.subjectId === person.did));
+}
+
 type Lists = { blocks: ModeratedAccount[]; mutes: ModeratedAccount[] };
 // One read answers both lists: the blocks and mutes screens loading together share it, but only while the same
 // session is signed in, so one account's private lists are never handed to another.

@@ -31,7 +31,9 @@ function startWatching() {
       const el = e.target;
       if (
         !(el instanceof HTMLElement) ||
-        !el.classList.contains("page-content")
+        !el.classList.contains("page-content") ||
+        // A quick look scrolls over the page, which stays where it is.
+        el.closest("[data-quick-look]")
       )
         return;
       const top = el.scrollTop;
