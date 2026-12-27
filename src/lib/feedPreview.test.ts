@@ -3,7 +3,7 @@ import type { Post } from "./api/types";
 
 const kept = vi.hoisted(() => ({ filters: [] as unknown[] }));
 vi.mock("./api/keywordFilterSync", () => ({ readKeywordFilters: () => kept.filters }));
-const { feedPreviewOf, previewSteps } = await import("./feedPreview");
+const { feedPreviewOf, previewSteps, viewerFrames } = await import("./feedPreview");
 beforeEach(() => { kept.filters = []; });
 
 const post = (who: string, text: string, over: Partial<Post> = {}): Post =>
@@ -43,4 +43,7 @@ it("names hashtags that several people use, however they write them", () => {
 it("has no step for hashtags when there are none", () => {
   const preview = feedPreviewOf([post("a", "Only words in this one")], "Subscribed feeds")!;
   expect(previewSteps(preview)).toHaveLength(2);
+  // The full-screen preview still opens with what the feed says about itself.
+  expect(viewerFrames(preview, "Birds and more birds")).toEqual(["about", preview.posts[0]]);
+  expect(viewerFrames(preview, null)).toEqual(preview.posts);
 });

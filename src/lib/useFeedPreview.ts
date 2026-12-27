@@ -36,6 +36,18 @@ const still = () => () => undefined;
 const wantsLessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const savesData = () => Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 
+/** Tells of a change to what the account hides: `posts` when the server hides something else, `filters` for the reader's keyword filters. */
+export function onHiddenChange(posts: () => void, filters: () => void) {
+  window.addEventListener(MODERATION_CHANGED_EVENT, posts);
+  window.addEventListener(FEEDS_STALE_EVENT, posts);
+  window.addEventListener(KEYWORD_FILTERS_CHANGE, filters);
+  return () => {
+    window.removeEventListener(MODERATION_CHANGED_EVENT, posts);
+    window.removeEventListener(FEEDS_STALE_EVENT, posts);
+    window.removeEventListener(KEYWORD_FILTERS_CHANGE, filters);
+  };
+}
+
 let reading = 0;
 let waiting: (() => void)[] = [];
 /** Reads a feed's first page a few at a time, unless its tile has left the screen by its turn. */
@@ -80,18 +92,10 @@ export function useFeedPreview(feed: CustomFeed, element: RefObject<Element | nu
     return () => { observer.disconnect(); setSeen(false); };
   }, [on, element]);
 
-  useEffect(() => {
-    const again = () => { setRead(null); setHidden((count) => count + 1); };
-    const choose = () => setFilters((count) => count + 1);
-    window.addEventListener(MODERATION_CHANGED_EVENT, again);
-    window.addEventListener(FEEDS_STALE_EVENT, again);
-    window.addEventListener(KEYWORD_FILTERS_CHANGE, choose);
-    return () => {
-      window.removeEventListener(MODERATION_CHANGED_EVENT, again);
-      window.removeEventListener(FEEDS_STALE_EVENT, again);
-      window.removeEventListener(KEYWORD_FILTERS_CHANGE, choose);
-    };
-  }, []);
+  useEffect(() => onHiddenChange(
+    () => { setRead(null); setHidden((count) => count + 1); },
+    () => setFilters((count) => count + 1),
+  ), []);
 
   const wanted = seen && !read;
   useEffect(() => {

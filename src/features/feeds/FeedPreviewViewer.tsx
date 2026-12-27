@@ -4,7 +4,7 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { feedPath, type CustomFeed } from "../../lib/api/feeds";
 import { cssImage } from "../../lib/cssImage";
-import { previewSteps, type FeedPreview } from "../../lib/feedPreview";
+import { viewerFrames, type FeedPreview } from "../../lib/feedPreview";
 import { go, openPost, openTag } from "../../lib/nav";
 import { useStoryControls } from "../feed/useStoryControls";
 
@@ -16,10 +16,9 @@ const PILL = "pointer-events-auto rounded-full bg-white/20 px-3 text-[12.5px] fo
 export default function FeedPreviewViewer({ entries, start, onClose }: { entries: { feed: CustomFeed; preview: FeedPreview }[]; start: number; onClose: () => void }) {
   const [at, setAt] = useState({ entry: start, frame: 0 });
   const { feed, preview } = entries[at.entry]!;
-  // Its picture is the tile that was tapped, so the preview starts at what the feed says.
-  const frames = previewSteps(preview).slice(1);
+  const frames = viewerFrames(preview, feed.description);
   const frame = frames[at.frame]!;
-  const post = frame === "tags" || frame === "cover" ? null : frame;
+  const post = frame === "about" ? null : frame;
 
   const next = useCallback(() => {
     if (at.frame + 1 < frames.length) setAt({ ...at, frame: at.frame + 1 });
@@ -46,7 +45,7 @@ export default function FeedPreviewViewer({ entries, start, onClose }: { entries
           <div className="mt-3 flex items-center gap-2.5">
             <div className="min-w-0 flex-1">
               <p className="truncate font-serif text-[17px] font-semibold tracking-tight">{feed.name}</p>
-              <p className={`${LABEL} truncate text-white/70`}>{post ? "From this feed" : "Trending in this feed"}</p>
+              <p className={`${LABEL} truncate text-white/70`}>{post ? "From this feed" : preview.tags.length ? "Trending in this feed" : "About this feed"}</p>
             </div>
             <button type="button" onClick={() => leave(() => go(feedPath(feed.uri)))} className={`${PILL} h-8.5 shrink-0`}>Open feed</button>
             <button type="button" aria-label="Close preview" onClick={onClose} className="pointer-events-auto grid h-8.5 w-8.5 shrink-0 place-items-center rounded-full bg-white/20"><Icon name="x" size={16}/></button>

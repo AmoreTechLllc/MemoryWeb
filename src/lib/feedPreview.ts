@@ -44,3 +44,7 @@ export function feedPreviewOf(all: Post[], context: string): FeedPreview | null 
 /** The steps a tile goes through: the feed's own picture, its hashtags when it has any, then its posts. */
 export type PreviewStep = "cover" | "tags" | Post;
 export const previewSteps = (preview: FeedPreview): PreviewStep[] => ["cover", ...(preview.tags.length ? ["tags" as const] : []), ...preview.posts];
+
+/** What the full-screen preview goes through: what the feed is about, when it says so or has hashtags, then its posts. */
+export const viewerFrames = (preview: FeedPreview, description: string | null | undefined): ("about" | Post)[] =>
+  [...(preview.tags.length || description?.trim() ? ["about" as const] : []), ...preview.posts];

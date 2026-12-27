@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "../../components/ui/Icon";
 import { feedLoads, feedPath, type CustomFeed } from "../../lib/api/feeds";
 import { prefetchKept } from "../../lib/api/kept";
@@ -6,7 +6,7 @@ import { cssImage } from "../../lib/cssImage";
 import { previewSteps, type FeedPreview } from "../../lib/feedPreview";
 import { feedMaker, feedReach } from "../../lib/feedText";
 import { go } from "../../lib/nav";
-import { keptPreview, useFeedPreview } from "../../lib/useFeedPreview";
+import { keptPreview, onHiddenChange, useFeedPreview } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
 import FeedPreviewViewer from "./FeedPreviewViewer";
 
@@ -124,6 +124,8 @@ function FeedCard({ feed, following, place, onPreview, label }: TileProps & { la
 export function FeedStrip({ feeds, following, label }: { feeds: CustomFeed[]; following: Following; label?: (feed: CustomFeed) => string }) {
   const [viewing, setViewing] = useState<{ entries: { feed: CustomFeed; preview: FeedPreview }[]; start: number } | null>(null);
   const close = useCallback(() => setViewing(null), []);
+  // An open preview holds posts chosen before the change, so it closes rather than show what is hidden now.
+  useEffect(() => onHiddenChange(close, close), [close]);
   const show = (tapped: CustomFeed, preview: FeedPreview) => {
     const entries = feeds.flatMap((feed) => {
       const its = feed.uri === tapped.uri ? preview : keptPreview(feed);
