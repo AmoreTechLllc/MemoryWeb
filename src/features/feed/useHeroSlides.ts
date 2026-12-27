@@ -22,9 +22,10 @@ export function showableSlides(slides: HeroSlide[]): HeroSlide[] {
 
 /**
  * The live carousel. `slides` is null until they are known. Newer ones are read while Home is open, and wait while
- * `hold` is true: a slide never changes under the reader. `revision` counts the times the slides were replaced.
+ * the carousel is `onScreen` or an episode of it is `playing`: a slide never changes under the reader. `revision` counts
+ * the times the slides were replaced.
  */
-export function useHeroSlides(accountId: number | null, page: RefObject<HTMLElement | null>, open: boolean, hold: boolean) {
+export function useHeroSlides(accountId: number | null, page: RefObject<HTMLElement | null>, open: boolean, onScreen: boolean, playing: boolean) {
   const [shown, setShown] = useState<{ account: number; slides: HeroSlide[]; revision: number } | null>(null);
   const waiting = useRef<{ account: number; slides: HeroSlide[] } | null>(null);
   // Only the newest request's answer counts, and none asked for before what the account hides changed.
@@ -65,23 +66,27 @@ export function useHeroSlides(accountId: number | null, page: RefObject<HTMLElem
   }, [refresh]);
 
   const mine = shown && shown.account === accountId ? shown : null;
-  const holding = hold && Boolean(mine?.slides.length);
+  const holding = (onScreen || playing) && Boolean(mine?.slides.length);
+  // As it is when an answer arrives, not as it was when the slides were asked for.
+  const held = useRef(holding);
   const showWaiting = useCallback(() => {
     if (waiting.current && waiting.current.account === accountId) put(waiting.current.account, waiting.current.slides);
   }, [accountId, put]);
   useEffect(() => {
+    held.current = holding;
     if (!holding) return showWaiting();
-    // Put away and taken up again, the app may have them changed.
+    // Put away and taken up again, the app may have them changed; an episode goes on in the locked phone.
+    if (playing) return;
     const onHidden = () => { if (document.hidden) showWaiting(); };
     document.addEventListener("visibilitychange", onHidden);
     return () => document.removeEventListener("visibilitychange", onHidden);
-  }, [holding, showWaiting]);
+  }, [holding, playing, showWaiting]);
 
   useNews(accountId !== null && mine && open ? { feed: "everything" } : null, APART_MS, page, (current) => read((account, slides) => {
     // A choice with nothing in it may be a server that has just started.
     if (!slides.length || !current()) return;
     waiting.current = { account, slides };
-    if (!holding) showWaiting();
+    if (!held.current) showWaiting();
   }));
 
   return { slides: mine ? showableSlides(mine.slides) : null, revision: mine?.revision ?? 0, refresh };
