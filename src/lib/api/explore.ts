@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import { requestPosts, sessionGeneration, toPosts } from "./feed";
 import type { LinkCard, Post } from "./types";
@@ -5,8 +6,8 @@ import { isHttpUrl } from "../sanitizeHtml";
 
 /** The API's topic categories, in the order they are offered. */
 export const EXPLORE_CATEGORIES = {
-  news: "News", sports: "Sports", entertainment: "Entertainment", music: "Music", gaming: "Gaming", tech: "Tech",
-  science: "Science", arts: "Arts", life: "Life", nature: "Nature", business: "Business", "social-web": "Social web",
+  news: t`News`, sports: t`Sports`, entertainment: t`Entertainment`, music: t`Music`, gaming: t`Gaming`, tech: t`Tech`,
+  science: t`Science`, arts: t`Arts`, life: t`Life`, nature: t`Nature`, business: t`Business`, "social-web": t`Social web`,
 } as const;
 export type ExploreCategory = keyof typeof EXPLORE_CATEGORIES;
 
@@ -42,14 +43,20 @@ export type ExploreTrend = {
 /** A post that is popular now, on the networks it was seen on (both when it is bridged). */
 export type PopularPost = { post: Post; category: ExploreCategory | null; networks: ("ap" | "at")[] };
 
-/** A web page many people on the fediverse shared in the last day. */
+/** A page of another site about the same event. */
+export type Coverage = { url: string; title: string; description: string | null; image: string | null; people: number };
+
+/** A web page many people shared in the last day, on the networks it was counted on. */
 export type TrendingLink = {
   url: string;
   title: string;
   description: string | null;
   image: string | null;
   people: number;
+  networks?: ("ap" | "at")[];
   category: ExploreCategory | null;
+  /** Other sites' pages about the same event. */
+  coverage: Coverage[];
 };
 
 const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -90,8 +97,12 @@ export const cardOfTrend = (link: TrendingLink): LinkCard => ({
 export async function fetchTrendingLinks(category: ExploreCategory | null, signal?: AbortSignal): Promise<TrendingLink[]> {
   const query = new URLSearchParams({ limit: "10", ...(category ? { category } : {}) });
   return list<TrendingLink>((await apiRequest<{ data?: TrendingLink[] }>(`explore/links?${query}`, { signal })).data)
-    .filter((link) => isHttpUrl(link?.url) && typeof link.title === "string" && link.people > 0);
+    .filter((link) => isHttpUrl(link?.url) && typeof link.title === "string" && link.people > 0)
+    .map((link) => ({ ...link, coverage: coverageFrom(link.coverage) }));
 }
+
+export const coverageFrom = (value: unknown): Coverage[] =>
+  list<Coverage>(value).filter((page) => isHttpUrl(page?.url) && typeof page.title === "string" && page.title !== "");
 
 export async function fetchSuggestedPeople(signal?: AbortSignal): Promise<ExplorePerson[]> {
   return list<ExplorePerson>((await apiRequest<{ data?: ExplorePerson[] }>("explore/suggested", { signal })).data);

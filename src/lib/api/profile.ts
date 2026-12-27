@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "./client";
 import { FEEDS_STALE_EVENT } from "./feed";
@@ -91,6 +92,23 @@ export function actorImageUrl(value: unknown): string | undefined {
   return actorImageUrl(record.url ?? record.href ?? record.id ?? record["@id"]);
 }
 
+/** How a profile picture is described, by its `name` or `summary`. */
+export function actorImageAlt(value: unknown): string {
+  if (Array.isArray(value)) return actorImageAlt(value[0]);
+  if (!value || typeof value !== "object") return "";
+  const image = value as Record<string, unknown>;
+  return actorText(image.name) || actorText(image.summary);
+}
+
+/** The picture with this description, or without one; everything else about it stays. */
+export function withImageAlt(value: unknown, alt: string): unknown {
+  const url = actorImageUrl(value);
+  if (!url) return value;
+  const image = Array.isArray(value) ? value[0] : value;
+  const rest = typeof image === "string" ? { type: t`Image`, url } : Object.fromEntries(Object.entries(image as Record<string, unknown>).filter(([key]) => key !== "name" && key !== "summary"));
+  return alt.trim() ? { ...rest, name: alt.trim() } : rest;
+}
+
 export function actorCount(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (!value || typeof value !== "object") return null;
@@ -130,9 +148,9 @@ export function currentProfileName(profile: ActivityProfile | null, session: Mem
   if (profileName && !isEmail(profileName)) return profileName;
 
   const username = actorText(profile?.preferredUsername) || sessionUsername(session);
-  if (!username) return "Your profile";
+  if (!username) return t`Your profile`;
   const firstName = username.replace(/^@/, "").split("@")[0].split(/[.\-_]/)[0];
-  return firstName ? firstName.charAt(0).toLocaleUpperCase() + firstName.slice(1) : "Your profile";
+  return firstName ? firstName.charAt(0).toLocaleUpperCase() + firstName.slice(1) : t`Your profile`;
 }
 
 type ProfileLoad = { token: string; profile: ActivityProfile | null; loading: boolean; error: boolean };
@@ -204,15 +222,16 @@ export function useCurrentProfile() {
   return { session, profile, setProfile, loading, error, counts };
 }
 
-export async function updateCurrentProfile(actor: ActivityProfile) {
+/** `change`: the new fields, or what makes them from the profile as it is now. */
+export async function updateCurrentProfile(change: ActivityProfile | ((current: ActivityProfile) => ActivityProfile)) {
   const session = readApiSession();
-  if (!session) throw new Error("Sign in before updating your profile.");
+  if (!session) throw new Error(t`Sign in before updating your profile.`);
   // The Pod takes a whole profile. The one read when Paper opened may be from before a new photo, so it is read again.
   profileRequests.delete(session.token);
   const currentProfile = await requestProfile(session);
   const updated = await apiRequest<ActivityProfile>("profile", {
     method: "PUT",
-    body: JSON.stringify({ actor: { ...currentProfile, ...actor } }),
+    body: JSON.stringify({ actor: { ...currentProfile, ...(typeof change === "function" ? change(currentProfile) : change) } }),
   });
   invalidateCurrentProfile();
   return updated;

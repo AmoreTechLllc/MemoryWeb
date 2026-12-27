@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { Post, Reply } from "./api/types";
 import type { LabelView } from "./moderationView";
 
@@ -7,12 +8,13 @@ import type { LabelView } from "./moderationView";
  * all share it, so one tap opens everything that may be opened.
  */
 
-export type CoveredKind = "photo" | "carousel" | "gif" | "video" | "audio" | "link";
+export type CoveredKind = "photo" | "carousel" | "files" | "gif" | "video" | "audio" | "link";
 
-type WithMedia = Partial<Pick<Post, "kind" | "images" | "audio" | "video" | "audioEmbed" | "linkCard" | "duration">> & Partial<Pick<Reply, "mediaKind">>;
+type WithMedia = Partial<Pick<Post, "kind" | "images" | "audio" | "video" | "slides" | "audioEmbed" | "linkCard" | "duration">> & Partial<Pick<Reply, "mediaKind">>;
 
 /** The media the cover stands in for: pictures and video first, then audio, then a link's preview. */
 export function coveredKind(post: WithMedia): CoveredKind | null {
+  if (post.slides) return "files";
   const images = post.images?.length ?? 0;
   if (images > 0) {
     const kind = post.mediaKind ?? post.kind;
@@ -26,31 +28,42 @@ export function coveredKind(post: WithMedia): CoveredKind | null {
 
 /** What is behind the cover, for its corner tag; a single photo needs none. */
 export function mediaTag(kind: CoveredKind, post: WithMedia): string | null {
-  if (kind === "carousel") return `${post.images?.length ?? 0} photos`;
+  if (kind === "carousel") return t`${post.images?.length ?? 0} photos`;
+  if (kind === "files") return t`${post.slides?.length ?? 0} files`;
   if (kind === "gif") return "GIF";
-  if (kind === "video") return post.duration ? `Video · ${post.duration}` : "Video";
-  if (kind === "audio") return post.audioEmbed?.duration ? `Audio · ${post.audioEmbed.duration}` : "Audio";
-  return kind === "link" ? "Link" : null;
+  if (kind === "video") return post.duration ? t`Video · ${post.duration}` : t`Video`;
+  if (kind === "audio") return post.audioEmbed?.duration ? t`Audio · ${post.audioEmbed.duration}` : t`Audio`;
+  return kind === "link" ? t`Link` : null;
 }
 
 /** "This photo may show", in words that fit the media. */
 const MAY: Record<CoveredKind, string> = {
-  photo: "This photo may show",
-  carousel: "These photos may show",
-  gif: "This GIF may show",
-  video: "This video may show",
-  audio: "This audio may contain",
-  link: "This link may contain",
+  photo: t`This photo may show`,
+  carousel: t`These photos may show`,
+  files: t`These files may show`,
+  gif: t`This GIF may show`,
+  video: t`This video may show`,
+  audio: t`This audio may contain`,
+  link: t`This link may contain`,
 };
 const MARKED: Record<CoveredKind, string> = {
-  photo: "The author marked this photo as sensitive.",
-  carousel: "The author marked these photos as sensitive.",
-  gif: "The author marked this GIF as sensitive.",
-  video: "The author marked this video as sensitive.",
-  audio: "The author marked this audio as sensitive.",
-  link: "The author marked this link as sensitive.",
+  photo: t`The author marked this photo as sensitive.`,
+  carousel: t`The author marked these photos as sensitive.`,
+  files: t`The author marked these files as sensitive.`,
+  gif: t`The author marked this GIF as sensitive.`,
+  video: t`The author marked this video as sensitive.`,
+  audio: t`The author marked this audio as sensitive.`,
+  link: t`The author marked this link as sensitive.`,
 };
-const NOUN: Record<CoveredKind, string> = { photo: "photo", carousel: "photos", gif: "GIF", video: "video", audio: "audio", link: "link" };
+const SHOW: Record<CoveredKind, string> = {
+  photo: t`Show photo`,
+  carousel: t`Show photos`,
+  files: t`Show files`,
+  gif: t`Show GIF`,
+  video: t`Show video`,
+  audio: t`Show audio`,
+  link: t`Show link`,
+};
 
 /** Everything still hiding something on the post; what is already open is left out. */
 export type CoverCauses = {
@@ -97,14 +110,14 @@ export function warningCover(kind: CoveredKind, causes: CoverCauses, locked = fa
   const sentence = given && (given.length > 40 || /[.:!?]/.test(given)) ? given : undefined;
   const reason = given && !sentence ? capital(given) : undefined;
   const adultLocked = locked && label?.view.adultLocked === true;
-  const by = label ? `Labeled by ${label.by}` : null;
+  const by = label ? t`Labeled by ${label.by}` : null;
   const shared = { by, locked, adultLocked };
-  const show = `Show ${NOUN[kind]}`;
+  const show = SHOW[kind];
 
   if (cw) {
     const spoiler = isSpoilerWarning(cw, causes.cwKind);
-    const about = reason ?? label?.name ?? (sensitive ? "Sensitive" : undefined);
-    const chip = spoiler ? "Spoiler" : "Content warning";
+    const about = reason ?? label?.name ?? (sensitive ? t`Sensitive` : undefined);
+    const chip = spoiler ? t`Spoiler` : t`Content warning`;
     // The label or reason stays named even when the author's own subject takes the coloured line.
     const subject = causes.cwSubject ?? (spoiler ? about : label?.description) ?? null;
     return {
@@ -114,7 +127,7 @@ export function warningCover(kind: CoveredKind, causes: CoverCauses, locked = fa
       chip: about && !(spoiler && subject === about) ? `${chip} · ${about}` : chip,
       lead: cw,
       subject,
-      action: `Show post. ${chip}: ${cw}`,
+      action: t`Show post. ${chip}: ${cw}`,
     };
   }
   // A label says more than a bare "sensitive" does.
@@ -124,7 +137,7 @@ export function warningCover(kind: CoveredKind, causes: CoverCauses, locked = fa
       tone: "warning",
       icon: locked ? "lock" : "warning",
       chip: label.name,
-      lead: label.description || `${MAY[kind]}`,
+      lead: label.description || MAY[kind],
       subject: label.description ? null : label.name,
       action: `${show}. ${label.name}`,
     };
@@ -134,19 +147,19 @@ export function warningCover(kind: CoveredKind, causes: CoverCauses, locked = fa
       ...shared,
       tone: "sensitive",
       icon: locked ? "lock" : "warning",
-      chip: label ? `Sensitive · ${label.name}` : "Sensitive",
+      chip: label ? `${t`Sensitive`} · ${label.name}` : t`Sensitive`,
       lead: reason ? MAY[kind] : sentence ?? MARKED[kind],
       subject: reason ?? null,
-      action: `${show}. Sensitive${reason ? `: ${reason}` : ""}`,
+      action: `${show}. ${t`Sensitive`}${reason ? `: ${reason}` : ""}`,
     };
   }
   return {
     ...shared,
     tone: "filter",
     icon: locked ? "lock" : "eye-slash",
-    chip: "Keyword filter",
-    lead: "Hidden by your keyword filter",
+    chip: t`Keyword filter`,
+    lead: t`Hidden by your keyword filter`,
     subject: keyword ?? null,
-    action: `${show}. Hidden by your keyword filter`,
+    action: `${show}. ${t`Hidden by your keyword filter`}`,
   };
 }

@@ -1,6 +1,10 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./Icon";
+import { repostCount } from "../../lib/i18n/counts";
+import { compact } from "../../lib/i18n/format";
 
 type RepostButtonProps = {
   size?: number;
@@ -14,7 +18,6 @@ type RepostButtonProps = {
   onRepost?: () => void;
 };
 
-const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
 export default function RepostButton({
   size = 20,
@@ -31,7 +34,7 @@ export default function RepostButton({
     <span className="inline-flex">
       <button
         type="button"
-        aria-label={`Repost options${count ? `, ${count} reposts` : ""}${reposted ? ", reposted by you" : ""}`}
+        aria-label={[t`Repost options`, count ? repostCount(count) : "", reposted ? t`reposted by you` : ""].filter(Boolean).join(", ")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(event) => {
@@ -54,7 +57,7 @@ export default function RepostButton({
           >
             <div
               role="menu"
-              aria-label="Choose repost type"
+              aria-label={t`Choose repost type`}
               onClick={(event) => event.stopPropagation()}
               className="absolute bottom-[calc(env(safe-area-inset-bottom)+10px)] left-[10px] right-[10px] flex flex-col overflow-hidden rounded-2xl border border-rule bg-surface p-1 text-ink shadow-[0_20px_44px_rgba(20,16,12,.26)] md:static md:mx-auto md:w-[360px] md:max-w-[calc(100%-32px)]"
             >
@@ -69,7 +72,7 @@ export default function RepostButton({
                 className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip"
               >
                 <Icon name="repeat" size={17} />
-                {reposted ? "Undo repost" : "Repost"}
+                {reposted ? t`Undo repost` : t`Repost`}
               </button>
               <button
                 type="button"
@@ -82,7 +85,7 @@ export default function RepostButton({
                 className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip"
               >
                 <Icon name="quotes" size={17} />
-                Quote
+                <Trans>Quote</Trans>
               </button>
             </div>
           </div>,

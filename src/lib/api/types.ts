@@ -1,3 +1,4 @@
+import type { ShownWords } from "../replyContext";
 import type { TextLink } from "../textLinks";
 export type MemoryApiUser = {
   id: number;
@@ -30,10 +31,13 @@ export type Author = {
   verified?: boolean
 }
 
-export type PostAudio = { src: string; alt?: string }
+/** Captions of a video or a sound: WebVTT at a path on Memory's API. */
+export type MediaCaptions = { language: string; url: string; automatic?: boolean }
+
+export type PostAudio = { src: string; alt?: string; captions?: MediaCaptions[] }
 
 /** A video that plays in the post. `loop`: a GIF, shown as a short silent loop. */
-export type PostVideo = { src: string; poster?: string; alt?: string; loop?: boolean; width?: number; height?: number }
+export type PostVideo = { src: string; poster?: string; alt?: string; loop?: boolean; width?: number; height?: number; captions?: MediaCaptions[] }
 
 export type PostKind = 'text' | 'photo' | 'carousel' | 'video' | 'gif' | 'link' | 'audio' | 'poll' | 'embed'
 
@@ -78,9 +82,17 @@ export type AudioEmbed = {
 export type PostImage = {
   src: string
   alt?: string
-  /** An animated picture's still frame, for when it may not move on its own. */
+  /** An animated picture, which moves on its own only when video may. */
+  gif?: boolean
+  /** Its still frame, for when it may not. */
   still?: string
 }
+
+/** One file of a post with several, at least one of them a video. */
+export type MediaSlide = { image: PostImage; video?: undefined } | { video: PostVideo; image?: undefined }
+
+/** The post another one quotes; `post` is null when it can't be shown to the reader. */
+export type QuotedPostRef = { uri: string; post: Post | null }
 
 /** A label a labeler (or the author) put on a post or an account, as the Memory API gives it. */
 export type PostLabel = { src: string; val: string; labelerName?: string; name?: string }
@@ -138,12 +150,16 @@ export type ContentSafetyFields = {
 }
 
 export type Reply = ContentSafetyFields & {
+  /** The language its author gave it, as a tag such as es. */
+  language?: string
   who: string
   when: string
   text: string
   best?: boolean
   /** Live replies only: the reply's own address, its author's handle and picture, and sanitized HTML. */
   id?: string
+  /** Live replies only: the address of the post it answers, the thread's first one or another reply. */
+  parentUri?: string
   /** Live replies only: the reply as a post, for its buttons. */
   post?: Post
   handle?: string
@@ -159,8 +175,13 @@ export type Reply = ContentSafetyFields & {
   /** Live replies only: what the pictures are, when they stand for a video or GIF. */
   mediaKind?: PostKind
   audio?: PostAudio
+  /** The sounds after the first. */
+  moreAudio?: PostAudio[]
+  /** Every picture and video in order, when there are several and one is a video; `images` and `video` hold the first of each. */
+  slides?: MediaSlide[]
   video?: PostVideo
   linkCard?: LinkCard
+  quoted?: QuotedPostRef
   /** The page the reply links to, whose preview (or, for a card the post brought, whose authors) is read near the screen. */
   previewUrl?: string
   /** Never set on a reply; here so a reply reads like a post where its media is covered. */
@@ -195,8 +216,14 @@ export type Post = ContentSafetyFields & {
   audioEmbed?: AudioEmbed
   /** Live posts only: the first audio attachment. */
   audio?: PostAudio
+  /** The sounds after the first. */
+  moreAudio?: PostAudio[]
+  /** Every picture and video in order, when there are several and one is a video; `images` and `video` hold the first of each. */
+  slides?: MediaSlide[]
   /** Live posts only: the first video (or GIF kept as one). `images` holds its still image when nothing else is attached. */
   video?: PostVideo
+  /** Live posts only: the post it quotes. */
+  quoted?: QuotedPostRef
   summary?: string
   thread: Reply[]
   reactions: [string, number][]
@@ -206,8 +233,16 @@ export type Post = ContentSafetyFields & {
     /** The post's own address (at:// or the ActivityPub object id): what the thread screen opens. */
     uri: string
     source: 'activitypub' | 'atproto'
+    /** On a reply: the address of the post it answers. */
+    parentUri?: string
+    /** On a reply: whom it answers, when Memory has that post and may show it. */
+    replyTo?: { name: string; id?: string }
+    /** The words without the names a conversation carries along, when that leaves any out (see wordsOf). */
+    shown?: ShownWords
     /** When it was posted (ISO 8601), when the API gives it. */
     createdAt?: string
+    /** The language its author gave it, as a tag such as es. */
+    language?: string
     /** Sanitized HTML body, when the post arrived as HTML. */
     html?: string
     /** Where the plain text leads, as the network gave it (Bluesky). */
@@ -256,6 +291,10 @@ export type StoryFrame = {
   kind: StoryKind
   when: string
   text: string
+  /** The words without the names their conversation carries along; filters read `text`. */
+  shown?: string
+  /** On a reply: whom it answers. */
+  replyTo?: string
   image?: string
   duration?: string
   /** A live post: tapping Open post goes to it. */

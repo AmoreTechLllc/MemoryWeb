@@ -1,3 +1,5 @@
+import { plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import FollowTagButton from "../../components/FollowTagButton";
@@ -7,6 +9,7 @@ import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import { go, openPost, openTag } from "../../lib/nav";
+import { lookData } from "../../lib/quickLook";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
 import { cardOfTrend, EXPLORE_CATEGORIES, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
 import { markFeedsStale } from "../../lib/api/feed";
@@ -17,6 +20,8 @@ import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { asTag } from "../../lib/hashtags";
 import { useKept } from "../../lib/useKept";
 import TrendingLinkRow from "./TrendingLinks";
+import { peopleCount, postCount } from "../../lib/i18n/counts";
+import { compact } from "../../lib/i18n/format";
 
 const TYPING_PAUSE_MS = 350;
 const HEADING = "font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2";
@@ -39,31 +44,30 @@ function PersonRow({ person }: { person: ExplorePerson }) {
   };
   return (
     <div className="flex min-h-[58px] items-center gap-3 border-t border-hair px-3.5 py-2 first:border-0">
-      <button type="button" onClick={() => go(personPath(person.id))} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+      <button type="button" onClick={() => go(personPath(person.id))} data-look={lookData({ kind: "person", id: person.id })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <Avatar name={name} src={person.avatarUrl ?? undefined} size={40}/>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-semibold">{name}</span>
           {handle && <span className="block truncate font-mono text-[10px] text-ink2">{handle}</span>}
           {state === "failed"
-            ? <span role="alert" className="block text-[12px] text-danger">That follow didn’t go through. Try again.</span>
+            ? <span role="alert" className="block text-[12px] text-danger"><Trans>That follow didn’t go through. Try again.</Trans></span>
             : person.followedByCount
-              ? <span className="block truncate text-[12px] text-ink2">Followed by {compact.format(person.followedByCount)} people you follow</span>
+              ? <span className="block truncate text-[12px] text-ink2"><Trans>Followed by {compact.format(person.followedByCount)} people you follow</Trans></span>
               : person.note && <span className="block truncate text-[12px] text-ink2">{person.note}</span>}
         </span>
       </button>
-      <button type="button" disabled={done || state === "busy"} aria-label={done ? `${state === "requested" ? "Requested to follow" : "Following"} ${name}` : `Follow ${name}`} onClick={() => void follow()} className={`grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:opacity-60 ${done ? "text-ink2" : "text-accent"}`}>
+      <button type="button" disabled={done || state === "busy"} aria-label={done ? `${state === "requested" ? t`Requested to follow` : t`Following`} ${name}` : t`Follow ${name}`} onClick={() => void follow()} className={`grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:opacity-60 ${done ? "text-ink2" : "text-accent"}`}>
         <Icon name={state === "following" ? "check" : state === "requested" ? "lock" : "plus"} size={17}/>
       </button>
     </div>
   );
 }
 
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
 function trendDetail(trend: ExploreTrend) {
-  const where = trend.source === "bluesky" ? "Trending on Bluesky"
-    : trend.networks.length === 2 ? "Fediverse and Bluesky" : trend.networks[0] === "at" ? "Bluesky" : "Fediverse";
-  const people = trend.source === "bluesky" || trend.people === null ? null : `${compact.format(trend.people)} ${trend.people === 1 ? "person" : "people"} today`;
+  const where = trend.source === "bluesky" ? t`Trending on Bluesky`
+    : trend.networks.length === 2 ? t`Fediverse and Bluesky` : trend.networks[0] === "at" ? "Bluesky" : t`Fediverse`;
+  const people = trend.source === "bluesky" || trend.people === null ? null : plural(trend.people, { one: `${compact.format(trend.people)} person today`, other: `${compact.format(trend.people)} people today` });
   return [trend.category && EXPLORE_CATEGORIES[trend.category], people, where].filter(Boolean).join(" · ");
 }
 
@@ -117,18 +121,18 @@ function SearchResults({ query }: { query: string }) {
           <button type="button" onClick={() => openTag(tag, query)} className="flex min-h-[48px] min-w-0 flex-1 items-center gap-3 pl-3.5 text-left text-[14px] font-semibold"><Icon name="hash" size={17}/><span className="min-w-0 flex-1 truncate">{tag}</span></button>
           <FollowTagButton tag={tag}/>
         </div>}
-        <h2 className={`px-1 pb-2 ${HEADING}`}>People</h2>
+        <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>People</Trans></h2>
         <div className={`${LIST} ${tag && !found.loaded && !found.error ? "min-h-[176px]" : ""}`}>
           {found.error ? <Note onRetry={found.retry}>{found.error}</Note>
-            : !found.loaded || (found.looking && !people.length) ? <Note>Searching the fediverse and Bluesky…</Note>
+            : !found.loaded || (found.looking && !people.length) ? <Note><Trans>Searching the fediverse and Bluesky…</Trans></Note>
             : people.length ? people.slice(0, tag && !all ? FIRST_PEOPLE : undefined).map((person) => <PersonRow key={person.id} person={person}/>)
-            : <Note>No people found. Try their full address, such as @name@server or name.bsky.social.</Note>}
+            : <Note><Trans>No people found. Try their full address, such as @name@server or name.bsky.social.</Trans></Note>}
         </div>
-        {tag && !all && people.length > FIRST_PEOPLE && <div className="pt-2 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more people</button></div>}
-        {found.partial && <Note onRetry={found.retry}>Part of the search didn’t answer in time.</Note>}
+        {tag && !all && people.length > FIRST_PEOPLE && <div className="pt-2 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more people</Trans></button></div>}
+        {found.partial && <Note onRetry={found.retry}><Trans>Part of the search didn’t answer in time.</Trans></Note>}
       </div>
       {tag && <section className="pt-5">
-        <h2 className={`px-5 pb-2 ${HEADING}`}>Posts</h2>
+        <h2 className={`px-5 pb-2 ${HEADING}`}><Trans>Posts</Trans></h2>
         <TagPosts tag={tag} words={query}/>
       </section>}
     </>
@@ -136,9 +140,9 @@ function SearchResults({ query }: { query: string }) {
 }
 
 function CategoryChips({ picked, onPick }: { picked: ExploreCategory | null; onPick: (category: ExploreCategory | null) => void }) {
-  const options: [ExploreCategory | null, string][] = [[null, "All"], ...(Object.entries(EXPLORE_CATEGORIES) as [ExploreCategory, string][])];
+  const options: [ExploreCategory | null, string][] = [[null, t`All`], ...(Object.entries(EXPLORE_CATEGORIES) as [ExploreCategory, string][])];
   return (
-    <div role="group" aria-label="Category" className="no-scrollbar mb-4 flex gap-2 overflow-x-auto px-4">
+    <div role="group" aria-label={t`Category`} className="no-scrollbar mb-4 flex gap-2 overflow-x-auto px-4">
       {options.map(([id, label]) => (
         <button key={label} type="button" aria-pressed={picked === id} onClick={() => onPick(id)} className={`min-h-[36px] flex-none whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold ${picked === id ? "border-ink bg-ink text-bg" : "border-rule bg-surface text-ink"}`}>{label}</button>
       ))}
@@ -155,13 +159,13 @@ function TrendingLinks({ category }: { category: ExploreCategory | null }) {
   const links = (found.value ?? []).filter((link) => !matchedKeywordFilter({ text: "", linkCard: cardOfTrend(link) }, "Discover"));
   return (
     <section className="px-4 pt-5">
-      <h2 className={`px-1 pb-2 ${HEADING}`}>Trending links</h2>
+      <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>Trending links</Trans></h2>
       <div className={LIST}>
         {links.length > 0 ? links.slice(0, all ? undefined : FIRST_LINKS).map((link) => <TrendingLinkRow key={link.url} link={link}/>)
           : found.error ? <Note onRetry={found.retry}>{found.error}</Note>
-          : <Note>{found.value ? "No links are trending right now." : "Loading links…"}</Note>}
+          : <Note>{found.value ? t`No links are trending right now.` : t`Loading links…`}</Note>}
       </div>
-      {!all && links.length > FIRST_LINKS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more</button></div>}
+      {!all && links.length > FIRST_LINKS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more</Trans></button></div>}
     </section>
   );
 }
@@ -173,12 +177,12 @@ function FollowedTags() {
   return (
     <section className="pb-5">
       <div className="flex items-baseline justify-between gap-3 px-5 pb-2.5">
-        <h2 className="font-serif text-[22px] font-semibold tracking-[-0.02em]">Yours.</h2>
-        <span className="font-mono text-[10.5px] uppercase tracking-[0.05em] text-ink2">Tags you follow</span>
+        <h2 className="font-serif text-[22px] font-semibold tracking-[-0.02em]"><Trans>Yours.</Trans></h2>
+        <span className="font-mono text-[10.5px] uppercase tracking-[0.05em] text-ink2"><Trans>Tags you follow</Trans></span>
       </div>
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-4">
         {tags.map((tag) => (
-          <button key={tag} type="button" aria-label={`Open #${tag}`} onPointerDown={() => prefetchKept([exploreLoads.tag(tag)])} onClick={() => openTag(tag)} className="flex max-w-[240px] flex-none items-center gap-2.5 rounded-[16px] border border-hair bg-surface py-1.5 pl-1.5 pr-3.5">
+          <button key={tag} type="button" aria-label={t`Open #${tag}`} onPointerDown={() => prefetchKept([exploreLoads.tag(tag)])} onClick={() => openTag(tag)} className="flex max-w-[240px] flex-none items-center gap-2.5 rounded-[16px] border border-hair bg-surface py-1.5 pl-1.5 pr-3.5">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-chip text-accent-ico"><Icon name="hash" size={17}/></span>
             <span className="min-w-0 truncate text-[14px] font-bold">{tag}</span>
           </button>
@@ -198,11 +202,11 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
     .filter(({ filter }) => filter?.action !== "drop");
   return (
     <section className="pt-5">
-      <h2 className={`px-5 pb-2 ${HEADING}`}>Popular posts</h2>
+      <h2 className={`px-5 pb-2 ${HEADING}`}><Trans>Popular posts</Trans></h2>
       {posts.length > 0
         ? <PostList>{posts.slice(0, all ? undefined : FIRST_POPULAR).map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => openPost(post)}/>)}</PostList>
-        : <div className="px-4"><div className={LIST}>{popular.error ? <Note onRetry={popular.retry}>{popular.error}</Note> : <Note>{popular.value ? "No popular posts here yet." : "Loading popular posts…"}</Note>}</div></div>}
-      {!all && posts.length > FIRST_POPULAR && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more</button></div>}
+        : <div className="px-4"><div className={LIST}>{popular.error ? <Note onRetry={popular.retry}>{popular.error}</Note> : <Note>{popular.value ? t`No popular posts here yet.` : t`Loading popular posts…`}</Note>}</div></div>}
+      {!all && posts.length > FIRST_POPULAR && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more</Trans></button></div>}
     </section>
   );
 }
@@ -212,7 +216,7 @@ function TrendRow({ trend, place, onQuery }: { trend: ExploreTrend; place?: numb
     <button type="button" onPointerDown={() => trend.tag && prefetchKept([exploreLoads.tag(trend.tag)])} onClick={() => (trend.tag ? openTag(trend.tag) : onQuery(trend.name))} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
       {place !== undefined && <span className="w-[22px] shrink-0 font-mono text-[13px] text-ink2">{place}</span>}
       <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block text-[13px] leading-[1.35] text-ink2">{trendDetail(trend)}</span></span>
-      {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{compact.format(trend.posts)} {trend.posts === 1 ? "post" : "posts"}</span>}
+      {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{postCount(trend.posts, compact.format(trend.posts))}</span>}
     </button>
   );
 }
@@ -236,40 +240,40 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
       <FollowedTags/>
       <CategoryChips picked={category} onPick={setCategory}/>
       <section className="px-4">
-        <h2 className={`px-1 pb-2 ${HEADING}`}>Trending</h2>
+        <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>Trending</Trans></h2>
         <div className={LIST}>
           {trends.error ? <Note onRetry={trends.retry}>{trends.error}</Note>
-            : !trends.value ? <Note>Loading trends…</Note>
+            : !trends.value ? <Note><Trans>Loading trends…</Trans></Note>
             : trends.value.length ? trends.value.map((trend, index) => <TrendRow key={`${trend.source}:${trend.name}`} trend={trend} place={index + 1} onQuery={onQuery}/>)
-            : <Note>{category ? `Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : "Nothing is trending yet."}</Note>}
+            : <Note>{category ? t`Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : t`Nothing is trending yet.`}</Note>}
         </div>
       </section>
       {(tags.error || busy === null || busy.length > 0) && <section className="px-4 pt-5">
-        <h2 className={`px-1 pb-2 ${HEADING}`}>Popular hashtags</h2>
+        <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>Popular hashtags</Trans></h2>
         <div className={LIST}>
           {tags.error ? <Note onRetry={tags.retry}>{tags.error}</Note>
-            : !busy ? <Note>Loading hashtags…</Note>
+            : !busy ? <Note><Trans>Loading hashtags…</Trans></Note>
             : busy.map((trend) => <TrendRow key={trend.name} trend={trend} onQuery={onQuery}/>)}
         </div>
       </section>}
       <TrendingLinks key={`links-${category ?? "all"}`} category={category}/>
       <PopularPosts key={category ?? "all"} category={category}/>
       <section className="px-4 pt-5">
-        <h2 className={`px-1 pb-2 ${HEADING}`}>Suggested for you</h2>
+        <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>Suggested for you</Trans></h2>
         <div className={LIST}>
           {people.error ? <Note onRetry={people.retry}>{people.error}</Note>
-            : !people.value ? <Note>Finding people…</Note>
+            : !people.value ? <Note><Trans>Finding people…</Trans></Note>
             : people.value.length ? people.value.map((person) => <PersonRow key={person.id} person={person}/>)
-            : <Note>No suggestions right now.</Note>}
+            : <Note><Trans>No suggestions right now.</Trans></Note>}
         </div>
       </section>
       {packs.value && packs.value.length > 0 && <section className="px-4 pt-5">
-        <div className="flex items-center justify-between px-1 pb-2"><h2 className={HEADING}>Starter packs</h2><button type="button" onClick={() => go("/starter-packs/")} className="text-[12px] font-semibold text-accent">See all</button></div>
+        <div className="flex items-center justify-between px-1 pb-2"><h2 className={HEADING}><Trans>Starter packs</Trans></h2><button type="button" onClick={() => go("/starter-packs/")} className="text-[12px] font-semibold text-accent"><Trans>See all</Trans></button></div>
         <div className={LIST}>
           {packs.value.slice(0, 4).map((pack) => (
             <button key={pack.uri} type="button" onClick={() => go(packPath(pack.uri))} className="flex min-h-[58px] w-full items-center gap-3 border-b border-hair px-3.5 text-left last:border-0">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-chip text-ink2"><Icon name="users-three" size={18}/></span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{pack.name}</span><span className="block truncate text-[12px] text-ink2">{[pack.members === null ? null : `${pack.members} people`, pack.curatorHandle && `by ${pack.curatorHandle}`].filter(Boolean).join(" · ")}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{pack.name}</span><span className="block truncate text-[12px] text-ink2">{[pack.members === null ? null : peopleCount(pack.members), pack.curatorHandle && t`by ${pack.curatorHandle}`].filter(Boolean).join(" · ")}</span></span>
             </button>
           ))}
         </div>
@@ -298,8 +302,8 @@ export default function LiveExplore({ query, onQuery }: { query: string; onQuery
   }, [typed]);
 
   if (!typed) return <Browse onQuery={open}/>;
-  if (typed.length < 2 || typed === "#") return <div className="px-1.5"><Note>Type at least two characters.</Note></div>;
-  if (settled !== typed) return <div className="px-1.5"><Note>Searching…</Note></div>;
+  if (typed.length < 2 || typed === "#") return <div className="px-1.5"><Note><Trans>Type at least two characters.</Trans></Note></div>;
+  if (settled !== typed) return <div className="px-1.5"><Note><Trans>Searching…</Trans></Note></div>;
   // "nfl" and "#nfl" are one search; capitals stay, because they show where the words of "FinalFantasy" are.
   const words = typed.replace(/^#/, "").trim();
   return <SearchResults key={words} query={words}/>;

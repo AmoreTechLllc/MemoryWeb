@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useState } from "react";
 import { f7 } from "framework7-react";
 import Avatar from "./ui/Avatar";
@@ -28,12 +29,12 @@ type Tab = {
 };
 
 const tabs: Tab[] = [
-  { id: "home", label: "Home", icon: "house" },
-  { id: "groups", label: "Groups", icon: "users-three" },
-  { id: "clips", label: "Clips", icon: "play-circle" },
-  { id: "feeds", label: "Feeds", icon: "squares-four" },
-  { id: "messages", label: "Chat", icon: "chat-teardrop-dots" },
-  { id: "profile", label: "Profile", avatar: true },
+  { id: "home", label: t`Home`, icon: "house" },
+  { id: "groups", label: t`Groups`, icon: "users-three" },
+  { id: "clips", label: t`Clips`, icon: "play-circle" },
+  { id: "feeds", label: t`Feeds`, icon: "squares-four" },
+  { id: "messages", label: t`Chat`, icon: "chat-teardrop-dots" },
+  { id: "profile", label: t`Profile`, avatar: true },
 ];
 
 const profileAvatar = designAvatar("Damon Outlaw", 180);
@@ -102,24 +103,24 @@ export default function TabBar({
       ? `h-[54px] w-full rounded-[27px] ${isActive ? "bg-pill-ios" : ""}`
       : `h-[34px] rounded-full ${isActive && !avatar ? "w-16 bg-pill-md" : "w-[54px]"}`;
 
-  const items = tabs.map((t) => {
-    const isActive = active === t.id;
-    const badge = t.id === "messages" ? chatBadge : undefined;
+  const items = tabs.map((entry) => {
+    const isActive = active === entry.id;
+    const badge = entry.id === "messages" ? chatBadge : undefined;
     return (
       <button
-        key={t.id}
+        key={entry.id}
         type="button"
-        aria-label={badge ? `${t.label}, ${badge} unread` : t.label}
+        aria-label={badge ? t`${entry.label}, ${badge} unread` : entry.label}
         aria-current={isActive ? "page" : undefined}
-        onClick={() => selectTab(t.id)}
+        onClick={() => selectTab(entry.id)}
         className={`flex min-w-0 items-center justify-center ${
           rail ? "w-full" : ios ? "h-full flex-1" : "h-10.5 flex-1"
         } ${isActive ? (ios ? "text-accent-ico" : "text-ink") : "text-ink2"}`}
       >
         <span
-          className={`relative flex items-center justify-center transition-[background-color,width] duration-450 ${pill(isActive, t.avatar)}`}
+          className={`relative flex items-center justify-center transition-[background-color,width] duration-450 ${pill(isActive, entry.avatar)}`}
         >
-          {t.avatar ? (
+          {entry.avatar ? (
             <span className="relative block h-6.75 w-6.75">
               <Avatar name={accountName} src={accountAvatar} size={27} />
               <span
@@ -133,7 +134,7 @@ export default function TabBar({
             </span>
           ) : (
             <Icon
-              name={t.icon ?? "user"}
+              name={entry.icon ?? "user"}
               filled={isActive}
               size={ios ? 24 : 23}
             />
@@ -153,7 +154,7 @@ export default function TabBar({
       <div className="app-rail">
         <button
           type="button"
-          aria-label="New post"
+          aria-label={t`New post`}
           disabled={composing}
           onClick={compose}
           className="app-rail-item grid w-11 shrink-0 place-items-center rounded-full border border-white/35 bg-accent text-[#fffefb] transition-opacity active:opacity-80 disabled:opacity-40"

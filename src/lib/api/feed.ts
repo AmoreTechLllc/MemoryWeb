@@ -1,10 +1,13 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
-import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, Reply } from "./types";
+import type { Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
+import { knownFrom, replyToOf, shownWords, type RawReplyTo } from "../replyContext";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
+import { formatLocale } from "../i18n/format";
 
 // The Memory API's unified feed (GET /v1/at/feed) and thread (GET /v1/at/thread), mapped to Paper's Post.
 // Every field from the API is checked before use: an item of an unknown shape is skipped, never a crash.
@@ -29,12 +32,12 @@ export type LiveFeedTab = {
 };
 
 export const LIVE_FEED_TABS: LiveFeedTab[] = [
-  { id: "following", label: "Following", description: "People you follow, newest first", topic: false, mode: "following" },
-  { id: "foryou", label: "For You", description: "People and hashtags you follow", topic: false, mode: "foryou" },
-  { id: "everything", label: "Everything", description: "Following, hashtags and relays, mixed", topic: false, mode: "balanced" },
-  { id: "fediverse", label: "Fediverse", description: "ActivityPub posts, newest first", topic: false, mode: "chronological", source: "activitypods" },
-  { id: "bluesky", label: "Bluesky", description: "AT Protocol posts, newest first", topic: false, mode: "chronological", source: "atproto" },
-  { id: "discover", label: "Discover", description: "Suggestions from beyond your follows", topic: true, comingSoon: "Discover isn't connected to your account yet. Your Following and Everything feeds are live." },
+  { id: "following", label: t`Following`, description: t`People you follow, newest first`, topic: false, mode: "following" },
+  { id: "foryou", label: t`For You`, description: t`People and hashtags you follow`, topic: false, mode: "foryou" },
+  { id: "everything", label: t`Everything`, description: t`Following, hashtags and relays, mixed`, topic: false, mode: "balanced" },
+  { id: "fediverse", label: t`Fediverse`, description: t`ActivityPub posts, newest first`, topic: false, mode: "chronological", source: "activitypods" },
+  { id: "bluesky", label: "Bluesky", description: t`AT Protocol posts, newest first`, topic: false, mode: "chronological", source: "atproto" },
+  { id: "discover", label: t`Discover`, description: t`Suggestions from beyond your follows`, topic: true, comingSoon: t`Discover isn't connected to your account yet. Your Following and Everything feeds are live.` },
 ];
 
 export const FEED_PAGE_SIZE = 20;
@@ -57,13 +60,13 @@ export function formatWhen(value: unknown, now = Date.now()): string {
   const time = typeof value === "string" || value instanceof Date ? new Date(value).getTime() : NaN;
   if (!Number.isFinite(time)) return "";
   const seconds = Math.max(0, Math.round((now - time) / 1000));
-  if (seconds < 60) return "now";
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
-  if (seconds < 86_400) return `${Math.floor(seconds / 3600)}h`;
-  if (seconds < 7 * 86_400) return `${Math.floor(seconds / 86_400)}d`;
+  if (seconds < 60) return t`now`;
+  if (seconds < 3600) return t({ message: `${Math.floor(seconds / 60)}m`, comment: "Minutes ago, very short: 9m" });
+  if (seconds < 86_400) return t({ message: `${Math.floor(seconds / 3600)}h`, comment: "Hours ago, very short: 3h" });
+  if (seconds < 7 * 86_400) return t({ message: `${Math.floor(seconds / 86_400)}d`, comment: "Days ago, very short: 2d" });
   const date = new Date(time);
   const sameYear = date.getFullYear() === new Date(now).getFullYear();
-  return new Intl.DateTimeFormat(undefined, sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(formatLocale(), sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }).format(date);
 }
 
 function hostOf(value: string): string {
@@ -97,7 +100,7 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
     // The feed carries the account's handle (or its DID while the handle is unresolved), not a display name.
     const handle = knownHandle(item.authorHandle)?.slice(1) ?? (name && !name.startsWith("did:") ? name.replace(/^@/, "") : "");
     const did = webId || name;
-    return { id: did.startsWith("did:") ? did : undefined, name: handle || shortDid(did) || "Bluesky account", handle: handle ? `@${handle}` : shortDid(did), avatar };
+    return { id: did.startsWith("did:") ? did : undefined, name: handle || shortDid(did) || t`Bluesky account`, handle: handle ? `@${handle}` : shortDid(did), avatar };
   }
 
   let username = "";
@@ -115,7 +118,7 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
   const known = knownHandle(item.authorHandle);
   if (known) username = known.slice(1).split("@")[0];
   const handle = known ?? (username && domain ? `@${username}@${domain}` : username ? `@${username}` : domain);
-  const display = name && name !== webId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) ? name : username || domain || "Unknown account";
+  const display = name && name !== webId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) ? name : username || domain || t`Unknown account`;
   return { id: webId.startsWith("https://") ? webId : undefined, name: display, handle, avatar };
 }
 
@@ -127,15 +130,25 @@ function reposterOf(actor: Raw): Author {
   const actorId = str(actor.actorId);
   const protocol = str(actor.sourceProtocol) === "atproto" || actorId.startsWith("did:") ? "atproto" : "activitypub";
   const author = authorOf({ authorName: str(actor.displayName), authorWebId: actorId, authorAvatar: actor.avatar, authorHandle: actor.handle }, protocol);
-  return { ...author, name: author.name || "Someone" };
+  return { ...author, name: author.name || t`Someone` };
 }
 
-function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; video?: PostVideo } {
+/** Only paths of Memory's own: a link to the server that a post came from is never followed. */
+function captionsOf(value: unknown): MediaCaptions[] | undefined {
+  const captions = (Array.isArray(value) ? value : []).flatMap((entry) => {
+    const { language, url, automatic } = record(entry) ?? {};
+    return typeof language === "string" && typeof url === "string" && /^\/media\/captions\/[\w.-]+$/.test(url) ? [{ language, url, ...(automatic === true ? { automatic } : {}) }] : [];
+  });
+  return captions.length > 0 ? captions : undefined;
+}
+
+function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; moreAudio?: PostAudio[]; video?: PostVideo; slides?: MediaSlide[] } {
   const list = Array.isArray(item.media) ? item.media : [];
   const pictures: PostImage[] = [];
   let kind: PostKind = "text";
   let ratio: string | undefined;
-  let audio: PostAudio | undefined;
+  const sounds: PostAudio[] = [];
+  const slides: MediaSlide[] = [];
   let video: PostVideo | undefined;
   for (const entry of list) {
     const media = record(entry);
@@ -144,17 +157,22 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     const alt = str(media.alt) || undefined;
     const width = count(media.width) || undefined;
     const height = count(media.height) || undefined;
+    const captions = captionsOf(media.captions);
     if (type === "audio") {
-      audio ??= { src: media.url, alt };
+      sounds.push({ src: media.url, alt, ...(captions ? { captions } : {}) });
       continue;
     }
     const poster = isHttpUrl(media.poster) ? media.poster : undefined;
-    // A GIF is a picture as it was uploaded, and a short silent video once the pipeline has made one of it.
+    // A GIF is a picture as it was uploaded, and a short silent video once the pipeline has made one of it. Other
+    // servers send theirs as such a video, which Memory marks.
     if (type === "video" || (type === "gif" && isVideoFile(media.url))) {
-      if (video) continue;
-      video = { src: media.url, poster, alt, ...(type === "gif" ? { loop: true } : {}), width, height };
+      const clip: PostVideo = { src: media.url, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height, ...(captions ? { captions } : {}) };
+      video ??= clip;
+      slides.push({ video: clip });
     } else if (type === "image" || type === "gif") {
-      pictures.push({ src: media.url, alt, ...(type === "gif" && poster ? { still: poster } : {}) });
+      const picture: PostImage = { src: media.url, alt, ...(type === "gif" ? { gif: true, ...(poster ? { still: poster } : {}) } : {}) };
+      pictures.push(picture);
+      slides.push({ image: picture });
       if (pictures.length === 1) kind = type === "gif" ? "gif" : "photo";
     } else {
       continue;
@@ -168,7 +186,8 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     kind = video.loop ? "gif" : "video";
     if (video.poster) pictures.push({ src: video.poster, alt: video.alt });
   }
-  return { images: pictures, kind, ratio, audio, video };
+  const [audio, ...moreAudio] = sounds;
+  return { images: pictures, kind, ratio, audio, video, ...(moreAudio.length > 0 ? { moreAudio } : {}), ...(video && slides.length > 1 ? { slides } : {}) };
 }
 
 function linkCardOf(item: Raw, uri: string): LinkCard | undefined {
@@ -308,11 +327,24 @@ function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { 
       sensitive = true;
       sensitiveReason = message || undefined;
     } else if (!cw) {
-      cw = message || "Content warning";
+      cw = message || t`Content warning`;
     }
   }
   return { ...shared, cw, ...(sensitive ? { sensitive: true, sensitiveVeiled: true, sensitiveReason } : {}) };
 }
+
+/** The post it quotes, one level deep. */
+function quotedOf(item: Raw): QuotedPostRef | undefined {
+  const quoted = record(item.quoted);
+  const uri = str(quoted?.uri);
+  if (!quoted || !uri) return undefined;
+  const post = quoted.post ? toPost({ ...record(quoted.post), quoted: undefined }) : null;
+  return { uri, post };
+}
+
+/** The author of the post above, as shown. */
+export const answeredBy = (above: RawReplyTo): Author =>
+  authorOf({ authorName: above.authorName, authorWebId: above.authorId, authorHandle: above.authorHandle }, above.authorId.startsWith("did:") ? "atproto" : "activitypub");
 
 /** One API feed or thread item as a Paper Post, or null when it has no address to open it by. */
 export function toPost(input: unknown): Post | null {
@@ -333,14 +365,17 @@ export function toPost(input: unknown): Post | null {
     textLinks = plain?.links.length ? plain.links : undefined;
   }
 
-  const { images, kind, ratio, audio, video } = mediaOf(item);
+  const { images, kind, ratio, audio, moreAudio, video, slides } = mediaOf(item);
   const linkCard = linkCardOf(item, uri);
   const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
   const safety = contentSafetyOf(item, hasMedia || record(item.linkCard) !== null);
   if (!html) textLinks = textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
   const plain = !safety.cw && record(item.contentSafety)?.sensitive !== true && !safety.sensitive && !["blur-media", "cover", "hide"].includes(safety.moderation?.action ?? "none");
-  const previewUrl = !plain ? undefined : linkCard ? linkCard.url : hasMedia ? undefined : firstLink(text, html, textLinks);
+  const quoted = quotedOf(item);
+  // A quoted post shows itself: the address other apps keep in the words for it gets no preview of its own.
+  const link = !plain || linkCard || hasMedia ? undefined : firstLink(text, html, textLinks);
+  const previewUrl = !plain ? undefined : linkCard ? linkCard.url : quoted?.post ? undefined : link;
 
   const group = record(item.repostGroup);
   const actors = group && Array.isArray(group.actors) ? group.actors.map(record).filter((actor): actor is Raw => actor !== null) : [];
@@ -349,12 +384,14 @@ export function toPost(input: unknown): Post | null {
   const repostBy = group && count(group.count) > 0 && firstActor
     ? reposterOf(firstActor)
     : repostedByYou && group
-      ? { name: "You", handle: "", you: true }
+      ? { name: t`You`, handle: "", you: true }
       : undefined;
 
   const likes = count(item.likeCount);
   const reposts = Math.max(count(item.repostCount), count(group?.count));
   const isReply = Boolean(str(item.replyParentUri));
+  const above = isReply ? replyToOf(item.replyTo) : null;
+  const answered = above && answeredBy(above);
 
   return {
     id: uri,
@@ -369,8 +406,11 @@ export function toPost(input: unknown): Post | null {
     ratio,
     alt: images[0]?.alt ?? video?.alt,
     audio,
+    ...(moreAudio ? { moreAudio } : {}),
+    ...(slides ? { slides } : {}),
     video,
     linkCard,
+    quoted,
     previewUrl,
     thread: [],
     reactions: likes > 0 ? [["❤️", likes]] : [],
@@ -379,9 +419,13 @@ export function toPost(input: unknown): Post | null {
     live: {
       uri,
       source,
+      parentUri: str(item.replyParentUri) || undefined,
+      replyTo: answered ? { name: answered.name, id: answered.id } : undefined,
+      shown: html && above && answered ? shownWords(html, knownFrom(above, answered.handle)) : undefined,
       createdAt: str(item.createdAt) || undefined,
       html,
       textLinks,
+      language: str(item.language) || undefined,
       likes,
       reposts,
       likedByYou: item.viewerHasLiked === true,
@@ -524,6 +568,7 @@ export const sessionGeneration = () => rememberedGeneration;
 export function toReply(post: Post): Reply {
   return {
     id: post.live?.uri ?? post.id,
+    parentUri: post.live?.parentUri,
     post: post.live ? post : undefined,
     who: post.author.name,
     handle: post.author.handle,
@@ -535,10 +580,14 @@ export function toReply(post: Post): Reply {
     cw: post.cw,
     cwKind: post.cwKind,
     images: post.images?.length ? post.images : undefined,
+    language: post.live?.language,
     mediaKind: post.images?.length || post.video ? post.kind : undefined,
     audio: post.audio,
+    moreAudio: post.moreAudio,
     video: post.video,
+    slides: post.slides,
     linkCard: post.linkCard,
+    quoted: post.quoted,
     previewUrl: post.previewUrl,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
@@ -556,6 +605,8 @@ export type ThreadPage = {
   /** True when the API asked the origin server for this thread again (a remote post, or one Memory hasn't seen). */
   refreshing: boolean;
   replies: Reply[];
+  /** Older replies that these answer; they come again with their own page. */
+  parents: Reply[];
   replyCount: number;
   nextCursor: string | null;
 };
@@ -569,11 +620,16 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   const rawRoot = record(result?.root);
   const fetchedRoot = toPost(rawRoot);
   const cached = rememberedPost(rootUri);
-  // The thread's copy has the latest text and content warning; the feed's copy fills in what the thread
-  // route may leave out (counts, media).
+  // The thread's copy has the latest text, content warning and descriptions; the feed's copy fills in what the
+  // thread route may leave out (counts, or media that couldn't be read just now).
+  const media = fetchedRoot && (fetchedRoot.images || fetchedRoot.video || fetchedRoot.audio)
+    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, moreAudio: fetchedRoot.moreAudio, slides: fetchedRoot.slides, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
+    : {};
   const root = cached && fetchedRoot
     ? {
         ...cached,
+        ...media,
+        quoted: fetchedRoot.quoted ?? cached.quoted,
         author: knownHandle(rawRoot?.authorHandle) ? { ...cached.author, handle: fetchedRoot.author.handle } : cached.author,
         text: fetchedRoot.text,
         linkCard: fetchedRoot.linkCard ?? cached.linkCard,
@@ -590,17 +646,19 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         labels: fetchedRoot.labels ?? cached.labels,
         authorModeration: fetchedRoot.authorModeration ?? cached.authorModeration,
         authorLabels: fetchedRoot.authorLabels ?? cached.authorLabels,
-        live: cached.live && { ...cached.live, html: fetchedRoot.live?.html, textLinks: fetchedRoot.live?.textLinks },
+        live: cached.live && { ...cached.live, html: fetchedRoot.live?.html, textLinks: fetchedRoot.live?.textLinks, parentUri: fetchedRoot.live?.parentUri, replyTo: fetchedRoot.live?.replyTo, shown: fetchedRoot.live?.shown },
       }
     : cached ?? fetchedRoot;
-  const items = Array.isArray(result?.items) ? result.items : [];
-  const replies = items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri);
-  if (askedIn === rememberedGeneration) remember(replies);
+  const postsIn = (items: unknown) => (Array.isArray(items) ? items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri) : []);
+  const replies = postsIn(result?.items);
+  const parents = postsIn(result?.parents);
+  if (askedIn === rememberedGeneration) remember([...parents, ...replies]);
   const replyCount = Math.max(count(result?.replyCount), root?.replies ?? 0);
   return {
     root: root ? { ...root, replies: replyCount } : null,
     refreshing: !rawRoot || (str(rawRoot.source) !== "atproto" && rawRoot.authorId == null),
     replies: replies.map(toReply),
+    parents: parents.map(toReply),
     replyCount,
     nextCursor: result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null,
   };

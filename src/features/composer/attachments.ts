@@ -1,8 +1,10 @@
 /** What the media button takes: the same types and sizes as Memory's media/uploads. */
+import { t } from "@lingui/core/macro";
 export type AttachmentKind = "picture" | "video" | "audio";
 
 const MB = 1024 * 1024;
-const ATTACHMENT_LIMIT = 4;
+/** What a Bluesky gallery holds too. */
+export const ATTACHMENT_LIMIT = 10;
 const MAX_MB: Record<AttachmentKind, number> = { picture: 50, video: 99, audio: 99 };
 
 /** By file ending too: browsers leave the type of a less common format empty, HEIC above all. */
@@ -38,9 +40,9 @@ export function attachmentKind(file: { name: string; type: string }): Attachment
 /** Why a file can't be added, or null when it can. */
 export function attachmentProblem(file: { name: string; type: string; size: number }): string | null {
   const kind = attachmentKind(file);
-  if (!kind) return "That kind of file can’t be added. Choose a picture, a video or audio";
+  if (!kind) return t`That kind of file can’t be added. Choose a picture, a video or audio`;
   if (file.size > MAX_MB[kind] * MB) {
-    return `${kind === "picture" ? "Pictures" : kind === "video" ? "Videos" : "Audio files"} can be up to ${MAX_MB[kind]} MB`;
+    return kind === "picture" ? t`Pictures can be up to ${MAX_MB[kind]} MB` : kind === "video" ? t`Videos can be up to ${MAX_MB[kind]} MB` : t`Audio files can be up to ${MAX_MB[kind]} MB`;
   }
   return null;
 }
@@ -52,10 +54,8 @@ export function takeFiles<T extends { name: string; type: string; size: number }
   let problem: string | null = null;
   for (const file of files) {
     const kind = attachmentKind(file);
-    // One video and one audio file: a post shows only the first of each (mediaOf in lib/api/feed.ts).
     const refusal = attachmentProblem(file)
-      ?? (kind !== "picture" && kinds.includes(kind!) ? `A post can carry one ${kind === "video" ? "video" : "audio file"}` : null)
-      ?? (kinds.length >= ATTACHMENT_LIMIT ? `A post can carry up to ${ATTACHMENT_LIMIT} files` : null);
+      ?? (kinds.length >= ATTACHMENT_LIMIT ? t`A post can carry up to ${ATTACHMENT_LIMIT} files` : null);
     if (refusal || !kind) {
       problem ??= refusal;
       continue;
@@ -66,8 +66,14 @@ export function takeFiles<T extends { name: string; type: string; size: number }
   return { taken, problem };
 }
 
-/** What Bluesky leaves out of a post with these: it shows one video or the pictures, and no audio. */
-export function blueskyLeavesOut(kinds: AttachmentKind[]): string | null {
-  if (kinds.includes("video") && kinds.length > 1) return "Bluesky shows only the video";
-  return kinds.includes("audio") ? "Bluesky leaves out audio" : null;
+/** An animated picture, which Bluesky shows as a video. */
+export const isGif = (file: { name: string; type: string }) => file.type === "image/gif" || (file.type === "" && /\.gif$/i.test(file.name));
+
+/** What Bluesky leaves out of a post with these: it shows one video or GIF, or the pictures, and no audio. */
+export function blueskyLeavesOut(files: Array<{ kind: AttachmentKind; gif?: boolean }>): string | null {
+  const videos = files.filter((file) => file.kind === "video").length;
+  const gifs = files.filter((file) => file.gif).length;
+  if (videos > 0 && files.length > 1) return videos > 1 ? t`Bluesky shows only the first video` : t`Bluesky shows only the video`;
+  if (gifs > 0 && files.length > 1) return gifs > 1 ? t`Bluesky shows only the first GIF` : t`Bluesky shows only the GIF`;
+  return files.some((file) => file.kind === "audio") ? t`Bluesky leaves out audio` : null;
 }

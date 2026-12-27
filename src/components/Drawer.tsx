@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { f7 } from "framework7-react";
 import Avatar from "./ui/Avatar";
 import Icon from "./ui/Icon";
@@ -11,21 +13,22 @@ import { prepareClipTabChange } from "../lib/clipPlayback";
 import { useActivityBadge } from "../lib/api/activity";
 import { useChatBadge } from "../lib/chatUnread";
 import { actorCount, actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../lib/api/profile";
+import { formatLocale } from "../lib/i18n/format";
 
 const primaryLinks = [
-  { to: "/", icon: "house", label: "Home", end: true },
-  { to: "/clips/", icon: "play-circle", label: "Clips" },
-  { to: "/feeds/", icon: "squares-four", label: "Feeds" },
-  { to: "/activity/", icon: "bell", label: "Activity", badge: "4" },
-  { to: "/profile/", icon: "user", label: "Profile" },
+  { to: "/", icon: "house", label: t`Home`, end: true },
+  { to: "/clips/", icon: "play-circle", label: t`Clips` },
+  { to: "/feeds/", icon: "squares-four", label: t`Feeds` },
+  { to: "/activity/", icon: "bell", label: t`Activity`, badge: "4" },
+  { to: "/profile/", icon: "user", label: t`Profile` },
 ];
 
 const libraryLinks = [
-  { icon: "chat-teardrop-dots", label: "Messages", badge: "9+", to: "/messages/" },
-  { icon: "bookmark-simple", label: "Saved", to: "/saved/" },
-  { icon: "list-bullets", label: "Lists", to: "/feeds/" },
-  { icon: "users-three", label: "Starter packs", to: "/starter-packs/" },
-  { icon: "shield-check", label: "Labelers", to: "/labelers/" },
+  { icon: "chat-teardrop-dots", label: t`Messages`, badge: "9+", to: "/messages/" },
+  { icon: "bookmark-simple", label: t`Saved`, to: "/saved/" },
+  { icon: "list-bullets", label: t`Lists`, to: "/feeds/" },
+  { icon: "users-three", label: t`Starter packs`, to: "/starter-packs/" },
+  { icon: "shield-check", label: t`Labelers`, to: "/labelers/" },
 ];
 
 const tabForPath: Partial<Record<string, TabId>> = {
@@ -129,7 +132,7 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
             <Avatar name={accountName} src={accountAvatar} size={54} />
             <button
               onClick={onClose}
-              aria-label="Close panel"
+              aria-label={t`Close panel`}
               className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border border-rule bg-transparent text-ink2"
             >
               <Icon name="x" size={13} />
@@ -140,12 +143,12 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
           </div>
           <div className="mt-1 truncate font-mono text-[11px] tracking-[0.023em] text-ink2">{accountHandle}</div>
           <div className={`${compactBrowser ? "mt-[9px]" : "mt-[13px]"} flex items-baseline gap-4 font-mono text-[11px] text-ink2`}>
-            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">{followers?.toLocaleString() ?? "–"}</strong>followers</span>
-            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">{following?.toLocaleString() ?? "–"}</strong>following</span>
+            <span><Trans><strong className="mr-[5px] text-[13px] font-semibold text-ink">{followers?.toLocaleString(formatLocale()) ?? "–"}</strong>followers</Trans></span>
+            <span><Trans><strong className="mr-[5px] text-[13px] font-semibold text-ink">{following?.toLocaleString(formatLocale()) ?? "–"}</strong>following</Trans></span>
           </div>
         </div>
 
-        <nav aria-label="Main menu" className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <nav aria-label={t`Main menu`} className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-3">
           <div className={`flex flex-col ${compactBrowser ? "gap-0" : "gap-1"}`}>{primaryLinks.map(renderLink)}</div>
 
           <div className={`${compactBrowser ? "my-2" : "my-3"} border-t border-hair`} />
@@ -177,14 +180,14 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
 
           <button type="button" onClick={() => navigate("/settings/")} className={linkClass(normalizedCurrent === "/settings")}>
             <Icon name="settings" size={20} />
-            <span className="flex-1">Settings</span>
+            <span className="flex-1"><Trans>Settings</Trans></span>
           </button>
         </nav>
 
         <div className="flex flex-none items-center justify-between border-t border-rule bg-surface px-[18px] pb-[calc(env(safe-area-inset-bottom)+18px)] pt-[13px]">
           <button type="button" onClick={onSignOut} className="flex items-center gap-2 text-left text-[13px] font-medium text-ink2">
             <Icon name="sign-out" size={17} />
-            Sign out
+            <Trans>Sign out</Trans>
           </button>
           <span className="font-mono text-[11px] tracking-[0.041em] text-ink2">v1.4</span>
         </div>

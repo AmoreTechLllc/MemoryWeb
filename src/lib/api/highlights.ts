@@ -1,6 +1,10 @@
+import { t } from "@lingui/core/macro";
 import { isHttpUrl } from "../sanitizeHtml";
 import { formatWhen, requestPosts, sessionGeneration, toPosts } from "./feed";
+import { lineOf } from "../replyContext";
 import type { HeroSlide, Post } from "./types";
+import { likeCount, replyCount } from "../i18n/counts";
+import { compact } from "../i18n/format";
 
 // What the carousel at the top of Home shows (GET /v1/explore/highlights): videos, links and podcasts, each with the
 // post that shares it. Episodes from podcast platforms may have no post: those are shown with their show.
@@ -10,16 +14,14 @@ const TITLE_LENGTH = 140;
 
 const words = (value: unknown, limit: number) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, limit) : "");
 const secure = (value: unknown): string | undefined => (isHttpUrl(value) && value.startsWith("https:") ? value : undefined);
-const compact = new Intl.NumberFormat("en", { notation: "compact" });
-const counted = (count: number, one: string, many: string) => `${compact.format(count)} ${count === 1 ? one : many}`;
 
 /** 45 sec, 41 min, 1 hr 5 min. */
 export function lengthOf(seconds: unknown): string | undefined {
   if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 1) return undefined;
-  if (seconds < 60) return `${Math.floor(seconds)} sec`;
+  if (seconds < 60) return t`${Math.floor(seconds)} sec`;
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} hr${minutes % 60 ? ` ${minutes % 60} min` : ""}`;
+  if (minutes < 60) return t`${minutes} min`;
+  return minutes % 60 ? t`${Math.floor(minutes / 60)} hr ${minutes % 60} min` : t`${minutes / 60} hr`;
 }
 
 /** A post's words as a title: its first line, cut between words. */
@@ -66,7 +68,7 @@ export function toHeroSlide(input: unknown, post: Post | null): HeroSlide | null
   }
   const people = typeof raw.people === "number" ? raw.people : 0;
   const likes = post.live?.likes ?? 0;
-  const title = words(raw.title, 300) || titleOf(post.text) || `Video by ${post.author.name}`;
+  const title = words(raw.title, 300) || titleOf(lineOf(post)) || t`Video by ${post.author.name}`;
   return {
     id: url ?? post.id,
     kind,
@@ -76,7 +78,7 @@ export function toHeroSlide(input: unknown, post: Post | null): HeroSlide | null
     who: post.author.name,
     handle: post.author.handle || undefined,
     avatar: post.author.avatar,
-    meta: [post.when, people > 1 ? `${compact.format(people)} shared this` : likes > 0 ? counted(likes, "like", "likes") : post.replies > 0 ? counted(post.replies, "reply", "replies") : ""].filter(Boolean).join(" · "),
+    meta: [post.when, people > 1 ? t`${compact.format(people)} shared this` : likes > 0 ? likeCount(likes, compact.format(likes)) : post.replies > 0 ? replyCount(post.replies, compact.format(post.replies)) : ""].filter(Boolean).join(" · "),
     post,
     link: link(title),
     audio,

@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { acceptLanguage } from "../i18n/language";
 import { noteSent } from "./ownChanges";
 import { clearApiSession, readApiSession } from "./session";
 import type { MemoryApiError } from "./types";
@@ -6,6 +8,10 @@ export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http:
 
 /** Sent after a block, mute, filter, list or label setting changed: what was loaded before may show what is hidden now. */
 export const MODERATION_CHANGED_EVENT = "paper:moderation-changed";
+
+/** Sent when the Pod refused something because the person hasn't given Memory that right yet: only they can, on their Pod. */
+export const RIGHT_MISSING_EVENT = "paper:right-missing";
+export const RIGHT_MISSING = "APP_RIGHT_MISSING";
 
 export class MemoryApiRequestError extends Error {
   readonly status: number;
@@ -24,6 +30,7 @@ export class MemoryApiRequestError extends Error {
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
+  headers.set("Accept-Language", acceptLanguage());
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
 
   const session = readApiSession();
@@ -35,7 +42,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     response = await fetch(`${API_BASE_URL}/v1/${path.replace(/^\/+/, "")}`, { ...init, headers });
   } catch {
     throw new MemoryApiRequestError(
-      `Could not reach the Memory API at ${API_BASE_URL}. Check that the API is running and the address is correct.`,
+      t`Could not reach the Memory API at ${API_BASE_URL}. Check that the API is running and the address is correct.`,
       0,
       "API_UNREACHABLE",
     );
@@ -52,8 +59,9 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   if (!response.ok) {
     const error = (body as { error?: MemoryApiError } | null)?.error;
     if (response.status === 401 && session && path !== "signin" && path !== "signup") clearApiSession();
+    if (error?.code === RIGHT_MISSING && typeof window !== "undefined") window.dispatchEvent(new Event(RIGHT_MISSING_EVENT));
     throw new MemoryApiRequestError(
-      error?.message ?? `The Memory API returned an error (${response.status}).`,
+      error?.message ?? t`The Memory API returned an error (${response.status}).`,
       response.status,
       error?.code ?? "API_ERROR",
       error?.details,

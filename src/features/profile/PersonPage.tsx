@@ -1,10 +1,14 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
+import ProfileAlt from "../../components/ProfileAlt";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import FollowButton from "../../components/FollowButton";
 import Icon from "../../components/ui/Icon";
+import ArticleList from "../../components/ArticleList";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import PostText from "../../components/PostText";
@@ -16,7 +20,7 @@ import { getPlatform } from "../../lib/platform";
 import { bioText } from "../../lib/textLinks";
 import { useSettingEnabled } from "../../lib/settings";
 import { useSignedInUserId } from "../../lib/api/session";
-import { MemoryApiRequestError } from "../../lib/api/client";
+import { MemoryApiRequestError, RIGHT_MISSING } from "../../lib/api/client";
 import { BlockReachChoice } from "../../components/BlockReachChoice";
 import type { BlockReach } from "../../lib/blockReach";
 import {
@@ -30,6 +34,8 @@ import {
 } from "../../lib/api/accounts";
 import { setAlert } from "../../lib/api/alerts";
 import { useAuthorTagPosts, useFeatured } from "../../lib/api/featured";
+import { linkLoads } from "../../lib/api/linkConversation";
+import type { AuthorArticle } from "../../lib/api/linkConversation";
 import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
 import { loadKept, peekKept } from "../../lib/api/kept";
@@ -37,7 +43,7 @@ import { authorOfId, LOOK_AGAIN_MS, LOOKS_AGAIN, profileLoads } from "../../lib/
 import type { Post } from "../../lib/api/types";
 import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { savedFeedType } from "../../lib/api/savedFeeds";
-import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
+import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, moderationEntries, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
@@ -46,18 +52,17 @@ import { takeOver } from "../../lib/quietInsert";
 import { coversPost } from "../../lib/useKeywordFilter";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
+import { feedCount, memberCount, peopleCount } from "../../lib/i18n/counts";
+import { formatLocale, number } from "../../lib/i18n/format";
+import { named } from "../../lib/i18n/named";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
-const PERSON_TABS = ["Posts", "Media", "Feeds", "Starter Packs", "Lists"] as const;
+// Articles, for people who write them, is Paper's own.
+const PERSON_TABS = ["Posts", "Articles", "Media", "Feeds", "Starter Packs", "Lists"] as const;
 /** Fewer posts than this may not fill the screen. */
 const FIRST_SCREEN = 5;
 type PersonTab = (typeof PERSON_TABS)[number];
 const TAB_KIND: Partial<Record<PersonTab, ProfileCollectionKind>> = { Feeds: "feeds", "Starter Packs": "starter-packs", Lists: "lists" };
-const sameId = (a: string, b: string) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
-/** The Pod entries (blocks or mutes) that name this person, on either network. */
-function entriesFor(list: ModeratedAccount[], profile: AccountProfile): ModeratedAccount[] {
-  return list.filter((entry) => (profile.uri && sameId(entry.subjectId, profile.uri)) || (profile.did && entry.subjectId === profile.did));
-}
 /** Where a profile can be opened by anyone: the fediverse actor's page, or Bluesky's for a Bluesky-only account. */
 function shareUrl(profile: AccountProfile): string {
   return profile.uri ?? `https://bsky.app/profile/${encodeURIComponent(profile.did ?? profile.handle.replace(/^@/, ""))}`;
@@ -79,6 +84,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const ios = getPlatform() === "ios";
   const session = useSignedInUserId();
   const storiesOn = useSettingEnabled("story-home", true);
+  const showProfileAlt = useSettingEnabled("alt-profile", false);
   const key = `${session ?? ""}|${id}`;
   // Results are kept with the id (and account) they were read for, so a late answer never shows on another profile.
   // Opened again soon after, the page has them from the start.
@@ -163,8 +169,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     return () => { live = false; };
   }, [session]);
   const modLists = moderation && moderation !== "error" && moderation.key === String(session) ? moderation : null;
-  const blockedEntries = profile && modLists ? entriesFor(modLists.blocks, profile) : [];
-  const mutedEntries = profile && modLists ? entriesFor(modLists.mutes, profile) : [];
+  const blockedEntries = profile && modLists ? moderationEntries(modLists.blocks, profile) : [];
+  const mutedEntries = profile && modLists ? moderationEntries(modLists.mutes, profile) : [];
   const blocked = blockedEntries.length > 0;
   const muted = mutedEntries.length > 0;
 
@@ -212,6 +218,16 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   };
   const kind = TAB_KIND[tab] ?? null;
   const profileId = profile?.id ?? null;
+  const [written, setWritten] = useState<{ key: string; articles: AuthorArticle[] } | null>(null);
+  const articlesKey = profileId && !blocked ? `${key}|${profileId}` : null;
+  useEffect(() => {
+    if (!articlesKey || !profileId) return;
+    let left = false;
+    const { key: kept, load } = linkLoads.articles(profileId);
+    // Without them the profile just has no such tab.
+    loadKept(kept, load).then((articles) => { if (!left) setWritten({ key: articlesKey, articles }); }).catch(() => undefined);
+    return () => { left = true; };
+  }, [articlesKey, profileId]);
   const collectionKey = kind && profileId && !blocked ? `${key}|${profileId}|${kind}` : null;
   useEffect(() => {
     if (!collectionKey || !kind || !profileId) return;
@@ -235,10 +251,13 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   useKeywordFiltersVersion();
   const hidden = (post: Post) => dropsPost(post, "Profiles");
   const posts = feed?.key === postsKey ? feed.posts.filter((post) => !hidden(post)) : [];
+  const articles = (written?.key === articlesKey ? written.articles : [])
+    .filter((article) => !matchedKeywordFilter({ text: `${article.title} ${article.description ?? ""}` }, "Profiles"));
+  const shownTab = tab === "Articles" && articles.length === 0 ? "Posts" : tab;
   const taggedPosts = tagged.posts.filter((post) => !hidden(post));
   const pinnedPosts = (featured?.pinned ?? []).filter((post) => !hidden(post));
   const timeline = useQuietTimeline({
-    key: tab === "Posts" && !pickedTag && feed?.key === postsKey ? postsKey : null,
+    key: shownTab === "Posts" && !pickedTag && feed?.key === postsKey ? postsKey : null,
     rows: posts,
     load: async (cursor) => {
       if (cursor) return fetchAuthorPage({ uri: authorUri, did: authorDid }, cursor);
@@ -249,7 +268,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     },
     given: newer,
     soonMs: looks !== null && looks < LOOKS_AGAIN ? LOOK_AGAIN_MS * (looks + 1) : undefined,
-    news: tab === "Posts" && !pickedTag && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
+    news: shownTab === "Posts" && !pickedTag && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
     hides: hidden,
     onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
   });
@@ -278,7 +297,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   if (!session) {
     return (
       <Screen onReachEnd={loadMore}>
-        <p className="px-5 py-10 text-center text-[14px] text-ink2">Sign in to see this profile.</p>
+        <p className="px-5 py-10 text-center text-[14px] text-ink2"><Trans>Sign in to see this profile.</Trans></p>
       </Screen>
     );
   }
@@ -286,7 +305,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     return (
       <Screen onReachEnd={loadMore}>
         <p role="status" className="px-5 py-10 text-center text-[14px] text-ink2">
-          {failed === "missing" ? "That account couldn’t be found." : failed === "error" ? "This profile couldn’t be loaded. Try again in a moment." : "Loading profile…"}
+          {failed === "missing" ? t`That account couldn’t be found.` : failed === "error" ? t`This profile couldn’t be loaded. Try again in a moment.` : t`Loading profile…`}
         </p>
       </Screen>
     );
@@ -309,8 +328,9 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         await followAccount(profile.id, [profile.uri, profile.did]);
         markFeedsStale();
       }
-    } catch {
-      showNotice(profile.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
+    } catch (error) {
+      if (error instanceof MemoryApiRequestError && error.code === RIGHT_MISSING) showNotice(error.message);
+      else showNotice(profile.following ? t`Couldn’t unfollow. Try again.` : t`Couldn’t follow. Try again.`);
     } finally {
       setBusy(false);
     }
@@ -350,14 +370,16 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         }
       }
       await reloadModeration();
-      showNotice(on ? (action === "block" ? `Blocked ${first}${reach === "private" ? " privately" : ""}` : `Muted ${first}`) : (action === "block" ? `Unblocked ${first}` : `Unmuted ${first}`));
+      showNotice(on ? (action === "block" ? reach === "private" ? t`Blocked ${first} privately` : t`Blocked ${first}` : t`Muted ${first}`) : (action === "block" ? t`Unblocked ${first}` : t`Unmuted ${first}`));
     } catch (error) {
       await reloadModeration();
       showNotice(on && action === "block" && isPrivateBlockUnsupported(error)
         ? PRIVATE_BLOCK_UNSUPPORTED
         : error instanceof MemoryApiRequestError && error.status === 403
-        ? "Your Pod hasn’t let Paper change blocks and mutes yet."
-        : `Couldn’t ${on ? "" : "un"}${action} ${first}. Try again.`);
+        ? t`Your Pod hasn’t let Paper change blocks and mutes yet.`
+        : action === "block"
+          ? on ? t`Couldn’t block ${first}. Try again.` : t`Couldn’t unblock ${first}. Try again.`
+          : on ? t`Couldn’t mute ${first}. Try again.` : t`Couldn’t unmute ${first}. Try again.`);
     } finally {
       setModerating(false);
     }
@@ -370,7 +392,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       if (navigator.share) await navigator.share({ title: profile.name, url });
       else {
         await navigator.clipboard.writeText(url);
-        showNotice("Link copied");
+        showNotice(t`Link copied`);
       }
     } catch {
       // The share sheet was closed; nothing to do.
@@ -403,54 +425,58 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     } catch (error) {
       setProfile({ ...profile, alerts: before });
       showNotice(error instanceof MemoryApiRequestError && error.status === 403
-        ? `${first} only allows alerts from people they follow back.`
-        : "Couldn’t change alerts. Try again.");
+        ? t`${first} only allows alerts from people they follow back.`
+        : t`Couldn’t change alerts. Try again.`);
     }
   };
 
   const bellNote = profile.following
     ? storiesOn
-      ? `New posts from ${first} appear in your Stories. Only you can see that you set alerts.`
-      : "Alerts arrive in Notifications and as pushes, and only you can see that you set them."
+      ? t`New posts from ${first} appear in your Stories. Only you can see that you set alerts.`
+      : t`Alerts arrive in Notifications and as pushes, and only you can see that you set them.`
     : profile.locked && requested
-      ? "Alerts turn on once this account approves your follow request."
-      : "Follow this account to turn alerts on.";
+      ? t`Alerts turn on once this account approves your follow request.`
+      : t`Follow this account to turn alerts on.`;
   const counts = [
-    { value: profile.counts.posts, label: "posts" },
-    { value: profile.counts.followers, label: "followers" },
-    { value: profile.counts.following, label: "following" },
+    { value: profile.counts.posts, label: t`posts` },
+    { value: profile.counts.followers, label: t`followers` },
+    { value: profile.counts.following, label: t`following` },
   ].filter((item) => item.value !== null);
 
   return (
     <Screen ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]" onReachEnd={loadMore}>
       <div className={`relative h-[186px] bg-cover bg-center ${profile.bannerUrl ? "" : "bg-chip"}`} style={{ backgroundImage: cssImage(profile.bannerUrl) }}>
         {profile.bannerUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />}
-        <button type="button" aria-label="Back" onClick={() => goBack("/")} className="absolute left-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
+        {showProfileAlt && profile.bannerUrl && <ProfileAlt of="banner" alt={profile.bannerAlt} />}
+        <button type="button" aria-label={t`Back`} onClick={() => goBack("/")} className="absolute left-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
           <Icon name="caret-left" size={18} />
         </button>
-        <button type="button" aria-label="More" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="absolute right-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
+        <button type="button" aria-label={t`More`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="absolute right-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
           <Icon name="dots-three" size={18} />
         </button>
       </div>
 
       <section className="relative px-5">
         <div className="-mt-[42px] flex items-end justify-between">
-          <Avatar name={profile.name} src={profile.avatarUrl ?? undefined} size={88} />
+          <span className="relative block">
+            <Avatar name={profile.name} src={profile.avatarUrl ?? undefined} size={88} />
+            {showProfileAlt && profile.avatarUrl && <ProfileAlt of="avatar" alt={profile.avatarAlt} />}
+          </span>
           <div className="mb-1 flex items-center gap-2.5">
             {bellShown && !blocked && (
-              <button type="button" aria-label={bellOn ? "Change alerts" : "Turn on alerts"} aria-haspopup="dialog" onClick={() => setBellOpen(true)} className={`grid h-[38px] w-[38px] place-items-center rounded-full ${bellOn ? "bg-accent text-white" : "bg-chip text-ink"}`}>
+              <button type="button" aria-label={bellOn ? t`Change alerts` : t`Turn on alerts`} aria-haspopup="dialog" onClick={() => setBellOpen(true)} className={`grid h-[38px] w-[38px] place-items-center rounded-full ${bellOn ? "bg-accent text-white" : "bg-chip text-ink"}`}>
                 <Icon name="bell" size={18} filled={bellOn} />
               </button>
             )}
             {!blocked && !profile.isSelf && (profile.uri || profile.did) && (
               // A fediverse address gets encrypted Chat (people on both networks too); Bluesky only gets Bluesky chat.
-              <button type="button" aria-label={`Message ${profile.name || profile.handle}`} onClick={() => go(`/messages/?${new URLSearchParams({ with: (profile.uri || profile.did)! })}`)} className="grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink">
+              <button type="button" aria-label={t`Message ${profile.name || profile.handle}`} onClick={() => go(`/messages/?${new URLSearchParams({ with: (profile.uri || profile.did)! })}`)} className="grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink">
                 <Icon name="chat-teardrop-dots" size={18} />
               </button>
             )}
             {blocked ? (
               <button type="button" disabled={moderating} onClick={() => void setModerated("block", false)} className="flex h-[38px] items-center gap-1.5 rounded-full bg-chip px-4 text-[14px] font-semibold text-ink disabled:opacity-60">
-                <Icon name="prohibit" size={15} />Unblock
+                <Icon name="prohibit" size={15} /><Trans>Unblock</Trans>
               </button>
             ) : (
               <FollowButton name={profile.name || profile.handle} state={{ following: profile.following, requested }} busy={busy} onPress={() => void toggleFollow()}/>
@@ -460,25 +486,25 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
 
         <div className="mt-3 flex items-center gap-2">
           <h1 className="font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em]">{profile.name}</h1>
-          {profile.locked && <span aria-label="Locked account" className="text-ink2"><Icon name="lock" size={17} /></span>}
+          {profile.locked && <span aria-label={t`Locked account`} className="text-ink2"><Icon name="lock" size={17} /></span>}
         </div>
         <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profile.handle}</div>
         {counts.length > 0 && (
           <div className="mt-[14px] flex flex-wrap gap-x-[22px] gap-y-1">
             {counts.map((item) => (
               <span key={item.label}>
-                <span className="text-[15px] font-bold tabular-nums text-accent">{item.value!.toLocaleString()}</span>
+                <span className="text-[15px] font-bold tabular-nums text-accent">{item.value!.toLocaleString(formatLocale())}</span>
                 <span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.041em] text-ink">{item.label}</span>
               </span>
             ))}
           </div>
         )}
-        {requested && <p className="mt-1 text-[13.5px] font-semibold text-amber-600">Request sent. {first} approves followers by hand.</p>}
+        {requested && <p className="mt-1 text-[13.5px] font-semibold text-amber-600"><Trans>Request sent. {first} approves followers by hand.</Trans></p>}
         {muted && !blocked && (
-          <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-ink2"><Icon name="speaker-simple-x" size={14} />Muted. Their posts stay out of your feeds.</p>
+          <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-ink2"><Icon name="speaker-simple-x" size={14} /><Trans>Muted. Their posts stay out of your feeds.</Trans></p>
         )}
         {bellOn && profile.following && (
-          <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-accent"><Icon name="bell" size={14} filled />Alerts on for {first}</p>
+          <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-accent"><Icon name="bell" size={14} filled /><Trans>Alerts on for {first}</Trans></p>
         )}
         {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText {...bioText(profile)}/></p>}
         <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
@@ -486,8 +512,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
 
       {blocked ? (
         <div className="mx-5 mt-6 rounded-[16px] bg-chip px-4 py-4">
-          <p className="text-[14.5px] font-semibold text-ink">You blocked {first}</p>
-          <p className="mt-1 text-[13px] text-ink2">You won’t see each other’s posts, and neither of you can follow the other. Unblock to see their profile again.</p>
+          <p className="text-[14.5px] font-semibold text-ink"><Trans>You blocked {first}</Trans></p>
+          <p className="mt-1 text-[13px] text-ink2"><Trans>You won’t see each other’s posts, and neither of you can follow the other. Unblock to see their profile again.</Trans></p>
         </div>
       ) : (<>
       {showPosts && featured && <>
@@ -495,35 +521,36 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         {/* Filtered to a hashtag, its posts come right below, where the tap can be seen to have done something. */}
         {!pickedTag && <PinnedPosts posts={pinnedPosts} />}
       </>}
-      <div role="tablist" aria-label="Profile" className={`mt-6 flex gap-2 overflow-x-auto scrollbar-none ${ios ? "mx-4 bg-chip p-[3px]" : "border-b border-rule px-4"}`} style={ios ? { borderRadius: 11 } : undefined}>
-        {PERSON_TABS.map((label) => (
-          <button key={label} role="tab" aria-selected={tab === label} type="button" onClick={() => setTab(label)} className={ios
-            ? `min-h-[38px] shrink-0 rounded-[9px] px-3 text-[13px] font-medium ${tab === label ? "bg-surface text-ink shadow-sm" : "text-ink2"}`
-            : `shrink-0 border-b-[3px] px-1 pb-[11px] pt-3 text-[14px] ${tab === label ? "border-accent font-bold text-ink" : "border-transparent font-medium text-ink2"}`}>{label}</button>
+      <div role="tablist" aria-label={t`Profile`} className={`mt-6 flex gap-2 overflow-x-auto scrollbar-none ${ios ? "mx-4 bg-chip p-[3px]" : "border-b border-rule px-4"}`} style={ios ? { borderRadius: 11 } : undefined}>
+        {PERSON_TABS.filter((label) => label !== "Articles" || articles.length > 0).map((label) => (
+          <button key={label} role="tab" aria-selected={shownTab === label} type="button" onClick={() => setTab(label)} className={ios
+            ? `min-h-[38px] shrink-0 rounded-[9px] px-3 text-[13px] font-medium ${shownTab === label ? "bg-surface text-ink shadow-sm" : "text-ink2"}`
+            : `shrink-0 border-b-[3px] px-1 pb-[11px] pt-3 text-[14px] ${shownTab === label ? "border-accent font-bold text-ink" : "border-transparent font-medium text-ink2"}`}>{named(label)}</button>
         ))}
       </div>
 
-      {(tab === "Posts" || tab === "Media") && !showPosts ? (
+      {(shownTab === "Posts" || tab === "Media") && !showPosts ? (
         <div className="mx-5 mt-4 rounded-[16px] bg-chip px-4 py-4">
-          <p className="text-[14.5px] font-semibold text-ink">Only approved followers see {first}’s posts</p>
-          <p className="mt-1 text-[13px] text-ink2">{requested ? `Your request is waiting. Posts appear here once ${first} accepts.` : `Follow to send a request. ${first} approves each one by hand.`}</p>
+          <p className="text-[14.5px] font-semibold text-ink"><Trans>Only approved followers see {first}’s posts</Trans></p>
+          <p className="mt-1 text-[13px] text-ink2">{requested ? t`Your request is waiting. Posts appear here once ${first} accepts.` : t`Follow to send a request. ${first} approves each one by hand.`}</p>
         </div>
-      ) : tab === "Posts" && pickedTag ? (<>
+      ) : shownTab === "Posts" && pickedTag ? (<>
         <TagFilterBar tag={pickedTag} posts={featured?.tags.find(({ name }) => name === pickedTag)?.posts ?? null} onClear={() => pickTag(null)} />
         {taggedPosts.length ? (
           <PostList flat>
             {taggedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => openPost(post)} />)}
           </PostList>
-        ) : <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{tagged.loading ? "Loading posts…" : tagged.failed ? `${first}’s posts couldn’t be loaded. Try again in a moment.` : `No posts tagged #${pickedTag} have loaded yet.`}</p>}
-      </>) : tab === "Posts" ? (posts.length ? (
+        ) : <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{tagged.loading ? t`Loading posts…` : tagged.failed ? t`${first}’s posts couldn’t be loaded. Try again in a moment.` : t`No posts tagged #${pickedTag} have loaded yet.`}</p>}
+      </>) : shownTab === "Posts" ? (posts.length ? (
         <div ref={timeline}>
         <PostList flat>
           {posts.map((post) => <div key={post.id} data-post-row><PostCard post={post} filterContext="Profiles" onOpen={() => openPost(post)} /></div>)}
         </PostList>
         </div>
       ) : (
-        <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : unread ? `${first}’s posts couldn’t be loaded. Try again in a moment.` : `No posts from ${first} yet.`}</p>
-      )) : tab === "Media" ? (
+        <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? t`Loading posts…` : unread ? t`${first}’s posts couldn’t be loaded. Try again in a moment.` : t`No posts from ${first} yet.`}</p>
+      )) : shownTab === "Articles" ? <ArticleList articles={articles}/>
+      : tab === "Media" ? (
         <div className="grid grid-cols-3 gap-px border-y border-rule bg-rule">
           {mediaPosts.map((post) => {
             const view = moderationView(post);
@@ -532,14 +559,14 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             const gated = Boolean(post.cw) || post.sensitive === true || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
             const image = post.images?.[0];
             return (
-              <button key={post.id} type="button" aria-label={gated ? `Open hidden post by ${post.author.name}` : `Open post by ${post.author.name}`} onClick={() => openPost(post)} className="relative aspect-square overflow-hidden bg-chip">
+              <button key={post.id} type="button" aria-label={gated ? t`Open hidden post by ${post.author.name}` : t`Open post by ${post.author.name}`} onClick={() => openPost(post)} className="relative aspect-square overflow-hidden bg-chip">
                 {gated || !image
                   ? <span className="absolute inset-0 grid place-items-center text-ink2"><Icon name={gated ? "eye-slash" : "play"} size={20} /></span>
                   : <img src={image.src} alt={image.alt ?? ""} loading="lazy" className="h-full w-full object-cover" />}
               </button>
             );
           })}
-          {!mediaPosts.length && <p className="col-span-3 bg-surface px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : unread ? `${first}’s posts couldn’t be loaded. Try again in a moment.` : `No photos or videos from ${first} yet.`}</p>}
+          {!mediaPosts.length && <p className="col-span-3 bg-surface px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? t`Loading posts…` : unread ? t`${first}’s posts couldn’t be loaded. Try again in a moment.` : t`No photos or videos from ${first} yet.`}</p>}
         </div>
       ) : (
         <div className="flex flex-col">
@@ -549,10 +576,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             const canPin = !isPack && row.purpose !== "moderation" && savedFeedType(row.uri) !== null;
             const isPinned = pinned.includes(row.uri);
             const meta = isPack
-              ? [`Starter pack by ${first}`, row.members !== null ? `${row.members.toLocaleString()} ${row.members === 1 ? "person" : "people"}` : null, row.feeds ? `${row.feeds} ${row.feeds === 1 ? "feed" : "feeds"}` : null]
+              ? [t`Starter pack by ${first}`, row.members !== null ? peopleCount(row.members) : null, row.feeds ? feedCount(row.feeds) : null]
               : tab === "Feeds"
-                ? [`Feed by ${first}`, row.likes !== null ? `liked by ${row.likes.toLocaleString()}` : null]
-                : [`${row.purpose === "moderation" ? "Moderation list" : "List"} by ${first}`, row.members !== null ? `${row.members.toLocaleString()} ${row.members === 1 ? "member" : "members"}` : null];
+                ? [t`Feed by ${first}`, row.likes !== null ? t`liked by ${number(row.likes)}` : null]
+                : [row.purpose === "moderation" ? t`Moderation list by ${first}` : t`List by ${first}`, row.members !== null ? memberCount(row.members) : null];
             const body = (
               <>
                 {row.avatarUrl
@@ -572,7 +599,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 {tab === "Feeds" && isFeedUri(row.uri) ? <button type="button" onClick={() => go(feedPath(row.uri))} className="flex min-w-0 flex-1 items-start gap-[13px]">{body}</button> : body}
                 {canPin && (
                   <button type="button" aria-pressed={isPinned} disabled={pinPending.includes(row.uri)} onClick={() => void togglePin(row.uri, !isPinned)} className={`flex shrink-0 items-center gap-1.5 self-center rounded-full border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-60 ${isPinned ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>
-                    <Icon name="push-pin" size={13} />{isPinned ? "Unpin" : "Pin"}
+                    <Icon name="push-pin" size={13} />{isPinned ? t`Unpin` : t`Pin`}
                   </button>
                 )}
               </div>
@@ -581,10 +608,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           {(!shownCollection || shownCollection.items.length === 0) && (
             <p role="status" className="px-5 py-8 text-center text-[13.5px] text-ink2">
               {!shownCollection
-                ? "Loading…"
+                ? t`Loading…`
                 : shownCollection.failed
-                  ? "These couldn’t be loaded. Try again in a moment."
-                  : tab === "Feeds" ? `${first} hasn’t made any feeds.` : tab === "Lists" ? `${first} hasn’t made any lists.` : `${first} hasn’t made any starter packs.`}
+                  ? t`These couldn’t be loaded. Try again in a moment.`
+                  : tab === "Feeds" ? t`${first} hasn’t made any feeds.` : tab === "Lists" ? t`${first} hasn’t made any lists.` : t`${first} hasn’t made any starter packs.`}
             </p>
           )}
         </div>
@@ -593,16 +620,16 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
 
       {bellOpen && createPortal(
         <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setBellOpen(false)}>
-          <section role="dialog" aria-modal="true" aria-label="Activity alerts" onClick={(event) => event.stopPropagation()} className={`mx-auto w-full max-w-[480px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[30px]" : "rounded-t-[28px]"}`}>
+          <section role="dialog" aria-modal="true" aria-label={t`Activity alerts`} onClick={(event) => event.stopPropagation()} className={`mx-auto w-full max-w-[480px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[30px]" : "rounded-t-[28px]"}`}>
             <div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-rule" />
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">Activity alerts</h2>
-              <button type="button" aria-label="Close" onClick={() => setBellOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={16} /></button>
+              <h2 className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2"><Trans>Activity alerts</Trans></h2>
+              <button type="button" aria-label={t`Close`} onClick={() => setBellOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={16} /></button>
             </div>
             <p className="pb-3 text-[15px] font-semibold tracking-[-0.01em]">{profile.name} · {profile.handle}</p>
             {[
-              { key: "posts" as const, label: "New posts", hint: "Every post, as it lands" },
-              { key: "replies" as const, label: "Replies", hint: "Their replies to other people as well" },
+              { key: "posts" as const, label: t`New posts`, hint: t`Every post, as it lands` },
+              { key: "replies" as const, label: t`Replies`, hint: t`Their replies to other people as well` },
             ].map((row) => {
               const checked = profile.alerts[row.key];
               const next = row.key === "posts"
@@ -628,15 +655,15 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       {menuOpen && (
         <>
           <div className="fixed inset-0 z-[9998]" onClick={() => setMenuOpen(false)} />
-          <div role="menu" aria-label="Profile actions" className="fixed right-4 z-[9999] w-[238px] overflow-hidden rounded-[22px] bg-surface shadow-[0_18px_50px_rgba(12,10,8,0.22)]" style={{ top: ios ? "calc(env(safe-area-inset-top) + 98px)" : "calc(env(safe-area-inset-top) + 82px)" }}>
+          <div role="menu" aria-label={t`Profile actions`} className="fixed right-4 z-[9999] w-[238px] overflow-hidden rounded-[22px] bg-surface shadow-[0_18px_50px_rgba(12,10,8,0.22)]" style={{ top: ios ? "calc(env(safe-area-inset-top) + 98px)" : "calc(env(safe-area-inset-top) + 82px)" }}>
             {[
               [
-                { label: "Share Profile", icon: "share-network", tap: () => void share(), danger: false, off: false },
-                { label: "Add to Starter Packs", icon: "users-three", tap: openPacks, danger: false, off: blocked },
+                { label: t`Share Profile`, icon: "share-network", tap: () => void share(), danger: false, off: false },
+                { label: t`Add to Starter Packs`, icon: "users-three", tap: openPacks, danger: false, off: blocked },
               ],
               [
-                { label: muted ? "Unmute" : "Mute", icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating || !modLists },
-                { label: blocked ? "Unblock" : "Block", icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating || !modLists },
+                { label: muted ? t`Unmute` : t`Mute`, icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating || !modLists },
+                { label: blocked ? t`Unblock` : t`Block`, icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating || !modLists },
               ],
             ].map((group, index) => (
               <div key={index} className={`flex flex-col py-1.5 ${index ? "border-t border-rule" : ""}`}>
@@ -652,13 +679,13 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       )}
       {confirmBlock && createPortal(
         <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setConfirmBlock(false)}>
-          <section role="alertdialog" aria-modal="true" aria-label={`Block ${first}?`} onClick={(event) => event.stopPropagation()} className={`mx-auto w-full max-w-[480px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 ${ios ? "rounded-t-[28px]" : "rounded-t-[20px]"}`}>
-            <h2 className="text-[17px] font-semibold">Block {first}?</h2>
-            <p className="mt-2 text-[14px] leading-[1.45] text-ink2">{profile.protocol === "atproto" ? "Neither of you will see the other’s posts in Paper." : "You stop following each other, and neither of you will see the other’s posts in Paper."} You can unblock any time.</p>
+          <section role="alertdialog" aria-modal="true" aria-label={t`Block ${first}?`} onClick={(event) => event.stopPropagation()} className={`mx-auto w-full max-w-[480px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 ${ios ? "rounded-t-[28px]" : "rounded-t-[20px]"}`}>
+            <h2 className="text-[17px] font-semibold"><Trans>Block {first}?</Trans></h2>
+            <p className="mt-2 text-[14px] leading-[1.45] text-ink2"><Trans>{profile.protocol === "atproto" ? t`Neither of you will see the other’s posts in Paper.` : t`You stop following each other, and neither of you will see the other’s posts in Paper.`} You can unblock any time.</Trans></p>
             <BlockReachChoice value={blockReach} onChange={setBlockReach} network={profile.protocol} disabled={moderating}/>
             <div className="mt-5 flex gap-3">
-              <button type="button" onClick={() => setConfirmBlock(false)} className="h-11 flex-1 rounded-full bg-chip text-[15px] font-semibold">Cancel</button>
-              <button type="button" disabled={moderating} onClick={() => void setModerated("block", true, blockReach)} className="h-11 flex-1 rounded-full bg-red-600 text-[15px] font-semibold text-white disabled:opacity-60">Block</button>
+              <button type="button" onClick={() => setConfirmBlock(false)} className="h-11 flex-1 rounded-full bg-chip text-[15px] font-semibold"><Trans>Cancel</Trans></button>
+              <button type="button" disabled={moderating} onClick={() => void setModerated("block", true, blockReach)} className="h-11 flex-1 rounded-full bg-red-600 text-[15px] font-semibold text-white disabled:opacity-60"><Trans>Block</Trans></button>
             </div>
           </section>
         </div>,
@@ -666,16 +693,16 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       )}
       {packsOpen && createPortal(
         <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setPacksOpen(null)}>
-          <section role="dialog" aria-modal="true" aria-label="Add to Starter Packs" onClick={(event) => event.stopPropagation()} className={`mx-auto max-h-[70vh] w-full max-w-[480px] overflow-y-auto bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 ${ios ? "rounded-t-[28px]" : "rounded-t-[20px]"}`}>
+          <section role="dialog" aria-modal="true" aria-label={t`Add to Starter Packs`} onClick={(event) => event.stopPropagation()} className={`mx-auto max-h-[70vh] w-full max-w-[480px] overflow-y-auto bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 ${ios ? "rounded-t-[28px]" : "rounded-t-[20px]"}`}>
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">Add {first} to a starter pack</h2>
-              <button type="button" aria-label="Close" onClick={() => setPacksOpen(null)} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={16} /></button>
+              <h2 className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2"><Trans>Add {first} to a starter pack</Trans></h2>
+              <button type="button" aria-label={t`Close`} onClick={() => setPacksOpen(null)} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={16} /></button>
             </div>
-            {packsOpen.packs === null && <p role="status" className="py-6 text-center text-[13.5px] text-ink2">Loading your packs…</p>}
-            {packsOpen.packs?.length === 0 && <p className="py-6 text-center text-[13.5px] text-ink2">You haven’t made any starter packs yet.</p>}
+            {packsOpen.packs === null && <p role="status" className="py-6 text-center text-[13.5px] text-ink2"><Trans>Loading your packs…</Trans></p>}
+            {packsOpen.packs?.length === 0 && <p className="py-6 text-center text-[13.5px] text-ink2"><Trans>You haven’t made any starter packs yet.</Trans></p>}
             {packsOpen.packs?.filter((pack) => pack.id).map((pack) => {
               const added = packsOpen.added[pack.id as string];
-              const label = added === "accepted" || added === "already_member" ? "Added" : added === "pending" ? "Asked" : added === "refused" ? "Couldn’t add" : "Add";
+              const label = added === "accepted" || added === "already_member" ? t`Added` : added === "pending" ? t`Asked` : added === "refused" ? t`Couldn’t add` : t`Add`;
               return (
                 <div key={pack.id} className="flex min-h-[56px] items-center gap-3 border-t border-hair py-2">
                   <span className="min-w-0 flex-1 truncate text-[15.5px] font-semibold">{pack.name}</span>
@@ -683,7 +710,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 </div>
               );
             })}
-            <p className="mt-2 text-[12.5px] leading-[1.45] text-ink2">Someone who approves features by hand is asked first. People who blocked you, or asked not to be featured, can’t be added.</p>
+            <p className="mt-2 text-[12.5px] leading-[1.45] text-ink2"><Trans>Someone who approves features by hand is asked first. People who blocked you, or asked not to be featured, can’t be added.</Trans></p>
           </section>
         </div>,
         document.body,

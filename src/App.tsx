@@ -1,8 +1,10 @@
+import { followAccountLanguage } from "./lib/i18n/accountLanguage";
 import { useEffect, useMemo, useState } from "react";
 import { App as F7App, Views, View } from "framework7-react";
 import ThemeProvider from "./theme/ThemeProvider";
 import TabBar, { type TabId } from "./components/TabBar";
 import Drawer from "./components/Drawer";
+import QuickLook from "./components/QuickLook";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
@@ -76,6 +78,12 @@ export default function App() {
   useEffect(() => startPush(), []);
   // A filter, mute, follow or bookmark made on another device shows here too.
   useEffect(() => followAccountChanges(), []);
+  // On a new device Paper speaks the account's language.
+  useEffect(() => {
+    const controller = new AbortController();
+    void followAccountLanguage(controller.signal);
+    return () => controller.abort();
+  }, []);
   // The account's Bluesky identity is often linked after sign-in: pick it up once Paper opens.
   useEffect(() => void refreshSignedInUser({ force: true }), []);
 
@@ -186,7 +194,8 @@ export default function App() {
             <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} onSignOut={handleSignOut} activeTab={tab} />
             {rail && onboarded && <TabBar platform={platform} active={tab} rail={rail} />}
           </div>
-          {onboarded && memoryApproval.url && <MemoryAppApprovalBanner url={memoryApproval.url} onDismiss={memoryApproval.dismiss} />}
+          {onboarded && memoryApproval.needed && <MemoryAppApprovalBanner {...memoryApproval.needed} onDismiss={memoryApproval.dismiss} />}
+          {onboarded && <QuickLook />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
         </F7App>
       </ShellProvider>

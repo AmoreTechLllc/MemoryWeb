@@ -17,6 +17,9 @@ export type AccountProfile = {
   name: string;
   avatarUrl: string | null;
   bannerUrl: string | null;
+  /** How the person describes the photo and the banner. Left out by a Memory from before 2026-12-27. */
+  avatarAlt?: string | null;
+  bannerAlt?: string | null;
   bio: string;
   /** The bio's own HTML when it has links; remote, so only used through bioText. */
   bioHtml?: string;
