@@ -7,9 +7,8 @@ import { feedLoads, type CustomFeed, type FeedPosts } from "./api/feeds";
 import { loadKept, peekKept } from "./api/kept";
 import { loadPreview } from "./api/linkPreview";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "./api/keywordFilterSync";
-import type { Post } from "./api/types";
-import { feedPreviewOf, pictureOf, type FeedPreview } from "./feedPreview";
-import { matchedKeywordFilter } from "./keywordFilters";
+import type { LinkCard, Post } from "./api/types";
+import { feedPreviewOf, pageShowable, pictureOf, type FeedPreview } from "./feedPreview";
 import { useSettingEnabled } from "./settings";
 
 export const FILTERED_AS = "Subscribed feeds";
@@ -103,17 +102,16 @@ export function keptPreview(feed: CustomFeed): FeedPreview | null {
 export function usePostPicture(post: Post | null): string | undefined {
   const own = post ? pictureOf(post) : undefined;
   const url = post && !own ? post.previewUrl : undefined;
-  const [linked, setLinked] = useState<{ url: string; image?: string } | null>(null);
+  const [linked, setLinked] = useState<{ url: string; card: LinkCard } | null>(null);
   useEffect(() => {
     if (!url) return;
     let current = true;
-    void loadPreview(url).then((card) => {
-      // The page's own words were not judged with the post's.
-      if (current && card && !matchedKeywordFilter({ text: "", linkCard: card }, FILTERED_AS)) setLinked({ url, image: card.image });
-    });
+    void loadPreview(url).then((card) => { if (current && card) setLinked({ url, card }); });
     return () => { current = false; };
   }, [url]);
-  return own ?? (linked && linked.url === url ? linked.image : undefined);
+  if (own || !linked || linked.url !== url) return own;
+  // Asked each time, so a filter added since the page was read counts too.
+  return pageShowable(linked.card, FILTERED_AS) ? linked.card.image : undefined;
 }
 
 /**

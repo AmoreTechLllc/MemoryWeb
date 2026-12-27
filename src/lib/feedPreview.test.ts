@@ -4,7 +4,7 @@ import type { Post } from "./api/types";
 
 const kept = vi.hoisted(() => ({ filters: [] as unknown[] }));
 vi.mock("./api/keywordFilterSync", () => ({ readKeywordFilters: () => kept.filters }));
-const { feedPreviewOf, previewSteps, viewerFrames } = await import("./feedPreview");
+const { feedPreviewOf, pageShowable, previewSteps, viewerFrames } = await import("./feedPreview");
 beforeEach(() => { kept.filters = []; });
 
 const NOW = Date.parse("2026-12-27T12:00:00Z");
@@ -50,6 +50,13 @@ it("leaves out every post that has something to open first", () => {
 it("leaves out posts any keyword filter matches, a warning one too", () => {
   kept.filters = [{ id: "1", word: "election", group: "", action: "warn", reach: 0, scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: ["Subscribed feeds"] }];
   expect(shown([post("a", "The election is on again", live(500)), post("b", "The harbour is quiet today")])).toEqual(["b recent"]);
+});
+
+it("judges a linked page by the filters of the moment, one added after it was read too", () => {
+  const card = { url: "https://news.example/1", domain: "news.example", title: "The election, explained", image: "https://news.example/1.jpg" };
+  expect(pageShowable(card, "Subscribed feeds")).toBe(true);
+  kept.filters = [{ id: "1", word: "election", group: "", action: "warn", reach: 0, scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: ["Subscribed feeds"] }];
+  expect(pageShowable(card, "Subscribed feeds")).toBe(false);
 });
 
 it("names hashtags that several people use, however they write them, with a picture of the first", () => {

@@ -1,5 +1,5 @@
 import type { ExploreTrend } from "./api/explore";
-import type { Post, PostModeration } from "./api/types";
+import type { LinkCard, Post, PostModeration } from "./api/types";
 import { matchedKeywordFilter } from "./keywordFilters";
 import { allLinks } from "./textLinks";
 
@@ -40,6 +40,9 @@ function standing(post: Post, now: number) {
 
 /** The still picture a post brings: its photo, its video's poster, or its link's. */
 export const pictureOf = (post: Pick<Post, "images" | "linkCard">) => post.images?.[0]?.still ?? post.images?.[0]?.src ?? post.linkCard?.image;
+
+/** Whether a linked page passes the reader's filters now: its own words were not judged with the post that links to it. */
+export const pageShowable = (linkCard: LinkCard, context: string) => !matchedKeywordFilter({ text: "", linkCard }, context);
 
 const topicKey = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
