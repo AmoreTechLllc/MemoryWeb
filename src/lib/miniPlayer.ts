@@ -42,9 +42,12 @@ function set(change: Partial<MiniPlayer>) {
 }
 
 export const miniPlayer = () => state;
-export const useMiniPlayer = () => useSyncExternalStore(subscribe, () => state);
+export const useMiniPlayer = () => useSyncExternalStore(subscribe, miniPlayer, miniPlayer);
 /** Whether this file is in the mini player now. */
-export const useInMiniPlayer = (src: string) => useSyncExternalStore(subscribe, () => state.item?.src === src);
+export const useInMiniPlayer = (src: string) => {
+  const here = () => state.item?.src === src;
+  return useSyncExternalStore(subscribe, here, here);
+};
 
 let elements: { video: HTMLVideoElement; audio: HTMLAudioElement } | null = null;
 let release: (() => void) | undefined;

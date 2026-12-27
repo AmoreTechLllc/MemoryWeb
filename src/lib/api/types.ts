@@ -84,6 +84,9 @@ export type PostImage = {
   still?: string
 }
 
+/** One file of a post with several, at least one of them a video. */
+export type MediaSlide = { image: PostImage; video?: undefined } | { video: PostVideo; image?: undefined }
+
 /** The post another one quotes; `post` is null when it can't be shown to the reader. */
 export type QuotedPostRef = { uri: string; post: Post | null }
 
@@ -164,6 +167,10 @@ export type Reply = ContentSafetyFields & {
   /** Live replies only: what the pictures are, when they stand for a video or GIF. */
   mediaKind?: PostKind
   audio?: PostAudio
+  /** The sounds after the first. */
+  moreAudio?: PostAudio[]
+  /** Every picture and video in order, when there are several and one is a video; `images` and `video` hold the first of each. */
+  slides?: MediaSlide[]
   video?: PostVideo
   linkCard?: LinkCard
   quoted?: QuotedPostRef
@@ -201,6 +208,10 @@ export type Post = ContentSafetyFields & {
   audioEmbed?: AudioEmbed
   /** Live posts only: the first audio attachment. */
   audio?: PostAudio
+  /** The sounds after the first. */
+  moreAudio?: PostAudio[]
+  /** Every picture and video in order, when there are several and one is a video; `images` and `video` hold the first of each. */
+  slides?: MediaSlide[]
   /** Live posts only: the first video (or GIF kept as one). `images` holds its still image when nothing else is attached. */
   video?: PostVideo
   /** Live posts only: the post it quotes. */
