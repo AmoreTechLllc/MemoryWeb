@@ -266,8 +266,8 @@ export default function HeroCarousel({
         })}
       </div>
 
-      {/* Header on top of the photo */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between px-[22px] pt-[calc(env(safe-area-inset-top)+14px)]">
+      {/* Header on top of the photo, and of each slide's link (z-[1]), which would take the buttons' taps */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[3] flex items-start justify-between px-[22px] pt-[calc(env(safe-area-inset-top)+14px)]">
         <div className="flex items-start gap-3">
           <GlassButton
             icon="left_panel_open"
