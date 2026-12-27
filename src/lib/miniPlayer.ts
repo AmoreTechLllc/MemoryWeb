@@ -18,6 +18,8 @@ export type MediaItem = {
   src: string;
   title: string;
   by?: string;
+  /** The account whose post it is in: muting or blocking that account closes it. */
+  author?: string;
   /** A video's still, or an episode's artwork. */
   image?: string;
   loop?: boolean;
@@ -84,7 +86,9 @@ function players() {
       set({ loading: false });
     });
     on(["waiting"], () => set({ loading: true }));
-    on(["timeupdate", "durationchange", "seeked"], () => set({ time: element.currentTime, duration: Number.isFinite(element.duration) ? element.duration : 0 }));
+    on(["play", "seeked", "durationchange", "ratechange"], () => showPosition(element));
+    // Emptied while the connection is lost, it says 0; the reader's place is kept.
+    on(["timeupdate", "durationchange", "seeked"], () => !again && set({ time: element.currentTime, duration: Number.isFinite(element.duration) ? element.duration : 0 }));
     on(["volumechange"], () => {
       set({ muted: element.muted });
       if (!element.paused) claim();
@@ -114,8 +118,16 @@ let movedItself = false;
 /** What to do when what is in it can't be played: ask again, or give up. */
 let failed: () => void = fail;
 let failures = 0;
+/** MediaError.MEDIA_ERR_DECODE */
+const DECODING = 3;
 /** Set until it has something to play (its address is looked up, its player loads, its file is asked for again): whether it plays then. */
 let waiting: { goOn: boolean } | null = null;
+/** Set while the connection is lost: loads it again from where it was. */
+let again: (() => void) | null = null;
+if (typeof window !== "undefined") window.addEventListener("online", () => { if (againItself) again?.(); });
+/** It was playing when the connection went, so it goes on by itself once that is back. */
+let againItself = false;
+const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 /** The picture, for the mini player to show. */
 export const miniPlayerVideo = () => players().video;
 
@@ -127,13 +139,15 @@ const start = (element: HTMLMediaElement) => void element.play().catch((error: u
 function fail() {
   const item = state.item;
   closeMiniPlayer();
-  if (item) toast(`This ${item.kind !== "audio" ? "video" : item.link ? "episode" : "audio"} can’t be played here.${item.link ? " Open its page instead." : ""}`);
+  if (item && offline()) toast("You’re offline. Try again once you’re connected.");
+  else if (item) toast(`This ${item.kind !== "audio" ? "video" : item.link ? "episode" : "audio"} can’t be played here.${item.link ? " Open its page instead." : ""}`);
 }
 
 function empty() {
   turn += 1;
   movedItself = false;
   waiting = null;
+  again = null;
   release?.();
   release = undefined;
   if (state.item && state.item.kind !== "youtube" && elements) releasePlayback(heard[state.item.kind]);
@@ -144,8 +158,8 @@ function empty() {
  * `find` looks up where the video is.
  */
 export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find }: { at?: number; muted?: boolean; find?: () => Promise<string> } = {}) {
-  // The same video on YouTube is still in its player: it goes on there.
-  if (item.kind === "youtube" && state.item?.kind === "youtube" && state.item.src === item.src) return youtube?.play();
+  // It is in there already: it goes on where it is.
+  if (state.item?.src === item.src && state.item.kind === item.kind && state.item.clip === item.clip) return play(true);
   empty();
   const mine = turn;
   describe(null);
@@ -176,8 +190,25 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
     failed = () => {
       // Our media pipeline may still be fetching it from its server: then it is asked for again.
       const delay = retryDelay(src, ++failures);
-      if (delay === null) return fail();
       const time = state.time || from;
+      if (delay === null) {
+        // What has played is there and can be played, unless its data is broken: then it is the connection. The reader
+        // keeps their place, and it goes on when they tap Play, or by itself once the device is connected again.
+        if (element.error?.code === DECODING || !(time > 0 || offline())) return fail();
+        againItself = waiting?.goOn ?? state.playing;
+        waiting = null;
+        element.pause();
+        release?.();
+        release = undefined;
+        again = () => {
+          again = null;
+          set({ loading: true, playing: true });
+          load(src, time);
+        };
+        set({ playing: false, loading: false, time });
+        toast("The connection was lost. Tap Play to go on.");
+        return;
+      }
       const wait = waiting = { goOn: waiting?.goOn ?? !element.paused };
       set({ loading: true, playing: wait.goOn });
       setTimeout(() => {
@@ -266,6 +297,12 @@ export function closeMiniPlayer() {
   describe(null);
 }
 
+/** Closes what came from a post of one of these accounts, or from the post at this address in the app. */
+export function closeMediaOf({ authors = [], page }: { authors?: Array<string | null | undefined>; page?: string }) {
+  const { item } = state;
+  if (item && ((item.author && authors.includes(item.author)) || (page && item.page === page))) closeMiniPlayer();
+}
+
 /** Closes it if one of these is in it. */
 export function closeMedia(...sources: Array<string | undefined>) {
   if (state.item && sources.includes(state.item.src)) closeMiniPlayer();
@@ -278,6 +315,11 @@ export function toggleMiniPlayer() {
 }
 
 function play(on: boolean) {
+  if (again) {
+    againItself = on;
+    if (on) again();
+    return;
+  }
   if (youtube) return on ? youtube.play() : youtube.pause();
   const element = current();
   if (waiting) {
@@ -304,7 +346,10 @@ export function seekMiniPlayer(time: number) {
   const element = current();
   if (youtube && state.duration) youtube.seek(Math.max(0, Math.min(state.duration, time)));
   if (!element || !Number.isFinite(element.duration)) return;
-  element.currentTime = Math.max(0, Math.min(element.duration, time));
+  const to = Math.max(0, Math.min(element.duration, time));
+  element.currentTime = to;
+  // Said at once: over a slow connection it takes a while to get there, and that is where to go on if it is lost.
+  set({ time: to });
 }
 
 export const skipMiniPlayer = (seconds: number) => seekMiniPlayer((current()?.currentTime ?? state.time) + seconds);
@@ -422,6 +467,16 @@ function describe(item: MediaItem | null) {
     } catch {
       // Not one this browser knows.
     }
+  }
+}
+
+/** Where it is, for the line on the lock screen, which moves on by itself from there. */
+function showPosition(element: HTMLMediaElement) {
+  if (typeof navigator === "undefined" || !navigator.mediaSession?.metadata || !(element.duration > 0)) return;
+  try {
+    if (Number.isFinite(element.duration)) navigator.mediaSession.setPositionState({ duration: element.duration, playbackRate: element.playbackRate, position: Math.min(element.currentTime, element.duration) });
+  } catch {
+    // Not one this browser knows; the buttons work without it.
   }
 }
 

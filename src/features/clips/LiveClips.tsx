@@ -175,7 +175,7 @@ function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; co
 
   return <>
     {open ? (
-      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted, onMuted }} from={{ title: `Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post) }} /></div>
+      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted, onMuted }} from={{ title: `Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} /></div>
     ) : (
       <div className="absolute inset-x-4 top-1/2 z-[2] -translate-y-1/2 text-ink">
         {covered && view.cover ? <div className="rounded-[20px] bg-surface p-3"><LabelCover view={view.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} /></div>

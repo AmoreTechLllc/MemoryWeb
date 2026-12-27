@@ -11,7 +11,7 @@ import { isPodLaunch, isPodSignInCallback, leavePodSignInCallback, POD_LAUNCH_PA
 import { followAccountChanges } from "./lib/api/accountSync";
 import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memoryApp";
 import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
-import { clearApiSession, readApiSession } from "./lib/api/session";
+import { clearApiSession, readApiSession, useSignedInUserId } from "./lib/api/session";
 import { dropHere, startPush } from "./lib/push";
 import { closeMiniPlayer } from "./lib/miniPlayer";
 import { useSideRail } from "./lib/sideRail";
@@ -91,8 +91,9 @@ export default function App() {
     return () => window.removeEventListener("paper:sign-in", showSignIn);
   }, []);
 
-  // What the account was playing stops when it signs out.
-  useEffect(() => { if (!onboarded) closeMiniPlayer(); }, [onboarded]);
+  // What the account was playing stops when it signs out, here or in another tab, or another one signs in.
+  const accountId = useSignedInUserId();
+  useEffect(() => closeMiniPlayer, [onboarded, accountId]);
 
   useEffect(() => {
     const settingsKey = "paper-settings-toggles";

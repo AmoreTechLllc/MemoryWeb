@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Contained from "./Contained";
 import MediaScrubber from "./MediaScrubber";
 import MiniCaptions from "./MiniCaptions";
 import Icon from "./ui/Icon";
@@ -15,13 +16,22 @@ const HIDE_AFTER_MS = 3_000;
 /** A video shorter than this is looped or seen again rather than skipped through. */
 const SKIPPABLE_S = 30;
 
-const backLabelOf = (item: MediaItem) => (item.clip ? "Back to Clips" : item.page ? "Back to post" : "Open its page");
+const backLabelOf = (item: MediaItem) => (item.clip ? "Back to Clips" : item.page && !item.page.startsWith("/link/") ? "Back to post" : "Open its page");
 const goesBack = (item: MediaItem) => Boolean(item.page || item.link || item.clip);
+
+/** A player that couldn't be drawn doesn't go on unseen. */
+function CloseIt() {
+  useEffect(closeMiniPlayer, []);
+  return null;
+}
 
 /** The floating player, over every page and tab. */
 export default function MiniPlayer() {
   const { item } = useMiniPlayer();
-  if (!item) return null;
+  return item && <Contained fallback={<CloseIt/>}><Player item={item}/></Contained>;
+}
+
+function Player({ item }: { item: MediaItem }) {
   // The keys keep them apart: the kept video element is put in its frame by hand, and YouTube's player starts afresh.
   if (item.kind === "youtube") return <YouTubePlayer key={item.src} item={item}/>;
   return item.kind === "video" ? <VideoWindow key="video" item={item}/> : <AudioBar key="audio" item={item}/>;

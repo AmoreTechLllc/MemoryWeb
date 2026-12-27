@@ -6,12 +6,12 @@ import { playsHere } from "../lib/videoLinks";
 import { youtubeVideo } from "../lib/youtube";
 
 /** On a link to a video on YouTube or a PeerTube server: plays it in the mini player instead of leaving Paper. */
-export default function LinkPlayButton({ link, by, page, className = "" }: { link: LinkCard; by: string; page?: string; /** The size of the link's picture, which it goes over. */ className?: string }) {
+export default function LinkPlayButton({ link, by, page, author, className = "" }: { link: LinkCard; by: string; page?: string; /** The account whose post it is in. */ author?: string; /** The size of the link's picture, which it goes over. */ className?: string }) {
   const youtube = youtubeVideo(link.url) !== null;
   if (!playsHere(link)) return null;
   const play = (event: React.MouseEvent) => {
     event.stopPropagation();
-    const item = { src: link.url, title: link.title, by, image: link.image, page, link: link.url };
+    const item = { src: link.url, title: link.title, by, author, image: link.image, page, link: link.url };
     if (youtube) playInMiniPlayer({ kind: "youtube", ...item });
     else playInMiniPlayer({ kind: "video", ...item }, { find: () => findPeertubeVideo(link.url) });
   };

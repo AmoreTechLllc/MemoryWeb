@@ -259,6 +259,7 @@ it("stays paused when it was paused while the player for its playlist loaded, an
     hls.ready();
     expect([picture().paused, player.miniPlayer().playing, player.miniPlayer().loading]).toEqual([true, false, false]);
   }
+  player.closeMiniPlayer();
   player.playInMiniPlayer(playlist);
   claimPlayback(other as unknown as HTMLMediaElement);
   void other.play();
@@ -286,4 +287,48 @@ it("has the headphones' buttons only while it is what is heard", () => {
   player.muteMiniPlayer();
   expect([player.miniPlayer().playing, buttons.get("pause")]).toEqual([true, null]);
   vi.stubGlobal("navigator", undefined);
+});
+
+it("keeps the reader's place when the connection is lost, and goes on once it is back", () => {
+  player.toggleAudio(episode);
+  sound().currentTime = 40;
+  sound().dispatchEvent(new Event("timeupdate"));
+  sound().dispatchEvent(new Event("error"));
+  expect([player.miniPlayer().item, player.miniPlayer().playing, player.miniPlayer().time, sound().src]).toEqual([episode, false, 40, ""]);
+  // Emptied, the element says it is at the start.
+  sound().currentTime = 0;
+  sound().dispatchEvent(new Event("timeupdate"));
+  player.toggleMiniPlayer();
+  sound().dispatchEvent(new Event("loadedmetadata"));
+  expect([sound().src, sound().currentTime, sound().paused, player.miniPlayer().playing]).toEqual([episode.src, 40, false, true]);
+  // Lost again while it is paused: it stays paused.
+  sound().dispatchEvent(new Event("timeupdate"));
+  player.toggleMiniPlayer();
+  sound().dispatchEvent(new Event("error"));
+  expect(player.miniPlayer()).toMatchObject({ item: episode, playing: false, time: 40 });
+});
+
+it("stops with the account it is from, or its post", () => {
+  const theirs = { ...episode, author: "did:plc:a", page: "/thread/?uri=1" };
+  player.toggleAudio(theirs);
+  player.closeMediaOf({ authors: ["did:plc:b", undefined, null], page: "/thread/?uri=2" });
+  expect(player.miniPlayer().item).toEqual(theirs);
+  player.closeMediaOf({ authors: ["did:plc:a"] });
+  expect(player.miniPlayer().item).toBeNull();
+  player.toggleAudio(theirs);
+  player.closeMediaOf({ page: "/thread/?uri=1" });
+  expect(player.miniPlayer().item).toBeNull();
+  // Without an account or a page of its own, it is nobody's.
+  player.toggleAudio(episode);
+  player.closeMediaOf({ authors: [undefined] });
+  expect(player.miniPlayer().item).toEqual(episode);
+});
+
+it("goes on where it is when it is asked for again", () => {
+  player.playInMiniPlayer(video, { at: 5 });
+  picture().currentTime = 30;
+  picture().dispatchEvent(new Event("timeupdate"));
+  player.toggleMiniPlayer();
+  player.playInMiniPlayer(video);
+  expect([player.miniPlayer().time, picture().paused]).toEqual([30, false]);
 });

@@ -20,6 +20,7 @@ export function mediaOf(slide: HeroSlide) {
     by: slide.who,
     image: slide.image,
     captions: video?.captions,
+    author: slide.post?.author.id,
     page: slide.post ? postPage(slide.post) : slide.postId ? `/post/${slide.postId}/` : undefined,
     link: isHttpUrl(slide.link?.url) ? slide.link!.url : undefined,
     lookedUp: Boolean(lookedUp),

@@ -23,7 +23,7 @@ type Props = {
    */
   clip?: { muted: boolean; onMuted: (muted: boolean) => void };
   /** Whose it is and its post's page, for the mini player. Without it, the video stays in its place. */
-  from?: { title: string; by?: string; page?: string };
+  from?: { title: string; by?: string; page?: string; author?: string };
 };
 
 /** iOS starts a video with sound only where that very one was tapped before; other browsers need one tap anywhere. */
@@ -74,7 +74,8 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
   const title = from?.title ?? "";
   const by = from?.by;
   const page = from?.page;
-  const item = useMemo(() => ({ kind: "video" as const, src: video.src, image: video.poster, captions: video.captions, title: title || video.alt || "Video", by, page, loop: isClip, clip: isClip }), [video, title, by, page, isClip]);
+  const author = from?.author;
+  const item = useMemo(() => ({ kind: "video" as const, src: video.src, image: video.poster, captions: video.captions, title: title || video.alt || "Video", by, page, author, loop: isClip, clip: isClip }), [video, title, by, page, author, isClip]);
 
   // Moved out: this place gives its copy up, and starts nothing by itself.
   const [wasAway, setWasAway] = useState(away);
@@ -165,6 +166,9 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
     if (!box) return;
     const page = box.closest(".page");
     let covered = false;
+    let seen = 0;
+    /** The reader is back on its page or tab, where they left it, which may show less of it than a scroll asks for. */
+    const backAt = () => glimpsed.current && !covered && !document.hidden && returnTo.current();
     const follow = () => {
       const target = element.current;
       watched.current = inView.current && !covered && !document.hidden;
@@ -191,10 +195,12 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
       inView.current = entry !== undefined && entry.isIntersecting && (entry.intersectionRatio >= 0.6
         || (entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6 && entry.intersectionRect.width >= entry.boundingClientRect.width * 0.6));
       glimpsed.current = entry !== undefined && entry.intersectionRatio >= 0.3;
-      follow();
+      const appeared = seen === 0;
+      seen = entry?.intersectionRatio ?? 0;
+      if (!(appeared && backAt())) follow();
     }, { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6] });
     const onOut = () => { covered = true; follow(); };
-    const onIn = () => { covered = false; follow(); };
+    const onIn = () => { covered = false; if (!backAt()) follow(); };
     observer.observe(box);
     page?.addEventListener("page:beforeout", onOut);
     page?.addEventListener("page:afterin", onIn);
