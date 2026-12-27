@@ -57,7 +57,11 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     const target = element.current;
     if (!target) return;
     const release = attachVideo(target, video.src, {
-      ready: () => { void target.play().catch(() => undefined); },
+      ready: () => {
+        // Asked for again after the reader scrolled on: it waits until they are back.
+        if (failures.current > 0 && !inView.current) return;
+        void target.play().catch(() => undefined);
+      },
       failed: fail,
     });
     return () => {
