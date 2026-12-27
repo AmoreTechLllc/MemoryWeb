@@ -109,7 +109,9 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const [details, setDetails] = useState<{ token: string; value: ProfileDetails } | null>(null);
   const token = session?.token ?? null;
   const ownDetails = token && details?.token === token ? details.value : null;
+  /** The links as edited; null while they are as the Pod has them, which can arrive after the editor opens. */
   const [linkDrafts, setLinkDrafts] = useState<LinkDraft[] | null>(null);
+  const editedLinks = linkDrafts ?? ownDetails?.links.map(({ title, url }, key) => ({ key, title, url })) ?? null;
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
@@ -125,7 +127,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const openEdit = () => {
     setTagDrafts(null);
     if (token) void fetchOwnFeaturedTags().then((saved) => setTagDrafts((current) => current ?? { saved, now: saved })).catch(() => undefined);
-    setLinkDrafts(ownDetails ? ownDetails.links.map(({ title, url }, key) => ({ key, title, url })) : null);
+    setLinkDrafts(null);
     setProfileProblem("");
     setPermissionUrl(null);
     setEditOpen(true);
@@ -457,7 +459,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           {permissionUrl && <button type="button" onClick={() => window.location.assign(permissionUrl)} className="mb-3 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-white">Review on your Pod</button>}
           <label className="mb-3 block text-xs font-semibold">Name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-rule bg-bg px-3 text-sm outline-none" /></label>
           <label className="block text-xs font-semibold">Bio<textarea value={bio} onChange={(event) => setBio(event.target.value)} rows={4} className="mt-1.5 w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none" /></label>
-          {linkDrafts && <LinkFields links={linkDrafts} onChange={setLinkDrafts} disabled={profileSaving} />}
+          {editedLinks && <LinkFields links={editedLinks} onChange={setLinkDrafts} disabled={profileSaving} />}
           {tagDrafts && <TagFields tags={tagDrafts.now} suggested={featuredTags.map(([tag]) => tag.slice(1))} onChange={(now) => setTagDrafts({ ...tagDrafts, now })} disabled={profileSaving} />}
         </form>
       </div>, document.body)}

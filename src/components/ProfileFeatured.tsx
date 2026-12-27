@@ -3,9 +3,10 @@ import type { FeaturedTag } from "../lib/api/featured";
 import type { Post } from "../lib/api/types";
 import { cssImage } from "../lib/cssImage";
 import { matchedKeywordFilter } from "../lib/keywordFilters";
-import { moderationView } from "../lib/moderationView";
+import { moderationView, withoutSpoilers } from "../lib/moderationView";
 import { openPost, openTag } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
+import { useSettingEnabled } from "../lib/settings";
 import { coversPost } from "../lib/useKeywordFilter";
 
 /** Cut at a whole character, not inside an emoji. */
@@ -49,14 +50,15 @@ export function TagFilterBar({ tag, posts, onClear }: { tag: string; posts: numb
 type PinnedView = { post: Post; label: string; title: string; meta: string; image: string | null; hidden: boolean };
 
 /** What a pinned post's card says. One behind a warning, a label or a filter says only that, and shows no picture. */
-function viewOf(post: Post): PinnedView {
+function viewOf(post: Post, revealSpoilers: boolean): PinnedView {
+  const text = revealSpoilers ? post.text : withoutSpoilers(post.text);
   const view = moderationView(post);
   const filter = matchedKeywordFilter(post, "Profiles");
   const covered = Boolean(post.cw) || view.cover !== null || view.keyword !== null || coversPost(filter);
   const veiled = covered || post.sensitive === true || view.media !== null || filter?.action === "blur";
-  const tag = covered ? null : /(?:^|\s)#([\p{L}\p{M}\p{N}_]+)/u.exec(post.text)?.[1];
+  const tag = covered ? null : /(?:^|\s)#([\p{L}\p{M}\p{N}_]+)/u.exec(text)?.[1];
   const media = post.video ? "Video" : post.audio ? "Audio" : post.images?.length ? "Photo" : "Post";
-  const title = covered ? post.cw || "Hidden by your content settings" : post.linkCard && post.live?.article ? post.linkCard.title : post.text.replace(/\s+/g, " ").trim() || media;
+  const title = covered ? post.cw || "Hidden by your content settings" : post.linkCard && post.live?.article ? post.linkCard.title : text.replace(/\s+/g, " ").trim() || media;
   return {
     post,
     label: tag ? `#${tag}` : post.live?.source === "atproto" ? "Bluesky" : "Fediverse",
@@ -69,8 +71,9 @@ function viewOf(post: Post): PinnedView {
 
 /** An account's pinned posts: up to three as rows, more side by side (design: Paper v3). */
 export function PinnedPosts({ posts }: { posts: Post[] }) {
+  const revealSpoilers = useSettingEnabled("reveal-spoilers");
   if (!posts.length) return null;
-  const pins = posts.map(viewOf);
+  const pins = posts.map((post) => viewOf(post, revealSpoilers));
   const Label = ({ text }: { text: string }) => <span className="block max-w-full truncate font-mono text-[11px] tracking-[0.045em] text-accent">{text}</span>;
   return (
     <section aria-label="Pinned posts" className="mt-5">

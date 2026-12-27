@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "./client";
-import { fetchAuthorPage, sessionGeneration, toPosts, type FeedPage } from "./feed";
+import { fetchAuthorPage, FEEDS_STALE_EVENT, sessionGeneration, toPosts, type FeedPage } from "./feed";
 import type { Post } from "./types";
 
 /** What an account shows on top of its profile: pinned posts, and hashtags with how many posts have them (null: not known). */
@@ -47,8 +47,9 @@ export function useFeatured(id: string | null, session: string | number | null):
   const [round, setRound] = useState(0);
   useEffect(() => {
     const again = () => setRound((now) => now + 1);
-    window.addEventListener(FEATURED_CHANGED_EVENT, again);
-    return () => window.removeEventListener(FEATURED_CHANGED_EVENT, again);
+    // A pinned post can also have been edited or deleted.
+    for (const event of [FEATURED_CHANGED_EVENT, FEEDS_STALE_EVENT]) window.addEventListener(event, again);
+    return () => { for (const event of [FEATURED_CHANGED_EVENT, FEEDS_STALE_EVENT]) window.removeEventListener(event, again); };
   }, []);
   useEffect(() => {
     if (!key || !id) return;
@@ -66,6 +67,13 @@ export function useAuthorTagPosts(author: { uri: string | null; did: string | nu
   const { uri, did } = author;
   const key = tag && (uri || did) ? `${uri ?? ""}|${did ?? ""}|${tag.toLocaleLowerCase()}` : null;
   const [rows, setRows] = useState<{ key: string; posts: Post[]; cursor: string | null; loading: boolean; failed: boolean } | null>(null);
+  const [round, setRound] = useState(0);
+  // Posted, edited or deleted meanwhile: read again.
+  useEffect(() => {
+    const again = () => setRound((now) => now + 1);
+    window.addEventListener(FEEDS_STALE_EVENT, again);
+    return () => window.removeEventListener(FEEDS_STALE_EVENT, again);
+  }, []);
   useEffect(() => {
     if (!key || !tag) return;
     const controller = new AbortController();
@@ -73,7 +81,7 @@ export function useAuthorTagPosts(author: { uri: string | null; did: string | nu
       .then((page) => setRows({ key, posts: page.posts, cursor: page.nextCursor, loading: false, failed: false }))
       .catch(() => { if (!controller.signal.aborted) setRows({ key, posts: [], cursor: null, loading: false, failed: true }); });
     return () => controller.abort();
-  }, [key, uri, did, tag]);
+  }, [key, uri, did, tag, round]);
   const shown = rows?.key === key ? rows : null;
   const more = useCallback(() => {
     if (!key || !tag || !shown?.cursor || shown.loading) return;
