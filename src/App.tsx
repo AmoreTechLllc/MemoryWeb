@@ -187,7 +187,7 @@ export default function App() {
             <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} onSignOut={handleSignOut} activeTab={tab} />
             {rail && onboarded && <TabBar platform={platform} active={tab} rail={rail} />}
           </div>
-          {onboarded && memoryApproval.url && <MemoryAppApprovalBanner url={memoryApproval.url} onDismiss={memoryApproval.dismiss} />}
+          {onboarded && memoryApproval.needed && <MemoryAppApprovalBanner {...memoryApproval.needed} onDismiss={memoryApproval.dismiss} />}
           {onboarded && <QuickLook />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
         </F7App>
