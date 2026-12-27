@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Contained from "./Contained";
 import Icon from "./ui/Icon";
 import Picture from "./Picture";
 import type { PostVideo } from "../lib/api/types";
@@ -35,7 +36,12 @@ const eachNeedsATap = () => navigator.vendor.startsWith("Apple");
  * A video can be moved into the mini player, and goes on here when it comes back. One that is heard moves there by
  * itself when the reader leaves it, and back when they return.
  */
-export default function VideoPlayer({ video, className = "", contain = false, clip, from }: Props) {
+export default function VideoPlayer(props: Props) {
+  const fallback = <p role="status" className={`flex h-full w-full items-center justify-center bg-[#100f0d] px-6 text-center text-[14px] text-white ${props.className ?? ""}`}>This {props.video.loop ? "GIF" : "video"} couldn’t be played.</p>;
+  return <Contained fallback={fallback}><Player {...props} /></Contained>;
+}
+
+function Player({ video, className = "", contain = false, clip, from }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const element = useRef<HTMLVideoElement>(null);
   const isClip = clip !== undefined;

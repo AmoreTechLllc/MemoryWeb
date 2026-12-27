@@ -33,6 +33,7 @@ import { fetchOwnDetails, saveOwnLinks, type ProfileDetails } from "../../lib/ap
 import { fetchOwnFeaturedTags, saveOwnFeaturedTags, useAuthorTagPosts, useFeatured } from "../../lib/api/featured";
 import TagFields from "./TagFields";
 import LinkFields, { type LinkDraft } from "./LinkFields";
+import { lineOf } from "../../lib/replyContext";
 import { profilePermissionPage } from "../../lib/api/memoryApp";
 import { actorCount, actorImageAlt, actorImageUrl, actorText, currentProfileHandle, currentProfileName, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile, withImageAlt } from "../../lib/api/profile";
 
@@ -391,7 +392,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
             const filter = matchedKeywordFilter(post, "Subscribed feeds");
             const gated = Boolean(post.cw) || post.sensitive === true || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
             const image = gated ? undefined : post.images?.[0];
-            const preview = gated ? post.cw ?? (filter ? "Hidden by your keyword filter" : "Hidden by your content settings") : post.text;
+            const preview = gated ? post.cw ?? (filter ? "Hidden by your keyword filter" : "Hidden by your content settings") : lineOf(post);
             return <article key={post.id} className="flex min-h-[70px] items-stretch overflow-hidden rounded-[14px] bg-chip">
               <button type="button" aria-label={`Open post by ${post.author.name}`} onClick={() => openPost(post)} className="relative flex w-[24%] flex-none items-center justify-center overflow-hidden bg-surface">
                 {image ? <img src={image.src} alt={image.alt ?? ""} className="absolute inset-0 h-full w-full object-cover" /> : <Avatar name={post.author.name} src={post.author.avatar ?? designAvatar(post.author.name)} size={38} />}
