@@ -9,6 +9,7 @@ import { go, openPost, openTag } from "../../lib/nav";
 import { usePostPicture } from "../../lib/useFeedPreview";
 import { useStoryControls } from "../feed/useStoryControls";
 import Slides from "./Slides";
+import WholeHandle from "./WholeHandle";
 
 const FRAME_MS = 6200;
 const LABEL = "font-mono text-[11px] uppercase tracking-wider";
@@ -35,7 +36,7 @@ function Frame({ entry: { feed, preview }, shown, leave }: { entry: Entry; shown
             <Avatar name={post.author.name} src={post.author.avatar} size={32}/>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] font-semibold">{post.author.name}</span>
-              <span className="block truncate font-mono text-[11px] text-white/70">{post.author.handle} · {post.when}</span>
+              <span className="block font-mono text-[11px] leading-snug text-white/70"><WholeHandle handle={post.author.handle}/> · {post.when}</span>
             </span>
             <button type="button" onClick={() => leave(() => openPost(post))} className={`${PILL} flex h-9 shrink-0 items-center gap-1.5`}>Open post<Icon name="arrow-up-right" size={13}/></button>
           </span>

@@ -12,6 +12,7 @@ import { keptPreview, onHiddenChange, useFeedPreview, usePostPicture } from "../
 import { useKept } from "../../lib/useKept";
 import FeedPreviewViewer from "./FeedPreviewViewer";
 import Slides from "./Slides";
+import WholeHandle from "./WholeHandle";
 
 export type Following = { uris: string[]; pending: string[]; toggle: (uri: string, follow: boolean) => void };
 
@@ -43,15 +44,15 @@ export function FollowFeedButton({ feed, following, className, size = 16 }: { fe
   );
 }
 
-/** Who made a feed: their picture, name and handle, on one line or, where that is too narrow, two. */
+/** Who made a feed: their picture, name and handle. The handle goes under the name where one line can't hold both. */
 function Maker({ feed, size, stacked = false, className = "" }: { feed: CustomFeed; size: number; stacked?: boolean; className?: string }) {
   const handle = feedMakerHandle(feed);
   return (
     <span className={`flex min-w-0 items-center gap-1.5 ${className}`}>
       <Avatar name={feedMaker(feed)} src={feed.creator.avatarUrl ?? undefined} size={size}/>
-      <span className={`min-w-0 leading-tight ${stacked ? "" : "flex items-baseline gap-1.5"}`}>
-        <span className={`block truncate ${handle && !stacked ? "max-w-[65%] shrink-0" : ""}`}>{feedMaker(feed)}</span>
-        {handle && <span className="block min-w-0 truncate font-mono text-[0.86em] font-normal opacity-80">{handle}</span>}
+      <span className={`min-w-0 leading-tight ${stacked ? "" : "flex flex-wrap items-baseline gap-x-1.5"}`}>
+        {feed.creator.name ? <span className="block max-w-full truncate">{feed.creator.name}</span> : <WholeHandle handle={feedMaker(feed)} className="block"/>}
+        {handle && <WholeHandle handle={handle} className="block text-[0.88em] font-normal tracking-tight opacity-80"/>}
       </span>
     </span>
   );
@@ -91,7 +92,7 @@ function PreviewPanel({ feed, preview, shown, place, large }: { feed: CustomFeed
       <span className="absolute inset-0" style={{ background: "linear-gradient(180deg,rgba(12,11,9,.6),rgba(12,11,9,.86))" }}/>
       {entry ? <span className={`absolute flex flex-col ${box}`}>
         <span className={`${kicker} truncate`}>{why}</span>
-        <span className={`break-words font-serif ${large ? "line-clamp-5 text-[17px] leading-[1.34]" : "mt-2 line-clamp-3 text-[12.5px] leading-[1.28]"}`}>{entry.post.text}</span>
+        <span className={`break-words font-serif ${large ? "line-clamp-4 text-[17px] leading-[1.34]" : "mt-2 line-clamp-3 text-[12.5px] leading-[1.28]"}`}>{entry.post.text}</span>
         <span className={`truncate font-semibold ${large ? "text-[12.5px]" : "mt-auto text-[11px]"}`}>{entry.post.author.name}</span>
       </span> : <span className={`absolute flex flex-col items-start ${large ? "" : "justify-center"} ${box}`}>
         <span className={kicker}>{large ? "Trending in this feed" : "Trending"}</span>
@@ -179,7 +180,7 @@ export function PackFeed({ uri, fallback }: { uri: string; fallback: string }) {
   return (
     <button type="button" onClick={() => go(feedPath(uri))} className="flex min-w-0 flex-1 items-center gap-3 text-left">
       <FeedPicture feed={feed ?? null} iconSize={18} className="h-10.5 w-10.5 flex-none rounded-[11px] border border-rule"/>
-      <span className="min-w-0 flex-1"><span className={`block truncate text-[14px] font-semibold ${feed ? "" : "capitalize"}`}>{feed?.name ?? fallback}</span>{feed && <span className="block truncate text-[12.5px] text-ink2">{feedMaker(feed)} · {feedReach(feed)}</span>}</span>
+      <span className="min-w-0 flex-1"><span className={`block truncate text-[14px] font-semibold ${feed ? "" : "capitalize"}`}>{feed?.name ?? fallback}</span>{feed && <><Maker feed={feed} size={18} className="mt-0.5 text-[12.5px] text-ink2"/><span className="block truncate text-[12.5px] text-ink2">{feedReach(feed)}</span></>}</span>
     </button>
   );
 }
