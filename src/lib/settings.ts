@@ -10,6 +10,7 @@ const OBSERVED_KEYS = [
   "paper-alert-accounts",
   "paper-alert-audience",
   "paper-reply-default",
+  "paper-video-captions",
 ];
 
 function readSettings(): string[] | null {
@@ -63,6 +64,15 @@ export function isSettingEnabled(id: string, defaultValue = false): boolean {
 export function useSettingEnabled(id: string, defaultValue = false): boolean {
   useSyncExternalStore(subscribeSettings, getSnapshot, () => "");
   return isSettingEnabled(id, defaultValue);
+}
+
+export function storeSetting(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Kept for this visit only.
+  }
+  notifySettingsChanged();
 }
 
 export function useStoredSetting(key: string, defaultValue: string): string {

@@ -1,7 +1,7 @@
 import { apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
-import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, Reply } from "./types";
+import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
@@ -149,12 +149,13 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
       continue;
     }
     const poster = isHttpUrl(media.poster) ? media.poster : undefined;
-    // A GIF is a picture as it was uploaded, and a short silent video once the pipeline has made one of it.
+    // A GIF is a picture as it was uploaded, and a short silent video once the pipeline has made one of it. Other
+    // servers send theirs as such a video, which Memory marks.
     if (type === "video" || (type === "gif" && isVideoFile(media.url))) {
       if (video) continue;
-      video = { src: media.url, poster, alt, ...(type === "gif" ? { loop: true } : {}), width, height };
+      video = { src: media.url, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height };
     } else if (type === "image" || type === "gif") {
-      pictures.push({ src: media.url, alt, ...(type === "gif" && poster ? { still: poster } : {}) });
+      pictures.push({ src: media.url, alt, ...(type === "gif" ? { gif: true, ...(poster ? { still: poster } : {}) } : {}) });
       if (pictures.length === 1) kind = type === "gif" ? "gif" : "photo";
     } else {
       continue;
@@ -314,6 +315,15 @@ function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { 
   return { ...shared, cw, ...(sensitive ? { sensitive: true, sensitiveVeiled: true, sensitiveReason } : {}) };
 }
 
+/** The post it quotes, one level deep. */
+function quotedOf(item: Raw): QuotedPostRef | undefined {
+  const quoted = record(item.quoted);
+  const uri = str(quoted?.uri);
+  if (!quoted || !uri) return undefined;
+  const post = quoted.post ? toPost({ ...record(quoted.post), quoted: undefined }) : null;
+  return { uri, post };
+}
+
 /** One API feed or thread item as a Paper Post, or null when it has no address to open it by. */
 export function toPost(input: unknown): Post | null {
   const item = record(input);
@@ -340,7 +350,10 @@ export function toPost(input: unknown): Post | null {
   if (!html) textLinks = textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
   const plain = !safety.cw && record(item.contentSafety)?.sensitive !== true && !safety.sensitive && !["blur-media", "cover", "hide"].includes(safety.moderation?.action ?? "none");
-  const previewUrl = !plain ? undefined : linkCard ? linkCard.url : hasMedia ? undefined : firstLink(text, html, textLinks);
+  const quoted = quotedOf(item);
+  // A quoted post shows itself: the address other apps keep in the words for it gets no preview of its own.
+  const link = !plain || linkCard || hasMedia ? undefined : firstLink(text, html, textLinks);
+  const previewUrl = !plain ? undefined : linkCard ? linkCard.url : quoted?.post ? undefined : link;
 
   const group = record(item.repostGroup);
   const actors = group && Array.isArray(group.actors) ? group.actors.map(record).filter((actor): actor is Raw => actor !== null) : [];
@@ -371,6 +384,7 @@ export function toPost(input: unknown): Post | null {
     audio,
     video,
     linkCard,
+    quoted,
     previewUrl,
     thread: [],
     reactions: likes > 0 ? [["❤️", likes]] : [],
@@ -539,6 +553,7 @@ export function toReply(post: Post): Reply {
     audio: post.audio,
     video: post.video,
     linkCard: post.linkCard,
+    quoted: post.quoted,
     previewUrl: post.previewUrl,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
@@ -569,11 +584,16 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   const rawRoot = record(result?.root);
   const fetchedRoot = toPost(rawRoot);
   const cached = rememberedPost(rootUri);
-  // The thread's copy has the latest text and content warning; the feed's copy fills in what the thread
-  // route may leave out (counts, media).
+  // The thread's copy has the latest text, content warning and descriptions; the feed's copy fills in what the
+  // thread route may leave out (counts, or media that couldn't be read just now).
+  const media = fetchedRoot && (fetchedRoot.images || fetchedRoot.video || fetchedRoot.audio)
+    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
+    : {};
   const root = cached && fetchedRoot
     ? {
         ...cached,
+        ...media,
+        quoted: fetchedRoot.quoted ?? cached.quoted,
         author: knownHandle(rawRoot?.authorHandle) ? { ...cached.author, handle: fetchedRoot.author.handle } : cached.author,
         text: fetchedRoot.text,
         linkCard: fetchedRoot.linkCard ?? cached.linkCard,
