@@ -124,3 +124,38 @@ it("keeps a clip playing when Clips is left, unless the setting is off", () => {
   expect([element.paused, player.miniPlayer().item]).toEqual([true, clip]);
   forget();
 });
+
+it("asks again for a file our pipeline is still fetching, and gives up on any other", () => {
+  vi.useFakeTimers();
+  try {
+    const slow = { ...video, src: "https://api.example/media/proxy/1.mp4" };
+    player.playInMiniPlayer(slow, { at: 8 });
+    const load = vi.spyOn(picture(), "load");
+    picture().dispatchEvent(new Event("error"));
+    expect(player.miniPlayer()).toMatchObject({ item: slow, loading: true });
+    vi.advanceTimersByTime(3_000);
+    expect(load).toHaveBeenCalledOnce();
+    picture().dispatchEvent(new Event("loadedmetadata"));
+    picture().dispatchEvent(new Event("playing"));
+    expect([picture().src, picture().currentTime, picture().paused]).toEqual([slow.src, 8, false]);
+    expect(player.miniPlayer().loading).toBe(false);
+
+    // Paused while it waits, it stays so.
+    picture().dispatchEvent(new Event("error"));
+    player.toggleMiniPlayer();
+    expect(player.miniPlayer().playing).toBe(false);
+    vi.advanceTimersByTime(3_000);
+    expect([picture().src, picture().paused, player.miniPlayer().loading]).toEqual([slow.src, true, false]);
+
+    // Replaced while it waits: the new one is left alone.
+    picture().dispatchEvent(new Event("error"));
+    player.toggleAudio(episode);
+    vi.advanceTimersByTime(60_000);
+    expect(picture().src).toBe("");
+    expect(player.miniPlayer().item).toEqual(episode);
+    sound().dispatchEvent(new Event("error"));
+    expect(player.miniPlayer().item).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { f7 } from "framework7-react";
+import { retryDelay } from "./mediaRetry";
 import { go } from "./nav";
 import { toast } from "./toast";
 import { attachVideo, claimPlayback, releasePlayback } from "./videoSource";
@@ -64,8 +65,11 @@ function players() {
       set({ playing: true });
       describe(state.item!);
     });
-    on(["pause", "ended"], () => set({ playing: false }));
-    on(["playing", "canplay"], () => set({ loading: false }));
+    on(["pause", "ended"], () => set({ playing: waiting?.goOn ?? false }));
+    on(["playing", "canplay"], () => {
+      failures = 0;
+      set({ loading: false });
+    });
     on(["waiting"], () => set({ loading: true }));
     on(["timeupdate", "durationchange", "seeked"], () => set({ time: element.currentTime, duration: Number.isFinite(element.duration) ? element.duration : 0 }));
     on(["volumechange"], () => {
@@ -73,12 +77,17 @@ function players() {
       if (!element.paused) claimPlayback(element, { apart: true });
     });
     // Taking the file away again is an error event too, on an element without one.
-    on(["error"], () => { if (element.getAttribute("src")) fail(); });
+    on(["error"], () => { if (element.getAttribute("src")) failed(); });
   }
   return (elements = { video, audio });
 }
 
 const current = (): HTMLMediaElement | null => (state.item ? players()[state.item.kind] : null);
+/** What to do when what is in it can't be played: ask again, or give up. */
+let failed: () => void = fail;
+let failures = 0;
+/** Set between asking for a file and asking for it again: whether it plays then. */
+let waiting: { goOn: boolean } | null = null;
 /** The picture, for the mini player to show. */
 export const miniPlayerVideo = () => players().video;
 
@@ -96,6 +105,7 @@ function fail() {
 function empty() {
   turn += 1;
   const element = current();
+  waiting = null;
   release?.();
   release = undefined;
   if (element) releasePlayback(element);
@@ -114,13 +124,32 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
   element.loop = item.loop === true;
   // Starts once it has something to play. Asked for now, while the tap still counts, also when the address comes later.
   start(element);
-  const load = (src: string) => {
-    if (at > 0) element.addEventListener("loadedmetadata", () => { if (mine === turn) element.currentTime = at; }, { once: true });
+  failures = 0;
+  failed = fail;
+  const load = (src: string, from = at, wanted = true) => {
+    const begin = () => { if (wanted) start(element); };
+    failed = () => {
+      // Our media pipeline may still be fetching it from its server: then it is asked for again.
+      const delay = retryDelay(src, ++failures);
+      if (delay === null) return fail();
+      const time = state.time || from;
+      const wait = waiting = { goOn: !element.paused };
+      set({ loading: true, playing: wait.goOn });
+      setTimeout(() => {
+        if (mine !== turn) return;
+        release?.();
+        waiting = null;
+        load(src, time, wait.goOn);
+        // Paused while it waited, it stays so.
+        if (!wait.goOn) set({ loading: false, playing: false });
+      }, delay);
+    };
+    if (from > 0) element.addEventListener("loadedmetadata", () => { if (mine === turn) element.currentTime = from; }, { once: true });
     if (item.kind === "video") {
-      release = attachVideo(element as HTMLVideoElement, src, { ready: () => start(element), failed: () => { if (mine === turn) fail(); } });
+      release = attachVideo(element as HTMLVideoElement, src, { ready: begin, failed: () => { if (mine === turn) failed(); } });
     } else {
       element.src = src;
-      start(element);
+      begin();
       release = () => {
         element.pause();
         element.removeAttribute("src");
@@ -146,9 +175,16 @@ export function closeMedia(...sources: Array<string | undefined>) {
 
 export function toggleMiniPlayer() {
   const element = current();
-  if (!element) return;
-  if (element.paused) start(element);
-  else element.pause();
+  if (element) play(waiting ? !waiting.goOn : element.paused);
+}
+
+function play(on: boolean) {
+  const element = current();
+  if (waiting) {
+    waiting.goOn = on;
+    set({ playing: on });
+  } else if (on && element) start(element);
+  else element?.pause();
 }
 
 /** Plays it, or pauses it if it is what plays. */
@@ -232,8 +268,8 @@ function describe(item: MediaItem | null) {
   session.metadata = item && new MediaMetadata({ title: item.title, artist: item.by ?? "", artwork: item.image ? [{ src: item.image }] : [] });
   const skip = (seconds: number) => () => seekMiniPlayer((current()?.currentTime ?? 0) + seconds);
   const actions: Array<[MediaSessionAction, MediaSessionActionHandler]> = [
-    ["play", () => { const element = current(); if (element) start(element); }],
-    ["pause", () => current()?.pause()],
+    ["play", () => play(true)],
+    ["pause", () => play(false)],
     ["stop", closeMiniPlayer],
     ["seekbackward", skip(-15)],
     ["seekforward", skip(30)],

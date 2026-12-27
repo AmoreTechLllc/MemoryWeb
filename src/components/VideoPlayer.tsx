@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./ui/Icon";
+import Picture from "./Picture";
 import type { PostVideo } from "../lib/api/types";
 import { useSettingEnabled } from "../lib/settings";
 import { setShownClip } from "../lib/clipPlayback";
+import { comesThroughPipeline, retryDelay } from "../lib/mediaRetry";
 import { miniPlayer, offerPlace, playInMiniPlayer, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
 import { attachVideo, claimPlayback, releasePlayback } from "../lib/videoSource";
 
@@ -36,12 +38,19 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
   const autoplay = useSettingEnabled("autoplay-video", true) && !wantsLessMotion();
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Our media pipeline may still be fetching it from its server: then it is asked for again.
+  const [attempt, setAttempt] = useState(0);
+  const [fetching, setFetching] = useState(false);
+  const failures = useRef(0);
+  const nextTry = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [paused, setPaused] = useState(true);
   // Started by a tap, a video has its sound; started by itself, it is muted.
   const [tapped, setTapped] = useState(false);
   // The reader stopped it: scrolling back to it doesn't start it again.
   const stopped = useRef(false);
   const inView = useRef(false);
+  // In view, on the page in front, in the tab in front.
+  const watched = useRef(false);
   const onMuted = clip?.onMuted;
   const muted = clip ? clip.muted : video.loop === true || !tapped;
   const away = useInMiniPlayer(video.src) && !video.loop;
@@ -56,14 +65,21 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
   const [wasAway, setWasAway] = useState(away);
   if (away !== wasAway) {
     setWasAway(away);
-    if (away) setStarted(false);
+    if (away) {
+      setStarted(false);
+      setFetching(false);
+    }
   }
   useEffect(() => {
     // Asked again here: a page opened by "Back to post" may have taken it over already.
-    if (away && miniPlayer().item?.src === video.src) stopped.current = true;
+    if (!away || miniPlayer().item?.src !== video.src) return;
+    stopped.current = true;
+    clearTimeout(nextTry.current);
   }, [away, video.src]);
 
   const resume = useCallback(({ time, muted: silent }: { time: number; muted: boolean }) => {
+    clearTimeout(nextTry.current);
+    failures.current = 0;
     startAt.current = time;
     stopped.current = false;
     setTapped(!silent);
@@ -79,24 +95,40 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     if (isClip && element.current) return setShownClip({ element: element.current, item });
   }, [isClip, item]);
 
+  const fail = useCallback(() => {
+    clearTimeout(nextTry.current);
+    const delay = retryDelay(video.src, ++failures.current);
+    setFetching(delay !== null);
+    if (delay === null) setFailed(true);
+    else nextTry.current = setTimeout(() => setAttempt((count) => count + 1), delay);
+  }, [video.src]);
+  useEffect(() => () => clearTimeout(nextTry.current), [video.src]);
+
   useEffect(() => {
     if (!started || failed) return;
     const target = element.current;
     if (!target) return;
     const at = startAt.current;
-    startAt.current = 0;
-    const goOn = () => { target.currentTime = at; };
+    // Kept until it has loaded, for when it has to be asked for again.
+    const goOn = () => {
+      startAt.current = 0;
+      target.currentTime = at;
+    };
     if (at > 0) target.addEventListener("loadedmetadata", goOn, { once: true });
     const release = attachVideo(target, video.src, {
-      ready: () => { void target.play().catch(() => undefined); },
-      failed: () => setFailed(true),
+      ready: () => {
+        // Asked for again after the reader scrolled on: it waits until they are back.
+        if (failures.current > 0 && !watched.current) return;
+        void target.play().catch(() => undefined);
+      },
+      failed: fail,
     });
     return () => {
       target.removeEventListener("loadedmetadata", goOn);
       release();
       releasePlayback(target);
     };
-  }, [started, failed, video.src]);
+  }, [started, failed, video.src, attempt, fail]);
 
   // Plays on screen, rests off it: scrolled away, behind another tab of the app, or under a page opened on top.
   useEffect(() => {
@@ -106,7 +138,8 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     let covered = false;
     const follow = () => {
       const target = element.current;
-      if (inView.current && !covered && !document.hidden) {
+      watched.current = inView.current && !covered && !document.hidden;
+      if (watched.current) {
         if (!autoplay || stopped.current) return;
         setStarted(true);
         if (target?.currentSrc) void target.play().catch(() => undefined);
@@ -156,29 +189,34 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
   };
   const noun = video.loop ? "GIF" : "video";
   const waiting = !started || (loops && paused);
+  // A still that comes through our pipeline is made from the video, which is fetched for it: only once it is on screen.
+  const stillApart = !started && video.poster !== undefined && comesThroughPipeline(video.poster);
 
   return (
     // A tap on the player is for the player, not for opening the post.
     <div ref={frame} onClick={(event) => event.stopPropagation()} className={`relative h-full w-full overflow-hidden bg-[#100f0d] ${className}`}>
       <video
         ref={element}
-        poster={video.poster}
+        poster={stillApart ? undefined : video.poster}
         muted={muted}
         loop={loops}
         controls={started && !loops && !failed}
         playsInline
         preload="none"
         aria-label={video.alt || (video.loop ? "GIF" : "Video")}
+        onPlaying={() => { failures.current = 0; setFetching(false); }}
         onPlay={(event) => { setPaused(false); claimPlayback(event.currentTarget); }}
         onPause={() => setPaused(true)}
         onVolumeChange={(event) => { if (!event.currentTarget.paused) claimPlayback(event.currentTarget); }}
-        onError={(event) => { if (event.currentTarget.getAttribute("src")) setFailed(true); }}
+        onError={(event) => { if (event.currentTarget.getAttribute("src")) fail(); }}
         className={`absolute inset-0 h-full w-full ${contain ? "object-contain" : "object-cover"}`}
       />
+      {stillApart && <span aria-hidden="true" className="absolute inset-0"><Picture src={video.poster!} alt="" loading="lazy" className={`h-full w-full ${contain ? "object-contain" : "object-cover"}`}/></span>}
+      {fetching && !failed && <div role="status" className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[13px] text-white"><span className="rounded-full bg-black/70 px-3 py-1.5">Getting this {noun}…</span></div>}
       {failed ? (
         <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70 px-6 text-center text-[14px] text-white">
           <span>This {noun} couldn’t be played.</span>
-          <button type="button" onClick={() => { setTapped(true); setFailed(false); setStarted(true); }} className="rounded-full border border-white/40 px-4 py-2 text-[13px] font-semibold">Try again</button>
+          <button type="button" onClick={() => { failures.current = 0; setTapped(true); setFailed(false); setStarted(true); }} className="rounded-full border border-white/40 px-4 py-2 text-[13px] font-semibold">Try again</button>
         </div>
       ) : away ? (
         <button type="button" onClick={() => { const place = takeOut(); if (place) resume(place); }} className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2.5 border-0 bg-black/60 px-6 text-center text-[13.5px] font-semibold text-[#fffefb] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
@@ -206,11 +244,35 @@ export function AnimatedImage({ src, still, alt, className }: { src: string; sti
   const [choice, setChoice] = useState<boolean | null>(null);
   const moving = choice ?? autoplay;
   return <>
-    {moving || still
-      ? <img src={moving ? src : still} alt={alt} loading="lazy" className={className}/>
+    {moving && comesThroughPipeline(src)
+      ? <PipelineGif key={src} src={src} still={still} alt={alt} className={className}/>
+      : moving || still
+      ? <Picture src={moving ? src : still!} alt={alt} loading="lazy" className={className}/>
       : <span role="img" aria-label={alt || "GIF"} className={`block bg-chip ${className}`}/>}
     <button type="button" aria-label={`${moving ? "Pause" : "Play"} GIF`} onClick={(event) => { event.stopPropagation(); setChoice(!moving); }} className="absolute inset-0 grid cursor-pointer place-items-center border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
       {!moving && <span className="grid h-14 w-14 place-items-center rounded-full border border-white/30 bg-[rgba(12,11,9,.52)] text-[#fffefb]"><Icon name="play_arrow" size={22} filled className="ml-0.5"/></span>}
     </button>
   </>;
+}
+
+/**
+ * A GIF from our media pipeline, which makes a short silent video of most of them: not every browser shows that as a
+ * picture, so one that fails as a picture is tried as a video. When it fails as both, the pipeline may still be
+ * fetching it: its still stands there until it is asked for again, and stays when it never comes.
+ */
+function PipelineGif({ src, still, alt, className }: { src: string; still?: string; alt: string; className: string }) {
+  const [round, setRound] = useState(1);
+  const [show, setShow] = useState<"picture" | "video" | "still">("picture");
+  const delay = retryDelay(src, round);
+  useEffect(() => {
+    if (show !== "still" || delay === null) return;
+    const timer = setTimeout(() => { setRound((count) => count + 1); setShow("picture"); }, delay);
+    return () => clearTimeout(timer);
+  }, [show, delay]);
+
+  if (show === "picture") return <img src={src} alt={alt} loading="lazy" onError={() => setShow("video")} className={className}/>;
+  if (show === "video") return <video src={src} poster={still} aria-label={alt || "GIF"} autoPlay muted loop playsInline onError={() => setShow("still")} className={className}/>;
+  return still
+    ? <Picture src={still} alt={alt} loading="lazy" className={className}/>
+    : <span role="img" aria-label={alt || "GIF"} className={`block bg-chip ${className}`}/>;
 }

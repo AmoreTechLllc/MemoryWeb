@@ -23,6 +23,7 @@ import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "./
 import LinkPlayButton from "./LinkPlayButton";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 import LinkPreviewImage from "./LinkPreviewImage";
+import Picture from "./Picture";
 import { useLinkPreview } from "../lib/api/linkPreview";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "./MediaCover";
 
@@ -306,7 +307,7 @@ export default function PostCard({
             <div
               className={`${mediaFrame} bg-chip`}
             >
-              <img
+              <Picture
                 src={first.src}
                 alt={post.alt ?? ""}
                 loading="lazy"
@@ -380,10 +381,10 @@ export default function PostCard({
                 className="flex h-full snap-x snap-mandatory gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {images.map((img) => (
-                  <img
+                  <Picture
                     key={img.src}
                     src={img.src}
-                    alt={post.alt ?? ""}
+                    alt={img.alt ?? post.alt ?? ""}
                     loading="lazy"
                     className="h-full w-full flex-none snap-start object-cover"
                   />
