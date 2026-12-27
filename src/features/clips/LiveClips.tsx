@@ -11,7 +11,7 @@ import type { Post } from "../../lib/api/types";
 import { useEngagement } from "../../lib/engagement";
 import { dropsPost } from "../../lib/keywordFilters";
 import { blursAuthor, spoilerRuns } from "../../lib/moderationView";
-import { go, openPost } from "../../lib/nav";
+import { go, openPost, postPage } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { useOnScreen } from "../../lib/useOnScreen";
 import { useSavedPost } from "../../lib/savedPosts";
@@ -173,7 +173,7 @@ function Clip({ post, context, muted, ios, onNotice }: { post: Post; context: st
 
   return <>
     {open ? (
-      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted }} /></div>
+      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted }} from={{ title: `Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post) }} /></div>
     ) : (
       <div className="absolute inset-x-4 top-1/2 z-[2] -translate-y-1/2 text-ink">
         {covered && view.cover ? <div className="rounded-[20px] bg-surface p-3"><LabelCover view={view.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} /></div>

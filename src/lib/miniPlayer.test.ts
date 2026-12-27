@@ -1,0 +1,103 @@
+import { beforeEach, expect, it, vi } from "vitest";
+
+const f7 = vi.hoisted(() => ({ views: { current: { router: { currentRoute: { url: "/" }, navigate: vi.fn() } } }, tab: { show: vi.fn() }, toast: { create: vi.fn(() => ({ open: vi.fn() })) } }));
+vi.mock("framework7-react", () => ({ f7 }));
+
+/** As much of a media element as the mini player uses; events are told at once. */
+class Media extends EventTarget {
+  paused = true;
+  loop = false;
+  currentTime = 0;
+  duration = 100;
+  #muted = false;
+  #src: string | null = null;
+  get muted() { return this.#muted; }
+  set muted(value) { this.#muted = value; this.dispatchEvent(new Event("volumechange")); }
+  get src() { return this.#src ?? ""; }
+  set src(value) { this.#src = value; }
+  getAttribute() { return this.#src; }
+  removeAttribute() { this.#src = null; }
+  canPlayType() { return ""; }
+  load() {}
+  pause() { if (!this.paused) { this.paused = true; this.dispatchEvent(new Event("pause")); } }
+  async play() { if (this.paused) { this.paused = false; this.dispatchEvent(new Event("play")); } }
+}
+const made: Media[] = [];
+vi.stubGlobal("document", { createElement: () => made[made.push(new Media()) - 1] });
+
+const { claimPlayback } = await import("./videoSource");
+const player = await import("./miniPlayer");
+const { prepareClipTabChange, setShownClip } = await import("./clipPlayback");
+const video = { kind: "video" as const, src: "https://a.example/1.mp4", title: "Tide", page: "/post/1/" };
+const episode = { kind: "audio" as const, src: "https://a.example/1.mp3", title: "Episode" };
+const [picture, sound] = [() => made[0]!, () => made[1]!];
+
+beforeEach(() => {
+  player.closeMiniPlayer();
+  f7.views.current.router.navigate.mockClear();
+  f7.views.current.router.currentRoute.url = "/";
+});
+
+it("goes on from where the video was, and one replaces the other", () => {
+  player.playInMiniPlayer(video, { at: 12, muted: true });
+  picture().dispatchEvent(new Event("loadedmetadata"));
+  expect([picture().currentTime, picture().muted, picture().paused]).toEqual([12, true, false]);
+  player.toggleAudio(episode);
+  expect([picture().paused, picture().src, sound().paused]).toEqual([true, "", false]);
+  expect(player.miniPlayer()).toMatchObject({ item: episode, playing: true });
+  player.toggleAudio(episode);
+  expect(player.miniPlayer().playing).toBe(false);
+});
+
+it("pauses for something else that is heard, and not for a silent video in the page", () => {
+  player.toggleAudio(episode);
+  const inline = new Media();
+  inline.muted = true;
+  claimPlayback(inline as unknown as HTMLMediaElement);
+  expect(player.miniPlayer().playing).toBe(true);
+  inline.muted = false;
+  claimPlayback(inline as unknown as HTMLMediaElement);
+  expect(player.miniPlayer()).toMatchObject({ item: episode, playing: false });
+});
+
+it("gives the video back to its post's page, where it goes on", () => {
+  player.playInMiniPlayer(video, { at: 5 });
+  picture().currentTime = 30;
+  picture().dispatchEvent(new Event("timeupdate"));
+  player.openFromMiniPlayer();
+  expect(f7.views.current.router.navigate).toHaveBeenCalledWith("/post/1/");
+  expect(player.miniPlayer().item).toBeNull();
+  const resume = vi.fn();
+  player.offerPlace({ src: video.src, clip: false, shown: () => true, resume });
+  expect(resume).toHaveBeenCalledWith({ src: video.src, time: 30, muted: false });
+});
+
+it("ignores an address that arrives after something else was put in", async () => {
+  let found: (src: string) => void = () => {};
+  player.playInMiniPlayer(video, { find: () => new Promise((resolve) => { found = resolve; }) });
+  player.toggleAudio(episode);
+  found("https://late.example/1.mp4");
+  await Promise.resolve();
+  expect(picture().src).toBe("");
+  expect(player.miniPlayer().item).toEqual(episode);
+});
+
+it("closes and says so when a video can't be found", async () => {
+  player.playInMiniPlayer(video, { find: () => Promise.reject(new Error("gone")) });
+  await vi.waitFor(() => expect(player.miniPlayer().item).toBeNull());
+  expect(f7.toast.create).toHaveBeenCalled();
+});
+
+it("keeps a clip playing when Clips is left, unless the setting is off", () => {
+  const element = new Media();
+  void element.play();
+  const clip = { ...video, clip: true };
+  const forget = setShownClip({ element: element as unknown as HTMLVideoElement, item: clip });
+  prepareClipTabChange(false, false);
+  expect([element.paused, player.miniPlayer().item]).toEqual([true, null]);
+  prepareClipTabChange(true, false);
+  expect(element.paused).toBe(false);
+  prepareClipTabChange(false, true);
+  expect([element.paused, player.miniPlayer().item]).toEqual([true, clip]);
+  forget();
+});

@@ -5,9 +5,12 @@ export function go(url: string) {
   f7.views.current.router.navigate(url);
 }
 
-/** Opens a post's thread: a live post by its address, a sample post by its id. */
+/** The page of a post's thread: a live post by its address, a sample post by its id. */
+export const postPage = (post: Post) => (post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
+
+/** Opens a post's thread. */
 export function openPost(post: Post) {
-  go(post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
+  go(postPage(post));
 }
 
 /** Opens a hashtag's timeline; `tag` without its #, `words` as it was searched for when that is written otherwise ("super bowl"). */

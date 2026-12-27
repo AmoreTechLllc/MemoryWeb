@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ContentSafetyFields, Reply, Post } from "./api/types";
 import { useWarningDisplay } from "./contentLabelHooks";
+import { closeMedia } from "./miniPlayer";
 import { moderationView, revealState } from "./moderationView";
 import { coveredKind } from "./warningCover";
 
@@ -72,6 +73,8 @@ export function usePostWarnings(post: Warned, keywordBlur = false) {
       setKeywordShown(true);
     },
     cover: () => {
+      // What was popped out of it is covered with it.
+      closeMedia(post.video?.src, post.audio?.src);
       if (post.cw) setRevealed(false);
       if (veilSensitive) setMediaTapped(false);
       setLabelMediaShown(false);

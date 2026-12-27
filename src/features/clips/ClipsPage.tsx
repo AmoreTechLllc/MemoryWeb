@@ -2,9 +2,10 @@ import { useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import RepostButton from "../../components/ui/RepostButton";
 import Screen from "../../components/Screen";
+import VideoPlayer from "../../components/VideoPlayer";
+import type { PostVideo } from "../../lib/api/types";
 import { useSignedInUserId } from "../../lib/api/session";
 import { getPlatform } from "../../lib/platform";
-import { useSettingEnabled } from "../../lib/settings";
 import LiveClips from "./LiveClips";
 
 const clips = [
@@ -34,6 +35,7 @@ const localVideoFiles: Record<string, string> = {
   "The Boxing Cats (Prof. Welton's) (1894) Best Picture Quality Available.webm": "Cat_Plays.webm",
   "Waves of the sea (Video).webm": "Waves_of_the_sea_Video_.webm",
 };
+const videos: Record<string, PostVideo> = Object.fromEntries(clips.map(({ file, caption }) => [file, { src: `${import.meta.env.BASE_URL}assets/media/${localVideoFiles[file]}`, alt: caption }]));
 
 /** Clips: the videos of the account's own feeds; signed out, Paper's samples. */
 export default function ClipsPage() {
@@ -55,11 +57,8 @@ function SampleClips() {
   const [cameraReview, setCameraReview] = useState(false);
   const [clipLength, setClipLength] = useState("15s");
   const [notice, setNotice] = useState("");
-  const [failedClip, setFailedClip] = useState<string | null>(null);
   const touchStart = useRef<number | null>(null);
   const clip = clips[index];
-  const videoFailed = failedClip === clip.file;
-  const autoplay = useSettingEnabled("autoplay-video", true);
   const isLiked = liked.includes(clip.seed);
   const isSaved = saved.includes(clip.seed);
   const changeClip = (amount: number) => setIndex((current) => Math.max(0, Math.min(clips.length - 1, current + amount)));
@@ -71,7 +70,7 @@ function SampleClips() {
   return (
     <Screen ownHeader edgeToEdge contentClassName="p-0">
       <div className="app-fullscreen-media fixed inset-y-0 left-1/2 z-[5000] isolate w-full max-w-[480px] -translate-x-1/2 overflow-hidden bg-[#0b0b0a] text-white" onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const diff = touchStart.current - (event.changedTouches[0]?.clientY ?? touchStart.current); if (Math.abs(diff) > 40) changeClip(diff > 0 ? 1 : -1); touchStart.current = null; }} onWheel={(event) => { if (Math.abs(event.deltaY) > 20) changeClip(event.deltaY > 0 ? 1 : -1); }}>
-        {!videoFailed ? <video key={clip.file} src={`${import.meta.env.BASE_URL}assets/media/${localVideoFiles[clip.file]}`} autoPlay={autoplay} controls={!autoplay} loop muted={muted} playsInline preload="metadata" onError={() => setFailedClip(clip.file)} aria-label={`Video clip: ${clip.caption}`} className="absolute inset-0 h-full w-full object-cover"/> : <div role="img" aria-label={`Clip preview unavailable: ${clip.caption}`} className="absolute inset-0 grid place-items-center bg-[#100f0d] text-white/70"><div className="flex flex-col items-center gap-2"><Icon name="play" size={38}/><span className="font-mono text-[10px] uppercase tracking-wider">Clip preview unavailable</span></div></div>}
+        <div className="absolute inset-0"><VideoPlayer key={clip.file} video={videos[clip.file]!} clip={{ muted }} from={{ title: `Clip by ${clip.name}`, by: clip.handle, page: `/post/${clip.postId}/` }}/></div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-transparent via-[26%] to-black/80" />
 
         <div className={`absolute left-[14px] right-[14px] z-[2] flex items-start justify-center`} style={{ top: ios ? 56 : 40 }}>
