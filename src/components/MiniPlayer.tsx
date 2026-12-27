@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import MediaScrubber from "./MediaScrubber";
+import MiniCaptions from "./MiniCaptions";
 import Icon from "./ui/Icon";
 import { clock, closeMiniPlayer, miniPlayerVideo, muteMiniPlayer, openFromMiniPlayer, toggleMiniPlayer, useMiniPlayer } from "../lib/miniPlayer";
 import { settle, type Corner } from "../lib/miniPlayerPlace";
@@ -87,6 +88,7 @@ export default function MiniPlayer() {
         {goesBack && <button type="button" aria-label={backLabel} onClick={openFromMiniPlayer} className={ROUND}><Icon name="arrows-out-simple" size={14}/></button>}
         <button type="button" aria-label="Close video" onClick={closeMiniPlayer} className={ROUND}><Icon name="x" size={13}/></button>
       </div>
+      <MiniCaptions key={item.src} item={item} muted={player.muted} className="bottom-2"/>
       {player.loading && <span role="status" aria-label="Loading" className="absolute bottom-3 left-3 h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white motion-reduce:animate-none"/>}
       <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/20"><div className="h-full bg-accent" style={{ width: `${done}%` }}/></div>
     </div>
