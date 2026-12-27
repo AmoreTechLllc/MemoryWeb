@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 const TICK_MS = 50;
+/** Moving the finger this far sideways is a swipe. */
+const SWIPE_PX = 40;
 
 /**
  * How a full-screen story moves: it fills a bar and goes on when it is full, a tap goes back (left) or on (right),
- * holding it pauses, and the arrow and Escape keys do the same. `frame` names what is on screen.
+ * a swipe does the same, holding it pauses, and the arrow and Escape keys do the same. `frame` names what is on screen.
  */
 export function useStoryControls({ frame, frameMs, onNext, onPrev, onClose }: { frame: string; frameMs: number; onNext: () => void; onPrev: () => void; onClose: () => void }) {
   const [filled, setFilled] = useState({ frame, progress: 0 });
   const [paused, setPaused] = useState(false);
-  const downAt = useRef(0);
+  const down = useRef({ at: 0, x: 0 });
   const progress = filled.frame === frame ? filled.progress : 0;
 
   useEffect(() => {
@@ -45,13 +47,15 @@ export function useStoryControls({ frame, frameMs, onNext, onPrev, onClose }: { 
     /** For the element behind everything that can be tapped. */
     touch: {
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
-        downAt.current = Date.now();
+        down.current = { at: Date.now(), x: event.clientX };
         setPaused(true);
         event.currentTarget.setPointerCapture(event.pointerId);
       },
       onPointerUp: (event: PointerEvent<HTMLElement>) => {
         setPaused(false);
-        if (Date.now() - downAt.current >= 250) return;
+        const moved = event.clientX - down.current.x;
+        if (Math.abs(moved) >= SWIPE_PX) return moved > 0 ? onPrev() : onNext();
+        if (Date.now() - down.current.at >= 250) return;
         const box = event.currentTarget.getBoundingClientRect();
         if (event.clientX - box.left < box.width * 0.3) onPrev();
         else onNext();

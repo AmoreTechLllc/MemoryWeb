@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
+import type { ExploreTrend } from "./api/explore";
 import type { Post } from "./api/types";
 
 const kept = vi.hoisted(() => ({ filters: [] as unknown[] }));
@@ -6,13 +7,33 @@ vi.mock("./api/keywordFilterSync", () => ({ readKeywordFilters: () => kept.filte
 const { feedPreviewOf, previewSteps, viewerFrames } = await import("./feedPreview");
 beforeEach(() => { kept.filters = []; });
 
+const NOW = Date.parse("2026-12-27T12:00:00Z");
 const post = (who: string, text: string, over: Partial<Post> = {}): Post =>
   ({ id: `${who}:${text}`, kind: "text", author: { name: who, handle: `@${who}` }, when: "1h", text, thread: [], reactions: [], replies: 0, ...over }) as Post;
-const texts = (posts: Post[]) => feedPreviewOf(posts, "Subscribed feeds")?.posts.map(({ text }) => text) ?? null;
+const live = (likes: number, hoursAgo = 1, byFollowed?: true) =>
+  ({ live: { likes, reposts: 0, createdAt: new Date(NOW - hoursAgo * 3_600_000).toISOString(), byFollowed } as Post["live"] });
+const trend = (name: string, tag: string | null = null) => ({ name, tag }) as ExploreTrend;
+const preview = (posts: Post[], trends: ExploreTrend[] = []) => feedPreviewOf(posts, trends, "Subscribed feeds", NOW);
+const shown = (posts: Post[]) => preview(posts)?.posts.map(({ post: { author }, why }) => `${author.name} ${why}`) ?? null;
 
-it("shows one post of each person, four at most, in the feed's order", () => {
-  const posts = ["a", "b", "a", "c", "d", "e"].map((who, index) => post(who, `A post long enough, number ${index}`));
-  expect(texts(posts)).toEqual([0, 1, 3, 4].map((index) => `A post long enough, number ${index}`));
+it("keeps the feed's order, one post of each person, while nothing is known of what is popular", () => {
+  expect(shown(["a", "b", "a", "c", "d", "e", "f"].map((who, index) => post(who, `A post long enough, number ${index}`))))
+    .toEqual(["a recent", "b recent", "c recent", "d recent", "e recent"]);
+});
+
+it("puts popular posts first, and what is popular now before what was", () => {
+  expect(shown([
+    post("quiet", "Hardly anyone saw this", live(1)), post("pinned", "Welcome to this feed, read me", live(900, 24 * 60)),
+    post("now", "Everybody likes this today", live(80)), post("yesterday", "Everybody liked this then", live(120, 26)),
+  ])).toEqual(["now popular", "yesterday popular", "quiet recent", "pinned popular"]);
+});
+
+it("takes turns between people the reader follows and popular posts, a new quiet one by them included", () => {
+  expect(shown([
+    post("star", "Everybody likes this today", live(500)), post("friend", "I just posted this here", live(0, 1, true)),
+    post("other", "Many people like this too", live(300)), post("pal", "Older words of a friend", live(4, 30, true)),
+    post("third", "One more friend of theirs", live(2, 40, true)),
+  ])).toEqual(["friend follow", "star popular", "pal follow", "other popular", "third follow"]);
 });
 
 it("leaves out every post that has something to open first", () => {
@@ -22,28 +43,37 @@ it("leaves out every post that has something to open first", () => {
     { moderation: { action: "cover", reasons: [] } }, { moderation: { action: "blur-media", reasons: [] } }, { moderation: { action: "hide", reasons: [] } },
     { authorModeration: { action: "blur-media", reasons: [] } },
   ] as Partial<Post>[];
-  expect(texts([...covered.map((over, index) => post(`p${index}`, words, over)), post("spoiler", "He was ||the butler|| all along"), post("short", "Hm.")])).toBeNull();
-  expect(texts([post("fine", words, { moderation: { action: "inform", reasons: [] } })])).toEqual([words]);
+  expect(shown([...covered.map((over, index) => post(`p${index}`, words, over)), post("spoiler", "He was ||the butler|| all along"), post("short", "Hm.")])).toBeNull();
+  expect(shown([post("fine", words, { moderation: { action: "inform", reasons: [] } })])).toEqual(["fine recent"]);
 });
 
 it("leaves out posts any keyword filter matches, a warning one too", () => {
   kept.filters = [{ id: "1", word: "election", group: "", action: "warn", reach: 0, scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: ["Subscribed feeds"] }];
-  expect(texts([post("a", "The election is on again"), post("b", "The harbour is quiet today")])).toEqual(["The harbour is quiet today"]);
+  expect(shown([post("a", "The election is on again", live(500)), post("b", "The harbour is quiet today")])).toEqual(["b recent"]);
 });
 
-it("names hashtags that several people use, however they write them", () => {
-  const preview = feedPreviewOf([
-    post("a", "Clear skies tonight #Astronomy #astronomy"), post("b", "Saturn at last #astronomy #Saturn"), post("c", "Rings! #saturn #astronomy"),
-    post("bot", "Buy this now #deal"), post("bot", "Buy this too #deal"),
-  ], "Subscribed feeds")!;
-  expect(preview.tags).toEqual([{ tag: "Astronomy", posts: 3 }, { tag: "Saturn", posts: 2 }]);
-  expect(previewSteps(preview).slice(0, 2)).toEqual(["cover", "tags"]);
+it("names hashtags that several people use, however they write them, with a picture of the first", () => {
+  const found = preview([
+    post("a", "Clear skies tonight #Astronomy #astronomy"), post("b", "Saturn at last #astronomy #Saturn", { images: [{ src: "https://x.example/saturn.jpg" }] }),
+    post("c", "Rings! #saturn #astronomy"), post("bot", "Buy this now #deal"), post("bot", "Buy this too #deal"),
+  ])!;
+  expect(found.topics).toEqual([{ name: "Astronomy", hashtag: true, posts: 3 }, { name: "Saturn", hashtag: true, posts: 2 }]);
+  expect(found.topicPicture).toBe("https://x.example/saturn.jpg");
+  expect(previewSteps(found).slice(0, 2)).toEqual(["cover", "topics"]);
 });
 
-it("has no step for hashtags when there are none", () => {
-  const preview = feedPreviewOf([post("a", "Only words in this one")], "Subscribed feeds")!;
-  expect(previewSteps(preview)).toHaveLength(2);
+it("names what trends across the networks when the feed talks about it, as whole words and once", () => {
+  const found = preview(
+    [post("a", "Watching the super  bowl with friends"), post("b", "My #SuperBowl snacks are ready"), post("c", "A bowl of soup, nothing else"), post("d", "C++ is trending? (yes)")],
+    [trend("Super Bowl"), trend("C++"), trend("Soup Day"), trend("bow")],
+  )!;
+  expect(found.topics).toEqual([{ name: "Super Bowl", hashtag: false, posts: 2 }, { name: "C++", hashtag: false, posts: 1 }]);
+});
+
+it("has no step for topics when there are none", () => {
+  const found = preview([post("a", "Only words in this one")])!;
+  expect(previewSteps(found)).toHaveLength(2);
   // The full-screen preview still opens with what the feed says about itself.
-  expect(viewerFrames(preview, "Birds and more birds")).toEqual(["about", preview.posts[0]]);
-  expect(viewerFrames(preview, null)).toEqual(preview.posts);
+  expect(viewerFrames(found, "Birds and more birds")).toEqual(["about", found.posts[0]]);
+  expect(viewerFrames(found, null)).toEqual(found.posts);
 });

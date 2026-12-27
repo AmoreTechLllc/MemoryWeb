@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type RefObject } from "react";
 import { MODERATION_CHANGED_EVENT } from "./api/client";
 import { FEEDS_STALE_EVENT } from "./api/feed";
+import type { ExploreTrend } from "./api/explore";
+import { exploreLoads } from "./api/exploreLoads";
 import { feedLoads, type CustomFeed, type FeedPosts } from "./api/feeds";
 import { loadKept, peekKept } from "./api/kept";
+import { loadPreview } from "./api/linkPreview";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "./api/keywordFilterSync";
-import { feedPreviewOf, type FeedPreview } from "./feedPreview";
+import type { Post } from "./api/types";
+import { feedPreviewOf, pictureOf, type FeedPreview } from "./feedPreview";
+import { matchedKeywordFilter } from "./keywordFilters";
 import { useSettingEnabled } from "./settings";
 
 export const FILTERED_AS = "Subscribed feeds";
@@ -50,15 +55,16 @@ export function onHiddenChange(posts: () => void, filters: () => void) {
 
 let reading = 0;
 let waiting: (() => void)[] = [];
-/** Reads a feed's first page a few at a time, unless its tile has left the screen by its turn. */
-async function readInTurn(uri: string, wanted: () => boolean): Promise<FeedPosts | null> {
-  const loads = feedLoads.posts(uri, false);
-  const kept = peekKept<FeedPosts>(loads.key);
-  if (kept?.value.posts.length || kept?.fresh) return kept.value;
+const isEmpty = (value: unknown) => (value as { posts?: unknown[] }).posts?.length === 0;
+
+/** Reads something a few at a time, unless its tile has left the screen by its turn. What is kept is used as it is, unless it was empty a while ago. */
+async function readInTurn<T>({ key, load }: { key: string; load: () => Promise<T> }, wanted: () => boolean): Promise<T | null> {
+  const kept = peekKept<T>(key);
+  if (kept && (kept.fresh || !isEmpty(kept.value))) return kept.value;
   if (reading >= AT_ONCE) await new Promise<void>((turn) => waiting.push(turn));
   reading += 1;
   try {
-    return wanted() ? await loadKept(loads.key, loads.load) : null;
+    return wanted() ? await loadKept(key, load) : null;
   } finally {
     reading -= 1;
     const [next, ...rest] = waiting;
@@ -67,10 +73,47 @@ async function readInTurn(uri: string, wanted: () => boolean): Promise<FeedPosts
   }
 }
 
+/** What a preview is chosen from: the feed's posts, and what trends across the networks. `whole` once both pages are there. */
+type Read = { posts: Post[]; trends: ExploreTrend[]; whole: boolean };
+
+/** Tells what it has after the first page, and again with the second: popular posts and those by people the reader follows are seldom all on the first. */
+async function readFeed(uri: string, wanted: () => boolean, tell: (read: Read) => void) {
+  // Without the trends there are still the feed's own hashtags.
+  const [first, trends] = await Promise.all([
+    readInTurn(feedLoads.posts(uri, false), wanted),
+    readInTurn(exploreLoads.trends(null), wanted).catch(() => null),
+  ]);
+  if (!wanted() || !first) return;
+  const known = { posts: first.posts, trends: trends ?? [] };
+  tell({ ...known, whole: !first.nextCursor });
+  if (!first.nextCursor) return;
+  const second = await readInTurn(feedLoads.morePosts(uri, first.nextCursor), wanted).catch(() => ({ posts: [] }));
+  if (wanted() && second) tell({ ...known, posts: [...first.posts, ...second.posts], whole: true });
+}
+
 /** The preview of a feed that was already read, for the feeds next to the one being previewed. */
 export function keptPreview(feed: CustomFeed): FeedPreview | null {
-  const kept = feed.personal ? null : peekKept<FeedPosts>(feedLoads.posts(feed.uri, false).key);
-  return kept && feedPreviewOf(kept.value.posts, FILTERED_AS);
+  const page = (key: string) => peekKept<FeedPosts>(key)?.value.posts ?? [];
+  if (feed.personal) return null;
+  const trends = peekKept<ExploreTrend[]>(exploreLoads.trends(null).key)?.value ?? [];
+  return feedPreviewOf([...page(feedLoads.posts(feed.uri, false).key), ...page(feedLoads.morePosts(feed.uri, "").key)], trends, FILTERED_AS);
+}
+
+/** The still picture behind a previewed post: its own, or that of the page it links to once that is read. */
+export function usePostPicture(post: Post | null): string | undefined {
+  const own = post ? pictureOf(post) : undefined;
+  const url = post && !own ? post.previewUrl : undefined;
+  const [linked, setLinked] = useState<{ url: string; image?: string } | null>(null);
+  useEffect(() => {
+    if (!url) return;
+    let current = true;
+    void loadPreview(url).then((card) => {
+      // The page's own words were not judged with the post's.
+      if (current && card && !matchedKeywordFilter({ text: "", linkCard: card }, FILTERED_AS)) setLinked({ url, image: card.image });
+    });
+    return () => { current = false; };
+  }, [url]);
+  return own ?? (linked && linked.url === url ? linked.image : undefined);
 }
 
 /**
@@ -80,7 +123,7 @@ export function keptPreview(feed: CustomFeed): FeedPreview | null {
 export function useFeedPreview(feed: CustomFeed, element: RefObject<Element | null>, place: number): { preview: FeedPreview | null; step: number } {
   const on = useSettingEnabled("story-feeds", true) && !feed.personal;
   const [seen, setSeen] = useState(false);
-  const [read, setRead] = useState<FeedPosts | null>(null);
+  const [read, setRead] = useState<Read | null>(null);
   // Counts changes to what the account hides: the posts are asked for again, and chosen again.
   const [hidden, setHidden] = useState(0);
   const [filters, setFilters] = useState(0);
@@ -97,18 +140,18 @@ export function useFeedPreview(feed: CustomFeed, element: RefObject<Element | nu
     () => setFilters((count) => count + 1),
   ), []);
 
-  const wanted = seen && !read;
+  const wanted = seen && !read?.whole;
   useEffect(() => {
     if (!wanted || savesData()) return;
     let current = true;
     const settled = window.setTimeout(() => {
       // A feed that doesn't answer keeps its picture; opening it says what is wrong.
-      readInTurn(feed.uri, () => current).then((posts) => { if (current && posts) setRead(posts); }).catch(() => undefined);
+      readFeed(feed.uri, () => current, setRead).catch(() => undefined);
     }, SETTLED_MS);
     return () => { current = false; window.clearTimeout(settled); };
   }, [wanted, hidden, feed.uri]);
 
-  const preview = useMemo(() => (on && read ? feedPreviewOf(read.posts, FILTERED_AS) : null),
+  const preview = useMemo(() => (on && read ? feedPreviewOf(read.posts, read.trends, FILTERED_AS) : null),
     // The filters are read inside.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [on, read, filters]);
