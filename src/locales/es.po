@@ -834,6 +834,10 @@ msgstr "Añade una dirección a cada enlace o quítalo."
 msgid "Add another passkey"
 msgstr "Añadir otra clave de acceso"
 
+#: src/features/composer/ComposePage.tsx
+msgid "Add captions for {name}"
+msgstr "Añadir subtítulos a {name}"
+
 #. placeholder {0}: gif.title || t`no description`
 #: src/features/composer/GifPanel.tsx
 msgid "Add GIF: {0}"
@@ -871,6 +875,10 @@ msgstr "Añade texto antes de guardar la edición"
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Add to group"
 msgstr "Añadir al grupo"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Add to post"
+msgstr "Añadir a la publicación"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Add to Starter Packs"
@@ -1385,6 +1393,10 @@ msgstr "Bluesky muestra solo el vídeo"
 msgid "Bluesky shows the first 300"
 msgstr "Bluesky muestra los primeros 300"
 
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Bluesky takes shorter captions than these, so there the video goes out without them."
+msgstr "Bluesky admite subtítulos más cortos que estos, así que allí el vídeo se publica sin ellos."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Blur"
 msgstr "Difuminar"
@@ -1519,8 +1531,21 @@ msgid "Cancel follow request to"
 msgstr "Cancelar la solicitud para seguir a"
 
 #: src/components/VideoPlayer.tsx
+#: src/features/composer/CaptionsSheet.tsx
 msgid "Captions"
 msgstr "Subtítulos"
+
+#: src/features/composer/clipCaptions.ts
+msgid "Captions couldn’t be made from this file. Your post can still go out."
+msgstr "No se pudieron crear subtítulos de este archivo. Tu publicación puede salir igualmente."
+
+#: src/features/composer/clipCaptions.ts
+msgid "Captions couldn’t be made. Try again."
+msgstr "No se pudieron crear los subtítulos. Inténtalo de nuevo."
+
+#: src/features/composer/ComposePage.tsx
+msgid "Captions failed for {name}"
+msgstr "Los subtítulos de {name} fallaron"
 
 #: src/features/more/MorePages.tsx
 msgid "Cards"
@@ -1609,6 +1634,22 @@ msgstr "Chat."
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Check again"
 msgstr "Comprobar de nuevo"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Check captions for {name}"
+msgstr "Revisar los subtítulos de {name}"
+
+#: src/features/composer/ComposePage.tsx
+msgid "CHECK CC"
+msgstr "REVISAR CC"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Check the captions first, or remove them"
+msgstr "Revisa primero los subtítulos o quítalos"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Check the words. Nothing goes out until you add them to the post."
+msgstr "Revisa las palabras. No se publica nada hasta que las añadas a la publicación."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Check your inbox"
@@ -1732,6 +1773,10 @@ msgstr "Cerrar"
 #: src/features/clips/ClipsPage.tsx
 msgid "Close camera"
 msgstr "Cerrar cámara"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Close captions"
+msgstr "Cerrar los subtítulos"
 
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
@@ -2159,6 +2204,7 @@ msgid "Don’t Allow"
 msgstr "No permitir"
 
 #: src/components/ContentLabels.tsx
+#: src/features/composer/CaptionsSheet.tsx
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Done"
 msgstr "Listo"
@@ -2208,6 +2254,10 @@ msgstr "Editar el texto alternativo de {0}"
 #: src/features/composer/PostedMedia.tsx
 msgid "Edit alt text for {name}"
 msgstr "Editar el texto alternativo de {name}"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Edit captions for {name}"
+msgstr "Editar los subtítulos de {name}"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Edit filter"
@@ -2941,6 +2991,10 @@ msgstr "Ocultar spoiler"
 msgid "Hide the tab bar while reading"
 msgstr "Ocultar la barra de pestañas al leer"
 
+#: src/components/MediaCover.tsx
+msgid "Hide transcript"
+msgstr "Ocultar transcripción"
+
 #: src/features/more/MorePages.tsx
 msgid "Hide, warn, blur, dim or tag posts by word, phrase or #Tag"
 msgstr "Oculta, avisa, difumina, atenúa o marca publicaciones por palabra, frase o #hashtag"
@@ -3182,12 +3236,17 @@ msgstr "Etiquetadores."
 msgid "Labels it applies"
 msgstr "Etiquetas que aplica"
 
+#: src/features/composer/CaptionsSheet.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/more/LanguageRow.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Language"
 msgstr "Idioma"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Language of the captions"
+msgstr "Idioma de los subtítulos"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Language of this post"
@@ -3351,6 +3410,10 @@ msgstr "Escuchando"
 #: src/features/more/MorePages.tsx
 msgid "Listening to Spotify"
 msgstr "Escuchando Spotify"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Listening…"
+msgstr "Escuchando…"
 
 #: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
@@ -3575,9 +3638,25 @@ msgstr "Crear una frase nueva"
 msgid "Make an invite code"
 msgstr "Crear un código de invitación"
 
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Make captions"
+msgstr "Crear subtítulos"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Make them again"
+msgstr "Crearlos de nuevo"
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Making a new phrase replaces the old one, which then stops working."
 msgstr "Una frase nueva sustituye a la anterior, que deja de funcionar."
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Making captions"
+msgstr "Creando subtítulos"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Making captions for {name}"
+msgstr "Creando subtítulos de {name}"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Manage sources"
@@ -4144,6 +4223,10 @@ msgstr "Aún no hay publicaciones guardadas."
 msgid "No spam, scams or impersonation. Bots carry a label."
 msgstr "Nada de spam, estafas ni suplantaciones. Los bots llevan etiqueta."
 
+#: src/features/composer/clipCaptions.ts
+msgid "No speech was found in it."
+msgstr "No se ha encontrado voz en el archivo."
+
 #: src/features/packs/PacksPage.tsx
 msgid "No starter packs match that search."
 msgstr "Ningún pack de inicio coincide con esa búsqueda."
@@ -4248,6 +4331,10 @@ msgstr "No hay nada de {0} en tendencia ahora mismo."
 #: src/features/feeds/FeedPage.tsx
 msgid "Nothing in this feed right now."
 msgstr "No hay nada en este feed ahora mismo."
+
+#: src/components/MediaCover.tsx
+msgid "Nothing is said in it."
+msgstr "No se dice nada en el audio."
 
 #: src/features/search/LiveExplore.tsx
 msgid "Nothing is trending yet."
@@ -4539,6 +4626,10 @@ msgstr "Abierta"
 #: src/features/feeds/FeedPage.tsx
 msgid "Opening the feed…"
 msgstr "Abriendo el feed…"
+
+#: src/components/MediaCover.tsx
+msgid "Opening transcript…"
+msgstr "Abriendo la transcripción…"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Opening your chats"
@@ -4837,6 +4928,11 @@ msgstr "Reproducir la nota de voz adjunta"
 #: src/features/feed/ThreadPage.tsx
 msgid "Play audio preview"
 msgstr "Reproducir la muestra de audio"
+
+#. placeholder {0}: clockTime(cue.start)
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Play from {0}"
+msgstr "Reproducir desde {0}"
 
 #: src/components/VideoPlayer.tsx
 msgid "Play GIF"
@@ -5261,6 +5357,7 @@ msgstr "Palabras relacionadas"
 msgid "Relationship highlight"
 msgstr "Resaltado de relaciones"
 
+#: src/features/composer/CaptionsSheet.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
@@ -5319,6 +5416,11 @@ msgstr "Quitar el clip guardado"
 msgid "Remove song"
 msgstr "Quitar canción"
 
+#. placeholder {0}: clockTime(cue.start)
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Remove the line at {0}"
+msgstr "Quitar la línea de {0}"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Remove voice note"
 msgstr "Quitar nota de voz"
@@ -5355,6 +5457,20 @@ msgstr "Respuestas y citas predeterminadas"
 #: src/features/feed/ThreadPage.tsx
 msgid "Reply in this thread"
 msgstr "Responder en este hilo"
+
+#. placeholder {0}: answers.who
+#: src/features/feed/ThreadPage.tsx
+msgid "Reply to {0}"
+msgstr "Respuesta a {0}"
+
+#. placeholder {0}: answers.who
+#: src/features/feed/ThreadPage.tsx
+msgid "Reply to <0>{0}</0>"
+msgstr "Respuesta a <0>{0}</0>"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Reply to a post that isn’t shown here"
+msgstr "Respuesta a una publicación que no se muestra aquí"
 
 #: src/features/composer/ComposePage.tsx
 msgid "reply."
@@ -5647,6 +5763,10 @@ msgstr "Enviar un código nuevo"
 #: src/features/composer/ComposePage.tsx
 msgid "Send later instead of now"
 msgstr "Enviar más tarde en vez de ahora"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Sending the file to your Pod…"
+msgstr "Enviando el archivo a tu Pod…"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Sending your code…"
@@ -6016,6 +6136,10 @@ msgstr "Spoiler de"
 msgid "Spoilers"
 msgstr "Spoilers"
 
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Spoken language"
+msgstr "Idioma hablado"
+
 #: src/lib/api/explore.ts
 #: src/lib/i18n/interests.ts
 msgid "Sports"
@@ -6129,6 +6253,10 @@ msgstr "Steam, Xbox y Twitch publican la presencia directamente. PlayStation la 
 #: src/features/more/MorePages.tsx
 msgid "Still there, just never in front of you. They are not told."
 msgstr "Siguen ahí, pero nunca delante de ti. No se les avisa."
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Stop"
+msgstr "Detener"
 
 #: src/features/feeds/FeedPage.tsx
 msgid "Stop sharing who I am"
@@ -6269,6 +6397,10 @@ msgstr "Toca para mostrar esta respuesta"
 msgid "Tech"
 msgstr "Tecnología"
 
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Tell by itself"
+msgstr "Detectar automáticamente"
+
 #: src/lib/i18n/named.ts
 msgid "Text and tags"
 msgstr "Texto y hashtags"
@@ -6403,6 +6535,10 @@ msgstr "El autor marcó este vídeo como sensible."
 msgid "The bar slides away as you scroll down and returns on the way up"
 msgstr "La barra desaparece al bajar y vuelve al subir"
 
+#: src/features/composer/ComposePage.tsx
+msgid "The captions aren’t ready yet. Wait for them, or stop them"
+msgstr "Los subtítulos aún no están listos. Espera o detenlos"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "The code is turned off, so nobody can join with it."
 msgstr "El código está desactivado, así que nadie puede unirse con él."
@@ -6536,6 +6672,10 @@ msgstr "El servidor que guarda tu cuenta y tus publicaciones y pone las normas q
 #: src/features/more/MorePages.tsx
 msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
 msgstr "El ajuste con el que empieza cada publicación nueva. Puedes cambiarlo en cada una desde el editor, también después de publicarla."
+
+#: src/components/MediaCover.tsx
+msgid "The transcript couldn’t be opened. Try again."
+msgstr "No se pudo abrir la transcripción. Inténtalo de nuevo."
 
 #: src/features/more/PodModerationLists.tsx
 msgid "Their posts and replies are hidden from you. They aren’t told."
@@ -6836,6 +6976,10 @@ msgstr "No se cargaron los temas."
 msgid "Tracks you play show as a pulse with the artwork and artist. Scrobbling services report a minute or so behind live playback."
 msgstr "Lo que escuchas aparece con la carátula y el artista. Los servicios de registro informan más o menos un minuto después."
 
+#: src/components/MediaCover.tsx
+msgid "Transcript"
+msgstr "Transcripción"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Treat people as people. No harassment, threats or hate."
 msgstr "Trata a las personas como personas. Nada de acoso, amenazas ni odio."
@@ -6875,6 +7019,7 @@ msgstr "Fuentes de confianza"
 #: src/components/VideoPlayer.tsx
 #: src/features/activity/ActivityPage.tsx
 #: src/features/clips/LiveClips.tsx
+#: src/features/composer/CaptionsSheet.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/composer/GifPanel.tsx
 #: src/features/feed/HomePage.tsx
@@ -7141,6 +7286,14 @@ msgstr "Visibilidad"
 msgid "Voice"
 msgstr "Voz"
 
+#: src/features/composer/ComposePage.tsx
+msgid "voice note"
+msgstr "la nota de voz"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Voice note"
+msgstr "Nota de voz"
+
 #. placeholder {0}: formatDuration(voiceClip.duration)
 #: src/features/composer/ComposePage.tsx
 msgid "Voice note - {0}"
@@ -7153,6 +7306,10 @@ msgstr "Nota de voz · máx. 2:00"
 #: src/features/composer/ComposePage.tsx
 msgid "Voice note ready"
 msgstr "Nota de voz lista"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Waiting for its turn…"
+msgstr "Esperando turno…"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Wants to start a Bluesky chat."
@@ -7357,6 +7514,11 @@ msgstr "Gris lobo"
 msgid "Word or phrase"
 msgstr "Palabra o frase"
 
+#. placeholder {0}: clockTime(cue.start)
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Words at {0}"
+msgstr "Palabras en {0}"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Worked out on this device from filters you keep and the accounts you mute or block. Nothing about this leaves your device."
 msgstr "Se calcula en este dispositivo a partir de tus filtros y de las cuentas que silencias o bloqueas. Nada de esto sale de tu dispositivo."
@@ -7415,6 +7577,10 @@ msgstr "Apruebas a mano a los nuevos seguidores. Hasta que aceptes, solo ven tus
 #: src/features/profile/PersonPage.tsx
 msgid "You blocked {first}"
 msgstr "Has bloqueado a {first}"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "You can close this and keep writing."
+msgstr "Puedes cerrar esto y seguir escribiendo."
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "You can subscribe to {MAX_LABELERS} labelers at most."
@@ -7640,6 +7806,10 @@ msgstr "No se guardaron tus notificaciones. Puedes volver a elegirlas en Ajustes
 #: src/features/more/MorePages.tsx
 msgid "Your own filters"
 msgstr "Tus propios filtros"
+
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Your own server listens and writes down what is said. You check it before it goes out."
+msgstr "Tu propio servidor escucha y escribe lo que se dice. Lo revisas antes de publicarlo."
 
 #: src/features/packs/PacksPage.tsx
 msgid "Your packs"

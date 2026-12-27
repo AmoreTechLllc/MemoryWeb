@@ -33,6 +33,11 @@ export async function uploadMedia(file: File, alt: string): Promise<string> {
   return id;
 }
 
+/** Changes the description of a file that is there already, before its post goes out. */
+export async function describeUpload(id: string, alt: string): Promise<void> {
+  await apiRequest(`media/uploads/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ altText: alt }) });
+}
+
 /** A GIF from Klipy for a post, by its address: the file stays on Klipy. */
 export async function attachGif(gif: { url: string; still?: string; width?: number; height?: number }, alt: string): Promise<string> {
   const { id } = await apiRequest<{ id: string }>("media/gifs", {
