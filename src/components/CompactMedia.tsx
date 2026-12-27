@@ -4,6 +4,7 @@ import type { Post, Reply } from "../lib/api/types";
 import { picturesOf } from "../lib/shownMedia";
 import { AltBadge, AltList } from "./AltText";
 import LinkPreviewImage from "./LinkPreviewImage";
+import MediaSlides from "./MediaSlides";
 import MediaCover, { AudioAttachment, CoverAgain } from "./MediaCover";
 import Picture from "./Picture";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
@@ -27,8 +28,9 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
         </span>
       </a>
     )}
-    {item.audio && <AudioAttachment audio={item.audio} className="mt-2.5" />}
-    {item.video && (
+    {[...(item.audio ? [item.audio] : []), ...(item.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} className="mt-2.5" />)}
+    {item.slides && <MediaSlides slides={item.slides} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
+    {item.video && !item.slides && (
       <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">
         <VideoPlayer key={item.video.src} video={item.video} contain />
         {!altAlways && <AltBadge alt={item.video.alt} badge="left-[11px] top-[10px]" />}
@@ -52,6 +54,6 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
         {again}
       </div>
     )}
-    {altAlways && <AltList images={pictures} video={item.video} />}
+    {altAlways && <AltList images={pictures} video={item.video} slides={item.slides} />}
   </>;
 }

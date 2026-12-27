@@ -13,7 +13,7 @@ import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProf
 import { editPost, fetchPostSource, publishPost, uploadMedia, type Audience, type PostSource } from "../../lib/api/publish";
 import PostedMedia from "./PostedMedia";
 import { AttachmentPreview } from "./AttachmentPreview";
-import { blueskyLeavesOut, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
+import { blueskyLeavesOut, isGif, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
 import { incomingText, outgoingText, type FormatMark, type FormatRange } from "../../lib/postText";
 import { setSettingEnabled, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { toast as shellToast } from "../../lib/toast";
@@ -335,7 +335,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const underBlueskyPost = parent?.live?.source === "atproto" || source?.network === "atproto";
   const audience = audiences[underBlueskyPost ? 0 : audienceIndex];
   const overBluesky = audience.value === "public" && !underBlueskyPost && characterCount > BLUESKY_LIMIT;
-  const blueskyNote = audience.value === "public" ? blueskyLeavesOut(media.map((item) => item.kind)) : null;
+  const blueskyNote = audience.value === "public" ? blueskyLeavesOut(media.map((item) => ({ kind: item.kind, gif: isGif(item.file) }))) : null;
   const cycleAudience = () => {
     if (editUri) showToast("Who can see a post stays as it was");
     else if (underBlueskyPost) showToast(`A ${isQuote ? "quote of" : "reply to"} a Bluesky post is always public`);
