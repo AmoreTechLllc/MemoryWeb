@@ -5556,19 +5556,25 @@ msgstr "Respuestas y citas predeterminadas"
 msgid "Reply in this thread"
 msgstr "Responder en este hilo"
 
-#. placeholder {0}: answers.who
-#: src/features/feed/ThreadPage.tsx
-msgid "Reply to {0}"
-msgstr "Respuesta a {0}"
+#: src/components/ReplyTo.tsx
+msgid "Reply to {name}"
+msgstr "Respuesta a {name}"
 
-#. placeholder {0}: answers.who
-#: src/features/feed/ThreadPage.tsx
-msgid "Reply to <0>{0}</0>"
-msgstr "Respuesta a <0>{0}</0>"
+#: src/lib/replyContext.ts
+msgid "Reply to {name}: {text}"
+msgstr "Respuesta a {name}: {text}"
 
-#: src/features/feed/ThreadPage.tsx
+#: src/components/ReplyTo.tsx
+msgid "Reply to <0>{name}</0>"
+msgstr "Respuesta a <0>{name}</0>"
+
+#: src/components/ReplyTo.tsx
 msgid "Reply to a post that isn’t shown here"
 msgstr "Respuesta a una publicación que no se muestra aquí"
+
+#: src/components/ReplyTo.tsx
+msgid "Reply to another post"
+msgstr "Respuesta a otra publicación"
 
 #: src/features/composer/ComposePage.tsx
 msgid "reply."

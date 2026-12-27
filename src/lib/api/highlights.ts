@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { isHttpUrl } from "../sanitizeHtml";
 import { formatWhen, requestPosts, sessionGeneration, toPosts } from "./feed";
+import { lineOf } from "../replyContext";
 import type { HeroSlide, Post } from "./types";
 import { likeCount, replyCount } from "../i18n/counts";
 import { compact } from "../i18n/format";
@@ -67,7 +68,7 @@ export function toHeroSlide(input: unknown, post: Post | null): HeroSlide | null
   }
   const people = typeof raw.people === "number" ? raw.people : 0;
   const likes = post.live?.likes ?? 0;
-  const title = words(raw.title, 300) || titleOf(post.text) || t`Video by ${post.author.name}`;
+  const title = words(raw.title, 300) || titleOf(lineOf(post)) || t`Video by ${post.author.name}`;
   return {
     id: url ?? post.id,
     kind,

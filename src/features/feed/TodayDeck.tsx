@@ -10,6 +10,8 @@ import PostText from '../../components/PostText'
 import type { Post } from '../../lib/api/types'
 import { useLinkPreview } from '../../lib/api/linkPreview'
 import { useEngagement } from '../../lib/engagement'
+import { wordsOf } from '../../lib/replyContext'
+import ReplyTo from '../../components/ReplyTo'
 import { useSavedPost } from '../../lib/savedPosts'
 import { compact } from "../../lib/i18n/format";
 
@@ -47,7 +49,8 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
   const own = post.images?.[0]
   const picture = own && own.src !== failed ? own.src : undefined
   const page = picture ? undefined : post.linkCard
-  const large = !picture && !page && post.text.length <= SHORT
+  const words = wordsOf(post)
+  const large = !picture && !page && words.text.length <= SHORT
 
   const action = (event: MouseEvent, run: () => void) => {
     event.stopPropagation()
@@ -71,6 +74,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
           </span>
         </div>
       </div>
+      {post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="-mt-1" />}
       {/* The clamp sits inside the stretching box: on the box itself, lines past the clamp still paint and get cut. */}
       <div className="min-h-0 flex-1 overflow-hidden">
         <p
@@ -80,7 +84,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
               : `text-[16.5px] leading-[1.42] tracking-[-0.005em] ${picture || page ? "line-clamp-3" : "line-clamp-11"}`
           }`}
         >
-          <PostText text={post.text} links={post.live?.textLinks}/>
+          <PostText text={words.text} links={words.textLinks}/>
         </p>
       </div>
       {picture && (

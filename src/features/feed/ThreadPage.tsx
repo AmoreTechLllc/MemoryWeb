@@ -30,6 +30,8 @@ import { HideAgain, LabelChip, LabelCover, LabelWhySheet } from "../../component
 import VideoPlayer, { AnimatedImage } from "../../components/VideoPlayer";
 import { AltBadge, AltList } from "../../components/AltText";
 import CompactMedia from "../../components/CompactMedia";
+import { wordsOf } from "../../lib/replyContext";
+import ReplyTo from "../../components/ReplyTo";
 import { hasPictures } from "../../lib/shownMedia";
 import QuotedPost from "../../components/QuotedPost";
 import MediaSlides from "../../components/MediaSlides";
@@ -67,6 +69,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
   const filter = useKeywordFilter(post, THREAD_CONTEXT);
   const warnings = usePostWarnings(post, filter?.action === "blur");
   const { view: labelView, covered, labelOpen, cwHidden, coverOn } = warnings;
+  const words = wordsOf(post);
   const [filterOpened, setFilterOpened] = useState(false);
   const filterCovers = coversPost(filter) && (!filterOpened || labelView.locked);
   // With media, the author's warning is on the media's cover; without, it is a line with Show more.
@@ -118,6 +121,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
           </div>
           <span className="font-mono text-[11px] text-ink2">{post.when}</span>
         </div>
+        {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="mt-2" />}
 
         {covered && labelView.cover && <LabelCover view={labelView.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />}
         {!covered && (labelView.cover ? [labelView.cover.reason, ...labelView.chips] : labelView.chips).map((reason) => (
@@ -150,14 +154,14 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
         {!covered && !filterCovers && (!cwHidden || cwOnCover) && (
           <>
             {cwHidden ? (
-              <CoveredText text={post.text} onReveal={warnings.reveal} className="mt-4 font-serif text-[20px] leading-[1.5]" />
-            ) : post.live?.html ? (
+              <CoveredText text={words.text} onReveal={warnings.reveal} className="mt-4 font-serif text-[20px] leading-[1.5]" />
+            ) : words.html ? (
               // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
               <PostBody
                 translatable={Boolean(post.live)}
                 lang={post.live?.language}
-                text={post.text}
-                html={post.live.html}
+                text={words.text}
+                html={words.html}
                 inset="mx-0"
                 className="post-html mt-4 font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]"
               />
@@ -165,8 +169,8 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
               <PostBody
                 translatable={Boolean(post.live)}
                 lang={post.live?.language}
-                text={post.text}
-                links={post.live?.textLinks}
+                text={words.text}
+                links={words.textLinks}
                 inset="mx-0"
                 className="mt-4 whitespace-pre-line font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]"
               />
@@ -363,19 +367,6 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
   );
 }
 
-/** Who a reply answers, as the design has it; a tap opens their profile. */
-function ReplyTo({ answers }: { answers: Reply | "missing" }) {
-  const id = answers === "missing" ? undefined : answers.post?.author.id;
-  return (
-    <div className="mt-[5px] flex min-w-0 items-center gap-[5px] text-[11.5px] font-semibold text-ink2">
-      <Icon name="chat-teardrop-text" size={12} className="shrink-0" />
-      {answers === "missing" ? <span className="truncate"><Trans>Reply to a post that isn’t shown here</Trans></span> : (
-        <span className="truncate">{id ? <Trans>Reply to <button type="button" className="inline" onClick={() => go(personPath(id))}>{answers.who}</button></Trans> : <Trans>Reply to {answers.who}</Trans>}</span>
-      )}
-    </div>
-  );
-}
-
 /** Reply, repost and like under a reply; the counts show once there are any. */
 function ReplyActions({ post }: { post: Post }) {
   const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
@@ -421,7 +412,7 @@ function LiveReply({ reply: given, row: { nested, answers, html }, wrote }: { re
         </button>
         <span className="font-mono text-[11px] text-ink2">{reply.when}</span>
       </div>
-      {answers && <ReplyTo answers={answers} />}
+      {answers && <ReplyTo name={answers === "missing" ? undefined : answers.who} id={answers === "missing" ? undefined : answers.post?.author.id} className="mt-[5px]" />}
       {!warnings.covered && filter?.action === "tag" && <KeywordFilterTag filter={filter} className="mt-2.5" />}
       {!warnings.covered && filter && filterCovers && <KeywordFilterCover filter={filter} locked={labelView.locked} noun="reply" className="mt-2.5 w-full" onShow={() => setFilterOpened(true)} />}
       {warnings.covered && labelView.cover && <LabelCover view={labelView.cover} labels={reply.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />}

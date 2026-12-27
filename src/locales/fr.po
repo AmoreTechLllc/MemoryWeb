@@ -5556,19 +5556,25 @@ msgstr "Réponses et citations par défaut"
 msgid "Reply in this thread"
 msgstr "Répondre dans ce fil"
 
-#. placeholder {0}: answers.who
-#: src/features/feed/ThreadPage.tsx
-msgid "Reply to {0}"
-msgstr "Réponse à {0}"
+#: src/components/ReplyTo.tsx
+msgid "Reply to {name}"
+msgstr "Réponse à {name}"
 
-#. placeholder {0}: answers.who
-#: src/features/feed/ThreadPage.tsx
-msgid "Reply to <0>{0}</0>"
-msgstr "Réponse à <0>{0}</0>"
+#: src/lib/replyContext.ts
+msgid "Reply to {name}: {text}"
+msgstr "Réponse à {name} : {text}"
 
-#: src/features/feed/ThreadPage.tsx
+#: src/components/ReplyTo.tsx
+msgid "Reply to <0>{name}</0>"
+msgstr "Réponse à <0>{name}</0>"
+
+#: src/components/ReplyTo.tsx
 msgid "Reply to a post that isn’t shown here"
 msgstr "Réponse à une publication qui n’est pas affichée ici"
+
+#: src/components/ReplyTo.tsx
+msgid "Reply to another post"
+msgstr "Réponse à une autre publication"
 
 #: src/features/composer/ComposePage.tsx
 msgid "reply."
