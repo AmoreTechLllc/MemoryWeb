@@ -8,14 +8,14 @@ import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import { go, openPost, openTag } from "../../lib/nav";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
-import { cardOfTrend, EXPLORE_CATEGORIES, searchPeople, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
+import { cardOfTrend, EXPLORE_CATEGORIES, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
 import { markFeedsStale } from "../../lib/api/feed";
 import { useFollowedHashtags } from "../../lib/api/followedHashtags";
 import { exploreLoads } from "../../lib/api/exploreLoads";
-import { prefetchKept } from "../../lib/api/kept";
+import { loadKept, prefetchKept } from "../../lib/api/kept";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { asTag } from "../../lib/hashtags";
-import { useKept, useLoaded } from "../../lib/useKept";
+import { useKept } from "../../lib/useKept";
 import TrendingLinkRow from "./TrendingLinks";
 
 const TYPING_PAUSE_MS = 350;
@@ -70,12 +70,46 @@ function trendDetail(trend: ExploreTrend) {
 /** People listed before the posts; the rest open below them. */
 const FIRST_PEOPLE = 3;
 
+/** How long after a first answer with only part of the people the whole one is asked for. */
+const REST_MS = 500;
+
+/**
+ * The people a search finds. The first answer can be those found soonest: the rest is asked for right away and goes
+ * below them, so that nobody moves away from under a finger. `partial` once that is all there will be.
+ */
+function useFoundPeople(query: string) {
+  const search = exploreLoads.people(query);
+  const found = useKept(search);
+  const [rest, setRest] = useState<{ first: object; people: ExplorePerson[]; partial: boolean } | null>(null);
+  const first = found.value;
+  useEffect(() => {
+    if (!first?.partial) return;
+    let left = false;
+    const timer = window.setTimeout(() => {
+      loadKept(search.key, search.load).then(
+        ({ people, partial }) => { if (!left) setRest({ first, people, partial }); },
+        () => { if (!left) setRest({ first, people: [], partial: true }); },
+      );
+    }, REST_MS);
+    return () => { left = true; window.clearTimeout(timer); };
+    // The first answer belongs to its search.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [first]);
+  const more = rest?.first === first ? rest : null;
+  const known = new Set(first?.people.map(({ id }) => id));
+  return {
+    people: [...first?.people ?? [], ...(more?.people ?? []).filter(({ id }) => !known.has(id))],
+    loaded: first !== null, looking: first?.partial === true && !more, partial: more?.partial === true,
+    error: found.error, retry: found.retry,
+  };
+}
+
 /** What a search finds, whether it was typed as "nfl" or "#nfl": the hashtag to open or follow, people, and the posts that say either. */
 function SearchResults({ query }: { query: string }) {
-  const found = useLoaded(query, (signal) => searchPeople(query, signal));
+  const found = useFoundPeople(query);
   const [all, setAll] = useState(false);
   const tag = asTag(query);
-  const people = found.value?.people ?? [];
+  const { people } = found;
   return (
     <>
       <div className="px-4">
@@ -84,14 +118,14 @@ function SearchResults({ query }: { query: string }) {
           <FollowTagButton tag={tag}/>
         </div>}
         <h2 className={`px-1 pb-2 ${HEADING}`}>People</h2>
-        <div className={`${LIST} ${tag && !found.value && !found.error ? "min-h-[176px]" : ""}`}>
+        <div className={`${LIST} ${tag && !found.loaded && !found.error ? "min-h-[176px]" : ""}`}>
           {found.error ? <Note onRetry={found.retry}>{found.error}</Note>
-            : !found.value ? <Note>Searching the fediverse and Bluesky…</Note>
+            : !found.loaded || (found.looking && !people.length) ? <Note>Searching the fediverse and Bluesky…</Note>
             : people.length ? people.slice(0, tag && !all ? FIRST_PEOPLE : undefined).map((person) => <PersonRow key={person.id} person={person}/>)
             : <Note>No people found. Try their full address, such as @name@server or name.bsky.social.</Note>}
         </div>
         {tag && !all && people.length > FIRST_PEOPLE && <div className="pt-2 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more people</button></div>}
-        {found.value?.partial && <Note onRetry={found.retry}>Part of the search didn’t answer in time.</Note>}
+        {found.partial && <Note onRetry={found.retry}>Part of the search didn’t answer in time.</Note>}
       </div>
       {tag && <section className="pt-5">
         <h2 className={`px-5 pb-2 ${HEADING}`}>Posts</h2>
