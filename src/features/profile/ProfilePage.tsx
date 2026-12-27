@@ -7,6 +7,7 @@ import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { go, openPost } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
@@ -26,6 +27,8 @@ import { useOwnCollection, useOwnPosts } from "./useOwnPosts";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource } from "../../lib/livePulse";
 import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { uploadProfileImage } from "../../lib/api/onboarding";
+import { fetchOwnDetails, saveOwnLinks, type ProfileDetails } from "../../lib/api/profileLinks";
+import LinkFields, { type LinkDraft } from "./LinkFields";
 import { profilePermissionPage } from "../../lib/api/memoryApp";
 import { actorCount, actorImageUrl, actorText, currentProfileHandle, currentProfileName, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile } from "../../lib/api/profile";
 
@@ -99,7 +102,25 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       pickPicture(kind, { file, url: URL.createObjectURL(file) });
     }
   };
+  /** Your links and other fields as the Pod has them; null until read. */
+  const [details, setDetails] = useState<{ token: string; value: ProfileDetails } | null>(null);
+  const token = session?.token ?? null;
+  const ownDetails = token && details?.token === token ? details.value : null;
+  /** The links as edited; null while they are as the Pod has them, which can arrive after the editor opens. */
+  const [linkDrafts, setLinkDrafts] = useState<LinkDraft[] | null>(null);
+  const editedLinks = linkDrafts ?? ownDetails?.links.map(({ title, url }, key) => ({ key, title, url })) ?? null;
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    fetchOwnDetails(controller.signal)
+      .then((value) => setDetails({ token, value }))
+      .catch(() => {
+        // Without them the profile shows no links, and they can't be edited, so none are lost.
+      });
+    return () => controller.abort();
+  }, [token]);
   const openEdit = () => {
+    setLinkDrafts(null);
     setProfileProblem("");
     setPermissionUrl(null);
     setEditOpen(true);
@@ -130,6 +151,14 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       if (!session || !saved || name !== currentProfileName(saved, session) || summary !== actorText(saved.summary)) {
         // Only what was changed here: the rest, such as a photo set on another device, stays as the Pod has it now.
         saved = await updateCurrentProfile({ name, summary });
+      }
+      if (token && ownDetails && linkDrafts) {
+        const links = linkDrafts.map(({ title, url }) => ({ title: title.trim(), url: url.trim() })).filter(({ title, url }) => title || url);
+        if (JSON.stringify(links) !== JSON.stringify(ownDetails.links.map(({ title, url }) => ({ title, url })))) {
+          if (links.some(({ url }) => !url)) throw new Error("Add an address to each link, or remove it.");
+          setDetails({ token, value: await saveOwnLinks(links) });
+          invalidateCurrentProfile();
+        }
       }
       setEditOpen(false);
       showNotice("Profile updated");
@@ -264,7 +293,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           {(!liveAccount || apiProfile?.verified === true) && <span aria-label="Verified account" className="text-accent"><Icon name="seal-check" size={19} filled /></span>}
         </div>
         <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profileHandle}</div>
-        <div className="mt-[14px] flex gap-[22px]">
+        <div className="mt-[14px] flex flex-wrap gap-x-[22px] gap-y-1">
           {(liveAccount
             ? [
               // A dash, not 0, for a number that isn't known (yet).
@@ -278,11 +307,10 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           </button>)}
         </div>
 
-        {!liveAccount && <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">Joined April 2023</p>}
-
         {bio && <p className="mt-3 font-serif text-[16.5px] leading-[1.52] text-ink/90">{bio}</p>}
         {profileError && <p role="status" className="mt-3 text-[12px] text-ink2">Profile details couldn’t be loaded. Showing the signed-in account name.</p>}
         {profileLoading && !apiProfile && <p className="mt-3 text-[12px] text-ink2">Loading account profile…</p>}
+        <ProfileLinks accountId={session?.user.webId ?? null} links={ownDetails?.links ?? []} facts={ownDetails?.facts ?? []} joinedAt={liveAccount ? actorText(apiProfile?.published) || null : "2023-04-15T12:00:00Z"} />
 
       </section>
 
@@ -396,9 +424,11 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           event.preventDefault();
           if (!session) { closeEdit(); showNotice("Profile updated"); return; }
           if (!profileSaving) void saveProfile();
-        }} onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-3 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}>
+        }} onClick={(event) => event.stopPropagation()} className={`max-h-[90dvh] w-full overflow-y-auto overscroll-contain bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}>
+          <div className="sticky top-0 z-10 -mx-5 mb-4 bg-surface px-5 pb-2 pt-3">
           <span className="mx-auto mb-4 block h-[5px] w-9 rounded-full bg-rule" />
-          <div className="mb-4 flex items-center justify-between"><button type="button" onClick={closeEdit} className="text-[15px] text-accent">Cancel</button><h2 className="font-serif text-[20px] font-semibold">Edit profile</h2><button type="submit" disabled={profileSaving} className="text-[15px] font-semibold text-accent disabled:opacity-50">{profileSaving ? "Saving…" : "Save"}</button></div>
+          <div className="flex items-center justify-between"><button type="button" onClick={closeEdit} className="text-[15px] text-accent">Cancel</button><h2 className="font-serif text-[20px] font-semibold">Edit profile</h2><button type="submit" disabled={profileSaving} className="text-[15px] font-semibold text-accent disabled:opacity-50">{profileSaving ? "Saving…" : "Save"}</button></div>
+          </div>
           <div className="relative mb-9">
             <label className="relative block aspect-[3/1] w-full cursor-pointer overflow-hidden rounded-[14px] border border-rule bg-chip">
               {(pictures.image?.url ?? profileBanner) && <img src={pictures.image?.url ?? profileBanner} alt="" className="absolute inset-0 h-full w-full object-cover" />}
@@ -415,6 +445,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           {permissionUrl && <button type="button" onClick={() => window.location.assign(permissionUrl)} className="mb-3 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-white">Review on your Pod</button>}
           <label className="mb-3 block text-xs font-semibold">Name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-rule bg-bg px-3 text-sm outline-none" /></label>
           <label className="block text-xs font-semibold">Bio<textarea value={bio} onChange={(event) => setBio(event.target.value)} rows={4} className="mt-1.5 w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none" /></label>
+          {editedLinks && <LinkFields links={editedLinks} onChange={setLinkDrafts} disabled={profileSaving} />}
         </form>
       </div>, document.body)}
     </Screen>
