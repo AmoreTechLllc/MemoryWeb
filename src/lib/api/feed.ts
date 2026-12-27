@@ -487,9 +487,9 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
   return { posts, nextCursor, unread: result?.originUnread === true };
 }
 
-/** Posts with a hashtag (without #) that Memory has, newest first, from both networks. */
-export async function fetchTagPage(tag: string, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
-  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), hashtag: tag, mode: "chronological", context: "search" });
+/** Posts with a hashtag (without #) or with these words that Memory has, newest first, from both networks. */
+export async function fetchTagPage(tag: string, cursor = "start", { words = tag, signal }: { words?: string; signal?: AbortSignal } = {}): Promise<FeedPage> {
+  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), hashtag: tag, words, mode: "chronological", context: "search" });
   const askedIn = rememberedGeneration;
   const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];
@@ -497,6 +497,15 @@ export async function fetchTagPage(tag: string, cursor = "start", signal?: Abort
   if (askedIn === rememberedGeneration) remember(posts);
   const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
   return { posts, nextCursor };
+}
+
+/** How much of that Memory has from the last 7 days; `today` is the last 24 hours. `more`: too many to count, so the numbers are the least there are. */
+export type TagActivity = { posts: number; people: number; today: number; more: boolean };
+
+export async function fetchTagActivity(tag: string, words = tag): Promise<TagActivity | null> {
+  const data = record(record(await apiRequest(`hashtags/activity?${new URLSearchParams({ tag, words })}`))?.data);
+  const { posts, people, today, more } = data ?? {};
+  return typeof posts === "number" && typeof people === "number" && typeof today === "number" ? { posts, people, today, more: more === true } : null;
 }
 
 /** Posts from another route in the feed's item shape, mapped in place; null for one of an unknown shape. */
