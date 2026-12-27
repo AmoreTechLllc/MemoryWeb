@@ -2513,6 +2513,11 @@ msgstr "Publications du fédivers"
 msgid "Feed"
 msgstr "Fil"
 
+#. placeholder {0}: feedReach(feed)
+#: src/components/SharedFeed.tsx
+msgid "Feed · {0}"
+msgstr "Fil · {0}"
+
 #: src/features/profile/PersonPage.tsx
 msgid "Feed by {first}"
 msgstr "Fil de {first}"
@@ -3213,6 +3218,10 @@ msgstr "Police de l’interface"
 msgid "Invite code"
 msgstr "Code d’invitation"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "It also takes “More like this” and “Less like this” from readers it knows."
+msgstr "Il accepte aussi « Plus de ce genre » et « Moins de ce genre » des lecteurs qu’il connaît."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
 msgstr "Il garde votre compte et fixe les règles. Vous pouvez suivre n’importe qui sur n’importe quel serveur, et déménager plus tard."
@@ -3411,6 +3420,10 @@ msgstr "Quitter Clips, ou une vidéo que vous écoutez, la place dans le lecteur
 #: src/lib/i18n/interests.ts
 msgid "Leisure & Travel"
 msgstr "Loisirs et voyages"
+
+#: src/components/PostMenu.tsx
+msgid "Less like this"
+msgstr "Moins de ce genre"
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
@@ -3669,6 +3682,10 @@ msgstr "Chargement des réponses…"
 #: src/features/more/MorePages.tsx
 msgid "Loading saved posts…"
 msgstr "Chargement des publications enregistrées…"
+
+#: src/components/SharedFeed.tsx
+msgid "Loading the feed…"
+msgstr "Chargement du fil…"
 
 #: src/features/packs/PacksPage.tsx
 msgid "Loading the pack…"
@@ -3997,6 +4014,10 @@ msgstr "PLUS"
 #: src/features/link/LinkPage.tsx
 msgid "More from {0}"
 msgstr "Autres articles de {0}"
+
+#: src/components/PostMenu.tsx
+msgid "More like this"
+msgstr "Plus de ce genre"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Most liked"
@@ -4793,6 +4814,11 @@ msgstr "Web social ouvert"
 #: src/lib/i18n/interests.ts
 msgid "Open Source"
 msgstr "Open source"
+
+#. placeholder {0}: feed.name
+#: src/components/SharedFeed.tsx
+msgid "Open the feed {0}"
+msgstr "Ouvrir le fil {0}"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Open the group"
@@ -6737,6 +6763,10 @@ msgstr "Tech"
 msgid "Tell by itself"
 msgstr "Détecter automatiquement"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu."
+msgstr "Dites-lui ce que vous aimez avec « Plus de ce genre » et « Moins de ce genre » dans le menu ⋯ d’une publication."
+
 #: src/lib/i18n/named.ts
 msgid "Text and tags"
 msgstr "Texte et hashtags"
@@ -6887,6 +6917,26 @@ msgstr "L’éditeur demande une fois avant de publier une image sans descriptio
 #: src/lib/miniPlayer.ts
 msgid "The connection was lost. Tap Play to go on."
 msgstr "La connexion a été perdue. Touchez Lire pour continuer."
+
+#: src/components/PostMenu.tsx
+msgid "The feed could not be told. Try again."
+msgstr "Impossible de prévenir le fil. Réessayez."
+
+#: src/components/PostMenu.tsx
+msgid "The feed didn’t answer. Try again."
+msgstr "Le fil n’a pas répondu. Réessayez."
+
+#: src/components/SharedFeed.tsx
+msgid "The feed didn’t load."
+msgstr "Le fil n’a pas pu être chargé."
+
+#: src/components/PostMenu.tsx
+msgid "The feed knows you want less like this"
+msgstr "Le fil sait que vous en voulez moins de ce genre"
+
+#: src/components/PostMenu.tsx
+msgid "The feed knows you want more like this"
+msgstr "Le fil sait que vous en voulez plus de ce genre"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "The feeds you follow couldn’t be loaded."
@@ -7165,6 +7215,14 @@ msgstr "Ce fil ne peut pas être épinglé."
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up."
 msgstr "Ce fil n’a pas reconnu votre compte. La partie Bluesky de votre compte doit être configurée."
+
+#: src/components/PostMenu.tsx
+msgid "This feed doesn’t take feedback from your account"
+msgstr "Ce fil n’accepte pas les avis de votre compte"
+
+#: src/components/SharedFeed.tsx
+msgid "This feed isn’t available"
+msgstr "Ce fil n’est pas disponible"
 
 #: src/features/feed/HomePage.tsx
 msgid "This feed isn't connected yet."
@@ -7467,6 +7525,7 @@ msgstr "De confiance"
 msgid "Trusted sources"
 msgstr "Sources de confiance"
 
+#: src/components/SharedFeed.tsx
 #: src/components/ui/Note.tsx
 #: src/components/VideoPlayer.tsx
 #: src/features/activity/ActivityPage.tsx
@@ -8072,7 +8131,7 @@ msgstr "Vous ne pouvez pas ajouter une personne que vous avez bloquée ou qui vo
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "You follow"
-msgstr "Vous suivez"
+msgstr "Suivi"
 
 #: src/features/activity/RequestsPage.tsx
 msgid "You follow Gus. Accepting makes you friends."

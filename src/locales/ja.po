@@ -2513,6 +2513,11 @@ msgstr "Fediverseの発行元"
 msgid "Feed"
 msgstr "フィード"
 
+#. placeholder {0}: feedReach(feed)
+#: src/components/SharedFeed.tsx
+msgid "Feed · {0}"
+msgstr "フィード · {0}"
+
 #: src/features/profile/PersonPage.tsx
 msgid "Feed by {first}"
 msgstr "{first}さんのフィード"
@@ -3213,6 +3218,10 @@ msgstr "画面の書体"
 msgid "Invite code"
 msgstr "招待コード"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "It also takes “More like this” and “Less like this” from readers it knows."
+msgstr "認識している読者からの「こういう投稿を増やす」「こういう投稿を減らす」も受け付けます。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
 msgstr "アカウントを保管し、ルールを決めるサーバーです。どのサーバーの人でもフォローでき、後から引っ越すこともできます。"
@@ -3411,6 +3420,10 @@ msgstr "クリップや音声を聞いている動画から離れると、停止
 #: src/lib/i18n/interests.ts
 msgid "Leisure & Travel"
 msgstr "レジャー・旅行"
+
+#: src/components/PostMenu.tsx
+msgid "Less like this"
+msgstr "こういう投稿を減らす"
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
@@ -3669,6 +3682,10 @@ msgstr "返信を読み込み中…"
 #: src/features/more/MorePages.tsx
 msgid "Loading saved posts…"
 msgstr "ブックマークを読み込み中…"
+
+#: src/components/SharedFeed.tsx
+msgid "Loading the feed…"
+msgstr "フィードを読み込み中…"
 
 #: src/features/packs/PacksPage.tsx
 msgid "Loading the pack…"
@@ -3997,6 +4014,10 @@ msgstr "もっと見る"
 #: src/features/link/LinkPage.tsx
 msgid "More from {0}"
 msgstr "{0}の他の投稿"
+
+#: src/components/PostMenu.tsx
+msgid "More like this"
+msgstr "こういう投稿を増やす"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Most liked"
@@ -4793,6 +4814,11 @@ msgstr "オープンソーシャルウェブ"
 #: src/lib/i18n/interests.ts
 msgid "Open Source"
 msgstr "オープンソース"
+
+#. placeholder {0}: feed.name
+#: src/components/SharedFeed.tsx
+msgid "Open the feed {0}"
+msgstr "フィード「{0}」を開く"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Open the group"
@@ -6737,6 +6763,10 @@ msgstr "テクノロジー"
 msgid "Tell by itself"
 msgstr "自動検出"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu."
+msgstr "投稿の⋯メニューの「こういう投稿を増やす」「こういう投稿を減らす」で好みを伝えられます。"
+
 #: src/lib/i18n/named.ts
 msgid "Text and tags"
 msgstr "テキストとタグ"
@@ -6887,6 +6917,26 @@ msgstr "説明のない画像を投稿する前に、作成画面で一度確認
 #: src/lib/miniPlayer.ts
 msgid "The connection was lost. Tap Play to go on."
 msgstr "接続が切れました。「再生」をタップすると続きから再生します。"
+
+#: src/components/PostMenu.tsx
+msgid "The feed could not be told. Try again."
+msgstr "フィードに伝えられませんでした。もう一度お試しください。"
+
+#: src/components/PostMenu.tsx
+msgid "The feed didn’t answer. Try again."
+msgstr "フィードが応答しませんでした。もう一度お試しください。"
+
+#: src/components/SharedFeed.tsx
+msgid "The feed didn’t load."
+msgstr "フィードを読み込めませんでした。"
+
+#: src/components/PostMenu.tsx
+msgid "The feed knows you want less like this"
+msgstr "こういう投稿を減らしたいとフィードに伝えました"
+
+#: src/components/PostMenu.tsx
+msgid "The feed knows you want more like this"
+msgstr "こういう投稿を増やしたいとフィードに伝えました"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "The feeds you follow couldn’t be loaded."
@@ -7165,6 +7215,14 @@ msgstr "このフィードはピン留めできません。"
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up."
 msgstr "このフィードはあなたのアカウントを認識できませんでした。アカウントのBluesky側の設定が必要です。"
+
+#: src/components/PostMenu.tsx
+msgid "This feed doesn’t take feedback from your account"
+msgstr "このフィードは、あなたのアカウントからのフィードバックを受け付けていません"
+
+#: src/components/SharedFeed.tsx
+msgid "This feed isn’t available"
+msgstr "このフィードは利用できません"
 
 #: src/features/feed/HomePage.tsx
 msgid "This feed isn't connected yet."
@@ -7467,6 +7525,7 @@ msgstr "信頼済み"
 msgid "Trusted sources"
 msgstr "信頼済みのソース"
 
+#: src/components/SharedFeed.tsx
 #: src/components/ui/Note.tsx
 #: src/components/VideoPlayer.tsx
 #: src/features/activity/ActivityPage.tsx
