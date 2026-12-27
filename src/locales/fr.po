@@ -228,6 +228,11 @@ msgstr "{0} h {1} min"
 msgid "{0} is your friend now"
 msgstr "{0} et vous vous suivez mutuellement"
 
+#. placeholder {0}: clock(player.duration - player.time)
+#: src/components/MiniPlayer.tsx
+msgid "{0} left"
+msgstr "Il reste {0}"
+
 #. placeholder {0}: list.members.length
 #: src/features/more/MorePages.tsx
 msgid "{0} members"
@@ -247,6 +252,13 @@ msgstr "{0} min"
 #. placeholder {0}: index + 1
 #. placeholder {1}: slides.length
 #: src/components/MediaSlides.tsx
+msgid "{0} of {1}"
+msgstr "{0} sur {1}"
+
+#. placeholder {0}: clock(time)
+#. placeholder {1}: clock(duration)
+#: src/components/MediaScrubber.tsx
+msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
@@ -1241,9 +1253,18 @@ msgstr "Lecture automatique des vidéos"
 msgid "Back"
 msgstr "Retour"
 
+#. placeholder {0}: Math.abs(seconds)
+#: src/components/MiniPlayer.tsx
+msgid "Back {0} seconds"
+msgstr "Reculer de {0} secondes"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Back to camera"
 msgstr "Retour à la caméra"
+
+#: src/components/MiniPlayer.tsx
+msgid "Back to Clips"
+msgstr "Retour à Clips"
 
 #: src/features/more/MorePages.tsx
 msgid "Back to connections"
@@ -1256,6 +1277,10 @@ msgstr "Retour aux fils"
 #: src/features/more/PodModerationLists.tsx
 msgid "Back to lists"
 msgstr "Retour aux listes"
+
+#: src/components/MiniPlayer.tsx
+msgid "Back to post"
+msgstr "Retour à la publication"
 
 #. placeholder {0}: day(check.checkedAt)
 #: src/components/ProfileLinks.tsx
@@ -1759,19 +1784,17 @@ msgstr "Effacer la recherche"
 msgid "Climate"
 msgstr "Climat"
 
+#. placeholder {0}: clip.name
+#. placeholder {0}: post.author.name
+#: src/features/clips/ClipsPage.tsx
+#: src/features/clips/LiveClips.tsx
+msgid "Clip by {0}"
+msgstr "Clip de {0}"
+
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
 msgid "Clip link copied"
 msgstr "Lien du clip copié"
-
-#: src/features/clips/ClipsPage.tsx
-msgid "Clip preview unavailable"
-msgstr "Aperçu du clip indisponible"
-
-#. placeholder {0}: clip.caption
-#: src/features/clips/ClipsPage.tsx
-msgid "Clip preview unavailable: {0}"
-msgstr "Aperçu du clip indisponible : {0}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Clip ready to post"
@@ -1826,6 +1849,10 @@ msgstr "Fermer la notification"
 msgid "Close panel"
 msgstr "Fermer le panneau"
 
+#: src/components/MiniPlayer.tsx
+msgid "Close player"
+msgstr "Fermer le lecteur"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "Close post"
 msgstr "Fermer la publication"
@@ -1841,6 +1868,10 @@ msgstr "Fermer l’aperçu"
 #: src/features/feed/StoryViewer.tsx
 msgid "Close story"
 msgstr "Fermer la story"
+
+#: src/components/MiniPlayer.tsx
+msgid "Close video"
+msgstr "Fermer la vidéo"
 
 #: src/features/more/MorePages.tsx
 msgid "closest to Fakt Pro"
@@ -2525,6 +2556,10 @@ msgstr "Les fils que vous suivez apparaîtront ici."
 msgid "Feeds."
 msgstr "Fils."
 
+#: src/components/MiniPlayer.tsx
+msgid "Fewer controls"
+msgstr "Moins de commandes"
+
 #: src/features/more/MorePages.tsx
 msgid "Files"
 msgstr "Fichiers"
@@ -2792,6 +2827,10 @@ msgstr "Selon vos centres d’intérêt"
 #: src/lib/i18n/named.ts
 msgid "Format"
 msgstr "Format"
+
+#: src/components/MiniPlayer.tsx
+msgid "Forward {seconds} seconds"
+msgstr "Avancer de {seconds} secondes"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Frequently used"
@@ -3211,10 +3250,6 @@ msgstr "Inscription en {0}"
 msgid "Keep an Activity tab"
 msgstr "Garder un onglet Activité"
 
-#: src/features/more/MorePages.tsx
-msgid "Keep clips playing"
-msgstr "Poursuivre la lecture des clips"
-
 #: src/features/composer/ComposePage.tsx
 msgid "Keep editing"
 msgstr "Continuer la modification"
@@ -3230,6 +3265,10 @@ msgstr "Garder dans le fil ce qui est lu"
 #: src/features/composer/ComposePage.tsx
 msgid "Keep unsent posts"
 msgstr "Garder les publications non envoyées"
+
+#: src/features/more/MorePages.tsx
+msgid "Keep videos playing"
+msgstr "Poursuivre la lecture des vidéos"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Keep writing"
@@ -3366,8 +3405,8 @@ msgid "Leave without saving?"
 msgstr "Quitter sans enregistrer ?"
 
 #: src/features/more/MorePages.tsx
-msgid "Leaving Clips while a video is playing moves it into the floating player instead of stopping it. Drag it anywhere."
-msgstr "Quitter Clips pendant une vidéo la place dans le lecteur flottant au lieu de l’arrêter. Déplacez-le où vous voulez."
+msgid "Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere."
+msgstr "Quitter Clips, ou une vidéo que vous écoutez, la place dans le lecteur flottant au lieu de l’arrêter. Déplacez-le où vous voulez."
 
 #: src/lib/i18n/interests.ts
 msgid "Leisure & Travel"
@@ -3571,6 +3610,10 @@ msgstr "Charger plus"
 msgid "Load older replies"
 msgstr "Charger les réponses plus anciennes"
 
+#: src/components/MiniPlayer.tsx
+msgid "Loading"
+msgstr "Chargement"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading account profile…"
 msgstr "Chargement du profil du compte…"
@@ -3647,6 +3690,7 @@ msgstr "Chargement de vos fils…"
 msgid "Loading your packs…"
 msgstr "Chargement de vos kits…"
 
+#: src/components/MiniPlayer.tsx
 #: src/components/TagPosts.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3901,6 +3945,11 @@ msgstr "L’accès au micro a été bloqué. Sur un téléphone, l’enregistrem
 msgid "Mine"
 msgstr "Les miens"
 
+#. placeholder {0}: item.title
+#: src/components/MiniPlayer.tsx
+msgid "Mini player: {0}"
+msgstr "Mini-lecteur : {0}"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Missing alt text"
 msgstr "Texte alternatif manquant"
@@ -3980,6 +4029,12 @@ msgstr "Musique"
 #: src/features/more/PodModerationLists.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/lib/i18n/named.ts
+msgid "Mute"
+msgstr "Couper le son"
+
+#. Turn the sound off
+#: src/components/MiniPlayer.tsx
+msgctxt "sound"
 msgid "Mute"
 msgstr "Couper le son"
 
@@ -4682,6 +4737,10 @@ msgstr "Ouvrir le fil"
 msgid "Open hidden post by {0}"
 msgstr "Ouvrir la publication masquée de {0}"
 
+#: src/components/MiniPlayer.tsx
+msgid "Open its page"
+msgstr "Ouvrir sa page"
+
 #: src/features/more/MorePages.tsx
 msgid "Open links in the Reader"
 msgstr "Ouvrir les liens dans le Lecteur"
@@ -4880,6 +4939,10 @@ msgstr "Parentalité"
 msgid "Part of the search didn’t answer in time."
 msgstr "Une partie de la recherche n’a pas répondu à temps."
 
+#: src/components/MiniPlayer.tsx
+msgid "Pause"
+msgstr "Pause"
+
 #. placeholder {0}: filter.word
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Pause {0}"
@@ -4902,6 +4965,10 @@ msgstr "Mettre l’enregistrement en pause"
 msgid "Pause the episode"
 msgstr "Mettre l’épisode en pause"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Pause the video"
+msgstr "Mettre la vidéo en pause"
+
 #: src/components/VideoPlayer.tsx
 msgid "Pause video"
 msgstr "Mettre la vidéo en pause"
@@ -4909,6 +4976,10 @@ msgstr "Mettre la vidéo en pause"
 #: src/features/more/MorePages.tsx
 msgid "Pause while I post"
 msgstr "Mettre en pause quand je publie"
+
+#: src/components/MediaCover.tsx
+msgid "Pause: {title}"
+msgstr "Pause : {title}"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paused"
@@ -5063,6 +5134,10 @@ msgstr "Publications épinglées"
 msgid "Pinned to your profile"
 msgstr "Épinglée à votre profil"
 
+#: src/components/MiniPlayer.tsx
+msgid "Play"
+msgstr "Lire"
+
 #. placeholder {0}: item.name
 #: src/features/composer/AttachmentPreview.tsx
 msgid "Play {0}"
@@ -5090,17 +5165,39 @@ msgstr "Lire le GIF"
 msgid "Play the episode"
 msgstr "Lire l’épisode"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Play the video"
+msgstr "Lire la vidéo"
+
 #: src/components/VideoPlayer.tsx
 msgid "Play video"
 msgstr "Lire la vidéo"
+
+#. placeholder {0}: post.author.name
+#: src/features/feed/TodayDeck.tsx
+msgid "Play video by {0}"
+msgstr "Lire la vidéo de {0}"
+
+#. placeholder {0}: link.title
+#: src/components/LinkPlayButton.tsx
+msgid "Play video: {0}"
+msgstr "Lire la vidéo : {0}"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Play voice note preview"
 msgstr "Écouter la note vocale"
 
+#: src/components/MediaCover.tsx
+msgid "Play: {title}"
+msgstr "Lire : {title}"
+
 #: src/features/more/MorePages.tsx
 msgid "Playing"
 msgstr "Joue à"
+
+#: src/components/VideoPlayer.tsx
+msgid "Playing in the mini player. Tap to play it here."
+msgstr "Lecture en cours dans le mini-lecteur. Touchez pour la lire ici."
 
 #: src/features/more/MorePages.tsx
 msgid "Playing Outer Wilds"
@@ -5153,6 +5250,10 @@ msgstr "Question du sondage"
 msgid "Polls aren’t connected yet. Remove it to post"
 msgstr "Les sondages ne sont pas encore connectés. Retirez-le pour publier"
 
+#: src/components/VideoPlayer.tsx
+msgid "Pop out video"
+msgstr "Ouvrir la vidéo dans le mini-lecteur"
+
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/MorePages.tsx
 msgid "Popular"
@@ -5178,6 +5279,11 @@ msgstr "Populaire dans ce fil"
 #: src/features/search/LiveExplore.tsx
 msgid "Popular posts"
 msgstr "Publications populaires"
+
+#. How far a video or episode has played
+#: src/components/MediaScrubber.tsx
+msgid "Position"
+msgstr "Position"
 
 #: src/components/ProfileFeatured.tsx
 #: src/features/composer/ComposePage.tsx
@@ -6246,9 +6352,18 @@ msgstr "Site à ajouter"
 msgid "Sites that may credit you"
 msgstr "Sites qui peuvent vous créditer"
 
+#. Of the mini player
+#: src/components/MiniPlayer.tsx
+msgid "Size"
+msgstr "Taille"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Skip"
 msgstr "Passer"
+
+#: src/components/MiniPlayer.tsx
+msgid "Skip and speed"
+msgstr "Avance et vitesse"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Skips the veil on other people’s photos, GIFs and video."
@@ -6331,6 +6446,11 @@ msgstr "espace"
 #: src/features/composer/ComposePage.tsx
 msgid "Space"
 msgstr "Espace"
+
+#. placeholder {0}: player.rate
+#: src/components/MiniPlayer.tsx
+msgid "Speed: {0}"
+msgstr "Vitesse : {0}"
 
 #: src/components/PostCard.tsx
 #: src/features/composer/ComposePage.tsx
@@ -6764,6 +6884,10 @@ msgstr "Le code est désactivé, personne ne peut donc rejoindre avec."
 msgid "The composer asks once before an undescribed image goes out."
 msgstr "L’éditeur demande une fois avant de publier une image sans description."
 
+#: src/lib/miniPlayer.ts
+msgid "The connection was lost. Tap Play to go on."
+msgstr "La connexion a été perdue. Touchez Lire pour continuer."
+
 #: src/features/feeds/LiveFeeds.tsx
 msgid "The feeds you follow couldn’t be loaded."
 msgstr "Impossible de charger les fils que vous suivez."
@@ -6963,6 +7087,10 @@ msgstr "Cette personne n’accepte pas les messages sur Bluesky."
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "Ce compte a le Chat chiffré, mais aucune clé d’accès ni phrase de récupération. Ouvrez Chiffrement du chat sur l’appareil où vous l’avez activé et enregistrez-en une."
 
+#: src/lib/miniPlayer.ts
+msgid "This audio can’t be played here."
+msgstr "Impossible de lire ce son ici."
+
 #: src/lib/warningCover.ts
 msgid "This audio may contain"
 msgstr "Cet audio peut contenir"
@@ -7021,8 +7149,8 @@ msgstr "Cet appareil quand il a la langue, sinon {0}"
 msgid "This didn’t load. Try again in a moment."
 msgstr "Le chargement a échoué. Réessayez dans un instant."
 
-#: src/features/feed/useEpisode.ts
-msgid "This episode can't be played here. Open its page instead."
+#: src/lib/miniPlayer.ts
+msgid "This episode can’t be played here. Open its page instead."
 msgstr "Impossible de lire cet épisode ici. Ouvrez plutôt sa page."
 
 #. placeholder {0}: service ?? t`Its operator`
@@ -7167,6 +7295,14 @@ msgstr "Impossible de charger ce profil. Réessayez dans un instant."
 #: src/lib/api/auth.ts
 msgid "This sign-in wasn't started from this tab. Please sign in again."
 msgstr "Cette connexion n’a pas été lancée depuis cet onglet. Reconnectez-vous."
+
+#: src/lib/miniPlayer.ts
+msgid "This video can’t be played here."
+msgstr "Impossible de lire cette vidéo ici."
+
+#: src/lib/miniPlayer.ts
+msgid "This video can’t be played here. Open its page instead."
+msgstr "Impossible de lire cette vidéo ici. Ouvrez plutôt sa page."
 
 #: src/components/VideoPlayer.tsx
 msgid "This video couldn’t be played."
@@ -7472,6 +7608,12 @@ msgstr "Déverrouillez vos chats sur cet appareil"
 msgid "Unmute"
 msgstr "Rétablir le son"
 
+#. Turn the sound on
+#: src/components/MiniPlayer.tsx
+msgctxt "sound"
+msgid "Unmute"
+msgstr "Activer le son"
+
 #: src/features/more/MorePages.tsx
 msgid "Unmute list"
 msgstr "Ne plus masquer la liste"
@@ -7575,15 +7717,15 @@ msgstr "Vidéo"
 msgid "Video · {0}"
 msgstr "Vidéo · {0}"
 
+#. placeholder {0}: from.name
 #. placeholder {0}: post.author.name
+#: src/components/CompactMedia.tsx
+#: src/components/PostCard.tsx
+#: src/features/feed/ThreadPage.tsx
+#: src/features/feed/TodayDeck.tsx
 #: src/lib/api/highlights.ts
 msgid "Video by {0}"
 msgstr "Vidéo de {0}"
-
-#. placeholder {0}: clip.caption
-#: src/features/clips/ClipsPage.tsx
-msgid "Video clip: {0}"
-msgstr "Clip vidéo : {0}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "video only"
@@ -8012,6 +8154,10 @@ msgstr "Tout est prêt{0}."
 #: src/features/feed/HomePage.tsx
 msgid "You're not signed in, so these are sample posts."
 msgstr "Vous n’êtes pas connecté, ces publications sont donc des exemples."
+
+#: src/lib/miniPlayer.ts
+msgid "You’re offline. Try again once you’re connected."
+msgstr "Vous êtes hors ligne. Réessayez une fois la connexion rétablie."
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx

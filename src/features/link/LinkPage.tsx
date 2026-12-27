@@ -6,6 +6,7 @@ import type { Router } from "framework7/types";
 import ArticleList from "../../components/ArticleList";
 import { CoverageRows } from "../../components/Coverage";
 import LinkAuthors, { AuthorRow } from "../../components/LinkAuthors";
+import LinkPlayButton from "../../components/LinkPlayButton";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
@@ -126,7 +127,8 @@ function OpenLink({ url }: { url: string }) {
   return (
     <>
       <section ref={top} className="px-4 pt-4">
-        <div className="overflow-hidden rounded-[16px] border border-rule bg-surface">
+        <div className="relative overflow-hidden rounded-[16px] border border-rule bg-surface">
+          <LinkPlayButton link={card} by={card.domain} className="aspect-[1.91/1] max-h-[260px] w-full"/>
           <a href={url} target="_blank" rel="noopener noreferrer" className="block text-ink">
             {card.image && <LinkPreviewImage src={card.image} className="aspect-[1.91/1] max-h-[260px] w-full object-cover"/>}
             <span className="block px-4 pt-3.5">
