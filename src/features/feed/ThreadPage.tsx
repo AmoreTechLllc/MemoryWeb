@@ -23,6 +23,7 @@ import { go, goBack, postPage } from "../../lib/nav";
 import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "../../components/ContentLabels";
+import LinkEmbed from "../../components/LinkEmbed";
 import LinkPlayButton from "../../components/LinkPlayButton";
 import { playsHere } from "../../lib/videoLinks";
 import VideoPlayer from "../../components/VideoPlayer";
@@ -205,7 +206,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
               </div>
             )}
 
-            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} className="aspect-[1.91/1] w-full"/><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">{post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="aspect-[1.91/1] w-full object-cover"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" /></div>}
+            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} className="aspect-[1.91/1] w-full"/><LinkEmbed link={post.linkCard} className="aspect-[1.91/1] w-full"/><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block peer-data-[open]:[&_[data-preview]]:hidden">{post.linkCard.image && <LinkPreviewImage wide src={post.linkCard.image} className="aspect-[1.91/1] w-full"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" /></div>}
 
             {post.audio && !coverOn && <AudioAttachment audio={post.audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post) }} className="mt-4" />}
 
@@ -426,6 +427,7 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
       {!covered && !coverOn && reply.linkCard && (
         <div className="relative mt-2.5 overflow-hidden rounded-xl border border-rule bg-chip/50">
           <LinkPlayButton link={reply.linkCard} by={reply.who} page={reply.post && postPage(reply.post)} className="h-full w-[132px]" />
+          <LinkEmbed link={reply.linkCard} />
           <a href={reply.linkCard.url} target="_blank" rel="noopener noreferrer" className="flex min-h-[64px] items-stretch">
             {/* A video's still is wide enough for its play button. */}
             {reply.linkCard.image && <LinkPreviewImage src={reply.linkCard.image} className={`shrink-0 object-cover ${playsHere(reply.linkCard) ? "min-h-[84px] w-[132px]" : "w-[84px]"}`}/>}

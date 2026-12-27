@@ -47,6 +47,10 @@ export type LinkCard = {
   authorName?: string;
   /** The accounts that made the page, each confirmed from both sides. */
   authors?: PageAuthor[];
+  /** Where a short address leads, once Memory has followed it. */
+  page?: string;
+  /** The frame of a Pixelfed post or Loops video, whose servers can be on any domain. */
+  player?: { site: "pixelfed" | "loops"; url: string; width?: number; height?: number };
   /** The page is the post itself (an article written in Paper), so its poster wrote it. */
   own?: true;
 }

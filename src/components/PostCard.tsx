@@ -20,6 +20,7 @@ import { KeywordFilterCover, KeywordFilterTag } from "./KeywordFilterCover";
 import { blursAuthor } from "../lib/moderationView";
 import { usePostWarnings } from "../lib/usePostWarnings";
 import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "./ContentLabels";
+import LinkEmbed from "./LinkEmbed";
 import LinkPlayButton from "./LinkPlayButton";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 import LinkPreviewImage from "./LinkPreviewImage";
@@ -287,8 +288,9 @@ export default function PostCard({
 
           {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
             <LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} className="h-36 w-full" />
-            <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">
-              {post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="h-36 w-full object-cover"/>}
+            <LinkEmbed link={post.linkCard} className="h-36 w-full" />
+            <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block peer-data-[open]:[&_[data-preview]]:hidden">
+              {post.linkCard.image && <LinkPreviewImage wide src={post.linkCard.image} className="h-36 w-full"/>}
               <div className="px-3.5 pt-3"><span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{post.linkCard.domain}</span><h3 className="mt-1 line-clamp-3 font-serif text-[18px] font-semibold leading-[1.25]">{post.linkCard.title}</h3>
                 {!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-1.5 line-clamp-3 text-[12px] leading-[1.4] text-ink2">{post.linkCard.description}</p>}
               </div>
