@@ -251,6 +251,8 @@ export type Post = ContentSafetyFields & {
     reposts: number
     likedByYou: boolean
     repostedByYou: boolean
+    /** By someone the account follows, on either network. Told only of a custom feed's posts. */
+    byFollowed?: true
     /** A long-form article, which is written and edited elsewhere. */
     article?: boolean
     /** True for a post by someone on another server, whose thread the API refreshes from its origin. */

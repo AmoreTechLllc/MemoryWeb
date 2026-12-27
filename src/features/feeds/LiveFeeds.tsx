@@ -9,12 +9,11 @@ import { prefetchKept } from "../../lib/api/kept";
 import { featuredFeeds, feedRise } from "../../lib/feedText";
 import { useKept, useLoaded } from "../../lib/useKept";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
-import { FeedCard, FeedRow, FeedTile, Note, type Following } from "./FeedParts";
+import { FeedRow, FeedStrip, Note, type Following } from "./FeedParts";
 import { feedCount } from "../../lib/i18n/counts";
 
 const TYPING_PAUSE_MS = 350;
 const HEADING = "font-serif text-[22px] font-semibold tracking-tight";
-const STRIP = "no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1";
 
 function Section({ title, detail, action, children }: { title: string; detail?: string; action?: ReactNode; children: ReactNode }) {
   return (
@@ -26,10 +25,6 @@ function Section({ title, detail, action, children }: { title: string; detail?: 
       {children}
     </section>
   );
-}
-
-function Tiles({ feeds, following }: { feeds: CustomFeed[]; following: Following }) {
-  return <div className={STRIP}>{feeds.map((feed) => <FeedTile key={feed.uri} feed={feed} following={following}/>)}</div>;
 }
 
 function Rows({ feeds, following, numbered = false, detail }: { feeds: CustomFeed[]; following: Following; numbered?: boolean; detail?: (feed: CustomFeed) => string }) {
@@ -58,7 +53,7 @@ function YourFeeds({ uris, loaded, onReload, following }: { uris: string[]; load
   }, [first]);
   return (
     <Section title={t`Your feeds`} action={loaded && !onReload && <span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{feedCount(uris.length)}</span>}>
-      {feeds.length ? <Tiles feeds={feeds} following={following}/>
+      {feeds.length ? <FeedStrip feeds={feeds} following={following}/>
         : !loaded || (uris.length > 0 && !info.value && !info.error) ? <Note><Trans>Loading your feeds…</Trans></Note>
         : uris.length ? <Note onRetry={info.retry}>{info.error ?? t`Your feeds didn’t answer.`}</Note>
         : onReload ? <Note onRetry={onReload}><Trans>The feeds you follow couldn’t be loaded.</Trans></Note>
@@ -105,16 +100,16 @@ function Browse({ following, loaded, onReload }: { following: Following; loaded:
         <CategoryChips offered={categories.map(({ category }) => category)} picked={inPicked ? picked : null} onPick={setPicked}/>
         {inPicked ? <Section title={EXPLORE_CATEGORIES[inPicked.category]} detail={t`Feeds that posted lately, most liked first.`}><Rows feeds={inPicked.feeds} following={following} numbered/></Section> : <>
           {featured.length > 0 && <Section title={t`Featured`} detail={t`One good feed from each subject. They change every day.`}>
-            <div className={STRIP}>{featured.map((feed) => <FeedCard key={feed.uri} feed={feed} following={following} label={feed.madeWith === "paper" ? t`Made with Paper` : feed.category && feed.category in EXPLORE_CATEGORIES ? EXPLORE_CATEGORIES[feed.category] : t`Feed`}/>)}</div>
+            <FeedStrip feeds={featured} following={following} label={(feed) => feed.madeWith === "paper" ? t`Made with Paper` : feed.category && feed.category in EXPLORE_CATEGORIES ? EXPLORE_CATEGORIES[feed.category] : t`Feed`}/>
           </Section>}
-          {feeds.forYou.length > 0 && <Section title={t`Based on Your Interests`} detail={t`From the interests you picked and the hashtags you follow.`}><Tiles feeds={feeds.forYou} following={following}/></Section>}
-          {feeds.fromFollows.length > 0 && <Section title={t`Made by people you follow`}><Tiles feeds={feeds.fromFollows} following={following}/></Section>}
-          {feeds.trending.length > 0 && <Section title={t`Trending feeds`} detail={t`Being liked more than usual today.`}><Rows feeds={feeds.trending.slice(0, 5)} following={following} numbered detail={feedRise}/></Section>}
-          {feeds.paper.length > 0 && <Section title={t`Made with Paper`} detail={t`By people and apps that use Paper’s own way of making feeds.`}><Tiles feeds={feeds.paper} following={following}/></Section>}
-          {feeds.surf.length > 0 && <Section title={t`From Surf`} detail={t`Made by people, newsrooms and communities on surf.social.`}><Tiles feeds={feeds.surf} following={following}/></Section>}
+          {feeds.forYou.length > 0 && <Section title={t`Based on Your Interests`} detail={t`From the interests you picked and the hashtags you follow.`}><FeedStrip feeds={feeds.forYou} following={following}/></Section>}
+          {feeds.fromFollows.length > 0 && <Section title={t`Made by people you follow`}><FeedStrip feeds={feeds.fromFollows} following={following}/></Section>}
+          {feeds.trending.length > 0 && <Section title={t`Trending feeds`} detail={t`Gaining people faster than usual, by likes and by follows on Paper.`}><Rows feeds={feeds.trending.slice(0, 5)} following={following} numbered detail={feedRise}/></Section>}
+          {feeds.paper.length > 0 && <Section title={t`Made with Paper`} detail={t`By people and apps that use Paper’s own way of making feeds.`}><FeedStrip feeds={feeds.paper} following={following}/></Section>}
+          {feeds.surf.length > 0 && <Section title={t`From Surf`} detail={t`Made by people, newsrooms and communities on surf.social.`}><FeedStrip feeds={feeds.surf} following={following}/></Section>}
           {feeds.popular.length > 0 && <Section title={t`Most liked`}><Rows feeds={feeds.popular.slice(0, 5)} following={following} numbered/></Section>}
           {categories.map(({ category, feeds: inCategory }) => (
-            <Section key={category} title={EXPLORE_CATEGORIES[category]} action={<button type="button" aria-label={t`See all ${EXPLORE_CATEGORIES[category]} feeds`} onClick={() => setPicked(category)} className="text-[13px] font-semibold text-accent"><Trans>See all</Trans></button>}><Tiles feeds={inCategory.slice(0, 8)} following={following}/></Section>
+            <Section key={category} title={EXPLORE_CATEGORIES[category]} action={<button type="button" aria-label={t`See all ${EXPLORE_CATEGORIES[category]} feeds`} onClick={() => setPicked(category)} className="text-[13px] font-semibold text-accent"><Trans>See all</Trans></button>}><FeedStrip feeds={inCategory.slice(0, 8)} following={following}/></Section>
           ))}
         </>}
       </>}

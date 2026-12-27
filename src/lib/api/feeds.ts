@@ -145,5 +145,7 @@ export async function fetchFeedPosts(uri: string, personal: boolean, cursor?: st
 export const feedLoads = {
   explore: () => ({ key: "feeds", load: fetchFeedsExplore }),
   info: (uris: string[]) => ({ key: `feed-info:${uris.join(" ")}`, load: () => fetchFeedInfo(uris) }),
+  /** The page after the first, for choosing what a preview shows. */
+  morePosts: (uri: string, cursor: string) => ({ key: `feed-more:${uri}`, load: () => fetchFeedPosts(uri, false, cursor) }),
   posts: (uri: string, personal: boolean) => ({ key: `feed:${personal ? "me:" : ""}${uri}`, load: () => fetchFeedPosts(uri, personal) }),
 };
