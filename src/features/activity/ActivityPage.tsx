@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
+import FollowButton from "../../components/FollowButton";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
 import { personPath } from "../../lib/api/accounts";
-import { askRelationships, useRelationship, type FollowState } from "../../lib/api/follows";
+import { askRelationships, useRelationship } from "../../lib/api/follows";
 import { markFeedsStale } from "../../lib/api/feed";
 import { toggleFollow } from "../../lib/api/pageAuthors";
 import { toast } from "../../lib/toast";
@@ -308,18 +309,7 @@ function Notice({ icon, title, detail, action }: { icon: string; title: string; 
   );
 }
 
-/** The round follow button beside someone in a row. `back`: the row says that they follow the account. */
-function FollowButton({ name, state, back, busy, onPress }: { name: string; state: FollowState; back: boolean; busy?: boolean; onPress: () => void }) {
-  const label = state.requested ? "Cancel follow request to" : state.following ? "Unfollow" : back ? "Follow back" : "Follow";
-  return (
-    <button type="button" aria-label={`${label} ${name}`} aria-pressed={state.following || state.requested} disabled={busy} onClick={(event) => { event.stopPropagation(); onPress(); }}
-      className={`grid h-9.5 w-9.5 flex-none place-items-center rounded-full border transition-colors disabled:opacity-60 ${state.requested ? "border-current bg-amber-600/15 text-amber-700 dark:text-amber-400" : state.following ? "border-[#43815f]/30 bg-[#43815f]/10 text-[#43815f]" : "border-rule bg-surface text-ink"}`}>
-      <Icon name={state.requested ? "hourglass" : !state.following ? "user-plus" : back ? "users" : "user-check"} size={16} filled={state.following && back} />
-    </button>
-  );
-}
-
-/** The same for a real account: nothing until it is known whether the account follows them. */
+/** The follow button for a real account: nothing until it is known whether the account follows them. */
 function LiveFollowButton({ id, name, back }: { id: string | undefined; name: string; back: boolean }) {
   const state = useRelationship(id);
   const [busy, setBusy] = useState(false);

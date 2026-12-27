@@ -1,5 +1,5 @@
 import { fetchPopularPosts, fetchSuggestedPeople, fetchTrendingLinks, fetchTrends, type ExploreCategory } from "./explore";
-import { fetchTagPage } from "./feed";
+import { fetchTagActivity, fetchTagPage } from "./feed";
 import { prefetchKept } from "./kept";
 import { fetchPackSuggestions } from "./starterPacks";
 
@@ -11,7 +11,8 @@ export const exploreLoads = {
   links: (category: ExploreCategory | null) => ({ key: `links:${category ?? ""}`, load: () => fetchTrendingLinks(category) }),
   suggested: () => ({ key: "suggested", load: () => fetchSuggestedPeople() }),
   packs: () => ({ key: "packs", load: () => fetchPackSuggestions() }),
-  tag: (tag: string) => ({ key: `tag:${tag}`, load: () => fetchTagPage(tag, "start") }),
+  tag: (tag: string, words = tag) => ({ key: `tag:${tag}:${words}`, load: () => fetchTagPage(tag, "start", { words }) }),
+  tagActivity: (tag: string, words = tag) => ({ key: `tag-activity:${tag}:${words}`, load: () => fetchTagActivity(tag, words) }),
 };
 
 /** Loads what Explore shows first, so it is there when it is opened. */
