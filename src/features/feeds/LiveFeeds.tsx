@@ -101,7 +101,7 @@ function Browse({ following, loaded, onReload }: { following: Following; loaded:
           </Section>}
           {feeds.forYou.length > 0 && <Section title="Based on Your Interests" detail="From the interests you picked and the hashtags you follow."><FeedStrip feeds={feeds.forYou} following={following}/></Section>}
           {feeds.fromFollows.length > 0 && <Section title="Made by people you follow"><FeedStrip feeds={feeds.fromFollows} following={following}/></Section>}
-          {feeds.trending.length > 0 && <Section title="Trending feeds" detail="Being liked more than usual today."><Rows feeds={feeds.trending.slice(0, 5)} following={following} numbered detail={feedRise}/></Section>}
+          {feeds.trending.length > 0 && <Section title="Trending feeds" detail="Gaining people faster than usual, by likes and by follows on Paper."><Rows feeds={feeds.trending.slice(0, 5)} following={following} numbered detail={feedRise}/></Section>}
           {feeds.paper.length > 0 && <Section title="Made with Paper" detail="By people and apps that use Paper’s own way of making feeds."><FeedStrip feeds={feeds.paper} following={following}/></Section>}
           {feeds.surf.length > 0 && <Section title="From Surf" detail="Made by people, newsrooms and communities on surf.social."><FeedStrip feeds={feeds.surf} following={following}/></Section>}
           {feeds.popular.length > 0 && <Section title="Most liked"><Rows feeds={feeds.popular.slice(0, 5)} following={following} numbered/></Section>}
