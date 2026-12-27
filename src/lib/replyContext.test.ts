@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { toPost } from "./api/feed";
-import { foldedNames, wordsOf } from "./replyContext";
+import { foldedNames, lineOf, wordsOf } from "./replyContext";
 
 const link = (name: string, host = "a.example") => ({ text: `@${name}`, href: `https://${host}/@${name}` });
 const html = (...people: ReturnType<typeof link>[]) => people.map(({ text, href }) => `<span class="h-card"><a href="${href}" class="u-url mention">${text}</a></span>`).join(" ");
@@ -17,6 +17,7 @@ describe("a reply on its own", () => {
     expect(post.live?.replyTo).toEqual({ name: "Ada", id: "https://a.example/users/ada" });
     expect(wordsOf(post).text).toBe("@dee hello x");
     expect(wordsOf(post).textLinks?.map(({ start, value }) => [start, value])).toEqual([[0, "@dee@a.example"], [11, "https://x.example/"]]);
+    expect(lineOf(post)).toBe("Reply to Ada: @dee hello x");
     // Filters, search and edits still read every word.
     expect(post.text).toBe("@ada @bo @dee hello x");
   });
@@ -26,6 +27,7 @@ describe("a reply on its own", () => {
     expect(post.live?.replyTo).toBeUndefined();
     expect(post.live?.parentUri).toBe(replyTo.uri);
     expect(wordsOf(post).text).toBe("@ada hello");
+    expect(lineOf(post)).toBe("@ada hello");
   });
 
   it("takes no answer from a post that isn't a reply", () => {

@@ -49,6 +49,12 @@ export function wordsOf(post: { text: string; live?: { html?: string; textLinks?
   return post.live?.shown ?? { text: post.text, html: post.live?.html, textLinks: post.live?.textLinks };
 }
 
+/** wordsOf as one line, for a card with no room for the "Reply to" line. */
+export function lineOf(post: Parameters<typeof wordsOf>[0] & { live?: { replyTo?: { name: string } } }): string {
+  const name = post.live?.shown && post.live.replyTo?.name;
+  return name ? `Reply to ${name}: ${wordsOf(post).text}` : post.text;
+}
+
 /**
  * The same for a notification's plain words. `place` has the status's own mentions in their order, so each name at
  * the start is matched with the account it links to, never by its short form alone.
