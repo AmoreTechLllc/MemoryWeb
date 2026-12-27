@@ -1,3 +1,4 @@
+import type { ShownWords } from "../replyContext";
 import type { TextLink } from "../textLinks";
 export type MemoryApiUser = {
   id: number;
@@ -30,10 +31,13 @@ export type Author = {
   verified?: boolean
 }
 
-export type PostAudio = { src: string; alt?: string }
+/** Captions of a video or a sound: WebVTT at a path on Memory's API. */
+export type MediaCaptions = { language: string; url: string; automatic?: boolean }
+
+export type PostAudio = { src: string; alt?: string; captions?: MediaCaptions[] }
 
 /** A video that plays in the post. `loop`: a GIF, shown as a short silent loop. */
-export type PostVideo = { src: string; poster?: string; alt?: string; loop?: boolean; width?: number; height?: number }
+export type PostVideo = { src: string; poster?: string; alt?: string; loop?: boolean; width?: number; height?: number; captions?: MediaCaptions[] }
 
 export type PostKind = 'text' | 'photo' | 'carousel' | 'video' | 'gif' | 'link' | 'audio' | 'poll' | 'embed'
 
@@ -152,6 +156,8 @@ export type Reply = ContentSafetyFields & {
   best?: boolean
   /** Live replies only: the reply's own address, its author's handle and picture, and sanitized HTML. */
   id?: string
+  /** Live replies only: the address of the post it answers, the thread's first one or another reply. */
+  parentUri?: string
   /** Live replies only: the reply as a post, for its buttons. */
   post?: Post
   handle?: string
@@ -225,6 +231,12 @@ export type Post = ContentSafetyFields & {
     /** The post's own address (at:// or the ActivityPub object id): what the thread screen opens. */
     uri: string
     source: 'activitypub' | 'atproto'
+    /** On a reply: the address of the post it answers. */
+    parentUri?: string
+    /** On a reply: whom it answers, when Memory has that post and may show it. */
+    replyTo?: { name: string; id?: string }
+    /** The words without the names a conversation carries along, when that leaves any out (see wordsOf). */
+    shown?: ShownWords
     /** When it was posted (ISO 8601), when the API gives it. */
     createdAt?: string
     /** Sanitized HTML body, when the post arrived as HTML. */
@@ -275,6 +287,10 @@ export type StoryFrame = {
   kind: StoryKind
   when: string
   text: string
+  /** The words without the names their conversation carries along; filters read `text`. */
+  shown?: string
+  /** On a reply: whom it answers. */
+  replyTo?: string
   image?: string
   duration?: string
   /** A live post: tapping Open post goes to it. */

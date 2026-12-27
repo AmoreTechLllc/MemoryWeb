@@ -7,6 +7,7 @@ import { moderationView, withoutSpoilers } from "../lib/moderationView";
 import { openPost, openTag } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
+import { lineOf } from "../lib/replyContext";
 import { coversPost } from "../lib/useKeywordFilter";
 
 /** Cut at a whole character, not inside an emoji. */
@@ -51,7 +52,8 @@ type PinnedView = { post: Post; label: string; title: string; meta: string; imag
 
 /** What a pinned post's card says. One behind a warning, a label or a filter says only that, and shows no picture. */
 function viewOf(post: Post, revealSpoilers: boolean): PinnedView {
-  const text = revealSpoilers ? post.text : withoutSpoilers(post.text);
+  const words = lineOf(post);
+  const text = revealSpoilers ? words : withoutSpoilers(words);
   const view = moderationView(post);
   const filter = matchedKeywordFilter(post, "Profiles");
   const covered = Boolean(post.cw) || view.cover !== null || view.keyword !== null || coversPost(filter);
