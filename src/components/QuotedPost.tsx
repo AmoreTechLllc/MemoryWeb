@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { blursAuthor } from "../lib/moderationView";
 import { openPost } from "../lib/nav";
+import { lookData, postLook } from "../lib/quickLook";
 import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
 import { wordsOf } from "../lib/replyContext";
 import ReplyTo from "./ReplyTo";
@@ -36,6 +37,7 @@ export function PostTile({ post, context, className, what = "post", story = fals
   const covered = warnings.covered || filterCovers;
   const cwOnCover = Boolean(post.cw) && warnings.kind !== null;
   const words = wordsOf(post);
+  const look = lookData(postLook(post));
   const type = `mt-2 line-clamp-6 text-[15px] leading-[1.42] text-ink text-pretty ${story ? "" : "font-serif tracking-[-0.005em]"}`;
 
   return (
@@ -46,9 +48,10 @@ export function PostTile({ post, context, className, what = "post", story = fals
         if ((event.target as HTMLElement).closest("button, a")) return;
         openPost(post);
       }}
+      data-look={look}
       className={`cursor-pointer bg-surface px-3.5 py-3 text-ink ${className}`}
     >
-      <button type="button" aria-label={`Open the ${what} by ${post.author.name}`} onClick={() => openPost(post)} className="flex w-full min-w-0 items-center gap-2 text-left">
+      <button type="button" aria-label={`Open the ${what} by ${post.author.name}`} onClick={() => openPost(post)} data-look={look} className="flex w-full min-w-0 items-center gap-2 text-left">
         <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[4px]" : ""}`}><Avatar name={post.author.name} src={post.author.avatar} size={story ? 34 : 22} /></span>
         {story ? <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-bold">{post.author.name}</span>

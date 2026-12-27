@@ -7,6 +7,7 @@ import { markFeedsStale } from "../../lib/api/feed";
 import { useFollowState } from "../../lib/api/follows";
 import { toggleFollow } from "../../lib/api/pageAuthors";
 import { go } from "../../lib/nav";
+import { lookData } from "../../lib/quickLook";
 
 type Account = Pick<ExplorePerson, "id" | "name" | "handle" | "avatarUrl" | "group"> & { following: boolean; requested?: boolean };
 
@@ -32,7 +33,7 @@ export default function AccountRow({ account, line, follows = true, tile = false
   const joined = state.following || state.requested;
   return (
     <div className={`flex items-center gap-3 ${tile ? "rounded-[18px] bg-surface p-2.5 pr-3" : "min-h-[62px] border-t border-hair px-3.5 py-2 first:border-0"}`}>
-      <button type="button" onClick={() => go(personPath(account.id))} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+      <button type="button" onClick={() => go(personPath(account.id))} data-look={lookData({ kind: "person", id: account.id })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <span className={`flex-none overflow-hidden ${account.group ? "rounded-[12px] [&>*]:!rounded-[12px]" : "rounded-full"}`}><Avatar name={name} src={account.avatarUrl ?? undefined} size={42}/></span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14.5px] font-bold">{name}</span>
