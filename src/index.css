@@ -544,6 +544,14 @@ body:has([aria-modal="true"], .app-story-frame, > .fixed.inset-0) .app-rail > *,
   opacity: 0.4;
 }
 
+/* Each step of a feed tile's preview comes in softly. */
+.feed-preview-step {
+  animation: feed-preview-step 0.4s ease both;
+}
+@keyframes feed-preview-step {
+  from { opacity: 0; }
+}
+
 /* Inline ||spoilers|| (design: Post.dc.html runs): hidden as an ink bar, open with a light accent wash. */
 @layer components {
   .paper-spoiler {

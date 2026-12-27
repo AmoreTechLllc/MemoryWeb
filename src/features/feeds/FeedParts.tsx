@@ -1,11 +1,14 @@
-import type { ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import Icon from "../../components/ui/Icon";
 import { feedLoads, feedPath, type CustomFeed } from "../../lib/api/feeds";
 import { prefetchKept } from "../../lib/api/kept";
 import { cssImage } from "../../lib/cssImage";
+import { previewSteps, type FeedPreview } from "../../lib/feedPreview";
 import { feedMaker, feedReach } from "../../lib/feedText";
 import { go } from "../../lib/nav";
+import { keptPreview, useFeedPreview } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
+import FeedPreviewViewer from "./FeedPreviewViewer";
 
 export type Following = { uris: string[]; pending: string[]; toggle: (uri: string, follow: boolean) => void };
 
@@ -54,11 +57,42 @@ export function FeedRow({ feed, place, detail, following }: { feed: CustomFeed; 
   );
 }
 
-export function FeedTile({ feed, following }: { feed: CustomFeed; following: Following }) {
+const PILL_COLORS = ["#9a4a2c", "#4d6a62", "#755c70", "#5c6771", "#8a6a2f"];
+
+/** What lies over a feed's picture while its tile steps through the feed (design: feed tiles, pvCard). */
+function PreviewFace({ preview, step, place, large = false }: { preview: FeedPreview; step: number; place: number; large?: boolean }) {
+  const steps = previewSteps(preview);
+  const at = step % steps.length;
+  const shown = steps[at]!;
+  const post = shown === "cover" || shown === "tags" ? null : shown;
+  const box = large ? "inset-x-0 top-13 gap-2 px-4" : "inset-0 gap-1.5 px-2.5 pb-5 pt-3";
+  const kicker = `font-mono uppercase tracking-wider text-white/75 ${large ? "text-[10.5px]" : "max-w-[68px] text-[9.5px]"}`;
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-left text-white">
+      {shown !== "cover" && <span className="absolute inset-0" style={{ background: "linear-gradient(180deg,rgba(12,11,9,.62),rgba(12,11,9,.86))" }}/>}
+      {shown === "tags" && <span key={at} className={`feed-preview-step absolute flex flex-col items-start ${large ? "" : "justify-center"} ${box}`}>
+        <span className={kicker}>{large ? "Trending in this feed" : "Trending"}</span>
+        {preview.tags.slice(0, large ? 4 : 3).map(({ tag }, index) => <span key={tag.toLowerCase()} className={`max-w-full truncate rounded-full px-2 py-[3px] font-medium ${large ? "text-[11.5px]" : "text-[10.5px]"}`} style={{ background: PILL_COLORS[(index + place) % PILL_COLORS.length] }}>#{tag}</span>)}
+      </span>}
+      {post && <span key={at} className={`feed-preview-step absolute flex flex-col ${box}`}>
+        <span className={`${kicker} truncate`}>{large ? `In this feed · ${post.author.name}` : "A post"}</span>
+        <span className={`break-words font-serif ${large ? "line-clamp-5 text-[17px] leading-[1.34]" : "mt-2 line-clamp-3 text-[12.5px] leading-[1.28]"}`}>{post.text}</span>
+        {!large && <span className="mt-auto truncate text-[11px] font-semibold">{post.author.name}</span>}
+      </span>}
+      <span className={`absolute flex gap-[3px] ${large ? "left-1/2 top-[22px] -translate-x-1/2" : "bottom-[9px] left-2.5"}`}>{steps.map((_, index) => <span key={index} className={`h-1 rounded-sm transition-[width] duration-200 ${index === at ? "w-2.5 bg-white" : "w-1 bg-white/45"}`}/>)}</span>
+    </span>
+  );
+}
+
+type TileProps = { feed: CustomFeed; following: Following; /** Its place in the strip, so that neighbours show different things. */ place: number; onPreview: (preview: FeedPreview) => void };
+
+function FeedTile({ feed, following, place, onPreview }: TileProps) {
+  const tile = useRef<HTMLDivElement>(null);
+  const { preview, step } = useFeedPreview(feed, tile, place);
   return (
     <article className="flex w-[132px] shrink-0 snap-start flex-col gap-2">
-      <div className="relative aspect-square overflow-hidden rounded-[17px]">
-        <button type="button" aria-label={`Open ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="absolute inset-0"><FeedPicture feed={feed} iconSize={34} className="h-full w-full"/></button>
+      <div ref={tile} className="relative aspect-square overflow-hidden rounded-[17px]">
+        <button type="button" aria-label={`${preview ? "Preview" : "Open"} ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0"><FeedPicture feed={feed} iconSize={34} className="h-full w-full"/>{preview && <PreviewFace preview={preview} step={step} place={place}/>}</button>
         <FollowFeedButton feed={feed} following={following} size={15} className="absolute right-2 top-2 h-8 w-8 bg-black/45 text-white backdrop-blur"/>
       </div>
       <button type="button" onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="px-0.5 text-left"><span className="line-clamp-2 block text-[14px] font-semibold leading-tight">{feed.name}</span><span className="mt-0.5 block truncate text-[12px] text-ink2">{feedMaker(feed)}</span></button>
@@ -66,19 +100,45 @@ export function FeedTile({ feed, following }: { feed: CustomFeed; following: Fol
   );
 }
 
-export function FeedCard({ feed, label, following }: { feed: CustomFeed; label: string; following: Following }) {
+function FeedCard({ feed, following, place, onPreview, label }: TileProps & { label: string }) {
+  const card = useRef<HTMLElement>(null);
+  const { preview, step } = useFeedPreview(feed, card, place);
+  const onCover = !preview || step % previewSteps(preview).length === 0;
   const image = cssImage(feed.avatarUrl);
   return (
-    <article className="relative flex h-[348px] w-[276px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[22px] bg-[#3a3733] bg-cover bg-center text-white shadow-lg" style={{ backgroundImage: `linear-gradient(180deg,rgba(12,11,9,.05) 20%,rgba(12,11,9,.9) 78%)${image ? `,${image}` : ""}` }}>
-      <span className="absolute left-3 top-3 rounded-md bg-black/45 px-2 py-1 font-mono text-[9px] uppercase tracking-wider">{label}</span>
-      <button type="button" onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="flex h-full w-full flex-col justify-end text-left">
+    <article ref={card} className="relative flex h-[348px] w-[276px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[22px] bg-[#3a3733] bg-cover bg-center text-white shadow-lg" style={{ backgroundImage: `linear-gradient(180deg,rgba(12,11,9,.05) 20%,rgba(12,11,9,.9) 78%)${image ? `,${image}` : ""}` }}>
+      <button type="button" aria-label={`${preview ? "Preview" : "Open"} ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0">{preview && <PreviewFace preview={preview} step={step} place={place} large/>}</button>
+      <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/45 px-2 py-1 font-mono text-[9px] uppercase tracking-wider">{label}</span>
+      <button type="button" onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="relative flex w-full flex-col text-left">
         <span className="px-4 font-mono text-[10px] uppercase tracking-wider text-white/85">{feedReach(feed)}</span>
         <span className="mt-2 line-clamp-2 px-4 font-serif text-[26px] font-semibold leading-tight">{feed.name}</span>
-        {feed.description && <span className="mt-2 line-clamp-3 px-4 text-[13px] leading-snug text-white/85">{feed.description}</span>}
+        {feed.description && onCover && <span className="mt-2 line-clamp-3 px-4 text-[13px] leading-snug text-white/85">{feed.description}</span>}
         <span className="truncate px-4 pb-4 pt-3 text-xs font-semibold">{feedMaker(feed)}</span>
       </button>
       <FollowFeedButton feed={feed} following={following} size={17} className="absolute right-3 top-3 h-9 w-9 bg-black/35 backdrop-blur"/>
     </article>
+  );
+}
+
+/** Feeds side by side; `label` makes them the large cards. A tap on one that has a preview opens it, and the preview goes on to the feeds beside it. */
+export function FeedStrip({ feeds, following, label }: { feeds: CustomFeed[]; following: Following; label?: (feed: CustomFeed) => string }) {
+  const [viewing, setViewing] = useState<{ entries: { feed: CustomFeed; preview: FeedPreview }[]; start: number } | null>(null);
+  const close = useCallback(() => setViewing(null), []);
+  const show = (tapped: CustomFeed, preview: FeedPreview) => {
+    const entries = feeds.flatMap((feed) => {
+      const its = feed.uri === tapped.uri ? preview : keptPreview(feed);
+      return its ? [{ feed, preview: its }] : [];
+    });
+    setViewing({ entries, start: entries.findIndex(({ feed }) => feed.uri === tapped.uri) });
+  };
+  return (
+    <>
+      <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">{feeds.map((feed, place) => {
+        const tile = { feed, following, place: label ? place + 1 : place, onPreview: (preview: FeedPreview) => show(feed, preview) };
+        return label ? <FeedCard key={feed.uri} {...tile} label={label(feed)}/> : <FeedTile key={feed.uri} {...tile}/>;
+      })}</div>
+      {viewing && <FeedPreviewViewer {...viewing} onClose={close}/>}
+    </>
   );
 }
 

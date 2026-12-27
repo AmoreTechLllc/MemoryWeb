@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
 import type { Mate } from '../../lib/api/types'
 import { createPortal } from "react-dom";
 import { go } from '../../lib/nav'
+import { useStoryControls } from './useStoryControls'
 const FRAME_MS = 5000
-const TICK_MS = 50
 
 type StoryViewerProps = {
   mates: Mate[]
@@ -17,9 +17,6 @@ type StoryViewerProps = {
 export default function StoryViewer({ mates, startIndex, onSeen, onClose }: StoryViewerProps) {
   const [m, setM] = useState(startIndex)
   const [f, setF] = useState(0)
-  const [progress, setProgress] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const downAt = useRef(0)
 
   const mate = mates[m]
   const frame = mate.frames[f]
@@ -30,7 +27,6 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
   }, [mate.id, onSeen, onClose])
 
   const goNext = useCallback(() => {
-    setProgress(0)
     if (f + 1 < mate.frames.length) {
       setF(f + 1)
       return
@@ -45,7 +41,6 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
   }, [f, m, mate, mates.length, onSeen, onClose])
 
   const goPrev = useCallback(() => {
-    setProgress(0)
     if (f > 0) {
       setF(f - 1)
       return
@@ -56,35 +51,7 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
     }
   }, [f, m, mates])
 
-  // Timer: fills the progress bar, pauses while you hold
-  useEffect(() => {
-    if (paused) return
-    const id = setInterval(() => setProgress((p) => p + TICK_MS / FRAME_MS), TICK_MS)
-    return () => clearInterval(id)
-  }, [paused, m, f])
-
-  // Move on when the bar is full
-  useEffect(() => {
-    if (progress < 1) return
-    const id = window.setTimeout(goNext, 0)
-    return () => window.clearTimeout(id)
-  }, [progress, goNext])
-
-  // Keyboard and page scroll lock
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
-      if (e.key === 'ArrowRight') goNext()
-      if (e.key === 'ArrowLeft') goPrev()
-    }
-    window.addEventListener('keydown', onKey)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
-    }
-  }, [close, goNext, goPrev])
+  const { progress, touch } = useStoryControls({ frame: `${m}:${f}`, frameMs: FRAME_MS, onNext: goNext, onPrev: goPrev, onClose: close })
 
   return createPortal(
     <div
@@ -114,20 +81,7 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
         {/* Tap left = back, tap right = next, hold = pause */}
         <div
           className="absolute inset-0 touch-none select-none"
-          onPointerDown={(e) => {
-            downAt.current = Date.now();
-            setPaused(true);
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerUp={(e) => {
-            setPaused(false);
-            if (Date.now() - downAt.current < 250) {
-              const box = e.currentTarget.getBoundingClientRect();
-              if (e.clientX - box.left < box.width * 0.3) goPrev();
-              else goNext();
-            }
-          }}
-          onPointerCancel={() => setPaused(false)}
+          {...touch}
         />
 
         {/* Text-only or caption */}

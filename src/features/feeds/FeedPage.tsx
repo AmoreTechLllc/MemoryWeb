@@ -17,12 +17,12 @@ import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { usePersonalFeed } from "../../lib/personalFeeds";
 import { takeOver } from "../../lib/quietInsert";
+import { FILTERED_AS } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { FeedPicture, Note } from "./FeedParts";
 
-const FILTERED_AS = "Subscribed feeds";
 /** Posts on their way to Memory are looked for again this many times, waiting longer each time. */
 const LOOKS_AGAIN = 3;
 const LOOK_AGAIN_MS = 4000;
