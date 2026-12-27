@@ -773,3 +773,96 @@ body:has([aria-modal="true"], .app-story-frame, > .fixed.inset-0) .app-rail > *,
   padding: 10px 16px;
   background: none;
 }
+
+/* The mini player (components/MiniPlayer.tsx) keeps to a corner, clear of the tab bar, New post, page headers and a
+   side menu that stays open. On iPhone Duo the body ends at the side strip, so this does too. */
+.app-mini-player {
+  --mini-left: 14px;
+  --mini-bottom: calc(94px + env(safe-area-inset-bottom));
+  /* On the right it is above New post. */
+  --mini-over-post: calc(158px + env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: 5200;
+}
+
+html[data-rail] .app-mini-player {
+  --mini-bottom: 16px;
+  --mini-over-post: 16px;
+}
+
+/* Over a quick look, above its two buttons: what is started in it can be seen and stopped. */
+body:has(.quick-look) .app-mini-player {
+  --mini-bottom: calc(94px + env(safe-area-inset-bottom));
+  --mini-over-post: calc(94px + env(safe-area-inset-bottom));
+  z-index: 10001;
+}
+
+body:has(.app-shell-wide) .app-mini-player {
+  --mini-left: 294px;
+  --mini-bottom: 24px;
+}
+
+body:has(.app-shell-book) .app-mini-player {
+  --mini-left: calc(env(viewport-segment-left 1 0) + 14px);
+}
+
+.app-mini-player[data-corner^="t"] {
+  top: calc(env(safe-area-inset-top) + 66px);
+}
+
+.app-mini-player[data-corner="bl"] {
+  bottom: min(max(var(--mini-bottom), calc(var(--bottom-bar, 0px) + 10px)), calc(100% - var(--mini-height, 112px) - 58px));
+}
+
+.app-mini-player[data-corner="br"] {
+  bottom: min(max(var(--mini-over-post), calc(var(--bottom-bar, 0px) + 10px)), calc(100% - var(--mini-height, 112px) - 58px));
+}
+
+.app-mini-player[data-corner$="l"] {
+  left: var(--mini-left);
+}
+
+.app-mini-player[data-corner$="r"] {
+  right: 14px;
+}
+
+/* Beside New post when it is at the bottom left. */
+.app-mini-player-audio {
+  width: min(calc(100% - var(--mini-left) - 84px), 360px);
+}
+
+/* On the screen's edge, a large one still leaves both sides room. */
+.app-mini-player-youtube {
+  max-width: calc(100% - 28px);
+}
+
+/* A line to drag along; the finger's room is above and below it. */
+.app-scrubber {
+  display: block;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(to right, var(--accent) var(--done, 0%), var(--rule) var(--done, 0%)) no-repeat center var(--line-at, bottom) / 100% 3px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.app-scrubber::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  appearance: none;
+  background: transparent;
+}
+
+.app-scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  background: transparent;
+}
+
+.app-scrubber:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}

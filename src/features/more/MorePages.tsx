@@ -585,7 +585,7 @@ export function SettingsPage() {
       {section(t`Moderation`, [openRow(t`Moderation`, t`Keyword filters, muted and blocked accounts, warnings and media, content filters and labelers`, () => setPage("moderation"))])}
       {settingsSignedIn && section(t`Chat`, [openRow(t`Chat encryption`, t`Encrypted messages on this device, your recovery passkey and recovery phrase`, () => setPage("chat"))])}
       {section(t`Stories`, [switchRow("story-home", t`Story previews on Home`, t`A row of the five people you read most, with a ring when they post`), switchRow("story-feeds", t`Feed previews`, t`Feed tiles cycle through trending tags and recent posts. Tap a tile to preview the feed.`)])}
-      {section(t`Posts`, [switchRow("autoplay-video", t`Autoplay video`, t`Plays muted inline as you scroll. Off shows a play button and waits for you.`), switchRow("clip-pip", t`Keep clips playing`, t`Leaving Clips while a video is playing moves it into the floating player instead of stopping it. Drag it anywhere.`)])}
+      {section(t`Posts`, [switchRow("autoplay-video", t`Autoplay video`, t`Plays muted inline as you scroll. Off shows a play button and waits for you.`), switchRow("clip-pip", t`Keep videos playing`, t`Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere.`)])}
       {section(t`Requests`, [switchRow("approve-followers", t`Approve new followers`, t`Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open.`)])}
       {section(t`Notifications`, [<NotificationRows key="notification-rows" />])}
       {settingsSignedIn ? <AlertsSettings key="alerts-settings" /> : <>

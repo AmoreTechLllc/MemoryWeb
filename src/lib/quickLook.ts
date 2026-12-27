@@ -57,6 +57,7 @@ const show = (look: Look | null) => {
   current = look;
   listeners.forEach((listener) => listener());
 };
+export const isLooking = () => current !== null;
 export const openLook = (look: Look) => show(look);
 export const closeLook = () => show(null);
 export const useLook = () => useSyncExternalStore((listener) => {
