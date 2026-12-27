@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { MemoryApiRequestError } from "./client";
-import { profilePermissionPage } from "./memoryApp";
+import { apiRequest, MemoryApiRequestError } from "./client";
+import { onRightMissing, profilePermissionPage } from "./memoryApp";
 
 const refused = new MemoryApiRequestError("Allow it on your Pod", 403, "PROFILE_PERMISSION_NEEDED");
 const status = (answer: () => Promise<Response>) => vi.stubGlobal("fetch", vi.fn(answer));
@@ -23,4 +23,36 @@ it("asks nothing for other errors, and gives none when the page can't be read", 
   expect(fetch).not.toHaveBeenCalled();
   status(async () => { throw new TypeError("offline"); });
   expect(await profilePermissionPage(refused)).toBeNull();
+});
+
+it("asks for approval once when the Pod refuses several things for want of a right", async () => {
+  vi.stubGlobal("window", new EventTarget());
+  const page = "https://pod.example/authorize?client_id=memory";
+  const read = vi.fn(async (url: string) => String(url).endsWith("/status")
+    ? Response.json({ installed: true, upgradeNeeded: true, authorizeUrl: page })
+    : Response.json({ error: { code: "APP_RIGHT_MISSING", message: "Your Pod needs your OK", details: { right: "apods:Follow" } } }, { status: 403 }));
+  vi.stubGlobal("fetch", read);
+  const show = vi.fn();
+  const stop = onRightMissing(show);
+  const follow = () => apiRequest("accounts/follow", { method: "POST" }).catch((error: MemoryApiRequestError) => error.code);
+  expect(await Promise.all([follow(), follow()])).toEqual(["APP_RIGHT_MISSING", "APP_RIGHT_MISSING"]);
+  await vi.waitFor(() => expect(show).toHaveBeenCalledWith(page));
+  expect(show).toHaveBeenCalledTimes(1);
+
+  stop();
+  await follow();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  expect(show).toHaveBeenCalledTimes(1);
+});
+
+it("asks for nothing when a refusal is about something else", async () => {
+  vi.stubGlobal("window", new EventTarget());
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: "FOLLOW_BLOCKED", message: "No" } }, { status: 403 })));
+  const show = vi.fn();
+  const stop = onRightMissing(show);
+  await apiRequest("accounts/follow", { method: "POST" }).catch(() => undefined);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(show).not.toHaveBeenCalled();
+  stop();
 });

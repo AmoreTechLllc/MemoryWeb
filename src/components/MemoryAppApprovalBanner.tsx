@@ -9,7 +9,7 @@ export default function MemoryAppApprovalBanner({ url, onDismiss }: { url: strin
     >
       <Icon name="shield-check" size={20} className="shrink-0 text-accent" />
       <p className="min-w-0 flex-1 text-[13px] leading-[1.4]">
-        Your Pod needs your OK before Paper can show notifications and pinned feeds, or change your profile.
+        Your Pod needs your OK before Paper can follow, like and repost for you, or show notifications and pinned feeds.
       </p>
       <button
         type="button"
