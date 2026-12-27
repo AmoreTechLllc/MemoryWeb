@@ -1,16 +1,16 @@
-import type { FeedTab, HeroStory, Mate, Post } from '../lib/api/types'
+import type { FeedTab, HeroSlide, Mate, Post } from '../lib/api/types'
 import { designAvatar, designPhoto } from '../lib/designAssets'
 import { posts } from './posts'
 
 // Use the same subject photographs shown in the Paper v3 design.
 export const pic = (seed: string, w = 900) => designPhoto(seed, w);
 
-export const heroStories: HeroStory[] = [
+export const heroStories: HeroSlide[] = [
   {
     id: "h-article-longshore",
+    kind: "article",
     postId: "p21",
-    publisher: "The Longshore Review",
-    why: "11 min read",
+    why: "The Longshore Review · 11 min read",
     title: "The four years between the first stall and the second",
     who: "Wayne Tsai",
     meta: "14 Mar · 41 replies",
@@ -18,9 +18,9 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-top-today",
+    kind: "post",
     postId: "p21",
     badge: "Top today",
-    hot: true,
     why: "across your feeds",
     title: "Two stalls, four years: the harbour redevelopment in order",
     who: "Wayne Tsai",
@@ -29,9 +29,9 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-tide-tables",
+    kind: "post",
     postId: "p28",
     badge: "Trending",
-    hot: true,
     why: "Tide tables",
     title: "What the tide tables leave out",
     who: "Tomasz Reid",
@@ -40,9 +40,9 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-article-darkroom",
+    kind: "article",
     postId: "p4",
-    publisher: "Grain & Fixer",
-    why: "9 min read",
+    why: "Grain & Fixer · 9 min read",
     title: "A darkroom in a rented flat, five years in",
     who: "Ines Whitlock",
     meta: "9 Mar · 61 replies",
@@ -50,6 +50,7 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-priya-proofs",
+    kind: "post",
     postId: "p20",
     why: "Priya + 3 you follow",
     title: "Six months of proofs, finally on one wall",
@@ -58,7 +59,18 @@ export const heroStories: HeroStory[] = [
     image: pic("Photographic printing BW 645.jpg"),
   },
   {
+    id: "h-podcast-low-water",
+    kind: "podcast",
+    postId: "p20",
+    why: "Low Water · 41 min",
+    title: "The keepers who still write the tide down by hand",
+    who: "Ana Roux",
+    meta: "3h ago · 27 replies",
+    image: pic("Old Dungeness Lighthouse.jpg"),
+  },
+  {
     id: "h-ines-darkroom",
+    kind: "post",
     postId: "p4",
     title: "A darkroom in a rented flat",
     who: "Ines Whitlock",
@@ -67,9 +79,9 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-theo-bench",
+    kind: "video",
     postId: "p2",
     badge: "Trending in Quiet Posters",
-    hot: true,
     why: "subscribed feed",
     title: "Rebuilding the bench from one slab",
     who: "Theo Ruiz",
@@ -78,6 +90,7 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-leticia-marathon",
+    kind: "post",
     postId: "p24",
     title: "Finished my first full marathon",
     who: "Leticia Gonzales",
@@ -86,6 +99,7 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-della-film",
+    kind: "post",
     postId: "p24",
     badge: "Popular in Expired Film",
     why: "subscribed feed",
@@ -96,9 +110,9 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-article-gauge",
+    kind: "article",
     postId: "p28",
-    publisher: "Kent Shoreline",
-    why: "7 min read",
+    why: "Kent Shoreline · 7 min read",
     title: "The correction table the council only publishes as a PDF",
     who: "Kent Shoreline",
     meta: "11 Mar · 12 replies",
@@ -106,9 +120,9 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-gauge-table",
+    kind: "post",
     postId: "p28",
     badge: "Top this week",
-    hot: true,
     why: "across your feeds",
     title: "The gauge correction table the council only posts as a PDF",
     who: "Kent Shoreline",
@@ -117,6 +131,7 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-maddie-dog",
+    kind: "post",
     postId: "p6",
     title: "Maddie gets a well-earned break",
     who: "Michael O'Neal",
@@ -125,9 +140,9 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-theo-trays",
+    kind: "post",
     postId: "p2",
     badge: "Trending",
-    hot: true,
     why: "Darkroom",
     title: "Build the trays a lid and stop the nightly teardown",
     who: "Theo Ruiz",
@@ -136,6 +151,7 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-gauge-offline",
+    kind: "post",
     postId: "p21",
     badge: "Popular",
     why: "you follow · 8.4k",
@@ -146,9 +162,9 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-noise-hearing",
+    kind: "post",
     postId: "p27",
     badge: "Trending in Harbour Watch",
-    hot: true,
     why: "subscribed feed",
     title: "The 2021 noise hearing nobody wrote up",
     who: "Sam Idris",
@@ -157,9 +173,9 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-article-dredging",
+    kind: "article",
     postId: "p15",
-    publisher: "Harbour Review",
-    why: "14 min read",
+    why: "Harbour Review · 14 min read",
     title: "What the dredging survey photographed on the seabed",
     who: "Harbour Review",
     meta: "6 Mar · 176 replies",
@@ -167,6 +183,7 @@ export const heroStories: HeroStory[] = [
   },
   {
     id: "h-priya-coast",
+    kind: "post",
     postId: "p22",
     badge: "Popular in Quiet Posters",
     why: "subscribed feed",

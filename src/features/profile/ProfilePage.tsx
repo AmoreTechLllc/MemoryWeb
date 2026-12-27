@@ -25,6 +25,7 @@ import { useOwnCollection, useOwnPosts } from "./useOwnPosts";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource } from "../../lib/livePulse";
 import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { uploadProfileImage } from "../../lib/api/onboarding";
+import { profilePermissionPage } from "../../lib/api/memoryApp";
 import { actorCount, actorImageUrl, actorText, currentProfileHandle, currentProfileName, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile } from "../../lib/api/profile";
 
 type ProfilePicture = "icon" | "image";
@@ -68,7 +69,7 @@ const pinnedStories = [
 export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const openedFromActivity = f7route.url.includes("/activity/profile/");
   const ios = getPlatform() === "ios";
-  const { session, profile: apiProfile, setProfile: setApiProfile, loading: profileLoading, error: profileError, counts: followCounts } = useCurrentProfile();
+  const { session, profile: apiProfile, setProfile: setApiProfile, loading: profileLoading, error: profileError, counts: profileCounts } = useCurrentProfile();
   const liveAccount = Boolean(session);
   const profileHandle = session ? currentProfileHandle(apiProfile, session) : demoProfileHandle;
   const profileAvatar = liveAccount ? actorImageUrl(apiProfile?.icon) : demoProfileAvatar;
@@ -80,6 +81,8 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const [bio, setBio] = useState(() => session ? "" : profileBio);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileProblem, setProfileProblem] = useState("");
+  /** The Pod's page where the person can let Memory change their profile, once the Pod has refused a change. */
+  const [permissionUrl, setPermissionUrl] = useState<string | null>(null);
   /** A new photo and banner, picked and not saved yet. */
   const [pictures, setPictures] = useState<Partial<Record<ProfilePicture, { file: File; url: string }>>>({});
   const pickPicture = (kind: ProfilePicture, picked: { file: File; url: string } | undefined) => {
@@ -97,6 +100,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   };
   const openEdit = () => {
     setProfileProblem("");
+    setPermissionUrl(null);
     setEditOpen(true);
   };
   const closeEdit = () => {
@@ -110,6 +114,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const saveProfile = async () => {
     setProfileSaving(true);
     setProfileProblem("");
+    setPermissionUrl(null);
     let saved = apiProfile;
     try {
       // One after the other: each answer is the whole profile, and the next change is made to it.
@@ -129,6 +134,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       showNotice("Profile updated");
     } catch (error) {
       setProfileProblem(error instanceof Error && error.message ? error.message : "Couldn’t save profile. Try again.");
+      void profilePermissionPage(error).then(setPermissionUrl);
     } finally {
       // What was saved before a failure stays saved, so it shows too.
       if (saved !== apiProfile) {
@@ -260,9 +266,10 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         <div className="mt-[14px] flex gap-[22px]">
           {(liveAccount
             ? [
-              { value: actorCount(apiProfile?.outbox) ?? 0, label: "posts" },
-              { value: followCounts?.followers ?? actorCount(apiProfile?.followers) ?? 0, label: "followers" },
-              { value: followCounts?.following ?? actorCount(apiProfile?.following) ?? 0, label: "following" },
+              // A dash, not 0, for a number that isn't known (yet).
+              { value: profileCounts?.posts ?? actorCount(apiProfile?.outbox) ?? "–", label: "posts" },
+              { value: profileCounts?.followers ?? actorCount(apiProfile?.followers) ?? "–", label: "followers" },
+              { value: profileCounts?.following ?? actorCount(apiProfile?.following) ?? "–", label: "following" },
             ]
             : [{ value: "148", label: "posts" }, { value: "2,910", label: "followers" }, { value: "312", label: "following" }]
           ).map((item) => <button key={item.label} type="button" className="text-left">
@@ -404,6 +411,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
             </label>
           </div>
           {profileProblem && <p role="alert" className="mb-3 text-[13px] text-[#c8412a]">{profileProblem}</p>}
+          {permissionUrl && <button type="button" onClick={() => window.location.assign(permissionUrl)} className="mb-3 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-white">Review on your Pod</button>}
           <label className="mb-3 block text-xs font-semibold">Name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-rule bg-bg px-3 text-sm outline-none" /></label>
           <label className="block text-xs font-semibold">Bio<textarea value={bio} onChange={(event) => setBio(event.target.value)} rows={4} className="mt-1.5 w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none" /></label>
         </form>
