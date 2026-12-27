@@ -1,8 +1,8 @@
 /**
  * Keeps a Paper that stays open, or that the phone started from its own stored copy, on the newest version.
  *
- * iOS keeps a Home Screen app in memory for days, and can start it from a stored page without asking the server.
- * So Paper asks for the page itself when it starts and when it comes back after a while, and opens the new version
+ * iOS keeps a Home Screen app in memory for days, and can start it from a stored page without asking the server
+ * (public/sw.js covers the start too, where pushes are on). So Paper asks for the page itself when it starts and when it comes back after a while, and opens the new version
  * if its script changed. It never does so over something being written or played, and once per version at most.
  */
 const FRESH_PARAM = "fresh";
@@ -30,7 +30,8 @@ type Page = {
   /** Reads the page from the server, past any stored copy, and stores that one in its place. */
   read: () => Promise<string>;
   busy: () => boolean;
-  tried: () => string | null;
+  /** The versions already opened from here. */
+  tried: () => string[];
   open: (script: string) => void;
 };
 
@@ -39,7 +40,7 @@ export async function updateIfOld({ running, read, busy, tried, open }: Page): P
   if (!running || busy()) return false;
   const newest = appScriptOf(await read());
   // While a deploy takes over, old and new can answer in turn: one try per version, so it never goes round.
-  if (!newest || newest === running || newest === tried() || busy()) return false;
+  if (!newest || newest === running || tried().includes(newest) || busy()) return false;
   open(newest);
   return true;
 }
@@ -47,10 +48,6 @@ export async function updateIfOld({ running, read, busy, tried, open }: Page): P
 /** Call once, before the app renders. */
 export function startAppUpdate() {
   if (typeof document === "undefined" || typeof window === "undefined") return;
-  // The service worker (public/sw.js) asks each open page whether it can update itself; older ones don't answer.
-  navigator.serviceWorker?.addEventListener("message", (event) => {
-    if ((event.data as { type?: unknown } | null)?.type === "paper-updates-itself?") event.ports[0]?.postMessage(true);
-  });
   const url = new URL(window.location.href);
   if (url.searchParams.has(FRESH_PARAM)) {
     url.searchParams.delete(FRESH_PARAM);
@@ -58,6 +55,7 @@ export function startAppUpdate() {
   }
   const running = [...document.scripts].map((script) => script.getAttribute("src") ?? "").find((src) => /^\/assets\/index-[\w-]+\.js$/.test(src)) ?? null;
   if (!running) return;
+  const tried = () => (sessionStorage.getItem(TRIED_KEY) ?? "").split(" ").filter(Boolean);
   let checking = false;
   const check = async () => {
     // Signing in passes through its own addresses, whose codes work once.
@@ -76,9 +74,10 @@ export function startAppUpdate() {
           return response.text();
         },
         busy: () => used || isBusy(document),
-        tried: () => sessionStorage.getItem(TRIED_KEY),
+        tried,
         open: (script) => {
-          sessionStorage.setItem(TRIED_KEY, script);
+          // The one left behind counts too: during a deploy it can be what the server answers next.
+          sessionStorage.setItem(TRIED_KEY, [...new Set([...tried(), running, script])].join(" "));
           // An address no copy is stored under.
           window.location.replace(`/?${FRESH_PARAM}=${Date.now()}`);
         },

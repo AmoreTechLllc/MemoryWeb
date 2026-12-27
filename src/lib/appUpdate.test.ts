@@ -11,7 +11,7 @@ describe("updating an old version", () => {
   const run = (over: Partial<Parameters<typeof updateIfOld>[0]> = {}) => {
     const open = vi.fn();
     const read = vi.fn(async () => page(NEW));
-    const result = updateIfOld({ running: OLD, read, busy: () => false, tried: () => null, open, ...over });
+    const result = updateIfOld({ running: OLD, read, busy: () => false, tried: () => [], open, ...over });
     return { result, open, read };
   };
 
@@ -32,9 +32,20 @@ describe("updating an old version", () => {
     }
   });
   it("never goes round: one try per version", async () => {
-    const { result, open } = run({ tried: () => NEW });
+    const { result, open } = run({ tried: () => [OLD, NEW] });
     expect(await result).toBe(false);
     expect(open).not.toHaveBeenCalled();
+  });
+  it("settles while a deploy answers with two versions in turn", async () => {
+    let running = OLD;
+    const tried: string[] = [];
+    for (let start = 0; start < 6; start += 1) {
+      const other = running === OLD ? NEW : OLD;
+      const { result, open } = run({ running, read: async () => page(other), tried: () => tried });
+      if (await result) { tried.push(running, open.mock.calls[0][0]); running = other; }
+      else expect(start).toBeGreaterThan(0);
+    }
+    expect(running).toBe(NEW);
   });
   it("never replaces a page in use, also when that starts while it asks", async () => {
     const before = run({ busy: () => true });
@@ -47,55 +58,32 @@ describe("updating an old version", () => {
   });
 });
 
-describe("the service worker and pages from before Paper updated itself", () => {
-  type Listener = (event: { waitUntil: (work: Promise<unknown>) => void }) => void;
-  const start = async (pages: Array<{ url: string; answers: boolean }>, server: { ok: boolean } | null = { ok: true }) => {
-    vi.useFakeTimers();
-    const listeners = new Map<string, Listener>();
-    const clients = pages.map(({ url, answers }) => ({
-      url,
-      navigate: vi.fn(async () => null),
-      postMessage: vi.fn((_message: unknown, [port]: [{ answer: () => void }]) => { if (answers) port.answer(); }),
-    }));
-    class Channel {
-      port1: { onmessage?: () => void } = {};
-      port2 = { answer: () => this.port1.onmessage?.() };
-    }
-    const fetched = vi.fn(async () => {
-      if (!server) throw new TypeError("offline");
-      return { ok: server.ok, text: async () => "" };
-    });
-    const scope = {
-      addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
-      skipWaiting: () => undefined,
-      clients: { claim: async () => undefined, matchAll: async () => clients },
-    };
+describe("the service worker at a start of Paper", () => {
+  type Request = { mode: string; method: string };
+  type FetchEvent = { request: Request; respondWith: (answer: Promise<unknown>) => void };
+  const start = (request: Request, server: (request: Request, init?: RequestInit) => Promise<string>) => {
+    const listeners = new Map<string, (event: FetchEvent) => void>();
+    const scope = { addEventListener: (type: string, listener: (event: FetchEvent) => void) => listeners.set(type, listener) };
     const source = readFileSync(new URL("../../public/sw.js", import.meta.url), "utf8");
-    new Function("self", "fetch", "MessageChannel", source)(scope, fetched, Channel);
-    let work: Promise<unknown> = Promise.resolve();
-    listeners.get("activate")!({ waitUntil: (promise) => { work = promise; } });
-    await vi.advanceTimersByTimeAsync(5000);
-    await work;
-    vi.useRealTimers();
-    return { clients, fetched };
+    new Function("self", "fetch", source)(scope, server);
+    let answer: Promise<unknown> | undefined;
+    listeners.get("fetch")!({ request, respondWith: (promise) => { answer = promise; } });
+    return answer;
   };
+  const opening = { mode: "navigate", method: "GET" };
 
-  it("opens an old page again, from the server and past the stored copy", async () => {
-    const { clients, fetched } = await start([{ url: "https://paper.example/", answers: false }]);
-    expect(fetched).toHaveBeenCalledWith("/", { cache: "reload" });
-    expect(clients[0].navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/\?fresh=\d+$/));
+  it("asks the server, whatever page the phone has stored", async () => {
+    const server = vi.fn(async (_request: Request, init?: RequestInit) => (init?.cache === "no-cache" ? "new" : "stored"));
+    expect(await start(opening, server)).toBe("new");
   });
-  it("leaves pages that update themselves", async () => {
-    const { clients, fetched } = await start([{ url: "https://paper.example/", answers: true }]);
-    expect(fetched).not.toHaveBeenCalled();
-    expect(clients[0].navigate).not.toHaveBeenCalled();
+  it("opens the stored page offline", async () => {
+    const answer = start(opening, async (_request, init) => { if (init) throw new TypeError("offline"); return "stored"; });
+    expect(await answer).toBe("stored");
   });
-  it("leaves a sign-in that is under way, and an old page while the server can't be reached", async () => {
-    const signingIn = await start([{ url: "https://paper.example/auth/callback?code=1", answers: false }]);
-    expect(signingIn.clients[0].navigate).not.toHaveBeenCalled();
-    for (const server of [null, { ok: false }]) {
-      const { clients } = await start([{ url: "https://paper.example/", answers: false }], server);
-      expect(clients[0].navigate).not.toHaveBeenCalled();
-    }
+  it("leaves everything else a page asks for alone", () => {
+    const server = vi.fn(async () => "");
+    expect(start({ mode: "cors", method: "GET" }, server)).toBeUndefined();
+    expect(start({ mode: "navigate", method: "POST" }, server)).toBeUndefined();
+    expect(server).not.toHaveBeenCalled();
   });
 });
