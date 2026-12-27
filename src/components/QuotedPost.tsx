@@ -11,7 +11,8 @@ import { hasPictures } from "../lib/shownMedia";
 import { usePostWarnings } from "../lib/usePostWarnings";
 import type { Post, QuotedPostRef } from "../lib/api/types";
 import CompactMedia from "./CompactMedia";
-import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "./ContentLabels";
+import PostBody from "./PostBody";
+import { HideAgain, LabelChip, LabelCover, LabelWhySheet } from "./ContentLabels";
 import { KeywordFilterCover, KeywordFilterTag } from "./KeywordFilterCover";
 import { CoveredText } from "./MediaCover";
 import Avatar from "./ui/Avatar";
@@ -76,7 +77,7 @@ function QuoteCard({ post, context, className }: { post: Post; context: string; 
         )}
         {cwHidden
           ? cwOnCover && <CoveredText text={words.text} onReveal={warnings.reveal} className="mt-2 font-serif text-[15px] leading-[1.42]" />
-          : words.text && <SpoilerBody lang={post.live?.language} text={words.text} html={words.html} links={words.html ? undefined : words.textLinks} inset="mx-0" className={`${words.html ? "post-html" : "whitespace-pre-line"} ${type}`} />}
+          : words.text && <PostBody translatable={Boolean(post.live)} brief={!post.cw} lang={post.live?.language} text={words.text} html={words.html} links={words.html ? undefined : words.textLinks} inset="mx-0" className={`${words.html ? "post-html" : "whitespace-pre-line"} ${type}`} />}
         {(!cwHidden || cwOnCover) && <CompactMedia item={post} warnings={warnings} keyword={filter?.word} onWhy={() => setWhyOpen(true)} />}
         {((warnings.canCover && !hasPictures(post)) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label={t`Hide quoted post again`} onClick={warnings.cover} />}
       </>}
