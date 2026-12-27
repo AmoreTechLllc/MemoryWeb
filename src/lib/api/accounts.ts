@@ -1,3 +1,4 @@
+import type { ProfileFact, ProfileLink } from "./profileLinks";
 import { apiRequest } from "./client";
 import type { AlertAllow } from "./alerts";
 import { noteFollow } from "./follows";
@@ -16,7 +17,14 @@ export type AccountProfile = {
   name: string;
   avatarUrl: string | null;
   bannerUrl: string | null;
+  /** How the person describes the photo and the banner. Left out by a Memory from before 2026-12-27. */
+  avatarAlt?: string | null;
+  bannerAlt?: string | null;
   bio: string;
+  /** Left out by a Memory from before 2026-12-27. */
+  links?: ProfileLink[];
+  facts?: ProfileFact[];
+  joinedAt?: string | null;
   counts: { posts: number | null; followers: number | null; following: number | null };
   locked: boolean;
   isSelf: boolean;

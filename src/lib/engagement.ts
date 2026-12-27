@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { apiRequest, MemoryApiRequestError } from "./api/client";
+import { apiRequest, MemoryApiRequestError, RIGHT_MISSING } from "./api/client";
 import { subscribeToSession } from "./api/session";
 import type { Post } from "./api/types";
 import { toast } from "./toast";
@@ -41,6 +41,8 @@ const FAILED: Record<Kind, [string, string]> = {
   repost: ["Your repost didn’t go through. Try again.", "Your repost is still there. Try again."],
 };
 
+const NEEDS_OK = "Your Pod needs your OK first.";
+
 async function send(kind: Kind, uri: string, wanted: boolean) {
   await apiRequest(`at/${kind}s${wanted ? "" : "/remove"}`, {
     method: "POST",
@@ -71,7 +73,8 @@ export async function toggleEngagement(kind: Kind, post: Post): Promise<void> {
       if (wish.ask !== ask || startedIn !== generation) return;
       wish.wanted = wish.confirmed;
       changed();
-      toast(error instanceof MemoryApiRequestError && error.status === 401 ? "Sign in again to do that." : FAILED[kind][wanted ? 0 : 1]);
+      const refusal = error instanceof MemoryApiRequestError ? error : null;
+      toast(refusal?.status === 401 ? "Sign in again to do that." : refusal?.code === RIGHT_MISSING ? NEEDS_OK : FAILED[kind][wanted ? 0 : 1]);
     }
   });
   wish.running = run;

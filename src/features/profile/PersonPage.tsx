@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
+import ProfileAlt from "../../components/ProfileAlt";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import FollowButton from "../../components/FollowButton";
 import Icon from "../../components/ui/Icon";
+import ArticleList from "../../components/ArticleList";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
+import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { go, goBack, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { useSettingEnabled } from "../../lib/settings";
 import { useSignedInUserId } from "../../lib/api/session";
-import { MemoryApiRequestError } from "../../lib/api/client";
+import { MemoryApiRequestError, RIGHT_MISSING } from "../../lib/api/client";
 import { BlockReachChoice } from "../../components/BlockReachChoice";
 import type { BlockReach } from "../../lib/blockReach";
 import {
@@ -25,6 +29,9 @@ import {
   type ProfileCollectionKind,
 } from "../../lib/api/accounts";
 import { setAlert } from "../../lib/api/alerts";
+import { useAuthorTagPosts, useFeatured } from "../../lib/api/featured";
+import { linkLoads } from "../../lib/api/linkConversation";
+import type { AuthorArticle } from "../../lib/api/linkConversation";
 import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
 import { loadKept, peekKept } from "../../lib/api/kept";
@@ -43,7 +50,8 @@ import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
-const PERSON_TABS = ["Posts", "Media", "Feeds", "Starter Packs", "Lists"] as const;
+// Articles, for people who write them, is Paper's own.
+const PERSON_TABS = ["Posts", "Articles", "Media", "Feeds", "Starter Packs", "Lists"] as const;
 /** Fewer posts than this may not fill the screen. */
 const FIRST_SCREEN = 5;
 type PersonTab = (typeof PERSON_TABS)[number];
@@ -74,6 +82,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const ios = getPlatform() === "ios";
   const session = useSignedInUserId();
   const storiesOn = useSettingEnabled("story-home", true);
+  const showProfileAlt = useSettingEnabled("alt-profile", false);
   const key = `${session ?? ""}|${id}`;
   // Results are kept with the id (and account) they were read for, so a late answer never shows on another profile.
   // Opened again soon after, the page has them from the start.
@@ -196,8 +205,27 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     read().catch(() => { if (!controller.signal.aborted) setFeed((now) => (now?.key === postsKey ? { ...now, loading: false } : { key: postsKey, posts: [], cursor: null, loading: false, unread: true })); });
     return () => controller.abort();
   }, [postsKey, authorUri, authorDid]);
+  // Read once the profile shows, and only when its posts may be seen.
+  const featured = useFeatured(postsKey && profile ? profile.id : null, session);
+  const [picked, setPicked] = useState<{ key: string; tag: string } | null>(null);
+  const pickedTag = picked?.key === key ? picked.tag : null;
+  const tagged = useAuthorTagPosts({ uri: authorUri, did: authorDid }, postsKey ? pickedTag : null);
+  const pickTag = (tag: string | null) => {
+    setPicked(tag ? { key, tag } : null);
+    if (tag) setTab("Posts");
+  };
   const kind = TAB_KIND[tab] ?? null;
   const profileId = profile?.id ?? null;
+  const [written, setWritten] = useState<{ key: string; articles: AuthorArticle[] } | null>(null);
+  const articlesKey = profileId && !blocked ? `${key}|${profileId}` : null;
+  useEffect(() => {
+    if (!articlesKey || !profileId) return;
+    let left = false;
+    const { key: kept, load } = linkLoads.articles(profileId);
+    // Without them the profile just has no such tab.
+    loadKept(kept, load).then((articles) => { if (!left) setWritten({ key: articlesKey, articles }); }).catch(() => undefined);
+    return () => { left = true; };
+  }, [articlesKey, profileId]);
   const collectionKey = kind && profileId && !blocked ? `${key}|${profileId}|${kind}` : null;
   useEffect(() => {
     if (!collectionKey || !kind || !profileId) return;
@@ -221,8 +249,13 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   useKeywordFiltersVersion();
   const hidden = (post: Post) => dropsPost(post, "Profiles");
   const posts = feed?.key === postsKey ? feed.posts.filter((post) => !hidden(post)) : [];
+  const articles = (written?.key === articlesKey ? written.articles : [])
+    .filter((article) => !matchedKeywordFilter({ text: `${article.title} ${article.description ?? ""}` }, "Profiles"));
+  const shownTab = tab === "Articles" && articles.length === 0 ? "Posts" : tab;
+  const taggedPosts = tagged.posts.filter((post) => !hidden(post));
+  const pinnedPosts = (featured?.pinned ?? []).filter((post) => !hidden(post));
   const timeline = useQuietTimeline({
-    key: tab === "Posts" && feed?.key === postsKey ? postsKey : null,
+    key: shownTab === "Posts" && !pickedTag && feed?.key === postsKey ? postsKey : null,
     rows: posts,
     load: async (cursor) => {
       if (cursor) return fetchAuthorPage({ uri: authorUri, did: authorDid }, cursor);
@@ -233,7 +266,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     },
     given: newer,
     soonMs: looks !== null && looks < LOOKS_AGAIN ? LOOK_AGAIN_MS * (looks + 1) : undefined,
-    news: tab === "Posts" && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
+    news: shownTab === "Posts" && !pickedTag && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
     hides: hidden,
     onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
   });
@@ -243,6 +276,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const loadMore = () => {
     if (kind) {
       moreCollection();
+      return;
+    }
+    if (tab === "Posts" && pickedTag) {
+      tagged.more();
       return;
     }
     if (!feed || feed.key !== postsKey || !feed.cursor || feed.loading) return;
@@ -289,8 +326,9 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         await followAccount(profile.id, [profile.uri, profile.did]);
         markFeedsStale();
       }
-    } catch {
-      showNotice(profile.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
+    } catch (error) {
+      if (error instanceof MemoryApiRequestError && error.code === RIGHT_MISSING) showNotice(error.message);
+      else showNotice(profile.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
     } finally {
       setBusy(false);
     }
@@ -405,6 +443,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     <Screen ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]" onReachEnd={loadMore}>
       <div className={`relative h-[186px] bg-cover bg-center ${profile.bannerUrl ? "" : "bg-chip"}`} style={{ backgroundImage: cssImage(profile.bannerUrl) }}>
         {profile.bannerUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />}
+        {showProfileAlt && profile.bannerUrl && <ProfileAlt of="banner" alt={profile.bannerAlt} />}
         <button type="button" aria-label="Back" onClick={() => goBack("/")} className="absolute left-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
           <Icon name="caret-left" size={18} />
         </button>
@@ -415,7 +454,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
 
       <section className="relative px-5">
         <div className="-mt-[42px] flex items-end justify-between">
-          <Avatar name={profile.name} src={profile.avatarUrl ?? undefined} size={88} />
+          <span className="relative block">
+            <Avatar name={profile.name} src={profile.avatarUrl ?? undefined} size={88} />
+            {showProfileAlt && profile.avatarUrl && <ProfileAlt of="avatar" alt={profile.avatarAlt} />}
+          </span>
           <div className="mb-1 flex items-center gap-2.5">
             {bellShown && !blocked && (
               <button type="button" aria-label={bellOn ? "Change alerts" : "Turn on alerts"} aria-haspopup="dialog" onClick={() => setBellOpen(true)} className={`grid h-[38px] w-[38px] place-items-center rounded-full ${bellOn ? "bg-accent text-white" : "bg-chip text-ink"}`}>
@@ -443,6 +485,16 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           {profile.locked && <span aria-label="Locked account" className="text-ink2"><Icon name="lock" size={17} /></span>}
         </div>
         <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profile.handle}</div>
+        {counts.length > 0 && (
+          <div className="mt-[14px] flex flex-wrap gap-x-[22px] gap-y-1">
+            {counts.map((item) => (
+              <span key={item.label}>
+                <span className="text-[15px] font-bold tabular-nums text-accent">{item.value!.toLocaleString()}</span>
+                <span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.041em] text-ink">{item.label}</span>
+              </span>
+            ))}
+          </div>
+        )}
         {requested && <p className="mt-1 text-[13.5px] font-semibold text-amber-600">Request sent. {first} approves followers by hand.</p>}
         {muted && !blocked && (
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-ink2"><Icon name="speaker-simple-x" size={14} />Muted. Their posts stay out of your feeds.</p>
@@ -451,16 +503,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-accent"><Icon name="bell" size={14} filled />Alerts on for {first}</p>
         )}
         {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90">{profile.bio}</p>}
-        {counts.length > 0 && (
-          <div className="mt-[14px] flex gap-[22px]">
-            {counts.map((item) => (
-              <span key={item.label}>
-                <span className="text-[15px] font-bold tabular-nums text-accent">{item.value!.toLocaleString()}</span>
-                <span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">{item.label}</span>
-              </span>
-            ))}
-          </div>
-        )}
+        <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
       </section>
 
       {blocked ? (
@@ -469,20 +512,32 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 text-[13px] text-ink2">You won’t see each other’s posts, and neither of you can follow the other. Unblock to see their profile again.</p>
         </div>
       ) : (<>
+      {showPosts && featured && <>
+        <FeaturedTagStrip tags={featured.tags} picked={pickedTag} onPick={pickTag} />
+        {/* Filtered to a hashtag, its posts come right below, where the tap can be seen to have done something. */}
+        {!pickedTag && <PinnedPosts posts={pinnedPosts} />}
+      </>}
       <div role="tablist" aria-label="Profile" className={`mt-6 flex gap-2 overflow-x-auto scrollbar-none ${ios ? "mx-4 bg-chip p-[3px]" : "border-b border-rule px-4"}`} style={ios ? { borderRadius: 11 } : undefined}>
-        {PERSON_TABS.map((label) => (
-          <button key={label} role="tab" aria-selected={tab === label} type="button" onClick={() => setTab(label)} className={ios
-            ? `min-h-[38px] shrink-0 rounded-[9px] px-3 text-[13px] font-medium ${tab === label ? "bg-surface text-ink shadow-sm" : "text-ink2"}`
-            : `shrink-0 border-b-[3px] px-1 pb-[11px] pt-3 text-[14px] ${tab === label ? "border-accent font-bold text-ink" : "border-transparent font-medium text-ink2"}`}>{label}</button>
+        {PERSON_TABS.filter((label) => label !== "Articles" || articles.length > 0).map((label) => (
+          <button key={label} role="tab" aria-selected={shownTab === label} type="button" onClick={() => setTab(label)} className={ios
+            ? `min-h-[38px] shrink-0 rounded-[9px] px-3 text-[13px] font-medium ${shownTab === label ? "bg-surface text-ink shadow-sm" : "text-ink2"}`
+            : `shrink-0 border-b-[3px] px-1 pb-[11px] pt-3 text-[14px] ${shownTab === label ? "border-accent font-bold text-ink" : "border-transparent font-medium text-ink2"}`}>{label}</button>
         ))}
       </div>
 
-      {(tab === "Posts" || tab === "Media") && !showPosts ? (
+      {(shownTab === "Posts" || tab === "Media") && !showPosts ? (
         <div className="mx-5 mt-4 rounded-[16px] bg-chip px-4 py-4">
           <p className="text-[14.5px] font-semibold text-ink">Only approved followers see {first}’s posts</p>
           <p className="mt-1 text-[13px] text-ink2">{requested ? `Your request is waiting. Posts appear here once ${first} accepts.` : `Follow to send a request. ${first} approves each one by hand.`}</p>
         </div>
-      ) : tab === "Posts" ? (posts.length ? (
+      ) : shownTab === "Posts" && pickedTag ? (<>
+        <TagFilterBar tag={pickedTag} posts={featured?.tags.find(({ name }) => name === pickedTag)?.posts ?? null} onClear={() => pickTag(null)} />
+        {taggedPosts.length ? (
+          <PostList flat>
+            {taggedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => openPost(post)} />)}
+          </PostList>
+        ) : <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{tagged.loading ? "Loading posts…" : tagged.failed ? `${first}’s posts couldn’t be loaded. Try again in a moment.` : `No posts tagged #${pickedTag} have loaded yet.`}</p>}
+      </>) : shownTab === "Posts" ? (posts.length ? (
         <div ref={timeline}>
         <PostList flat>
           {posts.map((post) => <div key={post.id} data-post-row><PostCard post={post} filterContext="Profiles" onOpen={() => openPost(post)} /></div>)}
@@ -490,7 +545,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         </div>
       ) : (
         <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{loadingPosts ? "Loading posts…" : unread ? `${first}’s posts couldn’t be loaded. Try again in a moment.` : `No posts from ${first} yet.`}</p>
-      )) : tab === "Media" ? (
+      )) : shownTab === "Articles" ? <ArticleList articles={articles}/>
+      : tab === "Media" ? (
         <div className="grid grid-cols-3 gap-px border-y border-rule bg-rule">
           {mediaPosts.map((post) => {
             const view = moderationView(post);

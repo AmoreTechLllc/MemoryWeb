@@ -53,3 +53,11 @@ it("says which followed hashtag a For You post is there for, but not where the p
   toPosts([{ source: "activitypub", objectUri: "https://a.example/via", content: "Hi", viaHashtag: "vinyl" }], sessionGeneration());
   expect(rememberedPost("https://a.example/via")).toMatchObject({ text: "Hi", viaTag: undefined });
 });
+
+it("carries captions of a video or a sound, only by Memory's own path", () => {
+  const captions = [{ language: "en", url: "/media/captions/abc_-.def", automatic: true }, { language: "fr", url: "https://tube.example/fr.vtt" }, { url: "/media/captions/x.y" }];
+  const kept = [{ language: "en", url: "/media/captions/abc_-.def", automatic: true }];
+  expect(item([{ type: "video", url: "https://a.example/1.mp4", captions }]).video?.captions).toEqual(kept);
+  expect(item([{ type: "audio", url: "https://a.example/1.mp3", captions }]).audio?.captions).toEqual(kept);
+  expect(item([{ type: "video", url: "https://a.example/1.mp4", captions: "x" }]).video).not.toHaveProperty("captions");
+});

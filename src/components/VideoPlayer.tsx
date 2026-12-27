@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Contained from "./Contained";
 import Icon from "./ui/Icon";
 import Picture from "./Picture";
 import type { PostVideo } from "../lib/api/types";
 import { useSettingEnabled } from "../lib/settings";
 import { comesThroughPipeline, retryDelay } from "../lib/mediaRetry";
+import { useCaptions, useGivenCaptions } from "../lib/captions";
 import { attachVideo, claimPlayback, releasePlayback } from "../lib/videoSource";
 
 const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,7 +24,12 @@ type Props = {
  * tap. Nothing but the still image is fetched before it plays. It is only ever mounted where nothing covers it, so a
  * covered or locked video isn't fetched, and covering it again stops it. A GIF loops without sound, and a tap stops it.
  */
-export default function VideoPlayer({ video, className = "", contain = false, clip }: Props) {
+export default function VideoPlayer(props: Props) {
+  const fallback = <p role="status" className={`flex h-full w-full items-center justify-center bg-[#100f0d] px-6 text-center text-[14px] text-white ${props.className ?? ""}`}>This {props.video.loop ? "GIF" : "video"} couldn’t be played.</p>;
+  return <Contained fallback={fallback}><Player {...props} /></Contained>;
+}
+
+function Player({ video, className = "", contain = false, clip }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const element = useRef<HTMLVideoElement>(null);
   const isClip = clip !== undefined;
@@ -123,6 +130,8 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
       target?.pause();
     }
   };
+  const captions = useCaptions(element, started && !failed && !video.loop, muted);
+  const given = useGivenCaptions(video.captions, started && !failed && !video.loop);
   const noun = video.loop ? "GIF" : "video";
   const waiting = !started || (loops && paused);
   // A still that comes through our pipeline is made from the video, which is fetched for it: only once it is on screen.
@@ -145,8 +154,14 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
         onPause={() => setPaused(true)}
         onError={(event) => { if (event.currentTarget.getAttribute("src")) fail(); }}
         className={`absolute inset-0 h-full w-full ${contain ? "object-contain" : "object-cover"}`}
-      />
+      >
+        {given && <track key={given.src} kind="captions" src={given.src} srcLang={given.language} label={given.label}/>}
+      </video>
       {stillApart && <span aria-hidden="true" className="absolute inset-0"><Picture src={video.poster!} alt="" loading="lazy" className={`h-full w-full ${contain ? "object-contain" : "object-cover"}`}/></span>}
+      {captions.available && !failed && <>
+        {captions.words && <p className={`pointer-events-none absolute z-[2] flex justify-center ${isClip ? "bottom-[206px] left-4 right-[68px]" : "inset-x-3 bottom-[52px]"}`}><span className="max-w-[34em] whitespace-pre-line rounded-[6px] bg-black/75 px-2.5 py-1 text-center text-[15px] leading-[1.35] text-white [text-wrap:balance]">{captions.words}</span></p>}
+        <button type="button" aria-label="Captions" aria-pressed={captions.on} onClick={captions.toggle} className={`absolute z-[3] flex h-[26px] items-center rounded-[5px] border px-[7px] font-mono text-[11px] font-semibold tracking-[0.059em] after:absolute after:-inset-2 ${captions.on ? "border-transparent bg-[#fffefb] text-[#100f0d]" : "border-white/[.28] bg-[rgba(12,11,9,.66)] text-[#fffefb]"} ${isClip ? "bottom-[166px] left-4" : video.alt ? "left-[62px] top-[10px]" : "left-[11px] top-[10px]"}`}>CC</button>
+      </>}
       {fetching && !failed && <div role="status" className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[13px] text-white"><span className="rounded-full bg-black/70 px-3 py-1.5">Getting this {noun}…</span></div>}
       {failed ? (
         <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70 px-6 text-center text-[14px] text-white">

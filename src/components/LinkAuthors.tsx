@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { personPath } from "../lib/api/accounts";
 import { useFollowState } from "../lib/api/follows";
+import { linkPath } from "../lib/api/linkConversation";
 import { toggleFollow } from "../lib/api/pageAuthors";
 import { readApiSession } from "../lib/api/session";
 import type { LinkCard, PageAuthor } from "../lib/api/types";
@@ -13,7 +14,8 @@ export function AuthorTag({ label = "Author" }: { label?: string }) {
   return <span className="flex-none rounded-full border border-accent bg-chip px-1.5 py-px font-mono text-[11px] uppercase leading-[1.2] tracking-[0.036em] text-[#5f5a50] dark:text-[#c9c2b6]">{label}</span>;
 }
 
-function AuthorRow({ author, second }: { author: PageAuthor; second: boolean }) {
+/** An account with its part in the page, and a button to follow it. */
+export function AuthorRow({ author, second = false, label: part = second ? "Co-author" : "Author" }: { author: PageAuthor; second?: boolean; label?: string }) {
   const state = useFollowState(author);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -39,7 +41,7 @@ function AuthorRow({ author, second }: { author: PageAuthor; second: boolean }) 
           <span className="flex min-w-0 flex-wrap items-center gap-x-[5px] gap-y-[3px]">
             <span className="max-w-full truncate text-[12.5px] font-bold tracking-[-0.008em]">{author.name}</span>
             <Icon name="globe-simple" size={12} className="flex-none text-ink2" />
-            <AuthorTag label={second ? "Co-author" : "Author"} />
+            <AuthorTag label={part} />
           </span>
           <span className="truncate font-mono text-[11px] tracking-[0.014em] text-ink2">{author.handle}</span>
           {status && <span role={failed ? "alert" : undefined} className="text-[11px] leading-[1.35] text-ink2">{status}</span>}
@@ -61,4 +63,14 @@ export default function LinkAuthors({ link, inset }: { link: LinkCard; inset: st
     return <div className="mt-[11px] border-t border-rule bg-tint">{link.authors.map((author, index) => <AuthorRow key={author.id} author={author} second={index > 0} />)}</div>;
   }
   return link.authorName ? <p className={`pb-3 pt-2 text-[12px] text-ink2 ${inset}`}>By {link.authorName}</p> : <div className="h-3" />;
+}
+
+/** Opens the page about a link: everyone talking about it, whatever post it was found in. */
+export function TalkRow({ url, inset }: { url: string; inset: string }) {
+  if (!readApiSession()) return null;
+  return (
+    <button type="button" onClick={(event) => { event.stopPropagation(); go(linkPath(url)); }} className={`flex min-h-[40px] w-full items-center gap-2 border-t border-rule text-left text-[12.5px] font-semibold text-ink2 ${inset}`}>
+      <Icon name="chat-teardrop-dots" size={15}/><span className="min-w-0 flex-1 truncate">Who’s talking about this</span><Icon name="caret-right" size={12}/>
+    </button>
+  );
 }
