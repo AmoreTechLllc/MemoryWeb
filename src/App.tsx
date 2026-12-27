@@ -78,12 +78,14 @@ export default function App() {
   useEffect(() => startPush(), []);
   // A filter, mute, follow or bookmark made on another device shows here too.
   useEffect(() => followAccountChanges(), []);
-  // On a new device Paper speaks the account's language.
+  // On a new device Paper speaks the account's language. Asked once Paper is entered: the answer can open it again,
+  // which would interrupt a sign-in or sign-up.
   useEffect(() => {
+    if (!onboarded) return;
     const controller = new AbortController();
     void followAccountLanguage(controller.signal);
     return () => controller.abort();
-  }, []);
+  }, [onboarded]);
   // The account's Bluesky identity is often linked after sign-in: pick it up once Paper opens.
   useEffect(() => void refreshSignedInUser({ force: true }), []);
 
