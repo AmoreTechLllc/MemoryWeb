@@ -151,8 +151,9 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
       }
     };
     const observer = new IntersectionObserver(([entry]) => {
-      // Most of it is seen, or it fills most of the screen: on a wide one a tall video never fits whole.
-      inView.current = entry !== undefined && (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6);
+      // Most of it is seen, or it fills most of the screen: on a wide one a tall video never fits whole. In a tab that
+      // was left, the screen counts as nothing high, and so would the video that fills it.
+      inView.current = entry !== undefined && entry.isIntersecting && (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6);
       follow();
     }, { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6] });
     const onOut = () => { covered = true; follow(); };
