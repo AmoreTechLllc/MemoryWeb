@@ -57,13 +57,20 @@ let waiting: (() => void)[] = [];
 const isEmpty = (value: unknown) => (value as { posts?: unknown[] }).posts?.length === 0;
 
 /** Reads something a few at a time, unless its tile has left the screen by its turn. What is kept is used as it is, unless it was empty a while ago. */
-async function readInTurn<T>({ key, load }: { key: string; load: () => Promise<T> }, wanted: () => boolean): Promise<T | null> {
-  const kept = peekKept<T>(key);
-  if (kept && (kept.fresh || !isEmpty(kept.value))) return kept.value;
+export async function readInTurn<T>({ key, load }: { key: string; load: () => Promise<T> }, wanted: () => boolean): Promise<T | null> {
+  const usable = () => {
+    const kept = peekKept<T>(key);
+    return kept && (kept.fresh || !isEmpty(kept.value)) ? kept : null;
+  };
+  const kept = usable();
+  if (kept) return kept.value;
   if (reading >= AT_ONCE) await new Promise<void>((turn) => waiting.push(turn));
   reading += 1;
   try {
-    return wanted() ? await loadKept(key, load) : null;
+    if (!wanted()) return null;
+    // Another tile may have read the same while this one waited.
+    const since = usable();
+    return since ? since.value : await loadKept(key, load);
   } finally {
     reading -= 1;
     const [next, ...rest] = waiting;
