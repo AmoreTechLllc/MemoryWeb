@@ -4,7 +4,7 @@ import type { Post } from "./api/types";
 
 const kept = vi.hoisted(() => ({ filters: [] as unknown[] }));
 vi.mock("./api/keywordFilterSync", () => ({ readKeywordFilters: () => kept.filters }));
-const { feedPreviewOf, pageShowable, previewSteps, viewerFrames } = await import("./feedPreview");
+const { feedPreviewOf, pageShowable, pictureOf, previewSteps, viewerFrames } = await import("./feedPreview");
 beforeEach(() => { kept.filters = []; });
 
 const NOW = Date.parse("2026-12-27T12:00:00Z");
@@ -90,4 +90,14 @@ it("has no step for topics when there are none", () => {
   // The full-screen preview still opens with what the feed says about itself.
   expect(viewerFrames(found, "Birds and more birds")).toEqual(["about", found.posts[0]]);
   expect(viewerFrames(found, null)).toEqual(found.posts);
+});
+
+it("never puts a moving GIF behind a preview", () => {
+  const gif = { src: "https://m.example/a.gif", gif: true };
+  const page = (image: string) => ({ image }) as Post["linkCard"];
+  expect(pictureOf({ images: [gif] })).toBeUndefined();
+  expect(pictureOf({ images: [{ ...gif, still: "https://m.example/a.jpg" }] })).toBe("https://m.example/a.jpg");
+  expect(pictureOf({ images: [gif, { src: "https://m.example/b.jpg" }] })).toBe("https://m.example/b.jpg");
+  expect(pictureOf({ images: [gif], linkCard: page("https://m.example/page.png") })).toBe("https://m.example/page.png");
+  expect(pictureOf({ linkCard: page("https://m.example/page.gif?size=2") })).toBeUndefined();
 });

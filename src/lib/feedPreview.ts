@@ -45,8 +45,12 @@ function standing(post: Post, now: number) {
   return (1 + response(post)) * 0.5 ** (ageOf(post, now) / HALF_LIFE_MS);
 }
 
-/** The still picture a post brings: its photo, its video's poster, or its link's. */
-export const pictureOf = (post: Pick<Post, "images" | "linkCard">) => post.images?.[0]?.still ?? post.images?.[0]?.src ?? post.linkCard?.image;
+/** A page's picture, unless its address says it is a GIF: behind a preview nothing could stop it moving. */
+export const stillOfPage = (linkCard: LinkCard | undefined) => (/\.gif(?:[?#]|$)/i.test(linkCard?.image ?? "") ? undefined : linkCard?.image);
+
+/** The still picture a post brings: its first photo, video's poster or GIF's still image, or its link's picture. */
+export const pictureOf = (post: Pick<Post, "images" | "linkCard">) =>
+  post.images?.map((image) => image.still ?? (image.gif ? undefined : image.src)).find(Boolean) ?? stillOfPage(post.linkCard);
 
 /** Whether a linked page passes the reader's filters now: its own words were not judged with the post that links to it. */
 export const pageShowable = (linkCard: LinkCard, context: string) => !matchedKeywordFilter({ text: "", linkCard }, context);

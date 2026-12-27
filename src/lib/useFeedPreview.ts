@@ -8,7 +8,7 @@ import { loadKept, peekKept } from "./api/kept";
 import { loadPreview } from "./api/linkPreview";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "./api/keywordFilterSync";
 import type { LinkCard, Post } from "./api/types";
-import { feedPreviewOf, pageShowable, pictureOf, type FeedPreview } from "./feedPreview";
+import { feedPreviewOf, pageShowable, pictureOf, stillOfPage, type FeedPreview } from "./feedPreview";
 import { useSettingEnabled } from "./settings";
 
 export const FILTERED_AS = "Subscribed feeds";
@@ -118,7 +118,7 @@ export function usePostPicture(post: Post | null): string | undefined {
   }, [url]);
   if (own || !linked || linked.url !== url) return own;
   // Asked each time, so a filter added since the page was read counts too.
-  return pageShowable(linked.card, FILTERED_AS) ? linked.card.image : undefined;
+  return pageShowable(linked.card, FILTERED_AS) ? stillOfPage(linked.card) : undefined;
 }
 
 /**
