@@ -13,7 +13,7 @@ import Slides from "./Slides";
 const FRAME_MS = 6200;
 const LABEL = "font-mono text-[11px] uppercase tracking-wider";
 const PILL = "pointer-events-auto rounded-full bg-white/20 px-3 text-[12.5px] font-semibold";
-const WHY = { follow: "You follow", popular: "Popular here", recent: "From this feed" };
+const WHY = { follow: "You follow", popular: "Popular here", new: "New here", other: "From this feed" };
 
 type Entry = { feed: CustomFeed; preview: FeedPreview };
 type Leave = (open: () => void) => void;

@@ -18,14 +18,21 @@ const shown = (posts: Post[]) => preview(posts)?.posts.map(({ post: { author }, 
 
 it("keeps the feed's order, one post of each person, while nothing is known of what is popular", () => {
   expect(shown(["a", "b", "a", "c", "d", "e", "f"].map((who, index) => post(who, `A post long enough, number ${index}`))))
-    .toEqual(["a recent", "b recent", "c recent", "d recent", "e recent"]);
+    .toEqual(["a other", "b other", "c other", "d other", "e other"]);
 });
 
-it("puts popular posts first, and what is popular now before what was", () => {
+it("takes turns between popular and new posts when the reader follows nobody in the feed, what is popular now before what was", () => {
   expect(shown([
     post("quiet", "Hardly anyone saw this", live(1)), post("pinned", "Welcome to this feed, read me", live(900, 24 * 60)),
     post("now", "Everybody likes this today", live(80)), post("yesterday", "Everybody liked this then", live(120, 26)),
-  ])).toEqual(["now popular", "yesterday popular", "quiet recent", "pinned popular"]);
+  ])).toEqual(["now popular", "quiet new", "yesterday popular", "pinned popular"]);
+});
+
+it("keeps two places for new posts in a feed full of popular ones, and says new only of the last day", () => {
+  const busy = ["a", "b", "c", "d", "e", "f"].map((who, index) => post(who, `Everybody likes number ${index}`, live(400 - index, 5)));
+  expect(shown([...busy, post("fresh", "Posted a moment ago", live(0, 0)), post("newer", "Posted a while ago", live(1, 2))]))
+    .toEqual(["a popular", "fresh new", "b popular", "newer new", "c popular"]);
+  expect(shown([post("old", "Nobody liked this then", live(1, 50)), post("star", "Everybody likes this today", live(90))])).toEqual(["star popular", "old other"]);
 });
 
 it("takes turns between people the reader follows and popular posts, a new quiet one by them included", () => {
@@ -44,12 +51,12 @@ it("leaves out every post that has something to open first", () => {
     { authorModeration: { action: "blur-media", reasons: [] } },
   ] as Partial<Post>[];
   expect(shown([...covered.map((over, index) => post(`p${index}`, words, over)), post("spoiler", "He was ||the butler|| all along"), post("short", "Hm.")])).toBeNull();
-  expect(shown([post("fine", words, { moderation: { action: "inform", reasons: [] } })])).toEqual(["fine recent"]);
+  expect(shown([post("fine", words, { moderation: { action: "inform", reasons: [] } })])).toEqual(["fine other"]);
 });
 
 it("leaves out posts any keyword filter matches, a warning one too", () => {
   kept.filters = [{ id: "1", word: "election", group: "", action: "warn", reach: 0, scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: ["Subscribed feeds"] }];
-  expect(shown([post("a", "The election is on again", live(500)), post("b", "The harbour is quiet today")])).toEqual(["b recent"]);
+  expect(shown([post("a", "The election is on again", live(500)), post("b", "The harbour is quiet today")])).toEqual(["b other"]);
 });
 
 it("judges a linked page by the filters of the moment, one added after it was read too", () => {

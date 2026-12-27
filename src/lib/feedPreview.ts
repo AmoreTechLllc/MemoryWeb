@@ -5,18 +5,21 @@ import { allLinks } from "./textLinks";
 
 /** Something people in a feed talk about: a hashtag, or a topic that trends across the networks and comes up in the feed. */
 export type FeedTopic = { name: string; /** False for a topic nobody has to write with a #. */ hashtag: boolean; posts: number };
-/** follow: by someone the reader follows. popular: liked, reposted or answered well above nothing. recent: neither is known of it. */
-export type PreviewPost = { post: Post; why: "follow" | "popular" | "recent" };
+/** follow: by someone the reader follows. popular: liked, reposted or answered well above nothing. new: posted in the last day. other: neither. */
+export type PreviewPost = { post: Post; why: "follow" | "popular" | "new" | "other" };
 /** What a feed's tile and its preview show of the feed. `topicPicture` is from a post about the first topic. */
 export type FeedPreview = { topics: FeedTopic[]; topicPicture?: string; posts: PreviewPost[] };
 
 const MOST_TOPICS = 4;
 const MOST_POSTS = 5;
+/** Of those, how many are simply the newest, when nobody the reader follows posted in the feed. */
+const MOST_NEW = 2;
 const SHORTEST = 12;
 /** Likes, reposts and replies from which a post counts as popular. */
 const POPULAR_FROM = 10;
 /** A post's response weighs half as much after this long, so what is popular now goes before what was. */
-const HALF_LIFE_MS = 24 * 3_600_000;
+const DAY_MS = 24 * 3_600_000;
+const HALF_LIFE_MS = DAY_MS;
 
 const plain = (moderation?: PostModeration) => !moderation || moderation.action === "none" || moderation.action === "inform";
 
@@ -32,10 +35,14 @@ function showable(post: Post, context: string) {
 /** A repost passes the post on to more people than a like, so it counts twice. */
 const response = (post: Post) => (post.live?.likes ?? 0) + 2 * (post.live?.reposts ?? 0) + post.replies;
 
-function standing(post: Post, now: number) {
+/** Two days for a post that doesn't say when it was made. */
+function ageOf(post: Post, now: number) {
   const posted = Date.parse(post.live?.createdAt ?? "");
-  const age = Number.isNaN(posted) ? 2 * HALF_LIFE_MS : Math.max(0, now - posted);
-  return (1 + response(post)) * 0.5 ** (age / HALF_LIFE_MS);
+  return Number.isNaN(posted) ? 2 * DAY_MS : Math.max(0, now - posted);
+}
+
+function standing(post: Post, now: number) {
+  return (1 + response(post)) * 0.5 ** (ageOf(post, now) / HALF_LIFE_MS);
 }
 
 /** The still picture a post brings: its photo, its video's poster, or its link's. */
@@ -96,14 +103,17 @@ export function feedPreviewOf(all: Post[], trends: ExploreTrend[], context: stri
     }
     return taken;
   };
+  const newestFirst = [...posts].sort((a, b) => (b.live?.createdAt ?? "").localeCompare(a.live?.createdAt ?? ""));
   // By people the reader follows: the newest, and the one that stands out most.
-  const byFollowed = best.filter((post) => post.live?.byFollowed);
-  const newest = [...byFollowed].sort((a, b) => (b.live?.createdAt ?? "").localeCompare(a.live?.createdAt ?? ""));
-  const followed = [...take(newest, 1), ...take(byFollowed, 1)].map((post): PreviewPost => ({ post, why: "follow" }));
-  const others = take(best, MOST_POSTS - followed.length)
-    .map((post): PreviewPost => ({ post, why: post.live?.byFollowed ? "follow" : response(post) >= POPULAR_FROM ? "popular" : "recent" }));
-  // They take turns, someone the reader follows first.
-  const shown = Array.from({ length: Math.max(followed.length, others.length) }, (_, index) => [followed[index], others[index]]).flat()
+  const isFollowed = (post: Post) => post.live?.byFollowed === true;
+  const followed = [...take(newestFirst.filter(isFollowed), 1), ...take(best.filter(isFollowed), 1)].map((post): PreviewPost => ({ post, why: "follow" }));
+  const isPopular = (post: Post) => response(post) >= POPULAR_FROM;
+  // With nobody they follow in the feed, popular posts take turns with new ones instead.
+  const popular = take(best.filter(isPopular), MOST_POSTS - (followed.length || MOST_NEW));
+  const others = [...popular, ...take(best.some(isPopular) ? newestFirst : best, MOST_POSTS - followed.length - popular.length)]
+    .map((post): PreviewPost => ({ post, why: isFollowed(post) ? "follow" : popular.includes(post) ? "popular" : ageOf(post, now) < DAY_MS ? "new" : "other" }));
+  const [first, second] = followed.length ? [followed, others] : [others.filter(({ why }) => why === "popular"), others.filter(({ why }) => why !== "popular")];
+  const shown = Array.from({ length: Math.max(first.length, second.length) }, (_, index) => [first[index], second[index]]).flat()
     .filter((entry): entry is PreviewPost => entry !== undefined);
 
   const topics = topicsOf(posts, trends);

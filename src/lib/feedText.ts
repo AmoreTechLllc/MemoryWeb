@@ -5,6 +5,8 @@ const people = (count: number) => `${compact.format(count)} ${count === 1 ? "per
 
 /** Who made a feed: their name, or their handle. */
 export const feedMaker = (feed: CustomFeed) => feed.creator.name ?? (feed.creator.handle ? `@${feed.creator.handle}` : "Unknown maker");
+/** Their handle, when their name is shown beside it and says something else. */
+export const feedMakerHandle = ({ creator: { name, handle } }: CustomFeed) => (name && handle && name.replace(/^@/, "") !== handle ? `@${handle}` : null);
 export const feedReach = (feed: CustomFeed) => `${compact.format(feed.likes)} ${feed.likes === 1 ? "like" : "likes"}`;
 /** For a trending feed: how many people took to it today. */
 export const feedRise = (feed: CustomFeed) => (feed.likesToday === null ? feedReach(feed) : `Liked by ${people(feed.likesToday)} today`);
