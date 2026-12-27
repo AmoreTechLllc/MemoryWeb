@@ -61,15 +61,17 @@ export function attachVideo(element: HTMLVideoElement, src: string, on: { ready:
   };
 }
 
-let sounding: HTMLMediaElement | null = null;
-let silent: HTMLMediaElement | null = null;
+/** What plays: an element, or a player that is spoken to. */
+export type Heard = Pick<HTMLMediaElement, "muted" | "pause">;
+let sounding: Heard | null = null;
+let silent: Heard | null = null;
 
 /**
  * One thing is heard at a time: what starts with sound, or has its sound turned on, stops what was heard before it.
  * One video moves silently in the page at a time too, and never stops what is heard: posts start theirs by themselves
  * as the reader scrolls. `apart`: the mini player, which goes on beside a silent one.
  */
-export function claimPlayback(element: HTMLMediaElement, { apart = false } = {}) {
+export function claimPlayback(element: Heard, { apart = false } = {}) {
   if (element.muted) {
     if (sounding === element) sounding = null;
     if (apart) return;
@@ -83,7 +85,7 @@ export function claimPlayback(element: HTMLMediaElement, { apart = false } = {})
   sounding = element;
 }
 
-export function releasePlayback(element: HTMLMediaElement) {
+export function releasePlayback(element: Heard) {
   if (sounding === element) sounding = null;
   if (silent === element) silent = null;
 }

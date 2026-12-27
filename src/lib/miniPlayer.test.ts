@@ -159,3 +159,30 @@ it("asks again for a file our pipeline is still fetching, and gives up on any ot
     vi.useRealTimers();
   }
 });
+
+it("stays paused when it was paused while its video was looked up", async () => {
+  for (const pause of [player.toggleMiniPlayer, () => claimPlayback(new Media() as unknown as HTMLMediaElement)]) {
+    let found: (src: string) => void = () => {};
+    player.playInMiniPlayer(video, { find: () => new Promise((resolve) => { found = resolve; }) });
+    pause();
+    expect(player.miniPlayer().playing).toBe(false);
+    found("https://a.example/found.mp4");
+    await vi.waitFor(() => expect(picture().src).toBe("https://a.example/found.mp4"));
+    expect([picture().paused, player.miniPlayer().playing, player.miniPlayer().loading]).toEqual([true, false, false]);
+  }
+});
+
+it("has the headphones' buttons only while it is what is heard", () => {
+  const buttons = new Map<string, unknown>();
+  vi.stubGlobal("navigator", { mediaSession: { metadata: null, setActionHandler: (name: string, does: unknown) => buttons.set(name, does) } });
+  vi.stubGlobal("MediaMetadata", class {});
+  player.toggleAudio(episode);
+  expect(buttons.get("pause")).toBeTypeOf("function");
+  claimPlayback(new Media() as unknown as HTMLMediaElement);
+  expect([player.miniPlayer().playing, buttons.get("pause"), buttons.get("play")]).toEqual([false, null, null]);
+  player.toggleAudio(episode);
+  expect(buttons.get("pause")).toBeTypeOf("function");
+  player.playInMiniPlayer(video, { muted: true });
+  expect(buttons.get("pause")).toBeNull();
+  vi.stubGlobal("navigator", undefined);
+});
