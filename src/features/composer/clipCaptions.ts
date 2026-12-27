@@ -4,9 +4,6 @@ import { captionsJob, makeCaptions, type CaptionsJob } from "../../lib/api/clipC
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { parseVtt, type Cue } from "../../lib/webvtt";
 
-/** Until the service that makes captions runs, the composer has no button for them. */
-export const CAPTIONS_READY: boolean = false;
-
 /** Captions of a clip in the composer. They go out only once their author has added them to the post. */
 export type WrittenCaptions = { language: string; cues: Cue[]; automatic: boolean; added: boolean };
 export type ClipCaptions = { making?: { step: "sending" | "waiting" | "working"; progress: number }; problem?: string; written?: WrittenCaptions };
