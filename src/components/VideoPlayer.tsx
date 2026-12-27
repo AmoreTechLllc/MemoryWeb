@@ -6,7 +6,7 @@ import type { PostVideo } from "../lib/api/types";
 import { useSettingEnabled } from "../lib/settings";
 import { setShownClip } from "../lib/clipPlayback";
 import { comesThroughPipeline, retryDelay } from "../lib/mediaRetry";
-import { miniPlayer, offerPlace, playInMiniPlayer, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
+import { arrive, miniPlayer, offerPlace, playInMiniPlayer, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
 import { useCaptions, useGivenCaptions } from "../lib/captions";
 import { attachVideo, claimPlayback, releasePlayback } from "../lib/videoSource";
 
@@ -137,6 +137,16 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
     };
   }, [started, failed, video.src, attempt, fail]);
 
+  // Kept apart, so that what follows the page starts only once.
+  const returnTo = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    returnTo.current = () => {
+      const place = loops ? null : arrive(video.src);
+      if (place) resume(place);
+      return place !== null;
+    };
+  }, [loops, resume, video.src]);
+
   // Plays on screen, rests off it: scrolled away, behind another tab of the app, or under a page opened on top.
   useEffect(() => {
     const box = frame.current;
@@ -147,6 +157,7 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
       const target = element.current;
       watched.current = inView.current && !covered && !document.hidden;
       if (watched.current) {
+        if (returnTo.current()) return;
         if (!autoplay || stopped.current) return;
         setStarted(true);
         if (target?.currentSrc) void target.play().catch(() => undefined);
@@ -159,8 +170,10 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
     };
     const observer = new IntersectionObserver(([entry]) => {
       // Most of it is seen, or it fills most of the screen: on a wide one a tall video never fits whole. In a tab that
-      // was left, the screen counts as nothing high, and so would the video that fills it.
-      inView.current = entry !== undefined && entry.isIntersecting && (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6);
+      // was left, the screen counts as nothing high, and so would the video that fills it. One beside the file that is
+      // shown is as high, but not as wide.
+      inView.current = entry !== undefined && entry.isIntersecting && (entry.intersectionRatio >= 0.6
+        || (entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6 && entry.intersectionRect.width >= entry.boundingClientRect.width * 0.6));
       follow();
     }, { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6] });
     const onOut = () => { covered = true; follow(); };

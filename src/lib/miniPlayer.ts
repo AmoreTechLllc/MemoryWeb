@@ -247,19 +247,23 @@ export function takeOut(): Place | null {
 /** A video in a page that can take over from the mini player. */
 type InPage = { src: string; clip: boolean; shown: () => boolean; resume: (place: Place) => void };
 const inPage = new Set<InPage>();
-/** For the page "Back to post" is opening, whose video isn't there yet: until it is, the mini player plays on. */
+/** For the page "Back to post" is opening: until its video is there and in sight, the mini player plays on. */
 let expected: { src: string; until: number } | null = null;
 const OPENING_MS = 15_000;
 
 export function offerPlace(place: InPage): () => void {
   inPage.add(place);
-  if (expected?.src === place.src && !place.clip) {
-    const { until } = expected;
-    expected = null;
-    const from = state.item?.src === place.src && Date.now() < until ? takeOut() : null;
-    if (from) place.resume(from);
-  }
   return () => void inPage.delete(place);
+}
+
+/** The video "Back to post" is opening the post of: among several files, that one is shown first. */
+export const awaitedVideo = () => (expected && Date.now() < expected.until && state.item?.src === expected.src ? expected.src : null);
+
+/** Call when a post's video comes into sight: takes it out if "Back to post" was tapped for it, to go on in its place. */
+export function arrive(src: string): Place | null {
+  if (awaitedVideo() !== src) return null;
+  expected = null;
+  return takeOut();
 }
 
 /** Back in Clips: the clip that was moved out goes on in its place, if it is still the one there. */
