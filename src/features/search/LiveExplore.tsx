@@ -266,7 +266,7 @@ export default function LiveExplore({ query, onQuery }: { query: string; onQuery
   if (!typed) return <Browse onQuery={open}/>;
   if (typed.length < 2 || typed === "#") return <div className="px-1.5"><Note>Type at least two characters.</Note></div>;
   if (settled !== typed) return <div className="px-1.5"><Note>Searching…</Note></div>;
-  // "nfl" and "#nfl" are one search.
+  // "nfl" and "#nfl" are one search; capitals stay, because they show where the words of "FinalFantasy" are.
   const words = typed.replace(/^#/, "").trim();
-  return <SearchResults key={words.toLocaleLowerCase()} query={words}/>;
+  return <SearchResults key={words} query={words}/>;
 }

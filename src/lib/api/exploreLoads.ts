@@ -11,8 +11,8 @@ export const exploreLoads = {
   links: (category: ExploreCategory | null) => ({ key: `links:${category ?? ""}`, load: () => fetchTrendingLinks(category) }),
   suggested: () => ({ key: "suggested", load: () => fetchSuggestedPeople() }),
   packs: () => ({ key: "packs", load: () => fetchPackSuggestions() }),
-  tag: (tag: string, words = tag) => ({ key: `tag:${tag}:${words.toLocaleLowerCase()}`, load: () => fetchTagPage(tag, "start", { words }) }),
-  tagActivity: (tag: string, words = tag) => ({ key: `tag-activity:${tag}:${words.toLocaleLowerCase()}`, load: () => fetchTagActivity(tag, words) }),
+  tag: (tag: string, words = tag) => ({ key: `tag:${tag}:${words}`, load: () => fetchTagPage(tag, "start", { words }) }),
+  tagActivity: (tag: string, words = tag) => ({ key: `tag-activity:${tag}:${words}`, load: () => fetchTagActivity(tag, words) }),
 };
 
 /** Loads what Explore shows first, so it is there when it is opened. */

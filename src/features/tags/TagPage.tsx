@@ -20,7 +20,7 @@ import { posts } from "../../mocks/posts";
 export default function TagPage({ f7route }: { f7route?: Router.Route }) {
   const name = (f7route?.query?.name ?? "").trim().replace(/^[#＃]/, "");
   const tag = asTag(name);
-  const words = (f7route?.query?.words ?? "").trim().slice(0, 100) || tag || "";
+  const words = (f7route?.query?.words ?? "").trim().slice(0, 100) || name;
   const accountId = useSignedInUserId();
   return (
     <Screen ownHeader contentClassName="p-0 pb-[calc(84px+env(safe-area-inset-bottom))]">
