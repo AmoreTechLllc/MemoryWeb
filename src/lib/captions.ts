@@ -53,7 +53,7 @@ export function useGivenCaptions(captions: readonly MediaCaptions[] | undefined,
       if (src) URL.revokeObjectURL(src);
     };
   }, [path]);
-  return given && file?.path === path ? { src: file!.src, language: given.language, label: given.label } : null;
+  return given && file && file.path === path ? { src: file.src, language: given.language, label: given.label } : null;
 }
 
 /** The words of the cues on screen, without their markup. */
