@@ -17,6 +17,8 @@ export type AccountProfile = {
   avatarUrl: string | null;
   bannerUrl: string | null;
   bio: string;
+  /** The bio's own HTML when it has links; remote, so only used through bioText. */
+  bioHtml?: string;
   counts: { posts: number | null; followers: number | null; following: number | null };
   locked: boolean;
   isSelf: boolean;

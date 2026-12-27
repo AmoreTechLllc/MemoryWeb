@@ -7,6 +7,7 @@ import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import PostText from "../../components/PostText";
 import Screen from "../../components/Screen";
 import { go, openPost } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
@@ -280,7 +281,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
 
         {!liveAccount && <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">Joined April 2023</p>}
 
-        {bio && <p className="mt-3 font-serif text-[16.5px] leading-[1.52] text-ink/90">{bio}</p>}
+        {bio && <p className="mt-3 font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText text={bio}/></p>}
         {profileError && <p role="status" className="mt-3 text-[12px] text-ink2">Profile details couldn’t be loaded. Showing the signed-in account name.</p>}
         {profileLoading && !apiProfile && <p className="mt-3 text-[12px] text-ink2">Loading account profile…</p>}
 
