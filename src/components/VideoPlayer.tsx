@@ -41,6 +41,8 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
   // The reader stopped it: scrolling back to it doesn't start it again.
   const stopped = useRef(false);
   const inView = useRef(false);
+  // In view, on the page in front, in the tab in front.
+  const watched = useRef(false);
   const muted = clip ? clip.muted : video.loop === true || !tapped;
 
   const fail = useCallback(() => {
@@ -59,7 +61,7 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     const release = attachVideo(target, video.src, {
       ready: () => {
         // Asked for again after the reader scrolled on: it waits until they are back.
-        if (failures.current > 0 && !inView.current) return;
+        if (failures.current > 0 && !watched.current) return;
         void target.play().catch(() => undefined);
       },
       failed: fail,
@@ -78,7 +80,8 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     let covered = false;
     const follow = () => {
       const target = element.current;
-      if (inView.current && !covered && !document.hidden) {
+      watched.current = inView.current && !covered && !document.hidden;
+      if (watched.current) {
         if (!autoplay || stopped.current) return;
         setStarted(true);
         if (target?.currentSrc) void target.play().catch(() => undefined);
@@ -164,13 +167,9 @@ export function AnimatedImage({ src, still, alt, className }: { src: string; sti
   const autoplay = useSettingEnabled("autoplay-video", true) && !wantsLessMotion();
   const [choice, setChoice] = useState<boolean | null>(null);
   const moving = choice ?? autoplay;
-  // Our media pipeline makes a short silent video of most GIFs, which not every browser shows as a picture.
-  const [asVideo, setAsVideo] = useState(false);
   return <>
-    {moving && asVideo
-      ? <video src={src} poster={still} aria-label={alt || "GIF"} autoPlay muted loop playsInline className={className}/>
-      : moving && comesThroughPipeline(src)
-      ? <img src={src} alt={alt} loading="lazy" onError={() => setAsVideo(true)} className={className}/>
+    {moving && comesThroughPipeline(src)
+      ? <PipelineGif key={src} src={src} still={still} alt={alt} className={className}/>
       : moving || still
       ? <Picture src={moving ? src : still!} alt={alt} loading="lazy" className={className}/>
       : <span role="img" aria-label={alt || "GIF"} className={`block bg-chip ${className}`}/>}
@@ -178,4 +177,26 @@ export function AnimatedImage({ src, still, alt, className }: { src: string; sti
       {!moving && <span className="grid h-14 w-14 place-items-center rounded-full border border-white/30 bg-[rgba(12,11,9,.52)] text-[#fffefb]"><Icon name="play_arrow" size={22} filled className="ml-0.5"/></span>}
     </button>
   </>;
+}
+
+/**
+ * A GIF from our media pipeline, which makes a short silent video of most of them: not every browser shows that as a
+ * picture, so one that fails as a picture is tried as a video. When it fails as both, the pipeline may still be
+ * fetching it: its still stands there until it is asked for again, and stays when it never comes.
+ */
+function PipelineGif({ src, still, alt, className }: { src: string; still?: string; alt: string; className: string }) {
+  const [round, setRound] = useState(1);
+  const [show, setShow] = useState<"picture" | "video" | "still">("picture");
+  const delay = retryDelay(src, round);
+  useEffect(() => {
+    if (show !== "still" || delay === null) return;
+    const timer = setTimeout(() => { setRound((count) => count + 1); setShow("picture"); }, delay);
+    return () => clearTimeout(timer);
+  }, [show, delay]);
+
+  if (show === "picture") return <img src={src} alt={alt} loading="lazy" onError={() => setShow("video")} className={className}/>;
+  if (show === "video") return <video src={src} poster={still} aria-label={alt || "GIF"} autoPlay muted loop playsInline onError={() => setShow("still")} className={className}/>;
+  return still
+    ? <Picture src={still} alt={alt} loading="lazy" className={className}/>
+    : <span role="img" aria-label={alt || "GIF"} className={`block bg-chip ${className}`}/>;
 }
