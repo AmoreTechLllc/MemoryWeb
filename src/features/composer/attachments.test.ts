@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachmentKind, attachmentProblem, blueskyLeavesOut, pickerTypes, takeFiles } from "./attachments";
+import { attachmentKind, attachmentProblem, blueskyLeavesOut, isGif, pickerTypes, takeFiles } from "./attachments";
 
 const MB = 1024 * 1024;
 
@@ -21,25 +21,30 @@ describe("composer attachments", () => {
     expect(attachmentProblem({ name: "a.pdf", type: "application/pdf", size: 1 })).toMatch(/can’t be added/);
   });
 
-  it("takes one video and one audio file, and four files in all", () => {
+  it("takes any mix of kinds, ten files in all", () => {
     const file = (name: string, type: string) => ({ name, type, size: 1 });
     const video = file("a.mp4", "video/mp4");
     const song = file("a.mp3", "audio/mpeg");
     const picture = file("a.png", "image/png");
-    const names = (result: ReturnType<typeof takeFiles>) => result.taken.map((item) => item.kind);
-    const two = takeFiles([video, picture, video], []);
-    expect([names(two), two.problem]).toEqual([["video", "picture"], "A post can carry one video"]);
-    expect(takeFiles([song], ["audio"])).toEqual({ taken: [], problem: "A post can carry one audio file" });
-    const many = takeFiles([picture, picture, song], ["picture", "picture"]);
-    expect([names(many), many.problem]).toEqual([["picture", "picture"], "A post can carry up to 4 files"]);
-    expect(takeFiles([video, song, picture], []).problem).toBeNull();
+    const kinds = (result: ReturnType<typeof takeFiles>) => result.taken.map((item) => item.kind);
+    const mixed = takeFiles([video, picture, video, song, song], []);
+    expect([kinds(mixed), mixed.problem]).toEqual([["video", "picture", "video", "audio", "audio"], null]);
+    const many = takeFiles([picture, video, song], Array(8).fill("picture"));
+    expect([kinds(many), many.problem]).toEqual([["picture", "video"], "A post can carry up to 10 files"]);
   });
 
   it("says what Bluesky leaves out", () => {
-    expect(blueskyLeavesOut(["picture", "picture"])).toBeNull();
-    expect(blueskyLeavesOut(["video"])).toBeNull();
-    expect(blueskyLeavesOut(["video", "picture"])).toBe("Bluesky shows only the video");
-    expect(blueskyLeavesOut(["audio", "picture"])).toBe("Bluesky leaves out audio");
+    const [picture, video, audio] = (["picture", "video", "audio"] as const).map((kind) => ({ kind }));
+    const gif = { ...picture, gif: true };
+    expect(blueskyLeavesOut(Array(10).fill(picture))).toBeNull();
+    expect(blueskyLeavesOut([video])).toBeNull();
+    expect(blueskyLeavesOut([gif])).toBeNull();
+    expect(blueskyLeavesOut([video, picture])).toBe("Bluesky shows only the video");
+    expect(blueskyLeavesOut([video, gif, video])).toBe("Bluesky shows only the first video");
+    expect(blueskyLeavesOut([picture, gif])).toBe("Bluesky shows only the GIF");
+    expect(blueskyLeavesOut([gif, gif])).toBe("Bluesky shows only the first GIF");
+    expect(blueskyLeavesOut([audio, picture])).toBe("Bluesky leaves out audio");
+    expect(["a.gif", "a.png"].map((name) => isGif({ name, type: "" }))).toEqual([true, false]);
   });
 
   it("asks an iPhone for JPEG rather than HEIC", () => {

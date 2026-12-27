@@ -7,12 +7,13 @@ import type { LabelView } from "./moderationView";
  * all share it, so one tap opens everything that may be opened.
  */
 
-export type CoveredKind = "photo" | "carousel" | "gif" | "video" | "audio" | "link";
+export type CoveredKind = "photo" | "carousel" | "files" | "gif" | "video" | "audio" | "link";
 
-type WithMedia = Partial<Pick<Post, "kind" | "images" | "audio" | "video" | "audioEmbed" | "linkCard" | "duration">> & Partial<Pick<Reply, "mediaKind">>;
+type WithMedia = Partial<Pick<Post, "kind" | "images" | "audio" | "video" | "slides" | "audioEmbed" | "linkCard" | "duration">> & Partial<Pick<Reply, "mediaKind">>;
 
 /** The media the cover stands in for: pictures and video first, then audio, then a link's preview. */
 export function coveredKind(post: WithMedia): CoveredKind | null {
+  if (post.slides) return "files";
   const images = post.images?.length ?? 0;
   if (images > 0) {
     const kind = post.mediaKind ?? post.kind;
@@ -27,6 +28,7 @@ export function coveredKind(post: WithMedia): CoveredKind | null {
 /** What is behind the cover, for its corner tag; a single photo needs none. */
 export function mediaTag(kind: CoveredKind, post: WithMedia): string | null {
   if (kind === "carousel") return `${post.images?.length ?? 0} photos`;
+  if (kind === "files") return `${post.slides?.length ?? 0} files`;
   if (kind === "gif") return "GIF";
   if (kind === "video") return post.duration ? `Video · ${post.duration}` : "Video";
   if (kind === "audio") return post.audioEmbed?.duration ? `Audio · ${post.audioEmbed.duration}` : "Audio";
@@ -37,6 +39,7 @@ export function mediaTag(kind: CoveredKind, post: WithMedia): string | null {
 const MAY: Record<CoveredKind, string> = {
   photo: "This photo may show",
   carousel: "These photos may show",
+  files: "These files may show",
   gif: "This GIF may show",
   video: "This video may show",
   audio: "This audio may contain",
@@ -45,12 +48,13 @@ const MAY: Record<CoveredKind, string> = {
 const MARKED: Record<CoveredKind, string> = {
   photo: "The author marked this photo as sensitive.",
   carousel: "The author marked these photos as sensitive.",
+  files: "The author marked these files as sensitive.",
   gif: "The author marked this GIF as sensitive.",
   video: "The author marked this video as sensitive.",
   audio: "The author marked this audio as sensitive.",
   link: "The author marked this link as sensitive.",
 };
-const NOUN: Record<CoveredKind, string> = { photo: "photo", carousel: "photos", gif: "GIF", video: "video", audio: "audio", link: "link" };
+const NOUN: Record<CoveredKind, string> = { photo: "photo", carousel: "photos", files: "files", gif: "GIF", video: "video", audio: "audio", link: "link" };
 
 /** Everything still hiding something on the post; what is already open is left out. */
 export type CoverCauses = {

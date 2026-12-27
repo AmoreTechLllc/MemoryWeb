@@ -31,6 +31,15 @@ export async function uploadMedia(file: File, alt: string): Promise<string> {
   return id;
 }
 
+/** A GIF from Klipy for a post, by its address: the file stays on Klipy. */
+export async function attachGif(gif: { url: string; still?: string; width?: number; height?: number }, alt: string): Promise<string> {
+  const { id } = await apiRequest<{ id: string }>("media/gifs", {
+    method: "POST",
+    body: JSON.stringify({ url: gif.url, still: gif.still, width: gif.width, height: gif.height, alt: alt.trim() || undefined }),
+  });
+  return id;
+}
+
 export async function publishPost(post: OutgoingPost): Promise<PublishedPost> {
   const published = await apiRequest<PublishedPost>("posts", { method: "POST", body: JSON.stringify(post) });
   markFeedsStale();
