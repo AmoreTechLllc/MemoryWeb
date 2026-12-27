@@ -14,6 +14,7 @@ import PersonPage from "./features/profile/PersonPage";
 import { ConnectionsPage, LabelersPage, ListsPage, SettingsPage } from "./features/more/MorePages";
 import { PacksPage } from "./features/packs/PacksPage";
 import KeywordFiltersPage from "./features/more/KeywordFiltersPage";
+import TagPage from "./features/tags/TagPage";
 import SearchPage from "./features/search/SearchPage";
 
 // Framework7 paths end with a slash. Each tab is a <View> in App.tsx that
@@ -25,6 +26,7 @@ const routes: Router.RouteParameters[] = [
   { path: "/feeds/", component: FeedsPage },
   { path: "/feed/", component: FeedPage },
   { path: "/search/", component: SearchPage },
+  { path: "/tag/", component: TagPage },
   { path: "/messages/", component: MessagesPage },
   { path: "/profile/", component: ProfilePage },
   { path: "/activity/profile/", component: ProfilePage },
