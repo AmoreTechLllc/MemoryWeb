@@ -2,6 +2,7 @@ import type { ExploreTrend } from "./api/explore";
 import type { LinkCard, Post, PostModeration } from "./api/types";
 import { matchedKeywordFilter } from "./keywordFilters";
 import { allLinks } from "./textLinks";
+import { wordsOf } from "./replyContext";
 
 /** Something people in a feed talk about: a hashtag, or a topic that trends across the networks and comes up in the feed. */
 export type FeedTopic = { name: string; /** False for a topic nobody has to write with a #. */ hashtag: boolean; posts: number };
@@ -28,7 +29,7 @@ const plain = (moderation?: PostModeration) => !moderation || moderation.action 
  * spoiler or any of the reader's keyword filters leaves the post to the feed's own page, where it has its cover.
  */
 function showable(post: Post, context: string) {
-  return post.text.trim().length >= SHORTEST && !post.cw && !post.sensitive && !post.text.includes("||")
+  return wordsOf(post).text.trim().length >= SHORTEST && !post.cw && !post.sensitive && !post.text.includes("||")
     && plain(post.moderation) && plain(post.authorModeration) && !matchedKeywordFilter(post, context);
 }
 

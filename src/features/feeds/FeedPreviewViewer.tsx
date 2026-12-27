@@ -1,15 +1,16 @@
 import { useCallback, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import ReplyTo from "../../components/ReplyTo";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { feedPath, type CustomFeed } from "../../lib/api/feeds";
 import { cssImage } from "../../lib/cssImage";
 import { viewerFrames, type FeedPreview, type FeedTopic, type PreviewPost } from "../../lib/feedPreview";
 import { go, openPost, openTag } from "../../lib/nav";
+import { wordsOf } from "../../lib/replyContext";
 import { usePostPicture } from "../../lib/useFeedPreview";
 import { useStoryControls } from "../feed/useStoryControls";
 import Slides from "./Slides";
-import ReplyTo from "../../components/ReplyTo";
 import WholeHandle from "./WholeHandle";
 
 const FRAME_MS = 6200;
@@ -25,6 +26,7 @@ const openTopic = ({ name, hashtag }: FeedTopic) => (hashtag ? openTag(name) : o
 
 function Frame({ entry: { feed, preview }, shown, leave }: { entry: Entry; shown: "about" | PreviewPost; leave: Leave }) {
   const post = shown === "about" ? null : shown.post;
+  const words = post ? wordsOf(post).text : "";
   const picture = usePostPicture(post) ?? (post ? undefined : preview.topicPicture) ?? feed.avatarUrl;
   return (
     <span className="absolute inset-0 block overflow-hidden bg-[#100f0d]">
@@ -33,7 +35,7 @@ function Frame({ entry: { feed, preview }, shown, leave }: { entry: Entry; shown
       {post ? (
         <span className="absolute inset-x-0 bottom-0 flex flex-col gap-3.5 px-5 pb-[calc(env(safe-area-inset-bottom)+28px)]">
           {post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} missing="another post" tone="text-white/80"/>}
-          <span className={`whitespace-pre-line break-words font-serif leading-[1.3] tracking-[-0.01em] ${post.text.length > 220 ? "line-clamp-[12] text-[19px]" : "text-[23px]"}`}>{post.text}</span>
+          <span className={`whitespace-pre-line break-words font-serif leading-[1.3] tracking-[-0.01em] ${words.length > 220 ? "line-clamp-[12] text-[19px]" : "text-[23px]"}`}>{words}</span>
           <span className="flex items-center gap-2.5 border-t border-white/20 pt-3">
             <Avatar name={post.author.name} src={post.author.avatar} size={32}/>
             <span className="min-w-0 flex-1">

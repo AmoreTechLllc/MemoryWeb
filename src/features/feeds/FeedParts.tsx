@@ -7,6 +7,7 @@ import { cssImage } from "../../lib/cssImage";
 import { previewSteps, type FeedPreview, type PreviewStep } from "../../lib/feedPreview";
 import { feedMaker, feedMakerHandle, feedReach } from "../../lib/feedText";
 import { go } from "../../lib/nav";
+import { lineOf } from "../../lib/replyContext";
 import { smallPicture } from "../../lib/smallPicture";
 import { keptPreview, onHiddenChange, useFeedPreview, usePostPicture } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
@@ -92,7 +93,7 @@ function PreviewPanel({ feed, preview, shown, place, large }: { feed: CustomFeed
       <span className="absolute inset-0" style={{ background: "linear-gradient(180deg,rgba(12,11,9,.6),rgba(12,11,9,.86))" }}/>
       {entry ? <span className={`absolute flex flex-col ${box}`}>
         <span className={`${kicker} truncate`}>{why}</span>
-        <span className={`break-words font-serif ${large ? "line-clamp-4 text-[17px] leading-[1.34]" : "mt-2 line-clamp-3 text-[12.5px] leading-[1.28]"}`}>{entry.post.text}</span>
+        <span className={`break-words font-serif ${large ? "line-clamp-4 text-[17px] leading-[1.34]" : "mt-2 line-clamp-3 text-[12.5px] leading-[1.28]"}`}>{lineOf(entry.post)}</span>
         <span className={`truncate font-semibold ${large ? "text-[12.5px]" : "mt-auto text-[11px]"}`}>{entry.post.author.name}</span>
       </span> : <span className={`absolute flex flex-col items-start ${large ? "" : "justify-center"} ${box}`}>
         <span className={kicker}>{large ? "Trending in this feed" : "Trending"}</span>

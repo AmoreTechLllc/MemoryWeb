@@ -101,3 +101,11 @@ it("never puts a moving GIF behind a preview", () => {
   expect(pictureOf({ images: [gif], linkCard: page("https://m.example/page.png") })).toBe("https://m.example/page.png");
   expect(pictureOf({ linkCard: page("https://m.example/page.gif?size=2") })).toBeUndefined();
 });
+
+it("judges a reply by its own words, not by the names it starts with", () => {
+  const reply = (who: string, words: string) => {
+    const known = live(5);
+    return post(who, `@someone.example.social ${words}`, { live: { ...known.live, shown: { text: words } } as Post["live"] });
+  };
+  expect(shown([reply("short", "yes"), reply("long", "I saw one there this morning")])).toEqual(["long new"]);
+});
