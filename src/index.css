@@ -794,11 +794,11 @@ body:has(.app-shell-book) .app-mini-player {
 }
 
 .app-mini-player[data-corner="bl"] {
-  bottom: min(max(var(--mini-bottom), calc(var(--bottom-bar, 0px) + 10px)), calc(100% - 170px));
+  bottom: min(max(var(--mini-bottom), calc(var(--bottom-bar, 0px) + 10px)), calc(100% - var(--mini-height, 112px) - 58px));
 }
 
 .app-mini-player[data-corner="br"] {
-  bottom: min(max(var(--mini-over-post), calc(var(--bottom-bar, 0px) + 10px)), calc(100% - 170px));
+  bottom: min(max(var(--mini-over-post), calc(var(--bottom-bar, 0px) + 10px)), calc(100% - var(--mini-height, 112px) - 58px));
 }
 
 .app-mini-player[data-corner$="l"] {
@@ -809,20 +809,14 @@ body:has(.app-shell-book) .app-mini-player {
   right: 14px;
 }
 
-.app-mini-player-video {
-  width: 200px;
-  aspect-ratio: 16 / 9;
-}
-
 /* Beside New post when it is at the bottom left. */
 .app-mini-player-audio {
   width: min(calc(100% - var(--mini-left) - 84px), 360px);
 }
 
-@media (min-width: 760px) {
-  .app-mini-player-video {
-    width: 288px;
-  }
+/* On the screen's edge, a large one still leaves both sides room. */
+.app-mini-player-youtube {
+  max-width: calc(100% - 28px);
 }
 
 /* A line to drag along; the finger's room is above and below it. */

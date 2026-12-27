@@ -217,7 +217,7 @@ export default function HeroCarousel({
                   {artwork ? (
                     <SlideImage src={h.image} className="h-full max-h-[190px] min-w-0 max-w-full rounded-[18px] object-contain shadow-[0_14px_34px_rgba(0,0,0,.45)]" />
                   ) : mediaOf(h) ? (
-                    <button type="button" aria-label={isPlaying ? "Pause the video" : "Play the video"} aria-pressed={isPlaying} onClick={(event) => { if (event.detail === 0 || moved.current < 7) media.toggle(h); }} className="relative z-[2] grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 text-white active:opacity-80">
+                    <button type="button" aria-label={isPlaying ? t`Pause the video` : t`Play the video`} aria-pressed={isPlaying} onClick={(event) => { if (event.detail === 0 || moved.current < 7) media.toggle(h); }} className="relative z-[2] grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 text-white active:opacity-80">
                       <Icon name={isPlaying ? "pause" : "play"} size={27} filled className={isPlaying ? "" : "pl-[3px]"} />
                     </button>
                   ) : (

@@ -1,10 +1,13 @@
+import { t } from "@lingui/core/macro";
 import { blursAuthor } from "../lib/moderationView";
 import { postPage } from "../lib/nav";
 import { useSettingEnabled } from "../lib/settings";
 import type { PostWarnings } from "../lib/usePostWarnings";
 import type { Post, Reply } from "../lib/api/types";
 import { picturesOf } from "../lib/shownMedia";
+import { playsHere } from "../lib/videoLinks";
 import { AltBadge, AltList } from "./AltText";
+import LinkPlayButton from "./LinkPlayButton";
 import { mediaLanguage } from "../lib/translation/mediaLanguage";
 import LinkPreviewImage from "./LinkPreviewImage";
 import MediaSlides from "./MediaSlides";
@@ -16,7 +19,7 @@ import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 function sourceOf(item: Post | Reply) {
   const { name, handle, avatar } = "author" in item ? item.author : { name: item.who, handle: item.handle, avatar: item.avatar };
   const post = "author" in item ? item : item.post;
-  return { name, handle, avatar: blursAuthor(item) ? undefined : avatar, page: post && postPage(post) };
+  return { name, handle, avatar: blursAuthor(item) ? undefined : avatar, page: post && postPage(post), author: post?.author.id };
 }
 
 /**
@@ -32,19 +35,23 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
   const again = warnings.canCover ? <CoverAgain onClick={warnings.cover} /> : null;
   return <>
     {item.linkCard && (
-      <a href={item.linkCard.url} target="_blank" rel="noopener noreferrer" className="mt-2.5 flex min-h-[64px] items-stretch overflow-hidden rounded-xl border border-rule bg-chip/50">
-        {item.linkCard.image && <LinkPreviewImage src={item.linkCard.image} className="w-[84px] shrink-0 object-cover"/>}
-        <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3 py-2">
-          <span className="truncate font-mono text-[10px] uppercase tracking-wider text-ink2">{item.linkCard.domain}</span>
-          <span className="line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{item.linkCard.title}</span>
-        </span>
-      </a>
+      <div className="relative mt-2.5 overflow-hidden rounded-xl border border-rule bg-chip/50">
+        <LinkPlayButton link={item.linkCard} by={from.name} page={from.page} author={from.author} className="h-full w-[132px]" />
+        <a href={item.linkCard.url} target="_blank" rel="noopener noreferrer" className="flex min-h-[64px] items-stretch">
+          {/* A video's still is wide enough for its play button. */}
+          {item.linkCard.image && <LinkPreviewImage src={item.linkCard.image} className={`shrink-0 object-cover ${playsHere(item.linkCard) ? "min-h-[84px] w-[132px]" : "w-[84px]"}`}/>}
+          <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3 py-2">
+            <span className="truncate font-mono text-[10px] uppercase tracking-wider text-ink2">{item.linkCard.domain}</span>
+            <span className="line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{item.linkCard.title}</span>
+          </span>
+        </a>
+      </div>
     )}
     {[...(item.audio ? [item.audio] : []), ...(item.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={from} className="mt-2.5" />)}
-    {item.slides && <MediaSlides slides={item.slides} lang={lang} from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page }} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
+    {item.slides && <MediaSlides slides={item.slides} lang={lang} from={{ title: t`Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
     {item.video && !item.slides && (
       <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">
-        <VideoPlayer key={item.video.src} video={item.video} contain from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page }} />
+        <VideoPlayer key={item.video.src} video={item.video} contain from={{ title: t`Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} />
         {!altAlways && <AltBadge lang={lang} alt={item.video.alt} badge="left-[11px] top-[10px]" />}
         {videoAlone && again}
       </div>

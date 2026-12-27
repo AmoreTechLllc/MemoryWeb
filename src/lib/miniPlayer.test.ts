@@ -178,6 +178,71 @@ it("asks again for a file our pipeline is still fetching, and gives up on any ot
   }
 });
 
+it("follows a reader who leaves, and comes back with them, unless they chose what is in it", () => {
+  expect(player.followReader(video, 7)).toBe(true);
+  picture().dispatchEvent(new Event("loadedmetadata"));
+  expect(player.miniPlayer()).toMatchObject({ item: video, playing: true });
+  expect(player.comeBack("https://a.example/other.mp4")).toBeNull();
+  expect(player.comeBack(video.src)).toEqual({ src: video.src, time: 7, muted: false, playing: true });
+  expect(player.miniPlayer().item).toBeNull();
+
+  player.playInMiniPlayer(video);
+  expect(player.comeBack(video.src)).toBeNull();
+  player.toggleAudio(episode);
+  player.toggleAudio(episode);
+  expect(player.followReader(video, 7)).toBe(false);
+  expect(player.miniPlayer().item).toEqual(episode);
+});
+
+it("plays an episode at the speed the last one had, and videos at their own", () => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value) });
+  player.toggleAudio(episode);
+  player.nextRate();
+  expect(sound()).toMatchObject({ playbackRate: 1.25, defaultPlaybackRate: 1.25 });
+  player.playInMiniPlayer(video);
+  expect(player.miniPlayer().rate).toBe(1);
+  player.toggleAudio({ ...episode, src: "https://a.example/2.mp3" });
+  expect(player.miniPlayer().rate).toBe(1.25);
+  vi.unstubAllGlobals();
+  vi.stubGlobal("document", { createElement: () => new Media() });
+});
+
+it("works YouTube's player, which stops for what is heard elsewhere", () => {
+  vi.useFakeTimers();
+  const hears = new EventTarget();
+  vi.stubGlobal("window", hears);
+  try {
+    const told: string[] = [];
+    const inFrame = { postMessage: (data: string, to: string) => { if (to === "https://www.youtube-nocookie.com") told.push((JSON.parse(data) as { func?: string }).func ?? "hello"); } };
+    const says = (info: object, origin = "https://www.youtube-nocookie.com") => hears.dispatchEvent(Object.assign(new Event("message"), { origin, source: inFrame, data: JSON.stringify({ event: "infoDelivery", info }) }));
+    const tube = { kind: "youtube" as const, src: "https://youtu.be/aqz-KE-bpKQ", title: "Bunny" };
+    player.playInMiniPlayer(tube);
+    const letGo = player.youtubeOnPage({ contentWindow: inFrame } as unknown as HTMLIFrameElement);
+    vi.advanceTimersByTime(300);
+    expect(told).toEqual(["hello"]);
+    says({ playerState: 1 }, "https://evil.example");
+    expect(player.miniPlayer().playing).toBe(false);
+    says({ playerState: 1, currentTime: 3, duration: 60, muted: false });
+    expect(player.miniPlayer()).toMatchObject({ playing: true, time: 3, duration: 60 });
+    claimPlayback(new Media() as unknown as HTMLMediaElement);
+    player.skipMiniPlayer(-15);
+    expect(told.slice(1)).toEqual(["pauseVideo", "seekTo"]);
+    // Its link's play button again: the same player goes on, and is still listened to.
+    player.playInMiniPlayer(tube);
+    expect(told.at(-1)).toBe("playVideo");
+    says({ playerState: 1, currentTime: 5 });
+    expect(player.miniPlayer()).toMatchObject({ playing: true, time: 5, duration: 60 });
+    letGo();
+    says({ playerState: 2 });
+    expect(player.miniPlayer().playing).toBe(true);
+  } finally {
+    vi.unstubAllGlobals();
+    vi.stubGlobal("document", { createElement: () => new Media() });
+    vi.useRealTimers();
+  }
+});
+
 it("stays paused when it was paused while its video was looked up", async () => {
   for (const pause of [player.toggleMiniPlayer, () => claimPlayback(new Media() as unknown as HTMLMediaElement)]) {
     let found: (src: string) => void = () => {};
@@ -201,6 +266,7 @@ it("stays paused when it was paused while the player for its playlist loaded, an
     hls.ready();
     expect([picture().paused, player.miniPlayer().playing, player.miniPlayer().loading]).toEqual([true, false, false]);
   }
+  player.closeMiniPlayer();
   player.playInMiniPlayer(playlist);
   claimPlayback(other as unknown as HTMLMediaElement);
   void other.play();
@@ -228,4 +294,48 @@ it("has the headphones' buttons only while it is what is heard", () => {
   player.muteMiniPlayer();
   expect([player.miniPlayer().playing, buttons.get("pause")]).toEqual([true, null]);
   vi.stubGlobal("navigator", undefined);
+});
+
+it("keeps the reader's place when the connection is lost, and goes on once it is back", () => {
+  player.toggleAudio(episode);
+  sound().currentTime = 40;
+  sound().dispatchEvent(new Event("timeupdate"));
+  sound().dispatchEvent(new Event("error"));
+  expect([player.miniPlayer().item, player.miniPlayer().playing, player.miniPlayer().time, sound().src]).toEqual([episode, false, 40, ""]);
+  // Emptied, the element says it is at the start.
+  sound().currentTime = 0;
+  sound().dispatchEvent(new Event("timeupdate"));
+  player.toggleMiniPlayer();
+  sound().dispatchEvent(new Event("loadedmetadata"));
+  expect([sound().src, sound().currentTime, sound().paused, player.miniPlayer().playing]).toEqual([episode.src, 40, false, true]);
+  // Lost again while it is paused: it stays paused.
+  sound().dispatchEvent(new Event("timeupdate"));
+  player.toggleMiniPlayer();
+  sound().dispatchEvent(new Event("error"));
+  expect(player.miniPlayer()).toMatchObject({ item: episode, playing: false, time: 40 });
+});
+
+it("stops with the account it is from, or its post", () => {
+  const theirs = { ...episode, author: "did:plc:a", page: "/thread/?uri=1" };
+  player.toggleAudio(theirs);
+  player.closeMediaOf({ authors: ["did:plc:b", undefined, null], page: "/thread/?uri=2" });
+  expect(player.miniPlayer().item).toEqual(theirs);
+  player.closeMediaOf({ authors: ["did:plc:a"] });
+  expect(player.miniPlayer().item).toBeNull();
+  player.toggleAudio(theirs);
+  player.closeMediaOf({ page: "/thread/?uri=1" });
+  expect(player.miniPlayer().item).toBeNull();
+  // Without an account or a page of its own, it is nobody's.
+  player.toggleAudio(episode);
+  player.closeMediaOf({ authors: [undefined] });
+  expect(player.miniPlayer().item).toEqual(episode);
+});
+
+it("goes on where it is when it is asked for again", () => {
+  player.playInMiniPlayer(video, { at: 5 });
+  picture().currentTime = 30;
+  picture().dispatchEvent(new Event("timeupdate"));
+  player.toggleMiniPlayer();
+  player.playInMiniPlayer(video);
+  expect([player.miniPlayer().time, picture().paused]).toEqual([30, false]);
 });

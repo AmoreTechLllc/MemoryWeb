@@ -113,14 +113,14 @@ export function CoverAgain({ onClick }: { onClick: () => void }) {
 }
 
 /** An audio attachment of a live post (design: Post.dc.html, isAudio). It plays in the mini player, so it goes on on other pages; nothing is fetched until then. */
-export function AudioAttachment({ audio, from, className = "" }: { audio: NonNullable<Post["audio"]>; from?: { name: string; avatar?: string; page?: string }; className?: string }): ReactNode {
+export function AudioAttachment({ audio, from, className = "" }: { audio: NonNullable<Post["audio"]>; from?: { name: string; avatar?: string; page?: string; author?: string }; className?: string }): ReactNode {
   const player = useMiniPlayer();
   const here = player.item?.src === audio.src;
   const playing = here && player.playing;
   const title = audio.alt || t`Audio`;
   return <div onClick={(event) => event.stopPropagation()} className={`rounded-[14px] border border-rule bg-surface p-3.5 ${className}`}>
     <div className="flex items-center gap-3">
-      <button type="button" aria-label={playing ? t`Pause: ${title}` : t`Play: ${title}`} onClick={() => toggleAudio({ kind: "audio", src: audio.src, title, by: from?.name, image: from?.avatar, page: from?.page })} className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent text-[#fffefb] active:opacity-80"><Icon name={playing ? "pause" : "play"} size={19} filled/></button>
+      <button type="button" aria-label={playing ? t`Pause: ${title}` : t`Play: ${title}`} onClick={() => toggleAudio({ kind: "audio", src: audio.src, title, by: from?.name, image: from?.avatar, page: from?.page, author: from?.author })} className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent text-[#fffefb] active:opacity-80"><Icon name={playing ? "pause" : "play"} size={19} filled/></button>
       <div className="min-w-0 flex-1">
         <span className="line-clamp-3 break-words text-[13.5px] leading-[1.4]">{title}</span>
         {here && <div className="mt-0.5 flex items-center gap-2.5"><MediaScrubber className="min-w-0 flex-1 [--line-at:center]"/><span className="flex-none font-mono text-[11px] tabular-nums text-ink2">{clock(player.time)}{player.duration > 0 && ` / ${clock(player.duration)}`}</span></div>}
