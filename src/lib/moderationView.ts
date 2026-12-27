@@ -128,6 +128,10 @@ export function spoilerRuns(text: string): SpoilerRun[] | null {
   return runs;
 }
 
+/** The text without what it marks as a spoiler, for places too small to open one. */
+export const withoutSpoilers = (text: string): string =>
+  spoilerRuns(text)?.map((run) => (run.index === null ? run.text : "[spoiler]")).join("") ?? text;
+
 /**
  * Sanitized post HTML with each ||spoiler|| inside one text node wrapped in a span Paper toggles. Only text nodes
  * are touched, through the DOM, so attributes and markup stay as the sanitizer left them. Null when none is marked.

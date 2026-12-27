@@ -2,6 +2,8 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./ui/Icon";
 import { addModeration } from "../lib/api/moderation";
+import { fetchFeatured, setPinned } from "../lib/api/featured";
+import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
 import { go } from "../lib/nav";
 import { openLook, postLook } from "../lib/quickLook";
@@ -63,6 +65,25 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
       toast("That account could not be muted. Try again.");
     }
   };
+  /** Whether this post of theirs is pinned, asked when the menu opens; null until known. */
+  const [pinned, setPinnedState] = useState<boolean | null>(null);
+  // Pins are the Pod's: a post written on Bluesky, or its Bluesky copy, has none there.
+  const canPin = Boolean(live) && live?.source === "activitypub" && isOwn(post);
+  const askPinned = () => {
+    const me = readApiSession()?.user.webId;
+    if (!canPin || !me || !live) return;
+    setPinnedState(null);
+    fetchFeatured(me).then(({ pinned: pins }) => setPinnedState(pins.some(({ id }) => id === live.uri))).catch(() => undefined);
+  };
+  const pin = async (uri: string, on: boolean) => {
+    close();
+    try {
+      await setPinned(uri, on);
+      toast(on ? "Pinned to your profile" : "Unpinned from your profile");
+    } catch (error) {
+      toast(error instanceof MemoryApiRequestError && error.status === 422 ? error.message : "The pin couldn’t be changed. Try again.");
+    }
+  };
   const remove = async (uri: string) => {
     setBusy(true);
     try {
@@ -86,7 +107,9 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
         aria-expanded={open}
         onClick={(event) => {
           event.stopPropagation();
-          if (live) setOpen(true);
+          if (!live) return;
+          setOpen(true);
+          askPinned();
         }}
         className={className}
       >
@@ -141,6 +164,12 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
                   <button type="button" role="menuitem" onClick={() => { close(); go(`/compose/?edit=${encodeURIComponent(live.uri)}`); }} className={ROW}>
                     <Icon name="pencil-simple-line" size={17} />
                     Edit post
+                  </button>
+                )}
+                {canPin && (
+                  <button type="button" role="menuitem" disabled={pinned === null} onClick={() => void pin(live.uri, !pinned)} className={`${ROW} disabled:opacity-60`}>
+                    <Icon name="push-pin" size={17} />
+                    {pinned ? "Unpin from profile" : "Pin to profile"}
                   </button>
                 )}
                 {isOwn(post) ? (
