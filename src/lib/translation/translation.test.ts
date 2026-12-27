@@ -68,7 +68,8 @@ describe("who translates", () => {
     expect(waysOf(null, status({ own: { service: LIBRE, url: null, free: false, readable: true } }), true)).toEqual(["service", "device"]);
     expect(waysOf("service", status(), true)).toEqual(["service", "device"]);
     expect(waysOf("device", status(), true)).toEqual(["device"]);
-    expect(waysOf("device", status(), false)).toEqual(["service"]);
+    expect(waysOf("device", status(), false)).toEqual(["device"]);
+    expect(waysOf("device", null, false)).toEqual([]);
     expect(waysOf(null, null, false)).toEqual([]);
   });
 
@@ -152,6 +153,12 @@ describe("who translates", () => {
       expect(server.mock.calls.map(([, , source]) => source)).toEqual(["es", "fr"]);
       expect(translatedBefore({ ...post, text: "uno", ways })?.text).toBe("uno!");
       expect(translatedBefore({ ...post, text: "seis", ways })).toBeNull();
+    });
+
+    test("the same words with other links are another post", async () => {
+      const to = (value: string) => near("Hola @ana", { links: [{ start: 5, end: 9, type: "mention", value }] });
+      const [one, two] = await Promise.all([to("https://a.example/@ana"), to("https://b.example/@ana")]);
+      expect([one.links[0]?.value, two.links[0]?.value]).toEqual(["https://a.example/@ana", "https://b.example/@ana"]);
     });
 
     test("one scrolled past is not sent, and can be asked for again", async () => {

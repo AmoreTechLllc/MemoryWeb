@@ -76,7 +76,7 @@ function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps &
   const into = choice.into;
   const foreign = source !== null && !sameLanguage(source, into) && !choice.reading.some((each) => sameLanguage(each, source));
   const auto = able && foreign && choice.auto && brief && !away && text.length <= SHORT && !spoilerRuns(text);
-  const before = auto && !shown ? translatedBefore({ text, source, target: into, ways }) : null;
+  const before = auto && !shown ? translatedBefore({ text, links, source, target: into, ways }) : null;
   const result = shown && sameLanguage(shown.target, into) ? shown : before;
   /** There from the first moment, so nothing has to make room for it. */
   const [ready] = useState(result !== null);

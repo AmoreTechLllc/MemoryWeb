@@ -79,7 +79,7 @@ export default function TranslationSettings({ section, signedIn }: { section: (t
       </label>,
     ])}
     {(device || service) && section(t`Who translates`, [
-      device && service ? <div key="using" role="radiogroup" aria-label={t`Who translates`}>
+      (device || choice.using === "device") && service ? <div key="using" role="radiogroup" aria-label={t`Who translates`}>
         {([[null, t`Automatic`, status?.own ? t`${service.name} first, and this device when that fails` : t`This device when it has the language, otherwise ${service.name}`], ["device", t`This device`, t`Nothing you read leaves it. Each language downloads once. Paper asks before it uses anything else.`], ["service", service.name, status?.own ? t`Through your own key` : t`Through your Pod`]] as const).map(([id, title, hint]) => {
           const on = choice.using === id;
           return <button key={title} type="button" role="radio" aria-checked={on} onClick={() => choice.change({ using: id })} className={`${ROW} w-full text-left`}><Words title={title} hint={hint}/>{on && <Icon name="check" size={16} className="shrink-0 text-accent-ico"/>}</button>;

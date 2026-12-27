@@ -15,8 +15,8 @@ export type Way = "device" | "service";
 /** Who can translate, in the order they are tried. */
 export function waysOf(using: TranslationChoice["using"], status: TranslationStatus | null, device = deviceTranslates()): Way[] {
   const service = status?.available === true;
-  // Asked for this device: a post goes nowhere else without a yes.
-  if (using === "device" && device) return ["device"];
+  // Asked for this device: a post goes nowhere else without a yes, also where the browser has no translator (any more).
+  if (using === "device") return device || service ? ["device"] : [];
   // Someone who set their own service wants its translations.
   const serviceFirst = using === "service" || Boolean(status?.own);
   const ways: Way[] = serviceFirst ? ["service", "device"] : ["device", "service"];
@@ -119,7 +119,10 @@ async function run({ text, links, source, target, ways, tapped, wanted, onProgre
   throw failure ?? new DeviceCannotError();
 }
 
-const keyOf = ({ text, source, target, ways }: Pick<Request, "text" | "source" | "target" | "ways">) => JSON.stringify([text, source, target, ways]);
+type Asked = Pick<Request, "text" | "links" | "source" | "target" | "ways">;
+
+/** With its links: the same words may name someone else in another post. */
+const keyOf = ({ text, links = [], source, target, ways }: Asked) => JSON.stringify([text, links, source, target, ways]);
 
 /** Translates a post, or answers the translation made before while the app is open. */
 export function translate(request: Request): Promise<Translated> {
@@ -141,7 +144,7 @@ export function translate(request: Request): Promise<Translated> {
 }
 
 /** A translation made before, at once: a post that comes back on screen has it from its first moment. */
-export const translatedBefore = (request: Pick<Request, "text" | "source" | "target" | "ways">): Translated | null => made.get(keyOf(request)) ?? null;
+export const translatedBefore = (request: Asked): Translated | null => made.get(keyOf(request)) ?? null;
 
 /** After a change of service, posts are translated afresh. */
 export function forgetTranslations() {
