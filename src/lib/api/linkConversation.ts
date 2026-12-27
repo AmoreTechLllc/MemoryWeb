@@ -1,4 +1,5 @@
 import { apiRequest } from "./client";
+import { type Coverage, coverageFrom } from "./explore";
 import { requestPosts, sessionGeneration, toPosts } from "./feed";
 import { isHttpUrl } from "../sanitizeHtml";
 import { pageAuthorsOf } from "./pageAuthors";
@@ -12,6 +13,8 @@ export type LinkConversation = {
   /** Some posts are still on their way to Memory. */
   waiting: boolean;
   site: LinkSite | null;
+  /** What other sites have on the same event. */
+  coverage: Coverage[];
 };
 
 /** The account that proves the page's domain is its own, and the starter packs it made. */
@@ -23,7 +26,7 @@ export const linkPath = (url: string) => `/link/?${new URLSearchParams({ url })}
 
 export async function fetchLinkConversation(url: string): Promise<LinkConversation> {
   const askedIn = sessionGeneration();
-  const { data } = (await requestPosts(`explore/link?${new URLSearchParams({ url })}`)) as { data?: { posts?: { item?: unknown; followed?: unknown; fromSite?: unknown }[]; waiting?: unknown; site?: unknown } };
+  const { data } = (await requestPosts(`explore/link?${new URLSearchParams({ url })}`)) as { data?: { posts?: { item?: unknown; followed?: unknown; fromSite?: unknown }[]; waiting?: unknown; site?: unknown; coverage?: unknown } };
   const entries = Array.isArray(data?.posts) ? data.posts : [];
   const posts = toPosts(entries.map((entry) => entry?.item), askedIn);
   return {
@@ -33,6 +36,7 @@ export async function fetchLinkConversation(url: string): Promise<LinkConversati
     }),
     waiting: data?.waiting === true,
     site: linkSiteOf(data?.site),
+    coverage: coverageFrom(data?.coverage),
   };
 }
 

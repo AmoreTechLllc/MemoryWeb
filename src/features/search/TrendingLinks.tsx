@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import Coverage from "../../components/Coverage";
 import LinkAuthors from "../../components/LinkAuthors";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import Icon from "../../components/ui/Icon";
@@ -27,6 +28,7 @@ export default function TrendingLinkRow({ link }: { link: TrendingLink }) {
         Shared by {compact.format(link.people)} {link.people === 1 ? "person" : "people"} today<Icon name="caret-right" size={12}/>
       </button>
       <LinkAuthors link={card} inset="px-3.5"/>
+      <Coverage pages={link.coverage}/>
     </article>
   );
 }

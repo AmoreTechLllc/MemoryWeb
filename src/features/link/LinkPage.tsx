@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Router } from "framework7/types";
 import ArticleList from "../../components/ArticleList";
+import { CoverageRows } from "../../components/Coverage";
 import LinkAuthors, { AuthorRow } from "../../components/LinkAuthors";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import PostCard from "../../components/PostCard";
@@ -14,6 +15,7 @@ import { followedSharers, linkLoads, samePage, siteVoices, type LinkConversation
 import { useLinkPreview } from "../../lib/api/linkPreview";
 import { useSignedInUserId } from "../../lib/api/session";
 import type { LinkCard, PageAuthor, Post } from "../../lib/api/types";
+import { shownCoverage } from "../../lib/coverage";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { isHttpUrl } from "../../lib/sanitizeHtml";
@@ -88,7 +90,7 @@ function useConversation(url: string) {
         setLater((before) => {
           const shown = (before ?? first.value)?.posts ?? [];
           const known = new Set(shown.map(({ post }) => post.id));
-          return { posts: [...shown, ...next.posts.filter(({ post }) => !known.has(post.id))], waiting: next.waiting, site: next.site ?? (before ?? first.value)?.site ?? null };
+          return { posts: [...shown, ...next.posts.filter(({ post }) => !known.has(post.id))], waiting: next.waiting, site: next.site ?? (before ?? first.value)?.site ?? null, coverage: next.coverage.length ? next.coverage : (before ?? first.value)?.coverage ?? [] };
         });
       }).catch(() => undefined).finally(() => { if (!left) setLooks((count) => count + 1); });
     }, LOOK_AGAIN_MS * (looks + 1));
@@ -117,6 +119,7 @@ function OpenLink({ url }: { url: string }) {
   const sharers = followedSharers(posts);
   const site = conversation.value?.site ?? null;
   const voices = siteVoices(posts, site);
+  const coverage = shownCoverage(conversation.value?.coverage ?? []);
   return (
     <>
       <section ref={top} className="px-4 pt-4">
@@ -144,6 +147,12 @@ function OpenLink({ url }: { url: string }) {
           : <Note>{!conversation.value || conversation.looking ? "Finding posts on both networks…" : "No public posts about this page were found."}</Note>}
         {posts.length > 0 && conversation.looking && <p role="status" className="px-5 pb-2 text-center text-[13px] text-ink2">Finding more posts…</p>}
       </section>
+      {coverage.length > 0 && (
+        <section className="px-4 pt-6">
+          <h2 className={`px-1 pb-2 ${HEADING}`}>Same story elsewhere</h2>
+          <div className="overflow-hidden rounded-[14px] border border-rule bg-surface"><CoverageRows pages={coverage}/></div>
+        </section>
+      )}
       {site && <FromSite site={site} authors={card.authors ?? []}/>}
       {card.authors?.slice(0, 1).map((author) => <MoreFrom key={author.id} author={author} url={url}/>)}
     </>

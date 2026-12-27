@@ -42,6 +42,9 @@ export type ExploreTrend = {
 /** A post that is popular now, on the networks it was seen on (both when it is bridged). */
 export type PopularPost = { post: Post; category: ExploreCategory | null; networks: ("ap" | "at")[] };
 
+/** A page of another site about the same event. */
+export type Coverage = { url: string; title: string; description: string | null; image: string | null; people: number };
+
 /** A web page many people shared in the last day, on the networks it was counted on. */
 export type TrendingLink = {
   url: string;
@@ -51,6 +54,8 @@ export type TrendingLink = {
   people: number;
   networks?: ("ap" | "at")[];
   category: ExploreCategory | null;
+  /** Other sites' pages about the same event. */
+  coverage: Coverage[];
 };
 
 const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -91,8 +96,12 @@ export const cardOfTrend = (link: TrendingLink): LinkCard => ({
 export async function fetchTrendingLinks(category: ExploreCategory | null, signal?: AbortSignal): Promise<TrendingLink[]> {
   const query = new URLSearchParams({ limit: "10", ...(category ? { category } : {}) });
   return list<TrendingLink>((await apiRequest<{ data?: TrendingLink[] }>(`explore/links?${query}`, { signal })).data)
-    .filter((link) => isHttpUrl(link?.url) && typeof link.title === "string" && link.people > 0);
+    .filter((link) => isHttpUrl(link?.url) && typeof link.title === "string" && link.people > 0)
+    .map((link) => ({ ...link, coverage: coverageFrom(link.coverage) }));
 }
+
+export const coverageFrom = (value: unknown): Coverage[] =>
+  list<Coverage>(value).filter((page) => isHttpUrl(page?.url) && typeof page.title === "string" && page.title !== "");
 
 export async function fetchSuggestedPeople(signal?: AbortSignal): Promise<ExplorePerson[]> {
   return list<ExplorePerson>((await apiRequest<{ data?: ExplorePerson[] }>("explore/suggested", { signal })).data);
