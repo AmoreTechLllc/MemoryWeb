@@ -17,8 +17,9 @@ export function appScriptOf(html: string): string | null {
 
 /** Whether opening a new version now would lose something: words being written, an open sheet, or what plays. */
 export function isBusy(root: ParentNode): boolean {
+  // The mini player counts while paused too: it keeps the reader's place. Its audio isn't on the page to be found below.
   // The composer is the one place with an editable block: it can hold pictures or a poll without a word written.
-  if (root.querySelector('[aria-modal="true"], .app-story-frame, [contenteditable="true"]')) return true;
+  if (root.querySelector('[aria-modal="true"], .app-story-frame, .app-mini-player, [contenteditable="true"]')) return true;
   // Written words count in any field but a search's, wherever it is open.
   const fields = root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("textarea, input:not([type=search], [type=checkbox], [type=radio], [type=range], [type=file], [type=color], [type=hidden])");
   if ([...fields].some((field) => field.value.trim() !== "")) return true;

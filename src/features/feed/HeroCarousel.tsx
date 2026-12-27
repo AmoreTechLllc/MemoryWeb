@@ -7,7 +7,7 @@ import type { HeroKind, HeroSlide, LinkCard } from "../../lib/api/types";
 import { designAvatar } from "../../lib/designAssets";
 import { useActivityBadge } from "../../lib/api/activity";
 import { useSettingEnabled } from "../../lib/settings";
-import { useEpisode } from "./useEpisode";
+import { mediaOf, useSlideMedia } from "./useSlideMedia";
 
 type GlassButtonProps = {
   icon: string;
@@ -102,7 +102,7 @@ type HeroCarouselProps = {
   onSearch: () => void;
   /** Opens the post behind a slide. */
   onOpen: (slide: HeroSlide) => void;
-  /** An episode started or stopped: the slides should stay as they are while it plays. */
+  /** One of them started or stopped playing: the slides should stay as they are while it plays. */
   onPlaying?: (playing: boolean) => void;
 };
 
@@ -127,9 +127,9 @@ export default function HeroCarousel({
   const drag = useRef<{ x: number; dx: number } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const moved = useRef(0);
-  const episode = useEpisode(items);
+  const media = useSlideMedia(items);
 
-  useEffect(() => { onPlaying?.(episode.playing !== null); }, [episode.playing, onPlaying]);
+  useEffect(() => { onPlaying?.(media.playing !== null); }, [media.playing, onPlaying]);
   useEffect(() => { scroller.current?.scrollTo({ left: 0 }); }, [revision]);
 
   const finishDrag = () => {
@@ -183,7 +183,7 @@ export default function HeroCarousel({
           const cover = "absolute inset-0 z-[1] cursor-pointer outline-none focus-visible:shadow-[inset_0_0_0_3px_#fff]";
           const label = `${kind ? `${kind.label}: ` : ""}${h.title}`;
           const artwork = h.kind === "podcast" || small.has(h.image);
-          const isPlaying = episode.playing === h.id;
+          const isPlaying = media.playing === h.id;
           return (
             <article key={h.id} className="relative flex h-full w-full flex-none snap-start flex-col justify-end overflow-hidden">
               <SlideImage
@@ -216,6 +216,10 @@ export default function HeroCarousel({
                 <div className="relative mt-[calc(env(safe-area-inset-top)+64px)] flex min-h-0 flex-1 items-center justify-center pb-4">
                   {artwork ? (
                     <SlideImage src={h.image} className="h-full max-h-[190px] min-w-0 max-w-full rounded-[18px] object-contain shadow-[0_14px_34px_rgba(0,0,0,.45)]" />
+                  ) : mediaOf(h) ? (
+                    <button type="button" aria-label={isPlaying ? "Pause the video" : "Play the video"} aria-pressed={isPlaying} onClick={(event) => { if (event.detail === 0 || moved.current < 7) media.toggle(h); }} className="relative z-[2] grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 text-white active:opacity-80">
+                      <Icon name={isPlaying ? "pause" : "play"} size={27} filled className={isPlaying ? "" : "pl-[3px]"} />
+                    </button>
                   ) : (
                     <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 pl-[3px] text-white">
                       <Icon name="play" size={27} filled />
@@ -254,7 +258,7 @@ export default function HeroCarousel({
                       type="button"
                       aria-label={isPlaying ? t`Pause the episode` : t`Play the episode`}
                       aria-pressed={isPlaying}
-                      onClick={() => episode.toggle(h)}
+                      onClick={() => media.toggle(h)}
                       className="pointer-events-auto grid h-11 w-11 flex-none place-items-center rounded-full bg-[#fffefb] text-[#14120f] active:opacity-80"
                     >
                       <Icon name={isPlaying ? "pause" : "play"} size={20} filled />

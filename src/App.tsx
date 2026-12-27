@@ -4,6 +4,7 @@ import { App as F7App, Views, View } from "framework7-react";
 import ThemeProvider from "./theme/ThemeProvider";
 import TabBar, { type TabId } from "./components/TabBar";
 import Drawer from "./components/Drawer";
+import MiniPlayer from "./components/MiniPlayer";
 import QuickLook from "./components/QuickLook";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
@@ -14,6 +15,7 @@ import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memory
 import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
 import { clearApiSession, readApiSession } from "./lib/api/session";
 import { dropHere, startPush } from "./lib/push";
+import { closeMiniPlayer } from "./lib/miniPlayer";
 import { useSideRail } from "./lib/sideRail";
 import routes from "./routes";
 
@@ -96,6 +98,9 @@ export default function App() {
     window.addEventListener("paper:sign-in", showSignIn);
     return () => window.removeEventListener("paper:sign-in", showSignIn);
   }, []);
+
+  // What the account was playing stops when it signs out.
+  useEffect(() => { if (!onboarded) closeMiniPlayer(); }, [onboarded]);
 
   useEffect(() => {
     const settingsKey = "paper-settings-toggles";
@@ -194,6 +199,7 @@ export default function App() {
             <Drawer open={drawer || bookLayout || wideLayout} persistent={bookLayout || wideLayout} onClose={() => setDrawer(false)} onSignOut={handleSignOut} activeTab={tab} />
             {rail && onboarded && <TabBar platform={platform} active={tab} rail={rail} />}
           </div>
+          {onboarded && <MiniPlayer />}
           {onboarded && memoryApproval.needed && <MemoryAppApprovalBanner {...memoryApproval.needed} onDismiss={memoryApproval.dismiss} />}
           {onboarded && <QuickLook />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}

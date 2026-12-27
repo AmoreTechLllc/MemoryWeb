@@ -1,3 +1,5 @@
+import { blursAuthor } from "../lib/moderationView";
+import { postPage } from "../lib/nav";
 import { useSettingEnabled } from "../lib/settings";
 import type { PostWarnings } from "../lib/usePostWarnings";
 import type { Post, Reply } from "../lib/api/types";
@@ -10,6 +12,13 @@ import MediaCover, { AudioAttachment, CoverAgain } from "./MediaCover";
 import Picture from "./Picture";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 
+/** Who it is from and where it is, for when it goes on in the mini player. */
+function sourceOf(item: Post | Reply) {
+  const { name, handle, avatar } = "author" in item ? item.author : { name: item.who, handle: item.handle, avatar: item.avatar };
+  const post = "author" in item ? item : item.post;
+  return { name, handle, avatar: blursAuthor(item) ? undefined : avatar, page: post && postPage(post) };
+}
+
 /**
  * The media of a reply or a quoted post, smaller than in a post of its own: its cover while something hides it, else
  * the link, audio, video and pictures, each with its description.
@@ -19,6 +28,7 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
   const altAlways = useSettingEnabled("alt-always", false);
   if (warnings.coverOn) return <MediaCover item={item} labels={item.labels} warnings={warnings} keyword={keyword} ratio="16 / 10" className="mt-2.5 rounded-xl" onWhy={onWhy} />;
   const { pictures, videoAlone } = picturesOf(item);
+  const from = sourceOf(item);
   const again = warnings.canCover ? <CoverAgain onClick={warnings.cover} /> : null;
   return <>
     {item.linkCard && (
@@ -30,11 +40,11 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
         </span>
       </a>
     )}
-    {[...(item.audio ? [item.audio] : []), ...(item.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} className="mt-2.5" />)}
-    {item.slides && <MediaSlides slides={item.slides} lang={lang} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
+    {[...(item.audio ? [item.audio] : []), ...(item.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={from} className="mt-2.5" />)}
+    {item.slides && <MediaSlides slides={item.slides} lang={lang} from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page }} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
     {item.video && !item.slides && (
       <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">
-        <VideoPlayer key={item.video.src} video={item.video} contain />
+        <VideoPlayer key={item.video.src} video={item.video} contain from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page }} />
         {!altAlways && <AltBadge lang={lang} alt={item.video.alt} badge="left-[11px] top-[10px]" />}
         {videoAlone && again}
       </div>
