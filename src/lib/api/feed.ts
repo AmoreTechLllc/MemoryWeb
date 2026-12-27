@@ -1,7 +1,7 @@
 import { apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
-import type { Author, ContentSafetyFields, LinkCard, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
+import type { Author, ContentSafetyFields, LinkCard, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
@@ -130,12 +130,13 @@ function reposterOf(actor: Raw): Author {
   return { ...author, name: author.name || "Someone" };
 }
 
-function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; video?: PostVideo } {
+function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; moreAudio?: PostAudio[]; video?: PostVideo; slides?: MediaSlide[] } {
   const list = Array.isArray(item.media) ? item.media : [];
   const pictures: PostImage[] = [];
   let kind: PostKind = "text";
   let ratio: string | undefined;
-  let audio: PostAudio | undefined;
+  const sounds: PostAudio[] = [];
+  const slides: MediaSlide[] = [];
   let video: PostVideo | undefined;
   for (const entry of list) {
     const media = record(entry);
@@ -145,17 +146,20 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     const width = count(media.width) || undefined;
     const height = count(media.height) || undefined;
     if (type === "audio") {
-      audio ??= { src: media.url, alt };
+      sounds.push({ src: media.url, alt });
       continue;
     }
     const poster = isHttpUrl(media.poster) ? media.poster : undefined;
     // A GIF is a picture as it was uploaded, and a short silent video once the pipeline has made one of it. Other
     // servers send theirs as such a video, which Memory marks.
     if (type === "video" || (type === "gif" && isVideoFile(media.url))) {
-      if (video) continue;
-      video = { src: media.url, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height };
+      const clip: PostVideo = { src: media.url, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height };
+      video ??= clip;
+      slides.push({ video: clip });
     } else if (type === "image" || type === "gif") {
-      pictures.push({ src: media.url, alt, ...(type === "gif" ? { gif: true, ...(poster ? { still: poster } : {}) } : {}) });
+      const picture: PostImage = { src: media.url, alt, ...(type === "gif" ? { gif: true, ...(poster ? { still: poster } : {}) } : {}) };
+      pictures.push(picture);
+      slides.push({ image: picture });
       if (pictures.length === 1) kind = type === "gif" ? "gif" : "photo";
     } else {
       continue;
@@ -169,7 +173,8 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     kind = video.loop ? "gif" : "video";
     if (video.poster) pictures.push({ src: video.poster, alt: video.alt });
   }
-  return { images: pictures, kind, ratio, audio, video };
+  const [audio, ...moreAudio] = sounds;
+  return { images: pictures, kind, ratio, audio, video, ...(moreAudio.length > 0 ? { moreAudio } : {}), ...(video && slides.length > 1 ? { slides } : {}) };
 }
 
 function linkCardOf(item: Raw, uri: string): LinkCard | undefined {
@@ -343,7 +348,7 @@ export function toPost(input: unknown): Post | null {
     textLinks = plain?.links.length ? plain.links : undefined;
   }
 
-  const { images, kind, ratio, audio, video } = mediaOf(item);
+  const { images, kind, ratio, audio, moreAudio, video, slides } = mediaOf(item);
   const linkCard = linkCardOf(item, uri);
   const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
   const safety = contentSafetyOf(item, hasMedia || record(item.linkCard) !== null);
@@ -382,6 +387,8 @@ export function toPost(input: unknown): Post | null {
     ratio,
     alt: images[0]?.alt ?? video?.alt,
     audio,
+    ...(moreAudio ? { moreAudio } : {}),
+    ...(slides ? { slides } : {}),
     video,
     linkCard,
     quoted,
@@ -551,7 +558,9 @@ export function toReply(post: Post): Reply {
     images: post.images?.length ? post.images : undefined,
     mediaKind: post.images?.length || post.video ? post.kind : undefined,
     audio: post.audio,
+    moreAudio: post.moreAudio,
     video: post.video,
+    slides: post.slides,
     linkCard: post.linkCard,
     quoted: post.quoted,
     previewUrl: post.previewUrl,
@@ -587,7 +596,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   // The thread's copy has the latest text, content warning and descriptions; the feed's copy fills in what the
   // thread route may leave out (counts, or media that couldn't be read just now).
   const media = fetchedRoot && (fetchedRoot.images || fetchedRoot.video || fetchedRoot.audio)
-    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
+    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, moreAudio: fetchedRoot.moreAudio, slides: fetchedRoot.slides, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
     : {};
   const root = cached && fetchedRoot
     ? {
