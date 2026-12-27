@@ -102,7 +102,7 @@ export default function LiveClips({ accountId }: { accountId: number }) {
       }}
     >
       {clip ? (
-        <Clip key={clip.id} post={clip} context={contextOf(feedId)} muted={muted} ios={ios} onNotice={toast} />
+        <Clip key={clip.id} post={clip} context={contextOf(feedId)} muted={muted} onMuted={setMuted} ios={ios} onNotice={toast} />
       ) : (
         <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-10 text-center text-[14.5px] leading-[1.45] text-white/80">
           {status === "loading" ? "Looking for videos…" : status === "error" ? <>
@@ -140,7 +140,7 @@ export default function LiveClips({ accountId }: { accountId: number }) {
 const ACTION = "flex flex-col items-center gap-[3px] text-[11px] font-bold drop-shadow";
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
-function Clip({ post, context, muted, ios, onNotice }: { post: Post; context: string; muted: boolean; ios: boolean; onNotice: (message: string) => void }) {
+function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; context: string; muted: boolean; onMuted: (muted: boolean) => void; ios: boolean; onNotice: (message: string) => void }) {
   const filter = useKeywordFilter(post, context);
   const warnings = usePostWarnings(post, filter?.action === "blur");
   const { view, covered, cwHidden, coverOn } = warnings;
@@ -173,7 +173,7 @@ function Clip({ post, context, muted, ios, onNotice }: { post: Post; context: st
 
   return <>
     {open ? (
-      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted }} from={{ title: `Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post) }} /></div>
+      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted, onMuted }} from={{ title: `Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post) }} /></div>
     ) : (
       <div className="absolute inset-x-4 top-1/2 z-[2] -translate-y-1/2 text-ink">
         {covered && view.cover ? <div className="rounded-[20px] bg-surface p-3"><LabelCover view={view.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} /></div>

@@ -13,8 +13,11 @@ type Props = {
   className?: string;
   /** Shows the whole picture instead of filling the frame. */
   contain?: boolean;
-  /** A clip: plays like a GIF does (looping, a tap pauses), but with sound the page turns on and off. */
-  clip?: { muted: boolean };
+  /**
+   * A clip: plays like a GIF does (looping, a tap pauses), but with sound the page turns on and off. `onMuted` tells
+   * the page when the sound was turned on or off in the mini player.
+   */
+  clip?: { muted: boolean; onMuted: (muted: boolean) => void };
   /** Whose it is and its post's page, for the mini player. Without it, the video stays in its place. */
   from?: { title: string; by?: string; page?: string };
 };
@@ -39,6 +42,7 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
   // The reader stopped it: scrolling back to it doesn't start it again.
   const stopped = useRef(false);
   const inView = useRef(false);
+  const onMuted = clip?.onMuted;
   const muted = clip ? clip.muted : video.loop === true || !tapped;
   const away = useInMiniPlayer(video.src) && !video.loop;
   /** Where it goes on from, once it has loaded. */
@@ -60,9 +64,10 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     startAt.current = time;
     stopped.current = false;
     setTapped(!silent);
+    onMuted?.(silent);
     setFailed(false);
     setStarted(true);
-  }, []);
+  }, [onMuted]);
   useEffect(() => {
     if (video.loop) return;
     return offerPlace({ src: video.src, clip: isClip, shown: () => inView.current, resume });

@@ -70,7 +70,7 @@ function SampleClips() {
   return (
     <Screen ownHeader edgeToEdge contentClassName="p-0">
       <div className="app-fullscreen-media fixed inset-y-0 left-1/2 z-[5000] isolate w-full max-w-[480px] -translate-x-1/2 overflow-hidden bg-[#0b0b0a] text-white" onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientY ?? null; }} onTouchEnd={(event) => { if (touchStart.current === null) return; const diff = touchStart.current - (event.changedTouches[0]?.clientY ?? touchStart.current); if (Math.abs(diff) > 40) changeClip(diff > 0 ? 1 : -1); touchStart.current = null; }} onWheel={(event) => { if (Math.abs(event.deltaY) > 20) changeClip(event.deltaY > 0 ? 1 : -1); }}>
-        <div className="absolute inset-0"><VideoPlayer key={clip.file} video={videos[clip.file]!} clip={{ muted }} from={{ title: `Clip by ${clip.name}`, by: clip.handle, page: `/post/${clip.postId}/` }}/></div>
+        <div className="absolute inset-0"><VideoPlayer key={clip.file} video={videos[clip.file]!} clip={{ muted, onMuted: setMuted }} from={{ title: `Clip by ${clip.name}`, by: clip.handle, page: `/post/${clip.postId}/` }}/></div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-transparent via-[26%] to-black/80" />
 
         <div className={`absolute left-[14px] right-[14px] z-[2] flex items-start justify-center`} style={{ top: ios ? 56 : 40 }}>
