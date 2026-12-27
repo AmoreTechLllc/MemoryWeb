@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { acceptLanguage } from "../i18n/language";
 import { noteSent } from "./ownChanges";
 import { clearApiSession, readApiSession } from "./session";
 import type { MemoryApiError } from "./types";
@@ -28,6 +30,7 @@ export class MemoryApiRequestError extends Error {
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
+  headers.set("Accept-Language", acceptLanguage());
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
 
   const session = readApiSession();
@@ -39,7 +42,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     response = await fetch(`${API_BASE_URL}/v1/${path.replace(/^\/+/, "")}`, { ...init, headers });
   } catch {
     throw new MemoryApiRequestError(
-      `Could not reach the Memory API at ${API_BASE_URL}. Check that the API is running and the address is correct.`,
+      t`Could not reach the Memory API at ${API_BASE_URL}. Check that the API is running and the address is correct.`,
       0,
       "API_UNREACHABLE",
     );
@@ -58,7 +61,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     if (response.status === 401 && session && path !== "signin" && path !== "signup") clearApiSession();
     if (error?.code === RIGHT_MISSING && typeof window !== "undefined") window.dispatchEvent(new Event(RIGHT_MISSING_EVENT));
     throw new MemoryApiRequestError(
-      error?.message ?? `The Memory API returned an error (${response.status}).`,
+      error?.message ?? t`The Memory API returned an error (${response.status}).`,
       response.status,
       error?.code ?? "API_ERROR",
       error?.details,

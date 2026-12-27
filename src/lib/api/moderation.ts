@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import { readApiSession, useSignedInUserId } from "./session";
@@ -96,7 +97,7 @@ export function removeModeration(action: ModerationAction, id: string) {
 }
 
 /** Shown when the Pod can't keep a block private; the block is then not made at all, never made in public instead. */
-export const PRIVATE_BLOCK_UNSUPPORTED = "Your Pod can’t keep a block private yet. Nothing was blocked.";
+export const PRIVATE_BLOCK_UNSUPPORTED = t`Your Pod can’t keep a block private yet. Nothing was blocked.`;
 
 export const isPrivateBlockUnsupported = (error: unknown) =>
   error instanceof MemoryApiRequestError && error.status === 409;
@@ -185,7 +186,7 @@ export function usePodModeration(action: ModerationAction) {
       setPending(row.subjectId);
       const done = await load(userId, rows);
       setPending(null);
-      if (!done) setError("Your Pod's list didn't load. Try again.");
+      if (!done) setError(t`Your Pod's list didn't load. Try again.`);
       return;
     }
     // The session this change was made in: if another account signs in meanwhile, its answer changes nothing here.
@@ -214,15 +215,15 @@ export function usePodModeration(action: ModerationAction) {
         const done = await load(userId, back);
         if (!done && stillSame()) {
           setError(action === "block"
-            ? "Blocked on your Pod, but the list didn't refresh. Try again."
-            : "Muted on your Pod, but the list didn't refresh. Try again.");
+            ? t`Blocked on your Pod, but the list didn't refresh. Try again.`
+            : t`Muted on your Pod, but the list didn't refresh. Try again.`);
         }
       }
     } catch (cause) {
       if (!stillSame()) return;
       setError(!row.on && isPrivateBlockUnsupported(cause) ? PRIVATE_BLOCK_UNSUPPORTED : action === "block"
-        ? (row.on ? "Your Pod did not unblock this account. Try again." : "Your Pod did not block this account. Try again.")
-        : (row.on ? "Your Pod did not unmute this account. Try again." : "Your Pod did not mute this account. Try again."));
+        ? (row.on ? t`Your Pod did not unblock this account. Try again.` : t`Your Pod did not block this account. Try again.`)
+        : (row.on ? t`Your Pod did not unmute this account. Try again.` : t`Your Pod did not mute this account. Try again.`));
     } finally {
       setPending(null);
       changing.current = false;

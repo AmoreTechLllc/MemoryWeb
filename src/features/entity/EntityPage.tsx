@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import type { Router } from "framework7/types";
 import { EntityFacts, EntityRows, StoryRows } from "../../components/Entities";
 import { AuthorRow } from "../../components/LinkAuthors";
@@ -19,7 +21,7 @@ const LIST = "overflow-hidden rounded-[14px] border border-rule bg-surface";
 function OpenEntity({ id }: { id: string }) {
   useKeywordFiltersVersion();
   const found = useKept(entityLoads.entity(id));
-  if (!found.value) return <Note onRetry={found.error ? found.retry : undefined}>{found.error ?? "Loading…"}</Note>;
+  if (!found.value) return <Note onRetry={found.error ? found.retry : undefined}>{found.error ?? t`Loading…`}</Note>;
   const { account } = found.value;
   const about = withAllowedIntro(found.value.about);
   const stories = shownStories(found.value.stories);
@@ -31,19 +33,19 @@ function OpenEntity({ id }: { id: string }) {
         <div className="overflow-hidden rounded-[22px] border border-rule bg-surface">
           {about.photo && <LinkPreviewImage src={about.photo.url} className={`max-h-[300px] w-full bg-white ${about.kind === "person" ? "aspect-[4/3] object-cover object-[50%_20%]" : "aspect-[16/10] object-cover"}`}/>}
           <div className="px-4 pb-3 pt-4"><EntityFacts about={about} heading={1}/></div>
-          {account && <div className="border-t border-rule bg-tint"><AuthorRow author={account} label="Their account"/></div>}
+          {account && <div className="border-t border-rule bg-tint"><AuthorRow author={account} label={t`Their account`}/></div>}
         </div>
       </section>
       {stories.length > 0 && <section className="px-4 pt-6">
-        <h2 className={`px-1 ${HEADING}`}>In the news</h2>
+        <h2 className={`px-1 ${HEADING}`}><Trans>In the news</Trans></h2>
         <div className={LIST}><StoryRows stories={stories}/></div>
       </section>}
       {others.length > 0 && <section className="px-4 pt-6">
-        <h2 className={`px-1 ${HEADING}`}>In the same stories</h2>
+        <h2 className={`px-1 ${HEADING}`}><Trans>In the same stories</Trans></h2>
         <div className={LIST}><EntityRows names={others}/></div>
       </section>}
       {tag && <section className="pt-6">
-        <h2 className={`px-5 ${HEADING}`}>Posts</h2>
+        <h2 className={`px-5 ${HEADING}`}><Trans>Posts</Trans></h2>
         <TagPosts tag={tag} words={about.name}/>
       </section>}
     </>
@@ -57,11 +59,11 @@ export default function EntityPage({ f7route }: { f7route?: Router.Route }) {
   return (
     <Screen ownHeader contentClassName="app-own-insets pb-[calc(84px+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]">
-        <button type="button" aria-label="Back" onClick={() => goBackToOpener("/search/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button>
-        <span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">In the news</span>
+        <button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/search/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button>
+        <span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2"><Trans>In the news</Trans></span>
       </header>
-      {!isEntityId(id) ? <Note>This page doesn’t exist.</Note>
-        : userId === null ? <Note>Sign in to see what people say about this.</Note>
+      {!isEntityId(id) ? <Note><Trans>This page doesn’t exist.</Trans></Note>
+        : userId === null ? <Note><Trans>Sign in to see what people say about this.</Trans></Note>
         : <OpenEntity key={`${userId} ${id}`} id={id}/>}
     </Screen>
   );

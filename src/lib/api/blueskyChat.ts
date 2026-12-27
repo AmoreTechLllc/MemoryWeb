@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useSyncExternalStore } from "react";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import { readApiSession, subscribeToSession } from "./session";
@@ -74,7 +75,7 @@ export function memberOf(raw: unknown): BlueskyMember | null {
 
 function personIn(raw: unknown): string {
   const p = raw as Json | null;
-  return str(p?.displayName) || (str(p?.handle) ? `@${str(p?.handle)}` : "Someone");
+  return str(p?.displayName) || (str(p?.handle) ? `@${str(p?.handle)}` : t`Someone`);
 }
 
 /** A group's own notice in words: who joined or left, a new name, a changed link. */
@@ -82,19 +83,19 @@ function noticeText(data: Json | null): string {
   const kind = str(data?.$type).split("#")[1] ?? "";
   const who = personIn(data?.member);
   switch (kind) {
-    case "systemMessageDataAddMember": return `${personIn(data?.addedBy)} added ${who}`;
-    case "systemMessageDataRemoveMember": return `${personIn(data?.removedBy)} removed ${who}`;
-    case "systemMessageDataMemberJoin": return `${who} joined`;
-    case "systemMessageDataMemberLeave": return `${who} left`;
-    case "systemMessageDataEditGroup": return str(data?.newName) ? `The group is now called ${str(data?.newName)}` : "The group was renamed";
-    case "systemMessageDataLockConvo": return "The group was locked";
-    case "systemMessageDataUnlockConvo": return "The group was unlocked";
-    case "systemMessageDataLockConvoPermanently": return "The group was closed";
-    case "systemMessageDataCreateJoinLink": return "An invite link was made";
-    case "systemMessageDataEditJoinLink": return "The invite link changed";
-    case "systemMessageDataEnableJoinLink": return "The invite link was turned on";
-    case "systemMessageDataDisableJoinLink": return "The invite link was turned off";
-    default: return "The group changed";
+    case "systemMessageDataAddMember": return t`${personIn(data?.addedBy)} added ${who}`;
+    case "systemMessageDataRemoveMember": return t`${personIn(data?.removedBy)} removed ${who}`;
+    case "systemMessageDataMemberJoin": return t`${who} joined`;
+    case "systemMessageDataMemberLeave": return t`${who} left`;
+    case "systemMessageDataEditGroup": return str(data?.newName) ? t`The group is now called ${str(data?.newName)}` : t`The group was renamed`;
+    case "systemMessageDataLockConvo": return t`The group was locked`;
+    case "systemMessageDataUnlockConvo": return t`The group was unlocked`;
+    case "systemMessageDataLockConvoPermanently": return t`The group was closed`;
+    case "systemMessageDataCreateJoinLink": return t`An invite link was made`;
+    case "systemMessageDataEditJoinLink": return t`The invite link changed`;
+    case "systemMessageDataEnableJoinLink": return t`The invite link was turned on`;
+    case "systemMessageDataDisableJoinLink": return t`The invite link was turned off`;
+    default: return t`The group changed`;
   }
 }
 
@@ -122,7 +123,7 @@ function groupOf(raw: unknown): BlueskyGroup | null {
   if (!str(k?.$type).endsWith("#groupConvo")) return null;
   const num = (v: unknown) => (typeof v === "number" && v >= 0 ? v : 0);
   return {
-    name: str(k?.name) || "Group chat",
+    name: str(k?.name) || t`Group chat`,
     memberCount: num(k?.memberCount),
     memberLimit: num(k?.memberLimit) || 50,
     locked: typeof k?.lockStatus === "string" && k.lockStatus !== "unlocked",
@@ -149,10 +150,10 @@ export function conversationOf(raw: unknown): BlueskyConversation | null {
 function refusal(error: unknown): string {
   if (error instanceof MemoryApiRequestError) {
     const upstream = (error.details as unknown as { upstream?: unknown } | undefined)?.upstream;
-    if (error.code === "BSKY_CHAT_REFUSED") return upstream === "MessagesDisabled" || /disabled/i.test(error.message) ? "They don't take messages on Bluesky." : error.message;
+    if (error.code === "BSKY_CHAT_REFUSED") return upstream === "MessagesDisabled" || /disabled/i.test(error.message) ? t`They don't take messages on Bluesky.` : error.message;
     return error.message;
   }
-  return "Bluesky chat isn't available right now.";
+  return t`Bluesky chat isn't available right now.`;
 }
 
 // One shared list for every screen that shows it, read again every 15 s while one is open.
@@ -247,11 +248,11 @@ export async function blueskyMessages(convoId: string): Promise<BlueskyMessage[]
 export async function blueskyConversationWith(did: string): Promise<BlueskyConversation> {
   try {
     const availability = await call<{ canChat?: unknown; convo?: unknown }>("GET", "chat.bsky.convo.getConvoAvailability", { members: [did] });
-    if (availability.canChat === false) throw new Error("They don't take messages from you on Bluesky.");
+    if (availability.canChat === false) throw new Error(t`They don't take messages from you on Bluesky.`);
     const existing = availability.convo ? conversationOf(availability.convo) : null;
     if (existing) return existing;
     const made = conversationOf((await call<{ convo?: unknown }>("GET", "chat.bsky.convo.getConvoForMembers", { members: [did] })).convo);
-    if (!made) throw new Error("Bluesky chat isn't available right now.");
+    if (!made) throw new Error(t`Bluesky chat isn't available right now.`);
     return made;
   } catch (error) {
     throw error instanceof MemoryApiRequestError ? new Error(refusal(error)) : error;
@@ -260,11 +261,11 @@ export async function blueskyConversationWith(did: string): Promise<BlueskyConve
 
 export async function sendBlueskyText(convoId: string, text: string): Promise<BlueskyMessage> {
   const body = text.trim().slice(0, MAX_TEXT);
-  if (!body) throw new Error("Write something first.");
+  if (!body) throw new Error(t`Write something first.`);
   try {
     const sent = messageOf(await call("POST", "chat.bsky.convo.sendMessage", { convoId, message: { text: body } }));
     void refreshBlueskyChat();
-    if (!sent) throw new Error("Couldn't send. Try again.");
+    if (!sent) throw new Error(t`Couldn't send. Try again.`);
     return sent;
   } catch (error) {
     throw error instanceof MemoryApiRequestError ? new Error(refusal(error)) : error;
@@ -302,17 +303,17 @@ async function guarded<T>(task: () => Promise<T>): Promise<T> {
 function groupRefusal(error: MemoryApiRequestError): string {
   const upstream = String((error.details as unknown as { upstream?: unknown } | undefined)?.upstream ?? "");
   switch (upstream) {
-    case "UserForbidsGroups": return "Someone you picked doesn't take group invites.";
-    case "NotFollowedBySender": return "Someone you picked only takes group invites from people they follow.";
-    case "NewAccountCannotCreateGroup": return "Bluesky doesn't let new accounts start groups yet.";
-    case "MemberLimitReached": return "The group is full.";
-    case "InsufficientRole": return "Only the group's owner can do that.";
-    case "ConvoLocked": return "The group is locked.";
-    case "FollowRequired": return "This group only takes people its owner follows.";
-    case "LinkDisabled": return "This invite link is turned off.";
-    case "InvalidCode": return "This invite link doesn't work.";
-    case "UserKicked": return "You were removed from this group, so you can't rejoin with the link.";
-    case "BlockedActor": case "BlockedSubject": return "You can't add someone you've blocked or who has blocked you.";
+    case "UserForbidsGroups": return t`Someone you picked doesn't take group invites.`;
+    case "NotFollowedBySender": return t`Someone you picked only takes group invites from people they follow.`;
+    case "NewAccountCannotCreateGroup": return t`Bluesky doesn't let new accounts start groups yet.`;
+    case "MemberLimitReached": return t`The group is full.`;
+    case "InsufficientRole": return t`Only the group's owner can do that.`;
+    case "ConvoLocked": return t`The group is locked.`;
+    case "FollowRequired": return t`This group only takes people its owner follows.`;
+    case "LinkDisabled": return t`This invite link is turned off.`;
+    case "InvalidCode": return t`This invite link doesn't work.`;
+    case "UserKicked": return t`You were removed from this group, so you can't rejoin with the link.`;
+    case "BlockedActor": case "BlockedSubject": return t`You can't add someone you've blocked or who has blocked you.`;
     default: return refusal(error);
   }
 }
@@ -328,10 +329,10 @@ const GROUP_NAME_MAX = 128;
 
 export async function createBlueskyGroup(name: string, members: string[]): Promise<BlueskyConversation> {
   const title = name.trim().slice(0, GROUP_NAME_MAX);
-  if (!title) throw new Error("Give the group a name.");
+  if (!title) throw new Error(t`Give the group a name.`);
   const made = await guarded(() => call<{ convo?: unknown }>("POST", "chat.bsky.group.createGroup", { name: title, members }));
   const convo = conversationOf(made.convo);
-  if (!convo) throw new Error("Bluesky chat isn't available right now.");
+  if (!convo) throw new Error(t`Bluesky chat isn't available right now.`);
   await refreshBlueskyChat();
   return convo;
 }
@@ -364,7 +365,7 @@ export const removeBlueskyMember = (convoId: string, member: string) =>
 
 export const renameBlueskyGroup = (convoId: string, name: string) => {
   const title = name.trim().slice(0, GROUP_NAME_MAX);
-  if (!title) return Promise.reject(new Error("Give the group a name."));
+  if (!title) return Promise.reject(new Error(t`Give the group a name.`));
   return guarded(async () => changed(await call<{ convo?: unknown }>("POST", "chat.bsky.group.editGroup", { convoId, name: title })));
 };
 
@@ -418,7 +419,7 @@ export async function blueskyJoinPreview(code: string): Promise<BlueskyJoinPrevi
       status: "ok",
       code,
       convoId: str(p?.convoId),
-      name: str(p?.name) || "Group chat",
+      name: str(p?.name) || t`Group chat`,
       owner: memberOf(p?.owner),
       memberCount: typeof p?.memberCount === "number" ? p.memberCount : 0,
       memberLimit: typeof p?.memberLimit === "number" ? p.memberLimit : 50,

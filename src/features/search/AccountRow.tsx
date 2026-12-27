@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import FollowButton from "../../components/FollowButton";
 import Avatar from "../../components/ui/Avatar";
@@ -39,12 +41,12 @@ export default function AccountRow({ account, line, follows = true, tile = false
           <span className="block truncate text-[14.5px] font-bold">{name}</span>
           {handle && <span className="block truncate font-mono text-[11px] text-accent">{handle}</span>}
           {failed
-            ? <span role="alert" className="block text-[12.5px] text-danger">That didn’t go through. Try again.</span>
+            ? <span role="alert" className="block text-[12.5px] text-danger"><Trans>That didn’t go through. Try again.</Trans></span>
             : line && <span className="block truncate text-[12.5px] text-ink2">{line}</span>}
         </span>
       </button>
       {follows && (account.group
-        ? <button type="button" aria-label={`${state.requested ? "Cancel request to join" : state.following ? "Leave" : "Join"} ${name}`} aria-pressed={joined} disabled={busy} onClick={() => void press()} className={`min-h-[34px] flex-none rounded-full border px-3.5 text-[13px] font-semibold disabled:opacity-60 ${joined ? "border-rule bg-surface text-ink2" : "border-ink bg-ink text-bg"}`}>{state.requested ? "Requested" : state.following ? "Joined" : "Join"}</button>
+        ? <button type="button" aria-label={state.requested ? t`Cancel request to join ${name}` : state.following ? t`Leave ${name}` : t`Join ${name}`} aria-pressed={joined} disabled={busy} onClick={() => void press()} className={`min-h-[34px] flex-none rounded-full border px-3.5 text-[13px] font-semibold disabled:opacity-60 ${joined ? "border-rule bg-surface text-ink2" : "border-ink bg-ink text-bg"}`}>{state.requested ? t`Requested` : state.following ? t`Joined` : t`Join`}</button>
         : <FollowButton name={name} state={state} busy={busy} onPress={() => void press()}/>)}
     </div>
   );

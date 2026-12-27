@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import TintedPart from "../../components/TintedPart";
@@ -35,7 +37,7 @@ const SWIPE_PX = 60;
 function Heart({ post }: { post: Post }) {
   const { liked, toggleLike } = useEngagement(post);
   return (
-    <button type="button" aria-label={`Like the post by ${post.author.name}`} aria-pressed={liked} onClick={toggleLike} className={`grid h-11 w-11 flex-none place-items-center rounded-full ${liked ? "text-[#c8412a]" : "text-ink"}`}>
+    <button type="button" aria-label={t`Like the post by ${post.author.name}`} aria-pressed={liked} onClick={toggleLike} className={`grid h-11 w-11 flex-none place-items-center rounded-full ${liked ? "text-[#c8412a]" : "text-ink"}`}>
       <Icon name="hand-heart" size={19} filled={liked}/>
     </button>
   );
@@ -90,7 +92,7 @@ export default function StoryCards({ cards, onAll }: { cards: StoryCard[]; onAll
 
   return (
     <div ref={area} onTouchStart={begin} onTouchEnd={end} onTouchCancel={() => { drag.current = null; }} className="flex min-h-0 flex-1 flex-col">
-      {cards.length > 1 && <div role="group" aria-label="Cards" className="flex h-[30px] flex-none items-center gap-1 px-4">
+      {cards.length > 1 && <div role="group" aria-label={t`Cards`} className="flex h-[30px] flex-none items-center gap-1 px-4">
         {cards.map(({ key, icon, label }, index) => (
           <button key={key} type="button" aria-label={label} aria-current={index === place || undefined} onClick={() => show(index)} className={`relative flex h-full items-center after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] ${index === place ? "flex-none" : "min-w-0 flex-1"}`}>
             {index === place
@@ -125,9 +127,9 @@ export default function StoryCards({ cards, onAll }: { cards: StoryCard[]; onAll
             <span className="block truncate text-[12px] text-ink2">{card.source.detail}</span>
           </span>
           {card.post && <Heart post={card.post}/>}
-          {card.share && <button type="button" aria-label={`Share: ${card.source.title}`} onClick={() => void shareLink(card.share!, card.source.title)} className="grid h-11 w-11 flex-none place-items-center rounded-full"><Icon name="export" size={19}/></button>}
+          {card.share && <button type="button" aria-label={t`Share: ${card.source.title}`} onClick={() => void shareLink(card.share!, card.source.title)} className="grid h-11 w-11 flex-none place-items-center rounded-full"><Icon name="export" size={19}/></button>}
         </div>
-        <button type="button" onClick={onAll} className="flex h-[30px] w-full items-center justify-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.05em] text-ink2"><Icon name="caret-down" size={10} className="rotate-180"/>Swipe up for all results</button>
+        <button type="button" onClick={onAll} className="flex h-[30px] w-full items-center justify-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.05em] text-ink2"><Icon name="caret-down" size={10} className="rotate-180"/><Trans>Swipe up for all results</Trans></button>
       </footer>
     </div>
   );

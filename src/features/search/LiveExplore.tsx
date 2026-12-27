@@ -1,3 +1,5 @@
+import { plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import TintedPart from "../../components/TintedPart";
@@ -24,6 +26,8 @@ import { personLine } from "./found";
 import Results, { LIST } from "./Results";
 import { PartHeading } from "./SearchField";
 import TrendingLinkRow from "./TrendingLinks";
+import { peopleCount, postCount } from "../../lib/i18n/counts";
+import { compact } from "../../lib/i18n/format";
 
 const TYPING_PAUSE_MS = 350;
 const INSET_LIST = `mx-4 ${LIST}`;
@@ -31,19 +35,19 @@ const INSET_LIST = `mx-4 ${LIST}`;
 const NO_FEEDS = { key: "no-feeds", load: async (): Promise<CustomFeed[]> => [] };
 const NO_POSTS = { key: "no-posts", load: async (): Promise<FeedPage> => ({ posts: [], nextCursor: null }) };
 
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
+const peopleToday = (many: number) => plural(many, { one: `${compact.format(many)} person today`, other: `${compact.format(many)} people today` });
 
 function trendDetail(trend: ExploreTrend) {
-  const where = trend.source === "bluesky" ? "Trending on Bluesky"
-    : trend.networks.length === 2 ? "Fediverse and Bluesky" : trend.networks[0] === "at" ? "Bluesky" : "Fediverse";
-  const people = trend.source === "bluesky" || trend.people === null ? null : `${compact.format(trend.people)} ${trend.people === 1 ? "person" : "people"} today`;
+  const where = trend.source === "bluesky" ? t`Trending on Bluesky`
+    : trend.networks.length === 2 ? t`Fediverse and Bluesky` : trend.networks[0] === "at" ? "Bluesky" : t`Fediverse`;
+  const people = trend.source === "bluesky" || trend.people === null ? null : peopleToday(trend.people);
   return [trend.category && EXPLORE_CATEGORIES[trend.category], people, where].filter(Boolean).join(" · ");
 }
 
 function CategoryChips({ picked, onPick }: { picked: ExploreCategory | null; onPick: (category: ExploreCategory | null) => void }) {
-  const options: [ExploreCategory | null, string][] = [[null, "All"], ...(Object.entries(EXPLORE_CATEGORIES) as [ExploreCategory, string][])];
+  const options: [ExploreCategory | null, string][] = [[null, t`All`], ...(Object.entries(EXPLORE_CATEGORIES) as [ExploreCategory, string][])];
   return (
-    <div role="group" aria-label="Category" className="no-scrollbar mb-4 flex gap-2 overflow-x-auto px-4">
+    <div role="group" aria-label={t`Category`} className="no-scrollbar mb-4 flex gap-2 overflow-x-auto px-4">
       {options.map(([id, label]) => (
         <button key={label} type="button" aria-pressed={picked === id} onClick={() => onPick(id)} className={`min-h-[36px] flex-none whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold ${picked === id ? "border-ink bg-ink text-bg" : "border-rule bg-surface text-ink"}`}>{label}</button>
       ))}
@@ -60,13 +64,13 @@ function TrendingLinks({ category }: { category: ExploreCategory | null }) {
   const links = (found.value ?? []).filter((link) => !matchedKeywordFilter({ text: "", linkCard: cardOfTrend(link) }, "Discover"));
   return (
     <section className="pt-7">
-      <PartHeading>Trending links.</PartHeading>
+      <PartHeading>{t`Trending links.`}</PartHeading>
       <div className={INSET_LIST}>
         {links.length > 0 ? links.slice(0, all ? undefined : FIRST_LINKS).map((link) => <TrendingLinkRow key={link.url} link={link}/>)
           : found.error ? <Note onRetry={found.retry}>{found.error}</Note>
-          : <Note>{found.value ? "No links are trending right now." : "Loading links…"}</Note>}
+          : <Note>{found.value ? t`No links are trending right now.` : t`Loading links…`}</Note>}
       </div>
-      {!all && links.length > FIRST_LINKS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more</button></div>}
+      {!all && links.length > FIRST_LINKS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more</Trans></button></div>}
     </section>
   );
 }
@@ -78,7 +82,7 @@ const TOLD_TAGS = 6;
 
 function YourTag({ tag, told }: { tag: string; told: boolean }) {
   return (
-    <button type="button" aria-label={`Open #${tag}`} onPointerDown={() => prefetchKept([exploreLoads.tag(tag)])} onClick={() => openTag(tag)} className={YOURS}>
+    <button type="button" aria-label={t`Open #${tag}`} onPointerDown={() => prefetchKept([exploreLoads.tag(tag)])} onClick={() => openTag(tag)} className={YOURS}>
       {told ? <ToldTag tag={tag}/> : <><span className={PICTURE}><Icon name="hash" size={17}/></span><span className="min-w-0 truncate text-[14px] font-bold">#{tag}</span></>}
     </button>
   );
@@ -89,7 +93,7 @@ function ToldTag({ tag }: { tag: string }) {
   const today = useKept(exploreLoads.tagActivity(tag)).value?.today ?? 0;
   return <>
     <span className={PICTURE}><Icon name="hash" size={17}/>{picture && <LinkPreviewImage src={picture.src} className="absolute inset-0 h-full w-full object-cover"/>}</span>
-    <span className="min-w-0"><span className="block truncate text-[14px] font-bold">#{tag}</span>{today > 0 && <span className="block truncate font-mono text-[11px] text-accent">{compact.format(today)} today</span>}</span>
+    <span className="min-w-0"><span className="block truncate text-[14px] font-bold">#{tag}</span>{today > 0 && <span className="block truncate font-mono text-[11px] text-accent"><Trans>{compact.format(today)} today</Trans></span>}</span>
   </>;
 }
 
@@ -101,13 +105,13 @@ function Yours() {
   if (tags.length === 0 && feeds.length === 0) return null;
   return (
     <section className="pb-5 pt-1">
-      <PartHeading aside={feeds.length === 0 ? "Tags you follow" : tags.length === 0 ? "Feeds you follow" : "Tags and feeds you follow"}>Yours.</PartHeading>
+      <PartHeading aside={feeds.length === 0 ? t`Tags you follow` : tags.length === 0 ? t`Feeds you follow` : t`Tags and feeds you follow`}>{t`Yours.`}</PartHeading>
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-4">
         {tags.map((tag, index) => <YourTag key={tag} tag={tag} told={index < TOLD_TAGS}/>)}
         {feeds.map((feed) => (
-          <button key={feed.uri} type="button" aria-label={`Open the feed ${feed.name}`} onPointerDown={() => prefetchKept([feedLoads.posts(feed.uri, false)])} onClick={() => go(feedPath(feed.uri))} className={YOURS}>
+          <button key={feed.uri} type="button" aria-label={t`Open the feed ${feed.name}`} onPointerDown={() => prefetchKept([feedLoads.posts(feed.uri, false)])} onClick={() => go(feedPath(feed.uri))} className={YOURS}>
             <FeedPicture feed={feed} iconSize={17} className="h-10 w-10 flex-none rounded-[12px]"/>
-            <span className="min-w-0"><span className="block truncate text-[14px] font-bold">{feed.name}</span><span className="block truncate font-mono text-[11px] text-ink2">Feed</span></span>
+            <span className="min-w-0"><span className="block truncate text-[14px] font-bold">{feed.name}</span><span className="block truncate font-mono text-[11px] text-ink2"><Trans>Feed</Trans></span></span>
           </button>
         ))}
       </div>
@@ -125,16 +129,16 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
     .filter(({ filter }) => filter?.action !== "drop");
   return (
     <section className="pt-7">
-      <PartHeading>Popular posts.</PartHeading>
+      <PartHeading>{t`Popular posts.`}</PartHeading>
       {posts.length > 0
         ? <PostList>{posts.slice(0, all ? undefined : FIRST_POPULAR).map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => openPost(post)}/>)}</PostList>
-        : <div className="px-4"><div className={LIST}>{popular.error ? <Note onRetry={popular.retry}>{popular.error}</Note> : <Note>{popular.value ? "No popular posts here yet." : "Loading popular posts…"}</Note>}</div></div>}
-      {!all && posts.length > FIRST_POPULAR && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more</button></div>}
+        : <div className="px-4"><div className={LIST}>{popular.error ? <Note onRetry={popular.retry}>{popular.error}</Note> : <Note>{popular.value ? t`No popular posts here yet.` : t`Loading popular posts…`}</Note>}</div></div>}
+      {!all && posts.length > FIRST_POPULAR && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more</Trans></button></div>}
     </section>
   );
 }
 
-const NETWORKS = { ap: ["Fediverse", "bg-[#6364ff]"], at: ["Bluesky", "bg-[#1185fe]"] } as const;
+const NETWORKS = { ap: [t`Fediverse`, "bg-[#6364ff]"], at: ["Bluesky", "bg-[#1185fe]"] } as const;
 /** The cards shown before "Show more". */
 const FIRST_TRENDS = 5;
 
@@ -147,13 +151,13 @@ function TrendCard({ trend, onQuery }: { trend: ExploreTrend; onQuery: (query: s
   const picture = first?.src ?? news?.stories.find(({ image }) => image)?.image ?? news?.about?.photo?.url ?? null;
   const line = news?.stories[0]?.title ?? news?.about?.description ?? (trend.category && EXPLORE_CATEGORIES[trend.category]);
   // Bluesky's own list doesn't say how many people that is.
-  const many = trend.source === "bluesky" ? "Trending on Bluesky" : posts !== null ? `${compact.format(posts)} ${posts === 1 ? "post" : "posts"}` : people !== null ? `${compact.format(people)} ${people === 1 ? "person" : "people"} today` : null;
+  const many = trend.source === "bluesky" ? t`Trending on Bluesky` : posts !== null ? postCount(posts, compact.format(posts)) : people !== null ? peopleToday(people) : null;
   return (
     <button type="button" onClick={() => (tag ? openTrend(name, tag) : onQuery(name))} className="flex w-full flex-col overflow-hidden rounded-[34px] border border-hair bg-surface text-left">
       <span className="relative grid h-[150px] w-full flex-none place-items-center bg-chip text-ink/20">
         <Icon name="hash" size={56}/>
         {picture && <LinkPreviewImage src={picture} className="absolute inset-0 h-full w-full object-cover"/>}
-        {pace && <span className={`absolute left-3.5 top-3 rounded-full px-2 py-[3px] font-mono text-[10.5px] uppercase tracking-[0.05em] text-white ${pace === "hot" ? "bg-[#9a4a2c]" : "bg-[#16150f]"}`}>{pace}</span>}
+        {pace && <span className={`absolute left-3.5 top-3 rounded-full px-2 py-[3px] font-mono text-[10.5px] uppercase tracking-[0.05em] text-white ${pace === "hot" ? "bg-[#9a4a2c]" : "bg-[#16150f]"}`}>{pace === "hot" ? t({ message: "Hot", comment: "A trend that many more people than usual use" }) : t({ message: "New", comment: "A trend that hardly anyone used before" })}</span>}
       </span>
       <TintedPart as="span" picture={picture} className="w-full flex-1">
         <span className="relative block px-4.5 pb-4 pt-3">
@@ -174,7 +178,7 @@ function TagRow({ trend, onQuery }: { trend: ExploreTrend; onQuery: (query: stri
   return (
     <button type="button" onPointerDown={() => trend.tag && prefetchKept([exploreLoads.tag(trend.tag), entityLoads.trend(trend.name)])} onClick={() => (trend.tag ? openTrend(trend.name, trend.tag) : onQuery(trend.name))} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
       <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block text-[13px] leading-[1.35] text-ink2">{trendDetail(trend)}</span></span>
-      {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{compact.format(trend.posts)} {trend.posts === 1 ? "post" : "posts"}</span>}
+      {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{postCount(trend.posts, compact.format(trend.posts))}</span>}
     </button>
   );
 }
@@ -203,38 +207,38 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
       <Yours/>
       <CategoryChips picked={category} onPick={(next) => { setCategory(next); setAll(false); }}/>
       <section>
-        <PartHeading aside="Across your networks">Trending.</PartHeading>
+        <PartHeading aside={t`Across your networks`}>{t`Trending.`}</PartHeading>
         {trends.value?.length
           ? <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 px-3.5">{trends.value.slice(0, all ? undefined : FIRST_TRENDS).map((trend) => <TrendCard key={`${trend.source}:${trend.name}`} trend={trend} onQuery={onQuery}/>)}</div>
-          : <div className="px-4"><div className={LIST}><Note onRetry={trends.error ? trends.retry : undefined}>{trends.error ?? (!trends.value ? "Loading trends…" : category ? `Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : "Nothing is trending yet.")}</Note></div></div>}
-        {!all && (trends.value?.length ?? 0) > FIRST_TRENDS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more</button></div>}
+          : <div className="px-4"><div className={LIST}><Note onRetry={trends.error ? trends.retry : undefined}>{trends.error ?? (!trends.value ? t`Loading trends…` : category ? t`Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : t`Nothing is trending yet.`)}</Note></div></div>}
+        {!all && (trends.value?.length ?? 0) > FIRST_TRENDS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more</Trans></button></div>}
       </section>
       {(tags.error || busy === null || busy.length > 0) && <section className="pt-7">
-        <PartHeading>Popular hashtags.</PartHeading>
+        <PartHeading>{t`Popular hashtags.`}</PartHeading>
         <div className={INSET_LIST}>
           {tags.error ? <Note onRetry={tags.retry}>{tags.error}</Note>
-            : !busy ? <Note>Loading hashtags…</Note>
+            : !busy ? <Note><Trans>Loading hashtags…</Trans></Note>
             : busy.map((trend) => <TagRow key={trend.name} trend={trend} onQuery={onQuery}/>)}
         </div>
       </section>}
       <TrendingLinks key={`links-${category ?? "all"}`} category={category}/>
       <PopularPosts key={category ?? "all"} category={category}/>
       <section className="pt-7">
-        <PartHeading>Suggested for you.</PartHeading>
+        <PartHeading>{t`Suggested for you.`}</PartHeading>
         <div className={INSET_LIST}>
           {people.error ? <Note onRetry={people.retry}>{people.error}</Note>
-            : !people.value ? <Note>Finding people…</Note>
+            : !people.value ? <Note><Trans>Finding people…</Trans></Note>
             : people.value.length ? people.value.map((person) => <AccountRow key={person.id} account={person} line={personLine(person)}/>)
-            : <Note>No suggestions right now.</Note>}
+            : <Note><Trans>No suggestions right now.</Trans></Note>}
         </div>
       </section>
       {packs.value && packs.value.length > 0 && <section className="pt-7">
-        <PartHeading aside={<button type="button" onClick={() => go("/starter-packs/")} className="flex-none text-[13px] font-semibold text-accent">See all</button>}>Starter packs.</PartHeading>
+        <PartHeading aside={<button type="button" onClick={() => go("/starter-packs/")} className="flex-none text-[13px] font-semibold text-accent"><Trans>See all</Trans></button>}>{t`Starter packs.`}</PartHeading>
         <div className={INSET_LIST}>
           {packs.value.slice(0, 4).map((pack) => (
             <button key={pack.uri} type="button" onClick={() => go(packPath(pack.uri))} className="flex min-h-[58px] w-full items-center gap-3 border-b border-hair px-3.5 text-left last:border-0">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-chip text-ink2"><Icon name="users-three" size={18}/></span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{pack.name}</span><span className="block truncate text-[12px] text-ink2">{[pack.members === null ? null : `${pack.members} people`, pack.curatorHandle && `by ${pack.curatorHandle}`].filter(Boolean).join(" · ")}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{pack.name}</span><span className="block truncate text-[12px] text-ink2">{[pack.members === null ? null : peopleCount(pack.members), pack.curatorHandle && t`by ${pack.curatorHandle}`].filter(Boolean).join(" · ")}</span></span>
             </button>
           ))}
         </div>
@@ -263,8 +267,8 @@ export default function LiveExplore({ query, onQuery }: { query: string; onQuery
   }, [typed]);
 
   if (!typed) return <Browse onQuery={open}/>;
-  if (typed.length < 2 || typed === "#") return <div className="px-1.5"><Note>Type at least two characters.</Note></div>;
-  if (settled !== typed) return <div className="px-1.5"><Note>Searching…</Note></div>;
+  if (typed.length < 2 || typed === "#") return <div className="px-1.5"><Note><Trans>Type at least two characters.</Trans></Note></div>;
+  if (settled !== typed) return <div className="px-1.5"><Note><Trans>Searching…</Trans></Note></div>;
   // "nfl" and "#nfl" are one search; capitals stay, because they show where the words of "FinalFantasy" are.
   const words = typed.replace(/^#/, "").trim();
   return <Results key={words} query={words}/>;

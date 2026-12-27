@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { f7 } from "framework7-react";
@@ -94,13 +96,13 @@ export default function QuickSheet({ label, open, onClose, children }: Props) {
           <div aria-hidden="true" className="quick-look-grab grid h-[22px] place-items-center"><span className="h-[5px] w-9 rounded-full bg-ink2 opacity-45" /></div>
           <div className="flex items-center justify-between">
             <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">{label}</span>
-            <button type="button" aria-label="Close" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={15} /></button>
+            <button type="button" aria-label={t`Close`} onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={15} /></button>
           </div>
         </header>
         {/* page-content: lists in it look for the element that scrolls them by that name. */}
         <div className="page-content quick-look-body min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-hair">{children}</div>
         <footer className="flex flex-none gap-2 border-t border-hair px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
-          <button type="button" onClick={onClose} className="min-h-11 flex-1 rounded-full border border-rule text-[13px] font-semibold">Close</button>
+          <button type="button" onClick={onClose} className="min-h-11 flex-1 rounded-full border border-rule text-[13px] font-semibold"><Trans>Close</Trans></button>
           {open}
         </footer>
       </section>

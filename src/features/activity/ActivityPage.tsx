@@ -1,3 +1,5 @@
+import { plural, t } from "@lingui/core/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import FollowButton from "../../components/FollowButton";
@@ -22,6 +24,8 @@ import { answeredBy } from "../../lib/api/feed";
 import ReplyTo from "../../components/ReplyTo";
 import { foldedNames, placeReplyTo } from "../../lib/replyContext";
 import { notificationFilterOf } from "../../lib/keywordFilters";
+import { formatLocale } from "../../lib/i18n/format";
+import { named } from "../../lib/i18n/named";
 
 type Section = "Today" | "This week" | "Earlier";
 type Person = { id?: string; name: string; handle: string | null; src?: string };
@@ -77,15 +81,16 @@ const activityItems: SampleItem[] = [
   { id: "a9", section: "This week", kind: "follow", people: ["Ines Whitlock"], when: "Sat", via: { type: "Collection", name: "Kent Shoreline Photographers", by: "Leticia Gonzales" } },
 ];
 
-const activityCopy: Record<ActivityKind, string> = {
-  react: "reacted to your post",
-  reply: "replied to your post",
-  follow: "followed you",
-  accepted: "accepted your follow request",
-  quote: "quoted your post",
-  repost: "reposted your post",
-  mention: "mentioned you",
-  post: "posted",
+/** What they did, after the name or names; `n` is how many people did it. */
+const activityCopy: Record<ActivityKind, (n: number) => string> = {
+  react: (n) => plural(n, { one: "reacted to your post", other: "reacted to your post" }),
+  reply: (n) => plural(n, { one: "replied to your post", other: "replied to your post" }),
+  follow: (n) => plural(n, { one: "followed you", other: "followed you" }),
+  accepted: (n) => plural(n, { one: "accepted your follow request", other: "accepted your follow request" }),
+  quote: (n) => plural(n, { one: "quoted your post", other: "quoted your post" }),
+  repost: (n) => plural(n, { one: "reposted your post", other: "reposted your post" }),
+  mention: (n) => plural(n, { one: "mentioned you", other: "mentioned you" }),
+  post: (n) => plural(n, { one: "posted", other: "posted" }),
 };
 
 const activityIcon: Record<ActivityKind, string> = {
@@ -122,10 +127,10 @@ function sectionOf(at: Date, now: Date): Section {
 
 function whenOf(at: Date, now: Date): string {
   const minutes = Math.max(0, Math.round((now.getTime() - at.getTime()) / 60000));
-  if (minutes < 60) return `${Math.max(1, minutes)} min`;
-  if (minutes < 24 * 60) return `${Math.round(minutes / 60)} hr`;
-  if (now.getTime() - at.getTime() < 7 * DAY_MS) return at.toLocaleDateString(undefined, { weekday: "short" });
-  return at.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  if (minutes < 60) return t`${Math.max(1, minutes)} min`;
+  if (minutes < 24 * 60) return t`${Math.round(minutes / 60)} hr`;
+  if (now.getTime() - at.getTime() < 7 * DAY_MS) return at.toLocaleDateString(formatLocale(), { weekday: "short" });
+  return at.toLocaleDateString(formatLocale(), { month: "short", day: "numeric" });
 }
 
 function openThread(uri: string | null | undefined) {
@@ -135,7 +140,7 @@ function openThread(uri: string | null | undefined) {
 /** Someone's name and handle; never their DID, which is an address and names nobody. */
 function shownAs({ name, handle }: { name: string; handle: string | null }) {
   const shown = handle && !/^@?did:/.test(handle) ? handle : null;
-  return { name: name && !name.startsWith("did:") ? name : shown?.replace(/^@/, "") || "Bluesky account", handle: shown };
+  return { name: name && !name.startsWith("did:") ? name : shown?.replace(/^@/, "") || t`Bluesky account`, handle: shown };
 }
 
 const isLoneFollower = (row: ActivityRow) => row.kind === "follow" && row.people.length === 1 && row.total === 1;
@@ -331,7 +336,7 @@ function LiveFollowButton({ id, name, back }: { id: string | undefined; name: st
       await toggleFollow({ id }, state);
       markFeedsStale();
     } catch (error) {
-      toast(error instanceof MemoryApiRequestError && error.message ? error.message : state.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
+      toast(error instanceof MemoryApiRequestError && error.message ? error.message : state.following ? t`Couldn’t unfollow. Try again.` : t`Couldn’t follow. Try again.`);
     } finally {
       setBusy(false);
     }
@@ -428,25 +433,25 @@ export default function ActivityPage() {
       onReachEnd={() => { if (live) loadMore(); }}
     >
       <header className="flex items-center justify-between gap-3 px-5 pb-3 pt-[calc(env(safe-area-inset-top)+6px)]">
-        <button type="button" aria-label="Open menu" onClick={openDrawer} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="sidebar-simple" size={17}/></button>
-        <h1 className="font-serif text-[28px] font-semibold tracking-[-0.02em]">Activity.</h1>
-        <button type="button" onClick={markAllRead} className="rounded-full border border-rule bg-surface px-3.5 py-2 text-[12px] font-semibold text-ink">Mark all read</button>
+        <button type="button" aria-label={t`Open menu`} onClick={openDrawer} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="sidebar-simple" size={17}/></button>
+        <h1 className="font-serif text-[28px] font-semibold tracking-[-0.02em]"><Trans>Activity.</Trans></h1>
+        <button type="button" onClick={markAllRead} className="rounded-full border border-rule bg-surface px-3.5 py-2 text-[12px] font-semibold text-ink"><Trans>Mark all read</Trans></button>
       </header>
 
       {!live && requestsEnabled && pendingRequests > 0 && <button type="button" onClick={() => go("/requests/")} className="flex w-full items-center gap-3 border-y border-rule bg-surface px-5 py-3 text-left transition-colors active:bg-chip">
         <span className="flex shrink-0 pl-2">{followRequests.filter((request) => !requestStates[request.id]).slice(0, 3).map((request, index) => <span key={request.id} className={`relative rounded-full border-2 border-surface ${index ? "-ml-2" : ""}`} style={{ zIndex: 3 - index }}><Avatar name={request.name} src={designAvatar(request.name)} size={30}/></span>)}</span>
-        <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">Follow requests</span><span className="block truncate text-[13px] text-ink2">{pendingRequests} {pendingRequests === 1 ? "person wants" : "people want"} to follow you{followRequests.some((request) => request.alreadyFollowing && !requestStates[request.id]) ? " · 1 you follow" : ""}</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold"><Trans>Follow requests</Trans></span><span className="block truncate text-[13px] text-ink2"><Plural value={pendingRequests} one="# person wants to follow you" other="# people want to follow you"/>{followRequests.some((request) => request.alreadyFollowing && !requestStates[request.id]) ? t` · 1 you follow` : ""}</span></span>
         <Icon name="caret-right" size={16} className="shrink-0 text-ink2"/>
       </button>}
 
-      {liveStatus === "loading" && <p className="px-5 py-10 text-center text-sm text-ink2">Loading activity…</p>}
-      {liveStatus === "signed-out" && <Notice icon="lock-key" title="You're signed out" detail="Your session ended. Sign in again to see your activity." action={{ label: "Sign in", onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />}
-      {liveStatus === "unavailable" && <Notice icon="bell-slash" title="No activity list yet" detail="Your Pod provider doesn't keep a notification list yet." />}
-      {liveStatus === "error" && <Notice icon="warning" title="Can't load your activity" detail={state.error ?? "Something went wrong."} action={{ label: "Try again", onClick: () => refresh() }} />}
-      {live && state.status === "ready" && visibleRows.length === 0 && <Notice icon="bell" title="Nothing yet" detail="Likes, replies, follows and mentions from the fediverse and Bluesky show up here." />}
+      {liveStatus === "loading" && <p className="px-5 py-10 text-center text-sm text-ink2"><Trans>Loading activity…</Trans></p>}
+      {liveStatus === "signed-out" && <Notice icon="lock-key" title={t`You're signed out`} detail={t`Your session ended. Sign in again to see your activity.`} action={{ label: t`Sign in`, onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />}
+      {liveStatus === "unavailable" && <Notice icon="bell-slash" title={t`No activity list yet`} detail={t`Your Pod provider doesn't keep a notification list yet.`} />}
+      {liveStatus === "error" && <Notice icon="warning" title={t`Can't load your activity`} detail={state.error ?? t`Something went wrong.`} action={{ label: t`Try again`, onClick: () => refresh() }} />}
+      {live && state.status === "ready" && visibleRows.length === 0 && <Notice icon="bell" title={t`Nothing yet`} detail={t`Likes, replies, follows and mentions from the fediverse and Bluesky show up here.`} />}
 
       {sections.map((section) => <section key={section}>
-        <h2 className="border-b border-rule px-5 pb-2 pt-4 font-mono text-[11px] uppercase tracking-wider text-ink2">{section}</h2>
+        <h2 className="border-b border-rule px-5 pb-2 pt-4 font-mono text-[11px] uppercase tracking-wider text-ink2">{named(section)}</h2>
         <div>
           {visibleRows.filter((row) => row.section === section).map((row) => {
             const grouped = row.kind === "react" || row.kind === "repost" || row.kind === "follow";
@@ -462,8 +467,8 @@ export default function ActivityPage() {
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1.75">
                 {grouped && <div className="flex items-center">
-                  {row.people.slice(0, 5).map((person, index) => <button key={`${person.name}-${index}`} type="button" aria-label={`Open ${person.name}`} onClick={(event) => { event.stopPropagation(); go(live && person.id ? personPath(person.id) : "/profile/"); }} data-look={live && person.id ? lookData({ kind: "person", id: person.id }) : undefined} className={`relative h-7.5 w-7.5 shrink-0 overflow-hidden rounded-full border-2 border-surface ${index ? "-ml-1.75" : ""}`}><Avatar name={person.name} src={person.src} size={30}/></button>)}
-                  {row.people.length > 1 && <button type="button" aria-label={isExpanded ? "Hide people" : `Show all ${total} people`} aria-expanded={isExpanded} onClick={(event) => { event.stopPropagation(); setExpanded((current) => isExpanded ? current.filter((id) => id !== row.id) : [...current, row.id]); }} className="ml-1 flex h-11 min-w-11 items-center gap-1 text-ink2"><Icon name={isExpanded ? "arrow-up" : "caret-down"} size={15}/>{total > 5 && !isExpanded && <span className="font-mono text-xs">+{total - 5}</span>}</button>}
+                  {row.people.slice(0, 5).map((person, index) => <button key={`${person.name}-${index}`} type="button" aria-label={t`Open ${person.name}`} onClick={(event) => { event.stopPropagation(); go(live && person.id ? personPath(person.id) : "/profile/"); }} data-look={live && person.id ? lookData({ kind: "person", id: person.id }) : undefined} className={`relative h-7.5 w-7.5 shrink-0 overflow-hidden rounded-full border-2 border-surface ${index ? "-ml-1.75" : ""}`}><Avatar name={person.name} src={person.src} size={30}/></button>)}
+                  {row.people.length > 1 && <button type="button" aria-label={isExpanded ? t`Hide people` : t`Show all ${total} people`} aria-expanded={isExpanded} onClick={(event) => { event.stopPropagation(); setExpanded((current) => isExpanded ? current.filter((id) => id !== row.id) : [...current, row.id]); }} className="ml-1 flex h-11 min-w-11 items-center gap-1 text-ink2"><Icon name={isExpanded ? "arrow-up" : "caret-down"} size={15}/>{total > 5 && !isExpanded && <span className="font-mono text-xs">+{total - 5}</span>}</button>}
                 </div>}
 
                 {isExpanded && grouped && <div className="-mt-1 mb-1 flex flex-col">
@@ -475,9 +480,9 @@ export default function ActivityPage() {
                   </div>)}
                 </div>}
 
-                <p className="text-[13.5px] leading-[1.4] text-ink"><strong className="font-bold">{row.people[0].name}</strong>{live && row.people.length === 1 && row.people[0].handle && row.people[0].handle.replace(/^@/, "") !== row.people[0].name && <span className="break-all font-mono text-[11px] text-ink2"> {row.people[0].handle}</span>}{grouped && others > 0 ? ` and ${others} ${others === 1 ? "other" : "others"} ` : " "}{activityCopy[row.kind]} <span className="whitespace-nowrap font-mono text-[11px] text-ink2">· {row.when}</span></p>
-                {row.via && <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] leading-[1.4] text-ink2"><span>via {row.via.type}</span><button type="button" onClick={(event) => { event.stopPropagation(); go(row.via?.type === "Starter Pack" ? "/starter-packs/" : "/lists/"); }} className="flex min-h-11 items-center gap-1 font-semibold text-ink"><Icon name={row.via.type === "Starter Pack" ? "users-three" : "list-bullets"} size={14} className="text-accent"/>{row.via.name}</button></div>}
-                {hidden && <button type="button" onClick={(event) => { event.stopPropagation(); setRevealed((current) => [...current, revealKey(row)]); }} className="flex min-h-11 items-center gap-1.5 self-start text-[12.5px] font-semibold text-ink2"><Icon name="warning" size={14}/>Filtered: {row.warning} · Show</button>}
+                <p className="text-[13.5px] leading-[1.4] text-ink"><strong className="font-bold">{row.people[0].name}</strong>{live && row.people.length === 1 && row.people[0].handle && row.people[0].handle.replace(/^@/, "") !== row.people[0].name && <span className="break-all font-mono text-[11px] text-ink2"> {row.people[0].handle}</span>}{grouped && others > 0 ? ` ${plural(others, { one: "and # other", other: "and # others" })} ` : " "}{activityCopy[row.kind](grouped && others > 0 ? others + 1 : 1)} <span className="whitespace-nowrap font-mono text-[11px] text-ink2">· {row.when}</span></p>
+                {row.via && <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] leading-[1.4] text-ink2"><span><Trans>via {named(row.via.type)}</Trans></span><button type="button" onClick={(event) => { event.stopPropagation(); go(row.via?.type === "Starter Pack" ? "/starter-packs/" : "/lists/"); }} className="flex min-h-11 items-center gap-1 font-semibold text-ink"><Icon name={row.via.type === "Starter Pack" ? "users-three" : "list-bullets"} size={14} className="text-accent"/>{row.via.name}</button></div>}
+                {hidden && <button type="button" onClick={(event) => { event.stopPropagation(); setRevealed((current) => [...current, revealKey(row)]); }} className="flex min-h-11 items-center gap-1.5 self-start text-[12.5px] font-semibold text-ink2"><Icon name="warning" size={14}/><Trans>Filtered: {row.warning} · Show</Trans></button>}
                 {row.replyTo && !hidden && <ReplyTo name={row.replyTo.name} id={row.replyTo.id} />}
                 {row.reply && !hidden && <p className="font-serif text-[16px] leading-[1.35]">{row.reply}</p>}
                 {row.post && <p className="font-mono text-[11px] leading-[1.45] text-ink2">“{row.post}”</p>}

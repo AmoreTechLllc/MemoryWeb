@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { foldedMentions } from "./foldMentions";
 import { htmlToLinkedText, mentionOf, type TextLink } from "./textLinks";
 
@@ -55,7 +56,8 @@ export function wordsOf(post: { text: string; live?: { html?: string; textLinks?
 /** wordsOf as one line, for a card with no room for the "Reply to" line. */
 export function lineOf(post: Parameters<typeof wordsOf>[0] & { live?: { replyTo?: { name: string } } }): string {
   const name = post.live?.shown && post.live.replyTo?.name;
-  return name ? `Reply to ${name}: ${wordsOf(post).text}` : post.text;
+  const { text } = wordsOf(post);
+  return name ? t`Reply to ${name}: ${text}` : post.text;
 }
 
 /**

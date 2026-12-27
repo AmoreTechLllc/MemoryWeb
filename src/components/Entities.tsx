@@ -1,7 +1,10 @@
+import { t } from "@lingui/core/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { entityLoads, entityPath, shownNames, type EntityKind, type EntityName, type EntityOverview, type EntityStory } from "../lib/api/entities";
 import { linkPath } from "../lib/api/linkConversation";
 import { prefetchKept } from "../lib/api/kept";
 import { siteOf } from "../lib/coverage";
+import { compact } from "../lib/i18n/format";
 import { go } from "../lib/nav";
 import Coverage from "./Coverage";
 import LinkPreviewImage from "./LinkPreviewImage";
@@ -16,7 +19,7 @@ export function EntityChips({ names, inset }: { names: EntityName[]; inset: stri
   const shown = shownNames(names);
   if (shown.length === 0) return null;
   return (
-    <ul aria-label="In this story" className={`no-scrollbar flex gap-1.5 overflow-x-auto pt-2.5 ${inset}`}>
+    <ul aria-label={t`In this story`} className={`no-scrollbar flex gap-1.5 overflow-x-auto pt-2.5 ${inset}`}>
       {shown.map(({ id, name, kind }) => (
         <li key={id} className="flex-none">
           <button type="button" onPointerDown={() => ahead(id)} onClick={() => open(id)} className="flex min-h-[36px] max-w-[220px] items-center gap-1.5 rounded-full border border-rule bg-surface pl-2.5 pr-3 text-[13px] font-semibold">
@@ -53,15 +56,13 @@ export function EntityFacts({ about, heading }: { about: EntityOverview; heading
       {about.description && <p className={`mt-2 leading-[1.45] ${about.intro ? "text-[14px] text-ink2" : "text-[16px]"}`}>{about.description}</p>}
       {about.intro && <p lang={about.wikipedia?.slice("https://".length).split(".")[0]} className="mt-2.5 text-[16px] leading-[1.45] text-pretty">{about.intro}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        {about.wikipedia && <a href={about.wikipedia} target="_blank" rel="noopener noreferrer" className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-rule bg-surface px-3.5 text-[13.5px] font-semibold text-ink">More on Wikipedia<Icon name="arrow-up-right" size={12}/></a>}
-        {about.intro && <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer" className="flex min-h-[38px] items-center text-[12px] text-ink2 underline underline-offset-2">Text from Wikipedia, CC BY-SA</a>}
-        {about.photo && <a href={about.photo.page} target="_blank" rel="noopener noreferrer" className="flex min-h-[38px] items-center text-[12px] text-ink2 underline underline-offset-2">Photo credit</a>}
+        {about.wikipedia && <a href={about.wikipedia} target="_blank" rel="noopener noreferrer" className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-rule bg-surface px-3.5 text-[13.5px] font-semibold text-ink"><Trans>More on Wikipedia</Trans><Icon name="arrow-up-right" size={12}/></a>}
+        {about.intro && <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer" className="flex min-h-[38px] items-center text-[12px] text-ink2 underline underline-offset-2"><Trans>Text from Wikipedia, CC BY-SA</Trans></a>}
+        {about.photo && <a href={about.photo.page} target="_blank" rel="noopener noreferrer" className="flex min-h-[38px] items-center text-[12px] text-ink2 underline underline-offset-2"><Trans>Photo credit</Trans></a>}
       </div>
     </>
   );
 }
-
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
 /** Pages in the news, one for each event: a tap opens the page, the button under it who is talking about it. */
 export function StoryRows({ stories, tiles = false }: { stories: EntityStory[]; tiles?: boolean }) {
@@ -76,7 +77,7 @@ export function StoryRows({ stories, tiles = false }: { stories: EntityStory[]; 
         {!tiles && story.image && <LinkPreviewImage src={story.image} className="h-[60px] w-[60px] flex-none rounded-[12px] object-cover"/>}
       </a>
       <button type="button" onClick={() => go(linkPath(story.url))} className="flex min-h-[40px] items-center gap-1.5 px-3.5 pb-1 text-[12.5px] font-semibold text-ink2">
-        Shared by {compact.format(story.people)} {story.people === 1 ? "person" : "people"}<Icon name="caret-right" size={11}/>
+        <Plural value={story.people} one={`Shared by ${compact.format(story.people)} person`} other={`Shared by ${compact.format(story.people)} people`}/><Icon name="caret-right" size={11}/>
       </button>
       <Coverage pages={story.coverage}/>
     </article>

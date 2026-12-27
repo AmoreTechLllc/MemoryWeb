@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { toast } from "./toast";
 
 /** The post's page on the web, which opens for anyone: a Bluesky post on Bluesky, a fediverse post at its address. */
@@ -12,9 +13,9 @@ export async function shareLink(url: string, title?: string): Promise<void> {
     if (typeof navigator.share === "function") await navigator.share({ url, title });
     else {
       await navigator.clipboard.writeText(url);
-      toast("Link copied");
+      toast(t`Link copied`);
     }
   } catch (error) {
-    if (!(error instanceof DOMException && error.name === "AbortError")) toast("The link couldn’t be shared");
+    if (!(error instanceof DOMException && error.name === "AbortError")) toast(t`The link couldn’t be shared`);
   }
 }
