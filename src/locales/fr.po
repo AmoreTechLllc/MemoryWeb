@@ -7989,7 +7989,7 @@ msgstr "Vous ne pouvez pas ajouter une personne que vous avez bloquée ou qui vo
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "You follow"
-msgstr "Vous suivez"
+msgstr "Suivi"
 
 #: src/features/activity/RequestsPage.tsx
 msgid "You follow Gus. Accepting makes you friends."
