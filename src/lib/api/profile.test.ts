@@ -13,3 +13,34 @@ it("saves a name over the profile as it is now, not as it was when Paper opened"
   icon = "new.png";
   expect(await updateCurrentProfile({ name: "Fay B" })).toEqual({ icon: "new.png", name: "Fay B" });
 });
+
+it("reads the counts again after a post is made or deleted, once for all that show them, and never goes back to an older answer", async () => {
+  vi.stubGlobal("window", new EventTarget());
+  vi.resetModules();
+  const { watchProfileCounts } = await import("./profile");
+  const { markFeedsStale } = await import("./feed");
+  const answers: ((posts: number) => Promise<void>)[] = [];
+  apiRequest.mockReset();
+  apiRequest.mockImplementation(() => new Promise((resolve) => {
+    answers.push(async (posts) => { resolve({ posts, followers: 4, following: 1 }); await new Promise((done) => setTimeout(done)); });
+  }));
+  const session = { token: "t" } as Parameters<typeof watchProfileCounts>[0];
+  const drawer: unknown[] = [];
+  const page: unknown[] = [];
+  watchProfileCounts(session, ({ posts }) => drawer.push(posts));
+  const leave = watchProfileCounts(session, ({ posts }) => page.push(posts));
+  expect(answers).toHaveLength(1);
+  await answers[0](3);
+
+  markFeedsStale();
+  markFeedsStale();
+  expect(answers).toHaveLength(3);
+  await answers[2](5);
+  await answers[1](4);
+  expect([drawer, page]).toEqual([[3, 5], [3, 5]]);
+
+  leave();
+  markFeedsStale();
+  await answers[3](6);
+  expect([drawer, page]).toEqual([[3, 5, 6], [3, 5]]);
+});
