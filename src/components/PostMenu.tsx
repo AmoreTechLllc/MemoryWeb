@@ -126,7 +126,7 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
             role="menu"
             aria-label="Post options"
             onClick={(event) => event.stopPropagation()}
-            className="absolute bottom-[calc(env(safe-area-inset-bottom)+10px)] left-[10px] right-[10px] flex flex-col overflow-hidden rounded-2xl border border-rule bg-surface p-1 text-ink shadow-[0_20px_44px_rgba(20,16,12,.26)] md:static md:mx-auto md:w-[360px] md:max-w-[calc(100vw-32px)]"
+            className="absolute bottom-[calc(env(safe-area-inset-bottom)+10px)] left-[10px] right-[10px] flex flex-col overflow-hidden rounded-2xl border border-rule bg-surface p-1 text-ink shadow-[0_20px_44px_rgba(20,16,12,.26)] md:static md:mx-auto md:w-[360px] md:max-w-[calc(100%-32px)]"
           >
             {confirming ? (
               <>

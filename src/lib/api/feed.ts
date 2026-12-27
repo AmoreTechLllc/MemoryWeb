@@ -458,6 +458,8 @@ export type FeedPage = {
   nextCursor: string | null;
   /** On a profile without posts to show: they couldn't be read from where the account lives. */
   unread?: boolean;
+  /** On a profile: more of these posts are on their way to Memory. */
+  arriving?: boolean;
 };
 
 /** One page of a Home feed tab: `cursor` is "start" for the first page, then the page's nextCursor. */
@@ -485,7 +487,7 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
   const posts = items.map(toPost).filter((post): post is Post => post !== null);
   remember(posts);
   const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
-  return { posts, nextCursor, unread: result?.originUnread === true };
+  return { posts, nextCursor, unread: result?.originUnread === true, arriving: result?.arriving === true };
 }
 
 /** Posts with a hashtag (without #) or with these words that Memory has, newest first, from both networks. */

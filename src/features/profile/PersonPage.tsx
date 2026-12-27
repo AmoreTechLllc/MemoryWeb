@@ -18,7 +18,6 @@ import { MemoryApiRequestError } from "../../lib/api/client";
 import { BlockReachChoice } from "../../components/BlockReachChoice";
 import type { BlockReach } from "../../lib/blockReach";
 import {
-  fetchAccount,
   fetchAccountCollections,
   followAccount,
   packPath,
@@ -31,6 +30,8 @@ import { setAlert } from "../../lib/api/alerts";
 import { useAuthorTagPosts, useFeatured } from "../../lib/api/featured";
 import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
+import { loadKept, peekKept } from "../../lib/api/kept";
+import { authorOfId, LOOK_AGAIN_MS, LOOKS_AGAIN, profileLoads } from "../../lib/api/profileLoads";
 import type { Post } from "../../lib/api/types";
 import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { savedFeedType } from "../../lib/api/savedFeeds";
@@ -76,12 +77,24 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const ios = getPlatform() === "ios";
   const session = useSignedInUserId();
   const storiesOn = useSettingEnabled("story-home", true);
+  const key = `${session ?? ""}|${id}`;
   // Results are kept with the id (and account) they were read for, so a late answer never shows on another profile.
-  const [loaded, setLoaded] = useState<{ key: string; profile: AccountProfile | null; failed: "missing" | "error" | null } | null>(null);
+  // Opened again soon after, the page has them from the start.
+  const [loaded, setLoaded] = useState<{ key: string; profile: AccountProfile | null; failed: "missing" | "error" | null } | null>(() => {
+    const kept = session ? peekKept<AccountProfile>(profileLoads.account(id).key)?.value : null;
+    return kept && !kept.isSelf ? { key, profile: kept, failed: null } : null;
+  });
   const [busy, setBusy] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [notice, setNotice] = useState("");
-  const [feed, setFeed] = useState<{ key: string; posts: Post[]; cursor: string | null; loading: boolean; unread?: boolean } | null>(null);
+  const [feed, setFeed] = useState<{ key: string; posts: Post[]; cursor: string | null; loading: boolean; unread?: boolean } | null>(() => {
+    const kept = loaded?.profile ? peekKept<FeedPage>(profileLoads.posts(loaded.profile).key)?.value : null;
+    return kept ? { key, posts: kept.posts, cursor: kept.nextCursor, loading: false, unread: kept.unread } : null;
+  });
+  // A newer first page than the kept one that is shown.
+  const [newer, setNewer] = useState<FeedPage | null>(null);
+  // How often more posts were looked for, null when none are on their way.
+  const [looks, setLooks] = useState<number | null>(null);
   const [tab, setTab] = useState<PersonTab>("Posts");
   const [collection, setCollection] = useState<Collection | null>(null);
   const { pinned, pending: pinPending, error: pinError, toggle: togglePin } = usePinnedFeeds();
@@ -92,7 +105,6 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   // The Pod's blocks and mutes, read once per account; null until read, "error" when they couldn't be.
   const [moderation, setModeration] = useState<{ key: string; blocks: ModeratedAccount[]; mutes: ModeratedAccount[] } | "error" | null>(null);
   const [moderating, setModerating] = useState(false);
-  const key = `${session ?? ""}|${id}`;
   const profile = loaded?.key === key ? loaded.profile : null;
   const failed = loaded?.key === key ? loaded.failed : null;
 
@@ -113,9 +125,18 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
 
   useEffect(() => {
     if (!session || !id) return;
-    const controller = new AbortController();
-    fetchAccount(id, controller.signal)
+    let left = false;
+    const account = profileLoads.account(id);
+    const kept = peekKept<AccountProfile>(account.key);
+    // The posts are asked for along with the profile where the id is enough to: the page has both sooner.
+    const author = kept ? null : authorOfId(id);
+    if (author) {
+      const posts = profileLoads.posts(author);
+      loadKept(posts.key, posts.load).catch(() => undefined);
+    }
+    (kept?.fresh ? Promise.resolve(kept.value) : loadKept(account.key, account.load))
       .then((found) => {
+        if (left) return;
         if (found.isSelf) {
           go("/profile/");
           return;
@@ -123,10 +144,12 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         setLoaded({ key, profile: found, failed: null });
       })
       .catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        setLoaded({ key, profile: null, failed: error instanceof MemoryApiRequestError && error.status === 404 ? "missing" : "error" });
+        if (left) return;
+        const failed = error instanceof MemoryApiRequestError && error.status === 404 ? "missing" : "error";
+        // A kept profile stays when only reading it again failed.
+        setLoaded((now) => (failed === "error" && now?.key === key && now.profile ? now : { key, profile: null, failed }));
       });
-    return () => controller.abort();
+    return () => { left = true; };
   }, [id, session, key]);
 
   useEffect(() => {
@@ -151,7 +174,17 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     const controller = new AbortController();
     const author = { uri: authorUri, did: authorDid };
     const read = async () => {
-      const first = await fetchAuthorPage(author, "start", controller.signal);
+      const { key: keptAs, load } = profileLoads.posts(author);
+      const kept = peekKept<FeedPage>(keptAs);
+      const first = kept?.fresh ? kept.value : await loadKept(keptAs, load);
+      if (controller.signal.aborted) return;
+      setLooks(first.arriving ? 0 : null);
+      if (kept && !kept.fresh && kept.value.posts.length) {
+        // The kept page is on screen: what is new goes in without moving it.
+        setFeed((now) => (now?.key === postsKey ? now : { key: postsKey, posts: kept.value.posts, cursor: kept.value.nextCursor, loading: false, unread: kept.value.unread }));
+        setNewer(first);
+        return;
+      }
       let { posts, nextCursor: cursor } = first;
       // Too few posts to scroll would never reach the end of the page, so older ones are asked for right away.
       while (cursor && posts.length < FIRST_SCREEN) {
@@ -163,7 +196,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       }
       setFeed({ key: postsKey, posts, cursor, loading: false, unread: first.unread });
     };
-    read().catch(() => { if (!controller.signal.aborted) setFeed({ key: postsKey, posts: [], cursor: null, loading: false, unread: true }); });
+    read().catch(() => { if (!controller.signal.aborted) setFeed((now) => (now?.key === postsKey ? { ...now, loading: false } : { key: postsKey, posts: [], cursor: null, loading: false, unread: true })); });
     return () => controller.abort();
   }, [postsKey, authorUri, authorDid]);
   // Read once the profile shows, and only when its posts may be seen.
@@ -205,7 +238,15 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const timeline = useQuietTimeline({
     key: tab === "Posts" && !pickedTag && feed?.key === postsKey ? postsKey : null,
     rows: posts,
-    load: (cursor) => fetchAuthorPage({ uri: authorUri, did: authorDid }, cursor),
+    load: async (cursor) => {
+      if (cursor) return fetchAuthorPage({ uri: authorUri, did: authorDid }, cursor);
+      const { key: keptAs, load } = profileLoads.posts({ uri: authorUri, did: authorDid });
+      const page = await loadKept(keptAs, load);
+      setLooks((count) => (page.arriving && count !== null ? count + 1 : null));
+      return page;
+    },
+    given: newer,
+    soonMs: looks !== null && looks < LOOKS_AGAIN ? LOOK_AGAIN_MS * (looks + 1) : undefined,
     news: tab === "Posts" && !pickedTag && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
     hides: hidden,
     onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
