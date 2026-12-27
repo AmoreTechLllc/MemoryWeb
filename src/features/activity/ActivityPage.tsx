@@ -19,6 +19,9 @@ import { MemoryApiRequestError } from "../../lib/api/client";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import { ACTIVITY_CHANGED_EVENT, fetchActivity, markActivityRead, type ActivityKind, type LiveActivityItem } from "../../lib/api/activity";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { answeredBy } from "../../lib/api/feed";
+import ReplyTo from "../../components/ReplyTo";
+import { foldedNames, placeReplyTo } from "../../lib/replyContext";
 import { notificationFilterOf } from "../../lib/keywordFilters";
 import { formatLocale } from "../../lib/i18n/format";
 import { named } from "../../lib/i18n/named";
@@ -41,6 +44,8 @@ type ActivityRow = {
   emoji?: string;
   emojiUrl?: string | null;
   reply?: string | null;
+  /** Whom their post answers, when that isn't the account. */
+  replyTo?: { name: string; id?: string };
   post?: string | null;
   warning?: string | null;
   via?: { type: string; name: string; by: string };
@@ -142,6 +147,9 @@ const isLoneFollower = (row: ActivityRow) => row.kind === "follow" && row.people
 function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
   const at = new Date(item.latestAt);
   const theirs = item.kind === "reply" || item.kind === "quote" || item.kind === "mention" || item.kind === "post";
+  // "Replied to your post" says it already.
+  const above = item.kind === "reply" ? null : placeReplyTo(item.place);
+  const answered = above && answeredBy(above);
   const grouped = item.kind === "follow" || item.kind === "react" || item.kind === "repost";
   return {
     id: item.id,
@@ -154,7 +162,8 @@ function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
     unread: item.unreadCount > 0,
     emoji: item.emoji?.name,
     emojiUrl: item.emoji?.url,
-    reply: item.text,
+    reply: item.text && foldedNames(item.text, item.place),
+    replyTo: answered ? { name: answered.name, id: answered.id } : undefined,
     post: item.post?.text ?? null,
     warning: item.warning,
     open: () => {
@@ -473,6 +482,7 @@ export default function ActivityPage() {
                 <p className="text-[13.5px] leading-[1.4] text-ink"><strong className="font-bold">{row.people[0].name}</strong>{live && row.people.length === 1 && row.people[0].handle && row.people[0].handle.replace(/^@/, "") !== row.people[0].name && <span className="break-all font-mono text-[11px] text-ink2"> {row.people[0].handle}</span>}{grouped && others > 0 ? ` ${plural(others, { one: "and # other", other: "and # others" })} ` : " "}{activityCopy[row.kind](grouped && others > 0 ? others + 1 : 1)} <span className="whitespace-nowrap font-mono text-[11px] text-ink2">· {row.when}</span></p>
                 {row.via && <div className="-mt-1 flex flex-wrap items-center gap-x-1.5 text-[12.5px] leading-[1.4] text-ink2"><span><Trans>via {named(row.via.type)}</Trans></span><button type="button" onClick={(event) => { event.stopPropagation(); go(row.via?.type === "Starter Pack" ? "/starter-packs/" : "/lists/"); }} className="flex min-h-11 items-center gap-1 font-semibold text-ink"><Icon name={row.via.type === "Starter Pack" ? "users-three" : "list-bullets"} size={14} className="text-accent"/>{row.via.name}</button></div>}
                 {hidden && <button type="button" onClick={(event) => { event.stopPropagation(); setRevealed((current) => [...current, revealKey(row)]); }} className="flex min-h-11 items-center gap-1.5 self-start text-[12.5px] font-semibold text-ink2"><Icon name="warning" size={14}/><Trans>Filtered: {row.warning} · Show</Trans></button>}
+                {row.replyTo && !hidden && <ReplyTo name={row.replyTo.name} id={row.replyTo.id} />}
                 {row.reply && !hidden && <p className="font-serif text-[16px] leading-[1.35]">{row.reply}</p>}
                 {row.post && <p className="font-mono text-[11px] leading-[1.45] text-ink2">“{row.post}”</p>}
               </div>

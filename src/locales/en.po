@@ -5458,19 +5458,25 @@ msgstr "Reply and quote defaults"
 msgid "Reply in this thread"
 msgstr "Reply in this thread"
 
-#. placeholder {0}: answers.who
-#: src/features/feed/ThreadPage.tsx
-msgid "Reply to {0}"
-msgstr "Reply to {0}"
+#: src/components/ReplyTo.tsx
+msgid "Reply to {name}"
+msgstr "Reply to {name}"
 
-#. placeholder {0}: answers.who
-#: src/features/feed/ThreadPage.tsx
-msgid "Reply to <0>{0}</0>"
-msgstr "Reply to <0>{0}</0>"
+#: src/lib/replyContext.ts
+msgid "Reply to {name}: {text}"
+msgstr "Reply to {name}: {text}"
 
-#: src/features/feed/ThreadPage.tsx
+#: src/components/ReplyTo.tsx
+msgid "Reply to <0>{name}</0>"
+msgstr "Reply to <0>{name}</0>"
+
+#: src/components/ReplyTo.tsx
 msgid "Reply to a post that isn’t shown here"
 msgstr "Reply to a post that isn’t shown here"
+
+#: src/components/ReplyTo.tsx
+msgid "Reply to another post"
+msgstr "Reply to another post"
 
 #: src/features/composer/ComposePage.tsx
 msgid "reply."

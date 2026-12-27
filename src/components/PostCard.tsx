@@ -15,6 +15,8 @@ import { useSettingEnabled } from "../lib/settings";
 import { go, openTag } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { usePostListStyle } from "../lib/postStyle";
+import { wordsOf } from "../lib/replyContext";
+import ReplyTo from "./ReplyTo";
 import { personPath } from "../lib/api/accounts";
 import type { KeywordFilter } from "../lib/keywordFilters";
 import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
@@ -99,6 +101,7 @@ export default function PostCard({
     ? engagement.likes
     : post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0);
   // Several files with a video among them are shown by MediaSlides.
+  const words = wordsOf(post);
   const images = post.slides ? [] : post.images ?? [];
   const first = images[0];
   const kind =
@@ -210,6 +213,8 @@ export default function PostCard({
         </span>
       </div>
 
+      {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="pl-16 pr-5 pt-[5px]" />}
+
       {covered && labelView.cover && (
         <LabelCover view={labelView.cover} labels={post.labels} onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />
       )}
@@ -246,23 +251,23 @@ export default function PostCard({
         <>
           {cwHidden ? (
             <CoveredText
-              text={post.text}
+              text={words.text}
               onReveal={warnings.reveal}
               className="px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] text-ink"
             />
-          ) : post.live?.html ? (
+          ) : words.html ? (
             // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
             <SpoilerBody
               lang={post.live?.language}
-              text={post.text}
-              html={post.live.html}
+              text={words.text}
+              html={words.html}
               className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
-          ) : post.text && (
+          ) : words.text && (
             <SpoilerBody
               lang={post.live?.language}
-              text={post.text}
-              links={post.live?.textLinks}
+              text={words.text}
+              links={words.textLinks}
               className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
           )}
