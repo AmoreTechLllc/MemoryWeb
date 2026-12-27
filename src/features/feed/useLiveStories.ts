@@ -64,7 +64,7 @@ export function useLiveStories(accountId: number | null, storiesOn: boolean) {
     ...mate,
     frames: mate.frames.flatMap((frame) => {
       const filter = notificationFilterOf(frame.text);
-      return !filter ? [{ ...frame, text: frame.shown ?? frame.text }] : filter.hide ? [] : [{ ...frame, text: `Filtered: ${filter.title}` }];
+      return !filter ? [{ ...frame, text: frame.shown ?? frame.text }] : filter.hide ? [] : [{ ...frame, replyTo: undefined, text: `Filtered: ${filter.title}` }];
     }),
   })).filter((mate) => mate.frames.length > 0) ?? null;
 

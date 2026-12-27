@@ -289,6 +289,8 @@ export type StoryFrame = {
   text: string
   /** The words without the names their conversation carries along; filters read `text`. */
   shown?: string
+  /** On a reply: whom it answers. */
+  replyTo?: string
   image?: string
   duration?: string
   /** A live post: tapping Open post goes to it. */

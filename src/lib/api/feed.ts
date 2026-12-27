@@ -4,7 +4,7 @@ import { subscribeToSession } from "./session";
 import type { Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
-import { knownFrom, replyToOf, shownWords } from "../replyContext";
+import { knownFrom, replyToOf, shownWords, type RawReplyTo } from "../replyContext";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
 
 // The Memory API's unified feed (GET /v1/at/feed) and thread (GET /v1/at/thread), mapped to Paper's Post.
@@ -340,6 +340,10 @@ function quotedOf(item: Raw): QuotedPostRef | undefined {
   return { uri, post };
 }
 
+/** The author of the post above, as shown. */
+export const answeredBy = (above: RawReplyTo): Author =>
+  authorOf({ authorName: above.authorName, authorWebId: above.authorId, authorHandle: above.authorHandle }, above.authorId.startsWith("did:") ? "atproto" : "activitypub");
+
 /** One API feed or thread item as a Paper Post, or null when it has no address to open it by. */
 export function toPost(input: unknown): Post | null {
   const item = record(input);
@@ -385,7 +389,7 @@ export function toPost(input: unknown): Post | null {
   const reposts = Math.max(count(item.repostCount), count(group?.count));
   const isReply = Boolean(str(item.replyParentUri));
   const above = isReply ? replyToOf(item.replyTo) : null;
-  const answered = above && authorOf({ authorName: above.authorName, authorWebId: above.authorId, authorHandle: above.authorHandle }, above.authorId.startsWith("did:") ? "atproto" : "activitypub");
+  const answered = above && answeredBy(above);
 
   return {
     id: uri,

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import ReplyTo from '../../components/ReplyTo'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
 import type { Mate } from '../../lib/api/types'
@@ -86,6 +87,8 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
     }
   }, [close, goNext, goPrev])
 
+  const replyTo = frame.replyTo && <ReplyTo name={frame.replyTo} tone="text-white/80" className="mb-2" />
+
   return createPortal(
     <div
       className="app-story-overlay fixed inset-0 z-[6000] bg-black"
@@ -132,14 +135,18 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
 
         {/* Text-only or caption */}
         {frame.image ? (
-          <p className="pointer-events-none absolute inset-x-0 bottom-0 px-6 pb-[calc(env(safe-area-inset-bottom)+36px)] font-serif text-[21px] leading-[1.3] [text-shadow:0_1px_12px_rgba(0,0,0,.5)]">
-            {frame.text}
-          </p>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 px-6 pb-[calc(env(safe-area-inset-bottom)+36px)] [text-shadow:0_1px_12px_rgba(0,0,0,.5)]">
+            {replyTo}
+            <p className="font-serif text-[21px] leading-[1.3]">{frame.text}</p>
+          </div>
         ) : (
           <div className="pointer-events-none absolute inset-0 grid place-items-center px-8">
-            <p className={`font-serif leading-[1.3] tracking-[-0.01em] line-clamp-[10] ${frame.text.length > 160 ? "text-[20px]" : "text-[27px]"}`}>
-              {frame.text}
-            </p>
+            <div className="min-w-0 max-w-full">
+              {replyTo}
+              <p className={`font-serif leading-[1.3] tracking-[-0.01em] line-clamp-[10] ${frame.text.length > 160 ? "text-[20px]" : "text-[27px]"}`}>
+                {frame.text}
+              </p>
+            </div>
           </div>
         )}
 
