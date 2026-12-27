@@ -1,3 +1,5 @@
+import { plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { Router } from "framework7/types";
@@ -24,6 +26,8 @@ import {
   type PackSuggestion,
   type StarterPackView,
 } from "../../lib/api/starterPacks";
+import { accountCount, feedCount } from "../../lib/i18n/counts";
+import { named } from "../../lib/i18n/named";
 
 type Tab = "Posts" | "People" | "Feeds";
 type ListedPack = { uri: string; name: string; description: string | null; avatar: string | null; by: string | null; members: number | null; tags: string[] };
@@ -33,10 +37,10 @@ const FOLLOW_CONCURRENCY = 4;
 
 function errorText(error: unknown) {
   if (error instanceof MemoryApiRequestError) {
-    if (error.status === 404) return "This pack isn't available.";
-    if (error.status === 429) return "Too many packs opened in a short time. Try again in a few minutes.";
+    if (error.status === 404) return t`This pack isn't available.`;
+    if (error.status === 429) return t`Too many packs opened in a short time. Try again in a few minutes.`;
   }
-  return error instanceof Error ? error.message : "Something went wrong.";
+  return error instanceof Error ? error.message : t`Something went wrong.`;
 }
 
 
@@ -66,7 +70,7 @@ function Header({ onBack, title, right }: { onBack: () => void; title?: string; 
     <header className="sticky top-0 z-20 bg-bg px-3.5 pb-2.5">
       <div aria-hidden="true" className={ios ? "h-12.5" : "h-8.5"} />
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onBack} aria-label="Back" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rule bg-transparent"><Icon name="arrow-left" size={16} /></button>
+        <button type="button" onClick={onBack} aria-label={t`Back`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rule bg-transparent"><Icon name="arrow-left" size={16} /></button>
         {title ? <h2 className="min-w-0 flex-1 text-[15px] font-bold tracking-[-0.01em]">{title}</h2> : <span className="min-w-0 flex-1" />}
         {right}
       </div>
@@ -154,12 +158,12 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
       }
     }));
     setFollowAllBusy(false);
-    if (failed) setFollowError(`${failed} ${failed === 1 ? "follow" : "follows"} didn't go through. Follow all again to retry.`);
+    if (failed) setFollowError(plural(failed, { one: "# follow didn't go through. Follow all again to retry.", other: "# follows didn't go through. Follow all again to retry." }));
     else setFollowAllDone(true);
   };
 
-  if (error) return <Screen ownHeader><Header onBack={onBack} /><Notice icon="warning" title="Can't open this pack" detail={error} /></Screen>;
-  if (!pack) return <Screen ownHeader><Header onBack={onBack} /><p className="px-5 py-10 text-center text-sm text-ink2">Loading the pack…</p></Screen>;
+  if (error) return <Screen ownHeader><Header onBack={onBack} /><Notice icon="warning" title={t`Can't open this pack`} detail={error} /></Screen>;
+  if (!pack) return <Screen ownHeader><Header onBack={onBack} /><p className="px-5 py-10 text-center text-sm text-ink2"><Trans>Loading the pack…</Trans></p></Screen>;
 
   const curatorHandle = handleText(curator?.handle ?? null);
   return (
@@ -173,32 +177,32 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
             onClick={() => void followAll()}
             className={`rounded-full border px-3.25 py-1.5 text-[12px] font-semibold ${followedAll ? "border-rule bg-transparent text-ink2" : "border-accent bg-accent text-white"} disabled:opacity-70`}
           >
-            {followedAll ? "Following all" : followAllBusy ? "Following…" : "Follow all"}
+            {followedAll ? t`Following all` : followAllBusy ? t`Following…` : t`Follow all`}
           </button>
         )}
       />
-      {pack.banner && <div className="mx-3.5 h-28 rounded-[14px] border border-rule bg-cover bg-center" style={{ backgroundImage: cssImage(pack.banner) }} role="img" aria-label="Pack banner" />}
+      {pack.banner && <div className="mx-3.5 h-28 rounded-[14px] border border-rule bg-cover bg-center" style={{ backgroundImage: cssImage(pack.banner) }} role="img" aria-label={t`Pack banner`} />}
       <div className="px-5 pb-4 pt-3">
         <div className="flex items-end gap-3.5">
           {pack.avatar
-            ? <div className="h-16 w-16 shrink-0 rounded-[15px] border border-rule bg-cover bg-center shadow-lg" style={{ backgroundImage: cssImage(pack.avatar) }} role="img" aria-label="Pack picture" />
+            ? <div className="h-16 w-16 shrink-0 rounded-[15px] border border-rule bg-cover bg-center shadow-lg" style={{ backgroundImage: cssImage(pack.avatar) }} role="img" aria-label={t`Pack picture`} />
             : <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[15px] border border-rule bg-chip text-ink2"><Icon name="users-three" size={26} /></span>}
           <h1 className="min-w-0 flex-1 pb-0.5 font-serif text-[26px] font-bold leading-[1.1] tracking-[-0.022em]">{pack.name}</h1>
         </div>
         <div className="mt-3 flex items-center gap-2">
           <Avatar name={personName(curator, pack.curator)} src={curator?.avatarUrl ?? undefined} size={22} />
-          <span className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">Starter pack by {curatorHandle ?? personName(curator, pack.curator)}</span>
+          <span className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.041em] text-ink2"><Trans>Starter pack by {curatorHandle ?? personName(curator, pack.curator)}</Trans></span>
         </div>
         {pack.description && <p className="mt-3 whitespace-pre-line text-[13.5px] leading-normal text-ink/90">{pack.description}</p>}
         {followError && <p role="alert" className="mt-3 text-[12.5px] text-danger">{followError}</p>}
       </div>
-      <div role="tablist" aria-label="Starter pack contents" className="flex gap-2 border-b border-rule px-5">
-        {tabs.map((item) => <button key={item} type="button" role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={`flex-1 border-b-2 py-2.75 font-mono text-[11px] uppercase tracking-[0.045em] ${tab === item ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-ink2"}`}>{item}</button>)}
+      <div role="tablist" aria-label={t`Starter pack contents`} className="flex gap-2 border-b border-rule px-5">
+        {tabs.map((item) => <button key={item} type="button" role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={`flex-1 border-b-2 py-2.75 font-mono text-[11px] uppercase tracking-[0.045em] ${tab === item ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-ink2"}`}>{named(item)}</button>)}
       </div>
       {tab === "People" && missing.length > 0 && (
         <div role="status" className="flex items-center gap-3 border-b border-rule bg-surface px-5 py-3 text-[12.5px] text-ink2">
-          <span className="min-w-0 flex-1">{missing.length === 1 ? "1 person couldn't be loaded." : `${missing.length} people couldn't be loaded.`}</span>
-          <button type="button" disabled={retrying} onClick={() => void retryMissing()} className="shrink-0 rounded-full border border-rule px-3 py-1 font-semibold text-ink disabled:opacity-70">{retrying ? "Trying…" : "Try again"}</button>
+          <span className="min-w-0 flex-1">{plural(missing.length, { one: "# person couldn't be loaded.", other: "# people couldn't be loaded." })}</span>
+          <button type="button" disabled={retrying} onClick={() => void retryMissing()} className="shrink-0 rounded-full border border-rule px-3 py-1 font-semibold text-ink disabled:opacity-70">{retrying ? t`Trying…` : t`Try again`}</button>
         </div>
       )}
       {tab === "People" && (
@@ -220,13 +224,13 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
                   {canFollow && !(followAllDone && isFollowed) && (
                     <button
                       type="button"
-                      aria-label={isFollowed ? `Following ${personName(person, id)}` : `Follow ${personName(person, id)}`}
+                      aria-label={isFollowed ? t`Following ${personName(person, id)}` : t`Follow ${personName(person, id)}`}
                       disabled={isFollowed || following.has(id) || followAllBusy}
                       onClick={() => {
                         if (!person) return;
                         setFollowError(null);
                         void follow(person).then((ok) => {
-                          if (!ok) setFollowError(`Following ${personName(person, id)} didn't go through. Try again.`);
+                          if (!ok) setFollowError(t`Following ${personName(person, id)} didn't go through. Try again.`);
                         });
                       }}
                       className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border ${isFollowed ? "border-rule text-ink2" : "border-accent bg-accent text-white"} disabled:opacity-70`}
@@ -238,7 +242,7 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
               </article>
             );
           })}
-          {pack.members.length === 0 && <p className="bg-surface px-5 py-8 text-center text-sm text-ink2">Nobody in this pack can be shown to you.</p>}
+          {pack.members.length === 0 && <p className="bg-surface px-5 py-8 text-center text-sm text-ink2"><Trans>Nobody in this pack can be shown to you.</Trans></p>}
         </div>
       )}
       {tab === "Feeds" && (
@@ -257,7 +261,7 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
                   </>}
                 {canPin && (
                   <button type="button" aria-pressed={isPinned} disabled={pinPending.includes(feed)} onClick={() => void togglePin(feed, !isPinned)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-60 ${isPinned ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>
-                    <Icon name="push-pin" size={13} />{isPinned ? "Unpin" : "Pin"}
+                    <Icon name="push-pin" size={13} />{isPinned ? t`Unpin` : t`Pin`}
                   </button>
                 )}
               </article>
@@ -265,9 +269,9 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
           })}
         </div>
       )}
-      {tab === "Posts" && <Notice icon="chat-teardrop-text" title="Posts are coming" detail="Recent posts from this pack's people will show here once Memory can read them." />}
+      {tab === "Posts" && <Notice icon="chat-teardrop-text" title={t`Posts are coming`} detail={t`Recent posts from this pack's people will show here once Memory can read them.`} />}
       <div className="px-5 pb-8 pt-4.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">
-        {pack.memberCount} accounts{pack.feeds.length ? ` · ${pack.feeds.length} feeds` : ""}{pack.complete ? "" : " · some people couldn't be checked just now"}
+        {accountCount(pack.memberCount)}{pack.feeds.length ? ` · ${feedCount(pack.feeds.length)}` : ""}{pack.complete ? "" : t` · some people couldn't be checked just now`}
       </div>
     </Screen>
   );
@@ -282,12 +286,12 @@ function PackRow({ pack, onOpen }: { pack: ListedPack; onOpen: () => void }) {
           : <span className="grid h-13 w-13 flex-none place-items-center rounded-[13px] border border-rule bg-chip text-ink2"><Icon name="users-three" size={22} /></span>}
         <span className="min-w-0 flex-1">
           <span className="block font-serif text-[20px] font-semibold leading-[1.15] tracking-[-0.018em]">{pack.name}</span>
-          {pack.by && <span className="mt-1 block truncate font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">Starter pack by {pack.by}</span>}
+          {pack.by && <span className="mt-1 block truncate font-mono text-[11px] uppercase tracking-[0.041em] text-ink2"><Trans>Starter pack by {pack.by}</Trans></span>}
         </span>
       </span>
       {pack.description && <span className="mt-2.5 line-clamp-3 block text-[13.5px] leading-normal text-ink/90">{pack.description}</span>}
       <span className="mt-2.5 block text-[12px] text-ink2">
-        {pack.members !== null ? `${pack.members} accounts` : "Starter pack"}{pack.tags.length ? ` · #${pack.tags.slice(0, 3).join(" #")}` : ""}
+        {pack.members !== null ? accountCount(pack.members) : t`Starter pack`}{pack.tags.length ? ` · #${pack.tags.slice(0, 3).join(" #")}` : ""}
       </span>
     </button>
   );
@@ -338,22 +342,22 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
   const loading = suggested === null || own === null;
   return (
     <Screen ownHeader>
-      <Header onBack={() => go("/")} title="Starter packs" />
+      <Header onBack={() => go("/")} title={t`Starter packs`} />
       <div className="border-b border-rule px-5 pb-4 pt-0.5">
-        <h1 className="font-serif text-[31px] font-semibold leading-tight tracking-tight">Starter packs</h1>
-        <p className="mt-2 text-[13.5px] leading-relaxed">A pack is a list someone keeps by hand: the accounts and feeds they would hand a newcomer. Follow the whole thing, or open it and take what you want.</p>
-        <label className="mt-3.5 flex h-9.5 items-center gap-2 rounded-full bg-chip px-3.25 text-ink2"><Icon name="magnifying-glass" size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search packs by topic or person" className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink2" /></label>
+        <h1 className="font-serif text-[31px] font-semibold leading-tight tracking-tight"><Trans>Starter packs</Trans></h1>
+        <p className="mt-2 text-[13.5px] leading-relaxed"><Trans>A pack is a list someone keeps by hand: the accounts and feeds they would hand a newcomer. Follow the whole thing, or open it and take what you want.</Trans></p>
+        <label className="mt-3.5 flex h-9.5 items-center gap-2 rounded-full bg-chip px-3.25 text-ink2"><Icon name="magnifying-glass" size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t`Search packs by topic or person`} className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink2" /></label>
       </div>
-      {loading && <p className="px-5 py-10 text-center text-sm text-ink2">Loading packs…</p>}
+      {loading && <p className="px-5 py-10 text-center text-sm text-ink2"><Trans>Loading packs…</Trans></p>}
       {!loading && lists.yours.length > 0 && <>
-        <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2">Your packs</h2>
+        <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>Your packs</Trans></h2>
         <div>{lists.yours.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
       </>}
       {!loading && <>
-        <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2">For your interests</h2>
+        <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>For your interests</Trans></h2>
         {lists.forYou.length
           ? <div>{lists.forYou.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
-          : <p className="px-5 py-6 text-center text-sm text-ink2">{problem ?? (query ? "No starter packs match that search." : "No packs match your interests yet. Packs show up here as people publish them.")}</p>}
+          : <p className="px-5 py-6 text-center text-sm text-ink2">{problem ?? (query ? t`No starter packs match that search.` : t`No packs match your interests yet. Packs show up here as people publish them.`)}</p>}
       </>}
     </Screen>
   );

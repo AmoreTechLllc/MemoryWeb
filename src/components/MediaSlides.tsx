@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useState, type ReactNode } from "react";
 import type { MediaSlide } from "../lib/api/types";
 import { AltOverlay } from "./AltText";
@@ -11,8 +12,10 @@ const altOf = (slide: MediaSlide) => (slide.video ?? slide.image)?.alt;
  * set of pictures is. Only the file on screen and the ones beside it are there, so a post with many videos fetches no
  * more than it shows. `children` go on top (its "Hide again" button, which `corner` leaves room for).
  */
-export default function MediaSlides({ slides, className, contain = false, showAlt = true, corner = false, children }: {
+export default function MediaSlides({ slides, lang, className, contain = false, showAlt = true, corner = false, children }: {
   slides: MediaSlide[];
+  /** The language of the post, for its descriptions. */
+  lang?: string | null;
   className: string;
   contain?: boolean;
   /** Off where every description is written out already. */
@@ -25,7 +28,7 @@ export default function MediaSlides({ slides, className, contain = false, showAl
   const current = slides[Math.min(shot, slides.length - 1)];
   const fit = contain ? "object-contain" : "object-cover";
   return (
-    <div role="group" aria-roledescription="carousel" aria-label={`${slides.length} files`} className={className}>
+    <div role="group" aria-roledescription={t`carousel`} aria-label={t`${slides.length} files`} className={className}>
       <div
         onScroll={(event) => {
           const track = event.currentTarget;
@@ -37,7 +40,7 @@ export default function MediaSlides({ slides, className, contain = false, showAl
         className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto"
       >
         {slides.map((slide, index) => (
-          <div key={index} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} className="relative h-full w-full flex-none snap-center snap-always">
+          <div key={index} role="group" aria-roledescription={t`slide`} aria-label={t`${index + 1} of ${slides.length}`} className="relative h-full w-full flex-none snap-center snap-always">
             {Math.abs(index - shot) <= 1 && (slide.video
               ? <VideoPlayer key={slide.video.src} video={slide.video} contain={contain} />
               : slide.image.gif
@@ -53,7 +56,7 @@ export default function MediaSlides({ slides, className, contain = false, showAl
       {!current?.video && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[9px] flex justify-center gap-[5px]">
         {slides.map((_, index) => <span key={index} className={`h-[5px] rounded-full transition-[width] duration-200 ${index === shot ? "w-[15px] bg-[#fffefb]" : "w-[5px] bg-white/50"}`} />)}
       </span>}
-      {current && <AltOverlay alt={altOf(current)} open={altOpen} onToggle={setAltOpen} badge={showAlt ? "left-[11px] top-[10px]" : undefined} />}
+      {current && <AltOverlay lang={lang} alt={altOf(current)} open={altOpen} onToggle={setAltOpen} badge={showAlt ? "left-[11px] top-[10px]" : undefined} />}
       {children}
     </div>
   );

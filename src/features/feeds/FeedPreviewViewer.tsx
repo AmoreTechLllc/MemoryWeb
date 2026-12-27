@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useCallback, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import ReplyTo from "../../components/ReplyTo";
@@ -6,6 +8,7 @@ import Icon from "../../components/ui/Icon";
 import { feedPath, type CustomFeed } from "../../lib/api/feeds";
 import { cssImage } from "../../lib/cssImage";
 import { viewerFrames, type FeedPreview, type FeedTopic, type PreviewPost } from "../../lib/feedPreview";
+import { postCount } from "../../lib/i18n/counts";
 import { go, openPost, openTag } from "../../lib/nav";
 import { wordsOf } from "../../lib/replyContext";
 import { usePostPicture } from "../../lib/useFeedPreview";
@@ -16,7 +19,7 @@ import WholeHandle from "./WholeHandle";
 const FRAME_MS = 6200;
 const LABEL = "font-mono text-[11px] uppercase tracking-wider";
 const PILL = "pointer-events-auto rounded-full bg-white/20 px-3 text-[12.5px] font-semibold";
-const WHY = { follow: "You follow", popular: "Popular here", new: "New here", other: "From this feed" };
+const why = (reason: PreviewPost["why"]) => ({ follow: t`You follow`, popular: t`Popular here`, new: t`New here`, other: t`From this feed` })[reason];
 
 type Entry = { feed: CustomFeed; preview: FeedPreview };
 type Leave = (open: () => void) => void;
@@ -34,7 +37,7 @@ function Frame({ entry: { feed, preview }, shown, leave }: { entry: Entry; shown
       <span className="absolute inset-0" style={{ background: "linear-gradient(180deg,rgba(10,9,8,.82) 0 24%,rgba(10,9,8,.5) 52%,rgba(10,9,8,.92))" }}/>
       {post ? (
         <span className="absolute inset-x-0 bottom-0 flex flex-col gap-3.5 px-5 pb-[calc(env(safe-area-inset-bottom)+28px)]">
-          {post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} missing="another post" tone="text-white/80"/>}
+          {post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} missing="another" tone="text-white/80"/>}
           <span className={`whitespace-pre-line break-words font-serif leading-[1.3] tracking-[-0.01em] ${words.length > 220 ? "line-clamp-[12] text-[19px]" : "text-[23px]"}`}>{words}</span>
           <span className="flex items-center gap-2.5 border-t border-white/20 pt-3">
             <Avatar name={post.author.name} src={post.author.avatar} size={32}/>
@@ -42,7 +45,7 @@ function Frame({ entry: { feed, preview }, shown, leave }: { entry: Entry; shown
               <span className="block truncate text-[13px] font-semibold">{post.author.name}</span>
               <span className="block font-mono text-[11px] leading-snug text-white/70"><WholeHandle handle={post.author.handle}/> · {post.when}</span>
             </span>
-            <button type="button" onClick={() => leave(() => openPost(post))} className={`${PILL} flex h-9 shrink-0 items-center gap-1.5`}>Open post<Icon name="arrow-up-right" size={13}/></button>
+            <button type="button" onClick={() => leave(() => openPost(post))} className={`${PILL} flex h-9 shrink-0 items-center gap-1.5`}><Trans>Open post</Trans><Icon name="arrow-up-right" size={13}/></button>
           </span>
         </span>
       ) : (
@@ -51,11 +54,11 @@ function Frame({ entry: { feed, preview }, shown, leave }: { entry: Entry; shown
           <span className="mt-3.5 block">{preview.topics.map((topic) => (
             <button key={topic.name} type="button" onClick={() => leave(() => openTopic(topic))} className="pointer-events-auto flex min-h-11 w-full items-center gap-2.5 border-b border-white/15 text-left">
               <span className="min-w-0 flex-1 truncate font-serif text-[16.5px]">{topic.hashtag ? "#" : ""}{topic.name}</span>
-              <span className="font-mono text-[11px] text-white/70">{topic.posts} {topic.posts === 1 ? "post" : "posts"}</span>
+              <span className="font-mono text-[11px] text-white/70">{postCount(topic.posts)}</span>
               <Icon name="arrow-up-right" size={13}/>
             </button>
           ))}</span>
-          <span className={`${LABEL} mt-4 block text-white/70`}>Tap right to read the posts</span>
+          <span className={`${LABEL} mt-4 block text-white/70`}><Trans>Tap right to read the posts</Trans></span>
         </span>
       )}
     </span>
@@ -77,7 +80,7 @@ export default function FeedPreviewViewer({ entries, start, onClose }: { entries
   const leave: Leave = (open) => { onClose(); open(); };
 
   return createPortal(
-    <div className="app-story-overlay fixed inset-0 z-[6000] bg-black" role="dialog" aria-modal="true" aria-label={`Preview of ${feed.name}`}>
+    <div className="app-story-overlay fixed inset-0 z-[6000] bg-black" role="dialog" aria-modal="true" aria-label={t`Preview of ${feed.name}`}>
       <div className="app-story-frame relative mx-auto h-full max-w-[480px] overflow-hidden bg-[#100f0d] text-white">
         <div className="absolute inset-0 touch-none select-none" {...touch}/>
         <Slides at={at}>{(index) => slides[index] && <Frame entry={slides[index].entry} shown={slides[index].shown} leave={leave}/>}</Slides>
@@ -86,10 +89,10 @@ export default function FeedPreviewViewer({ entries, start, onClose }: { entries
           <div className="mt-3 flex items-center gap-2.5">
             <div className="min-w-0 flex-1">
               <p className="truncate font-serif text-[17px] font-semibold tracking-tight">{feed.name}</p>
-              <p className={`${LABEL} truncate text-white/70`}>{shown !== "about" ? WHY[shown.why] : preview.topics.length ? "Trending here" : "About this feed"}</p>
+              <p className={`${LABEL} truncate text-white/70`}>{shown !== "about" ? why(shown.why) : preview.topics.length ? t`Trending here` : t`About this feed`}</p>
             </div>
-            <button type="button" onClick={() => leave(() => go(feedPath(feed.uri)))} className={`${PILL} h-8.5 shrink-0`}>Open feed</button>
-            <button type="button" aria-label="Close preview" onClick={onClose} className="pointer-events-auto grid h-8.5 w-8.5 shrink-0 place-items-center rounded-full bg-white/20"><Icon name="x" size={16}/></button>
+            <button type="button" onClick={() => leave(() => go(feedPath(feed.uri)))} className={`${PILL} h-8.5 shrink-0`}><Trans>Open feed</Trans></button>
+            <button type="button" aria-label={t`Close preview`} onClick={onClose} className="pointer-events-auto grid h-8.5 w-8.5 shrink-0 place-items-center rounded-full bg-white/20"><Icon name="x" size={16}/></button>
           </div>
         </div>
       </div>

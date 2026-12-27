@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import type { ExploreCategory } from "./explore";
 import { FEED_PAGE_SIZE, requestPosts, sessionGeneration, toPosts } from "./feed";
@@ -100,7 +101,7 @@ export async function fetchFeedsExplore(): Promise<FeedsExplore> {
     }),
   };
   if (!found.popular.length && !found.paper.length && !found.categories.length) {
-    throw new MemoryApiRequestError("No feeds to show yet. Paper may still be gathering them.", 503, FEEDS_GATHERING);
+    throw new MemoryApiRequestError(t`No feeds to show yet. Paper may still be gathering them.`, 503, FEEDS_GATHERING);
   }
   return found;
 }

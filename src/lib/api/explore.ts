@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import { requestPosts, sessionGeneration, toPosts } from "./feed";
 import type { LinkCard, Post } from "./types";
@@ -5,8 +6,8 @@ import { isHttpUrl } from "../sanitizeHtml";
 
 /** The API's topic categories, in the order they are offered. */
 export const EXPLORE_CATEGORIES = {
-  news: "News", sports: "Sports", entertainment: "Entertainment", music: "Music", gaming: "Gaming", tech: "Tech",
-  science: "Science", arts: "Arts", life: "Life", nature: "Nature", business: "Business", "social-web": "Social web",
+  news: t`News`, sports: t`Sports`, entertainment: t`Entertainment`, music: t`Music`, gaming: t`Gaming`, tech: t`Tech`,
+  science: t`Science`, arts: t`Arts`, life: t`Life`, nature: t`Nature`, business: t`Business`, "social-web": t`Social web`,
 } as const;
 export type ExploreCategory = keyof typeof EXPLORE_CATEGORIES;
 

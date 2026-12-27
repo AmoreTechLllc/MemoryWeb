@@ -81,7 +81,7 @@ it("features what is made with Paper, then one feed of each subject, another eac
 });
 
 it("says how many people took to a feed today, when that is counted", () => {
-  expect(feedRise(feed("a", { likesToday: 1 }))).toBe("Liked or followed by 1 today");
+  expect(feedRise(feed("a", { likesToday: 1 }))).toBe("Liked or followed by 1 person today");
   expect(feedRise(feed("a"))).toBe("5 likes");
 });
 

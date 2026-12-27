@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import { ThreadLook } from "../features/feed/ThreadPage";
 import ProfileLook from "../features/profile/ProfileLook";
@@ -24,8 +26,8 @@ export default function QuickLook() {
   if (look.kind === "link") return <LinkLook key={key} url={look.url} card={look.card} />;
   const person = look.kind === "person";
   return (
-    <QuickSheet key={key} label={person ? "Profile" : "Post"} onClose={closeLook} open={<OpenWhole look={look} label={person ? "Open profile" : "Open post"} />}>
-      <Contained fallback={<p role="status" className="px-5 py-10 text-center text-[14px] text-ink2">This couldn’t be shown.</p>}>
+    <QuickSheet key={key} label={person ? t`Profile` : t({ message: "Post", context: "A post, as a heading" })} onClose={closeLook} open={<OpenWhole look={look} label={person ? t`Open profile` : t`Open post`} />}>
+      <Contained fallback={<p role="status" className="px-5 py-10 text-center text-[14px] text-ink2"><Trans>This couldn’t be shown.</Trans></p>}>
         {person ? <ProfileLook id={look.id} /> : <ThreadLook {...(look.kind === "post" ? { uri: look.uri } : { sampleId: look.id })} onClose={closeLook} />}
       </Contained>
     </QuickSheet>

@@ -1,14 +1,16 @@
+import { plural, t } from "@lingui/core/macro";
 import type { CustomFeed, FeedsExplore } from "./api/feeds";
+import { likeCount } from "./i18n/counts";
+import { compact } from "./i18n/format";
 
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
 /** Who made a feed: their name, or their handle. */
-export const feedMaker = (feed: CustomFeed) => feed.creator.name ?? (feed.creator.handle ? `@${feed.creator.handle}` : "Unknown maker");
+export const feedMaker = (feed: CustomFeed) => feed.creator.name ?? (feed.creator.handle ? `@${feed.creator.handle}` : t`Unknown maker`);
 /** Their handle, when their name is shown beside it and says something else. */
 export const feedMakerHandle = ({ creator: { name, handle } }: CustomFeed) => (name && handle && name.replace(/^@/, "") !== handle ? `@${handle}` : null);
-export const feedReach = (feed: CustomFeed) => `${compact.format(feed.likes)} ${feed.likes === 1 ? "like" : "likes"}`;
+export const feedReach = (feed: CustomFeed) => likeCount(feed.likes, compact.format(feed.likes));
 /** For a trending feed: how many people liked it, on any network, or followed it here today. */
-export const feedRise = (feed: CustomFeed) => (feed.likesToday === null ? feedReach(feed) : `Liked or followed by ${compact.format(feed.likesToday)} today`);
+export const feedRise = (feed: CustomFeed) => (feed.likesToday === null ? feedReach(feed) : plural(feed.likesToday, { one: `Liked or followed by ${compact.format(feed.likesToday)} person today`, other: `Liked or followed by ${compact.format(feed.likesToday)} people today` }));
 
 const MOST_FEATURED = 8;
 const DAY_MS = 24 * 60 * 60 * 1000;

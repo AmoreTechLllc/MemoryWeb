@@ -1,3 +1,4 @@
+import { followAccountLanguage } from "./lib/i18n/accountLanguage";
 import { useEffect, useMemo, useState } from "react";
 import { App as F7App, Views, View } from "framework7-react";
 import ThemeProvider from "./theme/ThemeProvider";
@@ -77,6 +78,12 @@ export default function App() {
   useEffect(() => startPush(), []);
   // A filter, mute, follow or bookmark made on another device shows here too.
   useEffect(() => followAccountChanges(), []);
+  // On a new device Paper speaks the account's language.
+  useEffect(() => {
+    const controller = new AbortController();
+    void followAccountLanguage(controller.signal);
+    return () => controller.abort();
+  }, []);
   // The account's Bluesky identity is often linked after sign-in: pick it up once Paper opens.
   useEffect(() => void refreshSignedInUser({ force: true }), []);
 
