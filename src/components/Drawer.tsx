@@ -63,8 +63,8 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
   const accountName = session ? currentProfileName(profile, session) : "Damon Outlaw";
   const accountHandle = session ? currentProfileHandle(profile, session) : "@dame.papersns.social";
   const accountAvatar = session ? actorImageUrl(profile?.icon) : profileAvatar;
-  const followers = session ? counts?.followers ?? actorCount(profile?.followers) ?? 0 : 1208;
-  const following = session ? counts?.following ?? actorCount(profile?.following) ?? 0 : 412;
+  const followers = session ? counts?.followers ?? actorCount(profile?.followers) : 1208;
+  const following = session ? counts?.following ?? actorCount(profile?.following) : 412;
 
   const navigate = (to: string) => {
     onClose();
@@ -140,8 +140,8 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
           </div>
           <div className="mt-1 truncate font-mono text-[11px] tracking-[0.023em] text-ink2">{accountHandle}</div>
           <div className={`${compactBrowser ? "mt-[9px]" : "mt-[13px]"} flex items-baseline gap-4 font-mono text-[11px] text-ink2`}>
-            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">{followers.toLocaleString()}</strong>followers</span>
-            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">{following.toLocaleString()}</strong>following</span>
+            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">{followers?.toLocaleString() ?? "–"}</strong>followers</span>
+            <span><strong className="mr-[5px] text-[13px] font-semibold text-ink">{following?.toLocaleString() ?? "–"}</strong>following</span>
           </div>
         </div>
 
