@@ -92,6 +92,7 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   gif: ["film", null, "gif"],
   "dots-three": ["ellipsis", null, "more_horiz"],
   "eye-slash": ["eye_slash", null, "visibility_off"],
+  "closed-captioning": ["captions_bubble", "captions_bubble_fill", "closed_caption"],
   warning: ["exclamationmark_triangle", "exclamationmark_triangle_fill", "warning_amber"],
   "warning-diamond": ["exclamationmark_octagon", "exclamationmark_octagon_fill", "dangerous"],
   info: ["info_circle", "info_circle_fill", "info"],

@@ -1,9 +1,12 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Icon from "./ui/Icon";
 import MediaScrubber from "./MediaScrubber";
 import { AdultContentWebNote } from "./ContentLabels";
 import { useLabelText } from "../lib/contentLabelHooks";
-import type { Post, PostLabel, Reply } from "../lib/api/types";
+import { readCaptions } from "../lib/api/clipCaptions";
+import type { MediaCaptions, Post, PostLabel, Reply } from "../lib/api/types";
+import { captionsFor } from "../lib/captions";
+import { parseVtt } from "../lib/webvtt";
 import { mediaTag, warningCover, type CoverCauses, type CoverTone, type CoveredKind } from "../lib/warningCover";
 import { clock, toggleAudio, useMiniPlayer } from "../lib/miniPlayer";
 import type { PostWarnings } from "../lib/usePostWarnings";
@@ -121,5 +124,28 @@ export function AudioAttachment({ audio, from, className = "" }: { audio: NonNul
         {here && <div className="mt-0.5 flex items-center gap-2.5"><MediaScrubber className="min-w-0 flex-1 [--line-at:center]"/><span className="flex-none font-mono text-[11px] tabular-nums text-ink2">{clock(player.time)}{player.duration > 0 && ` / ${clock(player.duration)}`}</span></div>}
       </div>
     </div>
+    {audio.captions && <Transcript captions={audio.captions}/>}
+  </div>;
+}
+
+/** What is said in it, for those who can't listen or would rather read. Fetched when it is opened. */
+function Transcript({ captions }: { captions: MediaCaptions[] }) {
+  const [state, setState] = useState<"closed" | "loading" | "failed" | "open">("closed");
+  const [words, setWords] = useState("");
+  const chosen = captionsFor(captions);
+  if (!chosen) return null;
+  const toggle = () => {
+    if (state === "open" || state === "loading") return setState("closed");
+    if (words) return setState("open");
+    setState("loading");
+    readCaptions(chosen.url).then((vtt) => {
+      setWords(parseVtt(vtt).map((cue) => cue.text.replace(/\n/g, " ")).join(" "));
+      setState((now) => (now === "loading" ? "open" : now));
+    }).catch(() => setState((now) => (now === "loading" ? "failed" : now)));
+  };
+  return <div className="mt-2.5">
+    <button type="button" aria-expanded={state === "open"} onClick={toggle} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink2"><Icon name="closed-captioning" size={16}/>{state === "open" ? "Hide transcript" : state === "loading" ? "Opening transcript…" : "Transcript"}</button>
+    {state === "failed" && <p role="status" className="mt-1.5 text-[13px] text-ink2">The transcript couldn’t be opened. Try again.</p>}
+    {state === "open" && <p lang={chosen.language} dir="auto" className="mt-1.5 max-h-[40dvh] overflow-y-auto text-[14px] leading-[1.5]">{words || "Nothing is said in it."}</p>}
   </div>;
 }

@@ -30,10 +30,13 @@ export type Author = {
   verified?: boolean
 }
 
-export type PostAudio = { src: string; alt?: string }
+/** Captions of a video or a sound: WebVTT at a path on Memory's API. */
+export type MediaCaptions = { language: string; url: string; automatic?: boolean }
+
+export type PostAudio = { src: string; alt?: string; captions?: MediaCaptions[] }
 
 /** A video that plays in the post. `loop`: a GIF, shown as a short silent loop. */
-export type PostVideo = { src: string; poster?: string; alt?: string; loop?: boolean; width?: number; height?: number }
+export type PostVideo = { src: string; poster?: string; alt?: string; loop?: boolean; width?: number; height?: number; captions?: MediaCaptions[] }
 
 export type PostKind = 'text' | 'photo' | 'carousel' | 'video' | 'gif' | 'link' | 'audio' | 'poll' | 'embed'
 
@@ -152,6 +155,8 @@ export type Reply = ContentSafetyFields & {
   best?: boolean
   /** Live replies only: the reply's own address, its author's handle and picture, and sanitized HTML. */
   id?: string
+  /** Live replies only: the address of the post it answers, the thread's first one or another reply. */
+  parentUri?: string
   /** Live replies only: the reply as a post, for its buttons. */
   post?: Post
   handle?: string
@@ -225,6 +230,8 @@ export type Post = ContentSafetyFields & {
     /** The post's own address (at:// or the ActivityPub object id): what the thread screen opens. */
     uri: string
     source: 'activitypub' | 'atproto'
+    /** On a reply: the address of the post it answers. */
+    parentUri?: string
     /** When it was posted (ISO 8601), when the API gives it. */
     createdAt?: string
     /** Sanitized HTML body, when the post arrived as HTML. */
