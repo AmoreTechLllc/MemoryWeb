@@ -15,6 +15,7 @@ import PostList from "../../components/PostList";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
 import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
+import { closeMediaOf } from "../../lib/miniPlayer";
 import { go, goBack, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { useSettingEnabled } from "../../lib/settings";
@@ -356,6 +357,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           ? [profile.uri && { subjectId: profile.uri, protocol: "activitypub" as const }, profile.did && { subjectId: profile.did, protocol: "atproto" as const }]
           : [profile.uri ? { subjectId: profile.uri, protocol: "activitypub" as const } : profile.did ? { subjectId: profile.did, protocol: "atproto" as const } : null];
         for (const subject of subjects) if (subject) await addModeration(action, { ...subject, private: action === "block" && reach === "private" });
+        closeMediaOf({ authors: [profile.uri, profile.did] });
         if (action === "block") {
           // The Pod ends a fediverse follow with the block; one made on Bluesky stays in the account's repository.
           setProfile({ ...profile, following: profile.protocol === "atproto" && profile.following, requested: false, alerts: { posts: false, replies: false } });

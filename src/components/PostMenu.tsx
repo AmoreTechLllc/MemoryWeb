@@ -9,7 +9,8 @@ import { fetchFeatured, setPinned } from "../lib/api/featured";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
 import { FeedTakingFeedback } from "../lib/feedFeedback";
-import { go } from "../lib/nav";
+import { closeMediaOf } from "../lib/miniPlayer";
+import { go, postPage } from "../lib/nav";
 import { openLook, postLook } from "../lib/quickLook";
 import { readApiSession } from "../lib/api/session";
 import type { Post } from "../lib/api/types";
@@ -74,6 +75,7 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
     close();
     try {
       await addModeration("mute", { subjectId: id, protocol: id.startsWith("did:") ? "atproto" : "activitypub", private: false });
+      closeMediaOf({ authors: [id] });
       toast(t`Muted ${post.author.name}`);
     } catch {
       toast(t`That account could not be muted. Try again.`);
@@ -103,6 +105,7 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
     try {
       await deletePost(uri);
       close();
+      closeMediaOf({ page: postPage(post) });
       toast(t`Post deleted`);
       onDeleted?.();
     } catch {

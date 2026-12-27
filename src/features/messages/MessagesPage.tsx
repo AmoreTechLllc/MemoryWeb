@@ -41,6 +41,7 @@ import {
 } from "../../lib/api/blueskyChat";
 import { setChatUnread } from "../../lib/chatUnread";
 import { go } from "../../lib/nav";
+import { bottomBar } from "../../lib/bottomBar";
 import SampleChat, { MessageHeader } from "./SampleChat";
 import { BlueskyGroupInfo, JoinWithCode } from "./BlueskyGroup";
 import { formatLocale } from "../../lib/i18n/format";
@@ -412,7 +413,7 @@ function ConversationView({ conversation, self, title, known, request, onBack, o
       )}
       {error && <p role="alert" className="mx-4 mb-2 text-[12.5px] text-danger">{error}</p>}
       {!request && (
-        <form onSubmit={e => void send(e)} className="sticky bottom-0 flex items-center gap-2 border-t border-rule bg-surface px-3 py-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+        <form onSubmit={e => void send(e)} ref={bottomBar} className="sticky bottom-0 flex items-center gap-2 border-t border-rule bg-surface px-3 py-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
           <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={t`Message`} maxLength={4000} className="h-10 min-w-0 flex-1 rounded-full bg-chip px-4 text-[16px] outline-none" />
           <button type="submit" disabled={!draft.trim() || sending} aria-label={t`Send`} className="grid h-10 w-10 place-items-center rounded-full bg-accent text-white disabled:opacity-50"><Icon name="arrow-up" size={17} /></button>
         </form>
@@ -643,7 +644,7 @@ function BlueskyThread({ conversation, self, title, members, onBack, onFirstSend
       )}
       {error && <p role="alert" className="mx-4 mb-2 text-[12.5px] text-danger">{error}</p>}
       {!request && (
-        <form onSubmit={e => void send(e)} className="sticky bottom-0 flex items-center gap-2 border-t border-rule bg-surface px-3 py-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+        <form onSubmit={e => void send(e)} ref={bottomBar} className="sticky bottom-0 flex items-center gap-2 border-t border-rule bg-surface px-3 py-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
           <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={t`Bluesky message`} maxLength={BLUESKY_MAX_TEXT} className="h-10 min-w-0 flex-1 rounded-full bg-chip px-4 text-[16px] outline-none" />
           <button type="submit" disabled={!draft.trim() || sending} aria-label={t`Send`} className="grid h-10 w-10 place-items-center rounded-full bg-accent text-white disabled:opacity-50"><Icon name="arrow-up" size={17} /></button>
         </form>

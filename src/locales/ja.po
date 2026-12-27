@@ -228,6 +228,11 @@ msgstr "{0}時間{1}分"
 msgid "{0} is your friend now"
 msgstr "{0}さんと友達になりました"
 
+#. placeholder {0}: clock(player.duration - player.time)
+#: src/components/MiniPlayer.tsx
+msgid "{0} left"
+msgstr "残り{0}"
+
 #. placeholder {0}: list.members.length
 #: src/features/more/MorePages.tsx
 msgid "{0} members"
@@ -249,6 +254,13 @@ msgstr "{0}分"
 #: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{1}件中{0}件目"
+
+#. placeholder {0}: clock(time)
+#. placeholder {1}: clock(duration)
+#: src/components/MediaScrubber.tsx
+msgctxt "time played"
+msgid "{0} of {1}"
+msgstr "{1}中{0}"
 
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
@@ -1241,9 +1253,18 @@ msgstr "動画を自動再生"
 msgid "Back"
 msgstr "戻る"
 
+#. placeholder {0}: Math.abs(seconds)
+#: src/components/MiniPlayer.tsx
+msgid "Back {0} seconds"
+msgstr "{0}秒戻る"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Back to camera"
 msgstr "カメラに戻る"
+
+#: src/components/MiniPlayer.tsx
+msgid "Back to Clips"
+msgstr "クリップに戻る"
 
 #: src/features/more/MorePages.tsx
 msgid "Back to connections"
@@ -1256,6 +1277,10 @@ msgstr "フィードに戻る"
 #: src/features/more/PodModerationLists.tsx
 msgid "Back to lists"
 msgstr "リストに戻る"
+
+#: src/components/MiniPlayer.tsx
+msgid "Back to post"
+msgstr "投稿に戻る"
 
 #. placeholder {0}: day(check.checkedAt)
 #: src/components/ProfileLinks.tsx
@@ -1759,19 +1784,17 @@ msgstr "検索をクリア"
 msgid "Climate"
 msgstr "気候"
 
+#. placeholder {0}: clip.name
+#. placeholder {0}: post.author.name
+#: src/features/clips/ClipsPage.tsx
+#: src/features/clips/LiveClips.tsx
+msgid "Clip by {0}"
+msgstr "{0}さんのクリップ"
+
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
 msgid "Clip link copied"
 msgstr "クリップのリンクをコピーしました"
-
-#: src/features/clips/ClipsPage.tsx
-msgid "Clip preview unavailable"
-msgstr "クリップのプレビューは利用できません"
-
-#. placeholder {0}: clip.caption
-#: src/features/clips/ClipsPage.tsx
-msgid "Clip preview unavailable: {0}"
-msgstr "クリップのプレビューは利用できません: {0}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Clip ready to post"
@@ -1826,6 +1849,10 @@ msgstr "通知を閉じる"
 msgid "Close panel"
 msgstr "パネルを閉じる"
 
+#: src/components/MiniPlayer.tsx
+msgid "Close player"
+msgstr "プレーヤーを閉じる"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "Close post"
 msgstr "投稿を閉じる"
@@ -1841,6 +1868,10 @@ msgstr "プレビューを閉じる"
 #: src/features/feed/StoryViewer.tsx
 msgid "Close story"
 msgstr "ストーリーを閉じる"
+
+#: src/components/MiniPlayer.tsx
+msgid "Close video"
+msgstr "動画を閉じる"
 
 #: src/features/more/MorePages.tsx
 msgid "closest to Fakt Pro"
@@ -2530,6 +2561,10 @@ msgstr "フォローしたフィードがここに表示されます。"
 msgid "Feeds."
 msgstr "フィード。"
 
+#: src/components/MiniPlayer.tsx
+msgid "Fewer controls"
+msgstr "操作ボタンを減らす"
+
 #: src/features/more/MorePages.tsx
 msgid "Files"
 msgstr "ファイル"
@@ -2797,6 +2832,10 @@ msgstr "興味に合わせて"
 #: src/lib/i18n/named.ts
 msgid "Format"
 msgstr "書式"
+
+#: src/components/MiniPlayer.tsx
+msgid "Forward {seconds} seconds"
+msgstr "{seconds}秒進む"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Frequently used"
@@ -3220,10 +3259,6 @@ msgstr "{0}に参加"
 msgid "Keep an Activity tab"
 msgstr "「アクティビティ」タブを表示する"
 
-#: src/features/more/MorePages.tsx
-msgid "Keep clips playing"
-msgstr "クリップの再生を続ける"
-
 #: src/features/composer/ComposePage.tsx
 msgid "Keep editing"
 msgstr "編集を続ける"
@@ -3239,6 +3274,10 @@ msgstr "既読の投稿をフィードに残す"
 #: src/features/composer/ComposePage.tsx
 msgid "Keep unsent posts"
 msgstr "未送信の投稿を保存する"
+
+#: src/features/more/MorePages.tsx
+msgid "Keep videos playing"
+msgstr "動画の再生を続ける"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Keep writing"
@@ -3375,8 +3414,8 @@ msgid "Leave without saving?"
 msgstr "保存せずに離れますか？"
 
 #: src/features/more/MorePages.tsx
-msgid "Leaving Clips while a video is playing moves it into the floating player instead of stopping it. Drag it anywhere."
-msgstr "動画の再生中にクリップを離れると、停止せずフローティングプレーヤーに移ります。好きな場所にドラッグできます。"
+msgid "Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere."
+msgstr "クリップや音声を聞いている動画から離れると、停止せずフローティングプレーヤーに移ります。好きな場所にドラッグできます。"
 
 #: src/lib/i18n/interests.ts
 msgid "Leisure & Travel"
@@ -3584,6 +3623,10 @@ msgstr "さらに読み込む"
 msgid "Load older replies"
 msgstr "以前の返信を読み込む"
 
+#: src/components/MiniPlayer.tsx
+msgid "Loading"
+msgstr "読み込み中"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading account profile…"
 msgstr "アカウントのプロフィールを読み込み中…"
@@ -3664,6 +3707,7 @@ msgstr "フィードを読み込み中…"
 msgid "Loading your packs…"
 msgstr "パックを読み込み中…"
 
+#: src/components/MiniPlayer.tsx
 #: src/components/TagPosts.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3918,6 +3962,11 @@ msgstr "マイクへのアクセスがブロックされました。スマート
 msgid "Mine"
 msgstr "自分"
 
+#. placeholder {0}: item.title
+#: src/components/MiniPlayer.tsx
+msgid "Mini player: {0}"
+msgstr "ミニプレーヤー: {0}"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Missing alt text"
 msgstr "代替テキストなし"
@@ -4003,6 +4052,12 @@ msgstr "音楽"
 #: src/lib/i18n/named.ts
 msgid "Mute"
 msgstr "ミュート"
+
+#. Turn the sound off
+#: src/components/MiniPlayer.tsx
+msgctxt "sound"
+msgid "Mute"
+msgstr "消音"
 
 #. placeholder {0}: post.author.name
 #: src/components/PostMenu.tsx
@@ -4703,6 +4758,10 @@ msgstr "フィードを開く"
 msgid "Open hidden post by {0}"
 msgstr "{0}さんの非表示の投稿を開く"
 
+#: src/components/MiniPlayer.tsx
+msgid "Open its page"
+msgstr "ページを開く"
+
 #: src/features/more/MorePages.tsx
 msgid "Open links in the Reader"
 msgstr "リンクをリーダーで開く"
@@ -4906,6 +4965,10 @@ msgstr "子育て"
 msgid "Part of the search didn’t answer in time."
 msgstr "検索の一部が時間内に応答しませんでした。"
 
+#: src/components/MiniPlayer.tsx
+msgid "Pause"
+msgstr "一時停止"
+
 #. placeholder {0}: filter.word
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Pause {0}"
@@ -4928,6 +4991,10 @@ msgstr "録音を一時停止"
 msgid "Pause the episode"
 msgstr "エピソードを一時停止"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Pause the video"
+msgstr "動画を一時停止"
+
 #: src/components/VideoPlayer.tsx
 msgid "Pause video"
 msgstr "動画を一時停止"
@@ -4935,6 +5002,10 @@ msgstr "動画を一時停止"
 #: src/features/more/MorePages.tsx
 msgid "Pause while I post"
 msgstr "投稿中は一時停止"
+
+#: src/components/MediaCover.tsx
+msgid "Pause: {title}"
+msgstr "一時停止: {title}"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paused"
@@ -5089,6 +5160,10 @@ msgstr "ピン留めした投稿"
 msgid "Pinned to your profile"
 msgstr "プロフィールにピン留めしました"
 
+#: src/components/MiniPlayer.tsx
+msgid "Play"
+msgstr "再生"
+
 #. placeholder {0}: item.name
 #: src/features/composer/AttachmentPreview.tsx
 msgid "Play {0}"
@@ -5116,17 +5191,39 @@ msgstr "GIFを再生"
 msgid "Play the episode"
 msgstr "エピソードを再生"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Play the video"
+msgstr "動画を再生"
+
 #: src/components/VideoPlayer.tsx
 msgid "Play video"
 msgstr "動画を再生"
+
+#. placeholder {0}: post.author.name
+#: src/features/feed/TodayDeck.tsx
+msgid "Play video by {0}"
+msgstr "{0}さんの動画を再生"
+
+#. placeholder {0}: link.title
+#: src/components/LinkPlayButton.tsx
+msgid "Play video: {0}"
+msgstr "動画を再生: {0}"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Play voice note preview"
 msgstr "ボイスメモのプレビューを再生"
 
+#: src/components/MediaCover.tsx
+msgid "Play: {title}"
+msgstr "再生: {title}"
+
 #: src/features/more/MorePages.tsx
 msgid "Playing"
 msgstr "プレイ中"
+
+#: src/components/VideoPlayer.tsx
+msgid "Playing in the mini player. Tap to play it here."
+msgstr "ミニプレーヤーで再生中です。タップするとここで再生します。"
 
 #: src/features/more/MorePages.tsx
 msgid "Playing Outer Wilds"
@@ -5179,6 +5276,10 @@ msgstr "アンケートの質問"
 msgid "Polls aren’t connected yet. Remove it to post"
 msgstr "アンケートはまだ利用できません。投稿するには削除してください"
 
+#: src/components/VideoPlayer.tsx
+msgid "Pop out video"
+msgstr "動画をミニプレーヤーで開く"
+
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/MorePages.tsx
 msgid "Popular"
@@ -5204,6 +5305,11 @@ msgstr "このフィードで人気"
 #: src/features/search/LiveExplore.tsx
 msgid "Popular posts"
 msgstr "人気の投稿"
+
+#. How far a video or episode has played
+#: src/components/MediaScrubber.tsx
+msgid "Position"
+msgstr "再生位置"
 
 #: src/components/ProfileFeatured.tsx
 #: src/features/composer/ComposePage.tsx
@@ -6272,9 +6378,18 @@ msgstr "追加するサイト"
 msgid "Sites that may credit you"
 msgstr "あなたをクレジットできるサイト"
 
+#. Of the mini player
+#: src/components/MiniPlayer.tsx
+msgid "Size"
+msgstr "サイズ"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Skip"
 msgstr "スキップ"
+
+#: src/components/MiniPlayer.tsx
+msgid "Skip and speed"
+msgstr "スキップと速度"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Skips the veil on other people’s photos, GIFs and video."
@@ -6357,6 +6472,11 @@ msgstr "空白"
 #: src/features/composer/ComposePage.tsx
 msgid "Space"
 msgstr "空白"
+
+#. placeholder {0}: player.rate
+#: src/components/MiniPlayer.tsx
+msgid "Speed: {0}"
+msgstr "速度: {0}"
 
 #: src/components/PostCard.tsx
 #: src/features/composer/ComposePage.tsx
@@ -6794,6 +6914,10 @@ msgstr "コードはオフのため、誰も参加できません。"
 msgid "The composer asks once before an undescribed image goes out."
 msgstr "説明のない画像を投稿する前に、作成画面で一度確認します。"
 
+#: src/lib/miniPlayer.ts
+msgid "The connection was lost. Tap Play to go on."
+msgstr "接続が切れました。「再生」をタップすると続きから再生します。"
+
 #: src/components/PostMenu.tsx
 msgid "The feed could not be told. Try again."
 msgstr "フィードに伝えられませんでした。もう一度お試しください。"
@@ -7013,6 +7137,10 @@ msgstr "この人はBlueskyでメッセージを受け付けていません。"
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "このアカウントには暗号化チャットがありますが、復元用のパスキーやフレーズがありません。オンにしたデバイスで「チャットの暗号化」を開いて保存してください。"
 
+#: src/lib/miniPlayer.ts
+msgid "This audio can’t be played here."
+msgstr "この音声はここでは再生できません。"
+
 #: src/lib/warningCover.ts
 msgid "This audio may contain"
 msgstr "この音声に含まれる可能性があるもの:"
@@ -7071,8 +7199,8 @@ msgstr "このデバイスに言語があればこのデバイス、なければ
 msgid "This didn’t load. Try again in a moment."
 msgstr "読み込めませんでした。しばらくしてからもう一度お試しください。"
 
-#: src/features/feed/useEpisode.ts
-msgid "This episode can't be played here. Open its page instead."
+#: src/lib/miniPlayer.ts
+msgid "This episode can’t be played here. Open its page instead."
 msgstr "このエピソードはここでは再生できません。配信ページを開いてください。"
 
 #. placeholder {0}: service ?? t`Its operator`
@@ -7225,6 +7353,14 @@ msgstr "プロフィールを読み込めませんでした。しばらくして
 #: src/lib/api/auth.ts
 msgid "This sign-in wasn't started from this tab. Please sign in again."
 msgstr "このサインインはこのタブで開始されたものではありません。もう一度サインインしてください。"
+
+#: src/lib/miniPlayer.ts
+msgid "This video can’t be played here."
+msgstr "この動画はここでは再生できません。"
+
+#: src/lib/miniPlayer.ts
+msgid "This video can’t be played here. Open its page instead."
+msgstr "この動画はここでは再生できません。配信ページを開いてください。"
 
 #: src/components/VideoPlayer.tsx
 msgid "This video couldn’t be played."
@@ -7531,6 +7667,12 @@ msgstr "このデバイスでチャットのロックを解除"
 msgid "Unmute"
 msgstr "ミュートを解除"
 
+#. Turn the sound on
+#: src/components/MiniPlayer.tsx
+msgctxt "sound"
+msgid "Unmute"
+msgstr "消音を解除"
+
 #: src/features/more/MorePages.tsx
 msgid "Unmute list"
 msgstr "リストのミュートを解除"
@@ -7634,15 +7776,15 @@ msgstr "動画"
 msgid "Video · {0}"
 msgstr "動画 · {0}"
 
+#. placeholder {0}: from.name
 #. placeholder {0}: post.author.name
+#: src/components/CompactMedia.tsx
+#: src/components/PostCard.tsx
+#: src/features/feed/ThreadPage.tsx
+#: src/features/feed/TodayDeck.tsx
 #: src/lib/api/highlights.ts
 msgid "Video by {0}"
 msgstr "{0}さんの動画"
-
-#. placeholder {0}: clip.caption
-#: src/features/clips/ClipsPage.tsx
-msgid "Video clip: {0}"
-msgstr "動画クリップ: {0}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "video only"
@@ -8071,6 +8213,10 @@ msgstr "準備完了です{0}。"
 #: src/features/feed/HomePage.tsx
 msgid "You're not signed in, so these are sample posts."
 msgstr "サインインしていないため、サンプル投稿を表示しています。"
+
+#: src/lib/miniPlayer.ts
+msgid "You’re offline. Try again once you’re connected."
+msgstr "オフラインです。接続してからもう一度お試しください。"
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx
