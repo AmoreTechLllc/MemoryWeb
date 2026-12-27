@@ -1,4 +1,5 @@
 import { apiRequest } from "./client";
+import { namesFrom, type EntityName } from "./entities";
 import { requestPosts, sessionGeneration, toPosts } from "./feed";
 import type { LinkCard, Post } from "./types";
 import { isHttpUrl } from "../sanitizeHtml";
@@ -56,6 +57,8 @@ export type TrendingLink = {
   category: ExploreCategory | null;
   /** Other sites' pages about the same event. */
   coverage: Coverage[];
+  /** People, places and other things the title names, where it is sure who or what is meant. */
+  names: EntityName[];
 };
 
 const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -97,7 +100,7 @@ export async function fetchTrendingLinks(category: ExploreCategory | null, signa
   const query = new URLSearchParams({ limit: "10", ...(category ? { category } : {}) });
   return list<TrendingLink>((await apiRequest<{ data?: TrendingLink[] }>(`explore/links?${query}`, { signal })).data)
     .filter((link) => isHttpUrl(link?.url) && typeof link.title === "string" && link.people > 0)
-    .map((link) => ({ ...link, coverage: coverageFrom(link.coverage) }));
+    .map((link) => ({ ...link, coverage: coverageFrom(link.coverage), names: namesFrom(link.names) }));
 }
 
 export const coverageFrom = (value: unknown): Coverage[] =>

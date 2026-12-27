@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import FollowTagButton from "../../components/FollowTagButton";
 import TagPosts from "../../components/TagPosts";
+import { EntityRows } from "../../components/Entities";
 import Note from "../../components/ui/Note";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
-import { go, openPost, openTag } from "../../lib/nav";
+import { go, openPost, openTag, openTrend } from "../../lib/nav";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
+import { entityLoads, shownNews } from "../../lib/api/entities";
 import { cardOfTrend, EXPLORE_CATEGORIES, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
 import { markFeedsStale } from "../../lib/api/feed";
 import { useFollowedHashtags } from "../../lib/api/followedHashtags";
@@ -104,6 +106,18 @@ function useFoundPeople(query: string) {
   };
 }
 
+/** Who or what was searched for, when trending pages name it: only one of that name, or it isn't sure who is meant. */
+function InTheNews({ query }: { query: string }) {
+  const about = shownNews(useKept(entityLoads.trend(query)).value)?.about;
+  if (!about) return null;
+  return (
+    <section className="px-4 pt-5">
+      <h2 className={`px-1 pb-2 ${HEADING}`}>In the news</h2>
+      <div className={LIST}><EntityRows names={[about]}/></div>
+    </section>
+  );
+}
+
 /** What a search finds, whether it was typed as "nfl" or "#nfl": the hashtag to open or follow, people, and the posts that say either. */
 function SearchResults({ query }: { query: string }) {
   const found = useFoundPeople(query);
@@ -127,6 +141,7 @@ function SearchResults({ query }: { query: string }) {
         {tag && !all && people.length > FIRST_PEOPLE && <div className="pt-2 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more people</button></div>}
         {found.partial && <Note onRetry={found.retry}>Part of the search didn’t answer in time.</Note>}
       </div>
+      <InTheNews query={query}/>
       {tag && <section className="pt-5">
         <h2 className={`px-5 pb-2 ${HEADING}`}>Posts</h2>
         <TagPosts tag={tag} words={query}/>
@@ -209,7 +224,7 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
 
 function TrendRow({ trend, place, onQuery }: { trend: ExploreTrend; place?: number; onQuery: (query: string) => void }) {
   return (
-    <button type="button" onPointerDown={() => trend.tag && prefetchKept([exploreLoads.tag(trend.tag)])} onClick={() => (trend.tag ? openTag(trend.tag) : onQuery(trend.name))} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
+    <button type="button" onPointerDown={() => trend.tag && prefetchKept([exploreLoads.tag(trend.tag), entityLoads.trend(trend.name)])} onClick={() => (trend.tag ? openTrend(trend.name, trend.tag) : onQuery(trend.name))} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
       {place !== undefined && <span className="w-[22px] shrink-0 font-mono text-[13px] text-ink2">{place}</span>}
       <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block text-[13px] leading-[1.35] text-ink2">{trendDetail(trend)}</span></span>
       {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{compact.format(trend.posts)} {trend.posts === 1 ? "post" : "posts"}</span>}
@@ -231,6 +246,10 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
   useEffect(() => {
     if (ahead) prefetchKept(ahead.split(" ").map((tag) => exploreLoads.tag(tag)));
   }, [ahead]);
+  const named = trends.value?.flatMap(({ name, tag }) => (tag ? [name] : [])).join("\n") ?? "";
+  useEffect(() => {
+    if (named) prefetchKept(named.split("\n").map((name) => entityLoads.trend(name)));
+  }, [named]);
   return (
     <>
       <FollowedTags/>

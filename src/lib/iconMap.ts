@@ -6,6 +6,8 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   "users-three": ["person_2", "person_2_fill", "group"],
   users: ["person_2", "person_2_fill", "group"],
   cloud: ["cloud", "cloud_fill", "cloud"],
+  "map-pin": ["placemark", "placemark_fill", "location_on"],
+  "calendar-blank": ["calendar", null, "calendar_today"],
   "globe-simple": ["globe", null, "language"],
   "play-circle": ["play_circle", "play_circle_fill", "play_circle"],
   "game-controller": ["gamecontroller", null, "sports_esports"],

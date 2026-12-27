@@ -15,6 +15,8 @@ import PersonPage from "./features/profile/PersonPage";
 import { ConnectionsPage, LabelersPage, ListsPage, SettingsPage } from "./features/more/MorePages";
 import { PacksPage } from "./features/packs/PacksPage";
 import KeywordFiltersPage from "./features/more/KeywordFiltersPage";
+import EntityPage from "./features/entity/EntityPage";
+import TrendPage from "./features/search/TrendPage";
 import TagPage from "./features/tags/TagPage";
 import SearchPage from "./features/search/SearchPage";
 
@@ -29,6 +31,8 @@ const routes: Router.RouteParameters[] = [
   { path: "/link/", component: LinkPage },
   { path: "/search/", component: SearchPage },
   { path: "/tag/", component: TagPage },
+  { path: "/trend/", component: TrendPage },
+  { path: "/about/", component: EntityPage },
   { path: "/messages/", component: MessagesPage },
   { path: "/profile/", component: ProfilePage },
   { path: "/activity/profile/", component: ProfilePage },

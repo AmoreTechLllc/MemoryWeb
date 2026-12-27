@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import Coverage from "../../components/Coverage";
+import { EntityChips } from "../../components/Entities";
 import LinkAuthors from "../../components/LinkAuthors";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import Icon from "../../components/ui/Icon";
@@ -27,6 +28,7 @@ export default function TrendingLinkRow({ link }: { link: TrendingLink }) {
       <button type="button" onPointerDown={() => prefetchKept([linkLoads.conversation(link.url)])} onClick={() => go(linkPath(link.url))} className="ml-3.5 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-chip px-3 text-[12.5px] font-semibold leading-none text-ink">
         Shared by {compact.format(link.people)} {link.people === 1 ? "person" : "people"} today<Icon name="caret-right" size={12}/>
       </button>
+      <EntityChips names={link.names} inset="px-3.5"/>
       <LinkAuthors link={card} inset="px-3.5"/>
       <Coverage pages={link.coverage}/>
     </article>

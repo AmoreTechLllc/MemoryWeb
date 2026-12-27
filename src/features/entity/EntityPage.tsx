@@ -1,0 +1,67 @@
+import type { Router } from "framework7/types";
+import { EntityFacts, EntityRows, StoryRows } from "../../components/Entities";
+import { AuthorRow } from "../../components/LinkAuthors";
+import LinkPreviewImage from "../../components/LinkPreviewImage";
+import Screen from "../../components/Screen";
+import TagPosts from "../../components/TagPosts";
+import Icon from "../../components/ui/Icon";
+import Note from "../../components/ui/Note";
+import { entityLoads, isEntityId, shownNames, shownStories } from "../../lib/api/entities";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { useSignedInUserId } from "../../lib/api/session";
+import { asTag } from "../../lib/hashtags";
+import { goBackToOpener } from "../../lib/nav";
+import { useKept } from "../../lib/useKept";
+
+const HEADING = "pb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2";
+const LIST = "overflow-hidden rounded-[14px] border border-rule bg-surface";
+
+function OpenEntity({ id }: { id: string }) {
+  useKeywordFiltersVersion();
+  const found = useKept(entityLoads.entity(id));
+  if (!found.value) return <Note onRetry={found.error ? found.retry : undefined}>{found.error ?? "Loading…"}</Note>;
+  const { about, account } = found.value;
+  const stories = shownStories(found.value.stories);
+  const others = shownNames(found.value.others);
+  const tag = asTag(about.name);
+  return (
+    <>
+      <section className="px-4 pt-4">
+        <div className="overflow-hidden rounded-[22px] border border-rule bg-surface">
+          {about.photo && <LinkPreviewImage src={about.photo.url} className={`max-h-[300px] w-full bg-white ${about.kind === "person" ? "aspect-[4/3] object-cover object-[50%_20%]" : "aspect-[16/10] object-cover"}`}/>}
+          <div className="px-4 pb-3 pt-4"><EntityFacts about={about} heading={1}/></div>
+          {account && <div className="border-t border-rule bg-tint"><AuthorRow author={account} label="Their account"/></div>}
+        </div>
+      </section>
+      {stories.length > 0 && <section className="px-4 pt-6">
+        <h2 className={`px-1 ${HEADING}`}>In the news</h2>
+        <div className={LIST}><StoryRows stories={stories}/></div>
+      </section>}
+      {others.length > 0 && <section className="px-4 pt-6">
+        <h2 className={`px-1 ${HEADING}`}>In the same stories</h2>
+        <div className={LIST}><EntityRows names={others}/></div>
+      </section>}
+      {tag && <section className="pt-6">
+        <h2 className={`px-5 ${HEADING}`}>Posts</h2>
+        <TagPosts tag={tag} words={about.name}/>
+      </section>}
+    </>
+  );
+}
+
+/** Someone or something trending pages name: who it is, the stories, and what people say on both networks. */
+export default function EntityPage({ f7route }: { f7route?: Router.Route }) {
+  const id = f7route?.query?.id;
+  const userId = useSignedInUserId();
+  return (
+    <Screen ownHeader contentClassName="app-own-insets pb-[calc(84px+env(safe-area-inset-bottom))]">
+      <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]">
+        <button type="button" aria-label="Back" onClick={() => goBackToOpener("/search/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button>
+        <span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">In the news</span>
+      </header>
+      {!isEntityId(id) ? <Note>This page doesn’t exist.</Note>
+        : userId === null ? <Note>Sign in to see what people say about this.</Note>
+        : <OpenEntity key={`${userId} ${id}`} id={id}/>}
+    </Screen>
+  );
+}

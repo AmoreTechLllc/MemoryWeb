@@ -1,4 +1,6 @@
 import { f7 } from "framework7-react";
+import { entityLoads, shownNews, trendPath, type TrendNews } from "./api/entities";
+import { peekKept } from "./api/kept";
 import type { Post } from "./api/types";
 
 export function go(url: string) {
@@ -15,6 +17,13 @@ export function openTag(tag: string, words?: string) {
   const query = new URLSearchParams({ name: tag });
   if (words && words.toLocaleLowerCase() !== tag.toLocaleLowerCase()) query.set("words", words);
   go(`/tag/?${query}`);
+}
+
+/** Opens a trend: as cards when there is news about it, or nobody knows yet; else as its posts, which is all there is. */
+export function openTrend(name: string, tag: string) {
+  const news = peekKept<TrendNews>(entityLoads.trend(name).key)?.value;
+  if (news && !shownNews(news)) openTag(tag);
+  else go(trendPath(name.replace(/^[#＃]/, ""), tag));
 }
 
 export function goBack(fallback = "/") {
