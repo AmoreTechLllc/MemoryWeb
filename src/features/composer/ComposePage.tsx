@@ -20,7 +20,7 @@ import { AttachmentPreview } from "./AttachmentPreview";
 import { ATTACHMENT_LIMIT, blueskyLeavesOut, isGif, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
 import { GifPanel } from "./GifPanel";
 import { CaptionsSheet } from "./CaptionsSheet";
-import { CAPTIONS_READY, useClipCaptions } from "./clipCaptions";
+import { useClipCaptions } from "./clipCaptions";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { dropCaptions, saveCaptions } from "../../lib/api/clipCaptions";
 import { reportUse, type KlipyGif } from "../../lib/klipy";
@@ -754,7 +754,6 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     return id;
   };
   const captionsButton = (item: { url: string; name: string }) => {
-    if (!CAPTIONS_READY) return null;
     const { making, problem, written } = clipCaptions.clips[item.url] ?? {};
     const { name } = item;
     const label = making ? t`Making captions for ${name}` : written?.added ? t`Edit captions for ${name}` : written ? t`Check captions for ${name}` : problem ? t`Captions failed for ${name}` : t`Add captions for ${name}`;

@@ -81,6 +81,7 @@ export function CaptionsSheet({ clip, captions, spoken, onSpoken, onBluesky, onM
         </> : <div className="shrink-0 border-t border-hair px-[18px] pt-2.5">
           <div className="flex items-center justify-between gap-3 pb-3 text-[13px]"><span className="font-semibold"><Trans>Spoken language</Trans></span>{pick(spoken, onSpoken, t`Spoken language`, true)}</div>
           <button type="button" onClick={onMake} className="h-[42px] w-full rounded-full bg-accent text-[14px] font-bold text-white">{problem ? t`Try again` : t`Make captions`}</button>
+          <p className="mt-2 text-center text-[11px] text-ink2"><Trans>Made with the open models NVIDIA Parakeet and OpenAI Whisper</Trans></p>
         </div>}
       </>}
     </section>

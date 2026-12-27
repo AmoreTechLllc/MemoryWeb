@@ -3680,6 +3680,10 @@ msgstr "Hechos por personas, redacciones y comunidades en surf.social."
 msgid "Made with Paper"
 msgstr "Hecho con Paper"
 
+#: src/features/composer/CaptionsSheet.tsx
+msgid "Made with the open models NVIDIA Parakeet and OpenAI Whisper"
+msgstr "Hechos con los modelos abiertos NVIDIA Parakeet y OpenAI Whisper"
+
 #. placeholder {0}: new Date().toISOString().slice(0, 10)
 #: src/lib/e2ee/recovery.ts
 msgid "Made: {0}"
