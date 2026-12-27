@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { f7 } from "framework7-react";
 import Icon from "./ui/Icon";
 import { useActivityBadge } from "../lib/api/activity";
@@ -41,7 +42,7 @@ export default function TopBar({ onMenu }: TopBarProps) {
       <div className="flex items-center gap-3">
         <RoundButton
           icon="left_panel_open"
-          label="Open panel"
+          label={t`Open panel`}
           onClick={onMenu}
         />
 
@@ -52,7 +53,7 @@ export default function TopBar({ onMenu }: TopBarProps) {
         <div className="flex gap-[9px]">
           <RoundButton
             icon="notifications"
-            label="Notifications"
+            label={t`Notifications`}
             badge={activityBadge}
             onClick={() => f7.views.main.router.navigate("/activity/")}
           />

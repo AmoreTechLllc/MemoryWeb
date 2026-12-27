@@ -1,4 +1,7 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Contained from "./Contained";
 import Icon from "./ui/Icon";
 import Picture from "./Picture";
 import type { PostVideo } from "../lib/api/types";
@@ -23,7 +26,12 @@ type Props = {
  * tap. Nothing but the still image is fetched before it plays. It is only ever mounted where nothing covers it, so a
  * covered or locked video isn't fetched, and covering it again stops it. A GIF loops without sound, and a tap stops it.
  */
-export default function VideoPlayer({ video, className = "", contain = false, clip }: Props) {
+export default function VideoPlayer(props: Props) {
+  const fallback = <p role="status" className={`flex h-full w-full items-center justify-center bg-[#100f0d] px-6 text-center text-[14px] text-white ${props.className ?? ""}`}>{props.video.loop ? t`This GIF couldn’t be played.` : t`This video couldn’t be played.`}</p>;
+  return <Contained fallback={fallback}><Player {...props} /></Contained>;
+}
+
+function Player({ video, className = "", contain = false, clip }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const element = useRef<HTMLVideoElement>(null);
   const isClip = clip !== undefined;
@@ -126,7 +134,6 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
   };
   const captions = useCaptions(element, started && !failed && !video.loop, muted);
   const given = useGivenCaptions(video.captions, started && !failed && !video.loop);
-  const noun = video.loop ? "GIF" : "video";
   const waiting = !started || (loops && paused);
   // A still that comes through our pipeline is made from the video, which is fetched for it: only once it is on screen.
   const stillApart = !started && video.poster !== undefined && comesThroughPipeline(video.poster);
@@ -142,7 +149,7 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
         controls={started && !loops && !failed}
         playsInline
         preload="none"
-        aria-label={video.alt || (video.loop ? "GIF" : "Video")}
+        aria-label={video.alt || (video.loop ? "GIF" : t`Video`)}
         onPlaying={() => { failures.current = 0; setFetching(false); }}
         onPlay={(event) => { setPaused(false); claimPlayback(event.currentTarget); }}
         onPause={() => setPaused(true)}
@@ -154,16 +161,16 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
       {stillApart && <span aria-hidden="true" className="absolute inset-0"><Picture src={video.poster!} alt="" loading="lazy" className={`h-full w-full ${contain ? "object-contain" : "object-cover"}`}/></span>}
       {captions.available && !failed && <>
         {captions.words && <p className={`pointer-events-none absolute z-[2] flex justify-center ${isClip ? "bottom-[206px] left-4 right-[68px]" : "inset-x-3 bottom-[52px]"}`}><span className="max-w-[34em] whitespace-pre-line rounded-[6px] bg-black/75 px-2.5 py-1 text-center text-[15px] leading-[1.35] text-white [text-wrap:balance]">{captions.words}</span></p>}
-        <button type="button" aria-label="Captions" aria-pressed={captions.on} onClick={captions.toggle} className={`absolute z-[3] flex h-[26px] items-center rounded-[5px] border px-[7px] font-mono text-[11px] font-semibold tracking-[0.059em] after:absolute after:-inset-2 ${captions.on ? "border-transparent bg-[#fffefb] text-[#100f0d]" : "border-white/[.28] bg-[rgba(12,11,9,.66)] text-[#fffefb]"} ${isClip ? "bottom-[166px] left-4" : video.alt ? "left-[62px] top-[10px]" : "left-[11px] top-[10px]"}`}>CC</button>
+        <button type="button" aria-label={t`Captions`} aria-pressed={captions.on} onClick={captions.toggle} className={`absolute z-[3] flex h-[26px] items-center rounded-[5px] border px-[7px] font-mono text-[11px] font-semibold tracking-[0.059em] after:absolute after:-inset-2 ${captions.on ? "border-transparent bg-[#fffefb] text-[#100f0d]" : "border-white/[.28] bg-[rgba(12,11,9,.66)] text-[#fffefb]"} ${isClip ? "bottom-[166px] left-4" : video.alt ? "left-[62px] top-[10px]" : "left-[11px] top-[10px]"}`}>CC</button>
       </>}
-      {fetching && !failed && <div role="status" className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[13px] text-white"><span className="rounded-full bg-black/70 px-3 py-1.5">Getting this {noun}…</span></div>}
+      {fetching && !failed && <div role="status" className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-[13px] text-white"><span className="rounded-full bg-black/70 px-3 py-1.5">{video.loop ? t`Getting this GIF…` : t`Getting this video…`}</span></div>}
       {failed ? (
         <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70 px-6 text-center text-[14px] text-white">
-          <span>This {noun} couldn’t be played.</span>
-          <button type="button" onClick={() => { failures.current = 0; setTapped(true); setFailed(false); setStarted(true); }} className="rounded-full border border-white/40 px-4 py-2 text-[13px] font-semibold">Try again</button>
+          <span>{video.loop ? t`This GIF couldn’t be played.` : t`This video couldn’t be played.`}</span>
+          <button type="button" onClick={() => { failures.current = 0; setTapped(true); setFailed(false); setStarted(true); }} className="rounded-full border border-white/40 px-4 py-2 text-[13px] font-semibold"><Trans>Try again</Trans></button>
         </div>
       ) : (loops || !started) && (
-        <button type="button" aria-label={`${waiting ? "Play" : "Pause"} ${noun}`} onClick={toggle} className="absolute inset-0 grid cursor-pointer place-items-center border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
+        <button type="button" aria-label={video.loop ? (waiting ? t`Play GIF` : t`Pause GIF`) : waiting ? t`Play video` : t`Pause video`} onClick={toggle} className="absolute inset-0 grid cursor-pointer place-items-center border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
           {waiting && <span className="grid h-14 w-14 place-items-center rounded-full border border-white/30 bg-[rgba(12,11,9,.52)] text-[#fffefb] backdrop-blur-[4px]"><Icon name="play_arrow" size={22} filled className="ml-0.5"/></span>}
         </button>
       )}
@@ -182,7 +189,7 @@ export function AnimatedImage({ src, still, alt, className }: { src: string; sti
       : moving || still
       ? <Picture src={moving ? src : still!} alt={alt} loading="lazy" className={className}/>
       : <span role="img" aria-label={alt || "GIF"} className={`block bg-chip ${className}`}/>}
-    <button type="button" aria-label={`${moving ? "Pause" : "Play"} GIF`} onClick={(event) => { event.stopPropagation(); setChoice(!moving); }} className="absolute inset-0 grid cursor-pointer place-items-center border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
+    <button type="button" aria-label={moving ? t`Pause GIF` : t`Play GIF`} onClick={(event) => { event.stopPropagation(); setChoice(!moving); }} className="absolute inset-0 grid cursor-pointer place-items-center border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
       {!moving && <span className="grid h-14 w-14 place-items-center rounded-full border border-white/30 bg-[rgba(12,11,9,.52)] text-[#fffefb]"><Icon name="play_arrow" size={22} filled className="ml-0.5"/></span>}
     </button>
   </>;

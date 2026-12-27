@@ -1,8 +1,10 @@
 import { useEffect, useState, type RefObject } from "react";
 import { readCaptions } from "./api/clipCaptions";
 import type { MediaCaptions } from "./api/types";
+import { formatLocale } from "./i18n/format";
+import { languageName } from "./i18n/postLanguage";
 import { storeSetting, useStoredSetting } from "./settings";
-import { cueWords, languageName } from "./webvtt";
+import { cueWords } from "./webvtt";
 
 /** The reader's own choice, once they made one; until then captions go with a muted video. */
 export const CAPTIONS_KEY = "paper-video-captions";
@@ -25,7 +27,8 @@ export function pickCaptions<T extends Track>(tracks: readonly T[], languages: r
 
 export const captionsOn = (choice: string, muted: boolean) => (choice === "on" ? true : choice === "off" ? false : muted);
 
-const spoken = () => navigator.languages ?? [navigator.language];
+/** The app's language, then the ones that the browser names. */
+const spoken = () => [formatLocale(), ...navigator.languages];
 
 /** The one of a post's captions that this reader gets. */
 export const captionsFor = (captions: readonly MediaCaptions[] | undefined, languages = spoken()) =>
@@ -50,7 +53,7 @@ export function useGivenCaptions(captions: readonly MediaCaptions[] | undefined,
       if (src) URL.revokeObjectURL(src);
     };
   }, [path]);
-  return given && file?.path === path ? { src: file!.src, language: given.language, label: given.label } : null;
+  return given && file && file.path === path ? { src: file.src, language: given.language, label: given.label } : null;
 }
 
 /** The words of the cues on screen, without their markup. */

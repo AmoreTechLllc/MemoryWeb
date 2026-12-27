@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import {
@@ -10,10 +12,10 @@ import {
 } from "../../lib/push";
 
 const CHOICES: { id: keyof NotificationChoices; title: string; hint: string }[] = [
-  { id: "replies", title: "Replies and mentions", hint: "Quotes and messages too" },
-  { id: "followers", title: "New followers", hint: "And when a follow request you sent is accepted" },
-  { id: "requests", title: "Follow requests", hint: "Starts once follow requests reach Activity" },
-  { id: "likes", title: "Likes and reposts", hint: "Reactions too" },
+  { id: "replies", title: t`Replies and mentions`, hint: t`Quotes and messages too` },
+  { id: "followers", title: t`New followers`, hint: t`And when a follow request you sent is accepted` },
+  { id: "requests", title: t`Follow requests`, hint: t`Starts once follow requests reach Activity` },
+  { id: "likes", title: t`Likes and reposts`, hint: t`Reactions too` },
 ];
 const DEFAULTS: NotificationChoices = { replies: true, followers: true, requests: false, likes: false };
 
@@ -57,12 +59,12 @@ export default function NotificationRows() {
   }, [account]);
 
   const pushHint = !signedIn
-    ? "Sign in to get notifications on this device."
-    : push === "on" ? "This device gets them for what you pick below."
-    : push === "off" ? "Get them on this device for what you pick below."
-    : push === "denied" ? "Blocked for Paper in this browser. You can allow them in its settings."
-    : push === "home-screen" ? "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
-    : "This browser can’t show notifications. Activity still lists everything.";
+    ? t`Sign in to get notifications on this device.`
+    : push === "on" ? t`This device gets them for what you pick below.`
+    : push === "off" ? t`Get them on this device for what you pick below.`
+    : push === "denied" ? t`Blocked for Paper in this browser. You can allow them in its settings.`
+    : push === "home-screen" ? t`On iPhone and iPad, add Paper to your Home Screen and open it from there first.`
+    : t`This browser can’t show notifications. Activity still lists everything.`;
 
   const togglePush = () => {
     if (busy) return;
@@ -70,9 +72,9 @@ export default function NotificationRows() {
     setBusy(true);
     // Straight from the tap, so the browser can ask.
     const change = push === "on" ? disablePush() : enablePush().then((result) => {
-      if (result === "denied") setNotice("Notifications are blocked for Paper in this browser.");
+      if (result === "denied") setNotice(t`Notifications are blocked for Paper in this browser.`);
     });
-    void change.catch(() => setNotice("That didn’t work. Try again in a moment.")).finally(() => setBusy(false));
+    void change.catch(() => setNotice(t`That didn’t work. Try again in a moment.`)).finally(() => setBusy(false));
   };
 
   const toggleChoice = (id: keyof NotificationChoices) => {
@@ -89,14 +91,14 @@ export default function NotificationRows() {
       .catch(() => {
         // Show what was saved, unless a newer edit came meanwhile (its own save answers for it).
         if (edits.current === edit) void load(account);
-        setNotice("Your choice didn’t save. Try again in a moment.");
+        setNotice(t`Your choice didn’t save. Try again in a moment.`);
       });
   };
 
   return <>
-    <Switch title="Push notifications" hint={pushHint} on={push === "on"} disabled={!signedIn || busy || (push !== "on" && push !== "off")} onToggle={togglePush} />
+    <Switch title={t`Push notifications`} hint={pushHint} on={push === "on"} disabled={!signedIn || busy || (push !== "on" && push !== "off")} onToggle={togglePush} />
     {CHOICES.map((choice) => <Switch key={choice.id} title={choice.title} hint={choice.hint} on={choices[choice.id]} disabled={signedIn && !loaded} onToggle={() => toggleChoice(choice.id)} />)}
-    {signedIn && loadFailed && <button type="button" onClick={() => { if (account !== null) { setFailedFor(null); void load(account); } }} className="w-full border-t border-hair px-5 py-3 text-left text-[12px] text-accent">Your choices didn’t load. Try again</button>}
+    {signedIn && loadFailed && <button type="button" onClick={() => { if (account !== null) { setFailedFor(null); void load(account); } }} className="w-full border-t border-hair px-5 py-3 text-left text-[12px] text-accent"><Trans>Your choices didn’t load. Try again</Trans></button>}
     {notice && <p role="status" className="border-t border-hair px-5 py-3 text-[12px] text-ink2">{notice}</p>}
   </>;
 }

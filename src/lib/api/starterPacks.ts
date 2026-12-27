@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 
 /** A pack as Memory serves it for viewing: ours or one read from its own server, with the viewer's blocks applied. */
@@ -60,7 +61,7 @@ const PEOPLE_BATCH = 50;
 
 export async function viewStarterPack(uri: string) {
   const result = await apiRequest<{ data: StarterPackView | null }>(`starter-packs/view?uri=${encodeURIComponent(uri)}`);
-  if (!result.data) throw new Error("The pack came back empty.");
+  if (!result.data) throw new Error(t`The pack came back empty.`);
   return result.data;
 }
 

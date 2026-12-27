@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import type { Coverage as CoveragePage } from "../lib/api/explore";
 import { linkPath } from "../lib/api/linkConversation";
@@ -13,7 +15,7 @@ export function CoverageRows({ pages }: { pages: CoveragePage[] }) {
         <span className="block truncate font-mono text-[11px] tracking-[0.014em] text-ink2">{siteOf(page.url)}</span>
         <span className="mt-0.5 line-clamp-2 font-serif text-[15.5px] font-semibold leading-[1.3] text-pretty">{page.title}</span>
       </a>
-      <button type="button" aria-label={`Who is talking about ${page.title}`} onClick={() => go(linkPath(page.url))} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-chip text-ink2"><Icon name="chat-teardrop-dots" size={17}/></button>
+      <button type="button" aria-label={t`Who is talking about ${page.title}`} onClick={() => go(linkPath(page.url))} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-chip text-ink2"><Icon name="chat-teardrop-dots" size={17}/></button>
     </div>
   ));
 }
@@ -26,7 +28,7 @@ export default function Coverage({ pages }: { pages: CoveragePage[] }) {
   return (
     <div className="border-t border-rule">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-[44px] w-full items-center gap-2 px-3.5 text-left text-[12.5px] font-semibold text-ink2">
-        <span className="min-w-0 flex-1 truncate">Same story in {sitesLine(shown)}</span><Icon name="caret-down" size={12} className={open ? "rotate-180" : ""}/>
+        <span className="min-w-0 flex-1 truncate"><Trans>Same story in {sitesLine(shown)}</Trans></span><Icon name="caret-down" size={12} className={open ? "rotate-180" : ""}/>
       </button>
       {open && <div className="border-t border-hair"><CoverageRows pages={shown}/></div>}
     </div>

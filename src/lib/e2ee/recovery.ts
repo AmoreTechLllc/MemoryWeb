@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { entropyToMnemonic, mnemonicToEntropy, validateMnemonic } from "@scure/bip39";
 import { wordlist as english } from "@scure/bip39/wordlists/english.js";
 import { chatApi } from "./api";
@@ -83,7 +84,7 @@ export async function addRecoveryPasskey(recoveryKey: Uint8Array, account: { act
       publicKey: {
         challenge: randomBytes(32) as BufferSource,
         rp: { id: location.hostname, name: "Paper" },
-        user: { id: (await sha256(utf8(account.actor))) as BufferSource, name: account.handle, displayName: `${account.handle} (Chat)` },
+        user: { id: (await sha256(utf8(account.actor))) as BufferSource, name: account.handle, displayName: t`${account.handle} (Chat)` },
         pubKeyCredParams: [
           { type: "public-key", alg: -7 },
           { type: "public-key", alg: -257 },
@@ -165,12 +166,12 @@ export function phraseFile(phrase: string, handle: string): Blob {
   const words = phrase.split(" ");
   const lines = words.map((w, i) => `${String(i + 1).padStart(2, " ")}. ${w}`);
   const text = [
-    "Paper Chat recovery phrase",
-    `Account: ${handle}`,
-    `Made: ${new Date().toISOString().slice(0, 10)}`,
+    t`Paper Chat recovery phrase`,
+    t`Account: ${handle}`,
+    t`Made: ${new Date().toISOString().slice(0, 10)}`,
     "",
-    "Use these 24 words only if your passkeys and your other devices can't unlock your chats.",
-    "Anyone with them can read your chat history. Keep them somewhere safe and private.",
+    t`Use these 24 words only if your passkeys and your other devices can't unlock your chats.`,
+    t`Anyone with them can read your chat history. Keep them somewhere safe and private.`,
     "",
     ...lines,
     "",

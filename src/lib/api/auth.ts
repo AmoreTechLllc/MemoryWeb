@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import { clearApiSession, readApiSession, saveApiSession } from "./session";
 import type { MemoryApiSession, MemoryApiUser } from "./types";
@@ -59,7 +60,7 @@ export async function beginPodSignIn(options: { signup?: boolean; launch?: boole
   });
   const target = new URL(prepared.authorizationUrl);
   if (target.protocol !== "https:" && !(target.protocol === "http:" && isLocalHost(target.hostname))) {
-    throw new Error("The Pod provider's sign-in page isn't on a secure address.");
+    throw new Error(t`The Pod provider's sign-in page isn't on a secure address.`);
   }
   const transaction: PodSignInTransaction = {
     state,
@@ -117,10 +118,10 @@ export async function finishPodSignIn(search: string = window.location.search): 
   const raw = sessionStorage.getItem(TRANSACTION_KEY);
   sessionStorage.removeItem(TRANSACTION_KEY);
   const error = params.get("error");
-  if (error) throw new Error(params.get("error_description") || "Your Pod didn't finish the sign-in.");
+  if (error) throw new Error(params.get("error_description") || t`Your Pod didn't finish the sign-in.`);
   const code = params.get("code");
   const state = params.get("state");
-  if (!code || !state) throw new Error("Your Pod's answer was missing its sign-in code.");
+  if (!code || !state) throw new Error(t`Your Pod's answer was missing its sign-in code.`);
   let transaction: PodSignInTransaction | null;
   try {
     transaction = raw ? (JSON.parse(raw) as PodSignInTransaction) : null;
@@ -129,7 +130,7 @@ export async function finishPodSignIn(search: string = window.location.search): 
   }
   // The state must match the sign-in this tab started, so another site can't sign this browser in as someone else.
   if (!transaction || transaction.state !== state) {
-    throw new Error("This sign-in wasn't started from this tab. Please sign in again.");
+    throw new Error(t`This sign-in wasn't started from this tab. Please sign in again.`);
   }
   const result = await apiRequest<{ token: string; expiresAt?: string; user: MemoryApiUser }>("oidc-auth/callback", {
     method: "POST",
@@ -141,7 +142,7 @@ export async function finishPodSignIn(search: string = window.location.search): 
       codeVerifier: transaction.codeVerifier,
     }),
   });
-  if (!result?.token || !result.user) throw new Error("Memory couldn't start your session. Please sign in again.");
+  if (!result?.token || !result.user) throw new Error(t`Memory couldn't start your session. Please sign in again.`);
   return {
     session: { token: result.token, expiresAt: result.expiresAt ?? expiresAtOf(result.token), user: result.user },
     signup: transaction.signup === true,

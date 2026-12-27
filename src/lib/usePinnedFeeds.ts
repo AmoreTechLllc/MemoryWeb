@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "./api/client";
 import { fetchSavedFeeds, setFeedPinned, type SavedFeed } from "./api/savedFeeds";
@@ -65,8 +66,8 @@ export function usePinnedFeeds() {
         setPinned((current) => (pin ? current.filter((value) => value !== uri) : [...new Set([...current, uri])]));
         setError(
           failure instanceof MemoryApiRequestError && failure.status === 409
-            ? "Saving feeds needs the Bluesky side of your account, which isn't set up yet."
-            : `That couldn't be ${pin ? "added to" : "removed from"} your feeds. Try again in a moment.`,
+            ? t`Saving feeds needs the Bluesky side of your account, which isn't set up yet.`
+            : pin ? t`That couldn't be added to your feeds. Try again in a moment.` : t`That couldn't be removed from your feeds. Try again in a moment.`,
         );
       } finally {
         queued.current -= 1;

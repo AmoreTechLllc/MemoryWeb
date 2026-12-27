@@ -1,6 +1,6 @@
 import Icon from "./Icon";
+import { compact } from "../../lib/i18n/format";
 
-const compact = new Intl.NumberFormat("en", { notation: "compact" });
 
 type ActionButtonProps = {
   icon: string;

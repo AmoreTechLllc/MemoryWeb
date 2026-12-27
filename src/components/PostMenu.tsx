@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./ui/Icon";
@@ -6,6 +8,7 @@ import { fetchFeatured, setPinned } from "../lib/api/featured";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
 import { go } from "../lib/nav";
+import { openLook, postLook } from "../lib/quickLook";
 import { readApiSession } from "../lib/api/session";
 import type { Post } from "../lib/api/types";
 import { toast } from "../lib/toast";
@@ -27,7 +30,7 @@ const ROW = "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14
 const DANGER = "text-[#c8412a]";
 
 /** The ⋯ button of a post and its menu: share, copy link, mute the author, or edit and delete the person's own post. */
-export default function PostMenu({ post, size, className, onDeleted }: { post: Post; size: number; className: string; onDeleted?: () => void }) {
+export default function PostMenu({ post, size, className, quickLook = false, onDeleted }: { post: Post; size: number; className: string; quickLook?: boolean; onDeleted?: () => void }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -50,18 +53,18 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
     close();
     try {
       await navigator.clipboard.writeText(webAddress(uri));
-      toast("Link copied");
+      toast(t`Link copied`);
     } catch {
-      toast("Could not copy the link");
+      toast(t`Could not copy the link`);
     }
   };
   const mute = async (id: string) => {
     close();
     try {
       await addModeration("mute", { subjectId: id, protocol: id.startsWith("did:") ? "atproto" : "activitypub", private: false });
-      toast(`Muted ${post.author.name}`);
+      toast(t`Muted ${post.author.name}`);
     } catch {
-      toast("That account could not be muted. Try again.");
+      toast(t`That account could not be muted. Try again.`);
     }
   };
   /** Whether this post of theirs is pinned, asked when the menu opens; null until known. */
@@ -78,9 +81,9 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
     close();
     try {
       await setPinned(uri, on);
-      toast(on ? "Pinned to your profile" : "Unpinned from your profile");
+      toast(on ? t`Pinned to your profile` : t`Unpinned from your profile`);
     } catch (error) {
-      toast(error instanceof MemoryApiRequestError && error.status === 422 ? error.message : "The pin couldn’t be changed. Try again.");
+      toast(error instanceof MemoryApiRequestError && error.status === 422 ? error.message : t`The pin couldn’t be changed. Try again.`);
     }
   };
   const remove = async (uri: string) => {
@@ -88,10 +91,10 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
     try {
       await deletePost(uri);
       close();
-      toast("Post deleted");
+      toast(t`Post deleted`);
       onDeleted?.();
     } catch {
-      toast("The post could not be deleted. Try again.");
+      toast(t`The post could not be deleted. Try again.`);
     } finally {
       setBusy(false);
     }
@@ -101,7 +104,7 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
     <>
       <button
         type="button"
-        aria-label="More"
+        aria-label={t`More`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(event) => {
@@ -124,55 +127,62 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
         >
           <div
             role="menu"
-            aria-label="Post options"
+            aria-label={t`Post options`}
             onClick={(event) => event.stopPropagation()}
             className="absolute bottom-[calc(env(safe-area-inset-bottom)+10px)] left-[10px] right-[10px] flex flex-col overflow-hidden rounded-2xl border border-rule bg-surface p-1 text-ink shadow-[0_20px_44px_rgba(20,16,12,.26)] md:static md:mx-auto md:w-[360px] md:max-w-[calc(100%-32px)]"
           >
             {confirming ? (
               <>
-                <p className="px-3 pb-1 pt-2.5 text-[13px] leading-[1.45] text-ink2">Delete this post everywhere? This can’t be undone.</p>
+                <p className="px-3 pb-1 pt-2.5 text-[13px] leading-[1.45] text-ink2"><Trans>Delete this post everywhere? This can’t be undone.</Trans></p>
                 <button type="button" role="menuitem" disabled={busy} onClick={() => void remove(live.uri)} className={`${ROW} ${DANGER} disabled:opacity-60`}>
                   <Icon name="trash" size={17} />
-                  {busy ? "Deleting…" : "Delete post"}
+                  {busy ? t`Deleting…` : t`Delete post`}
                 </button>
                 <button type="button" role="menuitem" disabled={busy} onClick={close} className={ROW}>
                   <Icon name="x" size={17} />
-                  Keep it
+                  <Trans>Keep it</Trans>
                 </button>
               </>
             ) : (
               <>
+                {/* Also for those who can't hold down or Shift-click. */}
+                {quickLook && (
+                  <button type="button" role="menuitem" onClick={() => { close(); openLook(postLook(post)); }} className={ROW}>
+                    <Icon name="eye" size={17} />
+                    <Trans>Quick look</Trans>
+                  </button>
+                )}
                 {typeof navigator.share === "function" && (
                   <button type="button" role="menuitem" onClick={() => void share(live.uri)} className={ROW}>
                     <Icon name="export" size={17} />
-                    Share…
+                    <Trans>Share…</Trans>
                   </button>
                 )}
                 <button type="button" role="menuitem" onClick={() => void copy(live.uri)} className={ROW}>
                   <Icon name="link" size={17} />
-                  Copy link
+                  <Trans>Copy link</Trans>
                 </button>
                 {isOwn(post) && !live.article && (
                   <button type="button" role="menuitem" onClick={() => { close(); go(`/compose/?edit=${encodeURIComponent(live.uri)}`); }} className={ROW}>
                     <Icon name="pencil-simple-line" size={17} />
-                    Edit post
+                    <Trans>Edit post</Trans>
                   </button>
                 )}
                 {canPin && (
                   <button type="button" role="menuitem" disabled={pinned === null} onClick={() => void pin(live.uri, !pinned)} className={`${ROW} disabled:opacity-60`}>
                     <Icon name="push-pin" size={17} />
-                    {pinned ? "Unpin from profile" : "Pin to profile"}
+                    {pinned ? t`Unpin from profile` : t`Pin to profile`}
                   </button>
                 )}
                 {isOwn(post) ? (
                   <button type="button" role="menuitem" onClick={() => setConfirming(true)} className={`${ROW} ${DANGER}`}>
                     <Icon name="trash" size={17} />
-                    Delete post
+                    <Trans>Delete post</Trans>
                   </button>
                 ) : author && (
                   <button type="button" role="menuitem" onClick={() => void mute(author)} className={ROW}>
                     <Icon name="eye-slash" size={17} />
-                    Mute {post.author.name}
+                    <Trans>Mute {post.author.name}</Trans>
                   </button>
                 )}
               </>

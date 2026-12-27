@@ -150,6 +150,8 @@ export type ContentSafetyFields = {
 }
 
 export type Reply = ContentSafetyFields & {
+  /** The language its author gave it, as a tag such as es. */
+  language?: string
   who: string
   when: string
   text: string
@@ -239,6 +241,8 @@ export type Post = ContentSafetyFields & {
     shown?: ShownWords
     /** When it was posted (ISO 8601), when the API gives it. */
     createdAt?: string
+    /** The language its author gave it, as a tag such as es. */
+    language?: string
     /** Sanitized HTML body, when the post arrived as HTML. */
     html?: string
     /** Where the plain text leads, as the network gave it (Bluesky). */

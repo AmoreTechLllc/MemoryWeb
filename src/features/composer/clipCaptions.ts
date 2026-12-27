@@ -1,10 +1,8 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { captionsJob, makeCaptions, type CaptionsJob } from "../../lib/api/clipCaptions";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { parseVtt, type Cue } from "../../lib/webvtt";
-
-/** Until the service that makes captions runs, the composer has no button for them. */
-export const CAPTIONS_READY: boolean = false;
 
 /** Captions of a clip in the composer. They go out only once their author has added them to the post. */
 export type WrittenCaptions = { language: string; cues: Cue[]; automatic: boolean; added: boolean };
@@ -44,7 +42,7 @@ export async function followCaptions(uploadId: string, language: string | undefi
       if (signal.aborted || !passing || ++failures >= FAILURES) throw error;
     }
   }
-  if (job.status === "failed") throw new Error("Captions couldn’t be made from this file. Your post can still go out.");
+  if (job.status === "failed") throw new Error(t`Captions couldn’t be made from this file. Your post can still go out.`);
   return job;
 }
 
@@ -84,9 +82,9 @@ export function useClipCaptions() {
       if (run.signal.aborted) return;
       change(url, ({ written }) => cues.length > 0
         ? { written: { language: job.language ?? language ?? "en", cues, automatic: true, added: false } }
-        : { written, problem: "No speech was found in it." });
+        : { written, problem: t`No speech was found in it.` });
     } catch (error) {
-      if (!run.signal.aborted) change(url, ({ written }) => ({ written, problem: error instanceof Error && error.message ? error.message : "Captions couldn’t be made. Try again." }));
+      if (!run.signal.aborted) change(url, ({ written }) => ({ written, problem: error instanceof Error && error.message ? error.message : t`Captions couldn’t be made. Try again.` }));
     } finally {
       if (runs.current.get(url) === run) runs.current.delete(url);
     }

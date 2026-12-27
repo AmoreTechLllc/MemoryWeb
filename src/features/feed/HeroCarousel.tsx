@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Icon from "../../components/ui/Icon";
@@ -35,10 +36,10 @@ function GlassButton({ icon, label, badge, onClick }: GlassButtonProps) {
 
 /** What each kind is called on its slide; a post has its badge, if any. */
 const KINDS: Record<Exclude<HeroKind, "post">, { icon: string; label: string }> = {
-  article: { icon: "book-open-text", label: "Article" },
-  link: { icon: "link", label: "Link" },
-  video: { icon: "play-circle", label: "Video" },
-  podcast: { icon: "headphones", label: "Podcast" },
+  article: { icon: "book-open-text", label: t`Article` },
+  link: { icon: "link", label: t`Link` },
+  video: { icon: "play-circle", label: t`Video` },
+  podcast: { icon: "headphones", label: t`Podcast` },
 };
 
 /** YouTube's stills are 4:3 with black bars above and below the picture: this much larger, the bars are cut off. */
@@ -84,7 +85,7 @@ function Sharer({ slide, onOpen }: { slide: HeroSlide; onOpen: (event: React.Mou
   );
   if (!slide.post && !slide.postId) return <div className={row}>{content}</div>;
   return (
-    <button type="button" aria-label={`Open the post by ${slide.who}`} onClick={onOpen} className={`pointer-events-auto ${row}`}>
+    <button type="button" aria-label={t`Open the post by ${slide.who}`} onClick={onOpen} className={`pointer-events-auto ${row}`}>
       {content}
     </button>
   );
@@ -251,7 +252,7 @@ export default function HeroCarousel({
                   {h.audio && (
                     <button
                       type="button"
-                      aria-label={isPlaying ? "Pause the episode" : "Play the episode"}
+                      aria-label={isPlaying ? t`Pause the episode` : t`Play the episode`}
                       aria-pressed={isPlaying}
                       onClick={() => episode.toggle(h)}
                       className="pointer-events-auto grid h-11 w-11 flex-none place-items-center rounded-full bg-[#fffefb] text-[#14120f] active:opacity-80"
@@ -271,7 +272,7 @@ export default function HeroCarousel({
         <div className="flex items-start gap-3">
           <GlassButton
             icon="left_panel_open"
-            label="Open panel"
+            label={t`Open panel`}
             onClick={onMenu}
           />
           <div className="font-serif text-[28px] font-semibold leading-none tracking-[-0.02em] text-white [text-shadow:0_1px_14px_rgba(0,0,0,.4)]">
@@ -279,10 +280,10 @@ export default function HeroCarousel({
           </div>
         </div>
         <div className="flex gap-[9px]">
-          <GlassButton icon="search" label="Explore" onClick={onSearch} />
+          <GlassButton icon="search" label={t`Explore`} onClick={onSearch} />
           <GlassButton
             icon="notifications"
-            label="Notifications"
+            label={t`Notifications`}
             badge={activityBadge}
             onClick={onBell}
           />

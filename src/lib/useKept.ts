@@ -1,12 +1,13 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useState } from "react";
 import { MemoryApiRequestError } from "./api/client";
 import { FEEDS_GATHERING } from "./api/feeds";
 import { dropKept, loadKept, peekKept } from "./api/kept";
 
 function errorText(error: unknown) {
-  if (error instanceof MemoryApiRequestError && error.status === 429) return "Too many searches in a short time. Try again in a minute.";
+  if (error instanceof MemoryApiRequestError && error.status === 429) return t`Too many searches in a short time. Try again in a minute.`;
   if (error instanceof MemoryApiRequestError && error.code === FEEDS_GATHERING) return error.message;
-  return "This didn’t load. Try again in a moment.";
+  return t`This didn’t load. Try again in a moment.`;
 }
 
 type Loaded<T> = { key: string; value: T | null; error: string | null };

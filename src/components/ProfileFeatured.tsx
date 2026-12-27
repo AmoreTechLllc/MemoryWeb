@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import Icon from "./ui/Icon";
 import type { FeaturedTag } from "../lib/api/featured";
 import type { Post } from "../lib/api/types";
@@ -5,10 +7,13 @@ import { cssImage } from "../lib/cssImage";
 import { matchedKeywordFilter } from "../lib/keywordFilters";
 import { moderationView, withoutSpoilers } from "../lib/moderationView";
 import { openPost, openTag } from "../lib/nav";
+import { lookData, postLook } from "../lib/quickLook";
 import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
 import { lineOf } from "../lib/replyContext";
 import { coversPost } from "../lib/useKeywordFilter";
+import { postCount, replyCount } from "../lib/i18n/counts";
+import { formatLocale } from "../lib/i18n/format";
 
 /** Cut at a whole character, not inside an emoji. */
 const cut = (text: string, max: number) => {
@@ -21,13 +26,13 @@ export function FeaturedTagStrip({ tags, picked, onPick }: { tags: FeaturedTag[]
   if (!tags.length) return null;
   const radius = getPlatform() === "ios" ? "rounded-[14px]" : "rounded-2xl";
   return (
-    <div role="group" aria-label="Featured hashtags" className="mt-5 flex gap-2 overflow-x-auto border-y border-rule bg-chip/50 px-5 py-3.5 scrollbar-none">
+    <div role="group" aria-label={t`Featured hashtags`} className="mt-5 flex gap-2 overflow-x-auto border-y border-rule bg-chip/50 px-5 py-3.5 scrollbar-none">
       {tags.map(({ name, posts }) => {
         const on = picked === name;
         return (
           <button key={name} type="button" aria-pressed={on} onClick={() => onPick(on ? null : name)} className={`flex min-h-11 max-w-[240px] flex-none flex-col items-start justify-center gap-[3px] border px-[13px] py-[9px] text-left transition-transform ${radius} ${on ? "scale-[1.03] border-accent bg-accent text-[#fffefb]" : "border-rule bg-surface text-ink"}`}>
             <span className="max-w-full truncate text-[13px] font-semibold">#{name}</span>
-            {posts !== null && <span className={`font-mono text-[11px] ${on ? "" : "text-ink2"}`}>{posts.toLocaleString()} {posts === 1 ? "post" : "posts"}</span>}
+            {posts !== null && <span className={`font-mono text-[11px] ${on ? "" : "text-ink2"}`}>{postCount(posts)}</span>}
           </button>
         );
       })}
@@ -41,9 +46,9 @@ const SMALL = "min-h-9 flex-none rounded-full border border-rule px-[11px] text-
 export function TagFilterBar({ tag, posts, onClear }: { tag: string; posts: number | null; onClear: () => void }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2 px-5 py-3">
-      <span className="min-w-[120px] flex-1 break-words font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">Posts tagged <span className="normal-case">#{tag}</span>{posts !== null && ` · ${posts.toLocaleString()}`}</span>
-      <button type="button" onClick={() => openTag(tag)} className={`${SMALL} max-w-full truncate`}>All #{tag} posts</button>
-      <button type="button" onClick={onClear} className={SMALL}>Clear</button>
+      <span className="min-w-[120px] flex-1 break-words font-mono text-[11px] uppercase tracking-[0.045em] text-ink2"><Trans>Posts tagged <span className="normal-case">#{tag}</span></Trans>{posts !== null && ` · ${posts.toLocaleString(formatLocale())}`}</span>
+      <button type="button" onClick={() => openTag(tag)} className={`${SMALL} max-w-full truncate`}><Trans>All #{tag} posts</Trans></button>
+      <button type="button" onClick={onClear} className={SMALL}><Trans>Clear</Trans></button>
     </div>
   );
 }
@@ -59,13 +64,13 @@ function viewOf(post: Post, revealSpoilers: boolean): PinnedView {
   const covered = Boolean(post.cw) || view.cover !== null || view.keyword !== null || coversPost(filter);
   const veiled = covered || post.sensitive === true || view.media !== null || filter?.action === "blur";
   const tag = covered ? null : /(?:^|\s)#([\p{L}\p{M}\p{N}_]+)/u.exec(text)?.[1];
-  const media = post.video ? "Video" : post.audio ? "Audio" : post.images?.length ? "Photo" : "Post";
-  const title = covered ? post.cw || "Hidden by your content settings" : post.linkCard && post.live?.article ? post.linkCard.title : text.replace(/\s+/g, " ").trim() || media;
+  const media = post.video ? t`Video` : post.audio ? t`Audio` : post.images?.length ? t`Photo` : t`Post`;
+  const title = covered ? post.cw || t`Hidden by your content settings` : post.linkCard && post.live?.article ? post.linkCard.title : text.replace(/\s+/g, " ").trim() || media;
   return {
     post,
-    label: tag ? `#${tag}` : post.live?.source === "atproto" ? "Bluesky" : "Fediverse",
+    label: tag ? `#${tag}` : post.live?.source === "atproto" ? "Bluesky" : t`Fediverse`,
     title: cut(title, 96),
-    meta: [post.when, `${post.replies.toLocaleString()} ${post.replies === 1 ? "reply" : "replies"}`].filter(Boolean).join(" · "),
+    meta: [post.when, replyCount(post.replies)].filter(Boolean).join(" · "),
     image: veiled ? null : post.images?.[0]?.still ?? post.images?.[0]?.src ?? post.video?.poster ?? post.linkCard?.image ?? null,
     hidden: veiled && Boolean(post.images?.length || post.video),
   };
@@ -78,12 +83,12 @@ export function PinnedPosts({ posts }: { posts: Post[] }) {
   const pins = posts.map((post) => viewOf(post, revealSpoilers));
   const Label = ({ text }: { text: string }) => <span className="block max-w-full truncate font-mono text-[11px] tracking-[0.045em] text-accent">{text}</span>;
   return (
-    <section aria-label="Pinned posts" className="mt-5">
-      <h2 className="flex items-center gap-2 px-5 pb-2.5 font-mono text-[11px] font-normal uppercase tracking-[0.045em] text-ink2"><Icon name="push-pin" size={14} className="text-accent" />Pinned{pins.length > 1 && ` · ${pins.length}`}</h2>
+    <section aria-label={t`Pinned posts`} className="mt-5">
+      <h2 className="flex items-center gap-2 px-5 pb-2.5 font-mono text-[11px] font-normal uppercase tracking-[0.045em] text-ink2"><Icon name="push-pin" size={14} className="text-accent" /><Trans>Pinned</Trans>{pins.length > 1 && ` · ${pins.length}`}</h2>
       {pins.length <= 3 ? (
         <div className="flex flex-col gap-px border-y border-rule bg-rule">
           {pins.map(({ post, label, title, meta, image, hidden }) => (
-            <button key={post.id} type="button" onClick={() => openPost(post)} className="flex w-full items-center gap-3.5 bg-surface px-5 py-4 text-left">
+            <button key={post.id} type="button" onClick={() => openPost(post)} data-look={lookData(postLook(post))} className="flex w-full items-center gap-3.5 bg-surface px-5 py-4 text-left">
               <span className="min-w-0 flex-1">
                 <Label text={label} />
                 <span className="mt-1.5 block break-words font-serif text-[18px] font-semibold leading-[1.28] tracking-[-0.015em] text-ink">{title}</span>
@@ -96,7 +101,7 @@ export function PinnedPosts({ posts }: { posts: Post[] }) {
       ) : (
         <div className="flex gap-3 overflow-x-auto px-5 pb-1 scrollbar-none">
           {pins.map(({ post, label, title, meta, image, hidden }) => (
-            <button key={post.id} type="button" onClick={() => openPost(post)} className="flex w-[196px] flex-none flex-col overflow-hidden rounded-[14px] border border-rule bg-surface text-left">
+            <button key={post.id} type="button" onClick={() => openPost(post)} data-look={lookData(postLook(post))} className="flex w-[196px] flex-none flex-col overflow-hidden rounded-[14px] border border-rule bg-surface text-left">
               {(image || hidden) && <span className="grid h-[118px] w-full flex-none place-items-center bg-chip bg-cover bg-center text-ink2" style={{ backgroundImage: cssImage(image ?? undefined) }}>{hidden && <Icon name="eye-slash" size={20} />}</span>}
               <span className="flex w-full flex-1 flex-col gap-1.5 px-3.5 pb-3.5 pt-3">
                 <Label text={label} />

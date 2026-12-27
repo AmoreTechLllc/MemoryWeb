@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
@@ -25,7 +27,7 @@ export function Note({ children, onRetry }: { children: ReactNode; onRetry?: () 
   return (
     <p role="status" className="px-4 py-5 text-[13.5px] leading-relaxed text-ink2">
       {children}
-      {onRetry && <button type="button" onClick={onRetry} className="ml-2 font-semibold text-accent">Try again</button>}
+      {onRetry && <button type="button" onClick={onRetry} className="ml-2 font-semibold text-accent"><Trans>Try again</Trans></button>}
     </p>
   );
 }
@@ -39,7 +41,7 @@ export function FeedPicture({ feed, className, iconSize = 22 }: { feed: Pick<Cus
 export function FollowFeedButton({ feed, following, className, size = 16 }: { feed: CustomFeed; following: Following; className: string; size?: number }) {
   const followed = following.uris.includes(feed.uri);
   return (
-    <button type="button" aria-label={`${followed ? "Unfollow" : "Follow"} ${feed.name}`} aria-pressed={followed} disabled={following.pending.includes(feed.uri)} onClick={() => following.toggle(feed.uri, !followed)} className={`grid place-items-center rounded-full disabled:opacity-60 ${className}`}>
+    <button type="button" aria-label={`${followed ? t`Unfollow` : t`Follow`} ${feed.name}`} aria-pressed={followed} disabled={following.pending.includes(feed.uri)} onClick={() => following.toggle(feed.uri, !followed)} className={`grid place-items-center rounded-full disabled:opacity-60 ${className}`}>
       <Icon name={followed ? "check" : "plus"} size={size}/>
     </button>
   );
@@ -87,7 +89,7 @@ function PreviewPanel({ feed, preview, shown, place, large }: { feed: CustomFeed
   const background = smallPicture(entry ? picture : preview.topicPicture) ?? feed.avatarUrl;
   const box = large ? "inset-x-0 top-13 gap-2 px-4" : "inset-0 gap-1.5 px-2.5 pb-5 pt-3";
   const kicker = `font-mono uppercase tracking-wider text-white/75 ${large ? "text-[10.5px]" : "max-w-[72px] text-[9.5px]"}`;
-  const why = entry && { follow: large ? "By someone you follow" : "You follow", popular: large ? "Popular in this feed" : "Popular", new: large ? "New in this feed" : "New", other: large ? "In this feed" : "A post" }[entry.why];
+  const why = entry && { follow: large ? t`By someone you follow` : t`You follow`, popular: large ? t`Popular in this feed` : t`Popular`, new: large ? t`New in this feed` : t`New`, other: large ? t`In this feed` : t`A post` }[entry.why];
   return (
     <span className="absolute inset-0 bg-[#3a3733] bg-cover bg-center" style={{ backgroundImage: cssImage(background) }}>
       <span className="absolute inset-0" style={{ background: "linear-gradient(180deg,rgba(12,11,9,.6),rgba(12,11,9,.86))" }}/>
@@ -96,7 +98,7 @@ function PreviewPanel({ feed, preview, shown, place, large }: { feed: CustomFeed
         <span className={`break-words font-serif ${large ? "line-clamp-4 text-[17px] leading-[1.34]" : "mt-2 line-clamp-3 text-[12.5px] leading-[1.28]"}`}>{lineOf(entry.post)}</span>
         <span className={`truncate font-semibold ${large ? "text-[12.5px]" : "mt-auto text-[11px]"}`}>{entry.post.author.name}</span>
       </span> : <span className={`absolute flex flex-col items-start ${large ? "" : "justify-center"} ${box}`}>
-        <span className={kicker}>{large ? "Trending in this feed" : "Trending"}</span>
+        <span className={kicker}>{large ? t`Trending in this feed` : t`Trending`}</span>
         {preview.topics.slice(0, large ? 4 : 3).map(({ name, hashtag }, index) => <span key={name} className={`max-w-full truncate rounded-full px-2 py-[3px] font-medium ${large ? "text-[11.5px]" : "text-[10.5px]"}`} style={{ background: PILL_COLORS[(index + place) % PILL_COLORS.length] }}>{hashtag ? "#" : ""}{name}</span>)}
       </span>}
     </span>
@@ -123,7 +125,7 @@ function FeedTile({ feed, following, place, onPreview }: TileProps) {
   return (
     <article className="flex w-[132px] shrink-0 snap-start flex-col gap-2">
       <div ref={tile} className="relative aspect-square overflow-hidden rounded-[17px]">
-        <button type="button" aria-label={`${preview ? "Preview" : "Open"} ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0"><FeedPicture feed={feed} iconSize={34} className="h-full w-full"/>{preview && <PreviewFace feed={feed} preview={preview} step={step} place={place}/>}</button>
+        <button type="button" aria-label={preview ? t`Preview ${feed.name}` : t`Open ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0"><FeedPicture feed={feed} iconSize={34} className="h-full w-full"/>{preview && <PreviewFace feed={feed} preview={preview} step={step} place={place}/>}</button>
         <FollowFeedButton feed={feed} following={following} size={15} className="absolute right-2 top-2 h-8 w-8 bg-black/45 text-white backdrop-blur"/>
       </div>
       <button type="button" onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="px-0.5 text-left"><span className="line-clamp-2 block text-[14px] font-semibold leading-tight">{feed.name}</span><Maker feed={feed} size={24} stacked className="mt-1.5 text-[12px] text-ink2"/></button>
@@ -138,7 +140,7 @@ function FeedCard({ feed, following, place, onPreview, label }: TileProps & { la
   const image = cssImage(feed.avatarUrl);
   return (
     <article ref={card} className="relative flex h-[348px] w-[276px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[22px] bg-[#3a3733] bg-cover bg-center text-white shadow-lg" style={{ backgroundImage: `linear-gradient(180deg,rgba(12,11,9,.05) 20%,rgba(12,11,9,.9) 78%)${image ? `,${image}` : ""}` }}>
-      <button type="button" aria-label={`${preview ? "Preview" : "Open"} ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0">{preview && <PreviewFace feed={feed} preview={preview} step={step} place={place} large/>}</button>
+      <button type="button" aria-label={preview ? t`Preview ${feed.name}` : t`Open ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0">{preview && <PreviewFace feed={feed} preview={preview} step={step} place={place} large/>}</button>
       <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/45 px-2 py-1 font-mono text-[9px] uppercase tracking-wider">{label}</span>
       <button type="button" onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="relative flex w-full flex-col text-left">
         <span className="px-4 font-mono text-[10px] uppercase tracking-wider text-white/85">{feedReach(feed)}</span>
