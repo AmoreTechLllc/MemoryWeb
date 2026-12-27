@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
@@ -11,7 +11,10 @@ import { designAvatar, designPhoto } from "../../lib/designAssets";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
+import { trendPath } from "../../lib/api/entities";
+import { asTag } from "../../lib/hashtags";
 import LiveExplore from "./LiveExplore";
+import { ClearButton, SearchTop } from "./SearchField";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 
 const trendingTopics = [
@@ -54,8 +57,16 @@ export default function SearchPage({ f7route }: { f7route?: Router.Route }) {
   // A tapped hashtag opens this page with its posts.
   const asked = f7route?.query?.q ?? "";
   const [query, setQuery] = useState(asked);
+  const field = useRef<HTMLInputElement>(null);
   // Signed in, the page is the account's own; signed out, it shows samples, as Home does.
   const accountId = useSignedInUserId();
+  // A search that is sent opens as cards, like a trend; an address, which can't be a hashtag, stays with its results.
+  const submit = () => {
+    field.current?.blur();
+    const words = query.trim().replace(/^[#＃]/, "").replace(/\s+/g, " ").slice(0, 100);
+    const tag = asTag(words);
+    if (accountId !== null && tag) go(trendPath(words, tag, words));
+  };
   const [revealedScores, setRevealedScores] = useState<string[]>([]);
   const showLiveBanners = useSettingEnabled("live-event-banners", true);
   const hideLiveScores = useSettingEnabled("live-hide-scores");
@@ -80,18 +91,14 @@ export default function SearchPage({ f7route }: { f7route?: Router.Route }) {
   const browsePosts = posts.slice(3, 6);
 
   return (
-    <Screen ownHeader contentClassName="app-explore-page p-0 pb-[calc(84px+env(safe-area-inset-bottom))]">
-      <header className="flex items-center gap-3 px-5 pb-2 pt-[calc(env(safe-area-inset-top)+10px)]">
-        {asked && <button type="button" aria-label="Back" onClick={() => goBackToOpener()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chip"><Icon name="caret-left" size={18}/></button>}
-        <h1 className="font-serif text-[30px] font-semibold tracking-[-0.02em]">Explore.</h1>
-      </header>
-      <div className="px-4 pb-5 pt-1">
-        <label className="flex h-10 items-center gap-2 rounded-xl bg-chip px-2.5 text-ink2">
-          <Icon name="magnifying-glass" size={17}/>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="People, posts and #tags" aria-label="Search people, posts and tags" className="min-w-0 flex-1 border-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2" />
-          {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="grid h-8 w-8 place-items-center"><Icon name="x" size={17}/></button>}
-        </label>
-      </div>
+    <Screen ownHeader contentClassName="app-own-insets app-explore-page p-0 pb-[calc(84px+env(safe-area-inset-bottom))]">
+      <h1 className="sr-only">Explore</h1>
+      <SearchTop onBack={asked ? () => goBackToOpener() : query ? () => setQuery("") : undefined}>
+        <form role="search" onSubmit={(event) => { event.preventDefault(); submit(); }} className="flex min-w-0 flex-1 items-center gap-1.5">
+          <input ref={field} type="search" enterKeyHint="search" autoComplete="off" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search people, tags, posts, groups" aria-label="Search people, tags, posts and groups" className="min-w-0 flex-1 appearance-none border-0 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2 [&::-webkit-search-cancel-button]:hidden"/>
+          {query && <ClearButton onPress={() => { setQuery(""); field.current?.focus(); }}/>}
+        </form>
+      </SearchTop>
 
       {accountId !== null ? <LiveExplore key={accountId} query={query} onQuery={setQuery}/> : normalizedQuery ? <>
         {visibleTrends.length > 0 && <section className="px-4">

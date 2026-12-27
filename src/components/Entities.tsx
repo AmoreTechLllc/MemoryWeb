@@ -29,9 +29,9 @@ export function EntityChips({ names, inset }: { names: EntityName[]; inset: stri
 }
 
 /** People, places and others with a line about each. */
-export function EntityRows({ names }: { names: EntityName[] }) {
+export function EntityRows({ names, tiles = false }: { names: EntityName[]; tiles?: boolean }) {
   return names.map(({ id, name, description, kind, picture }) => (
-    <button key={id} type="button" onPointerDown={() => ahead(id)} onClick={() => open(id)} className="flex min-h-[64px] w-full items-center gap-3 border-t border-hair px-3.5 py-2.5 text-left first:border-0">
+    <button key={id} type="button" onPointerDown={() => ahead(id)} onClick={() => open(id)} className={`flex min-h-[64px] w-full items-center gap-3 text-left ${tiles ? "rounded-[18px] bg-surface p-2.5 pr-3.5" : "border-t border-hair px-3.5 py-2.5 first:border-0"}`}>
       <span className={`relative grid h-11 w-11 flex-none place-items-center overflow-hidden bg-chip text-ink2 ${kind === "person" ? "rounded-full" : "rounded-[12px]"}`}>
         <Icon name={KIND_ICONS[kind]} size={18}/>
         {picture && <LinkPreviewImage src={picture} className="absolute inset-0 h-full w-full bg-white object-cover object-top"/>}
@@ -62,15 +62,16 @@ export function EntityFacts({ about, heading }: { about: EntityOverview; heading
 const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
 /** Pages in the news, one for each event: a tap opens the page, the button under it who is talking about it. */
-export function StoryRows({ stories }: { stories: EntityStory[] }) {
+export function StoryRows({ stories, tiles = false }: { stories: EntityStory[]; tiles?: boolean }) {
   return stories.map((story) => (
-    <article key={story.url} className="border-t border-rule first:border-0">
-      <a href={story.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 px-3.5 pt-3 text-ink">
-        <span className="min-w-0 flex-1">
+    <article key={story.url} className={tiles ? "overflow-hidden rounded-[18px] bg-surface" : "border-t border-rule first:border-0"}>
+      <a href={story.url} target="_blank" rel="noopener noreferrer" className={`flex gap-3 text-ink ${tiles ? "items-center p-2.5 pb-0" : "items-start px-3.5 pt-3"}`}>
+        {tiles && story.image && <LinkPreviewImage src={story.image} className="h-[52px] w-[52px] flex-none rounded-[12px] object-cover"/>}
+        <span className={`flex min-w-0 flex-1 ${tiles ? "flex-col-reverse px-1" : "flex-col"}`}>
           <span className="block truncate font-mono text-[11px] tracking-[0.014em] text-ink2">{siteOf(story.url)}</span>
-          <span className="mt-0.5 line-clamp-3 font-serif text-[16.5px] font-semibold leading-[1.28] text-pretty">{story.title}</span>
+          <span className={`mt-0.5 line-clamp-3 text-pretty ${tiles ? "text-[14.5px] font-bold leading-[1.3]" : "font-serif text-[16.5px] font-semibold leading-[1.28]"}`}>{story.title}</span>
         </span>
-        {story.image && <LinkPreviewImage src={story.image} className="h-[60px] w-[60px] flex-none rounded-[12px] object-cover"/>}
+        {!tiles && story.image && <LinkPreviewImage src={story.image} className="h-[60px] w-[60px] flex-none rounded-[12px] object-cover"/>}
       </a>
       <button type="button" onClick={() => go(linkPath(story.url))} className="flex min-h-[40px] items-center gap-1.5 px-3.5 pb-1 text-[12.5px] font-semibold text-ink2">
         Shared by {compact.format(story.people)} {story.people === 1 ? "person" : "people"}<Icon name="caret-right" size={11}/>

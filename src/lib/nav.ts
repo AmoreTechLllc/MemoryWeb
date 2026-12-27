@@ -1,10 +1,10 @@
 import { f7 } from "framework7-react";
-import { entityLoads, shownNews, trendPath, type TrendNews } from "./api/entities";
-import { peekKept } from "./api/kept";
+import { trendPath } from "./api/entities";
 import type { Post } from "./api/types";
 
+/** Goes to one of Paper's own addresses. URLSearchParams writes a space as "+", which the router would show as a plus. */
 export function go(url: string) {
-  f7.views.current.router.navigate(url);
+  f7.views.current.router.navigate(url.replace(/\+/g, "%20"));
 }
 
 /** Opens a post's thread: a live post by its address, a sample post by its id. */
@@ -19,11 +19,14 @@ export function openTag(tag: string, words?: string) {
   go(`/tag/?${query}`);
 }
 
-/** Opens a trend: as cards when there is news about it, or nobody knows yet; else as its posts, which is all there is. */
+/** Opens a trend as cards. */
 export function openTrend(name: string, tag: string) {
-  const news = peekKept<TrendNews>(entityLoads.trend(name).key)?.value;
-  if (news && !shownNews(news)) openTag(tag);
-  else go(trendPath(name.replace(/^[#＃]/, ""), tag));
+  go(trendPath(name, tag));
+}
+
+/** Opens everything a search finds, as a list. */
+export function openResults(query: string) {
+  go(`/search/?${new URLSearchParams({ q: query })}`);
 }
 
 export function goBack(fallback = "/") {

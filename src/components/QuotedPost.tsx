@@ -19,13 +19,14 @@ import Icon from "./ui/Icon";
  * as they would anywhere else; the post around it has its own. A tap opens it.
  */
 export default function QuotedPost({ quoted, context, className = "" }: { quoted: QuotedPostRef; context: string; className?: string }) {
-  if (quoted.post) return <QuoteCard post={quoted.post} context={context} className={className} />;
+  if (quoted.post) return <PostTile post={quoted.post} context={context} className={`rounded-[14px] border border-rule ${className}`} what="quoted post" />;
   return <div className={`flex items-center gap-2 rounded-[12px] border border-rule bg-chip/50 px-3.5 py-3 text-[13px] text-ink2 ${className}`}>
     <Icon name="eye-slash" size={15} className="shrink-0" />The quoted post isn’t available
   </div>;
 }
 
-function QuoteCard({ post, context, className }: { post: Post; context: string; className: string }) {
+/** A post in a small card. `story`: as on the cards of a trend, where the name stands over the address and the time. */
+export function PostTile({ post, context, className, what = "post", story = false }: { post: Post; context: string; className: string; what?: string; story?: boolean }) {
   const filter = useKeywordFilter(post, context);
   const warnings = usePostWarnings(post, filter?.action === "blur");
   const { view, labelOpen, cwHidden } = warnings;
@@ -35,7 +36,7 @@ function QuoteCard({ post, context, className }: { post: Post; context: string; 
   const covered = warnings.covered || filterCovers;
   const cwOnCover = Boolean(post.cw) && warnings.kind !== null;
   const words = wordsOf(post);
-  const type = "mt-2 line-clamp-6 font-serif text-[15px] leading-[1.42] tracking-[-0.005em] text-ink text-pretty";
+  const type = `mt-2 line-clamp-6 text-[15px] leading-[1.42] text-ink text-pretty ${story ? "" : "font-serif tracking-[-0.005em]"}`;
 
   return (
     <div
@@ -45,13 +46,18 @@ function QuoteCard({ post, context, className }: { post: Post; context: string; 
         if ((event.target as HTMLElement).closest("button, a")) return;
         openPost(post);
       }}
-      className={`cursor-pointer rounded-[14px] border border-rule bg-surface px-3.5 py-3 text-ink ${className}`}
+      className={`cursor-pointer bg-surface px-3.5 py-3 text-ink ${className}`}
     >
-      <button type="button" aria-label={`Open the quoted post by ${post.author.name}`} onClick={() => openPost(post)} className="flex w-full min-w-0 items-center gap-2 text-left">
-        <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[4px]" : ""}`}><Avatar name={post.author.name} src={post.author.avatar} size={22} /></span>
-        <span className="min-w-0 shrink truncate text-[12.5px] font-bold">{post.author.name}</span>
-        <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink2">{post.author.handle === post.author.name ? "" : post.author.handle}</span>
-        <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink2">{post.when}</span>
+      <button type="button" aria-label={`Open the ${what} by ${post.author.name}`} onClick={() => openPost(post)} className="flex w-full min-w-0 items-center gap-2 text-left">
+        <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[4px]" : ""}`}><Avatar name={post.author.name} src={post.author.avatar} size={story ? 34 : 22} /></span>
+        {story ? <span className="min-w-0 flex-1">
+          <span className="block truncate text-[14px] font-bold">{post.author.name}</span>
+          <span className="block truncate font-mono text-[11px] text-ink2">{[post.author.handle === post.author.name ? "" : post.author.handle, post.when].filter(Boolean).join(" · ")}</span>
+        </span> : <>
+          <span className="min-w-0 shrink truncate text-[12.5px] font-bold">{post.author.name}</span>
+          <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink2">{post.author.handle === post.author.name ? "" : post.author.handle}</span>
+          <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink2">{post.when}</span>
+        </>}
       </button>
 
       {warnings.covered && view.cover && <LabelCover view={view.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />}
@@ -73,9 +79,9 @@ function QuoteCard({ post, context, className }: { post: Post; context: string; 
           ? cwOnCover && <CoveredText text={words.text} onReveal={warnings.reveal} className="mt-2 font-serif text-[15px] leading-[1.42]" />
           : words.text && <SpoilerBody text={words.text} html={words.html} links={words.html ? undefined : words.textLinks} inset="mx-0" className={`${words.html ? "post-html" : "whitespace-pre-line"} ${type}`} />}
         {(!cwHidden || cwOnCover) && <CompactMedia item={post} warnings={warnings} keyword={filter?.word} onWhy={() => setWhyOpen(true)} />}
-        {((warnings.canCover && !hasPictures(post)) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label="Hide quoted post again" onClick={warnings.cover} />}
+        {((warnings.canCover && !hasPictures(post)) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label={`Hide ${what} again`} onClick={warnings.cover} />}
       </>}
-      {labelOpen && <HideAgain inset="mx-0" label="Hide quoted post again" onClick={warnings.closeLabel} />}
+      {labelOpen && <HideAgain inset="mx-0" label={`Hide ${what} again`} onClick={warnings.closeLabel} />}
       {whyOpen && <LabelWhySheet reasons={view.labels} labels={post.labels} unavailable={view.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </div>
   );

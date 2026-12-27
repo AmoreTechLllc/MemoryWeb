@@ -1,11 +1,12 @@
-import type { Post, PostImage, PostVideo } from "./api/types";
+import type { Author, Post, PostImage, PostVideo } from "./api/types";
 import { matchedKeywordFilter } from "./keywordFilters";
 
 const TOP_POSTS = 4;
 const MAX_TILES = 12;
 const FILTERED_AS = "Discover";
 
-const drew = ({ live, replies }: Post) => (live?.likes ?? 0) + 2 * (live?.reposts ?? 0) + 3 * replies;
+/** How much people responded to a post. */
+export const drew = ({ live, replies }: Post) => (live?.likes ?? 0) + 2 * (live?.reposts ?? 0) + 3 * replies;
 
 /** What people responded to most, one post per person; of those that drew nothing, the newest first. */
 export function topPosts(posts: Post[]) {
@@ -33,4 +34,37 @@ export function mediaTiles(posts: Post[]): Tile[] {
       return src && !seen.has(src) && seen.add(src) ? [{ post, src, alt: (video ?? image)?.alt ?? "", video: Boolean(video) }] : [];
     });
   }).slice(0, MAX_TILES);
+}
+
+export type Poster = { author: Author & { id: string }; posts: number };
+const MOST_POSTERS = 5;
+
+/** Who posts most about it; of those with as many posts, whose drew most. */
+export function posters(posts: Post[]): Poster[] {
+  const people = new Map<string, Poster & { drawn: number }>();
+  for (const post of posts.filter(isOpen)) {
+    const { author } = post;
+    if (!author.id) continue;
+    const known = people.get(author.id) ?? { author: { ...author, id: author.id }, posts: 0, drawn: 0 };
+    people.set(author.id, { ...known, posts: known.posts + 1, drawn: known.drawn + drew(post) });
+  }
+  return [...people.values()].sort((a, b) => b.posts - a.posts || b.drawn - a.drawn).slice(0, MOST_POSTERS).map(({ author, posts: count }) => ({ author, posts: count }));
+}
+
+const HASHTAG = /(?<![\p{L}\p{M}\p{N}_&/])[#＃]([\p{L}\p{M}\p{N}_]{2,63})/gu;
+const MOST_TAGS = 12;
+
+/** Other hashtags in the posts, without the #: those that most different people use first. */
+export function relatedTags(posts: Post[], own: string): string[] {
+  const tags = new Map<string, { shown: string; people: Set<string> }>();
+  for (const post of posts.filter(isOpen)) {
+    for (const [, shown] of post.text.matchAll(HASHTAG)) {
+      const tag = shown.toLocaleLowerCase();
+      if (tag === own || !/\p{L}/u.test(tag) || matchedKeywordFilter({ text: `#${shown}` }, FILTERED_AS)) continue;
+      const known = tags.get(tag) ?? { shown, people: new Set<string>() };
+      known.people.add(post.author.id ?? post.author.handle);
+      tags.set(tag, known);
+    }
+  }
+  return [...tags.values()].sort((a, b) => b.people.size - a.people.size).slice(0, MOST_TAGS).map(({ shown }) => shown);
 }

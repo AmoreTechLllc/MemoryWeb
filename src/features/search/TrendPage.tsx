@@ -1,116 +1,149 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import type { Router } from "framework7/types";
 import { EntityFacts, EntityRows, StoryRows } from "../../components/Entities";
-import LinkPreviewImage from "../../components/LinkPreviewImage";
 import Picture from "../../components/Picture";
-import PostCard from "../../components/PostCard";
-import PostList from "../../components/PostList";
+import { PostTile } from "../../components/QuotedPost";
 import Screen from "../../components/Screen";
 import Icon from "../../components/ui/Icon";
 import Note from "../../components/ui/Note";
 import { entityLoads, shownNews } from "../../lib/api/entities";
 import { exploreLoads } from "../../lib/api/exploreLoads";
+import { askRelationships, useRelationship } from "../../lib/api/follows";
 import { peekKept } from "../../lib/api/kept";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
+import { siteOf } from "../../lib/coverage";
 import { asTag } from "../../lib/hashtags";
-import { goBackToOpener, openPost, openTag } from "../../lib/nav";
-import { mediaTiles, topPosts } from "../../lib/trendStory";
+import { go, goBackToOpener, openPost, openResults, openTag } from "../../lib/nav";
+import { webAddress } from "../../lib/share";
+import { mediaTiles, posters, relatedTags, topPosts, type Poster } from "../../lib/trendStory";
 import { useKept } from "../../lib/useKept";
+import AccountRow from "./AccountRow";
+import { count, shownGroups } from "./found";
+import { ClearButton, RoundButton, SearchTop } from "./SearchField";
+import StoryCards, { type StoryCard } from "./StoryCards";
 
-type Card = { key: string; icon: string; label: string; image?: string | null; face?: boolean; tall?: boolean; body: ReactNode };
-const LIST = "overflow-hidden rounded-[18px] border border-rule bg-surface";
+const TILES = "flex flex-col gap-2.5";
+/** The first ones by name: "Ana, Ben and 3 more". */
+function some(names: string[]): string {
+  if (names.length <= 2) return names.join(" and ");
+  return names.length === 3 ? `${names[0]}, ${names[1]} and ${names[2]}` : `${names[0]}, ${names[1]} and ${names.length - 2} more`;
+}
 
-/** The cards of a trend, side by side: a swipe or a tap on the line above goes to another. */
-function Cards({ cards }: { cards: Card[] }) {
-  const strip = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(cards[0].key);
-  const place = Math.max(0, cards.findIndex(({ key }) => key === shown));
-  const show = (index: number) => {
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    strip.current?.scrollTo({ left: index * strip.current.clientWidth, behavior: still ? "auto" : "smooth" });
-  };
+function PosterRow({ poster: { author, posts } }: { poster: Poster }) {
+  const known = useRelationship(author.id);
   return (
-    <>
-      {cards.length > 1 && <div role="group" aria-label="Cards" className="flex flex-none items-center gap-1 px-4">
-        {cards.map(({ key, icon, label }, index) => (
-          <button key={key} type="button" aria-label={label} aria-current={index === place || undefined} onClick={() => show(index)} className={`flex h-9 items-center ${index === place ? "flex-none" : "min-w-0 flex-1"}`}>
-            {index === place
-              ? <span className="flex h-[26px] items-center rounded-full bg-ink px-2.5 text-bg"><Icon name={icon} size={14} filled/></span>
-              : <span className={`h-1 w-full rounded-full ${index < place ? "bg-ink" : "bg-rule"}`}/>}
-          </button>
-        ))}
-      </div>}
-      <div ref={strip} onScroll={({ currentTarget: { scrollLeft, clientWidth } }) => { const key = cards[Math.round(scrollLeft / clientWidth)]?.key; if (key) setShown(key); }}
-        className="no-scrollbar flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain">
-        {cards.map(({ key, icon, label, image, face, tall, body }) => (
-          <section key={key} aria-label={label} inert={key !== shown} className="h-full w-full flex-none snap-start snap-always px-3 pb-2 pt-1">
-            <div className="no-scrollbar h-full overflow-y-auto overscroll-y-contain rounded-[28px] border border-hair bg-tint">
-              {image && <LinkPreviewImage src={image} className={`${tall ? "h-[56%] max-h-[calc(100%-190px)]" : "h-[34%]"} min-h-[130px] w-full object-cover ${face ? "bg-white object-[50%_20%]" : ""}`}/>}
-              <div className="flex flex-col items-start gap-3 px-3.5 pb-4 pt-3.5">
-                <h2 className="flex h-[26px] items-center gap-1.5 rounded-full bg-chip px-2.5 font-mono text-[11.5px]"><Icon name={icon} size={12} className="text-accent-ico"/>{label}</h2>
-                <div className="w-full">{body}</div>
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
-    </>
+    <AccountRow tile line={`${count(posts, "post", "posts")} about this`} follows={known !== undefined && !known.isSelf}
+      account={{ id: author.id, name: author.name, handle: author.handle, avatarUrl: author.avatar ?? null, following: known?.following ?? false, requested: known?.requested ?? false }}/>
   );
 }
 
-function OpenTrend({ name, tag }: { name: string; tag: string }) {
+function PeopleTiles({ people }: { people: Poster[] }) {
+  const ids = people.map(({ author }) => author.id).join(" ");
+  useEffect(() => { void askRelationships(ids.split(" ")); }, [ids]);
+  return <div className={TILES}>{people.map((poster) => <PosterRow key={poster.author.id} poster={poster}/>)}</div>;
+}
+
+function OpenTrend({ name, tag, words, onAll }: { name: string; tag: string; words?: string; onAll: () => void }) {
   useKeywordFiltersVersion();
   const loads = entityLoads.trend(name);
-  // What was known when the trend opened comes first; what comes later goes behind the posts, so nothing moves away.
+  // What was known when the trend opened comes first; what comes later goes behind the posts, so the first card isn't missed.
   const [known] = useState(() => peekKept(loads.key) !== null);
   const news = shownNews(useKept(loads).value);
-  const found = useKept(exploreLoads.tag(tag));
+  const found = useKept(exploreLoads.tag(tag, words));
+  const groups = shownGroups(useKept(exploreLoads.people(words ?? name.replace(/^[#＃]/, ""))).value?.people);
   const posts = found.value?.posts ?? [];
   const top = topPosts(posts);
   const tiles = mediaTiles(posts);
-  const about: Card[] = news?.about ? [{ key: "about", icon: "info", label: "About", image: news.about.photo?.url, face: news.about.kind === "person", tall: true, body: <div className="px-1"><EntityFacts about={news.about} heading={2}/></div> }] : [];
-  const cards: Card[] = [
+  const people = posters(posts);
+  const tags = relatedTags(posts, tag);
+  const [first] = top;
+
+  // Each card has a picture (as designed): its own, else the next of those that came with the posts and the news.
+  const pool = [...new Set([...tiles.map(({ src }) => src), ...(news?.stories ?? []).flatMap(({ image }) => image ?? [])])];
+  let next = 0;
+  const picture = (own?: string | null) => own ?? (pool.length > 0 ? pool[next++ % pool.length] : null);
+
+  const about: StoryCard[] = news?.about ? [{
+    key: "about", icon: "info", label: "About", picture: news.about.photo?.url ?? null, face: news.about.kind === "person", size: "large",
+    body: <EntityFacts about={news.about} heading={2}/>,
+    source: { title: news.about.name, detail: news.about.wikipedia ? "Wikidata and Wikipedia" : "Wikidata", picture: news.about.picture },
+    share: news.about.wikipedia ?? undefined,
+  }] : [];
+  const cards: StoryCard[] = [
     ...(known ? about : []),
-    ...(!found.value || top.length > 0 ? [{
-      key: "posts", icon: "quotes", label: "Top posts",
-      body: found.error ? <Note onRetry={found.retry}>{found.error}</Note> : !found.value ? <Note>Loading posts…</Note>
-        : <div className={LIST}><PostList flat>{top.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} filterContext="Discover" onOpen={() => openPost(post)}/>)}</PostList></div>,
+    ...(!found.value || first ? [{
+      key: "posts", icon: "quotes", label: "Top posts", picture: picture(),
+      body: found.error ? <Note onRetry={found.retry}>{found.error}</Note> : !first ? <Note>Loading posts…</Note>
+        : <div className={TILES}>{top.map(({ post }) => <PostTile key={post.id} story post={post} context="Discover" className="rounded-[18px]"/>)}</div>,
+      ...(first ? {
+        source: { title: first.post.author.name, detail: first.post.author.handle, picture: first.post.author.avatar, person: first.post.author.name },
+        post: first.post, share: first.post.live && webAddress(first.post.live.uri),
+      } : { source: { title: name, detail: "Finding posts on both networks" } }),
     }] : []),
     ...(known ? [] : about),
-    ...(news?.stories.length ? [{ key: "news", icon: "globe-simple", label: "In the news", image: news.stories[0].image, body: <div className={LIST}><StoryRows stories={news.stories}/></div> }] : []),
-    ...(news?.others.length ? [{ key: "who", icon: "users-three", label: "Who’s who", body: <div className={LIST}><EntityRows names={news.others}/></div> }] : []),
     ...(tiles.length > 0 ? [{
-      key: "media", icon: "image", label: "Photos & video",
+      key: "media", icon: "image", label: "Photos & video", many: String(tiles.length), picture: picture(), size: "medium" as const,
       body: <div className="grid grid-cols-2 gap-2">{tiles.map(({ post, src, alt, video }) => (
-        <button key={src} type="button" aria-label={`Open the post by ${post.author.name}${alt ? `: ${alt}` : ""}`} onClick={() => openPost(post)} className="relative aspect-square w-full overflow-hidden rounded-[16px] bg-chip">
+        <button key={src} type="button" aria-label={`Open the post by ${post.author.name}${alt ? `: ${alt}` : ""}`} onClick={() => openPost(post)} className="relative aspect-square w-full overflow-hidden rounded-[14px] bg-chip">
           <Picture src={src} alt="" loading="lazy" className="h-full w-full object-cover"/>
           {video && <span className="absolute bottom-2 left-2 grid h-[30px] w-[30px] place-items-center rounded-full bg-black/55 text-white"><Icon name="play" size={13} filled/></span>}
         </button>
       ))}</div>,
+      source: {
+        title: some([[tiles.filter(({ video }) => !video).length, "photo", "photos"] as const, [tiles.filter(({ video }) => video).length, "video", "videos"] as const].flatMap(([many, one, more]) => (many > 0 ? [count(many, one, more)] : []))),
+        detail: `From ${count(new Set(tiles.map(({ post }) => post.author.id ?? post.author.handle)).size, "person", "people")}`, picture: tiles[0].src,
+      },
+    }] : []),
+    ...(news?.stories.length ? [{
+      key: "news", icon: "globe-simple", label: "News", many: count(news.stories.length, "link", "links"), picture: picture(news.stories[0].image),
+      body: <div className={TILES}><StoryRows tiles stories={news.stories}/></div>,
+      source: { title: news.stories[0].title, detail: siteOf(news.stories[0].url), picture: news.stories[0].image }, share: news.stories[0].url,
+    }] : []),
+    ...(news?.others.length ? [{
+      key: "who", icon: "book-open-text", label: "Who’s who", picture: picture(),
+      body: <div className={TILES}><EntityRows tiles names={news.others}/></div>,
+      source: { title: some(news.others.map((other) => other.name)), detail: "Named in the same news", picture: news.others[0].picture },
+    }] : []),
+    ...(groups.length > 0 ? [{
+      key: "groups", icon: "users-three", label: "Groups", many: String(groups.length), picture: picture(),
+      body: <div className={TILES}>{groups.map((group) => <AccountRow key={group.id} tile account={group} line={group.note}/>)}</div>,
+      source: { title: groups[0].name ?? groups[0].handle ?? "Groups", detail: "Groups you can join", picture: groups[0].avatarUrl },
+    }] : []),
+    ...(people.length > 1 ? [{
+      key: "people", icon: "user", label: "People", many: String(people.length), picture: picture(),
+      body: <PeopleTiles people={people}/>,
+      source: { title: some(people.map(({ author }) => author.name)), detail: "Posting about this most", picture: people[0].author.avatar, person: people[0].author.name },
+    }] : []),
+    ...(tags.length > 0 ? [{
+      key: "tags", icon: "hash", label: "Related tags", picture: picture(),
+      body: <div className="flex flex-wrap gap-2">{tags.map((one) => <button key={one} type="button" onClick={() => openTag(one.toLocaleLowerCase())} className="min-h-[38px] max-w-full truncate rounded-full bg-surface px-3.5 text-[14px] font-semibold">#{one}</button>)}</div>,
+      source: { title: tags.length === 1 ? `#${tags[0]}` : `#${tags[0]} and ${tags.length - 1} more`, detail: "Tags people use with this" },
     }] : []),
   ];
-  return cards.length > 0 ? <Cards cards={cards}/> : <div className="flex-1"><Note>No posts found.</Note></div>;
+  return cards.length > 0 ? <StoryCards cards={cards} onAll={onAll}/> : <div className="flex-1"><Note>No posts found.</Note></div>;
 }
 
 /**
- * A trend as cards (design: Explore Screen, story): what it is about, when that is sure, the posts that drew most, the
- * news, who and what it names, and its pictures. Every post is one tap away.
+ * A trend, or what was searched for, as cards (design: Explore Screen, story): what it is about, when that is sure, the posts that drew
+ * most, pictures, the news and whom it names, groups, who posts most, and hashtags people use with it.
  */
 export default function TrendPage({ f7route }: { f7route?: Router.Route }) {
   const name = (f7route?.query?.name ?? "").trim().slice(0, 100);
+  const words = f7route?.query?.words?.trim().slice(0, 100) || undefined;
   const tag = asTag(f7route?.query?.tag ?? name);
   const userId = useSignedInUserId();
+  const all = () => openResults(words ?? name);
   return (
     <Screen ownHeader contentClassName="app-own-insets app-trend">
-      <header className="flex flex-none items-center gap-2.5 px-3.5 pb-1.5 pt-[calc(env(safe-area-inset-top)+8px)]">
-        <button type="button" aria-label="Back" onClick={() => goBackToOpener("/search/")} className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={16}/></button>
-        <h1 className="min-w-0 flex-1 truncate font-serif text-[21px] font-semibold tracking-[-0.015em]">{name}</h1>
-        {tag && <button type="button" onClick={() => openTag(tag)} className="min-h-[38px] flex-none rounded-full bg-chip px-3.5 text-[13px] font-semibold">All posts</button>}
-      </header>
+      <h1 className="sr-only">{name}</h1>
+      <SearchTop onBack={() => goBackToOpener("/search/")} end={tag && <RoundButton icon="list-bullets" label="All results" onPress={all}/>}>
+        <button type="button" aria-label={`Change the search: ${name}`} onClick={all} className="min-w-0 flex-1 truncate text-left text-[15px] text-ink">{name}</button>
+        <ClearButton onPress={() => go("/search/")}/>
+      </SearchTop>
       {!tag ? <Note>This isn’t a trend.</Note>
         : userId === null ? <Note>Sign in to see what people say about this.</Note>
-        : <OpenTrend key={`${userId} ${tag}`} name={name} tag={tag}/>}
+        : <OpenTrend key={`${userId} ${tag} ${words ?? ""}`} name={name} tag={tag} words={words} onAll={all}/>}
     </Screen>
   );
 }

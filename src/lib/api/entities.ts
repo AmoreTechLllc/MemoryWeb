@@ -75,7 +75,8 @@ export const entityLoads = {
 };
 
 export const entityPath = (id: string) => `/about/?${new URLSearchParams({ id })}`;
-export const trendPath = (name: string, tag: string) => `/trend/?${new URLSearchParams({ name, tag })}`;
+/** `words`: a search as it was typed, which also finds posts that write the hashtag as words. */
+export const trendPath = (name: string, tag: string, words?: string) => `/trend/?${new URLSearchParams({ name, tag, ...(words ? { words } : {}) })}`;
 export const isEntityId = (value: unknown): value is string => typeof value === "string" && ID.test(value);
 
 const FILTERED_AS = "Discover";

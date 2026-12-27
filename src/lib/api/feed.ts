@@ -531,9 +531,15 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
   return { posts, nextCursor, unread: result?.originUnread === true, arriving: result?.arriving === true };
 }
 
+/** What to narrow a search for posts to: one network, the last day or week, only the people the account follows. */
+export type PostScope = { network?: "ap" | "at"; within?: "day" | "week"; following?: boolean };
+const DAY_MS = 86_400_000;
+
 /** Posts with a hashtag (without #) or with these words that Memory has, newest first, from both networks. */
-export async function fetchTagPage(tag: string, cursor = "start", { words = tag, signal }: { words?: string; signal?: AbortSignal } = {}): Promise<FeedPage> {
-  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), hashtag: tag, words, mode: "chronological", context: "search" });
+export async function fetchTagPage(tag: string, cursor = "start", { words = tag, scope = {}, signal }: { words?: string; scope?: PostScope; signal?: AbortSignal } = {}): Promise<FeedPage> {
+  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), hashtag: tag, words, mode: scope.following ? "following" : "chronological", context: "search" });
+  if (scope.network) query.set("source", scope.network === "ap" ? "activitypods" : "atproto");
+  if (scope.within) query.set("since", new Date(Date.now() - (scope.within === "day" ? 1 : 7) * DAY_MS).toISOString());
   const askedIn = rememberedGeneration;
   const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];

@@ -22,6 +22,8 @@ export type ExplorePerson = {
   name: string | null;
   avatarUrl: string | null;
   note: string | null;
+  /** A group or community, which people post to together. */
+  group?: true;
   following: boolean;
   /** On suggestions: how many people you follow follow this account, when known. */
   followedByCount?: number;
@@ -38,6 +40,8 @@ export type ExploreTrend = {
   /** relays: counted from every relay Paper reads. bluesky: Bluesky's own trends. */
   source: "relays" | "bluesky";
   category: ExploreCategory | null;
+  /** new: hardly anyone used it in the week before. hot: many times its usual day. */
+  pace?: "new" | "hot";
 };
 
 /** A post that is popular now, on the networks it was seen on (both when it is bridged). */
