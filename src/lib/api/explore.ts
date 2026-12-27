@@ -1,6 +1,7 @@
 import { apiRequest } from "./client";
 import { requestPosts, sessionGeneration, toPosts } from "./feed";
-import type { Post } from "./types";
+import type { LinkCard, Post } from "./types";
+import { isHttpUrl } from "../sanitizeHtml";
 
 /** The API's topic categories, in the order they are offered. */
 export const EXPLORE_CATEGORIES = {
@@ -41,6 +42,16 @@ export type ExploreTrend = {
 /** A post that is popular now, on the networks it was seen on (both when it is bridged). */
 export type PopularPost = { post: Post; category: ExploreCategory | null; networks: ("ap" | "at")[] };
 
+/** A web page many people on the fediverse shared in the last day. */
+export type TrendingLink = {
+  url: string;
+  title: string;
+  description: string | null;
+  image: string | null;
+  people: number;
+  category: ExploreCategory | null;
+};
+
 const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
 /** `partial` is true when one of the networks didn't answer in time. */
@@ -65,6 +76,21 @@ export async function fetchPopularPosts(category: ExploreCategory | null, signal
     const post = posts[index];
     return post ? [{ post, category: entry.category ?? null, networks: list<"ap" | "at">(entry.networks) }] : [];
   });
+}
+
+export const cardOfTrend = (link: TrendingLink): LinkCard => ({
+  url: link.url,
+  domain: new URL(link.url).hostname.replace(/^www\./, ""),
+  title: link.title,
+  description: link.description ?? undefined,
+  image: link.image ?? undefined,
+});
+
+/** Pages many people share now, best first. */
+export async function fetchTrendingLinks(category: ExploreCategory | null, signal?: AbortSignal): Promise<TrendingLink[]> {
+  const query = new URLSearchParams({ limit: "10", ...(category ? { category } : {}) });
+  return list<TrendingLink>((await apiRequest<{ data?: TrendingLink[] }>(`explore/links?${query}`, { signal })).data)
+    .filter((link) => isHttpUrl(link?.url) && typeof link.title === "string" && link.people > 0);
 }
 
 export async function fetchSuggestedPeople(signal?: AbortSignal): Promise<ExplorePerson[]> {
