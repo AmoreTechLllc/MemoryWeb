@@ -182,6 +182,8 @@ export type Reply = ContentSafetyFields & {
   video?: PostVideo
   linkCard?: LinkCard
   quoted?: QuotedPostRef
+  /** Live posts only: the address of the feed it shares. */
+  sharedFeedUri?: string
   /** The page the reply links to, whose preview (or, for a card the post brought, whose authors) is read near the screen. */
   previewUrl?: string
   /** Never set on a reply; here so a reply reads like a post where its media is covered. */
@@ -224,6 +226,8 @@ export type Post = ContentSafetyFields & {
   video?: PostVideo
   /** Live posts only: the post it quotes. */
   quoted?: QuotedPostRef
+  /** Live posts only: the address of the feed it shares. */
+  sharedFeedUri?: string
   summary?: string
   thread: Reply[]
   reactions: [string, number][]
@@ -239,6 +243,8 @@ export type Post = ContentSafetyFields & {
     replyTo?: { name: string; id?: string }
     /** The words without the names a conversation carries along, when that leaves any out (see wordsOf). */
     shown?: ShownWords
+    /** What the feed it was read in wants back with feedback on it. */
+    feedToken?: string
     /** When it was posted (ISO 8601), when the API gives it. */
     createdAt?: string
     /** The language its author gave it, as a tag such as es. */
@@ -251,6 +257,8 @@ export type Post = ContentSafetyFields & {
     reposts: number
     likedByYou: boolean
     repostedByYou: boolean
+    /** By someone the account follows, on either network. Told only of a custom feed's posts. */
+    byFollowed?: true
     /** A long-form article, which is written and edited elsewhere. */
     article?: boolean
     /** True for a post by someone on another server, whose thread the API refreshes from its origin. */
