@@ -6,7 +6,7 @@ import { useSettingEnabled } from "../lib/settings";
 import { setShownClip } from "../lib/clipPlayback";
 import { comesThroughPipeline, retryDelay } from "../lib/mediaRetry";
 import { comeBack, followReader, miniPlayer, offerPlace, playInMiniPlayer, readyToFollow, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
-import { useCaptions } from "../lib/captions";
+import { useCaptions, useGivenCaptions } from "../lib/captions";
 import { attachVideo, claimPlayback, releasePlayback } from "../lib/videoSource";
 
 const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -217,6 +217,7 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     playInMiniPlayer(item, { at: started ? target?.currentTime : 0, muted: started && target?.muted });
   };
   const captions = useCaptions(element, started && !failed && !video.loop, muted);
+  const given = useGivenCaptions(video.captions, started && !failed && !video.loop);
   const noun = video.loop ? "GIF" : "video";
   const waiting = !started || (loops && paused);
   // A still that comes through our pipeline is made from the video, which is fetched for it: only once it is on screen.
@@ -240,7 +241,9 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
         onVolumeChange={(event) => { if (!event.currentTarget.paused) claimPlayback(event.currentTarget); }}
         onError={(event) => { if (event.currentTarget.getAttribute("src")) fail(); }}
         className={`absolute inset-0 h-full w-full ${contain ? "object-contain" : "object-cover"}`}
-      />
+      >
+        {given && <track key={given.src} kind="captions" src={given.src} srcLang={given.language} label={given.label}/>}
+      </video>
       {stillApart && <span aria-hidden="true" className="absolute inset-0"><Picture src={video.poster!} alt="" loading="lazy" className={`h-full w-full ${contain ? "object-contain" : "object-cover"}`}/></span>}
       {captions.available && !failed && !away && <>
         {captions.words && <p className={`pointer-events-none absolute z-[2] flex justify-center ${isClip ? "bottom-[206px] left-4 right-[68px]" : from ? "inset-x-[52px] bottom-[52px]" : "inset-x-3 bottom-[52px]"}`}><span className="max-w-[34em] whitespace-pre-line rounded-[6px] bg-black/75 px-2.5 py-1 text-center text-[15px] leading-[1.35] text-white [text-wrap:balance]">{captions.words}</span></p>}
