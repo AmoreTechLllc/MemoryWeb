@@ -182,8 +182,9 @@ const readDataUrl = (file: File) => new Promise<string>((resolve, reject) => {
 export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   // "Post to" on a hashtag's timeline starts the post with that hashtag.
   const [text, setText] = useState(() => {
-    const tag = new URL(f7route.url, window.location.origin).searchParams.get("tag") ?? "";
-    return asTag(tag) ? `#${tag.trim().replace(/^[#＃]/, "")} ` : "";
+    const name = (new URL(f7route.url, window.location.origin).searchParams.get("tag") ?? "").trim().replace(/^[#＃]/, "");
+    const tag = asTag(name);
+    return tag ? `#${name.toLocaleLowerCase() === tag ? name : tag} ` : "";
   });
   const [media, setMedia] = useState<Array<{ url: string; name: string; alt: string; file: File; kind: AttachmentKind }>>([]);
   const [pollOpen, setPollOpen] = useState(false);
