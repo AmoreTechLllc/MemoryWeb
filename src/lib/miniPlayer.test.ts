@@ -3,6 +3,17 @@ import { beforeEach, expect, it, vi } from "vitest";
 const f7 = vi.hoisted(() => ({ views: { current: { router: { currentRoute: { url: "/" }, navigate: vi.fn() } } }, tab: { show: vi.fn() }, toast: { create: vi.fn(() => ({ open: vi.fn() })) } }));
 vi.mock("framework7-react", () => ({ f7 }));
 
+/** Set, a video waits for this before it has something to play, as while hls.js is fetched. */
+const hls = vi.hoisted(() => ({ ready: null as (() => void) | null }));
+vi.mock("./videoSource", async (original) => {
+  const real = await original<typeof import("./videoSource")>();
+  return { ...real, attachVideo: (...[element, src, on]: Parameters<typeof real.attachVideo>) => {
+    if (!hls.ready) return real.attachVideo(element, src, on);
+    hls.ready = on.ready;
+    return () => element.pause();
+  } };
+});
+
 /** As much of a media element as the mini player uses; events are told at once. */
 class Media extends EventTarget {
   paused = true;
@@ -70,9 +81,11 @@ it("gives the video back to its post's page, where it goes on", () => {
   expect(player.miniPlayer()).toMatchObject({ item: video, playing: true });
   picture().currentTime = 33;
   picture().dispatchEvent(new Event("timeupdate"));
-  const resume = vi.fn();
-  player.offerPlace({ src: video.src, clip: false, shown: () => true, resume })();
-  expect(resume).toHaveBeenCalledWith({ src: video.src, time: 33, muted: false });
+  // There, but not in sight yet: among several files it may not be the one shown.
+  player.offerPlace({ src: video.src, clip: false, shown: () => false, resume: vi.fn() })();
+  expect([player.miniPlayer().playing, player.awaitedVideo()]).toEqual([true, video.src]);
+  expect(player.arrive("https://a.example/2.mp4")).toBeNull();
+  expect(player.arrive(video.src)).toEqual({ src: video.src, time: 33, muted: false });
   expect(player.miniPlayer().item).toBeNull();
 });
 
@@ -80,9 +93,7 @@ it("leaves alone what was put in while the post opened", () => {
   player.playInMiniPlayer(video);
   player.openFromMiniPlayer();
   player.toggleAudio(episode);
-  const resume = vi.fn();
-  player.offerPlace({ src: video.src, clip: false, shown: () => true, resume })();
-  expect(resume).not.toHaveBeenCalled();
+  expect(player.arrive(video.src)).toBeNull();
   expect(player.miniPlayer()).toMatchObject({ item: episode, playing: true });
 });
 
@@ -237,6 +248,28 @@ it("stays paused when it was paused while its video was looked up", async () => 
   }
 });
 
+it("stays paused when it was paused while the player for its playlist loaded, and takes its turn when played again", async () => {
+  hls.ready = () => {};
+  const playlist = { ...video, src: "https://a.example/1.m3u8" };
+  const other = new Media();
+  for (const pause of [player.toggleMiniPlayer, () => claimPlayback(other as unknown as HTMLMediaElement)]) {
+    player.playInMiniPlayer(playlist);
+    pause();
+    expect(player.miniPlayer().playing).toBe(false);
+    hls.ready();
+    expect([picture().paused, player.miniPlayer().playing, player.miniPlayer().loading]).toEqual([true, false, false]);
+  }
+  player.closeMiniPlayer();
+  player.playInMiniPlayer(playlist);
+  claimPlayback(other as unknown as HTMLMediaElement);
+  void other.play();
+  player.toggleMiniPlayer();
+  expect([other.paused, player.miniPlayer().playing]).toEqual([true, true]);
+  hls.ready();
+  expect(picture().paused).toBe(false);
+  hls.ready = null;
+});
+
 it("has the headphones' buttons only while it is what is heard", () => {
   const buttons = new Map<string, unknown>();
   vi.stubGlobal("navigator", { mediaSession: { metadata: null, setActionHandler: (name: string, does: unknown) => buttons.set(name, does) } });
@@ -254,4 +287,48 @@ it("has the headphones' buttons only while it is what is heard", () => {
   player.muteMiniPlayer();
   expect([player.miniPlayer().playing, buttons.get("pause")]).toEqual([true, null]);
   vi.stubGlobal("navigator", undefined);
+});
+
+it("keeps the reader's place when the connection is lost, and goes on once it is back", () => {
+  player.toggleAudio(episode);
+  sound().currentTime = 40;
+  sound().dispatchEvent(new Event("timeupdate"));
+  sound().dispatchEvent(new Event("error"));
+  expect([player.miniPlayer().item, player.miniPlayer().playing, player.miniPlayer().time, sound().src]).toEqual([episode, false, 40, ""]);
+  // Emptied, the element says it is at the start.
+  sound().currentTime = 0;
+  sound().dispatchEvent(new Event("timeupdate"));
+  player.toggleMiniPlayer();
+  sound().dispatchEvent(new Event("loadedmetadata"));
+  expect([sound().src, sound().currentTime, sound().paused, player.miniPlayer().playing]).toEqual([episode.src, 40, false, true]);
+  // Lost again while it is paused: it stays paused.
+  sound().dispatchEvent(new Event("timeupdate"));
+  player.toggleMiniPlayer();
+  sound().dispatchEvent(new Event("error"));
+  expect(player.miniPlayer()).toMatchObject({ item: episode, playing: false, time: 40 });
+});
+
+it("stops with the account it is from, or its post", () => {
+  const theirs = { ...episode, author: "did:plc:a", page: "/thread/?uri=1" };
+  player.toggleAudio(theirs);
+  player.closeMediaOf({ authors: ["did:plc:b", undefined, null], page: "/thread/?uri=2" });
+  expect(player.miniPlayer().item).toEqual(theirs);
+  player.closeMediaOf({ authors: ["did:plc:a"] });
+  expect(player.miniPlayer().item).toBeNull();
+  player.toggleAudio(theirs);
+  player.closeMediaOf({ page: "/thread/?uri=1" });
+  expect(player.miniPlayer().item).toBeNull();
+  // Without an account or a page of its own, it is nobody's.
+  player.toggleAudio(episode);
+  player.closeMediaOf({ authors: [undefined] });
+  expect(player.miniPlayer().item).toEqual(episode);
+});
+
+it("goes on where it is when it is asked for again", () => {
+  player.playInMiniPlayer(video, { at: 5 });
+  picture().currentTime = 30;
+  picture().dispatchEvent(new Event("timeupdate"));
+  player.toggleMiniPlayer();
+  player.playInMiniPlayer(video);
+  expect([player.miniPlayer().time, picture().paused]).toEqual([30, false]);
 });

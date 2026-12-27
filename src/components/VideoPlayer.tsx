@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Contained from "./Contained";
 import Icon from "./ui/Icon";
 import Picture from "./Picture";
 import type { PostVideo } from "../lib/api/types";
 import { useSettingEnabled } from "../lib/settings";
 import { setShownClip } from "../lib/clipPlayback";
 import { comesThroughPipeline, retryDelay } from "../lib/mediaRetry";
-import { comeBack, followReader, miniPlayer, offerPlace, playInMiniPlayer, readyToFollow, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
-import { useCaptions } from "../lib/captions";
+import { arrive, comeBack, followReader, miniPlayer, offerPlace, playInMiniPlayer, readyToFollow, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
+import { useCaptions, useGivenCaptions } from "../lib/captions";
 import { attachVideo, claimPlayback, releasePlayback } from "../lib/videoSource";
 
 const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,7 +23,7 @@ type Props = {
    */
   clip?: { muted: boolean; onMuted: (muted: boolean) => void };
   /** Whose it is and its post's page, for the mini player. Without it, the video stays in its place. */
-  from?: { title: string; by?: string; page?: string };
+  from?: { title: string; by?: string; page?: string; author?: string };
 };
 
 /** iOS starts a video with sound only where that very one was tapped before; other browsers need one tap anywhere. */
@@ -35,7 +36,12 @@ const eachNeedsATap = () => navigator.vendor.startsWith("Apple");
  * A video can be moved into the mini player, and goes on here when it comes back. One that is heard moves there by
  * itself when the reader leaves it, and back when they return.
  */
-export default function VideoPlayer({ video, className = "", contain = false, clip, from }: Props) {
+export default function VideoPlayer(props: Props) {
+  const fallback = <p role="status" className={`flex h-full w-full items-center justify-center bg-[#100f0d] px-6 text-center text-[14px] text-white ${props.className ?? ""}`}>This {props.video.loop ? "GIF" : "video"} couldn’t be played.</p>;
+  return <Contained fallback={fallback}><Player {...props} /></Contained>;
+}
+
+function Player({ video, className = "", contain = false, clip, from }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const element = useRef<HTMLVideoElement>(null);
   const isClip = clip !== undefined;
@@ -68,7 +74,8 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
   const title = from?.title ?? "";
   const by = from?.by;
   const page = from?.page;
-  const item = useMemo(() => ({ kind: "video" as const, src: video.src, image: video.poster, title: title || video.alt || "Video", by, page, loop: isClip, clip: isClip }), [video, title, by, page, isClip]);
+  const author = from?.author;
+  const item = useMemo(() => ({ kind: "video" as const, src: video.src, image: video.poster, captions: video.captions, title: title || video.alt || "Video", by, page, author, loop: isClip, clip: isClip }), [video, title, by, page, author, isClip]);
 
   // Moved out: this place gives its copy up, and starts nothing by itself.
   const [wasAway, setWasAway] = useState(away);
@@ -145,8 +152,9 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
   useEffect(() => {
     leave.current = (target) => Boolean(from) && follows && !loops && !target.muted && target.volume > 0 && !target.ended && followReader(item, target.currentTime);
     returnTo.current = () => {
-      if (!from || loops || (eachNeedsATap() && !everTapped.current)) return false;
-      const place = comeBack(video.src);
+      if (loops) return false;
+      const byItself = from && (!eachNeedsATap() || everTapped.current);
+      const place = arrive(video.src) ?? (byItself ? comeBack(video.src) : null);
       if (place) resume(place);
       return place !== null;
     };
@@ -158,6 +166,9 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     if (!box) return;
     const page = box.closest(".page");
     let covered = false;
+    let seen = 0;
+    /** The reader is back on its page or tab, where they left it, which may show less of it than a scroll asks for. */
+    const backAt = () => glimpsed.current && !covered && !document.hidden && returnTo.current();
     const follow = () => {
       const target = element.current;
       watched.current = inView.current && !covered && !document.hidden;
@@ -179,13 +190,17 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     };
     const observer = new IntersectionObserver(([entry]) => {
       // Most of it is seen, or it fills most of the screen: on a wide one a tall video never fits whole. In a tab that
-      // was left, the screen counts as nothing high, and so would the video that fills it.
-      inView.current = entry !== undefined && entry.isIntersecting && (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6);
+      // was left, the screen counts as nothing high, and so would the video that fills it. One beside the file that is
+      // shown is as high, but not as wide.
+      inView.current = entry !== undefined && entry.isIntersecting && (entry.intersectionRatio >= 0.6
+        || (entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6 && entry.intersectionRect.width >= entry.boundingClientRect.width * 0.6));
       glimpsed.current = entry !== undefined && entry.intersectionRatio >= 0.3;
-      follow();
+      const appeared = seen === 0;
+      seen = entry?.intersectionRatio ?? 0;
+      if (!(appeared && backAt())) follow();
     }, { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6] });
     const onOut = () => { covered = true; follow(); };
-    const onIn = () => { covered = false; follow(); };
+    const onIn = () => { covered = false; if (!backAt()) follow(); };
     observer.observe(box);
     page?.addEventListener("page:beforeout", onOut);
     page?.addEventListener("page:afterin", onIn);
@@ -217,6 +232,7 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     playInMiniPlayer(item, { at: started ? target?.currentTime : 0, muted: started && target?.muted });
   };
   const captions = useCaptions(element, started && !failed && !video.loop, muted);
+  const given = useGivenCaptions(video.captions, started && !failed && !video.loop);
   const noun = video.loop ? "GIF" : "video";
   const waiting = !started || (loops && paused);
   // A still that comes through our pipeline is made from the video, which is fetched for it: only once it is on screen.
@@ -240,7 +256,9 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
         onVolumeChange={(event) => { if (!event.currentTarget.paused) claimPlayback(event.currentTarget); }}
         onError={(event) => { if (event.currentTarget.getAttribute("src")) fail(); }}
         className={`absolute inset-0 h-full w-full ${contain ? "object-contain" : "object-cover"}`}
-      />
+      >
+        {given && <track key={given.src} kind="captions" src={given.src} srcLang={given.language} label={given.label}/>}
+      </video>
       {stillApart && <span aria-hidden="true" className="absolute inset-0"><Picture src={video.poster!} alt="" loading="lazy" className={`h-full w-full ${contain ? "object-contain" : "object-cover"}`}/></span>}
       {captions.available && !failed && !away && <>
         {captions.words && <p className={`pointer-events-none absolute z-[2] flex justify-center ${isClip ? "bottom-[206px] left-4 right-[68px]" : from ? "inset-x-[52px] bottom-[52px]" : "inset-x-3 bottom-[52px]"}`}><span className="max-w-[34em] whitespace-pre-line rounded-[6px] bg-black/75 px-2.5 py-1 text-center text-[15px] leading-[1.35] text-white [text-wrap:balance]">{captions.words}</span></p>}

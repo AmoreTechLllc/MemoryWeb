@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
+import Contained from "./Contained";
 import PostMenu from "./PostMenu";
 import { useEngagement } from "../lib/engagement";
 import Icon from "./ui/Icon";
@@ -13,6 +14,8 @@ import { useSettingEnabled } from "../lib/settings";
 import { go, openTag, postPage } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { usePostListStyle } from "../lib/postStyle";
+import { wordsOf } from "../lib/replyContext";
+import ReplyTo from "./ReplyTo";
 import { personPath } from "../lib/api/accounts";
 import type { KeywordFilter } from "../lib/keywordFilters";
 import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
@@ -28,6 +31,7 @@ import Picture from "./Picture";
 import { useLinkPreview } from "../lib/api/linkPreview";
 import { AltBadge, AltList, AltOverlay } from "./AltText";
 import QuotedPost from "./QuotedPost";
+import MediaSlides from "./MediaSlides";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "./MediaCover";
 
 const REACTIONS = ["❤️", "🌊", "👏", "🤔", "🥹", "🔥", "🫡"];
@@ -50,17 +54,23 @@ const ALT_POS = {
   carousel: "bottom-[9px] left-[11px]",
 } as const;
 
-export default function PostCard({
-  post: given,
-  onOpen,
-  keywordFilter,
-  filterContext = "Home feed",
-}: {
+type Props = {
   post: Post;
   onOpen: () => void;
   keywordFilter?: KeywordFilter;
   filterContext?: string;
-}) {
+};
+
+/** A post in a list. One that can't be drawn says so in its place, and the rest of the list stays. */
+export default function PostCard(props: Props) {
+  return (
+    <Contained fallback={<p role="status" className="px-5 py-4 text-[13px] text-ink2">This post couldn’t be shown.</p>}>
+      <Card {...props} />
+    </Contained>
+  );
+}
+
+function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" }: Props) {
   const card = useRef<HTMLElement>(null);
   const post = useLinkPreview(given, card, filterContext);
   const cards = usePostListStyle() === "cards";
@@ -97,7 +107,9 @@ export default function PostCard({
   const reactTotal = post.live
     ? engagement.likes
     : post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0);
-  const images = post.images ?? [];
+  // Several files with a video among them are shown by MediaSlides.
+  const words = wordsOf(post);
+  const images = post.slides ? [] : post.images ?? [];
   const first = images[0];
   const kind =
     post.kind === "gif" || post.kind === "video" || post.kind === "carousel"
@@ -116,7 +128,7 @@ export default function PostCard({
 
   // The description of what is on screen: the video's, or that of the picture swiped to.
   const videoIsMedia = Boolean(post.video) && (kind === "video" || kind === "gif");
-  const alt = videoIsMedia ? post.video?.alt : images[kind === "carousel" ? shot : 0]?.alt ?? (post.live ? undefined : post.alt);
+  const alt = post.slides ? undefined : videoIsMedia ? post.video?.alt : images[kind === "carousel" ? shot : 0]?.alt ?? (post.live ? undefined : post.alt);
   const altNote = (
     <AltOverlay
       alt={alt}
@@ -208,6 +220,8 @@ export default function PostCard({
         </span>
       </div>
 
+      {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another post" className="pl-16 pr-5 pt-[5px]" />}
+
       {covered && labelView.cover && (
         <LabelCover view={labelView.cover} labels={post.labels} onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />
       )}
@@ -244,21 +258,21 @@ export default function PostCard({
         <>
           {cwHidden ? (
             <CoveredText
-              text={post.text}
+              text={words.text}
               onReveal={warnings.reveal}
               className="px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] text-ink"
             />
-          ) : post.live?.html ? (
+          ) : words.html ? (
             // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
             <SpoilerBody
-              text={post.text}
-              html={post.live.html}
+              text={words.text}
+              html={words.html}
               className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
-          ) : post.text && (
+          ) : words.text && (
             <SpoilerBody
-              text={post.text}
-              links={post.live?.textLinks}
+              text={words.text}
+              links={words.textLinks}
               className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
           )}
@@ -266,7 +280,7 @@ export default function PostCard({
           {coverOn && <MediaCover item={post} labels={post.labels} warnings={warnings} keyword={activeKeywordFilter?.word} className={`mx-3 mt-[11px] ${android ? "rounded-[28px]" : "rounded-[24px]"}`} onWhy={() => setWhyOpen(true)} />}
 
           {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
-            <LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} className="h-36 w-full" />
+            <LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} author={post.author.id} className="h-36 w-full" />
             <LinkEmbed link={post.linkCard} className="h-36 w-full" />
             <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block peer-data-[open]:[&_[data-preview]]:hidden">
               {post.linkCard.image && <LinkPreviewImage wide src={post.linkCard.image} className="h-36 w-full"/>}
@@ -278,12 +292,17 @@ export default function PostCard({
             {!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-3.5" />}
           </div>}
 
-          {post.audio && !coverOn && <AudioAttachment audio={post.audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post) }} className="mx-5 mt-[11px]" />}
+          {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className="mx-5 mt-[11px]" />)}
 
           {post.audioEmbed && !coverOn && <div className={`mx-5 mt-[11px] overflow-hidden rounded-[14px] ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}>
             <div className="flex items-center gap-3 p-3.5"><div className={`grid h-[62px] w-[62px] shrink-0 place-items-center overflow-hidden rounded-[10px] ${post.audioEmbed.source === "apple" ? "bg-[linear-gradient(145deg,#b57153,#483d55)] text-white" : post.audioEmbed.source === "spotify" ? "bg-[linear-gradient(145deg,#527568,#273d36)] text-white" : "bg-chip text-ink2"}`}><Icon name="music-note" size={25}/></div><div className="min-w-0 flex-1"><span className="font-mono text-[9px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? "Spotify · Preview" : "Audio"}</span><h3 className="mt-0.5 truncate font-serif text-[18px] font-semibold leading-tight">{post.audioEmbed.title}</h3><p className="truncate text-[12px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</p><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></div><button type="button" aria-label={audioPlaying ? "Pause audio preview" : "Play audio preview"} aria-pressed={audioPlaying} onClick={() => setAudioPlaying((playing) => !playing)} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${post.audioEmbed.source === "apple" ? "bg-[#fa2d48] text-white" : post.audioEmbed.source === "spotify" ? "bg-[#1ed760] text-[#10251b]" : "bg-ink text-bg"}`}><Icon name={audioPlaying ? "pause" : "play"} size={19} filled/></button></div>
             <div className={`mx-3.5 mb-3 h-1 overflow-hidden rounded-full ${post.audioEmbed.source === "spotify" ? "bg-white/20" : "bg-rule"}`}><span className={`block h-full rounded-full transition-[width] ${audioPlaying ? "w-1/3" : "w-0"} ${post.audioEmbed.source === "spotify" ? "bg-[#1ed760]" : post.audioEmbed.source === "apple" ? "bg-[#fa2d48]" : "bg-accent"}`}/></div>
           </div>}
+
+          {!coverOn && post.slides && (
+            <MediaSlides slides={post.slides} from={{ title: `Video by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} className={`${mediaFrame} bg-chip`} showAlt={!altAlways} corner={warnings.canCover}>{coverAgain}</MediaSlides>
+          )}
+          {!coverOn && post.slides && altAlways && <AltList slides={post.slides} className="px-5 pt-[9px]" />}
 
           {!coverOn && first && kind === "photo" && (
             <div
@@ -396,9 +415,9 @@ export default function PostCard({
             </div>
           )}
 
-          {!coverOn && post.video && (
+          {!coverOn && post.video && !post.slides && (
             <div className={mediaFrame}>
-              <VideoPlayer key={post.video.src} video={post.video} from={{ title: `Video by ${post.author.name}`, by: post.author.handle, page: postPage(post) }} />
+              <VideoPlayer key={post.video.src} video={post.video} from={{ title: `Video by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} />
               {post.video.loop && <span className="pointer-events-none absolute bottom-[10px] left-[11px] rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">GIF</span>}
               {videoIsMedia ? <>{altNote}{coverAgain}</> : !altAlways && <AltBadge alt={post.video.alt} badge="left-[11px] top-[10px]" />}
             </div>

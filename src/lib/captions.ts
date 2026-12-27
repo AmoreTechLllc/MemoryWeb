@@ -1,5 +1,8 @@
 import { useEffect, useState, type RefObject } from "react";
+import { readCaptions } from "./api/clipCaptions";
+import type { MediaCaptions } from "./api/types";
 import { storeSetting, useStoredSetting } from "./settings";
+import { cueWords, languageName } from "./webvtt";
 
 /** The reader's own choice, once they made one; until then captions go with a muted video. */
 export const CAPTIONS_KEY = "paper-video-captions";
@@ -22,10 +25,38 @@ export function pickCaptions<T extends Track>(tracks: readonly T[], languages: r
 
 export const captionsOn = (choice: string, muted: boolean) => (choice === "on" ? true : choice === "off" ? false : muted);
 
+const spoken = () => navigator.languages ?? [navigator.language];
+
+/** The one of a post's captions that this reader gets. */
+export const captionsFor = (captions: readonly MediaCaptions[] | undefined, languages = spoken()) =>
+  pickCaptions((captions ?? []).map((entry) => ({ ...entry, kind: "captions" as const, label: languageName(entry.language) })), languages);
+
+/** Captions that came with the post, as a file for the player's <track>. Fetched once the video plays. */
+export function useGivenCaptions(captions: readonly MediaCaptions[] | undefined, playing: boolean) {
+  const given = captionsFor(captions);
+  const path = playing ? given?.url : undefined;
+  const [file, setFile] = useState<{ path: string; src: string } | null>(null);
+  useEffect(() => {
+    if (!path) return;
+    let src: string | undefined;
+    let gone = false;
+    readCaptions(path).then((vtt) => {
+      if (gone) return;
+      src = URL.createObjectURL(new Blob([vtt], { type: "text/vtt" }));
+      setFile({ path, src });
+    }).catch(() => undefined);
+    return () => {
+      gone = true;
+      if (src) URL.revokeObjectURL(src);
+    };
+  }, [path]);
+  return given && file && file.path === path ? { src: file.src, language: given.language, label: given.label } : null;
+}
+
 /** The words of the cues on screen, without their markup. */
 function wordsOf(track: TextTrack): string {
   return Array.from(track.activeCues ?? [], (cue) => ("text" in cue ? String((cue as VTTCue).text) : ""))
-    .map((text) => text.replace(/<[^>]*>/g, "").trim())
+    .map(cueWords)
     .filter(Boolean)
     .join("\n");
 }
@@ -48,7 +79,7 @@ export function useCaptions(video: RefObject<HTMLVideoElement | null>, playing: 
     let current: TextTrack | undefined;
     const show = () => setWords(current ? wordsOf(current) : "");
     const settle = () => {
-      const next = pickCaptions(Array.from(tracks), navigator.languages ?? [navigator.language]);
+      const next = pickCaptions(Array.from(tracks), spoken());
       setAvailable(next !== undefined);
       for (const track of Array.from(tracks)) {
         if (!isCaption(track)) continue;

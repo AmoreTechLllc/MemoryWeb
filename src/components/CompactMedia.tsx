@@ -9,6 +9,7 @@ import { AltBadge, AltList } from "./AltText";
 import LinkEmbed from "./LinkEmbed";
 import LinkPlayButton from "./LinkPlayButton";
 import LinkPreviewImage from "./LinkPreviewImage";
+import MediaSlides from "./MediaSlides";
 import MediaCover, { AudioAttachment, CoverAgain } from "./MediaCover";
 import Picture from "./Picture";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
@@ -17,7 +18,7 @@ import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 function sourceOf(item: Post | Reply) {
   const { name, handle, avatar } = "author" in item ? item.author : { name: item.who, handle: item.handle, avatar: item.avatar };
   const post = "author" in item ? item : item.post;
-  return { name, handle, avatar: blursAuthor(item) ? undefined : avatar, page: post && postPage(post) };
+  return { name, handle, avatar: blursAuthor(item) ? undefined : avatar, page: post && postPage(post), author: post?.author.id };
 }
 
 /**
@@ -33,7 +34,7 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
   return <>
     {item.linkCard && (
       <div className="relative mt-2.5 overflow-hidden rounded-xl border border-rule bg-chip/50">
-        <LinkPlayButton link={item.linkCard} by={from.name} page={from.page} className="h-full w-[132px]" />
+        <LinkPlayButton link={item.linkCard} by={from.name} page={from.page} author={from.author} className="h-full w-[132px]" />
         <LinkEmbed link={item.linkCard} />
         <a href={item.linkCard.url} target="_blank" rel="noopener noreferrer" className="flex min-h-[64px] items-stretch">
           {/* A video's still is wide enough for its play button. */}
@@ -45,10 +46,11 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
         </a>
       </div>
     )}
-    {item.audio && <AudioAttachment audio={item.audio} from={from} className="mt-2.5" />}
-    {item.video && (
+    {[...(item.audio ? [item.audio] : []), ...(item.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={from} className="mt-2.5" />)}
+    {item.slides && <MediaSlides slides={item.slides} from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
+    {item.video && !item.slides && (
       <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">
-        <VideoPlayer key={item.video.src} video={item.video} contain from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page }} />
+        <VideoPlayer key={item.video.src} video={item.video} contain from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} />
         {!altAlways && <AltBadge alt={item.video.alt} badge="left-[11px] top-[10px]" />}
         {videoAlone && again}
       </div>
@@ -70,6 +72,6 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
         {again}
       </div>
     )}
-    {altAlways && <AltList images={pictures} video={item.video} />}
+    {altAlways && <AltList images={pictures} video={item.video} slides={item.slides} />}
   </>;
 }

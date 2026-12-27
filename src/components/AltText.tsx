@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Icon from "./ui/Icon";
-import type { PostImage, PostVideo } from "../lib/api/types";
+import type { MediaSlide, PostImage, PostVideo } from "../lib/api/types";
 
 // What a picture or video shows, in its author's words (design: Sensitive & Alt.dc.html).
 
@@ -44,8 +44,8 @@ export function AltBadge({ alt, badge }: { alt: string | undefined; badge: strin
 }
 
 /** Every description of a post's media, written out under it; numbered when there are several files. */
-export function AltList({ images, video, className = "mt-2" }: { images?: PostImage[]; video?: PostVideo; className?: string }) {
-  const files = [...(images ?? []), ...(video ? [video] : [])];
+export function AltList({ images, video, slides, className = "mt-2" }: { images?: PostImage[]; video?: PostVideo; slides?: MediaSlide[]; className?: string }) {
+  const files = slides ? slides.map((slide) => slide.video ?? slide.image) : [...(images ?? []), ...(video ? [video] : [])];
   const described = files.flatMap((file, index) => (file.alt ? [{ alt: file.alt, index }] : []));
   if (described.length === 0) return null;
   return <div className={`flex flex-col gap-1.5 ${className}`}>

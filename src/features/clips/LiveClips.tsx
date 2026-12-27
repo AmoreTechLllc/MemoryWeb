@@ -17,6 +17,8 @@ import { useOnScreen } from "../../lib/useOnScreen";
 import { useSavedPost } from "../../lib/savedPosts";
 import { coversPost, useKeywordFilter } from "../../lib/useKeywordFilter";
 import { usePostWarnings } from "../../lib/usePostWarnings";
+import ReplyTo from "../../components/ReplyTo";
+import { wordsOf } from "../../lib/replyContext";
 import { useClipFeed } from "./useClipFeed";
 
 const FEEDS = LIVE_FEED_TABS.filter((tab) => !tab.comingSoon);
@@ -153,7 +155,7 @@ function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; co
   const open = !covered && !filterCovers && !coverOn;
   const words = !covered && !filterCovers && !cwHidden;
   // A caption with inline spoilers is read in the thread, where each opens on its own.
-  const caption = spoilerRuns(post.text) ? "This caption has a spoiler. Open the post to read it." : post.text;
+  const caption = spoilerRuns(post.text) ? "This caption has a spoiler. Open the post to read it." : wordsOf(post).text;
   const video = post.video!;
   const wide = Boolean(video.width && video.height && video.width > video.height);
 
@@ -173,7 +175,7 @@ function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; co
 
   return <>
     {open ? (
-      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted, onMuted }} from={{ title: `Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post) }} /></div>
+      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted, onMuted }} from={{ title: `Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} /></div>
     ) : (
       <div className="absolute inset-x-4 top-1/2 z-[2] -translate-y-1/2 text-ink">
         {covered && view.cover ? <div className="rounded-[20px] bg-surface p-3"><LabelCover view={view.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} /></div>
@@ -197,6 +199,7 @@ function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; co
         <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}><Avatar name={post.author.name} src={post.author.avatar} size={34}/></span>
         <span className="min-w-0 flex-1"><span className="flex items-baseline gap-[7px]"><span className="truncate text-[15px] font-bold tracking-tight drop-shadow">{post.author.name}</span><span className="shrink-0 text-[13px] text-white/70">{post.when}</span></span><span className="block truncate text-[12px] text-white/75">{post.author.handle}</span></span>
       </button>
+      {words && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another post" tone="text-white/80 drop-shadow" />}
       {words && caption && <button type="button" onClick={() => openPost(post)} className="line-clamp-2 text-left text-[13.5px] leading-[1.45] text-white/95 drop-shadow">{caption}</button>}
     </div>
     {whyOpen && <LabelWhySheet reasons={view.labels} labels={post.labels} unavailable={view.labelsUnavailable} onClose={() => setWhyOpen(false)} />}

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Contained from "./Contained";
 import MediaScrubber from "./MediaScrubber";
+import MiniCaptions from "./MiniCaptions";
 import Icon from "./ui/Icon";
 import { useArea, useFloating, useGrip, useSize } from "./useFloating";
 import { BACK, clock, closeMiniPlayer, forwardFor, miniPlayerVideo, muteMiniPlayer, nextRate, openFromMiniPlayer, skipMiniPlayer, toggleMiniPlayer, useMiniPlayer, youtubeOnPage, type MediaItem } from "../lib/miniPlayer";
@@ -14,13 +16,22 @@ const HIDE_AFTER_MS = 3_000;
 /** A video shorter than this is looped or seen again rather than skipped through. */
 const SKIPPABLE_S = 30;
 
-const backLabelOf = (item: MediaItem) => (item.clip ? "Back to Clips" : item.page ? "Back to post" : "Open its page");
+const backLabelOf = (item: MediaItem) => (item.clip ? "Back to Clips" : item.page && !item.page.startsWith("/link/") ? "Back to post" : "Open its page");
 const goesBack = (item: MediaItem) => Boolean(item.page || item.link || item.clip);
+
+/** A player that couldn't be drawn doesn't go on unseen. */
+function CloseIt() {
+  useEffect(closeMiniPlayer, []);
+  return null;
+}
 
 /** The floating player, over every page and tab. */
 export default function MiniPlayer() {
   const { item } = useMiniPlayer();
-  if (!item) return null;
+  return item && <Contained fallback={<CloseIt/>}><Player item={item}/></Contained>;
+}
+
+function Player({ item }: { item: MediaItem }) {
   // The keys keep them apart: the kept video element is put in its frame by hand, and YouTube's player starts afresh.
   if (item.kind === "youtube") return <YouTubePlayer key={item.src} item={item}/>;
   return item.kind === "video" ? <VideoWindow key="video" item={item}/> : <AudioBar key="audio" item={item}/>;
@@ -114,7 +125,7 @@ function VideoWindow({ item }: { item: MediaItem }) {
     <div
       ref={box} role="region" tabIndex={0} aria-label={`Mini player: ${item.title}`} data-corner={corner} {...dragging}
       onKeyDown={keys} onClickCapture={(event) => { if ((event.target as Element).closest("button, input")) stir(); }} onFocus={(event) => { if (event.target.matches(":focus-visible")) stir(); }} onPointerEnter={(event) => { if (event.pointerType === "mouse") stir(); }}
-      style={{ width, height, "--mini-height": `${height}px` } as React.CSSProperties}
+      style={{ width, height, "--mini-height": `${height}px`, "--mini-words": `${Math.round(Math.min(20, Math.max(12, width / 26)))}px` } as React.CSSProperties}
       className={`${BOX} cursor-grab touch-none rounded-2xl border border-white/15 bg-[#0c0b09] shadow-[0_14px_34px_rgba(12,11,9,.44)] active:cursor-grabbing`}
     >
       <div ref={putVideo} className="absolute inset-0">
@@ -137,6 +148,7 @@ function VideoWindow({ item }: { item: MediaItem }) {
         </div>}
         {skips && <MediaScrubber className="absolute inset-x-0 bottom-0"/>}
       </div>
+      <MiniCaptions key={item.src} item={item} muted={player.muted} className={skips && visible ? "bottom-[54px]" : "bottom-2"}/>
       {player.loading && <span role="status" aria-label="Loading" className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white motion-reduce:animate-none"/>}
       {!(skips && visible) && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-white/20"><div className="h-full bg-accent" style={{ width: `${done}%` }}/></div>}
     </div>
