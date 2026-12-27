@@ -10,11 +10,15 @@ import { getPlatform } from "../../lib/platform";
 import { posts } from "../../mocks/posts";
 import { rememberedPost } from "../../lib/api/feed";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
-import { editPost, fetchPostSource, publishPost, attachGif, uploadMedia, type Audience, type PostSource } from "../../lib/api/publish";
+import { editPost, fetchPostSource, publishPost, attachGif, describeUpload, uploadMedia, type Audience, type PostSource } from "../../lib/api/publish";
 import PostedMedia from "./PostedMedia";
 import { AttachmentPreview } from "./AttachmentPreview";
 import { ATTACHMENT_LIMIT, blueskyLeavesOut, isGif, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
 import { GifPanel } from "./GifPanel";
+import { CaptionsSheet } from "./CaptionsSheet";
+import { CAPTIONS_READY, useClipCaptions } from "./clipCaptions";
+import { MemoryApiRequestError } from "../../lib/api/client";
+import { dropCaptions, saveCaptions } from "../../lib/api/clipCaptions";
 import { reportUse, type KlipyGif } from "../../lib/klipy";
 import { incomingText, outgoingText, type FormatMark, type FormatRange } from "../../lib/postText";
 import { setSettingEnabled, useSettingEnabled, useStoredSetting } from "../../lib/settings";
@@ -710,17 +714,51 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [posting, setPosting] = useState(false);
   // Kept over a failed try, so the next one neither posts twice nor uploads a file again.
   const attempt = useRef<{ content: string; key: string } | null>(null);
-  const uploads = useRef(new Map<string, string>());
+  const uploads = useRef(new Map<string, { id: Promise<string>; alt: string }>());
+  /** The captions each upload has on the server, as they were sent. */
+  const captionsSent = useRef(new Map<string, string>());
+  const clipCaptions = useClipCaptions();
+  const [captionsFor, setCaptionsFor] = useState("");
+  const [spokenLanguage, setSpokenLanguage] = useState("");
+  const voiceFiles: ChosenMedia[] = voiceClip ? [{ url: voiceClip.url, name: "Voice note", alt: "", kind: "audio", file: voiceClip.file }] : [];
+  const captionedClip = [...media, ...voiceFiles].find((item) => item.url === captionsFor);
+  /** The id of a file on the server. It goes there once, whatever is written about it since. */
+  const uploadOf = async ({ url, file, klipy, alt }: ChosenMedia): Promise<string> => {
+    const words = alt.trim();
+    const known = uploads.current.get(url);
+    if (!known) {
+      const upload = { id: klipy ? attachGif(klipy, words) : uploadMedia(file, words), alt: words };
+      uploads.current.set(url, upload);
+      upload.id.catch(() => { if (uploads.current.get(url) === upload) uploads.current.delete(url); });
+      return upload.id;
+    }
+    const id = await known.id;
+    if (known.alt !== words) {
+      await describeUpload(id, words);
+      known.alt = words;
+    }
+    return id;
+  };
+  const captionsButton = (item: { url: string; name: string }) => {
+    if (!CAPTIONS_READY) return null;
+    const { making, problem, written } = clipCaptions.clips[item.url] ?? {};
+    const state = making ? "Making captions" : written?.added ? "Edit captions" : written ? "Check captions" : problem ? "Captions failed" : "Add captions";
+    return <button type="button" onClick={() => setCaptionsFor(item.url)} aria-label={`${state} for ${item.name}`} className={`relative rounded-[5px] border border-white/30 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white after:absolute after:-inset-y-3 after:inset-x-0 ${written?.added ? "bg-accent" : "bg-black/65"}`}>{making ? "CC…" : written?.added ? "CC" : written ? "CHECK CC" : "+ CC"}</button>;
+  };
   const send = async () => {
     if (posting) return;
     setPosting(true);
     try {
       const attachmentIds: string[] = [];
-      const voice: ChosenMedia[] = voiceClip ? [{ url: voiceClip.url, name: voiceClip.file.name, alt: "", kind: "audio", file: voiceClip.file }] : [];
-      for (const { url, file, klipy, alt } of [...media, ...voice]) {
-        const known = `${url} ${alt.trim()}`;
-        const id = uploads.current.get(known) ?? await (klipy ? attachGif(klipy, alt) : uploadMedia(file, alt));
-        uploads.current.set(known, id);
+      for (const item of [...media, ...voiceFiles]) {
+        const id = await uploadOf(item);
+        const written = clipCaptions.clips[item.url]?.written;
+        const wanted = written?.added ? { language: written.language, automatic: written.automatic, cues: written.cues.filter((cue) => cue.text.trim()) } : null;
+        const said = wanted ? JSON.stringify(wanted) : "";
+        if (said !== (captionsSent.current.get(id) ?? "")) {
+          await (wanted ? saveCaptions(id, wanted) : dropCaptions(id));
+          captionsSent.current.set(id, said);
+        }
         attachmentIds.push(id);
       }
       const warning = warningOpen && warningKind !== "inline" ? warningText.trim() : "";
@@ -739,6 +777,11 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       shellToast(published.pendingApproval ? "Sent. The author approves replies first" : missingAltCount ? "Posted without alt text" : "Posted");
       goBackToOpener();
     } catch (error) {
+      // The server keeps a file without a post for a day. After that, the next try sends it again.
+      if (error instanceof MemoryApiRequestError && (error.status === 404 || error.status === 409)) {
+        uploads.current.clear();
+        captionsSent.current.clear();
+      }
       showToast(error instanceof Error && error.message ? error.message : "Your post didn’t go out. Try again.");
     } finally {
       setPosting(false);
@@ -789,6 +832,12 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     }
     if (editUri) {
       if (source) void (JSON.stringify(editOf()) === unchanged.current ? goBackToOpener() : save(source, editUri));
+      return;
+    }
+    const unready = [...media, ...voiceFiles].find(({ url }) => clipCaptions.clips[url]?.making || clipCaptions.clips[url]?.written?.added === false);
+    if (unready) {
+      showToast(clipCaptions.clips[unready.url]?.making ? "The captions aren’t ready yet. Wait for them, or stop them" : "Check the captions first, or remove them");
+      setCaptionsFor(unready.url);
       return;
     }
     if (altNag && missingAltCount) {
@@ -880,9 +929,9 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           </div>}
           {pollOpen && <div className="mt-3 rounded-[14px] border border-rule bg-tint p-3"><div className="mb-2 flex items-center justify-between"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2">Poll</span><button type="button" onClick={() => setPollOpen(false)} aria-label="Remove poll"><Icon name="x" size={15}/></button></div><input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value)} placeholder="Add poll question…" className="w-full border-0 bg-transparent text-sm outline-none placeholder:text-ink2"/><div className="mt-2 space-y-2">{pollOptions.map((option, index) => <div key={index} className="flex items-center gap-2 rounded-lg border border-rule bg-surface px-3 py-2"><input value={option} onChange={(event) => setPollOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Option ${index + 1}`} className="min-w-0 flex-1 bg-transparent text-xs outline-none"/>{pollOptions.length > 2 && <button type="button" onClick={() => setPollOptions((items) => items.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove option ${index + 1}`}><Icon name="x" size={13}/></button>}</div>)}</div>{pollOptions.length < 4 && <button type="button" onClick={() => setPollOptions((items) => [...items, ""])} className="mt-2 text-xs font-semibold text-accent">+ Add option</button>}<div className="mt-3 flex items-center justify-between border-t border-hair pt-2 text-[11px] text-ink2"><button type="button" role="switch" aria-checked={multipleChoices} onClick={() => setMultipleChoices((value) => !value)} className="flex items-center gap-1.5"><span className={`grid h-4 w-4 place-items-center rounded-full border ${multipleChoices ? "border-accent bg-accent text-white" : "border-ink2"}`}>{multipleChoices && <Icon name="check" size={10}/>}</span>Allow multiple choices</button><select aria-label="Poll duration" value={pollDuration} onChange={(event) => setPollDuration(event.target.value)} className="bg-transparent text-[11px] text-ink2 outline-none"><option>1 day</option><option>1 hour</option><option>6 hours</option><option>3 days</option><option>7 days</option></select></div></div>}
           {editUri && <PostedMedia files={postedFiles} alts={postedAlts} onChange={(id, alt) => setPostedAlts((current) => ({ ...current, [id]: alt }))}/>}
-          {media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-2">{media.map((item, index) => <div key={item.url} className="relative overflow-hidden rounded-xl border border-rule bg-tint"><div className="relative aspect-square"><AttachmentPreview item={item} controls className="h-full w-full"/><button type="button" onClick={() => { setAltEditingIndex(index); requestAnimationFrame(() => firstAltInput.current?.focus()); }} aria-label={item.alt ? `Edit alt text for ${item.name}` : `Add alt text for ${item.name}`} className={`absolute ${item.kind === "video" ? "top-1.5" : "bottom-1.5"} left-1.5 rounded-[5px] border border-white/30 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white ${item.alt ? "bg-accent" : "bg-black/65"}`}>{item.alt ? "ALT" : "+ ALT"}</button><button type="button" onClick={() => { URL.revokeObjectURL(item.url); setMedia((items) => items.filter((_, itemIndex) => itemIndex !== index)); setAltEditingIndex(null); }} aria-label={`Remove ${item.name}`} className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white"><Icon name="x" size={13}/></button></div>{altEditingIndex === index && <input autoFocus ref={firstAltInput} aria-label={`Alt text for ${item.name}`} value={item.alt} onChange={(event) => setMedia((items) => items.map((entry, itemIndex) => itemIndex === index ? { ...entry, alt: event.target.value } : entry))} onBlur={() => setAltEditingIndex(null)} placeholder={item.kind === "picture" ? "Describe this picture…" : item.kind === "video" ? "Describe this video…" : "Describe this audio…"} className="w-full bg-surface px-2.5 py-2 text-xs outline-none"/>}</div>)}</div>}
+          {media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-2">{media.map((item, index) => <div key={item.url} className="relative overflow-hidden rounded-xl border border-rule bg-tint"><div className="relative aspect-square"><AttachmentPreview item={item} controls className="h-full w-full"/><div className={`absolute ${item.kind === "video" ? "top-1.5" : "bottom-1.5"} left-1.5 flex gap-1`}><button type="button" onClick={() => { setAltEditingIndex(index); requestAnimationFrame(() => firstAltInput.current?.focus()); }} aria-label={item.alt ? `Edit alt text for ${item.name}` : `Add alt text for ${item.name}`} className={`rounded-[5px] border border-white/30 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white ${item.alt ? "bg-accent" : "bg-black/65"}`}>{item.alt ? "ALT" : "+ ALT"}</button>{item.kind !== "picture" && session && captionsButton(item)}</div><button type="button" onClick={() => { URL.revokeObjectURL(item.url); clipCaptions.forget(item.url); setMedia((items) => items.filter((_, itemIndex) => itemIndex !== index)); setAltEditingIndex(null); }} aria-label={`Remove ${item.name}`} className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white"><Icon name="x" size={13}/></button></div>{altEditingIndex === index && <input autoFocus ref={firstAltInput} aria-label={`Alt text for ${item.name}`} value={item.alt} onChange={(event) => setMedia((items) => items.map((entry, itemIndex) => itemIndex === index ? { ...entry, alt: event.target.value } : entry))} onBlur={() => setAltEditingIndex(null)} placeholder={item.kind === "picture" ? "Describe this picture…" : item.kind === "video" ? "Describe this video…" : "Describe this audio…"} className="w-full bg-surface px-2.5 py-2 text-xs outline-none"/>}</div>)}</div>}
           {selectedTrack && <div className="mt-3 flex items-center gap-2.5 rounded-[14px] border border-rule bg-tint p-2.5"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[selectedTrack.title] ?? 208} 28% 46%), hsl(${((trackArtHues[selectedTrack.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[selectedTrack.service] }}><MusicServiceIcon service={selectedTrack.service} size={11}/></span></span><span className="min-w-0 flex-1"><b className="block truncate text-xs">{selectedTrack.title}</b><span className="block truncate text-[10px] text-ink2">{selectedTrack.sub}</span></span><button type="button" onClick={() => setSelectedTrack(null)} aria-label="Remove song"><Icon name="x" size={14}/></button></div>}
-          {voiceClip && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rule bg-tint px-3 py-2 text-xs"><Icon name="microphone" size={16} className="text-accent"/><span className="font-semibold">Voice note - {formatDuration(voiceClip.duration)}</span><audio controls src={voiceClip.url} aria-label="Play attached voice note" className="h-8 min-w-0 flex-1"/><button type="button" onClick={() => { URL.revokeObjectURL(voiceClip.url); voiceUrlRef.current = null; setVoiceClip(null); setVoiceDuration(0); }} aria-label="Remove voice note"><Icon name="x" size={14}/></button></div>}
+          {voiceClip && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rule bg-tint px-3 py-2 text-xs"><Icon name="microphone" size={16} className="text-accent"/><span className="font-semibold">Voice note - {formatDuration(voiceClip.duration)}</span><audio controls src={voiceClip.url} aria-label="Play attached voice note" className="h-8 min-w-0 flex-1"/>{session && captionsButton({ url: voiceClip.url, name: "voice note" })}<button type="button" onClick={() => { URL.revokeObjectURL(voiceClip.url); clipCaptions.forget(voiceClip.url); voiceUrlRef.current = null; setVoiceClip(null); setVoiceDuration(0); }} aria-label="Remove voice note"><Icon name="x" size={14}/></button></div>}
           <div className="mt-3 flex items-center justify-between border-t border-hair pt-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{editUri && source?.hasMedia ? (postedFiles.length > 0 ? "Files stay, alt text can change" : "Media stays as it is") : overBluesky ? "Bluesky shows the first 300" : blueskyNote ? blueskyNote : media.length ? (missingAltCount ? "Alt text missing" : "All media described") : editUri ? "Editing" : "Draft"}</span>
             <span className={`text-[11.5px] ${characterCount > characterLimit ? "font-semibold text-[#c8412a]" : "text-ink2"}`}>
@@ -956,6 +1005,18 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         </div>}
       </div>
 
+      {captionedClip && <CaptionsSheet
+        clip={captionedClip}
+        captions={clipCaptions.clips[captionedClip.url] ?? {}}
+        spoken={spokenLanguage}
+        onSpoken={setSpokenLanguage}
+        onBluesky={captionedClip.kind === "video" && audience.value === "public"}
+        onMake={() => void clipCaptions.make(captionedClip.url, () => uploadOf(captionedClip), clipCaptions.clips[captionedClip.url]?.written?.language ?? (spokenLanguage || undefined))}
+        onStop={() => clipCaptions.stop(captionedClip.url)}
+        onChange={(next) => clipCaptions.write(captionedClip.url, next)}
+        onRemove={() => clipCaptions.forget(captionedClip.url)}
+        onClose={() => setCaptionsFor("")}
+      />}
       {settingsOpen && (
         <div className="fixed inset-0 z-[10000] flex items-end justify-center">
           <button type="button" aria-label="Close post settings" onClick={() => setSettingsOpen(false)} className="absolute inset-0 bg-black/40" />
