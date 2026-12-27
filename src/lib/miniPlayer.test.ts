@@ -210,6 +210,11 @@ it("works YouTube's player, which stops for what is heard elsewhere", () => {
     claimPlayback(new Media() as unknown as HTMLMediaElement);
     player.skipMiniPlayer(-15);
     expect(told.slice(1)).toEqual(["pauseVideo", "seekTo"]);
+    // Its link's play button again: the same player goes on, and is still listened to.
+    player.playInMiniPlayer(tube);
+    expect(told.at(-1)).toBe("playVideo");
+    says({ playerState: 1, currentTime: 5 });
+    expect(player.miniPlayer()).toMatchObject({ playing: true, time: 5, duration: 60 });
     letGo();
     says({ playerState: 2 });
     expect(player.miniPlayer().playing).toBe(true);

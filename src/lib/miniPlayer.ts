@@ -123,6 +123,8 @@ function empty() {
  * `find` looks up where the video is.
  */
 export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find }: { at?: number; muted?: boolean; find?: () => Promise<string> } = {}) {
+  // The same video on YouTube is still in its player: it goes on there.
+  if (item.kind === "youtube" && state.item?.kind === "youtube" && state.item.src === item.src) return youtube?.play();
   empty();
   const mine = turn;
   set({ ...NOTHING, item, muted, time: at, loading: true });
