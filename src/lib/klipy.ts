@@ -5,7 +5,7 @@
 export type KlipyGif = {
   slug: string;
   title: string;
-  /** The GIF itself, which goes in the post. */
+  /** The GIF itself, which goes in the post, as `playable` writes it. */
   url: string;
   width?: number;
   height?: number;
@@ -34,6 +34,26 @@ function fileUrl(value: unknown): string | undefined {
 }
 const side = (value: unknown) => (Number.isInteger(value) && (value as number) > 0 && (value as number) <= 10_000 ? value as number : undefined);
 
+/**
+ * The GIF's address with its size and the names of its video files, as Bluesky's own picker writes it: without them its
+ * app shows a link instead of the moving GIF. Klipy answers with the same file either way.
+ */
+function playable(gif: { url: string; width?: number; height?: number }, videos: Record<"mp4" | "webm", string | undefined>): string {
+  const url = new URL(gif.url);
+  const folder = (address: URL) => address.origin + address.pathname.slice(0, address.pathname.lastIndexOf("/") + 1);
+  if (!gif.width || !gif.height) return url.href;
+  url.search = "";
+  url.searchParams.set("hh", String(gif.height));
+  url.searchParams.set("ww", String(gif.width));
+  for (const format of ["mp4", "webm"] as const) {
+    const video = videos[format] ? new URL(videos[format]) : undefined;
+    // Only the name is written, so the file has to lie beside the GIF.
+    const name = video && folder(video) === folder(url) ? new RegExp(`/([\\w-]+)\\.${format}$`, "i").exec(video.pathname)?.[1] : undefined;
+    if (name) url.searchParams.set(format, name);
+  }
+  return url.href;
+}
+
 /** One result, or null for what isn't a GIF (a sponsored tile, a shape we don't know). */
 export function toGif(value: unknown): KlipyGif | null {
   const raw = record(value);
@@ -44,17 +64,19 @@ export function toGif(value: unknown): KlipyGif | null {
     for (const size of order) {
       const file = record(record(sizes[size])?.[format]);
       const url = fileUrl(file?.url);
-      if (url) return { url, width: side(file?.width), height: side(file?.height) };
+      if (url) return { size, url, width: side(file?.width), height: side(file?.height) };
     }
     return undefined;
   };
   // "md" is what a post shows it at; "hd" can be many megabytes.
   const gif = pick(["md", "hd", "sm"], "gif");
   if (!gif || !/\.gif$/i.test(new URL(gif.url).pathname)) return null;
+  const { size, ...file } = gif;
   return {
     slug,
     title: text(raw.title).slice(0, 300),
-    ...gif,
+    ...file,
+    url: playable(file, { mp4: pick([size], "mp4")?.url, webm: pick([size], "webm")?.url }),
     preview: (pick(["sm", "xs", "md"], "webp") ?? pick(["sm", "xs", "md"], "gif") ?? gif).url,
     still: pick(["md", "sm", "hd"], "jpg")?.url,
   };
@@ -86,7 +108,7 @@ async function ask(path: string, init: RequestInit = {}, signal?: AbortSignal): 
 /** A page of GIFs for a search, or of what is popular now. */
 export async function findGifs(query: string, page: number, signal?: AbortSignal): Promise<KlipyPage> {
   const words = query.trim().slice(0, 100);
-  const params = new URLSearchParams({ page: String(page), per_page: String(PER_PAGE), customer_id: readerName(), format_filter: "gif,webp,jpg", content_filter: "medium" });
+  const params = new URLSearchParams({ page: String(page), per_page: String(PER_PAGE), customer_id: readerName(), format_filter: "gif,webp,jpg,mp4,webm", content_filter: "medium" });
   if (words) params.set("q", words);
   if (navigator.language) params.set("locale", navigator.language);
   const data = record(await ask(`${words ? "search" : "trending"}?${params}`, {}, signal));
