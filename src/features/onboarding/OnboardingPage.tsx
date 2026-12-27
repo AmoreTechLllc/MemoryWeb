@@ -1,3 +1,8 @@
+import { openIn, saveAccountLanguage } from "../../lib/i18n/accountLanguage";
+import { topicName } from "../../lib/i18n/interests";
+import { currentLanguage, LANGUAGES, supported } from "../../lib/i18n/language";
+import { plural, t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
@@ -21,6 +26,7 @@ import {
 import { setSignUpKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { followAccount } from "../../lib/api/accounts";
 import { useTheme } from "../../theme/themeContext";
+import { named } from "../../lib/i18n/named";
 
 type Step = "cover" | "welcome" | "signin" | "verify" | "profile" | "interests" | "home" | "feed" | "safety" | "notify" | "touches" | "done";
 
@@ -29,6 +35,8 @@ type Step = "cover" | "welcome" | "signin" | "verify" | "profile" | "interests" 
 const ACCOUNT_DOMAIN = (import.meta.env.VITE_ACCOUNT_DOMAIN?.trim() || "papersns.social").replace(/^\.+|\.+$/g, "");
 
 const languageCodes: Record<string, string> = { English: "en", "Espa\u00f1ol": "es", "Fran\u00e7ais": "fr", Deutsch: "de", "Portugu\u00eas": "pt", "日本語": "ja" };
+/** The language Paper is in now, by the name it has in the list. */
+const languageShown = () => LANGUAGES.find(({ code }) => code === currentLanguage())?.name ?? "English";
 const regionCodes: Record<string, string> = { Europe: "europe", "North America": "north_america", "Latin America": "south_america", Asia: "asia", Africa: "africa", Oceania: "oceania" };
 
 const helloWords = ["hello.", "bonjour.", "hola.", "ciao.", "olá.", "hallo.", "merhaba.", "hej.", "こんにちは。", "привет."];
@@ -39,9 +47,9 @@ const coverSlides = [
   { publisher: "Field Notes", title: "Forty bus shelters, one zine", image: "/assets/banners/paper-shelters.avif" },
 ];
 const communityRules = [
-  "Treat people as people. No harassment, threats or hate.",
-  "Add a content warning to sensitive media and spoilers.",
-  "No spam, scams or impersonation. Bots carry a label.",
+  t`Treat people as people. No harassment, threats or hate.`,
+  t`Add a content warning to sensitive media and spoilers.`,
+  t`No spam, scams or impersonation. Bots carry a label.`,
 ];
 
 
@@ -80,7 +88,7 @@ function takeOnboardingDraft(): OnboardingDraft | null {
     const consent = value.tagConsent;
     return {
       interests: strings(value.interests),
-      language: typeof value.language === "string" ? value.language : "English",
+      language: typeof value.language === "string" ? value.language : languageShown(),
       regions: strings(value.regions),
       tagConsent: consent && typeof consent.key === "string" && typeof consent.follow === "boolean" ? { key: consent.key, follow: consent.follow } : null,
     };
@@ -143,7 +151,7 @@ export default function OnboardingPage({ onComplete, launch = false }: {
   // Preference saves run one after another, so a later choice is never overwritten by an earlier save.
   const preferenceSaves = useRef<Promise<unknown>>(Promise.resolve());
   const safetySaves = useRef<Promise<unknown>>(Promise.resolve());
-  const [language, setLanguage] = useState("English");
+  const [language, setLanguage] = useState<string>(languageShown);
   const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
   const [suggestionResult, setSuggestionResult] = useState<{ key: string; accounts: FollowableSuggestion[]; failed: boolean } | null>(null);
   const [selectedPeople, setSelectedPeople] = useState<string[]>([]);
@@ -160,8 +168,8 @@ export default function OnboardingPage({ onComplete, launch = false }: {
   const currentAccountHandle = handle;
   const feedFollowCount = selectedPeople.length;
   const feedLevel = feedFollowCount >= 10 ? 3 : feedFollowCount >= 4 ? 2 : feedFollowCount > 0 ? 1 : 0;
-  const feedMeterLabel = ["Empty for now", "Quiet", "Lively", "Busy"][feedLevel];
-  const feedMeterSub = feedFollowCount ? `About ${feedFollowCount * 4} posts a day in your timeline.` : "Follow 10 or more to start with a lively timeline.";
+  const feedMeterLabel = [t`Empty for now`, t`Quiet`, t`Lively`, t`Busy`][feedLevel];
+  const feedMeterSub = feedFollowCount ? t`About ${feedFollowCount * 4} posts a day in your timeline.` : t`Follow 10 or more to start with a lively timeline.`;
   const suggestionKey = selectedInterests.join("\n");
   // What the feed step shows comes from the answer for the current interests; an older answer is not shown.
   const currentResult = suggestionResult?.key === suggestionKey ? suggestionResult : null;
@@ -187,7 +195,7 @@ export default function OnboardingPage({ onComplete, launch = false }: {
     launchHandled.current = true;
     clearOnboardingDraft();
     beginPodSignIn({ launch: true }).catch((error) => {
-      setAuthError(error instanceof Error && error.message ? error.message : "Your Pod's sign-in page couldn't be opened. Please try again.");
+      setAuthError(error instanceof Error && error.message ? error.message : t`Your Pod's sign-in page couldn't be opened. Please try again.`);
       setAuthBusy(false);
     });
   }, [launch]);
@@ -212,7 +220,7 @@ export default function OnboardingPage({ onComplete, launch = false }: {
           // Back from the Pod's sign-up page: the new account confirms its email, then onboarding carries on.
           setMode("new");
           setSelectedInterests(draft?.interests ?? []);
-          setLanguage(draft?.language ?? "English");
+          setLanguage(draft?.language ?? languageShown());
           setSelectedRegions(draft?.regions ?? []);
           setTagConsent(draft?.tagConsent ?? null);
           setName("");
@@ -226,7 +234,7 @@ export default function OnboardingPage({ onComplete, launch = false }: {
           setStep("done");
         }
       })
-      .catch((error) => setAuthError(error instanceof Error && error.message ? error.message : "Could not sign in. Please try again."))
+      .catch((error) => setAuthError(error instanceof Error && error.message ? error.message : t`Could not sign in. Please try again.`))
       .finally(() => setAuthBusy(false));
   }, [enterPaper]);
 
@@ -272,9 +280,9 @@ export default function OnboardingPage({ onComplete, launch = false }: {
       .then((result) => {
         if (result.email) setCodeEmail(result.email);
         if (result.verified) { setEmailConfirmed(true); setStep("profile"); return; }
-        if (again) setCodeNotice(`We sent a new code${result.email ? ` to ${result.email}` : ""}.`);
+        if (again) setCodeNotice(t`We sent a new code${result.email ? t` to ${result.email}` : ""}.`);
       })
-      .catch((error) => setCodeError(errorText(error, "We couldn’t send a code. Try again in a moment.")))
+      .catch((error) => setCodeError(errorText(error, t`We couldn’t send a code. Try again in a moment.`)))
       .finally(() => setCodeBusy(null));
   };
   const checkCode = (value: string) => {
@@ -284,12 +292,12 @@ export default function OnboardingPage({ onComplete, launch = false }: {
     setCodeNotice("");
     confirmEmailCode(value)
       .then((result) => {
-        if (!result.verified) { setCodeError("That code didn’t work. Check it, or send a new one."); return; }
+        if (!result.verified) { setCodeError(t`That code didn’t work. Check it, or send a new one.`); return; }
         setEmailConfirmed(true);
         // Long enough to read "Email confirmed", as in the design.
         window.setTimeout(() => setStep((current) => (current === "verify" ? "profile" : current)), 650);
       })
-      .catch((error) => { setCode(""); setCodeError(errorText(error, "We couldn’t check the code. Try again.")); })
+      .catch((error) => { setCode(""); setCodeError(errorText(error, t`We couldn’t check the code. Try again.`)); })
       .finally(() => setCodeBusy(null));
   };
   const typeCode = (raw: string) => {
@@ -340,7 +348,7 @@ export default function OnboardingPage({ onComplete, launch = false }: {
     preferenceSaves.current = save;
     return save;
   };
-  const hashtagNotice = "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next.";
+  const hashtagNotice = t`Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next.`;
 
   // Saving never holds the person up; a failure is shown and every choice can be changed in Settings later.
   const saveChoices = (withSafety: boolean) => {
@@ -360,7 +368,7 @@ export default function OnboardingPage({ onComplete, launch = false }: {
       if (results.some((result) => result.status === "fulfilled")) invalidateLabelSettings();
       const first = results[0];
       const hashtagsMissed = first?.status === "fulfilled" && (first.value as { hashtagsFollowed?: boolean | null })?.hashtagsFollowed === false;
-      setSaveNotice(results.some((result) => result.status === "rejected") ? "Some of your choices didn’t save. You can set them again in Settings." : hashtagsMissed ? hashtagNotice : "");
+      setSaveNotice(results.some((result) => result.status === "rejected") ? t`Some of your choices didn’t save. You can set them again in Settings.` : hashtagsMissed ? hashtagNotice : "");
     });
   };
 
@@ -382,12 +390,20 @@ export default function OnboardingPage({ onComplete, launch = false }: {
       setFollowedPeople((current) => [...current, ...done]);
       // Home may already have loaded Following, before these follows existed.
       if (done.length) markFeedsStale();
-      if (failed) setSaveNotice(`${failed} follow${failed === 1 ? "" : "s"} didn’t go through. You can follow them from their profiles.`);
+      if (failed) setSaveNotice(plural(failed, { one: "# follow didn’t go through. You can follow them from their profile.", other: "# follows didn’t go through. You can follow them from their profiles." }));
     })();
   };
 
   const finish = () => {
-    if (mode === "new") void completeOnboarding().catch(() => undefined);
+    if (mode === "new") {
+      void completeOnboarding().catch(() => undefined);
+      const code = languageCodes[language] ?? "en";
+      const own = supported(code);
+      enterPaper();
+      // Opens again only when Paper is written in the language picked, and isn't in it yet.
+      void saveAccountLanguage(code).catch(() => undefined).then(() => { if (own) openIn(own); });
+      return;
+    }
     enterPaper();
   };
   const turnNotificationsOff = () => setNotificationPrefs({ replies: false, followers: false, requests: false, likes: false });
@@ -397,7 +413,7 @@ export default function OnboardingPage({ onComplete, launch = false }: {
     const save = savePreferencesInOrder({ ...preferencesPayload(), notifications: next });
     void save
       .then((saved) => setSaveNotice(saved?.hashtagsFollowed === false ? hashtagNotice : ""))
-      .catch(() => setSaveNotice("Your notification choices didn’t save. You can set them again in Settings."));
+      .catch(() => setSaveNotice(t`Your notification choices didn’t save. You can set them again in Settings.`));
     // Once both are done, this device's pushes follow the choices just saved.
     if (asking) void Promise.allSettled([asking, save]).then(() => refreshPush()).catch(() => undefined);
     setStep("touches");
@@ -411,24 +427,24 @@ export default function OnboardingPage({ onComplete, launch = false }: {
     const state = pushState();
     if (state === "off" || state === "on") {
       const asking = enablePush().then((result) => {
-        if (result === "denied") setPushNotice("Notifications are blocked for Paper in this browser. You can allow them in its settings.");
+        if (result === "denied") setPushNotice(t`Notifications are blocked for Paper in this browser. You can allow them in its settings.`);
         return result;
-      }).catch(() => setPushNotice("Notifications couldn’t be turned on. You can try again in Settings."));
+      }).catch(() => setPushNotice(t`Notifications couldn’t be turned on. You can try again in Settings.`));
       afterNotify(false, asking);
       return;
     }
     setPushNotice(state === "home-screen"
-      ? "To get notifications on iPhone or iPad, add Paper to your Home Screen, open it from there and turn them on in Settings."
+      ? t`To get notifications on iPhone or iPad, add Paper to your Home Screen, open it from there and turn them on in Settings.`
       : state === "denied"
-        ? "Notifications are blocked for Paper in this browser. You can allow them in its settings."
-        : "This browser can’t show notifications. Activity still lists everything.");
+        ? t`Notifications are blocked for Paper in this browser. You can allow them in its settings.`
+        : t`This browser can’t show notifications. Activity still lists everything.`);
     afterNotify(false);
   };
   const startCreate = () => {
     setMode("new"); setLearnHomeOpen(false);
     setAuthError("");
     setHandle(""); setName(""); setBio(""); setProfilePhoto(""); setProfileHeader(""); setPhotoFile(null); setHeaderFile(null);
-    setLanguage("English"); setSelectedRegions([]); setSelectedInterests([]); setSelectedPeople([]); setFollowedPeople([]); setSuggestionResult(null); setSaveNotice("");
+    setLanguage(languageShown()); setSelectedRegions([]); setSelectedInterests([]); setSelectedPeople([]); setFollowedPeople([]); setSuggestionResult(null); setSaveNotice("");
     setTagConsent(null); setTagConsentOpen(false); setTagConsentFrom("interests");
     setNotificationPrefs({ replies: true, followers: true, requests: false, likes: false });
     setMediaMode("blur"); setWarningMode("collapsed"); setKeywordFilters([]); setKeywordDraft("");
@@ -447,7 +463,7 @@ export default function OnboardingPage({ onComplete, launch = false }: {
       await beginPodSignIn();
       // The page is leaving for the Pod provider; the button stays locked until it does.
     } catch (error) {
-      setAuthError(errorText(error, "Your Pod's sign-in page couldn't be opened. Please try again."));
+      setAuthError(errorText(error, t`Your Pod's sign-in page couldn't be opened. Please try again.`));
       setAuthBusy(false);
     }
   };
@@ -463,7 +479,7 @@ export default function OnboardingPage({ onComplete, launch = false }: {
       // The page is leaving for the Pod provider; the button stays locked until it does.
     } catch (error) {
       clearOnboardingDraft();
-      setAuthError(errorText(error, "Your Pod's sign-up page couldn't be opened. Please try again."));
+      setAuthError(errorText(error, t`Your Pod's sign-up page couldn't be opened. Please try again.`));
       setAuthBusy(false);
     }
   };
@@ -490,16 +506,16 @@ export default function OnboardingPage({ onComplete, launch = false }: {
   };
 
   const title: Partial<Record<Step, string>> = {
-    home: "Your home server", signin: "Welcome back", verify: "Check your inbox", profile: "How should people know you?", interests: "What are you into?", feed: "Build your timeline",
-    safety: "Curation and moderation", notify: "Stay in the loop", touches: "Finishing touches", done: mode === "new" ? `You’re all set${name ? `, ${name.trim().split(/\s+/)[0]}` : ""}.` : "You’re all set",
+    home: t`Your home server`, signin: t`Welcome back`, verify: t`Check your inbox`, profile: t`How should people know you?`, interests: t`What are you into?`, feed: t`Build your timeline`,
+    safety: t`Curation and moderation`, notify: t`Stay in the loop`, touches: t`Finishing touches`, done: mode === "new" ? t`You’re all set${name ? `, ${name.trim().split(/\s+/)[0]}` : ""}.` : t`You’re all set`,
   };
   const description: Partial<Record<Step, string>> = {
-    home: "It keeps your account and sets the rules. You can follow anyone on any server, and move later.", signin: "You sign in on your Pod’s own page, so Paper never sees your password.",
-    verify: `Enter the 6-digit code we sent to ${codeEmail || "your email"}.`,
-    profile: "Your photo, header, name and bio make up your profile. Your name and handle appear next to everything you post.",
-    interests: "Paper uses your topics, language and region to suggest people to follow.", feed: selectedInterests.length ? "People suggested for your interests. You can unfollow anyone later." : "Pick a few topics. Suggestions update as you go.",
-    safety: "Decide what reaches you and who can reach you.", notify: "Choose what Paper may tell you about. Your phone asks for permission next.", touches: "Pick how Paper looks. You can change it later in Settings.",
-    done: mode === "new" ? "Your account is ready. Your posts reach the ATmosphere and the fediverse." : `Signed in as ${handle}. Your timeline is ready.`,
+    home: t`It keeps your account and sets the rules. You can follow anyone on any server, and move later.`, signin: t`You sign in on your Pod’s own page, so Paper never sees your password.`,
+    verify: t`Enter the 6-digit code we sent to ${codeEmail || t`your email`}.`,
+    profile: t`Your photo, header, name and bio make up your profile. Your name and handle appear next to everything you post.`,
+    interests: t`Paper uses your topics, language and region to suggest people to follow.`, feed: selectedInterests.length ? t`People suggested for your interests. You can unfollow anyone later.` : t`Pick a few topics. Suggestions update as you go.`,
+    safety: t`Decide what reaches you and who can reach you.`, notify: t`Choose what Paper may tell you about. Your phone asks for permission next.`, touches: t`Pick how Paper looks. You can change it later in Settings.`,
+    done: mode === "new" ? t`Your account is ready. Your posts reach the ATmosphere and the fediverse.` : t`Signed in as ${handle}. Your timeline is ready.`,
   };
 
   const canContinue = () => {
@@ -544,32 +560,32 @@ export default function OnboardingPage({ onComplete, launch = false }: {
 
   const fieldClass = `h-[54px] w-full px-4 text-ink outline-none placeholder:text-ink2 focus:border-accent ${ios ? "rounded-[12px] border-0 bg-surface text-[17px]" : "rounded-[4px] border border-ink2 bg-transparent text-[16px]"}`;
   const choiceClass = "flex min-h-[62px] w-full items-center gap-3 rounded-[14px] border border-rule bg-surface px-4 text-left text-ink transition-colors active:bg-chip";
-  const primaryLabel = authBusy ? mode === "new" ? "Creating account…" : "Signing in…" : step === "signin" ? "Continue to your Pod" : step === "home" ? "Agree and create account" : step === "verify" ? codeBusy === "checking" ? "Checking…" : "Verify" : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? "Allow notifications" : "Continue" : step === "done" ? "Start reading" : "Continue";
+  const primaryLabel = authBusy ? mode === "new" ? t`Creating account…` : t`Signing in…` : step === "signin" ? t`Continue to your Pod` : step === "home" ? t`Agree and create account` : step === "verify" ? codeBusy === "checking" ? t`Checking…` : t`Verify` : step === "notify" ? Object.values(notificationPrefs).some(Boolean) ? t`Allow notifications` : t`Continue` : step === "done" ? t`Start reading` : t`Continue`;
   const systemFont = ios ? "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif" : "Roboto, system-ui, sans-serif";
   const titleStyle = { fontFamily: systemFont, fontSize: 32, lineHeight: 1.15, fontWeight: ios ? 700 : 400, letterSpacing: ios ? "0.01em" : "0", textAlign: ios ? "center" as const : "left" as const };
   const bodyStyle = { fontFamily: systemFont, fontSize: ios ? 17 : 16, lineHeight: 1.35, textAlign: ios ? "center" as const : "left" as const };
   const headingIcons: Partial<Record<Step, string>> = { signin: "lock-key", verify: "envelope-simple", profile: "user", interests: "sparkle", feed: "users", safety: "shield-check", notify: "bell", touches: "sparkle" };
   const onboardingChapter = ["interests", "home"].includes(step) ? 0 : ["verify", "profile"].includes(step) ? 1 : ["feed", "safety"].includes(step) ? 2 : 3;
-  const chapterNames = ["Home", "You", "Feed", "Ready"];
+  const chapterNames = [t`Home`, t`You`, t`Feed`, t`Ready`];
   const chapterProgress: Partial<Record<Step, number>> = { interests: 1 / 2, home: 1, verify: 1 / 2, profile: 1, feed: 1 / 2, safety: 1, notify: 1 / 3, touches: 2 / 3, done: 1 };
   const effectiveTheme: "light" | "dim" | "dark" = themePick === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dim" : "light") : themePick;
 
   return (
     <main className="fixed inset-0 z-[10000] flex flex-col bg-bg text-ink" style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)", fontFamily: systemFont }}>
       {step !== "cover" && step !== "welcome" && step !== "done" && <header className={`flex shrink-0 items-center ${ios ? "h-[44px] px-2" : "h-[56px] px-1"}`}>
-        {hasBack && <button type="button" onClick={back} aria-label="Back" className={`flex items-center gap-1 text-accent ${ios ? "min-h-[44px] px-2 text-[17px]" : "h-12 w-12 justify-center rounded-full text-ink"}`}>
-          <Icon name="arrow-left" size={ios ? 22 : 24}/>{ios && "Back"}
+        {hasBack && <button type="button" onClick={back} aria-label={t`Back`} className={`flex items-center gap-1 text-accent ${ios ? "min-h-[44px] px-2 text-[17px]" : "h-12 w-12 justify-center rounded-full text-ink"}`}>
+          <Icon name="arrow-left" size={ios ? 22 : 24}/>{ios && t`Back`}
         </button>}
         <span className="flex-1" />
         <span className="w-12" />
       </header>}
 
-      {mode === "new" && step !== "cover" && step !== "welcome" && step !== "done" && <div className="mx-auto w-full max-w-[560px] shrink-0 px-6 pb-2 pt-1" aria-label={`Chapter ${onboardingChapter + 1} of 4: ${chapterNames[onboardingChapter]}`}>
+      {mode === "new" && step !== "cover" && step !== "welcome" && step !== "done" && <div className="mx-auto w-full max-w-[560px] shrink-0 px-6 pb-2 pt-1" aria-label={t`Chapter ${onboardingChapter + 1} of 4: ${chapterNames[onboardingChapter]}`}>
         <div className="grid grid-cols-4 gap-1" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={onboardingChapter + 1}>{chapterNames.map((chapter, index) => <span key={chapter} className="h-[3px] overflow-hidden rounded-full bg-rule"><span className="block h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: index < onboardingChapter ? "100%" : index === onboardingChapter ? `${(chapterProgress[step] ?? 0) * 100}%` : "0%" }} /></span>)}</div>
       </div>}
 
       {step === "cover" ? <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <button type="button" onClick={() => setCoverIndex((index) => (index + 1) % coverSlides.length)} aria-label="Next story" className="relative flex min-h-0 flex-1 w-full shrink items-center justify-center border-0 bg-transparent p-0" style={{ marginTop: ios ? 50 : 34 }}>
+        <button type="button" onClick={() => setCoverIndex((index) => (index + 1) % coverSlides.length)} aria-label={t`Next story`} className="relative flex min-h-0 flex-1 w-full shrink items-center justify-center border-0 bg-transparent p-0" style={{ marginTop: ios ? 50 : 34 }}>
           {coverSlides.map((slide, index) => {
             const position = (index - coverIndex + coverSlides.length) % coverSlides.length;
             const cardPositions = [
@@ -591,9 +607,9 @@ export default function OnboardingPage({ onComplete, launch = false }: {
         <div className="flex-none items-center justify-between gap-4 px-6 pb-7 flex">
           <div className="flex min-w-0 flex-col gap-1.5">
             <span key={helloWords[hello]} aria-live="polite" className="min-h-[52px] whitespace-nowrap font-serif text-[52px] italic leading-none tracking-[-0.03em]">{helloWords[hello]}</span>
-            <span className="text-[14px] leading-[1.4] text-ink2">Stories people are reading today.</span>
+            <span className="text-[14px] leading-[1.4] text-ink2"><Trans>Stories people are reading today.</Trans></span>
           </div>
-          <button type="button" onClick={() => setStep("welcome")} aria-label="Get started" className="grid h-[60px] w-[60px] flex-none place-items-center rounded-full border-0 bg-accent text-white shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--accent)_70%,transparent)] active:scale-[0.96]"><Icon name="arrow-right" size={24}/></button>
+          <button type="button" onClick={() => setStep("welcome")} aria-label={t`Get started`} className="grid h-[60px] w-[60px] flex-none place-items-center rounded-full border-0 bg-accent text-white shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--accent)_70%,transparent)] active:scale-[0.96]"><Icon name="arrow-right" size={24}/></button>
         </div>
       </section> : step === "welcome" ? <>
         <section className="flex min-h-0 flex-1 flex-col overflow-y-auto px-7 pb-2 pt-[84px]">
@@ -604,13 +620,13 @@ export default function OnboardingPage({ onComplete, launch = false }: {
               <span className="relative z-[1] -ml-[14px] grid h-[52px] w-[52px] place-items-center rounded-full border-[3px] border-bg bg-[#6364ff]"><img src="/brand/mastodon-white.svg" alt="" className="h-7 w-7 object-contain"/></span>
             </div>
             <h1 className="font-serif text-[80px] font-semibold leading-[0.92] tracking-[-0.045em]">Paper.</h1>
-            <p className="mt-[18px] max-w-[320px] font-serif text-[27px] italic leading-[1.2] tracking-[-0.01em] text-ink2">Bluesky and the fediverse, read together in one quiet timeline.</p>
+            <p className="mt-[18px] max-w-[320px] font-serif text-[27px] italic leading-[1.2] tracking-[-0.01em] text-ink2"><Trans>Bluesky and the fediverse, read together in one quiet timeline.</Trans></p>
           </div>
-          <div className="mt-auto flex items-center gap-[10px] pb-2 pt-10 font-mono text-[11px] uppercase tracking-[0.05em] text-ink2"><span className="h-px flex-1 bg-rule"/>About three minutes<span className="h-px flex-1 bg-rule"/></div>
+          <div className="mt-auto flex items-center gap-[10px] pb-2 pt-10 font-mono text-[11px] uppercase tracking-[0.05em] text-ink2"><span className="h-px flex-1 bg-rule"/><Trans>About three minutes</Trans><span className="h-px flex-1 bg-rule"/></div>
         </section>
         <footer className="mx-auto flex w-full max-w-[560px] shrink-0 flex-col items-center gap-0 px-6 pb-2 pt-1">
-          <button type="button" onClick={startCreate} className="h-[50px] min-w-[210px] rounded-full bg-accent px-8 text-[17px] font-semibold text-white">Create account</button>
-          <button type="button" onClick={startSignInEntry} className="min-h-11 px-4 text-[17px] text-accent">I already have an account</button>
+          <button type="button" onClick={startCreate} className="h-[50px] min-w-[210px] rounded-full bg-accent px-8 text-[17px] font-semibold text-white"><Trans>Create account</Trans></button>
+          <button type="button" onClick={startSignInEntry} className="min-h-11 px-4 text-[17px] text-accent"><Trans>I already have an account</Trans></button>
         </footer>
       </> : step === "done" ? <section className="flex min-h-0 flex-1 flex-col overflow-y-auto px-[18px] pb-6 pt-7">
         <div className="flex flex-col items-center gap-2 px-1 text-center">
@@ -627,112 +643,112 @@ export default function OnboardingPage({ onComplete, launch = false }: {
           <div className="flex flex-col gap-3 px-[18px] pb-4">
             <span className="relative z-[1] -mt-10 grid h-20 w-20 place-items-center self-start overflow-hidden rounded-full bg-accent font-serif text-[28px] font-semibold text-white shadow-[0_0_0_4px_var(--surface)]">{profilePhoto ? <img src={profilePhoto} alt="" className="h-full w-full object-cover"/> : name.trim().charAt(0).toUpperCase() || "?"}</span>
             <div className="flex flex-col gap-[3px]">
-              <span className="font-serif text-[24px] font-semibold leading-[1.15] tracking-[-0.015em]">{name.trim() || "Your name"}</span>
+              <span className="font-serif text-[24px] font-semibold leading-[1.15] tracking-[-0.015em]">{name.trim() || t`Your name`}</span>
               <span className="break-all font-mono text-[12px] text-ink2">{currentAccountHandle}</span>
             </div>
             {bio.trim() && <p className="whitespace-pre-wrap text-[15px] leading-[1.45]">{bio}</p>}
             <div className="grid grid-cols-3 gap-[10px] border-t border-rule pt-3">
-              {[[followedPeople.length, "Following"], [keywordFilters.length, "Filters"], [selectedInterests.length, "Interests"]].map(([count, label]) => <div key={label} className="flex min-w-0 flex-col gap-0.5"><span className="text-[20px] font-semibold tabular-nums">{count}</span><span className="text-[12px] leading-[1.3] text-ink2">{label}</span></div>)}
+              {[[followedPeople.length, t`Following`], [keywordFilters.length, t`Filters`], [selectedInterests.length, t`Interests`]].map(([count, label]) => <div key={label} className="flex min-w-0 flex-col gap-0.5"><span className="text-[20px] font-semibold tabular-nums">{count}</span><span className="text-[12px] leading-[1.3] text-ink2">{label}</span></div>)}
             </div>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-rule bg-ink/[0.04] px-[18px] py-[10px] text-[13px] text-ink2">
-            <span className="flex items-center gap-1.5"><Icon name={Object.values(notificationPrefs).some(Boolean) ? "bell" : "bell-slash"} size={15}/>{Object.values(notificationPrefs).some(Boolean) ? "Notifications on" : "Notifications off"}</span>
-            <span className="flex items-center gap-1.5"><Icon name="circle-half" size={15}/>{effectiveTheme.charAt(0).toUpperCase() + effectiveTheme.slice(1)} appearance</span>
+            <span className="flex items-center gap-1.5"><Icon name={Object.values(notificationPrefs).some(Boolean) ? "bell" : "bell-slash"} size={15}/>{Object.values(notificationPrefs).some(Boolean) ? t`Notifications on` : t`Notifications off`}</span>
+            <span className="flex items-center gap-1.5"><Icon name="circle-half" size={15}/><Trans>{effectiveTheme.charAt(0).toUpperCase() + effectiveTheme.slice(1)} appearance</Trans></span>
           </div>
         </article>}
         <div className="flex-1" />
-        <button type="button" onClick={finish} aria-label="Go to your timeline" className="mx-auto mt-6 grid h-[52px] w-[52px] flex-none place-items-center rounded-full border-0 bg-accent text-white shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--accent)_70%,transparent)] active:scale-[0.96]"><Icon name="arrow-right" size={21}/></button>
+        <button type="button" onClick={finish} aria-label={t`Go to your timeline`} className="mx-auto mt-6 grid h-[52px] w-[52px] flex-none place-items-center rounded-full border-0 bg-accent text-white shadow-[0_6px_16px_-8px_color-mix(in_oklab,var(--accent)_70%,transparent)] active:scale-[0.96]"><Icon name="arrow-right" size={21}/></button>
       </section> : <>
         <section className="flex-1 overflow-y-auto px-0 pb-5 pt-0">
           {(step === "home" || step === "signin" || step === "verify" || step === "profile" || step === "interests" || step === "feed" || step === "safety" || step === "notify" || step === "touches") && <div className={`mx-auto flex w-full max-w-[560px] flex-col px-6 ${ios ? "items-center pt-2 text-center" : "items-start pt-3 text-left"}`}>
             {step === "home" && <span className="mb-[10px] grid h-[72px] w-[72px] place-items-center rounded-[17px] bg-accent font-serif text-[44px] font-semibold text-white">P</span>}
             {headingIcons[step] && <Icon name={headingIcons[step]!} size={ios ? 58 : 34} className="mb-[10px] text-accent"/>}
-            {mode === "new" && <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent">{chapterNames[onboardingChapter]} · {onboardingChapter + 1} of 4</span>}
+            {mode === "new" && <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-accent"><Trans>{chapterNames[onboardingChapter]} · {onboardingChapter + 1} of 4</Trans></span>}
             <h1 style={titleStyle}>{title[step]}</h1>
             <p className="mt-2 max-w-[320px] text-ink2" style={bodyStyle}>{description[step]}</p>
-            {profileSyncStatus === "saving" && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">Your account is created. Saving your profile details…</p>}
+            {profileSyncStatus === "saving" && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2"><Trans>Your account is created. Saving your profile details…</Trans></p>}
             {saveNotice && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">{saveNotice}</p>}
             {pushNotice && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">{pushNotice}</p>}
-            {profileSyncStatus === "failed" && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2">Your account is created, but your profile details didn’t save. You can add them from Edit profile.</p>}
+            {profileSyncStatus === "failed" && <p role="status" className="mt-2 max-w-[320px] text-[12px] text-ink2"><Trans>Your account is created, but your profile details didn’t save. You can add them from Edit profile.</Trans></p>}
           </div>}
 
           <div className="mx-auto mt-6 flex w-full max-w-[560px] flex-col gap-0 px-[18px]">
             {step === "home" && <div className="flex flex-col gap-4">
-              <div><p className="mb-2 px-4 text-[13px] font-medium text-ink2">Your server</p><div className="flex w-full items-center gap-3 rounded-[14px] bg-surface px-4 py-3 text-left">
+              <div><p className="mb-2 px-4 text-[13px] font-medium text-ink2"><Trans>Your server</Trans></p><div className="flex w-full items-center gap-3 rounded-[14px] bg-surface px-4 py-3 text-left">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent font-serif text-[21px] font-semibold text-white">P</span>
-                <span className="min-w-0 flex-1"><span className="block text-[16px] font-semibold">{host}</span><span className="block text-[13px] text-ink2">Memory · reaches the ATmosphere and the fediverse</span></span>
-              </div><p className="px-4 pt-2 text-[12px] leading-[1.4] text-ink2">Your account is a Pod on this server, with one identity on both networks. Your posts reach the ATmosphere and the fediverse.</p></div>
-              <div><p className="mb-2 px-4 text-[13px] font-medium text-ink2">House rules</p><div className="overflow-hidden rounded-[14px] bg-surface text-left">
+                <span className="min-w-0 flex-1"><span className="block text-[16px] font-semibold">{host}</span><span className="block text-[13px] text-ink2"><Trans>Memory · reaches the ATmosphere and the fediverse</Trans></span></span>
+              </div><p className="px-4 pt-2 text-[12px] leading-[1.4] text-ink2"><Trans>Your account is a Pod on this server, with one identity on both networks. Your posts reach the ATmosphere and the fediverse.</Trans></p></div>
+              <div><p className="mb-2 px-4 text-[13px] font-medium text-ink2"><Trans>House rules</Trans></p><div className="overflow-hidden rounded-[14px] bg-surface text-left">
                 {communityRules.map((rule, index) => <div key={rule} className="flex gap-[14px] border-b border-rule px-4 py-3 last:border-0"><span className="shrink-0 pt-0.5 font-mono text-[12px] text-accent">0{index + 1}</span><span className="text-[14px] leading-[1.4]">{rule}</span></div>)}
               </div></div>
-              <button type="button" onClick={() => setLearnHomeOpen(true)} className="self-start px-4 py-1 text-[14px] text-accent"><Icon name="question" size={18} className="mr-2 inline-block"/>What’s a home server?</button>
-              <p className="px-4 text-[12px] leading-[1.4] text-ink2">{authBusy ? "Opening your Pod’s sign-up page…" : "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."}</p>
+              <button type="button" onClick={() => setLearnHomeOpen(true)} className="self-start px-4 py-1 text-[14px] text-accent"><Icon name="question" size={18} className="mr-2 inline-block"/><Trans>What’s a home server?</Trans></button>
+              <p className="px-4 text-[12px] leading-[1.4] text-ink2">{authBusy ? t`Opening your Pod’s sign-up page…` : t`You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password.`}</p>
               {authError && <p role="alert" className="px-4 text-left text-[13px] text-red-600">{authError}</p>}
             </div>}
             {step === "verify" && <div className="flex flex-col gap-[14px]">
-              <input value={code} onChange={(event) => typeCode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") checkCode(code); }} maxLength={6} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" placeholder="000000" aria-label="6-digit code" aria-invalid={codeError ? true : undefined} aria-describedby="email-code-help" disabled={emailConfirmed} className="h-[68px] w-full rounded-[14px] border-0 bg-surface text-center font-mono text-[30px] tracking-[0.42em] text-ink outline-none placeholder:text-ink2 focus:ring-2 focus:ring-accent" style={{ paddingLeft: "0.42em" }} />
-              {emailConfirmed && <span role="status" className="flex items-center justify-center gap-1.5 text-[14px]"><Icon name="check-circle" filled size={17} className={effectiveTheme === "light" ? "text-[#2f7d4f]" : "text-[#5fae7f]"}/>Email confirmed</span>}
-              {codeBusy === "sending" && <p role="status" className="text-center text-[13px] text-ink2">Sending your code…</p>}
+              <input value={code} onChange={(event) => typeCode(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") checkCode(code); }} maxLength={6} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" placeholder="000000" aria-label={t`6-digit code`} aria-invalid={codeError ? true : undefined} aria-describedby="email-code-help" disabled={emailConfirmed} className="h-[68px] w-full rounded-[14px] border-0 bg-surface text-center font-mono text-[30px] tracking-[0.42em] text-ink outline-none placeholder:text-ink2 focus:ring-2 focus:ring-accent" style={{ paddingLeft: "0.42em" }} />
+              {emailConfirmed && <span role="status" className="flex items-center justify-center gap-1.5 text-[14px]"><Icon name="check-circle" filled size={17} className={effectiveTheme === "light" ? "text-[#2f7d4f]" : "text-[#5fae7f]"}/><Trans>Email confirmed</Trans></span>}
+              {codeBusy === "sending" && <p role="status" className="text-center text-[13px] text-ink2"><Trans>Sending your code…</Trans></p>}
               {codeNotice && <p role="status" className="text-center text-[13px] text-ink2">{codeNotice}</p>}
               {codeError && <p role="alert" className="text-center text-[13px] text-red-600">{codeError}</p>}
-              <p id="email-code-help" className="text-center text-[12px] leading-[1.4] text-ink2">No code after a minute? Check your spam folder, or send a new one.</p>
+              <p id="email-code-help" className="text-center text-[12px] leading-[1.4] text-ink2"><Trans>No code after a minute? Check your spam folder, or send a new one.</Trans></p>
             </div>}
             {step === "signin" && <>
               <div className="flex min-h-[36px] items-center gap-[10px] px-1" aria-live="polite">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent font-serif text-[19px] font-semibold text-white">P</span>
-                <span className="min-w-0 text-left"><span className="block text-[13px] font-semibold">Memory account on {host}</span><span className="block truncate font-mono text-[11px] tracking-[0.02em] text-ink2">{authBusy ? "Opening your Pod’s sign-in page…" : "Your Pod’s page opens next"}</span></span>
+                <span className="min-w-0 text-left"><span className="block text-[13px] font-semibold"><Trans>Memory account on {host}</Trans></span><span className="block truncate font-mono text-[11px] tracking-[0.02em] text-ink2">{authBusy ? t`Opening your Pod’s sign-in page…` : t`Your Pod’s page opens next`}</span></span>
               </div>
               {authError && <p role="alert" className="px-1 text-left text-[13px] text-red-600">{authError}</p>}
             </>}
             {step === "profile" && <>
               <div className="flex w-full flex-col gap-3">
                 <label className="relative grid aspect-[3/1] w-full cursor-pointer place-items-center overflow-hidden rounded-[14px] border border-rule bg-surface text-[13px] text-ink2">
-                  {profileHeader ? <img src={profileHeader} alt="Profile header preview" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex items-center gap-2"><Icon name="image" size={19}/>Add a header</span>}
-                  <input type="file" accept="image/avif,image/gif,image/jpeg,image/png,image/webp" aria-label="Upload profile header" className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => { const file = e.target.files?.[0]; if (file) { if (profileHeader) URL.revokeObjectURL(profileHeader); setProfileHeader(URL.createObjectURL(file)); setHeaderFile(file); } }} />
+                  {profileHeader ? <img src={profileHeader} alt={t`Profile header preview`} className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex items-center gap-2"><Icon name="image" size={19}/><Trans>Add a header</Trans></span>}
+                  <input type="file" accept="image/avif,image/gif,image/jpeg,image/png,image/webp" aria-label={t`Upload profile header`} className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => { const file = e.target.files?.[0]; if (file) { if (profileHeader) URL.revokeObjectURL(profileHeader); setProfileHeader(URL.createObjectURL(file)); setHeaderFile(file); } }} />
                 </label>
                 <div className="flex items-center gap-3">
                   <label className="relative grid h-14 w-14 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full border border-rule bg-surface text-ink2">
-                    {profilePhoto ? <img src={profilePhoto} alt="Profile photo preview" className="absolute inset-0 h-full w-full object-cover" /> : <Icon name="camera" size={20}/>}
-                    <input type="file" accept="image/avif,image/gif,image/jpeg,image/png,image/webp" aria-label="Upload profile photo" className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => { const file = e.target.files?.[0]; if (file) { if (profilePhoto) URL.revokeObjectURL(profilePhoto); setProfilePhoto(URL.createObjectURL(file)); setPhotoFile(file); } }} />
+                    {profilePhoto ? <img src={profilePhoto} alt={t`Profile photo preview`} className="absolute inset-0 h-full w-full object-cover" /> : <Icon name="camera" size={20}/>}
+                    <input type="file" accept="image/avif,image/gif,image/jpeg,image/png,image/webp" aria-label={t`Upload profile photo`} className="absolute inset-0 cursor-pointer opacity-0" onChange={(e) => { const file = e.target.files?.[0]; if (file) { if (profilePhoto) URL.revokeObjectURL(profilePhoto); setProfilePhoto(URL.createObjectURL(file)); setPhotoFile(file); } }} />
                   </label>
-                  <span className="text-[12px] text-ink2">Photo and header are optional. They go on your public profile.</span>
+                  <span className="text-[12px] text-ink2"><Trans>Photo and header are optional. They go on your public profile.</Trans></span>
                 </div>
               </div>
-              <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" className={fieldClass}/>
-              {handle && <p className="px-1 text-left text-[12px] text-ink2">You’re @{handle}, the name you picked on your Pod’s page.</p>}
-              <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder="Bio (optional)" rows={3} className="w-full resize-none rounded-[14px] border border-rule bg-surface p-4 text-[15px] text-ink outline-none placeholder:text-ink2" aria-label="Bio" />
+              <input autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t`Name`} className={fieldClass}/>
+              {handle && <p className="px-1 text-left text-[12px] text-ink2"><Trans>You’re @{handle}, the name you picked on your Pod’s page.</Trans></p>}
+              <textarea value={bio} onChange={(e) => setBio(e.target.value.slice(0, 160))} placeholder={t`Bio (optional)`} rows={3} className="w-full resize-none rounded-[14px] border border-rule bg-surface p-4 text-[15px] text-ink outline-none placeholder:text-ink2" aria-label={t`Bio`} />
               <p className="px-1 text-right text-[11px] text-ink2">{bio.length}/160</p>
-              <p className="px-1 text-left text-[11px] font-mono uppercase tracking-[0.06em] text-ink2">How you’ll appear</p>
-              <div className="overflow-hidden rounded-[14px] bg-surface text-left"><div className="relative h-20 bg-chip">{profileHeader && <img src={profileHeader} alt="" className="h-full w-full object-cover"/>}<span className="absolute -bottom-5 left-4 grid h-12 w-12 place-items-center overflow-hidden rounded-full border-2 border-surface bg-accent font-serif text-[19px] font-semibold text-white">{profilePhoto ? <img src={profilePhoto} alt="" className="h-full w-full object-cover"/> : name.trim().charAt(0).toUpperCase() || "?"}</span></div><div className="px-4 pb-4 pt-7"><p className="text-[15px] font-semibold">{name || "Your name"}</p><p className="text-[12px] text-ink2">@{handle || "handle"}</p>{bio && <p className="mt-2 whitespace-pre-wrap text-[13px]">{bio}</p>}</div></div>
+              <p className="px-1 text-left text-[11px] font-mono uppercase tracking-[0.06em] text-ink2"><Trans>How you’ll appear</Trans></p>
+              <div className="overflow-hidden rounded-[14px] bg-surface text-left"><div className="relative h-20 bg-chip">{profileHeader && <img src={profileHeader} alt="" className="h-full w-full object-cover"/>}<span className="absolute -bottom-5 left-4 grid h-12 w-12 place-items-center overflow-hidden rounded-full border-2 border-surface bg-accent font-serif text-[19px] font-semibold text-white">{profilePhoto ? <img src={profilePhoto} alt="" className="h-full w-full object-cover"/> : name.trim().charAt(0).toUpperCase() || "?"}</span></div><div className="px-4 pb-4 pt-7"><p className="text-[15px] font-semibold">{name || t`Your name`}</p><p className="text-[12px] text-ink2">@{handle || t`handle`}</p>{bio && <p className="mt-2 whitespace-pre-wrap text-[13px]">{bio}</p>}</div></div>
             </>}
             {step === "interests" && <>
               <div className="mb-5 flex w-full flex-col gap-3 rounded-[14px] border border-rule bg-surface p-4 text-left">
-                <div><p className="mb-2 px-1 text-[13px] text-ink2">Language</p><div className="flex flex-wrap gap-[7px]">{["English", "Español", "Français", "Deutsch", "Português", "日本語"].map((item) => <button key={item} type="button" aria-pressed={language === item} onClick={() => setLanguage(item)} className={`min-h-[38px] rounded-full border px-[14px] text-[14px] font-medium ${language === item ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{item}</button>)}</div></div>
-                <div><p className="mb-2 px-1 text-[13px] text-ink2">Region · up to two</p><div className="flex flex-wrap gap-2">{["Europe", "North America", "Latin America", "Asia", "Africa", "Oceania"].map((item) => { const selected = selectedRegions.includes(item); return <button key={item} type="button" aria-pressed={selected} disabled={!selected && selectedRegions.length >= 2} onClick={() => toggle(item, selectedRegions, setSelectedRegions)} className={`min-h-8 rounded-full border px-3 text-[12px] disabled:opacity-40 ${selected ? "border-accent bg-accent text-white" : "border-rule bg-bg text-ink"}`}>{item}</button>; })}</div></div>
+                <div><p className="mb-2 px-1 text-[13px] text-ink2"><Trans>Language</Trans></p><div className="flex flex-wrap gap-[7px]">{["English", "Español", "Français", "Deutsch", "Português", "日本語"].map((item) => <button key={item} type="button" aria-pressed={language === item} onClick={() => setLanguage(item)} className={`min-h-[38px] rounded-full border px-[14px] text-[14px] font-medium ${language === item ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{item}</button>)}</div></div>
+                <div><p className="mb-2 px-1 text-[13px] text-ink2"><Trans>Region · up to two</Trans></p><div className="flex flex-wrap gap-2">{["Europe", "North America", "Latin America", "Asia", "Africa", "Oceania"].map((item) => { const selected = selectedRegions.includes(item); return <button key={item} type="button" aria-pressed={selected} disabled={!selected && selectedRegions.length >= 2} onClick={() => toggle(item, selectedRegions, setSelectedRegions)} className={`min-h-8 rounded-full border px-3 text-[12px] disabled:opacity-40 ${selected ? "border-accent bg-accent text-white" : "border-rule bg-bg text-ink"}`}>{named(item)}</button>; })}</div></div>
               </div>
-              <p className="mb-2 text-[11px] font-mono uppercase tracking-[0.08em] text-ink2">Interests</p>
+              <p className="mb-2 text-[11px] font-mono uppercase tracking-[0.08em] text-ink2"><Trans>Interests</Trans></p>
               <div className="mb-5 flex flex-wrap justify-center gap-[7px]">
               {interestOptions?.map((item) => {
                 const selected = selectedInterests.includes(item.id);
-                return <button key={item.id} type="button" aria-pressed={selected} onClick={() => toggle(item.id, selectedInterests, setSelectedInterests)} className={`min-h-[38px] rounded-full border px-[14px] text-[14px] font-medium transition-colors ${selected ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{item.label}</button>;
+                return <button key={item.id} type="button" aria-pressed={selected} onClick={() => toggle(item.id, selectedInterests, setSelectedInterests)} className={`min-h-[38px] rounded-full border px-[14px] text-[14px] font-medium transition-colors ${selected ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{topicName(item)}</button>;
               })}
-              {!interestOptions && !interestsFailed && <p role="status" className="text-[13px] text-ink2">Loading topics…</p>}
-              {!interestOptions && interestsFailed && <p role="status" className="text-[13px] text-ink2">Topics didn’t load. <button type="button" onClick={() => { setInterestsFailed(false); setInterestsAttempt((value) => value + 1); }} className="font-semibold text-accent">Try again</button></p>}
+              {!interestOptions && !interestsFailed && <p role="status" className="text-[13px] text-ink2"><Trans>Loading topics…</Trans></p>}
+              {!interestOptions && interestsFailed && <p role="status" className="text-[13px] text-ink2"><Trans>Topics didn’t load.</Trans> <button type="button" onClick={() => { setInterestsFailed(false); setInterestsAttempt((value) => value + 1); }} className="font-semibold text-accent"><Trans>Try again</Trans></button></p>}
               </div>
             </>}
             {step === "feed" && <>
               <section className="mb-5 flex flex-col gap-3 rounded-[14px] bg-surface p-4">
                 <div className="flex items-center gap-3">
-                  <div className="min-w-0 flex-1"><p className="font-serif text-[20px] font-medium tracking-[-0.01em]">{feedMeterLabel}{feedFollowCount > 0 && ` · ${feedFollowCount} following`}</p><p className="mt-0.5 text-[13px] leading-[1.4] text-ink2">{feedMeterSub}</p></div>
-                  {canFollowAllSuggested && suggestions.length > 0 && <button type="button" onClick={() => setSelectedPeople([...new Set([...followedPeople, ...suggestions.map((person) => person.id)])])} className="shrink-0 rounded-full border border-accent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-accent">Follow all</button>}
+                  <div className="min-w-0 flex-1"><p className="font-serif text-[20px] font-medium tracking-[-0.01em]">{feedMeterLabel}{feedFollowCount > 0 && t` · ${feedFollowCount} following`}</p><p className="mt-0.5 text-[13px] leading-[1.4] text-ink2">{feedMeterSub}</p></div>
+                  {canFollowAllSuggested && suggestions.length > 0 && <button type="button" onClick={() => setSelectedPeople([...new Set([...followedPeople, ...suggestions.map((person) => person.id)])])} className="shrink-0 rounded-full border border-accent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-accent"><Trans>Follow all</Trans></button>}
                 </div>
-                <div className="flex gap-1" role="progressbar" aria-label="Timeline activity" aria-valuemin={0} aria-valuemax={3} aria-valuenow={feedLevel}>{[0, 1, 2].map((level) => <span key={level} className={`h-1 flex-1 rounded-full ${level < feedLevel ? "bg-accent" : "bg-rule"}`} />)}</div>
+                <div className="flex gap-1" role="progressbar" aria-label={t`Timeline activity`} aria-valuemin={0} aria-valuemax={3} aria-valuenow={feedLevel}>{[0, 1, 2].map((level) => <span key={level} className={`h-1 flex-1 rounded-full ${level < feedLevel ? "bg-accent" : "bg-rule"}`} />)}</div>
               </section>
-              {selectedInterests.length === 0 ? <><p className="mb-3 text-[13px] text-ink2">Pick a few topics to see people suggested for you.</p><div className="flex flex-wrap gap-[7px]">{(interestOptions ?? []).map((item) => { const selected = selectedInterests.includes(item.id); return <button key={item.id} type="button" aria-pressed={selected} onClick={() => toggle(item.id, selectedInterests, setSelectedInterests)} className={`min-h-[36px] rounded-full border px-3 text-[13px] ${selected ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{item.label}</button>; })}</div></> : <>
-                <p className="mb-3 text-[11px] font-mono uppercase tracking-[0.08em] text-ink2">People</p>
-                {suggestionsState === "loading" && <p role="status" className="text-[13px] text-ink2">Finding people for your interests…</p>}
-                {suggestionsState === "failed" && <p role="status" className="text-[13px] text-ink2">Suggestions didn’t load. You can find people to follow from Search later.</p>}
-                {suggestionsState === "ready" && suggestions.length === 0 && <p className="text-[13px] text-ink2">No suggestions for these interests yet. You can find people to follow from Search.</p>}
+              {selectedInterests.length === 0 ? <><p className="mb-3 text-[13px] text-ink2"><Trans>Pick a few topics to see people suggested for you.</Trans></p><div className="flex flex-wrap gap-[7px]">{(interestOptions ?? []).map((item) => { const selected = selectedInterests.includes(item.id); return <button key={item.id} type="button" aria-pressed={selected} onClick={() => toggle(item.id, selectedInterests, setSelectedInterests)} className={`min-h-[36px] rounded-full border px-3 text-[13px] ${selected ? "border-accent bg-accent text-white" : "border-rule bg-surface text-ink"}`}>{topicName(item)}</button>; })}</div></> : <>
+                <p className="mb-3 text-[11px] font-mono uppercase tracking-[0.08em] text-ink2"><Trans>People</Trans></p>
+                {suggestionsState === "loading" && <p role="status" className="text-[13px] text-ink2"><Trans>Finding people for your interests…</Trans></p>}
+                {suggestionsState === "failed" && <p role="status" className="text-[13px] text-ink2"><Trans>Suggestions didn’t load. You can find people to follow from Search later.</Trans></p>}
+                {suggestionsState === "ready" && suggestions.length === 0 && <p className="text-[13px] text-ink2"><Trans>No suggestions for these interests yet. You can find people to follow from Search.</Trans></p>}
                 {suggestions.map((person) => {
                   const label = person.name || person.handle || person.id;
                   const selected = selectedPeople.includes(person.id);
@@ -741,46 +757,46 @@ export default function OnboardingPage({ onComplete, launch = false }: {
                   return <button key={person.id} type="button" aria-pressed={selected} disabled={alreadyFollowed} onClick={() => toggle(person.id, selectedPeople, setSelectedPeople)} className={`${choiceClass} min-h-[54px] ${selected ? "border-accent" : ""}`}>
                     <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-chip font-serif font-semibold">{person.avatarUrl ? <img src={person.avatarUrl} alt="" className="h-full w-full object-cover"/> : label.split(" ").map((part) => part[0]).join("").slice(0, 2)}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{label}</span>{(person.handle || person.note) && <span className="block truncate text-[12px] text-ink2">{person.note || person.handle}</span>}</span>
-                    <span className="text-[12px] font-semibold text-accent">{alreadyFollowed ? "Followed" : selected ? "Following" : "Follow"}</span>
+                    <span className="text-[12px] font-semibold text-accent">{alreadyFollowed ? t`Followed` : selected ? t`Following` : t`Follow`}</span>
                   </button>;
                 })}
-                {suggestions.length > 0 && <p className="mt-3 text-center text-[13px] text-ink2">Your timeline starts with {selectedPeople.length} follows.</p>}
+                {suggestions.length > 0 && <p className="mt-3 text-center text-[13px] text-ink2"><Trans>Your timeline starts with {selectedPeople.length} follows.</Trans></p>}
               </>}
             </>}
             {step === "safety" && <div className="flex w-full flex-col gap-3">
               <section className="flex flex-col gap-2 rounded-[14px] bg-surface p-4">
-                <p className="text-[13px] font-semibold">Sensitive media</p>
-                <div className="flex rounded-[10px] bg-chip p-[3px]">{([ ["blur", "Blur"], ["show", "Show"], ["hide", "Hide"] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={mediaMode === value} onClick={() => setMediaMode(value)} className={`h-[34px] flex-1 rounded-[8px] text-[11px] font-mono uppercase ${mediaMode === value ? "bg-surface font-semibold text-ink shadow-sm" : "text-ink2"}`}>{label}</button>)}</div>
-                <p className="text-[12px] leading-[1.4] text-ink2">{{ blur: "Marked photos and videos stay blurred until you tap them.", show: "Marked photos and videos show as posted.", hide: "Posts with marked photos or videos don’t appear." }[mediaMode]}</p>
-                <p className="pt-2 text-[13px] font-semibold">Content warnings</p>
-                <div className="flex rounded-[10px] bg-chip p-[3px]">{([ ["collapsed", "Collapsed"], ["expanded", "Expanded"] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={warningMode === value} onClick={() => setWarningMode(value)} className={`h-[34px] flex-1 rounded-[8px] text-[11px] font-mono uppercase ${warningMode === value ? "bg-surface font-semibold text-ink shadow-sm" : "text-ink2"}`}>{label}</button>)}</div>
-                <p className="text-[12px] leading-[1.4] text-ink2">{warningMode === "collapsed" ? "You see the warning first and the post on tap." : "Posts open with the warning shown above them."}</p>
+                <p className="text-[13px] font-semibold"><Trans>Sensitive media</Trans></p>
+                <div className="flex rounded-[10px] bg-chip p-[3px]">{([ ["blur", t`Blur`], ["show", t`Show`], ["hide", t`Hide`] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={mediaMode === value} onClick={() => setMediaMode(value)} className={`h-[34px] flex-1 rounded-[8px] text-[11px] font-mono uppercase ${mediaMode === value ? "bg-surface font-semibold text-ink shadow-sm" : "text-ink2"}`}>{label}</button>)}</div>
+                <p className="text-[12px] leading-[1.4] text-ink2">{{ blur: t`Marked photos and videos stay blurred until you tap them.`, show: t`Marked photos and videos show as posted.`, hide: t`Posts with marked photos or videos don’t appear.` }[mediaMode]}</p>
+                <p className="pt-2 text-[13px] font-semibold"><Trans>Content warnings</Trans></p>
+                <div className="flex rounded-[10px] bg-chip p-[3px]">{([ ["collapsed", t`Collapsed`], ["expanded", t`Expanded`] ] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={warningMode === value} onClick={() => setWarningMode(value)} className={`h-[34px] flex-1 rounded-[8px] text-[11px] font-mono uppercase ${warningMode === value ? "bg-surface font-semibold text-ink shadow-sm" : "text-ink2"}`}>{label}</button>)}</div>
+                <p className="text-[12px] leading-[1.4] text-ink2">{warningMode === "collapsed" ? t`You see the warning first and the post on tap.` : t`Posts open with the warning shown above them.`}</p>
               </section>
               <section className="flex flex-col gap-2 rounded-[14px] bg-surface p-4">
-                <div><p className="text-[13px] font-semibold">Keyword filters</p><p className="mt-1 text-[12px] text-ink2">Filter a word, phrase or whole topic. Matching also catches the hashtag: “Spoilers” covers #spoilers too.</p></div>
-                <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); addKeywordFilter(); }}><input value={keywordDraft} onChange={(event) => setKeywordDraft(event.target.value)} placeholder="Add a word or phrase" className="h-10 min-w-0 flex-1 rounded-full border border-rule bg-bg px-3 text-[13px] outline-none"/><button type="submit" disabled={!keywordDraft.trim()} className="h-10 rounded-full bg-chip px-4 text-[13px] font-semibold text-accent disabled:opacity-45">Add</button></form>
-                {keywordFilters.length > 0 && <div className="flex flex-wrap gap-2">{keywordFilters.map((term) => <button key={term} type="button" aria-label={`Remove ${term} filter`} onClick={() => setKeywordFilters((current) => current.filter((item) => item !== term))} className="rounded-full bg-chip px-3 py-1.5 text-[12px]">{term} <span className="pl-1 text-ink2" aria-hidden="true">×</span></button>)}</div>}
-                <p className="text-[12px] font-medium text-ink2">Suggested</p><div className="flex flex-wrap gap-2">{["Spoilers", "Politics", "Crypto"].filter((term) => !keywordFilters.includes(term)).map((term) => <button key={term} type="button" onClick={() => { setKeywordFilters((current) => [...current, term]); }} className="rounded-full border border-rule px-3 py-1.5 text-[12px] text-ink2">+ {term}</button>)}</div>
+                <div><p className="text-[13px] font-semibold"><Trans>Keyword filters</Trans></p><p className="mt-1 text-[12px] text-ink2"><Trans>Filter a word, phrase or whole topic. Matching also catches the hashtag: “Spoilers” covers #spoilers too.</Trans></p></div>
+                <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); addKeywordFilter(); }}><input value={keywordDraft} onChange={(event) => setKeywordDraft(event.target.value)} placeholder={t`Add a word or phrase`} className="h-10 min-w-0 flex-1 rounded-full border border-rule bg-bg px-3 text-[13px] outline-none"/><button type="submit" disabled={!keywordDraft.trim()} className="h-10 rounded-full bg-chip px-4 text-[13px] font-semibold text-accent disabled:opacity-45"><Trans>Add</Trans></button></form>
+                {keywordFilters.length > 0 && <div className="flex flex-wrap gap-2">{keywordFilters.map((term) => <button key={term} type="button" aria-label={t`Remove ${term} filter`} onClick={() => setKeywordFilters((current) => current.filter((item) => item !== term))} className="rounded-full bg-chip px-3 py-1.5 text-[12px]">{term} <span className="pl-1 text-ink2" aria-hidden="true">×</span></button>)}</div>}
+                <p className="text-[12px] font-medium text-ink2"><Trans>Suggested</Trans></p><div className="flex flex-wrap gap-2">{[t`Spoilers`, t`Politics`, t`Crypto`].filter((term) => !keywordFilters.includes(term)).map((term) => <button key={term} type="button" onClick={() => { setKeywordFilters((current) => [...current, term]); }} className="rounded-full border border-rule px-3 py-1.5 text-[12px] text-ink2">+ {term}</button>)}</div>
               </section>
-              <section className="flex flex-col gap-1 rounded-[14px] bg-surface p-4"><p className="mb-1 text-[13px] font-semibold">Requests</p>
-                <label className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs.approveFollowers} onChange={(event) => setSafetyPrefs((current) => ({ ...current, approveFollowers: event.target.checked }))} className="accent-accent"/><span>Approve new followers</span></label>
-                {safetyPrefs.approveFollowers && <label className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs.followBack} onChange={(event) => setSafetyPrefs((current) => ({ ...current, followBack: event.target.checked }))} className="accent-accent"/><span>Follow back when I approve</span></label>}
-                <p className="text-[12px] leading-[1.4] text-ink2">Follower approval is saved now and switches on in a later update.</p>
-                <p className="border-t border-rule pt-3 text-[12px] leading-[1.4] text-ink2">Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account, and block or mute anyone from the post menu.</p>
+              <section className="flex flex-col gap-1 rounded-[14px] bg-surface p-4"><p className="mb-1 text-[13px] font-semibold"><Trans>Requests</Trans></p>
+                <label className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs.approveFollowers} onChange={(event) => setSafetyPrefs((current) => ({ ...current, approveFollowers: event.target.checked }))} className="accent-accent"/><span><Trans>Approve new followers</Trans></span></label>
+                {safetyPrefs.approveFollowers && <label className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs.followBack} onChange={(event) => setSafetyPrefs((current) => ({ ...current, followBack: event.target.checked }))} className="accent-accent"/><span><Trans>Follow back when I approve</Trans></span></label>}
+                <p className="text-[12px] leading-[1.4] text-ink2"><Trans>Follower approval is saved now and switches on in a later update.</Trans></p>
+                <p className="border-t border-rule pt-3 text-[12px] leading-[1.4] text-ink2"><Trans>Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account, and block or mute anyone from the post menu.</Trans></p>
               </section>
-              <section className="flex flex-col gap-1 rounded-[14px] bg-surface p-4"><p className="mb-1 text-[13px] font-semibold">Who can reach you</p>
-                {([["quiet", "Filter notifications from accounts newer than 30 days"], ["directMessages", "Only people you follow can message you"], ["quotePosts", "Let people quote your posts"]] as const).map(([key, label]) => <label key={key} className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs[key]} onChange={(event) => setSafetyPrefs((current) => ({ ...current, [key]: event.target.checked }))} className="accent-accent"/><span>{label}</span></label>)}
-                <p className="text-[12px] leading-[1.4] text-ink2">Message and quote limits are saved now and switch on in a later update.</p>
+              <section className="flex flex-col gap-1 rounded-[14px] bg-surface p-4"><p className="mb-1 text-[13px] font-semibold"><Trans>Who can reach you</Trans></p>
+                {([["quiet", t`Filter notifications from accounts newer than 30 days`], ["directMessages", t`Only people you follow can message you`], ["quotePosts", t`Let people quote your posts`]] as const).map(([key, label]) => <label key={key} className="flex min-h-[48px] items-center gap-3 text-[13px]"><input type="checkbox" checked={safetyPrefs[key]} onChange={(event) => setSafetyPrefs((current) => ({ ...current, [key]: event.target.checked }))} className="accent-accent"/><span>{label}</span></label>)}
+                <p className="text-[12px] leading-[1.4] text-ink2"><Trans>Message and quote limits are saved now and switch on in a later update.</Trans></p>
               </section>
             </div>}
             {step === "notify" && <div className="flex flex-col gap-2">
-              <p className="px-4 text-[13px] font-medium text-ink2">Notify me about</p>
+              <p className="px-4 text-[13px] font-medium text-ink2"><Trans>Notify me about</Trans></p>
               <div className="overflow-hidden bg-surface" style={{ borderRadius: ios ? 12 : 16 }}>
               {([
-                ["replies", "Replies and mentions"],
-                ["followers", "New followers"],
-                ...(safetyPrefs.approveFollowers ? [["requests", "Follow requests"] as const] : []),
-                ["likes", "Likes and reposts"],
+                ["replies", t`Replies and mentions`],
+                ["followers", t`New followers`],
+                ...(safetyPrefs.approveFollowers ? [["requests", t`Follow requests`] as const] : []),
+                ["likes", t`Likes and reposts`],
               ] as const).map(([key, label]) => {
                 const enabled = notificationPrefs[key];
                 return <div key={key} className="flex min-h-[52px] items-center gap-3 border-b border-rule px-4 last:border-0">
@@ -790,40 +806,40 @@ export default function OnboardingPage({ onComplete, launch = false }: {
                   </button>
                 </div>;
               })}
-              <p className="px-4 py-3 text-[12px] leading-[1.4] text-ink2">{Object.values(notificationPrefs).some(Boolean) ? "Paper only sends what you switch on here. You can fine-tune each account later." : "Everything is off. You can turn notifications on later in Settings."}</p>
+              <p className="px-4 py-3 text-[12px] leading-[1.4] text-ink2">{Object.values(notificationPrefs).some(Boolean) ? t`Paper only sends what you switch on here. You can fine-tune each account later.` : t`Everything is off. You can turn notifications on later in Settings.`}</p>
               </div>
             </div>}
             {step === "touches" && <div className="w-full">
-              <p className="mb-2 px-1 text-[13px] font-medium text-ink2">Appearance</p>
-              <div className="grid grid-cols-3 gap-2">{([ ["light", "Light", "#f2f0ea", "#fffefb", "#16150f"], ["dim", "Dim", "#191c22", "#242830", "#f3f1ed"], ["dark", "Dark", "#101114", "#131418", "#f2efe9"] ] as const).map(([value, label, bg, surface, ink]) => <button key={value} type="button" aria-pressed={effectiveTheme === value} onClick={() => setThemePick(value)} className={`flex flex-col items-center gap-2 rounded-[14px] border-2 p-2 ${effectiveTheme === value ? "border-accent" : "border-transparent"}`}><span className="flex h-[54px] w-full flex-col gap-1.5 rounded-[8px] border border-rule p-2" style={{ backgroundColor: bg }}><span className="h-3 rounded-[4px]" style={{ backgroundColor: surface }}/><span className="h-1 w-3/4 rounded-full" style={{ backgroundColor: ink }}/><span className="h-1 w-1/2 rounded-full" style={{ backgroundColor: ink, opacity: 0.55 }}/></span><span className="text-[13px] font-semibold">{label}</span></button>)}</div>
+              <p className="mb-2 px-1 text-[13px] font-medium text-ink2"><Trans>Appearance</Trans></p>
+              <div className="grid grid-cols-3 gap-2">{([ ["light", t`Light`, "#f2f0ea", "#fffefb", "#16150f"], ["dim", t`Dim`, "#191c22", "#242830", "#f3f1ed"], ["dark", t`Dark`, "#101114", "#131418", "#f2efe9"] ] as const).map(([value, label, bg, surface, ink]) => <button key={value} type="button" aria-pressed={effectiveTheme === value} onClick={() => setThemePick(value)} className={`flex flex-col items-center gap-2 rounded-[14px] border-2 p-2 ${effectiveTheme === value ? "border-accent" : "border-transparent"}`}><span className="flex h-[54px] w-full flex-col gap-1.5 rounded-[8px] border border-rule p-2" style={{ backgroundColor: bg }}><span className="h-3 rounded-[4px]" style={{ backgroundColor: surface }}/><span className="h-1 w-3/4 rounded-full" style={{ backgroundColor: ink }}/><span className="h-1 w-1/2 rounded-full" style={{ backgroundColor: ink, opacity: 0.55 }}/></span><span className="text-[13px] font-semibold">{label}</span></button>)}</div>
             </div>}
           </div>
         </section>
         <footer className={`mx-auto flex w-full max-w-[560px] shrink-0 ${ios ? "flex-col items-center gap-0 px-6 pb-2 pt-1" : step === "home" ? "items-center justify-center px-6 pb-1 pt-1" : "flex-row-reverse items-center justify-between gap-2 px-6 pb-1 pt-1"}`}>
           {<button type="button" onClick={next} disabled={!canContinue()} className={`h-10 rounded-full bg-accent text-white disabled:opacity-45 ${ios ? "min-w-[160px] px-8 text-[17px] font-semibold" : "px-6 text-[14px] font-medium"}`} aria-busy={authBusy}>{primaryLabel}</button>}
-          {step === "signin" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}>Create an account instead</button>}
-          {["interests", "feed"].includes(step) && <button type="button" onClick={next} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Skip</button>}
-          {step === "verify" && !emailConfirmed && <button type="button" onClick={() => { setCode(""); sendCode(true); }} disabled={codeBusy !== null} className={`min-h-10 text-accent disabled:opacity-45 ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Send a new code</button>}
-          {step === "notify" && <button type="button" onClick={() => afterNotify(true)} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}>Not now</button>}
+          {step === "signin" && <button type="button" onClick={startCreate} className={`text-accent ${ios ? "min-h-[40px] px-4 text-[17px]" : "h-10 rounded-full px-3 text-[14px] font-medium"}`}><Trans>Create an account instead</Trans></button>}
+          {["interests", "feed"].includes(step) && <button type="button" onClick={next} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}><Trans>Skip</Trans></button>}
+          {step === "verify" && !emailConfirmed && <button type="button" onClick={() => { setCode(""); sendCode(true); }} disabled={codeBusy !== null} className={`min-h-10 text-accent disabled:opacity-45 ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}><Trans>Send a new code</Trans></button>}
+          {step === "notify" && <button type="button" onClick={() => afterNotify(true)} className={`min-h-10 text-accent ${ios ? "px-4 text-[17px]" : "rounded-full px-3 text-[14px] font-medium"}`}><Trans>Not now</Trans></button>}
         </footer>
       </>}
       {notificationPrompt && <div className="fixed inset-0 z-[10001] flex items-center justify-center bg-black/45 px-6" onClick={() => setNotificationPrompt(false)}>
         {ios ? <section role="dialog" aria-modal="true" aria-labelledby="notification-prompt-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[270px] overflow-hidden rounded-[14px] bg-surface text-center text-ink shadow-2xl">
-          <div className="flex flex-col gap-1 px-4 pb-4 pt-[19px]"><h2 id="notification-prompt-title" className="text-[17px] font-semibold leading-[1.3]">“Paper” Would Like to Send You Notifications</h2><p className="text-[13px] leading-[1.4]">Notifications may include alerts, sounds and icon badges. You can change this in Settings.</p></div>
-          <div className="flex border-t border-rule"><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(true); }} className="h-11 flex-1 border-r border-rule text-[17px] text-accent">Don’t Allow</button><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(false); }} className="h-11 flex-1 text-[17px] font-semibold text-accent">Allow</button></div>
+          <div className="flex flex-col gap-1 px-4 pb-4 pt-[19px]"><h2 id="notification-prompt-title" className="text-[17px] font-semibold leading-[1.3]"><Trans>“Paper” Would Like to Send You Notifications</Trans></h2><p className="text-[13px] leading-[1.4]"><Trans>Notifications may include alerts, sounds and icon badges. You can change this in Settings.</Trans></p></div>
+          <div className="flex border-t border-rule"><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(true); }} className="h-11 flex-1 border-r border-rule text-[17px] text-accent"><Trans>Don’t Allow</Trans></button><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(false); }} className="h-11 flex-1 text-[17px] font-semibold text-accent"><Trans>Allow</Trans></button></div>
         </section> : <section role="dialog" aria-modal="true" aria-labelledby="notification-prompt-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[360px] rounded-[28px] bg-surface px-6 py-6 text-center text-ink shadow-2xl">
-          <Icon name="bell" size={24} className="mx-auto text-accent"/><h2 id="notification-prompt-title" className="mt-4 text-[22px] leading-[1.3]">Allow Paper to send you notifications?</h2>
-          <div className="mt-5 flex flex-col gap-2"><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(false); }} className="h-11 rounded-full bg-accent text-[14px] font-medium text-white">Allow</button><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(true); }} className="h-11 rounded-full bg-chip text-[14px] font-medium text-ink">Don’t allow</button></div>
+          <Icon name="bell" size={24} className="mx-auto text-accent"/><h2 id="notification-prompt-title" className="mt-4 text-[22px] leading-[1.3]"><Trans>Allow Paper to send you notifications?</Trans></h2>
+          <div className="mt-5 flex flex-col gap-2"><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(false); }} className="h-11 rounded-full bg-accent text-[14px] font-medium text-white"><Trans>Allow</Trans></button><button type="button" onClick={() => { setNotificationPrompt(false); afterNotify(true); }} className="h-11 rounded-full bg-chip text-[14px] font-medium text-ink"><Trans>Don’t allow</Trans></button></div>
         </section>}
       </div>}
       {tagConsentOpen && <div className="fixed inset-0 z-[10001] flex items-end bg-black/45" onClick={() => setTagConsentOpen(false)}><section role="dialog" aria-modal="true" aria-labelledby="tag-consent-title" onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-5 text-ink ${ios ? "rounded-t-[14px]" : "rounded-t-[28px]"}`}>
-        <h2 id="tag-consent-title" className="font-serif text-[22px] font-semibold">Follow these hashtags?</h2>
-        <p className="mt-2 text-[14px] leading-[1.5] text-ink2">Posts with them will show up in your timeline. Paper follows them once your account is made, and you can unfollow any of them in Settings.</p>
+        <h2 id="tag-consent-title" className="font-serif text-[22px] font-semibold"><Trans>Follow these hashtags?</Trans></h2>
+        <p className="mt-2 text-[14px] leading-[1.5] text-ink2"><Trans>Posts with them will show up in your timeline. Paper follows them once your account is made, and you can unfollow any of them in Settings.</Trans></p>
         <div className="mt-4 flex max-h-[30dvh] flex-wrap gap-1.5 overflow-y-auto">{interestTags.map((tag) => <span key={tag} className="rounded-full bg-chip px-2.5 py-1 text-[13px]">#{tag}</span>)}</div>
-        <button type="button" onClick={() => answerTagConsent(true)} className="mt-5 h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white">Follow {interestTags.length} hashtags</button>
-        <button type="button" onClick={() => answerTagConsent(false)} className="mt-2 h-11 w-full rounded-full text-[14px] font-semibold text-accent">Not now</button>
+        <button type="button" onClick={() => answerTagConsent(true)} className="mt-5 h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white"><Trans>Follow {interestTags.length} hashtags</Trans></button>
+        <button type="button" onClick={() => answerTagConsent(false)} className="mt-2 h-11 w-full rounded-full text-[14px] font-semibold text-accent"><Trans>Not now</Trans></button>
       </section></div>}
-      {learnHomeOpen && <div className="fixed inset-0 z-[10001] flex items-end bg-black/45" onClick={() => setLearnHomeOpen(false)}><section role="dialog" aria-modal="true" aria-labelledby="home-server-title" onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-5 text-ink ${ios ? "rounded-t-[14px]" : "rounded-t-[28px]"}`}><h2 id="home-server-title" className="font-serif text-[22px] font-semibold">What’s a home server?</h2><p className="mt-3 text-[14px] leading-[1.5]">The server that keeps your account, stores your posts and sets the rules you sign up to. Whichever you pick, you can follow and reply to people on any other server.</p><h3 className="mt-5 text-[14px] font-semibold">Can I change it later?</h3><p className="mt-1 text-[14px] leading-[1.5] text-ink2">Yes. You can move your account to another home in Settings and bring your followers with you.</p><button type="button" onClick={() => setLearnHomeOpen(false)} className="mt-5 h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white">Got it</button></section></div>}
+      {learnHomeOpen && <div className="fixed inset-0 z-[10001] flex items-end bg-black/45" onClick={() => setLearnHomeOpen(false)}><section role="dialog" aria-modal="true" aria-labelledby="home-server-title" onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-5 text-ink ${ios ? "rounded-t-[14px]" : "rounded-t-[28px]"}`}><h2 id="home-server-title" className="font-serif text-[22px] font-semibold"><Trans>What’s a home server?</Trans></h2><p className="mt-3 text-[14px] leading-[1.5]"><Trans>The server that keeps your account, stores your posts and sets the rules you sign up to. Whichever you pick, you can follow and reply to people on any other server.</Trans></p><h3 className="mt-5 text-[14px] font-semibold"><Trans>Can I change it later?</Trans></h3><p className="mt-1 text-[14px] leading-[1.5] text-ink2"><Trans>Yes. You can move your account to another home in Settings and bring your followers with you.</Trans></p><button type="button" onClick={() => setLearnHomeOpen(false)} className="mt-5 h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white"><Trans>Got it</Trans></button></section></div>}
     </main>
   );
 }

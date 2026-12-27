@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { go, openPost } from "../../lib/nav";
@@ -57,16 +59,16 @@ function FeedNotice({ icon, title, detail, action }: { icon: string; title: stri
 }
 
 function LiveFeedStatus({ tabId, comingSoon, state, onRetry }: { tabId: string; comingSoon?: string; state: LiveFeedState | null; onRetry: () => void }) {
-  if (comingSoon || !state) return <FeedNotice icon="sparkle" title="Coming soon" detail={comingSoon ?? "This feed isn't connected yet."} />;
-  if (state.status === "loading") return <p className="px-5 py-10 text-center text-sm text-ink2">Loading posts…</p>;
-  if (state.status === "signed-out") return <FeedNotice icon="lock-key" title="You're signed out" detail="Your session ended. Sign in again to see your feed." action={{ label: "Sign in", onClick: requestSignIn }} />;
-  if (state.status === "error") return <FeedNotice icon="warning" title="Can't load your feed" detail={state.error ?? "Something went wrong."} action={{ label: "Try again", onClick: onRetry }} />;
+  if (comingSoon || !state) return <FeedNotice icon="sparkle" title={t`Coming soon`} detail={comingSoon ?? t`This feed isn't connected yet.`} />;
+  if (state.status === "loading") return <p className="px-5 py-10 text-center text-sm text-ink2"><Trans>Loading posts…</Trans></p>;
+  if (state.status === "signed-out") return <FeedNotice icon="lock-key" title={t`You're signed out`} detail={t`Your session ended. Sign in again to see your feed.`} action={{ label: t`Sign in`, onClick: requestSignIn }} />;
+  if (state.status === "error") return <FeedNotice icon="warning" title={t`Can't load your feed`} detail={state.error ?? t`Something went wrong.`} action={{ label: t`Try again`, onClick: onRetry }} />;
   if (state.posts.length === 0) {
     return tabId === "following"
-      ? <FeedNotice icon="users" title="Nothing here yet" detail="Posts from people you follow show up here. Follow people from Search or a starter pack." />
+      ? <FeedNotice icon="users" title={t`Nothing here yet`} detail={t`Posts from people you follow show up here. Follow people from Search or a starter pack.`} />
       : tabId === "foryou"
-      ? <FeedNotice icon="hash" title="Nothing here yet" detail="Follow people and hashtags from Search, and their posts show up here." />
-      : <FeedNotice icon="rss" title="No posts yet" detail="Nothing has reached this feed yet. Pull down to check again." />;
+      ? <FeedNotice icon="hash" title={t`Nothing here yet`} detail={t`Follow people and hashtags from Search, and their posts show up here.`} />
+      : <FeedNotice icon="rss" title={t`No posts yet`} detail={t`Nothing has reached this feed yet. Pull down to check again.`} />;
   }
   return null;
 }
@@ -202,8 +204,8 @@ export default function HomePage() {
 
       {!liveAccount && (
         <div className="mx-5 mt-4 flex items-center gap-3 rounded-xl border border-rule bg-chip/50 px-3.5 py-2.5">
-          <span className="min-w-0 flex-1 text-[12.5px] leading-[1.4] text-ink2">You're not signed in, so these are sample posts.</span>
-          <button type="button" onClick={requestSignIn} className="shrink-0 rounded-full border border-rule bg-surface px-3 py-1 text-[12px] font-semibold text-ink">Sign in</button>
+          <span className="min-w-0 flex-1 text-[12.5px] leading-[1.4] text-ink2"><Trans>You're not signed in, so these are sample posts.</Trans></span>
+          <button type="button" onClick={requestSignIn} className="shrink-0 rounded-full border border-rule bg-surface px-3 py-1 text-[12px] font-semibold text-ink"><Trans>Sign in</Trans></button>
         </div>
       )}
 
@@ -213,7 +215,7 @@ export default function HomePage() {
         </span>
         {(!liveTab || list.length > 0) && (
           <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">
-            {list.length} posts
+            <Trans>{list.length} posts</Trans>
           </span>
         )}
       </div>
@@ -237,16 +239,16 @@ export default function HomePage() {
       {liveState?.status === "ready" && (liveState.posts.length > 0 || Boolean(liveState.moreError)) && (
         <div className="px-5 pb-4 pt-4 text-center">
           {liveState.loadingMore ? (
-            <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">Loading more…</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2"><Trans>Loading more…</Trans></p>
           ) : liveState.moreError ? (
             <div className="flex flex-col items-center gap-2">
               <p className="text-[13px] text-ink2">{liveState.moreError}</p>
-              <button type="button" onClick={liveState.moreErrorFrom === "more" && liveState.cursor ? loadMore : () => refresh()} className="rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink">Try again</button>
+              <button type="button" onClick={liveState.moreErrorFrom === "more" && liveState.cursor ? loadMore : () => refresh()} className="rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink"><Trans>Try again</Trans></button>
             </div>
           ) : liveState.cursor ? (
-            <button type="button" onClick={loadMore} className="rounded-full border border-rule px-4 py-2 text-[13px] font-semibold text-ink">Load more</button>
+            <button type="button" onClick={loadMore} className="rounded-full border border-rule px-4 py-2 text-[13px] font-semibold text-ink"><Trans>Load more</Trans></button>
           ) : (
-            <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">You're all caught up</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2"><Trans>You're all caught up</Trans></p>
           )}
         </div>
       )}

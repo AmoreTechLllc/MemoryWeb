@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useState } from "react";
 import type { ImgHTMLAttributes } from "react";
 import { retryDelay } from "../lib/mediaRetry";
@@ -32,8 +33,8 @@ function Loading({ src, alt, className = "", onGiveUp, ...rest }: Props) {
 
   if (waiting) {
     return delay !== null
-      ? <span role="img" aria-label={alt || "Picture"} aria-busy="true" className={`block min-h-[120px] animate-pulse bg-chip ${className}`}/>
-      : <span role="img" aria-label={alt ? `${alt} (this picture couldn’t be loaded)` : "This picture couldn’t be loaded"} className={`grid min-h-[120px] place-items-center bg-chip text-ink2 ${className}`}><Icon name="image" size={28}/></span>;
+      ? <span role="img" aria-label={alt || t`Picture`} aria-busy="true" className={`block min-h-[120px] animate-pulse bg-chip ${className}`}/>
+      : <span role="img" aria-label={alt ? t`${alt} (this picture couldn’t be loaded)` : t`This picture couldn’t be loaded`} className={`grid min-h-[120px] place-items-center bg-chip text-ink2 ${className}`}><Icon name="image" size={28}/></span>;
   }
   return <img key={failures} {...rest} src={src} alt={alt} className={className} onError={() => {
     setFailures(failures + 1);

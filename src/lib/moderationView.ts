@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { ContentSafetyFields, ModerationReason } from "./api/types";
 
 /**
@@ -162,7 +163,7 @@ export function spoilerHtml(html: string, open: ReadonlySet<number>): { html: st
       span.dataset.spoiler = String(index);
       span.setAttribute("role", "button");
       span.setAttribute("tabindex", "0");
-      span.setAttribute("aria-label", shown ? "Hide spoiler" : "Show spoiler");
+      span.setAttribute("aria-label", shown ? t`Hide spoiler` : t`Show spoiler`);
       span.textContent = run.text;
       parts.append(span);
     }

@@ -61,14 +61,34 @@ export function attachVideo(element: HTMLVideoElement, src: string, on: { ready:
   };
 }
 
-let playing: HTMLMediaElement | null = null;
+/** What plays: an element, or a player that is spoken to. */
+export type Heard = Pick<HTMLMediaElement, "muted" | "pause">;
+let sounding: Heard | null = null;
+let silent: Heard | null = null;
 
-/** One video or episode plays at a time: the one that starts stops the one before it. */
-export function claimPlayback(element: HTMLMediaElement) {
-  if (playing && playing !== element) playing.pause();
-  playing = element;
+/**
+ * One thing is heard at a time: what starts with sound, or has its sound turned on, stops what was heard before it.
+ * One video moves silently in the page at a time too, and never stops what is heard: posts start theirs by themselves
+ * as the reader scrolls. `apart`: the mini player, which goes on beside a silent one.
+ */
+export function claimPlayback(element: Heard, { apart = false } = {}) {
+  if (element.muted) {
+    if (sounding === element) sounding = null;
+    if (apart) return;
+    if (silent !== element) silent?.pause();
+    silent = element;
+    return;
+  }
+  if (silent === element) silent = null;
+  else if (!apart) silent?.pause();
+  if (sounding !== element) sounding?.pause();
+  sounding = element;
 }
 
-export function releasePlayback(element: HTMLMediaElement) {
-  if (playing === element) playing = null;
+export function releasePlayback(element: Heard) {
+  if (sounding === element) sounding = null;
+  if (silent === element) silent = null;
 }
+
+/** Stops what is heard, such as before the microphone records. */
+export const hushPlayback = () => sounding?.pause();

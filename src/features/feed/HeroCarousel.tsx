@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Icon from "../../components/ui/Icon";
@@ -7,7 +8,7 @@ import { designAvatar } from "../../lib/designAssets";
 import { useActivityBadge } from "../../lib/api/activity";
 import { useSettingEnabled } from "../../lib/settings";
 import { hasBars, pictureFit, titleLines, wholeShape } from "./slidePicture";
-import { useEpisode } from "./useEpisode";
+import { mediaOf, useSlideMedia } from "./useSlideMedia";
 
 type GlassButtonProps = {
   icon: string;
@@ -36,10 +37,10 @@ function GlassButton({ icon, label, badge, onClick }: GlassButtonProps) {
 
 /** What each kind is called on its slide; a post has its badge, if any. */
 const KINDS: Record<Exclude<HeroKind, "post">, { icon: string; label: string }> = {
-  article: { icon: "book-open-text", label: "Article" },
-  link: { icon: "link", label: "Link" },
-  video: { icon: "play-circle", label: "Video" },
-  podcast: { icon: "headphones", label: "Podcast" },
+  article: { icon: "book-open-text", label: t`Article` },
+  link: { icon: "link", label: t`Link` },
+  video: { icon: "play-circle", label: t`Video` },
+  podcast: { icon: "headphones", label: t`Podcast` },
 };
 
 /** A slide's picture; without it the carousel's own colour shows. */
@@ -82,7 +83,7 @@ function Sharer({ slide, onOpen }: { slide: HeroSlide; onOpen: (event: React.Mou
   );
   if (!slide.post && !slide.postId) return <div className={row}>{content}</div>;
   return (
-    <button type="button" aria-label={`Open the post by ${slide.who}`} onClick={onOpen} className={`pointer-events-auto ${row}`}>
+    <button type="button" aria-label={t`Open the post by ${slide.who}`} onClick={onOpen} className={`pointer-events-auto ${row}`}>
       {content}
     </button>
   );
@@ -99,7 +100,7 @@ type HeroCarouselProps = {
   onSearch: () => void;
   /** Opens the post behind a slide. */
   onOpen: (slide: HeroSlide) => void;
-  /** An episode started or stopped: the slides should stay as they are while it plays. */
+  /** One of them started or stopped playing: the slides should stay as they are while it plays. */
   onPlaying?: (playing: boolean) => void;
 };
 
@@ -127,7 +128,7 @@ export default function HeroCarousel({
   const scroller = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLDivElement>(null);
   const moved = useRef(0);
-  const episode = useEpisode(items);
+  const media = useSlideMedia(items);
 
   // It changes when the phone is turned or unfolded.
   useEffect(() => {
@@ -137,7 +138,7 @@ export default function HeroCarousel({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  useEffect(() => { onPlaying?.(episode.playing !== null); }, [episode.playing, onPlaying]);
+  useEffect(() => { onPlaying?.(media.playing !== null); }, [media.playing, onPlaying]);
   useEffect(() => { scroller.current?.scrollTo({ left: 0 }); }, [revision]);
 
   const finishDrag = () => {
@@ -206,7 +207,7 @@ export default function HeroCarousel({
             transform: `translateX(${peek * 0.5}px) scale(${1 + Math.abs(peek) / 900})`,
             transition: peek ? "none" : "transform .45s cubic-bezier(.32,.72,0,1)",
           };
-          const isPlaying = episode.playing === h.id;
+          const isPlaying = media.playing === h.id;
           return (
             <article key={h.id} className={`relative flex h-full w-full flex-none snap-start overflow-hidden ${beside ? "flex-row-reverse items-end" : "flex-col justify-end"}`}>
               {/* Fills the slide, or lies blurred behind a picture that can't without getting soft. Unseen until its size is known. */}
@@ -248,7 +249,11 @@ export default function HeroCarousel({
                       <Icon name={symbol} size={44} />
                     </span>
                   )}
-                  {h.kind === "video" && (
+                  {h.kind !== "video" ? null : mediaOf(h) ? (
+                    <button type="button" aria-label={isPlaying ? t`Pause the video` : t`Play the video`} aria-pressed={isPlaying} onClick={(event) => { if (event.detail === 0 || moved.current < 7) media.toggle(h); }} className="absolute z-[2] grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 text-white active:opacity-80">
+                      <Icon name={isPlaying ? "pause" : "play"} size={27} filled className={isPlaying ? "" : "pl-[3px]"} />
+                    </button>
+                  ) : (
                     <span className="absolute grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 pl-[3px] text-white">
                       <Icon name="play" size={27} filled />
                     </span>
@@ -284,9 +289,9 @@ export default function HeroCarousel({
                   {h.audio && (
                     <button
                       type="button"
-                      aria-label={isPlaying ? "Pause the episode" : "Play the episode"}
+                      aria-label={isPlaying ? t`Pause the episode` : t`Play the episode`}
                       aria-pressed={isPlaying}
-                      onClick={() => episode.toggle(h)}
+                      onClick={() => media.toggle(h)}
                       className="pointer-events-auto grid h-11 w-11 flex-none place-items-center rounded-full bg-[#fffefb] text-[#14120f] active:opacity-80"
                     >
                       <Icon name={isPlaying ? "pause" : "play"} size={20} filled />
@@ -304,7 +309,7 @@ export default function HeroCarousel({
         <div className="flex items-start gap-3">
           <GlassButton
             icon="left_panel_open"
-            label="Open panel"
+            label={t`Open panel`}
             onClick={onMenu}
           />
           <div className="font-serif text-[28px] font-semibold leading-none tracking-[-0.02em] text-white [text-shadow:0_1px_14px_rgba(0,0,0,.4)]">
@@ -312,10 +317,10 @@ export default function HeroCarousel({
           </div>
         </div>
         <div className="flex gap-[9px]">
-          <GlassButton icon="search" label="Explore" onClick={onSearch} />
+          <GlassButton icon="search" label={t`Explore`} onClick={onSearch} />
           <GlassButton
             icon="notifications"
-            label="Notifications"
+            label={t`Notifications`}
             badge={activityBadge}
             onClick={onBell}
           />
