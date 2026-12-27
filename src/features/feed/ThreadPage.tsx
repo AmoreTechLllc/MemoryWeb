@@ -24,7 +24,11 @@ import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "../../components/ContentLabels";
 import LinkPlayButton from "../../components/LinkPlayButton";
-import VideoPlayer from "../../components/VideoPlayer";
+import VideoPlayer, { AnimatedImage } from "../../components/VideoPlayer";
+import { AltBadge, AltList } from "../../components/AltText";
+import CompactMedia from "../../components/CompactMedia";
+import { hasPictures } from "../../lib/shownMedia";
+import QuotedPost from "../../components/QuotedPost";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "../../components/MediaCover";
 import { usePostWarnings } from "../../lib/usePostWarnings";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
@@ -171,12 +175,12 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
                   className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto"
                 >
                   {post.images.map((img, i) => (
-                    <Picture
-                      key={i}
-                      src={img.src}
-                      alt={img.alt ?? post.alt ?? ""}
-                      className="h-full w-full flex-none snap-center object-cover"
-                    />
+                    <div key={i} className="relative h-full w-full flex-none snap-center">
+                      {img.gif
+                        ? <AnimatedImage src={img.src} still={img.still} alt={img.alt ?? ""} className="h-full w-full object-cover" />
+                        : <Picture src={img.src} alt={img.alt ?? (post.live ? "" : post.alt ?? "")} className="h-full w-full object-cover" />}
+                      {!altAlways && <AltBadge alt={img.alt ?? (post.live ? undefined : post.alt)} badge="bottom-2 left-2" />}
+                    </div>
                   ))}
                 </div>
 
@@ -189,17 +193,13 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
                     </span>
                   </span>
                 )}
-                {post.alt && !altAlways && (
-                  <span className="absolute bottom-2 left-2 rounded-md bg-black/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-white">
-                    ALT
-                  </span>
-                )}
               </div>
             )}
 
             {!coverOn && post.video && (
               <div className="relative mt-4 overflow-hidden rounded-2xl" style={{ aspectRatio: post.ratio ?? "4 / 3" }}>
                 <VideoPlayer key={post.video.src} video={post.video} contain from={{ title: `Video by ${post.author.name}`, by: post.author.handle, page: postPage(post) }} />
+                {!altAlways && <AltBadge alt={post.video.alt} badge="left-[11px] top-[10px]" />}
                 {videoAlone && warnings.canCover && <CoverAgain onClick={warnings.cover} />}
               </div>
             )}
@@ -210,15 +210,10 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
 
             {post.audioEmbed && !coverOn && <div className={`mt-4 overflow-hidden rounded-2xl ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}><div className="flex items-center gap-3 p-3.5"><span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-accent/20"><Icon name="music-note" size={25}/></span><span className="min-w-0 flex-1"><span className="font-mono text-[10px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? "Spotify · Preview" : "Audio"}</span><span className="mt-1 block truncate font-serif text-[19px] font-semibold">{post.audioEmbed.title}</span><span className="block truncate text-[13px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</span><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></span><button type="button" aria-label={audioPlaying ? "Pause audio preview" : "Play audio preview"} onClick={() => setAudioPlaying((value) => !value)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-bg"><Icon name={audioPlaying ? "pause" : "play"} size={20} filled/></button></div><div className="mx-4 mb-3 h-1 rounded-full bg-rule"><span className={`block h-full rounded-full bg-accent ${audioPlaying ? "w-1/3" : "w-0"}`}/></div></div>}
 
-            {/* Alt text, written out */}
-            {!coverOn && post.alt && (
-              <p className="mt-2 text-[13px] leading-[1.45] text-ink2">
-                <span className="mr-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-ink">
-                  Alt
-                </span>
-                {post.alt}
-              </p>
-            )}
+            {/* Alt text, written out: every picture's, and the video's */}
+            {!coverOn && <AltList images={videoAlone ? undefined : post.live ? post.images : post.images?.map((image, index) => ({ ...image, alt: image.alt ?? (index === 0 ? post.alt : undefined) }))} video={post.video} />}
+
+            {!cwHidden && post.quoted && <QuotedPost quoted={post.quoted} context={THREAD_CONTEXT} className="mt-4" />}
 
             {!cwHidden && post.reactions.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
@@ -376,7 +371,7 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
   const reply = useLinkPreview(given, row, THREAD_CONTEXT);
   const filter = useKeywordFilter(reply, THREAD_CONTEXT);
   const warnings = usePostWarnings(reply, filter?.action === "blur");
-  const { view: labelView, labelOpen, cwHidden, coverOn } = warnings;
+  const { view: labelView, labelOpen, cwHidden } = warnings;
   const [filterOpened, setFilterOpened] = useState(false);
   const filterCovers = coversPost(filter) && (!filterOpened || labelView.locked);
   // Nothing of the reply shows under a label's cover or the filter's.
@@ -384,8 +379,6 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
   const cwOnCover = Boolean(reply.cw) && warnings.kind !== null;
   const [whyOpen, setWhyOpen] = useState(false);
   const shown = !covered && !cwHidden;
-  const videoAlone = Boolean(reply.video) && (reply.mediaKind === "video" || reply.mediaKind === "gif");
-  const images = videoAlone ? [] : reply.images ?? [];
   return (
     <div ref={row} className={`bg-surface px-5 py-3.5 ${filter?.action === "dim" ? "opacity-50" : ""}`}>
       <div className="flex items-center gap-[9px]">
@@ -421,38 +414,9 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
       ) : (
         <SpoilerBody text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       )}
-      {!covered && coverOn && <MediaCover item={reply} labels={reply.labels} warnings={warnings} keyword={filter?.word} ratio="16 / 10" className="mt-2.5 rounded-xl" onWhy={() => setWhyOpen(true)} />}
-      {!covered && !coverOn && reply.linkCard && (
-        <a href={reply.linkCard.url} target="_blank" rel="noopener noreferrer" className="mt-2.5 flex min-h-[64px] items-stretch overflow-hidden rounded-xl border border-rule bg-chip/50">
-          {reply.linkCard.image && <LinkPreviewImage src={reply.linkCard.image} className="w-[84px] shrink-0 object-cover"/>}
-          <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3 py-2">
-            <span className="truncate font-mono text-[10px] uppercase tracking-wider text-ink2">{reply.linkCard.domain}</span>
-            <span className="line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{reply.linkCard.title}</span>
-          </span>
-        </a>
-      )}
-      {!covered && !coverOn && reply.audio && <AudioAttachment audio={reply.audio} from={{ name: reply.who, avatar: blursAuthor(reply) ? undefined : reply.avatar, page: reply.post && postPage(reply.post) }} className="mt-2.5" />}
-      {!covered && !coverOn && reply.video && (
-        <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">
-          <VideoPlayer key={reply.video.src} video={reply.video} contain from={{ title: `Video by ${reply.who}`, by: reply.handle, page: reply.post && postPage(reply.post) }} />
-          {videoAlone && warnings.canCover && <CoverAgain onClick={warnings.cover} />}
-        </div>
-      )}
-      {!covered && !coverOn && images.length > 0 && (
-        <div className={`relative mt-2.5 grid gap-1 overflow-hidden rounded-xl ${images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
-          {images.slice(0, 4).map((image, index) => (
-            <Picture
-              key={`${image.src}:${index}`}
-              src={image.src}
-              alt={image.alt ?? ""}
-              loading="lazy"
-              className={`w-full object-cover ${images.length > 1 ? "aspect-square" : "max-h-[320px]"}`}
-            />
-          ))}
-          {warnings.canCover && <CoverAgain onClick={warnings.cover} />}
-        </div>
-      )}
-      {!covered && ((warnings.canCover && images.length === 0 && !videoAlone) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.cover} />}
+      {!covered && <CompactMedia item={reply} warnings={warnings} keyword={filter?.word} onWhy={() => setWhyOpen(true)} />}
+      {shown && reply.quoted && <QuotedPost quoted={reply.quoted} context={THREAD_CONTEXT} className="mt-2.5" />}
+      {!covered && ((warnings.canCover && !hasPictures(reply)) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.cover} />}
       {!covered && reply.post && <ReplyActions post={reply.post} />}
       {labelOpen && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.closeLabel} />}
       {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={reply.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
