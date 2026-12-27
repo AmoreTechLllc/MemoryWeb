@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { personPath } from "./api/accounts";
 import type { LinkCard, Post } from "./api/types";
+import { isHttpUrl } from "./sanitizeHtml";
 import { mentionOf, tagOf } from "./textLinks";
 
 /**
@@ -33,7 +34,10 @@ export function lookAt(target: EventTarget | null): Look | null {
   if (!(target instanceof Element) || target.closest("[data-quick-look]")) return null;
   const pressed = target.closest<HTMLElement>(CONTROLS);
   if (!pressed) return null;
-  if (pressed.dataset.look) return JSON.parse(pressed.dataset.look) as Look;
+  if (pressed.dataset.look) {
+    const look = JSON.parse(pressed.dataset.look) as Look;
+    return look.kind === "link" && !isHttpUrl(look.url) ? null : look;
+  }
   const words = pressed.matches(".post-link, .post-html a");
   if (!words) return null;
   const said = pressed.textContent ?? "";
@@ -41,8 +45,8 @@ export function lookAt(target: EventTarget | null): Look | null {
   const mention = pressed.dataset.mention ?? mentionOf(said, href);
   if (mention) return { kind: "person", id: mention };
   // Mail and other addresses keep what the browser does with them.
-  if (!tagOf(said)) return href && /^https?:\/\//i.test(href) ? { kind: "link", url: href } : null;
-  // A hashtag is a word of the post.
+  if (href && !tagOf(said)) return isHttpUrl(href) ? { kind: "link", url: href } : null;
+  // A hashtag is a word of the post, as is a link whose address was unsafe and taken out.
   const post = pressed.parentElement?.closest<HTMLElement>("[data-look]");
   return post?.dataset.look ? JSON.parse(post.dataset.look) as Look : null;
 }

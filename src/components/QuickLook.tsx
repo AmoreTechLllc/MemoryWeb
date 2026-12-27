@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { ThreadLook } from "../features/feed/ThreadPage";
 import ProfileLook from "../features/profile/ProfileLook";
-import { loadPreview } from "../lib/api/linkPreview";
+import { loadPreview, wasRefused } from "../lib/api/linkPreview";
 import { linkHost } from "../lib/api/profileLinks";
 import type { LinkCard } from "../lib/api/types";
+import { matchedKeywordFilter } from "../lib/keywordFilters";
 import { go } from "../lib/nav";
 import { closeLook, followHolds, lookPath, useLook, type Look } from "../lib/quickLook";
+import Contained from "./Contained";
 import LinkReaderSheet from "./LinkReaderSheet";
 import QuickSheet from "./QuickSheet";
 import Icon from "./ui/Icon";
@@ -23,7 +25,9 @@ export default function QuickLook() {
   const person = look.kind === "person";
   return (
     <QuickSheet key={key} label={person ? "Profile" : "Post"} onClose={closeLook} open={<OpenWhole look={look} label={person ? "Open profile" : "Open post"} />}>
-      {person ? <ProfileLook id={look.id} /> : <ThreadLook {...(look.kind === "post" ? { uri: look.uri } : { sampleId: look.id })} onClose={closeLook} />}
+      <Contained fallback={<p role="status" className="px-5 py-10 text-center text-[14px] text-ink2">This couldn’t be shown.</p>}>
+        {person ? <ProfileLook id={look.id} /> : <ThreadLook {...(look.kind === "post" ? { uri: look.uri } : { sampleId: look.id })} onClose={closeLook} />}
+      </Contained>
     </QuickSheet>
   );
 }
@@ -36,15 +40,19 @@ function OpenWhole({ look, label }: { look: Exclude<Look, { kind: "link" }>; lab
   );
 }
 
-/** A link in a post's words has no card with it: what Memory reads of the page is shown once it is there. */
+/**
+ * A link in a post's words has no card with it: what Memory reads of the page is shown once it is there. As in a
+ * thread, a preview with words the reader filters is left out, and the address stands alone.
+ */
 function LinkLook({ url, card }: { url: string; card?: LinkCard }) {
-  const [read, setRead] = useState<LinkCard | null>(null);
+  const [read, setRead] = useState<{ card: LinkCard | null; refused: boolean } | null>(null);
   useEffect(() => {
     if (card) return;
     let left = false;
-    void loadPreview(url).then((found) => { if (!left) setRead(found); });
+    void loadPreview(url).then((found) => { if (!left) setRead({ card: found, refused: wasRefused(url) }); });
     return () => { left = true; };
   }, [url, card]);
   const domain = linkHost(url);
-  return <LinkReaderSheet link={card ?? read ?? { url, domain, title: domain }} onClose={closeLook} />;
+  const found = read?.card && !matchedKeywordFilter({ text: "", linkCard: read.card }, "Replies and threads") ? read.card : null;
+  return <LinkReaderSheet link={card ?? found ?? { url, domain, title: domain }} refused={read?.refused} onClose={closeLook} />;
 }

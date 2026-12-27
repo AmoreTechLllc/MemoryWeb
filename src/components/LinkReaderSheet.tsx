@@ -1,9 +1,11 @@
 import { useMemo } from "react";
 import type { LinkCard } from "../lib/api/types";
+import LinkPreviewImage from "./LinkPreviewImage";
 import QuickSheet from "./QuickSheet";
 import Icon from "./ui/Icon";
 
-export default function LinkReaderSheet({ link, onClose }: { link: LinkCard; onClose: () => void }) {
+/** `refused`: Memory would not open the page, so nothing vouches for it. */
+export default function LinkReaderSheet({ link, refused = false, onClose }: { link: LinkCard; refused?: boolean; onClose: () => void }) {
   const bodyStyle = useMemo(() => {
     const sizes = [15, 16.5, 17.5, 19, 21];
     let sizeIndex = 2;
@@ -29,12 +31,16 @@ export default function LinkReaderSheet({ link, onClose }: { link: LinkCard; onC
       open={<a href={link.url} target="_blank" rel="noopener noreferrer" onClick={onClose} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-semibold text-bg">Open original <Icon name="arrow-up-right" size={14}/></a>}
     >
       <div className="px-5 pb-6 pt-1">
-        {link.image && <img src={link.image} alt="" className="mt-3 max-h-48 w-full rounded-xl object-cover"/>}
+        {link.image && <LinkPreviewImage src={link.image} className="mt-3 max-h-48 w-full rounded-xl object-cover"/>}
         <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-ink2">{link.domain}</p>
         <h2 className="mt-1 font-serif text-[24px] font-semibold leading-[1.2] [overflow-wrap:anywhere]">{link.title}</h2>
         {(link.authors || link.authorName) && <p className="mt-2 text-[12px] text-ink2">By <span className="font-semibold text-ink">{link.authors?.map((author) => author.name).join(", ") ?? link.authorName}</span></p>}
         {link.description && <p className="mt-3 text-ink/90" style={bodyStyle}>{link.description}</p>}
-        <p className="mt-4 rounded-xl bg-chip px-3 py-2.5 text-[12px] leading-[1.45] text-ink2">This preview uses the page’s own title and description. Open the original site to read the full article.</p>
+        {/* A link's words and a page's title can claim anything; the address can't. */}
+        <p className="mt-3 line-clamp-4 break-all font-mono text-[11px] leading-[1.45] text-ink2">{link.url}</p>
+        {refused
+          ? <p role="alert" className="mt-4 flex gap-2 rounded-xl border border-rule bg-chip px-3 py-2.5 text-[13px] font-semibold leading-[1.45] text-ink"><Icon name="warning" size={16} className="mt-px flex-none" />Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it.</p>
+          : <p className="mt-4 rounded-xl bg-chip px-3 py-2.5 text-[12px] leading-[1.45] text-ink2">This preview uses the page’s own title and description. Open the original site to read the full article.</p>}
       </div>
     </QuickSheet>
   );
