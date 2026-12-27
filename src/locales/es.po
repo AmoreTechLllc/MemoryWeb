@@ -200,6 +200,11 @@ msgstr "{0} aún no puede recibir mensajes cifrados: su servidor no publica clav
 msgid "{0} files"
 msgstr "{0} archivos"
 
+#. placeholder {0}: service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "{0} first, and this device when that fails"
+msgstr "Primero {0}, y este dispositivo si falla"
+
 #. placeholder {0}: request.name.split(" ")[0]
 #: src/features/activity/RequestsPage.tsx
 msgid "{0} follows you now"
@@ -801,6 +806,10 @@ msgstr "Añadir una portada"
 msgid "Add a labeler"
 msgstr "Añadir un etiquetador"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Add a language"
+msgstr "Añadir un idioma"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Add a private note about this account"
 msgstr "Añade una nota privada sobre esta cuenta"
@@ -903,6 +912,10 @@ msgstr "Te añadió a {0}, un grupo de Bluesky de {1}."
 #: src/features/profile/LinkFields.tsx
 msgid "Address of link {0}"
 msgstr "Dirección del enlace {0}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Address of the LibreTranslate server"
+msgstr "Dirección del servidor de LibreTranslate"
 
 #: src/features/more/MorePages.tsx
 msgid "Adds an Activity tab to your profile"
@@ -1196,6 +1209,10 @@ msgstr "Crédito de autoría."
 #: src/features/composer/ComposePage.tsx
 msgid "Auto-save is off in Composer settings, so leaving without saving loses this post."
 msgstr "El guardado automático está desactivado en los ajustes del editor, así que si sales sin guardar perderás esta publicación."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Automatic"
+msgstr "Automático"
 
 #: src/features/more/MorePages.tsx
 msgid "Autoplay video"
@@ -1660,9 +1677,14 @@ msgstr "Revisa tu correo"
 msgid "Checking this device"
 msgstr "Comprobando este dispositivo"
 
+#: src/features/more/TranslationSettings.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Checking…"
 msgstr "Comprobando…"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Choose"
+msgstr "Elegir"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Choose a warning type, then describe what the reader should know."
@@ -2724,6 +2746,10 @@ msgstr "Seguidos, hashtags y relés, mezclados"
 msgid "Following…"
 msgstr "Siguiendo…"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Follows Paper’s language until you pick another"
+msgstr "Sigue el idioma de Paper hasta que elijas otro"
+
 #: src/lib/i18n/interests.ts
 msgid "Food"
 msgstr "Comida"
@@ -2765,6 +2791,10 @@ msgstr "Usados con frecuencia"
 msgid "Friends"
 msgstr "Amigos"
 
+#: src/components/PostBody.tsx
+msgid "From"
+msgstr "Del"
+
 #. placeholder {0}: post.author.name
 #. placeholder {1}: post.when
 #: src/features/search/SearchPage.tsx
@@ -2801,6 +2831,10 @@ msgstr "De tus publicaciones:"
 msgid "Gaming"
 msgstr "Videojuegos"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Get a {name} key"
+msgstr "Conseguir una clave de {name}"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Get started"
 msgstr "Empezar"
@@ -2808,6 +2842,10 @@ msgstr "Empezar"
 #: src/features/more/NotificationSettings.tsx
 msgid "Get them on this device for what you pick below."
 msgstr "Recibe en este dispositivo lo que elijas abajo."
+
+#: src/components/PostBody.tsx
+msgid "Getting {name} for this device · {percent}%"
+msgstr "Descargando {name} en este dispositivo · {percent} %"
 
 #: src/components/VideoPlayer.tsx
 msgid "Getting this GIF…"
@@ -2941,6 +2979,7 @@ msgid "Hidden words"
 msgstr "Palabras ocultas"
 
 #: src/components/ContentLabels.tsx
+#: src/components/PostBody.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Hide"
 msgstr "Ocultar"
@@ -3063,6 +3102,14 @@ msgstr "Importar OPML…"
 msgid "In timeline"
 msgstr "En la cronología"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "In use, and kept encrypted on your Pod"
+msgstr "En uso, y guardada cifrada en tu Pod"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "In use. This is a key for DeepL’s free plan: DeepL may keep what you translate."
+msgstr "En uso. Es una clave del plan gratuito de DeepL: DeepL puede guardar lo que traduces."
+
 #: src/features/more/MorePages.tsx
 msgid "Included in LivePulse"
 msgstr "Incluida en LivePulse"
@@ -3177,6 +3224,18 @@ msgstr "Se queda en tu Pod y funciona solo en Paper. En otras aplicaciones aún 
 msgid "Kept in your Pod and works in Paper only. In other apps, people on it can still see and reply to your public posts."
 msgstr "Se queda en tu Pod y funciona solo en Paper. En otras aplicaciones, quienes estén en ella aún pueden ver tus publicaciones públicas y responder."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Key"
+msgstr "Clave"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key for {name}"
+msgstr "Clave de {name}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key, if the server asks for one"
+msgstr "Clave, si el servidor la pide"
+
 #: src/features/composer/ComposePage.tsx
 #: src/features/composer/GifPanel.tsx
 msgid "Keyboard"
@@ -3252,6 +3311,10 @@ msgstr "Idioma de los subtítulos"
 #: src/features/composer/ComposePage.tsx
 msgid "Language of this post"
 msgstr "Idioma de esta publicación"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Languages you read"
+msgstr "Idiomas que lees"
 
 #: src/features/more/MorePages.tsx
 msgid "Latest"
@@ -3971,6 +4034,10 @@ msgstr "Requiere activar el contenido para adultos"
 msgid "Neither of you will see the other’s posts in Paper."
 msgstr "Ninguno de los dos verá las publicaciones del otro en Paper."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Neither this browser nor your Pod can translate yet. Your own key, below, turns it on."
+msgstr "Ni este navegador ni tu Pod pueden traducir todavía. Tu propia clave, más abajo, lo activa."
+
 #: src/lib/i18n/named.ts
 msgid "Never"
 msgstr "Nunca"
@@ -4365,6 +4432,14 @@ msgstr "Aún no hay nada guardado"
 msgid "Nothing yet"
 msgstr "Nada por ahora"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Nothing you read leaves it. Each language downloads once."
+msgstr "Nada de lo que lees sale de él. Cada idioma se descarga una vez."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Nothing you read leaves it. Each language downloads once. Paper asks before it uses anything else."
+msgstr "Nada de lo que lees sale de él. Cada idioma se descarga una vez. Paper pregunta antes de usar otra cosa."
+
 #: src/components/TopBar.tsx
 #: src/features/feed/HeroCarousel.tsx
 #: src/features/more/MorePages.tsx
@@ -4452,6 +4527,10 @@ msgstr "En iPhone y iPad, primero añade Paper a tu pantalla de inicio y ábrelo
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
 msgstr "En el fediverso, se avisa a su servidor."
+
+#: src/components/PostBody.tsx
+msgid "On this device"
+msgstr "En este dispositivo"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "On, “cat” won’t catch “category”. Matching ignores case and accents."
@@ -4685,6 +4764,11 @@ msgstr "Opción {0}"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Optional group name"
 msgstr "Nombre de grupo opcional"
+
+#. placeholder {0}: providerService.name
+#: src/features/more/TranslationSettings.tsx
+msgid "Optional: your Pod already translates with {0}."
+msgstr "Opcional: tu Pod ya traduce con {0}."
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "owner"
@@ -5125,6 +5209,7 @@ msgid "posts"
 msgstr "publicaciones"
 
 #: src/features/more/MorePages.tsx
+#: src/features/more/TranslationSettings.tsx
 #: src/features/search/LiveExplore.tsx
 #: src/features/search/SearchPage.tsx
 #: src/lib/i18n/named.ts
@@ -5142,6 +5227,10 @@ msgstr "Las publicaciones pueden tener hasta {characterLimit} caracteres"
 #: src/features/feed/HomePage.tsx
 msgid "Posts from people you follow show up here. Follow people from Search or a starter pack."
 msgstr "Aquí aparecen las publicaciones de las personas que sigues. Sigue a gente desde Buscar o con un pack de inicio."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Posts in these stay as they are, with no Translate"
+msgstr "Las publicaciones en estos idiomas se quedan como están, sin Traducir"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Posts open with the warning shown above them."
@@ -5406,6 +5495,10 @@ msgstr "Quitar"
 msgid "Remove {0}"
 msgstr "Quitar {0}"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove {name}"
+msgstr "Quitar {name}"
+
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Remove {site}"
 msgstr "Quitar {site}"
@@ -5461,6 +5554,11 @@ msgstr "Quitar la línea de {0}"
 #: src/features/composer/ComposePage.tsx
 msgid "Remove voice note"
 msgstr "Quitar nota de voz"
+
+#. placeholder {0}: own.service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove your {0} key"
+msgstr "Quitar tu clave de {0}"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Replies"
@@ -5641,6 +5739,7 @@ msgstr "La misma noticia en {0}"
 #: src/features/feed/TodayDeck.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/TranslationSettings.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Save"
 msgstr "Guardar"
@@ -5831,6 +5930,10 @@ msgstr "Contenido sensible"
 msgid "Sent. The author approves replies first"
 msgstr "Enviada. El autor aprueba antes las respuestas"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Service"
+msgstr "Servicio"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Set up"
 msgstr "Configurar"
@@ -5997,6 +6100,10 @@ msgstr "{0} de {1} respuestas"
 #: src/features/profile/TagFields.tsx
 msgid "Shown on your profile, up to {MAX_FEATURED_TAGS}. People can tap one to see your posts with it."
 msgstr "Aparecen en tu perfil, hasta {MAX_FEATURED_TAGS}. Al tocar uno, se ven tus publicaciones con él."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Shows Translate under posts in languages you don’t read"
+msgstr "Muestra Traducir bajo las publicaciones en idiomas que no lees"
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx
@@ -6536,6 +6643,7 @@ msgstr "No se encontró esa publicación."
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/AuthorCreditSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "That wasn't saved. Try again."
 msgstr "No se guardó. Inténtalo de nuevo."
 
@@ -6648,6 +6756,10 @@ msgstr "Se activó el enlace de invitación"
 msgid "The landlord never asked about the blackout blind. Five years on, the bathroom still doubles as a darkroom three nights a week, and the trays live under the bath."
 msgstr "El casero nunca preguntó por la cortina opaca. Cinco años después, el baño sigue siendo un cuarto oscuro tres noches por semana, y las cubetas viven debajo de la bañera."
 
+#: src/components/PostBody.tsx
+msgid "The language of the post"
+msgstr "El idioma de la publicación"
+
 #: src/features/clips/LiveClips.tsx
 msgid "The link couldn’t be shared"
 msgstr "No se pudo compartir el enlace"
@@ -6725,6 +6837,10 @@ msgstr "El ajuste con el que empieza cada publicación nueva. Puedes cambiarlo e
 msgid "The transcript couldn’t be opened. Try again."
 msgstr "No se pudo abrir la transcripción. Inténtalo de nuevo."
 
+#: src/components/PostBody.tsx
+msgid "The translation didn’t arrive. Try again."
+msgstr "La traducción no llegó. Inténtalo de nuevo."
+
 #: src/features/more/PodModerationLists.tsx
 msgid "Their posts and replies are hidden from you. They aren’t told."
 msgstr "No ves sus publicaciones ni sus respuestas. No se les avisa."
@@ -6799,6 +6915,10 @@ msgstr "Este navegador no puede crear claves de acceso. Usa la frase de recupera
 msgid "This browser can’t show notifications. Activity still lists everything."
 msgstr "Este navegador no puede mostrar notificaciones. En Actividad sigue apareciendo todo."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This browser can’t translate by itself. Sign in to translate through your Pod."
+msgstr "Este navegador no puede traducir por sí mismo. Inicia sesión para traducir a través de tu Pod."
+
 #: src/components/MediaCover.tsx
 msgid "This can’t be opened here."
 msgstr "Esto no se puede abrir aquí."
@@ -6815,6 +6935,14 @@ msgstr "Este clip no tiene enlace para compartir"
 msgid "This couldn’t be shown."
 msgstr "No se pudo mostrar."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This device"
+msgstr "Este dispositivo"
+
+#: src/components/PostBody.tsx
+msgid "This device can’t translate this language."
+msgstr "Este dispositivo no puede traducir este idioma."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "Este dispositivo aún no tiene tu clave de chat. Desbloquéalo con tu clave de acceso o tu frase de recuperación."
@@ -6822,6 +6950,11 @@ msgstr "Este dispositivo aún no tiene tu clave de chat. Desbloquéalo con tu cl
 #: src/features/more/NotificationSettings.tsx
 msgid "This device gets them for what you pick below."
 msgstr "Este dispositivo recibe lo que elijas abajo."
+
+#. placeholder {0}: service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "This device when it has the language, otherwise {0}"
+msgstr "Este dispositivo cuando tiene el idioma; si no, {0}"
 
 #: src/lib/useKept.ts
 msgid "This didn’t load. Try again in a moment."
@@ -6994,6 +7127,18 @@ msgstr "Resúmenes de hilos"
 msgid "Three layers, in the order they apply: who can reach you, what you never want to see, and who else gets to label things on your behalf."
 msgstr "Tres capas, en el orden en que se aplican: quién puede llegar a ti, qué no quieres ver nunca y quién más puede etiquetar cosas por ti."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your own key"
+msgstr "Con tu propia clave"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your Pod"
+msgstr "A través de tu Pod"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your Pod. This browser has no translator of its own."
+msgstr "A través de tu Pod. Este navegador no tiene traductor propio."
+
 #: src/features/more/MorePages.tsx
 msgid "Tight"
 msgstr "Estrecho"
@@ -7047,6 +7192,39 @@ msgstr "Lo que escuchas aparece con la carátula y el artista. Los servicios de 
 #: src/components/MediaCover.tsx
 msgid "Transcript"
 msgstr "Transcripción"
+
+#: src/components/PostBody.tsx
+msgid "Translate from {name}"
+msgstr "Traducir del {name}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate into"
+msgstr "Traducir al"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts"
+msgstr "Traducir publicaciones"
+
+#: src/features/more/MorePages.tsx
+msgid "Translate posts, the languages you read, and your own translation key"
+msgstr "Traducir publicaciones, los idiomas que lees y tu propia clave de traducción"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate short posts by themselves"
+msgstr "Traducir solas las publicaciones cortas"
+
+#: src/components/PostBody.tsx
+msgid "Translating…"
+msgstr "Traduciendo…"
+
+#: src/components/PostBody.tsx
+#: src/features/more/MorePages.tsx
+msgid "Translation"
+msgstr "Traducción"
+
+#: src/features/more/MorePages.tsx
+msgid "Translation."
+msgstr "Traducción."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Treat people as people. No harassment, threats or hate."
@@ -7249,6 +7427,10 @@ msgstr "Ya no está fijada en tu perfil"
 msgid "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it."
 msgstr "Lo que no publicas se conserva 30 días. Los archivos, las advertencias y el formato vuelven con ello."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
+msgstr "Hasta 140 caracteres, sin advertencia. Las más largas esperan un toque."
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
 msgstr "Subir"
@@ -7264,6 +7446,11 @@ msgstr "Subir la foto de perfil"
 #: src/features/more/MorePages.tsx
 msgid "Use"
 msgstr "Usar"
+
+#. placeholder {0}: status.service.name
+#: src/components/PostBody.tsx
+msgid "Use {0}"
+msgstr "Usar {0}"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Use an AVIF, GIF, JPEG, PNG or WebP picture."
@@ -7548,6 +7735,10 @@ msgstr "Quién habla de {0}"
 msgid "Who this post reaches"
 msgstr "A quién llega esta publicación"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Who translates"
+msgstr "Quién traduce"
+
 #: src/features/link/LinkPage.tsx
 msgid "Who’s talking about it"
 msgstr "Quién habla de ello"
@@ -7573,6 +7764,10 @@ msgstr "¿Por qué?"
 #: src/lib/api/linkConversation.ts
 msgid "With {who} from {0}"
 msgstr "Con {who} de {0}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
+msgstr "Con tu propia clave, las publicaciones que traduces van a ese servicio en tu cuenta de allí. La clave se queda en tu Pod, cifrada, y ninguna app puede volver a leerla."
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -7883,6 +8078,10 @@ msgstr "Tus propios filtros"
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "Tu propio servidor escucha y escribe lo que se dice. Lo revisas antes de publicarlo."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Your own translation key"
+msgstr "Tu propia clave de traducción"
+
 #: src/features/packs/PacksPage.tsx
 msgid "Your packs"
 msgstr "Tus packs"
@@ -7902,6 +8101,10 @@ msgstr "Tu foto, portada, nombre y biografía forman tu perfil. Tu nombre y tu n
 #: src/lib/api/moderation.ts
 msgid "Your Pod can’t keep a block private yet. Nothing was blocked."
 msgstr "Tu Pod aún no puede mantener un bloqueo en privado. No se bloqueó nada."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod can’t read this key any more. Remove it and enter it again."
+msgstr "Tu Pod ya no puede leer esta clave. Quítala y vuelve a introducirla."
 
 #: src/lib/api/moderationLists.ts
 msgid "Your Pod could not use that list."
@@ -8032,6 +8235,10 @@ msgstr "No se pudo abrir la página de inicio de sesión de tu Pod. Inténtalo d
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your Pod's sign-up page couldn't be opened. Please try again."
 msgstr "No se pudo abrir la página de registro de tu Pod. Inténtalo de nuevo."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod’s translation service couldn’t be reached. Try again later."
+msgstr "No se pudo contactar con el servicio de traducción de tu Pod. Inténtalo más tarde."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Your post"
