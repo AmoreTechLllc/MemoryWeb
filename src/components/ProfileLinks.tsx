@@ -1,30 +1,33 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { linkHost, linkIcon, useCheckedLinks, type CheckedLink, type ProfileFact, type ProfileLink } from "../lib/api/profileLinks";
 import { getPlatform } from "../lib/platform";
 import Icon from "./ui/Icon";
 import PostText from "./PostText";
+import { formatLocale } from "../lib/i18n/format";
 
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString(formatLocale(), { day: "numeric", month: "short", year: "numeric" });
 
 function noteOf(check: CheckedLink | undefined): string {
-  if (!check) return "Not checked yet";
-  if (check.by === "handle") return `Site of their Bluesky handle · ${day(check.checkedAt)}`;
-  return check.verified ? `Back-link found · ${day(check.checkedAt)}` : 'No rel="me" link back yet';
+  if (!check) return t`Not checked yet`;
+  if (check.by === "handle") return t`Site of their Bluesky handle · ${day(check.checkedAt)}`;
+  return check.verified ? t`Back-link found · ${day(check.checkedAt)}` : t`No rel="me" link back yet`;
 }
 
 function LinkVerification({ links, checked, onClose }: { links: ProfileLink[]; checked: Map<string, CheckedLink>; onClose: () => void }) {
   const ios = getPlatform() === "ios";
   return createPortal(
     <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={onClose}>
-      <section role="dialog" aria-modal="true" aria-label="Link verification" onClick={(event) => event.stopPropagation()} className={`mx-auto max-h-[80dvh] w-full max-w-[480px] overflow-y-auto bg-surface pb-[max(20px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[30px]" : "rounded-t-[28px]"}`}>
+      <section role="dialog" aria-modal="true" aria-label={t`Link verification`} onClick={(event) => event.stopPropagation()} className={`mx-auto max-h-[80dvh] w-full max-w-[480px] overflow-y-auto bg-surface pb-[max(20px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[30px]" : "rounded-t-[28px]"}`}>
         <div className="flex items-center justify-between px-5">
-          <h2 className="font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">Link verification</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={16} /></button>
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.045em] text-ink2"><Trans>Link verification</Trans></h2>
+          <button type="button" aria-label={t`Close`} onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={16} /></button>
         </div>
-        <p className="px-5 text-[15px] font-semibold tracking-[-0.01em]">Links with a check belong to the account</p>
-        <p className="px-5 pb-3.5 pt-1.5 text-[12.5px] leading-[1.5] text-ink2">Paper read each page. A checked one links back to this profile with rel=&quot;me&quot;, or is the site their Bluesky handle is made of. It says nothing about who runs the account.</p>
-        <h3 className="border-t border-hair px-5 pb-1 pt-3 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">Links on this profile</h3>
+        <p className="px-5 text-[15px] font-semibold tracking-[-0.01em]"><Trans>Links with a check belong to the account</Trans></p>
+        <p className="px-5 pb-3.5 pt-1.5 text-[12.5px] leading-[1.5] text-ink2"><Trans>Paper read each page. A checked one links back to this profile with rel=&quot;me&quot;, or is the site their Bluesky handle is made of. It says nothing about who runs the account.</Trans></p>
+        <h3 className="border-t border-hair px-5 pb-1 pt-3 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2"><Trans>Links on this profile</Trans></h3>
         {links.map((link) => {
           const check = checked.get(link.url);
           return (
@@ -57,7 +60,7 @@ function LinkChip({ link, check, onExplain }: { link: ProfileLink; check: Checke
         {!verified && <Icon name="arrow-up-right" size={12} className={`flex-none ${link.support ? "" : "text-ink2"}`} />}
       </a>
       {verified && (
-        <button type="button" aria-label={`${link.title}: link verified`} aria-haspopup="dialog" onClick={onExplain} className="-ml-1 grid h-full flex-none place-items-center pl-1 pr-3">
+        <button type="button" aria-label={t`${link.title}: link verified`} aria-haspopup="dialog" onClick={onExplain} className="-ml-1 grid h-full flex-none place-items-center pl-1 pr-3">
           <span className={`grid h-[15px] w-[15px] place-items-center rounded-full ${link.support ? "bg-surface text-follow" : "bg-follow text-surface"}`}><Icon name="check" size={10} /></span>
         </button>
       )}
@@ -72,7 +75,7 @@ export default function ProfileLinks({ accountId, links, facts, joinedAt }: { ac
   return (
     <>
       {links.length > 0 && (
-        <ul aria-label="Links" className="mt-3.5 flex flex-wrap gap-2">
+        <ul aria-label={t`Links`} className="mt-3.5 flex flex-wrap gap-2">
           {links.map((link, index) => <li key={`${link.url}|${index}`} className="max-w-full"><LinkChip link={link} check={checked.get(link.url)} onExplain={() => setExplaining(true)} /></li>)}
         </ul>
       )}
@@ -86,7 +89,7 @@ export default function ProfileLinks({ accountId, links, facts, joinedAt }: { ac
           ))}
         </dl>
       )}
-      {joinedAt && <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">Joined {new Date(joinedAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</p>}
+      {joinedAt && <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.041em] text-ink2"><Trans>Joined {new Date(joinedAt).toLocaleDateString(formatLocale(), { month: "long", year: "numeric" })}</Trans></p>}
       {explaining && <LinkVerification links={links} checked={checked} onClose={() => setExplaining(false)} />}
     </>
   );

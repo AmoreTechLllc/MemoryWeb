@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "./client";
 import { readApiSession, useSignedInUserId } from "./session";
@@ -171,7 +172,7 @@ export function usePodModerationLists() {
       await work(sameSession);
       if (readApiSession()?.token !== session) return false;
       const done = await read(userId, keepOff);
-      if (!done) setError("Saved on your Pod, but the lists didn't refresh. Try again.");
+      if (!done) setError(t`Saved on your Pod, but the lists didn't refresh. Try again.`);
       return true;
     } catch (cause) {
       if (readApiSession()?.token !== session) return false;
@@ -187,14 +188,14 @@ export function usePodModerationLists() {
 
   const toggle = useCallback((row: SubscriptionRow) => change(
     () => subscribe(row.list, row.as, { remove: row.on, isPrivate: row.private }).then(() => undefined),
-    row.on ? `Your Pod did not stop using ${row.name}.` : `Your Pod did not apply ${row.name}.`,
+    row.on ? t`Your Pod did not stop using ${row.name}.` : t`Your Pod did not apply ${row.name}.`,
     rows.map((item) => (item.list === row.list && item.as === row.as ? { ...item, on: !row.on } : item)),
   ), [change, rows]);
 
   /** Mutes or blocks anyone's list by its link (a Bluesky list link or a fediverse list address). */
   const addByLink = useCallback((link: string, as: ListUse, isPrivate = false) => change(
     () => subscribe(link.trim(), as, { isPrivate }).then(() => undefined),
-    "Your Pod could not use that list.",
+    t`Your Pod could not use that list.`,
     rows,
   ), [change, rows]);
 
@@ -263,11 +264,11 @@ export function usePodModerationLists() {
         throw cause;
       }
     }
-  }, existing ? "Your Pod did not save all of the list." : "Your Pod did not make the list.", rows), [change, rows]);
+  }, existing ? t`Your Pod did not save all of the list.` : t`Your Pod did not make the list.`, rows), [change, rows]);
 
   const remove = useCallback((list: OwnList) => change(
     () => apiRequest<unknown>(`at/moderation/lists?${new URLSearchParams({ id: list.id })}`, { method: "DELETE" }).then(() => undefined),
-    `Your Pod did not delete ${list.name}.`,
+    t`Your Pod did not delete ${list.name}.`,
     rows.filter((row) => row.list !== list.uri),
   ), [change, rows]);
 

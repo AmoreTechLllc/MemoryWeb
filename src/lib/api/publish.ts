@@ -12,6 +12,8 @@ export type OutgoingPost = {
   /** The content warning shown before the post. */
   summary?: string;
   sensitive?: boolean;
+  /** The language it is written in, as a tag such as es or pt-BR. */
+  language?: string;
   attachmentIds?: string[];
   /** The post being answered or quoted, by its own address on either network. */
   replyTo?: string;
@@ -55,6 +57,8 @@ export type PostSource = {
   formats: TextStyle[];
   summary: string | null;
   sensitive: boolean;
+  /** Left out by a Memory that doesn't keep it yet. */
+  language?: string | null;
   audience: Audience;
   hasMedia: boolean;
   /** Its files, whose descriptions can be changed. Left out by a Memory from before 2026-12-27. */
@@ -68,7 +72,7 @@ export function fetchPostSource(uri: string, signal?: AbortSignal): Promise<Post
   return apiRequest<PostSource>(`posts/source?${new URLSearchParams({ uri })}`, { signal });
 }
 
-export type PostEdit = { content: string; formats: TextStyle[]; summary: string | null; sensitive: boolean; alts?: { id: string; alt: string }[] };
+export type PostEdit = { content: string; formats: TextStyle[]; summary: string | null; sensitive: boolean; alts?: { id: string; alt: string }[]; language?: string | null };
 
 /** Changes one of the account's own posts, on both networks. `shown`: the address it was opened by. */
 export async function editPost(uri: string, edit: PostEdit, shown = uri): Promise<void> {

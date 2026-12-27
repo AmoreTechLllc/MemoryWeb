@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { FeedTab } from '../../lib/api/types'
 
 type FeedTabsProps = {
@@ -10,7 +11,7 @@ export default function FeedTabs({ tabs, active, onPick }: FeedTabsProps) {
   return (
     <div
       role="tablist"
-      aria-label="Home feed"
+      aria-label={t`Home feed`}
       className="no-scrollbar flex gap-2 overflow-x-auto pb-0 pl-3.5 pr-5 pt-[18px]"
     >
       {tabs.map((t) => {

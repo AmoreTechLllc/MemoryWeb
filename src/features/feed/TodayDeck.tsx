@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import Icon from '../../components/ui/Icon'
@@ -9,11 +11,11 @@ import type { Post } from '../../lib/api/types'
 import { useLinkPreview } from '../../lib/api/linkPreview'
 import { useEngagement } from '../../lib/engagement'
 import { useSavedPost } from '../../lib/savedPosts'
+import { compact } from "../../lib/i18n/format";
 
 /** Posts up to this long, without a picture, are set in larger text. */
 const SHORT = 110
 
-const compact = new Intl.NumberFormat('en', { notation: 'compact' })
 
 type TodayDeckProps = {
   posts: Post[]
@@ -24,7 +26,7 @@ export default function TodayDeck({ posts, onOpen }: TodayDeckProps)  {
   return (
     <div>
       <div className="flex items-center justify-between px-5 pb-[9px] pt-[11px]">
-        <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">Today</span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2"><Trans>Today</Trans></span>
         <Icon name="arrow_forward" size={16} className="text-ink2" />
       </div>
       <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-5 pt-0.5">
@@ -105,24 +107,24 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
         </a>
       )}
       <div className="relative mt-auto flex items-center justify-between border-t border-rule pt-2 text-ink2">
-        <button aria-label="Comment" onClick={(e) => action(e, onOpen)} className="flex items-center gap-1">
+        <button aria-label={t`Comment`} onClick={(e) => action(e, onOpen)} className="flex items-center gap-1">
           <Icon name="chat-teardrop-text" size={17} />
           <span className="font-mono text-[11px] tabular-nums">{post.replies}</span>
         </button>
         <button
           type="button"
-          aria-label={reposted ? 'Undo repost' : 'Repost'}
+          aria-label={reposted ? t`Undo repost` : t`Repost`}
           aria-pressed={reposted}
           onClick={(event) => action(event, toggleRepost)}
           className={reposted ? 'text-accent' : 'text-ink2'}
         >
           <Icon name="repeat" size={17} />
         </button>
-        <button aria-label="Like" aria-pressed={liked} onClick={(e) => action(e, toggleLike)} className={`flex items-center gap-1 ${liked ? "text-[#d74355]" : ""}`}>
+        <button aria-label={t`Like`} aria-pressed={liked} onClick={(e) => action(e, toggleLike)} className={`flex items-center gap-1 ${liked ? "text-[#d74355]" : ""}`}>
           <Icon name="hand-heart" size={17} filled={liked} />
           <span className="font-mono text-[11px] tabular-nums">{compact.format(likes)}</span>
         </button>
-        <button aria-label="Save" aria-pressed={saved} onClick={(e) => action(e, toggleSaved)} className={saved ? "text-accent" : ""}>
+        <button aria-label={t`Save`} aria-pressed={saved} onClick={(e) => action(e, toggleSaved)} className={saved ? "text-accent" : ""}>
           <Icon name="bookmark-simple" size={17} filled={saved} />
         </button>
         <time className="font-mono text-[10px] tabular-nums">{post.when}</time>

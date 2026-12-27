@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import Icon from "./ui/Icon";
 import { goBack } from "../lib/nav";
 
@@ -7,7 +8,7 @@ export default function PageHeader({ title }: { title: string }) {
     <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-hair bg-bg/90 px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)] backdrop-blur">
       <button
         onClick={() => goBack("/")}
-        aria-label="Back"
+        aria-label={t`Back`}
         className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip transition-opacity active:opacity-70"
       >
         <Icon name="arrow-left" size={18} />

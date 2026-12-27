@@ -73,3 +73,12 @@ export default defineConfig([
 ])
 
 ```
+
+## Languages
+
+Paper is written in English, Spanish and French, with [Lingui](https://lingui.dev). It starts in the language picked in Settings, else in the browser's, else in English.
+
+- Write texts in English in the code: `t` and `plural` from `@lingui/core/macro`, `<Trans>` and `<Plural>` from `@lingui/react/macro`. Dates and numbers go through `src/lib/i18n/format.ts`.
+- `npm run i18n` collects them into `src/locales/*.po`, where the translations go. A text without a translation shows in English. `npm run build` collects them too, so new texts always work.
+- A word the app also uses as a value (a tab's id, a filter's context, anything stored or sent) stays English in the code. Show it with `named()` from `src/lib/i18n/named.ts`.
+- To add a language, add it to `lingui.config.ts` and to `src/lib/i18n/language.ts`, then run `npm run i18n` and translate its new file.

@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useRef, useState } from "react";
 import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
@@ -151,17 +153,17 @@ export default function PostCard({
             size={18}
           />
           <span className="min-w-0 truncate text-[11.5px] font-semibold">
-            <span className="text-ink2">
-              {post.repostBy.you ? "You" : post.repostBy.name}
+            <Trans><span className="text-ink2">
+              {post.repostBy.you ? t`You` : post.repostBy.name}
             </span>{" "}
-            reposted
+            reposted</Trans>
           </span>
         </div>
       )}
 
       {post.viaTag && (
         <div className="-mb-1.5 flex min-w-0 pl-16 pr-5 pt-3">
-          <button type="button" aria-label={`Open #${post.viaTag}. Shown because you follow this tag`} onClick={() => openTag(post.viaTag!)} className="flex min-h-6 min-w-0 items-center gap-[5px] rounded-full bg-chip pl-2 pr-2.5 text-[11.5px] font-semibold text-ink2">
+          <button type="button" aria-label={t`Open #${post.viaTag}. Shown because you follow this tag`} onClick={() => openTag(post.viaTag!)} className="flex min-h-6 min-w-0 items-center gap-[5px] rounded-full bg-chip pl-2 pr-2.5 text-[11.5px] font-semibold text-ink2">
             <Icon name="hash" size={12} className="shrink-0" />
             <span className="min-w-0 truncate">{post.viaTag}</span>
           </button>
@@ -170,7 +172,7 @@ export default function PostCard({
 
       <div className="flex items-center gap-[10px] px-5 pt-[14px]">
         {post.author.id ? (
-          <button type="button" aria-label={`Open ${post.author.name}'s profile`} onClick={() => go(personPath(post.author.id!))} className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
+          <button type="button" aria-label={t`Open ${post.author.name}'s profile`} onClick={() => go(personPath(post.author.id!))} className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
             <Avatar name={post.author.name} src={post.author.avatar} size={34} />
           </button>
         ) : (
@@ -220,7 +222,7 @@ export default function PostCard({
         <div className="flex flex-col gap-[9px] px-5 pt-[9px]">
           <span className="inline-flex items-center gap-[5px] self-start rounded-full border border-[rgba(162,87,31,.34)] bg-[rgba(162,87,31,.08)] px-[9px] py-1 font-mono text-[11px] uppercase tracking-[0.059em] text-[#a2571f] dark:border-[rgba(200,138,74,.42)] dark:bg-[rgba(200,138,74,.14)] dark:text-[#d9a468]">
             <Icon name="warning" size={11} />
-            {post.cwKind === "spoiler" ? "Spoiler" : "Content warning"}
+            {post.cwKind === "spoiler" ? t`Spoiler` : t`Content warning`}
             {post.cwSubject ? ` · ${post.cwSubject}` : ""}
           </span>
           <div className="font-serif text-[16.5px] leading-[1.4] tracking-[-0.005em] text-ink text-pretty">
@@ -231,7 +233,7 @@ export default function PostCard({
             onClick={warnings.toggleCw}
             className="cursor-pointer self-start rounded-lg border border-rule bg-transparent px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-ink"
           >
-            {cwHidden ? "Show more" : "Show less"}
+            {cwHidden ? t`Show more` : t`Show less`}
           </button>}
         </div>
       )}
@@ -251,12 +253,14 @@ export default function PostCard({
           ) : post.live?.html ? (
             // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
             <SpoilerBody
+              lang={post.live?.language}
               text={post.text}
               html={post.live.html}
               className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
           ) : post.text && (
             <SpoilerBody
+              lang={post.live?.language}
               text={post.text}
               links={post.live?.textLinks}
               className="whitespace-pre-line px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
@@ -279,7 +283,7 @@ export default function PostCard({
           {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} className="mx-5 mt-[11px]" />)}
 
           {post.audioEmbed && !coverOn && <div className={`mx-5 mt-[11px] overflow-hidden rounded-[14px] ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}>
-            <div className="flex items-center gap-3 p-3.5"><div className={`grid h-[62px] w-[62px] shrink-0 place-items-center overflow-hidden rounded-[10px] ${post.audioEmbed.source === "apple" ? "bg-[linear-gradient(145deg,#b57153,#483d55)] text-white" : post.audioEmbed.source === "spotify" ? "bg-[linear-gradient(145deg,#527568,#273d36)] text-white" : "bg-chip text-ink2"}`}><Icon name="music-note" size={25}/></div><div className="min-w-0 flex-1"><span className="font-mono text-[9px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? "Spotify · Preview" : "Audio"}</span><h3 className="mt-0.5 truncate font-serif text-[18px] font-semibold leading-tight">{post.audioEmbed.title}</h3><p className="truncate text-[12px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</p><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></div><button type="button" aria-label={audioPlaying ? "Pause audio preview" : "Play audio preview"} aria-pressed={audioPlaying} onClick={() => setAudioPlaying((playing) => !playing)} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${post.audioEmbed.source === "apple" ? "bg-[#fa2d48] text-white" : post.audioEmbed.source === "spotify" ? "bg-[#1ed760] text-[#10251b]" : "bg-ink text-bg"}`}><Icon name={audioPlaying ? "pause" : "play"} size={19} filled/></button></div>
+            <div className="flex items-center gap-3 p-3.5"><div className={`grid h-[62px] w-[62px] shrink-0 place-items-center overflow-hidden rounded-[10px] ${post.audioEmbed.source === "apple" ? "bg-[linear-gradient(145deg,#b57153,#483d55)] text-white" : post.audioEmbed.source === "spotify" ? "bg-[linear-gradient(145deg,#527568,#273d36)] text-white" : "bg-chip text-ink2"}`}><Icon name="music-note" size={25}/></div><div className="min-w-0 flex-1"><span className="font-mono text-[9px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? t`Spotify · Preview` : t`Audio`}</span><h3 className="mt-0.5 truncate font-serif text-[18px] font-semibold leading-tight">{post.audioEmbed.title}</h3><p className="truncate text-[12px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</p><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></div><button type="button" aria-label={audioPlaying ? t`Pause audio preview` : t`Play audio preview`} aria-pressed={audioPlaying} onClick={() => setAudioPlaying((playing) => !playing)} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${post.audioEmbed.source === "apple" ? "bg-[#fa2d48] text-white" : post.audioEmbed.source === "spotify" ? "bg-[#1ed760] text-[#10251b]" : "bg-ink text-bg"}`}><Icon name={audioPlaying ? "pause" : "play"} size={19} filled/></button></div>
             <div className={`mx-3.5 mb-3 h-1 overflow-hidden rounded-full ${post.audioEmbed.source === "spotify" ? "bg-white/20" : "bg-rule"}`}><span className={`block h-full rounded-full transition-[width] ${audioPlaying ? "w-1/3" : "w-0"} ${post.audioEmbed.source === "spotify" ? "bg-[#1ed760]" : post.audioEmbed.source === "apple" ? "bg-[#fa2d48]" : "bg-accent"}`}/></div>
           </div>}
 
@@ -322,7 +326,7 @@ export default function PostCard({
                 </span>
               )}
               <span className="pointer-events-none absolute left-[11px] top-[10px] font-mono text-[11px] uppercase tracking-[0.045em] text-white/55">
-                loops
+                <Trans>loops</Trans>
               </span>
               {altNote}
               {coverAgain}
@@ -411,7 +415,7 @@ export default function PostCard({
             <div className="flex items-start gap-2 px-5 pt-[9px]">
               <button
                 type="button"
-                aria-label="Show image description on the photo"
+                aria-label={t`Show image description on the photo`}
                 onClick={() => setAltOpen(true)}
                 className="mt-[3px] flex-none cursor-pointer rounded-[3px] border border-rule bg-transparent px-[5px] py-0.5 font-mono text-[11px] tracking-[0.059em] text-ink2"
               >
@@ -429,17 +433,17 @@ export default function PostCard({
         </>
       )}
 
-      {labelOpen && <HideAgain label="Hide post again" onClick={warnings.closeLabel} />}
+      {labelOpen && <HideAgain label={t`Hide post again`} onClick={warnings.closeLabel} />}
 
       {!covered && !keywordCovers && (cwOnCover || !post.cw ? (warnings.canCover && !first && !post.video) || warnings.onlyWordsOpen : !cwHidden) && (
-        <HideAgain label="Hide post again" onClick={cwOnCover || !post.cw ? warnings.cover : warnings.toggleCw} />
+        <HideAgain label={t`Hide post again`} onClick={cwOnCover || !post.cw ? warnings.cover : warnings.toggleCw} />
       )}
 
       <div className="flex flex-col gap-2.5 px-5 pb-[13px] pt-3">
         <div className="-ml-[9px] flex items-center gap-[9px] text-ink2">
           <button
             type="button"
-            aria-label="Reply"
+            aria-label={t`Reply`}
             onClick={() =>
               go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)
             }
@@ -463,9 +467,9 @@ export default function PostCard({
 
           <button
             type="button"
-            aria-label={post.live ? "Like" : "Like. Hold for reactions"}
+            aria-label={post.live ? t`Like` : t`Like. Hold for reactions`}
             aria-pressed={mine !== null}
-            title={post.live ? (mine ? "Unlike" : "Like") : "Tap to like, hold for reactions"}
+            title={post.live ? (mine ? t`Unlike` : t`Like`) : t`Tap to like, hold for reactions`}
             onPointerDown={startPress}
             onPointerUp={endPress}
             onPointerLeave={endPress}
@@ -495,7 +499,7 @@ export default function PostCard({
 
           <button
             type="button"
-            aria-label="Bookmark"
+            aria-label={t`Bookmark`}
             onClick={toggleSaved}
             className={`${ACT} ${saved ? ARMED_SAVE : IDLE}`}
           >
@@ -540,7 +544,7 @@ export default function PostCard({
               onClick={() => setPicker(false)}
               className="cursor-pointer border-0 bg-transparent px-1 font-mono text-[11px] tracking-[0.036em] text-ink2"
             >
-              MORE
+              <Trans>MORE</Trans>
             </button>
           </div>
         </>

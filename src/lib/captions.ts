@@ -1,3 +1,4 @@
+import { formatLocale } from "./i18n/format";
 import { useEffect, useState, type RefObject } from "react";
 import { storeSetting, useStoredSetting } from "./settings";
 
@@ -48,7 +49,7 @@ export function useCaptions(video: RefObject<HTMLVideoElement | null>, playing: 
     let current: TextTrack | undefined;
     const show = () => setWords(current ? wordsOf(current) : "");
     const settle = () => {
-      const next = pickCaptions(Array.from(tracks), navigator.languages ?? [navigator.language]);
+      const next = pickCaptions(Array.from(tracks), [formatLocale(), ...navigator.languages]);
       setAvailable(next !== undefined);
       for (const track of Array.from(tracks)) {
         if (!isCaption(track)) continue;

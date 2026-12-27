@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
@@ -90,7 +92,7 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
     <div
       className="app-story-overlay fixed inset-0 z-[6000] bg-black"
       role="dialog"
-      aria-label={`${mate.name}'s story`}
+      aria-label={t`${mate.name}'s story`}
     >
       <div className="app-story-frame relative mx-auto h-full max-w-[480px] overflow-hidden bg-[#1c1a22] text-white">
         {/* Background */}
@@ -161,7 +163,7 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
             }}
             className="absolute bottom-[calc(env(safe-area-inset-bottom)+20px)] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/20 px-4 py-2 text-[13px] font-semibold backdrop-blur-md"
           >
-            Open post
+            <Trans>Open post</Trans>
             <Icon name="arrow-up-right" size={14} />
           </button>
         )}
@@ -210,7 +212,7 @@ export default function StoryViewer({ mates, startIndex, onSeen, onClose }: Stor
             </div>
             <button
               onClick={close}
-              aria-label="Close story"
+              aria-label={t`Close story`}
               className="pointer-events-auto grid h-[34px] w-[34px] place-items-center rounded-full bg-white/20 backdrop-blur-md"
             >
               <Icon name="close" size={18} />

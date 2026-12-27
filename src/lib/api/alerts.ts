@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import type { ActivityPerson } from "./activity";
 import type { Mate } from "./types";
@@ -62,7 +63,7 @@ export async function fetchStories(): Promise<Mate[]> {
     frames: [...entry.items].reverse().map((item) => ({
       kind: "text" as const,
       when: whenOf(item.createdAt),
-      text: item.warning ? `Filtered: ${item.warning}` : item.text ?? "",
+      text: item.warning ? t`Filtered: ${item.warning}` : item.text ?? "",
       uri: item.statusUri ?? undefined,
       liveId: item.id,
     })),

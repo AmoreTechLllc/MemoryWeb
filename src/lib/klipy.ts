@@ -1,7 +1,9 @@
+import { formatLocale } from "./i18n/format";
 /**
  * Klipy's GIF library, asked straight from the reader's own app: its terms want both the search and the GIFs to come
  * to them from Klipy, never through a server of ours, and its results kept in the order given.
  */
+import { t } from "@lingui/core/macro";
 export type KlipyGif = {
   slug: string;
   title: string;
@@ -79,7 +81,7 @@ async function ask(path: string, init: RequestInit = {}, signal?: AbortSignal): 
   const response = await fetch(`${BASE}/${encodeURIComponent(KEY)}/gifs/${path}`, {
     ...init, credentials: "omit", referrerPolicy: "no-referrer", signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   });
-  if (!response.ok) throw new Error(response.status === 429 ? "GIF search is busy. Try again in a moment" : "GIFs couldn’t be loaded");
+  if (!response.ok) throw new Error(response.status === 429 ? t`GIF search is busy. Try again in a moment` : t`GIFs couldn’t be loaded`);
   return record(await response.json())?.data;
 }
 
@@ -88,7 +90,7 @@ export async function findGifs(query: string, page: number, signal?: AbortSignal
   const words = query.trim().slice(0, 100);
   const params = new URLSearchParams({ page: String(page), per_page: String(PER_PAGE), customer_id: readerName(), format_filter: "gif,webp,jpg", content_filter: "medium" });
   if (words) params.set("q", words);
-  if (navigator.language) params.set("locale", navigator.language);
+  params.set("locale", formatLocale());
   const data = record(await ask(`${words ? "search" : "trending"}?${params}`, {}, signal));
   const list = Array.isArray(data?.data) ? data.data : [];
   return { gifs: list.flatMap((entry) => toGif(entry) ?? []), next: data?.has_next === true ? page + 1 : null };

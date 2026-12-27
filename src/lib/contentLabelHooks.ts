@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useMemo } from "react";
 import { useSettingEnabled } from "./settings";
 import { labelDescription, labelerDisplayName, labelName, useContentLabelSettings, useLabelerDefinitions } from "./api/contentLabels";
@@ -33,7 +34,7 @@ export function useLabelText(reason: ModerationReason, labels?: PostLabel[]) {
   const value = reason.label ?? "";
   const definition = labeler ? byDid.get(labeler)?.definitions.find((item) => item.identifier === value) ?? null : null;
   const given = labels?.find((item) => item.val === value && (!labeler || item.src === labeler));
-  const by = reason.kind === "self-label" ? "the author" : labeler ? labelerDisplayName(labeler, settings, reason.labelerName ?? given?.labelerName) : "a labeler";
+  const by = reason.kind === "self-label" ? t`the author` : labeler ? labelerDisplayName(labeler, settings, reason.labelerName ?? given?.labelerName) : t`a labeler`;
   return {
     name: labelName(value, definition, given?.name),
     description: labelDescription(value, definition),

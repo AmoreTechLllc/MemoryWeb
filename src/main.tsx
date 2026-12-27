@@ -1,5 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
 import Framework7 from "framework7/lite-bundle";
 import Framework7React from "framework7-react";
 import "@fontsource-variable/newsreader";
@@ -9,8 +11,8 @@ import "material-symbols/rounded.css";
 import "framework7-icons/css/framework7-icons.css";
 import "./index.css";
 import "./f7-paper.css";
-import App from "./App.tsx";
 import { startAppUpdate } from "./lib/appUpdate";
+import { loadLanguage } from "./lib/i18n/language";
 import { startSideRail } from "./lib/sideRail";
 
 const interfaceFontChoices = ["system", "inter", "hanken", "instrument"];
@@ -26,8 +28,16 @@ startSideRail();
 // eslint-disable-next-line react-hooks/rules-of-hooks
 Framework7.use(Framework7React);
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// The app is imported only once its language is there: many of its texts are made as its files load. This is a promise
+// and not a top-level await, because the app's file imports from this one and would wait for it forever.
+void loadLanguage()
+  .then(() => import("./App.tsx"))
+  .then(({ default: App }) => {
+    createRoot(document.getElementById("root")!).render(
+      <StrictMode>
+        <I18nProvider i18n={i18n}>
+          <App />
+        </I18nProvider>
+      </StrictMode>,
+    );
+  });

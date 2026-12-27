@@ -1,3 +1,4 @@
+import { Plural } from "@lingui/react/macro";
 import { useRef } from "react";
 import Coverage from "../../components/Coverage";
 import LinkAuthors from "../../components/LinkAuthors";
@@ -8,8 +9,8 @@ import { linkLoads, linkPath } from "../../lib/api/linkConversation";
 import { prefetchKept } from "../../lib/api/kept";
 import { useLinkPreview } from "../../lib/api/linkPreview";
 import { go } from "../../lib/nav";
+import { compact } from "../../lib/i18n/format";
 
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
 /** A page many people share, with the same byline its card has in a post. */
 export default function TrendingLinkRow({ link }: { link: TrendingLink }) {
@@ -25,7 +26,7 @@ export default function TrendingLinkRow({ link }: { link: TrendingLink }) {
         {card.image && <LinkPreviewImage src={card.image} className="h-[88px] w-[88px] shrink-0 rounded-[10px] object-cover"/>}
       </a>
       <button type="button" onPointerDown={() => prefetchKept([linkLoads.conversation(link.url)])} onClick={() => go(linkPath(link.url))} className="ml-3.5 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-chip px-3 text-[12.5px] font-semibold leading-none text-ink">
-        Shared by {compact.format(link.people)} {link.people === 1 ? "person" : "people"} today<Icon name="caret-right" size={12}/>
+        <Plural value={link.people} one={`Shared by ${compact.format(link.people)} person today`} other={`Shared by ${compact.format(link.people)} people today`}/><Icon name="caret-right" size={12}/>
       </button>
       <LinkAuthors link={card} inset="px-3.5"/>
       <Coverage pages={link.coverage}/>

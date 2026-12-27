@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
@@ -5,6 +6,7 @@ import type { Author, ContentSafetyFields, LinkCard, MediaSlide, ModerationActio
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
+import { formatLocale } from "../i18n/format";
 
 // The Memory API's unified feed (GET /v1/at/feed) and thread (GET /v1/at/thread), mapped to Paper's Post.
 // Every field from the API is checked before use: an item of an unknown shape is skipped, never a crash.
@@ -29,12 +31,12 @@ export type LiveFeedTab = {
 };
 
 export const LIVE_FEED_TABS: LiveFeedTab[] = [
-  { id: "following", label: "Following", description: "People you follow, newest first", topic: false, mode: "following" },
-  { id: "foryou", label: "For You", description: "People and hashtags you follow", topic: false, mode: "foryou" },
-  { id: "everything", label: "Everything", description: "Following, hashtags and relays, mixed", topic: false, mode: "balanced" },
-  { id: "fediverse", label: "Fediverse", description: "ActivityPub posts, newest first", topic: false, mode: "chronological", source: "activitypods" },
-  { id: "bluesky", label: "Bluesky", description: "AT Protocol posts, newest first", topic: false, mode: "chronological", source: "atproto" },
-  { id: "discover", label: "Discover", description: "Suggestions from beyond your follows", topic: true, comingSoon: "Discover isn't connected to your account yet. Your Following and Everything feeds are live." },
+  { id: "following", label: t`Following`, description: t`People you follow, newest first`, topic: false, mode: "following" },
+  { id: "foryou", label: t`For You`, description: t`People and hashtags you follow`, topic: false, mode: "foryou" },
+  { id: "everything", label: t`Everything`, description: t`Following, hashtags and relays, mixed`, topic: false, mode: "balanced" },
+  { id: "fediverse", label: t`Fediverse`, description: t`ActivityPub posts, newest first`, topic: false, mode: "chronological", source: "activitypods" },
+  { id: "bluesky", label: "Bluesky", description: t`AT Protocol posts, newest first`, topic: false, mode: "chronological", source: "atproto" },
+  { id: "discover", label: t`Discover`, description: t`Suggestions from beyond your follows`, topic: true, comingSoon: t`Discover isn't connected to your account yet. Your Following and Everything feeds are live.` },
 ];
 
 export const FEED_PAGE_SIZE = 20;
@@ -57,13 +59,13 @@ export function formatWhen(value: unknown, now = Date.now()): string {
   const time = typeof value === "string" || value instanceof Date ? new Date(value).getTime() : NaN;
   if (!Number.isFinite(time)) return "";
   const seconds = Math.max(0, Math.round((now - time) / 1000));
-  if (seconds < 60) return "now";
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
-  if (seconds < 86_400) return `${Math.floor(seconds / 3600)}h`;
-  if (seconds < 7 * 86_400) return `${Math.floor(seconds / 86_400)}d`;
+  if (seconds < 60) return t`now`;
+  if (seconds < 3600) return t({ message: `${Math.floor(seconds / 60)}m`, comment: "Minutes ago, very short: 9m" });
+  if (seconds < 86_400) return t({ message: `${Math.floor(seconds / 3600)}h`, comment: "Hours ago, very short: 3h" });
+  if (seconds < 7 * 86_400) return t({ message: `${Math.floor(seconds / 86_400)}d`, comment: "Days ago, very short: 2d" });
   const date = new Date(time);
   const sameYear = date.getFullYear() === new Date(now).getFullYear();
-  return new Intl.DateTimeFormat(undefined, sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(formatLocale(), sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }).format(date);
 }
 
 function hostOf(value: string): string {
@@ -97,7 +99,7 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
     // The feed carries the account's handle (or its DID while the handle is unresolved), not a display name.
     const handle = knownHandle(item.authorHandle)?.slice(1) ?? (name && !name.startsWith("did:") ? name.replace(/^@/, "") : "");
     const did = webId || name;
-    return { id: did.startsWith("did:") ? did : undefined, name: handle || shortDid(did) || "Bluesky account", handle: handle ? `@${handle}` : shortDid(did), avatar };
+    return { id: did.startsWith("did:") ? did : undefined, name: handle || shortDid(did) || t`Bluesky account`, handle: handle ? `@${handle}` : shortDid(did), avatar };
   }
 
   let username = "";
@@ -115,7 +117,7 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
   const known = knownHandle(item.authorHandle);
   if (known) username = known.slice(1).split("@")[0];
   const handle = known ?? (username && domain ? `@${username}@${domain}` : username ? `@${username}` : domain);
-  const display = name && name !== webId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) ? name : username || domain || "Unknown account";
+  const display = name && name !== webId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) ? name : username || domain || t`Unknown account`;
   return { id: webId.startsWith("https://") ? webId : undefined, name: display, handle, avatar };
 }
 
@@ -127,7 +129,7 @@ function reposterOf(actor: Raw): Author {
   const actorId = str(actor.actorId);
   const protocol = str(actor.sourceProtocol) === "atproto" || actorId.startsWith("did:") ? "atproto" : "activitypub";
   const author = authorOf({ authorName: str(actor.displayName), authorWebId: actorId, authorAvatar: actor.avatar, authorHandle: actor.handle }, protocol);
-  return { ...author, name: author.name || "Someone" };
+  return { ...author, name: author.name || t`Someone` };
 }
 
 function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; moreAudio?: PostAudio[]; video?: PostVideo; slides?: MediaSlide[] } {
@@ -314,7 +316,7 @@ function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { 
       sensitive = true;
       sensitiveReason = message || undefined;
     } else if (!cw) {
-      cw = message || "Content warning";
+      cw = message || t`Content warning`;
     }
   }
   return { ...shared, cw, ...(sensitive ? { sensitive: true, sensitiveVeiled: true, sensitiveReason } : {}) };
@@ -367,7 +369,7 @@ export function toPost(input: unknown): Post | null {
   const repostBy = group && count(group.count) > 0 && firstActor
     ? reposterOf(firstActor)
     : repostedByYou && group
-      ? { name: "You", handle: "", you: true }
+      ? { name: t`You`, handle: "", you: true }
       : undefined;
 
   const likes = count(item.likeCount);
@@ -403,6 +405,7 @@ export function toPost(input: unknown): Post | null {
       createdAt: str(item.createdAt) || undefined,
       html,
       textLinks,
+      language: str(item.language) || undefined,
       likes,
       reposts,
       likedByYou: item.viewerHasLiked === true,
@@ -556,6 +559,7 @@ export function toReply(post: Post): Reply {
     cw: post.cw,
     cwKind: post.cwKind,
     images: post.images?.length ? post.images : undefined,
+    language: post.live?.language,
     mediaKind: post.images?.length || post.video ? post.kind : undefined,
     audio: post.audio,
     moreAudio: post.moreAudio,
