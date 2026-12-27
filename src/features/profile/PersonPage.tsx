@@ -8,6 +8,8 @@ import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import PostText from "../../components/PostText";
+import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
+import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { go, goBack, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
@@ -27,6 +29,7 @@ import {
   type ProfileCollectionKind,
 } from "../../lib/api/accounts";
 import { setAlert } from "../../lib/api/alerts";
+import { useAuthorTagPosts, useFeatured } from "../../lib/api/featured";
 import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
 import { loadKept, peekKept } from "../../lib/api/kept";
@@ -198,6 +201,15 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     read().catch(() => { if (!controller.signal.aborted) setFeed((now) => (now?.key === postsKey ? { ...now, loading: false } : { key: postsKey, posts: [], cursor: null, loading: false, unread: true })); });
     return () => controller.abort();
   }, [postsKey, authorUri, authorDid]);
+  // Read once the profile shows, and only when its posts may be seen.
+  const featured = useFeatured(postsKey && profile ? profile.id : null, session);
+  const [picked, setPicked] = useState<{ key: string; tag: string } | null>(null);
+  const pickedTag = picked?.key === key ? picked.tag : null;
+  const tagged = useAuthorTagPosts({ uri: authorUri, did: authorDid }, postsKey ? pickedTag : null);
+  const pickTag = (tag: string | null) => {
+    setPicked(tag ? { key, tag } : null);
+    if (tag) setTab("Posts");
+  };
   const kind = TAB_KIND[tab] ?? null;
   const profileId = profile?.id ?? null;
   const collectionKey = kind && profileId && !blocked ? `${key}|${profileId}|${kind}` : null;
@@ -223,8 +235,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   useKeywordFiltersVersion();
   const hidden = (post: Post) => dropsPost(post, "Profiles");
   const posts = feed?.key === postsKey ? feed.posts.filter((post) => !hidden(post)) : [];
+  const taggedPosts = tagged.posts.filter((post) => !hidden(post));
+  const pinnedPosts = (featured?.pinned ?? []).filter((post) => !hidden(post));
   const timeline = useQuietTimeline({
-    key: tab === "Posts" && feed?.key === postsKey ? postsKey : null,
+    key: tab === "Posts" && !pickedTag && feed?.key === postsKey ? postsKey : null,
     rows: posts,
     load: async (cursor) => {
       if (cursor) return fetchAuthorPage({ uri: authorUri, did: authorDid }, cursor);
@@ -235,7 +249,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     },
     given: newer,
     soonMs: looks !== null && looks < LOOKS_AGAIN ? LOOK_AGAIN_MS * (looks + 1) : undefined,
-    news: tab === "Posts" && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
+    news: tab === "Posts" && !pickedTag && (authorUri || authorDid) ? { authorUri, authorDid } : undefined,
     hides: hidden,
     onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
   });
@@ -245,6 +259,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const loadMore = () => {
     if (kind) {
       moreCollection();
+      return;
+    }
+    if (tab === "Posts" && pickedTag) {
+      tagged.more();
       return;
     }
     if (!feed || feed.key !== postsKey || !feed.cursor || feed.loading) return;
@@ -445,6 +463,16 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           {profile.locked && <span aria-label="Locked account" className="text-ink2"><Icon name="lock" size={17} /></span>}
         </div>
         <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profile.handle}</div>
+        {counts.length > 0 && (
+          <div className="mt-[14px] flex flex-wrap gap-x-[22px] gap-y-1">
+            {counts.map((item) => (
+              <span key={item.label}>
+                <span className="text-[15px] font-bold tabular-nums text-accent">{item.value!.toLocaleString()}</span>
+                <span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.041em] text-ink">{item.label}</span>
+              </span>
+            ))}
+          </div>
+        )}
         {requested && <p className="mt-1 text-[13.5px] font-semibold text-amber-600">Request sent. {first} approves followers by hand.</p>}
         {muted && !blocked && (
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-ink2"><Icon name="speaker-simple-x" size={14} />Muted. Their posts stay out of your feeds.</p>
@@ -453,16 +481,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-accent"><Icon name="bell" size={14} filled />Alerts on for {first}</p>
         )}
         {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText {...bioText(profile)}/></p>}
-        {counts.length > 0 && (
-          <div className="mt-[14px] flex gap-[22px]">
-            {counts.map((item) => (
-              <span key={item.label}>
-                <span className="text-[15px] font-bold tabular-nums text-accent">{item.value!.toLocaleString()}</span>
-                <span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">{item.label}</span>
-              </span>
-            ))}
-          </div>
-        )}
+        <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
       </section>
 
       {blocked ? (
@@ -471,6 +490,11 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 text-[13px] text-ink2">You won’t see each other’s posts, and neither of you can follow the other. Unblock to see their profile again.</p>
         </div>
       ) : (<>
+      {showPosts && featured && <>
+        <FeaturedTagStrip tags={featured.tags} picked={pickedTag} onPick={pickTag} />
+        {/* Filtered to a hashtag, its posts come right below, where the tap can be seen to have done something. */}
+        {!pickedTag && <PinnedPosts posts={pinnedPosts} />}
+      </>}
       <div role="tablist" aria-label="Profile" className={`mt-6 flex gap-2 overflow-x-auto scrollbar-none ${ios ? "mx-4 bg-chip p-[3px]" : "border-b border-rule px-4"}`} style={ios ? { borderRadius: 11 } : undefined}>
         {PERSON_TABS.map((label) => (
           <button key={label} role="tab" aria-selected={tab === label} type="button" onClick={() => setTab(label)} className={ios
@@ -484,7 +508,14 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="text-[14.5px] font-semibold text-ink">Only approved followers see {first}’s posts</p>
           <p className="mt-1 text-[13px] text-ink2">{requested ? `Your request is waiting. Posts appear here once ${first} accepts.` : `Follow to send a request. ${first} approves each one by hand.`}</p>
         </div>
-      ) : tab === "Posts" ? (posts.length ? (
+      ) : tab === "Posts" && pickedTag ? (<>
+        <TagFilterBar tag={pickedTag} posts={featured?.tags.find(({ name }) => name === pickedTag)?.posts ?? null} onClear={() => pickTag(null)} />
+        {taggedPosts.length ? (
+          <PostList flat>
+            {taggedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => openPost(post)} />)}
+          </PostList>
+        ) : <p className="px-5 py-8 text-center text-[13.5px] text-ink2">{tagged.loading ? "Loading posts…" : tagged.failed ? `${first}’s posts couldn’t be loaded. Try again in a moment.` : `No posts tagged #${pickedTag} have loaded yet.`}</p>}
+      </>) : tab === "Posts" ? (posts.length ? (
         <div ref={timeline}>
         <PostList flat>
           {posts.map((post) => <div key={post.id} data-post-row><PostCard post={post} filterContext="Profiles" onOpen={() => openPost(post)} /></div>)}

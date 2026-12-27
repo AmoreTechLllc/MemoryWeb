@@ -476,11 +476,12 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   return { posts, nextCursor };
 }
 
-/** One account's posts that Memory has, newest first: its fediverse address and/or its Bluesky DID. */
-export async function fetchAuthorPage(author: { uri: string | null; did: string | null }, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
+/** One account's posts that Memory has, newest first: its fediverse address and/or its Bluesky DID; with `tag` (without #) only those. */
+export async function fetchAuthorPage(author: { uri: string | null; did: string | null }, cursor = "start", signal?: AbortSignal, tag?: string): Promise<FeedPage> {
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), context: "account" });
   if (author.uri) query.set("authorUri", author.uri);
   if (author.did) query.set("authorDid", author.did);
+  if (tag) query.set("hashtag", tag);
   const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];
   const posts = items.map(toPost).filter((post): post is Post => post !== null);

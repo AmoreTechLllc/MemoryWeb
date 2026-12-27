@@ -1,3 +1,4 @@
+import type { ProfileFact, ProfileLink } from "./profileLinks";
 import { apiRequest } from "./client";
 import type { AlertAllow } from "./alerts";
 import { noteFollow } from "./follows";
@@ -19,6 +20,10 @@ export type AccountProfile = {
   bio: string;
   /** The bio's own HTML when it has links; remote, so only used through bioText. */
   bioHtml?: string;
+  /** Left out by a Memory from before 2026-12-27. */
+  links?: ProfileLink[];
+  facts?: ProfileFact[];
+  joinedAt?: string | null;
   counts: { posts: number | null; followers: number | null; following: number | null };
   locked: boolean;
   isSelf: boolean;
