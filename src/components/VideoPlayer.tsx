@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Contained from "./Contained";
 import Icon from "./ui/Icon";
 import Picture from "./Picture";
 import type { PostVideo } from "../lib/api/types";
@@ -23,7 +24,12 @@ type Props = {
  * tap. Nothing but the still image is fetched before it plays. It is only ever mounted where nothing covers it, so a
  * covered or locked video isn't fetched, and covering it again stops it. A GIF loops without sound, and a tap stops it.
  */
-export default function VideoPlayer({ video, className = "", contain = false, clip }: Props) {
+export default function VideoPlayer(props: Props) {
+  const fallback = <p role="status" className={`flex h-full w-full items-center justify-center bg-[#100f0d] px-6 text-center text-[14px] text-white ${props.className ?? ""}`}>This {props.video.loop ? "GIF" : "video"} couldn’t be played.</p>;
+  return <Contained fallback={fallback}><Player {...props} /></Contained>;
+}
+
+function Player({ video, className = "", contain = false, clip }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const element = useRef<HTMLVideoElement>(null);
   const isClip = clip !== undefined;

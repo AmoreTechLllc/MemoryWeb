@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
+import Contained from "./Contained";
 import PostMenu from "./PostMenu";
 import { useEngagement } from "../lib/engagement";
 import Icon from "./ui/Icon";
@@ -51,17 +52,23 @@ const ALT_POS = {
   carousel: "bottom-[9px] left-[11px]",
 } as const;
 
-export default function PostCard({
-  post: given,
-  onOpen,
-  keywordFilter,
-  filterContext = "Home feed",
-}: {
+type Props = {
   post: Post;
   onOpen: () => void;
   keywordFilter?: KeywordFilter;
   filterContext?: string;
-}) {
+};
+
+/** A post in a list. One that can't be drawn says so in its place, and the rest of the list stays. */
+export default function PostCard(props: Props) {
+  return (
+    <Contained fallback={<p role="status" className="px-5 py-4 text-[13px] text-ink2">This post couldn’t be shown.</p>}>
+      <Card {...props} />
+    </Contained>
+  );
+}
+
+function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" }: Props) {
   const card = useRef<HTMLElement>(null);
   const post = useLinkPreview(given, card, filterContext);
   const cards = usePostListStyle() === "cards";
