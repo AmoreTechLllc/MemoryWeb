@@ -192,7 +192,7 @@ export default function App() {
             {rail && onboarded && <TabBar platform={platform} active={tab} rail={rail} />}
           </div>
           {onboarded && <MiniPlayer />}
-          {onboarded && memoryApproval.url && <MemoryAppApprovalBanner url={memoryApproval.url} onDismiss={memoryApproval.dismiss} />}
+          {onboarded && memoryApproval.needed && <MemoryAppApprovalBanner {...memoryApproval.needed} onDismiss={memoryApproval.dismiss} />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
         </F7App>
       </ShellProvider>

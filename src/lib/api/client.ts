@@ -7,6 +7,10 @@ export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http:
 /** Sent after a block, mute, filter, list or label setting changed: what was loaded before may show what is hidden now. */
 export const MODERATION_CHANGED_EVENT = "paper:moderation-changed";
 
+/** Sent when the Pod refused something because the person hasn't given Memory that right yet: only they can, on their Pod. */
+export const RIGHT_MISSING_EVENT = "paper:right-missing";
+export const RIGHT_MISSING = "APP_RIGHT_MISSING";
+
 export class MemoryApiRequestError extends Error {
   readonly status: number;
   readonly code: string;
@@ -52,6 +56,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   if (!response.ok) {
     const error = (body as { error?: MemoryApiError } | null)?.error;
     if (response.status === 401 && session && path !== "signin" && path !== "signup") clearApiSession();
+    if (error?.code === RIGHT_MISSING && typeof window !== "undefined") window.dispatchEvent(new Event(RIGHT_MISSING_EVENT));
     throw new MemoryApiRequestError(
       error?.message ?? `The Memory API returned an error (${response.status}).`,
       response.status,
