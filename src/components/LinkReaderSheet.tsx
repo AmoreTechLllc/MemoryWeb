@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useMemo } from "react";
 import type { LinkCard } from "../lib/api/types";
 import { linkPath } from "../lib/api/linkConversation";
@@ -28,9 +30,9 @@ export default function LinkReaderSheet({ link, refused = false, onClose }: { li
 
   return (
     <QuickSheet
-      label="Reader preview"
+      label={t`Reader preview`}
       onClose={onClose}
-      open={<a href={link.url} target="_blank" rel="noopener noreferrer" onClick={onClose} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-semibold text-bg">Open original <Icon name="arrow-up-right" size={14}/></a>}
+      open={<a href={link.url} target="_blank" rel="noopener noreferrer" onClick={onClose} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-semibold text-bg"><Trans>Open original</Trans> <Icon name="arrow-up-right" size={14}/></a>}
     >
       <div className="px-5 pb-6 pt-1">
         <div className="relative mt-3 empty:hidden">
@@ -39,13 +41,13 @@ export default function LinkReaderSheet({ link, refused = false, onClose }: { li
         </div>
         <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-ink2">{link.domain}</p>
         <h2 className="mt-1 font-serif text-[24px] font-semibold leading-[1.2] [overflow-wrap:anywhere]">{link.title}</h2>
-        {(link.authors || link.authorName) && <p className="mt-2 text-[12px] text-ink2">By <span className="font-semibold text-ink">{link.authors?.map((author) => author.name).join(", ") ?? link.authorName}</span></p>}
+        {(link.authors || link.authorName) && <p className="mt-2 text-[12px] text-ink2"><Trans>By <span className="font-semibold text-ink">{link.authors?.map((author) => author.name).join(", ") ?? link.authorName}</span></Trans></p>}
         {link.description && <p className="mt-3 text-ink/90" style={bodyStyle}>{link.description}</p>}
         {/* A link's words and a page's title can claim anything; the address can't. */}
         <p className="mt-3 line-clamp-4 break-all font-mono text-[11px] leading-[1.45] text-ink2">{link.url}</p>
         {refused
-          ? <p role="alert" className="mt-4 flex gap-2 rounded-xl border border-rule bg-chip px-3 py-2.5 text-[13px] font-semibold leading-[1.45] text-ink"><Icon name="warning" size={16} className="mt-px flex-none" />Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it.</p>
-          : <p className="mt-4 rounded-xl bg-chip px-3 py-2.5 text-[12px] leading-[1.45] text-ink2">This preview uses the page’s own title and description. Open the original site to read the full article.</p>}
+          ? <p role="alert" className="mt-4 flex gap-2 rounded-xl border border-rule bg-chip px-3 py-2.5 text-[13px] font-semibold leading-[1.45] text-ink"><Icon name="warning" size={16} className="mt-px flex-none" /><Trans>Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it.</Trans></p>
+          : <p className="mt-4 rounded-xl bg-chip px-3 py-2.5 text-[12px] leading-[1.45] text-ink2"><Trans>This preview uses the page’s own title and description. Open the original site to read the full article.</Trans></p>}
       </div>
     </QuickSheet>
   );

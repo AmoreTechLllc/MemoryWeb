@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useSyncExternalStore } from "react";
 import { accountStreamLive, onAccountChange } from "../api/accountStream";
 import { MemoryApiRequestError } from "../api/client";
@@ -183,11 +184,11 @@ async function start(actor: string) {
     status = await chat.status();
   } catch (error) {
     if (error instanceof MemoryApiRequestError && error.code === "CHAT_ACCESS_REQUIRED") return publish({ status: "access" });
-    return publish({ status: "error", message: error instanceof Error ? error.message : "Chat isn't available right now." });
+    return publish({ status: "error", message: error instanceof Error ? error.message : t`Chat isn't available right now.` });
   }
   if (status.state === "new") return publish({ status: "new" });
   if (status.state === "locked") return publish({ status: "locked" });
-  if (status.state !== "ready") return publish({ status: "error", message: "Chat isn't available right now." });
+  if (status.state !== "ready") return publish({ status: "error", message: t`Chat isn't available right now.` });
   const vault = new HistoryVault();
   const rk = await chat.recoveryKey();
   try {
@@ -262,7 +263,7 @@ export function useChatConversations(): ChatScreenState {
 }
 
 function need(): Session {
-  if (!session) throw new Error("Chat isn't ready.");
+  if (!session) throw new Error(t`Chat isn't ready.`);
   return session;
 }
 

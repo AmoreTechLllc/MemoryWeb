@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import type { Router } from "framework7/types";
 import Icon from "../../components/ui/Icon";
@@ -108,33 +110,33 @@ function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; on
   if (posts.length) return (
     <>
       <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} filterContext={FILTERED_AS} onOpen={() => openPost(post)}/></div>)}</PostList></div>
-      {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? "Loading…" : more === "failed" ? "Didn’t load. Try again" : "Show more"}</button></div>}
+      {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : more === "failed" ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </>
   );
   if (first.error) return <Note onRetry={first.retry}>{first.error}</Note>;
-  if (!first.value) return <Note>Opening the feed…</Note>;
-  if (onTheirWay > 0 && looks < LOOKS_AGAIN) return <Note>Bringing in this feed’s posts…</Note>;
-  if (page?.cursor) return <div className="py-6 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? "Loading…" : "Look further back"}</button></div>;
+  if (!first.value) return <Note><Trans>Opening the feed…</Trans></Note>;
+  if (onTheirWay > 0 && looks < LOOKS_AGAIN) return <Note><Trans>Bringing in this feed’s posts…</Trans></Note>;
+  if (page?.cursor) return <div className="py-6 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : t`Look further back`}</button></div>;
   return <StatusNote status={first.value.status} personal={personal} onRetry={first.retry}/>;
 }
 
 /** Why a feed shows nothing. */
 function StatusNote({ status, personal, onRetry }: { status: FeedStatus; personal: boolean; onRetry: () => void }) {
-  if (status === "gone") return <Note>This feed no longer exists.</Note>;
-  if (status === "unavailable") return <Note onRetry={onRetry}>This feed’s server didn’t answer.</Note>;
+  if (status === "gone") return <Note><Trans>This feed no longer exists.</Trans></Note>;
+  if (status === "unavailable") return <Note onRetry={onRetry}><Trans>This feed’s server didn’t answer.</Trans></Note>;
   if (status === "sign-in") return personal
-    ? <Note onRetry={onRetry}>This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up.</Note>
-    : <Note>This feed picks posts for each reader, so it shows nothing until it knows who you are.</Note>;
-  return <Note onRetry={onRetry}>Nothing in this feed right now.</Note>;
+    ? <Note onRetry={onRetry}><Trans>This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up.</Trans></Note>
+    : <Note><Trans>This feed picks posts for each reader, so it shows nothing until it knows who you are.</Trans></Note>;
+  return <Note onRetry={onRetry}><Trans>Nothing in this feed right now.</Trans></Note>;
 }
 
 function KnownReader({ service, known, onChange }: { service: string | null; known: boolean; onChange: (known: boolean) => void }) {
   return (
     <div className="mt-4 rounded-[14px] border border-rule bg-chip px-3.5 py-3">
       <p className="text-[13px] leading-relaxed text-ink2">{known
-        ? <>This feed knows it’s you, so it can pick posts for you. {service ?? "Its operator"} sees when your account opens it.</>
-        : <>This feed can pick posts for you if it knows who you are. {service ?? "Its operator"} would then see when your account opens it. Until you allow that, Paper reads it without naming you.</>}</p>
-      <button type="button" onClick={() => onChange(!known)} className="mt-2 min-h-[36px] text-[13px] font-semibold text-accent">{known ? "Stop sharing who I am" : "Let this feed know it’s me"}</button>
+        ? <><Trans>This feed knows it’s you, so it can pick posts for you. {service ?? t`Its operator`} sees when your account opens it.</Trans></>
+        : <><Trans>This feed can pick posts for you if it knows who you are. {service ?? t`Its operator`} would then see when your account opens it. Until you allow that, Paper reads it without naming you.</Trans></>}</p>
+      <button type="button" onClick={() => onChange(!known)} className="mt-2 min-h-[36px] text-[13px] font-semibold text-accent">{known ? t`Stop sharing who I am` : t`Let this feed know it’s me`}</button>
     </div>
   );
 }
@@ -145,15 +147,15 @@ export default function FeedPage({ f7route }: { f7route?: Router.Route }) {
   const accountId = useSignedInUserId();
   return (
     <Screen ownHeader contentClassName="pb-[calc(68px+env(safe-area-inset-bottom))]">
-      {!isFeedUri(uri) ? <><Header title="Feed"/><Note>This isn’t the address of a feed.</Note></>
-        : accountId === null ? <><Header title="Feed"/><Note>Sign in to open feeds.</Note></>
+      {!isFeedUri(uri) ? <><Header title={t`Feed`}/><Note><Trans>This isn’t the address of a feed.</Trans></Note></>
+        : accountId === null ? <><Header title={t`Feed`}/><Note><Trans>Sign in to open feeds.</Trans></Note></>
         : <OpenFeed key={`${accountId} ${uri}`} uri={uri} accountId={accountId}/>}
     </Screen>
   );
 }
 
 function Header({ title }: { title: string }) {
-  return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label="Back" onClick={() => goBackToOpener("/feeds/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span></header>;
+  return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/feeds/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span></header>;
 }
 
 function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
@@ -167,21 +169,21 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
   const asksWho = known || feed?.personal || status === "sign-in" || status === "unavailable";
   return (
     <>
-      <Header title={feed?.name ?? "Feed"}/>
+      <Header title={feed?.name ?? t`Feed`}/>
       <section className="border-b border-rule px-5 pb-4 pt-5">
         <div className="flex items-end justify-between gap-3">
           <FeedPicture feed={feed} iconSize={26} className="h-17 w-17 shrink-0 rounded-2xl"/>
-          <button type="button" aria-pressed={followed} disabled={pending.includes(uri)} onClick={() => void toggle(uri, !followed)} className={`mb-1 rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60 ${followed ? "border-rule bg-chip text-ink2" : "border-accent bg-accent text-white"}`}>{followed ? "Following" : "Follow feed"}</button>
+          <button type="button" aria-pressed={followed} disabled={pending.includes(uri)} onClick={() => void toggle(uri, !followed)} className={`mb-1 rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60 ${followed ? "border-rule bg-chip text-ink2" : "border-accent bg-accent text-white"}`}>{followed ? t`Following` : t`Follow feed`}</button>
         </div>
         {error && <p role="alert" className="mt-2 text-[13px] text-danger">{error}</p>}
-        <h1 className="mt-3 font-serif text-[27px] font-semibold tracking-tight">{feed?.name ?? (info.value ? "Unknown feed" : info.error ? "Feed" : "Loading…")}</h1>
+        <h1 className="mt-3 font-serif text-[27px] font-semibold tracking-tight">{feed?.name ?? (info.value ? t`Unknown feed` : info.error ? t`Feed` : t`Loading…`)}</h1>
         {feed && <>
-          <p className="mt-1 font-mono text-[10px] text-ink2">{[feed.madeWith === "paper" ? "Made with Paper" : null, feed.service, feedReach(feed)].filter(Boolean).join(" · ")}</p>
+          <p className="mt-1 font-mono text-[10px] text-ink2">{[feed.madeWith === "paper" ? t`Made with Paper` : null, feed.service, feedReach(feed)].filter(Boolean).join(" · ")}</p>
           {feed.description && <p className="mt-3 whitespace-pre-line break-words text-[13px] leading-relaxed">{feed.description}</p>}
           <button type="button" onClick={() => go(personPath(feed.creator.did))} data-look={lookData({ kind: "person", id: feed.creator.did })} className="mt-3.5 flex w-full min-w-0 items-center gap-2.5 text-left">
             <Avatar name={feedMaker(feed)} src={feed.creator.avatarUrl ?? undefined} size={36}/>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] text-ink2">Created by <span className="font-semibold text-ink">{feedMaker(feed)}</span></span>
+              <span className="block truncate text-[13px] text-ink2"><Trans>Created by <span className="font-semibold text-ink">{feedMaker(feed)}</span></Trans></span>
               {feed.creator.name && feed.creator.handle && <span className="block truncate text-xs text-ink2">@{feed.creator.handle}</span>}
             </span>
           </button>

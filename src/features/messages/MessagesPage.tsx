@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { Router } from "framework7/types";
 import Avatar from "../../components/ui/Avatar";
@@ -42,6 +44,7 @@ import { go } from "../../lib/nav";
 import { bottomBar } from "../../lib/bottomBar";
 import SampleChat, { MessageHeader } from "./SampleChat";
 import { BlueskyGroupInfo, JoinWithCode } from "./BlueskyGroup";
+import { formatLocale } from "../../lib/i18n/format";
 
 /**
  * Chat, from Paper's design, with the account's real encrypted conversations (MLS in ActivityPub, through the
@@ -95,13 +98,13 @@ function fallbackName(actor: string) {
 }
 
 function when(iso: string) {
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return "";
-  const diff = Date.now() - t;
-  if (diff < 60_000) return "now";
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m`;
-  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h`;
-  return new Date(t).toLocaleDateString(undefined, { weekday: "short" });
+  const at = Date.parse(iso);
+  if (!Number.isFinite(at)) return "";
+  const diff = Date.now() - at;
+  if (diff < 60_000) return t`now`;
+  if (diff < 3_600_000) return t({ message: `${Math.floor(diff / 60_000)}m`, comment: "Minutes ago, very short: 9m" });
+  if (diff < 86_400_000) return t({ message: `${Math.floor(diff / 3_600_000)}h`, comment: "Hours ago, very short: 3h" });
+  return new Date(at).toLocaleDateString(formatLocale(), { weekday: "short" });
 }
 
 export default function MessagesPage({ f7route }: { f7route?: Router.Route }) {
@@ -113,7 +116,7 @@ export default function MessagesPage({ f7route }: { f7route?: Router.Route }) {
 function Notice({ title, body, action, onAction }: { title: string; body: string; action?: string; onAction?: () => void }) {
   return (
     <Screen ownHeader>
-      <header className="flex items-center justify-between px-5 pb-3 pt-[calc(env(safe-area-inset-top)+10px)]"><h1 className="font-serif text-[30px] font-semibold tracking-[-0.02em]">Chat.</h1></header>
+      <header className="flex items-center justify-between px-5 pb-3 pt-[calc(env(safe-area-inset-top)+10px)]"><h1 className="font-serif text-[30px] font-semibold tracking-[-0.02em]"><Trans>Chat.</Trans></h1></header>
       <section className="mx-4 rounded-[14px] border border-rule bg-surface p-4">
         <div className="flex items-start gap-3"><span className="grid h-[40px] w-[40px] shrink-0 place-items-center rounded-full bg-chip text-accent"><Icon name="lock-key" size={17} /></span><span className="min-w-0 flex-1"><span className="block font-serif text-[18px] font-semibold leading-tight">{title}</span><span className="mt-1 block text-[13px] leading-[1.5] text-ink2">{body}</span></span></div>
         {action && <button type="button" onClick={onAction} className="mt-4 min-h-[38px] rounded-full bg-accent px-4 text-[13px] font-semibold text-white">{action}</button>}
@@ -154,7 +157,7 @@ function LiveChat({ startWith }: { startWith: string | null }) {
   const inbox = conversations.filter(c => !isRequest(c));
   const requests = conversations.filter(isRequest);
   const bskyOthers = (c: BlueskyConversation) => c.members.filter(m => m.did !== bskySelf);
-  const bskyTitle = (c: BlueskyConversation) => c.group?.name ?? (bskyOthers(c).map(m => m.name).join(", ") || "Only you");
+  const bskyTitle = (c: BlueskyConversation) => c.group?.name ?? (bskyOthers(c).map(m => m.name).join(", ") || t`Only you`);
   const bskyInbox = bskyConversations.filter(c => !c.request);
   const bskyRequests = bskyConversations.filter(c => c.request);
   // Requests and muted chats don't count: neither should call the person over.
@@ -163,7 +166,7 @@ function LiveChat({ startWith }: { startWith: string | null }) {
   useEffect(() => setChatUnread(account, unreadTotal), [account, unreadTotal]);
   const titleOf = (c: ChatConversation) => {
     const names = others(c).map(id => known.get(id)?.name ?? fallbackName(id));
-    return names.length ? names.join(", ") : "Only you";
+    return names.length ? names.join(", ") : t`Only you`;
   };
   const visible = useMemo(
     () => inbox.filter(c => `${titleOf(c)} ${c.messages[c.messages.length - 1]?.text ?? ""}`.toLowerCase().includes(search.toLowerCase())),
@@ -193,14 +196,14 @@ function LiveChat({ startWith }: { startWith: string | null }) {
   const bskyDraftWith = bskyDraft ?? (bskyLink && !bskyLinked ? bskyLink : null);
   const leaveLink = () => setLinkDone(true);
 
-  if (state.status === "loading") return <Notice title="Opening your chats" body="One moment." />;
+  if (state.status === "loading") return <Notice title={t`Opening your chats`} body={t`One moment.`} />;
   if (state.status === "new")
-    return <Notice title="Turn on encrypted Chat" body="Messages are encrypted on your devices, and only the people in each conversation can read them. Your Pod and its host store them but can't read them." action="Set up" onAction={() => go("/settings/")} />;
+    return <Notice title={t`Turn on encrypted Chat`} body={t`Messages are encrypted on your devices, and only the people in each conversation can read them. Your Pod and its host store them but can't read them.`} action={t`Set up`} onAction={() => go("/settings/")} />;
   if (state.status === "locked")
-    return <Notice title="Unlock your chats on this device" body="Encrypted Chat is on for your account. Unlock this device with your recovery passkey or recovery phrase in Settings, under Chat encryption." action="Open Settings" onAction={() => go("/settings/")} />;
+    return <Notice title={t`Unlock your chats on this device`} body={t`Encrypted Chat is on for your account. Unlock this device with your recovery passkey or recovery phrase in Settings, under Chat encryption.`} action={t`Open Settings`} onAction={() => go("/settings/")} />;
   if (state.status === "access")
-    return <Notice title="Allow Chat for Memory on your Pod" body="Open your Pod's Settings, go to Apps, and turn on Chat for Memory. Memory only passes encrypted messages along and never sees what they say." />;
-  if (state.status === "error") return <Notice title="Chat isn't available right now" body={state.message} />;
+    return <Notice title={t`Allow Chat for Memory on your Pod`} body={t`Open your Pod's Settings, go to Apps, and turn on Chat for Memory. Memory only passes encrypted messages along and never sees what they say.`} />;
+  if (state.status === "error") return <Notice title={t`Chat isn't available right now`} body={state.message} />;
 
   const bskySelected = bskyConversations.find(c => c.id === bskyOpenId);
   if (joining)
@@ -212,7 +215,7 @@ function LiveChat({ startWith }: { startWith: string | null }) {
       <BlueskyConversationView
         conversation={{ id: "", members: [], last: null, unread: 0, request: false, muted: false, group: null }}
         self={bskySelf}
-        title={bskyDraftName ?? known.get(bskyDraftWith)?.name ?? "New Bluesky chat"}
+        title={bskyDraftName ?? known.get(bskyDraftWith)?.name ?? t`New Bluesky chat`}
         onBack={() => { setBskyDraft(null); setBskyDraftName(null); leaveLink(); }}
         onFirstSend={async text => {
           const convo = await blueskyConversationWith(bskyDraftWith);
@@ -242,7 +245,7 @@ function LiveChat({ startWith }: { startWith: string | null }) {
           const result = await openConversationWith(draftWith);
           if (!("groupId" in result)) {
             const names = result.unreachable.map(id => known.get(id)?.name ?? fallbackName(id));
-            throw new Error(`${names.join(", ")} can't receive encrypted messages yet: their server doesn't publish encryption keys.`);
+            throw new Error(t`${names.join(", ")} can't receive encrypted messages yet: their server doesn't publish encryption keys.`);
           }
           await sendText(result.groupId, text);
           setDraftWith(null);
@@ -256,8 +259,8 @@ function LiveChat({ startWith }: { startWith: string | null }) {
   if (showRequests)
     return (
       <Screen ownHeader>
-        <MessageHeader title="Message requests" onBack={() => setShowRequests(false)} />
-        <div className="px-5 py-4"><h2 className="font-serif text-xl font-semibold">Requests</h2><p className="mt-1 text-sm text-ink2">Messages from people you don't follow. They won't know you've seen a request until you accept.</p></div>
+        <MessageHeader title={t`Message requests`} onBack={() => setShowRequests(false)} />
+        <div className="px-5 py-4"><h2 className="font-serif text-xl font-semibold"><Trans>Requests</Trans></h2><p className="mt-1 text-sm text-ink2"><Trans>Messages from people you don't follow. They won't know you've seen a request until you accept.</Trans></p></div>
         <div className="flex flex-col gap-px border-y border-rule bg-rule">
           {requests.map(c => {
             const from = c.startedBy ?? others(c)[0] ?? "";
@@ -266,10 +269,10 @@ function LiveChat({ startWith }: { startWith: string | null }) {
             return (
               <article key={c.groupId} className="bg-surface px-5 py-4">
                 <div className="flex items-center gap-3"><Avatar name={person?.name ?? fallbackName(from)} src={person?.avatarUrl} size={42} /><div className="min-w-0"><div className="truncate font-semibold">{person?.name ?? fallbackName(from)}</div>{person && <div className="truncate font-mono text-[11px] text-ink2">{person.handle}</div>}</div></div>
-                <p className="mt-3 text-sm leading-relaxed">{first?.text ?? "Wants to start an encrypted conversation."}</p>
+                <p className="mt-3 text-sm leading-relaxed">{first?.text ?? t`Wants to start an encrypted conversation.`}</p>
                 <div className="mt-3 flex gap-2">
                   <button type="button" onClick={() => void acceptRequest(c.groupId).then(() => setSelectedId(c.groupId))} className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-bg">Accept</button>
-                  <button type="button" onClick={() => void leaveConversation(c.groupId)} className="rounded-full border border-rule px-4 py-2 text-xs font-semibold">Decline</button>
+                  <button type="button" onClick={() => void leaveConversation(c.groupId)} className="rounded-full border border-rule px-4 py-2 text-xs font-semibold"><Trans>Decline</Trans></button>
                 </div>
               </article>
             );
@@ -279,16 +282,16 @@ function LiveChat({ startWith }: { startWith: string | null }) {
             const from = c.members.find(m => m.owner && m.did !== bskySelf) ?? bskyOthers(c)[0];
             return (
               <article key={`bsky:${c.id}`} className="bg-surface px-5 py-4">
-                <div className="flex items-center gap-3"><Avatar name={from?.name ?? "Bluesky"} src={from?.avatarUrl} size={42} /><div className="min-w-0"><div className="truncate font-semibold">{from?.name ?? "Someone on Bluesky"}</div><div className="truncate font-mono text-[11px] text-ink2">{from?.handle} · Bluesky, not encrypted</div></div></div>
-                <p className="mt-3 text-sm leading-relaxed">{c.group ? `Added you to ${c.group.name}, a Bluesky group of ${c.group.memberCount}.` : c.last?.text || "Wants to start a Bluesky chat."}</p>
+                <div className="flex items-center gap-3"><Avatar name={from?.name ?? "Bluesky"} src={from?.avatarUrl} size={42} /><div className="min-w-0"><div className="truncate font-semibold">{from?.name ?? t`Someone on Bluesky`}</div><div className="truncate font-mono text-[11px] text-ink2"><Trans>{from?.handle} · Bluesky, not encrypted</Trans></div></div></div>
+                <p className="mt-3 text-sm leading-relaxed">{c.group ? t`Added you to ${c.group.name}, a Bluesky group of ${c.group.memberCount}.` : c.last?.text || t`Wants to start a Bluesky chat.`}</p>
                 <div className="mt-3 flex gap-2">
                   <button type="button" onClick={() => void acceptBlueskyRequest(c.id).then(() => setBskyOpen(c.id))} className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-bg">Accept</button>
-                  <button type="button" onClick={() => void leaveBlueskyConversation(c.id)} className="rounded-full border border-rule px-4 py-2 text-xs font-semibold">Decline</button>
+                  <button type="button" onClick={() => void leaveBlueskyConversation(c.id)} className="rounded-full border border-rule px-4 py-2 text-xs font-semibold"><Trans>Decline</Trans></button>
                 </div>
               </article>
             );
           })}
-          {!requests.length && !bskyRequests.length && <p className="bg-surface px-5 py-8 text-center text-sm text-ink2">No requests.</p>}
+          {!requests.length && !bskyRequests.length && <p className="bg-surface px-5 py-8 text-center text-sm text-ink2"><Trans>No requests.</Trans></p>}
         </div>
       </Screen>
     );
@@ -324,9 +327,9 @@ function LiveChat({ startWith }: { startWith: string | null }) {
 
   return (
     <Screen ownHeader>
-      <header className="flex items-center justify-between px-5 pb-3 pt-[calc(env(safe-area-inset-top)+10px)]"><h1 className="font-serif text-[30px] font-semibold tracking-[-0.02em]">Chat.</h1><button type="button" onClick={() => setNewMessage(true)} aria-label="New message" className="grid h-10 w-10 place-items-center rounded-full bg-chip"><Icon name="pencil-simple-line" size={18} /></button></header>
-      <div className="px-4 pb-4 pt-1"><label className="flex h-10 items-center gap-2 rounded-xl bg-chip px-2.5 text-ink2"><Icon name="magnifying-glass" size={17} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search messages" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2" />{search && <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="grid h-8 w-8 place-items-center"><Icon name="x" size={17} /></button>}</label></div>
-      <button type="button" onClick={() => setShowRequests(true)} className="mx-4 mb-3 flex min-h-[68px] w-[calc(100%-2rem)] items-center gap-3 rounded-[14px] border border-rule bg-surface px-3.5 text-left"><span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-chip text-accent"><Icon name="user-plus" size={16} /></span><span className="flex-1 text-[15px] font-semibold">Message requests</span><span className="font-mono text-[11px] tracking-[0.036em] text-ink2">{requests.length + bskyRequests.length} waiting</span><Icon name="caret-right" size={16} className="text-ink2" /></button>
+      <header className="flex items-center justify-between px-5 pb-3 pt-[calc(env(safe-area-inset-top)+10px)]"><h1 className="font-serif text-[30px] font-semibold tracking-[-0.02em]"><Trans>Chat.</Trans></h1><button type="button" onClick={() => setNewMessage(true)} aria-label={t`New message`} className="grid h-10 w-10 place-items-center rounded-full bg-chip"><Icon name="pencil-simple-line" size={18} /></button></header>
+      <div className="px-4 pb-4 pt-1"><label className="flex h-10 items-center gap-2 rounded-xl bg-chip px-2.5 text-ink2"><Icon name="magnifying-glass" size={17} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t`Search messages`} className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2" />{search && <button type="button" onClick={() => setSearch("")} aria-label={t`Clear search`} className="grid h-8 w-8 place-items-center"><Icon name="x" size={17} /></button>}</label></div>
+      <button type="button" onClick={() => setShowRequests(true)} className="mx-4 mb-3 flex min-h-[68px] w-[calc(100%-2rem)] items-center gap-3 rounded-[14px] border border-rule bg-surface px-3.5 text-left"><span className="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-full bg-chip text-accent"><Icon name="user-plus" size={16} /></span><span className="flex-1 text-[15px] font-semibold"><Trans>Message requests</Trans></span><span className="font-mono text-[11px] tracking-[0.036em] text-ink2"><Trans>{requests.length + bskyRequests.length} waiting</Trans></span><Icon name="caret-right" size={16} className="text-ink2" /></button>
       <div className="mx-4 overflow-hidden rounded-[14px] border border-rule bg-surface">
         {rows.map(row => row.kind === "bsky" ? (
           <BlueskyRow key={`bsky:${row.c.id}`} c={row.c} title={bskyTitle(row.c)} self={bskySelf} avatar={bskyOthers(row.c).length === 1 ? bskyOthers(row.c)[0]!.avatarUrl : undefined} onOpen={() => setBskyOpen(row.c.id)} />
@@ -337,18 +340,18 @@ function LiveChat({ startWith }: { startWith: string | null }) {
           const lead = others(c)[0];
           const person = lead ? known.get(lead) : undefined;
           return (
-            <div key={c.groupId} role="button" tabIndex={0} aria-label={`Open conversation with ${titleOf(c)}`} onClick={() => setSelectedId(c.groupId)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") setSelectedId(c.groupId); }} className="flex min-h-[68px] w-full cursor-pointer items-center gap-3 border-b border-hair px-3.5 py-2.5">
+            <div key={c.groupId} role="button" tabIndex={0} aria-label={t`Open conversation with ${titleOf(c)}`} onClick={() => setSelectedId(c.groupId)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") setSelectedId(c.groupId); }} className="flex min-h-[68px] w-full cursor-pointer items-center gap-3 border-b border-hair px-3.5 py-2.5">
               <span className="relative shrink-0"><Avatar name={titleOf(c)} src={others(c).length === 1 ? person?.avatarUrl : undefined} size={46} /></span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2"><span className="truncate font-serif text-[16px] font-semibold tracking-[-0.01em]">{titleOf(c)}</span><time className="ml-auto shrink-0 font-mono text-[10.5px] text-ink2">{when(lastAt(c))}</time></span>
-                <span className="mt-0.5 flex items-center gap-2"><span className={`truncate text-[13px] ${unread ? "font-semibold text-ink" : "text-ink2"}`}>{last ? `${last.sender === self ? "You: " : ""}${last.text}` : "No messages yet"}</span>{unread > 0 && <span className="ml-auto grid h-[19px] min-w-[19px] shrink-0 place-items-center rounded-full bg-accent px-1.5 font-mono text-[10px] font-semibold text-white">{unread}</span>}</span>
+                <span className="mt-0.5 flex items-center gap-2"><span className={`truncate text-[13px] ${unread ? "font-semibold text-ink" : "text-ink2"}`}>{last ? `${last.sender === self ? t`You: ` : ""}${last.text}` : t`No messages yet`}</span>{unread > 0 && <span className="ml-auto grid h-[19px] min-w-[19px] shrink-0 place-items-center rounded-full bg-accent px-1.5 font-mono text-[10px] font-semibold text-white">{unread}</span>}</span>
               </span>
             </div>
           );
         })())}
-        {!rows.length && <p className="px-5 py-8 text-center text-sm text-ink2">{search ? "No messages match that search." : "No conversations yet. Start one with the pencil above."}</p>}
+        {!rows.length && <p className="px-5 py-8 text-center text-sm text-ink2">{search ? t`No messages match that search.` : t`No conversations yet. Start one with the pencil above.`}</p>}
       </div>
-      <div className="flex items-center justify-center gap-1.5 px-5 pb-10 pt-[22px] text-[13px] text-ink2"><Icon name="lock-key" size={13} />End-to-end encrypted{bskyInbox.length > 0 && " · except Bluesky chats"}</div>
+      <div className="flex items-center justify-center gap-1.5 px-5 pb-10 pt-[22px] text-[13px] text-ink2"><Icon name="lock-key" size={13} /><Trans>End-to-end encrypted</Trans>{bskyInbox.length > 0 && t` · except Bluesky chats`}</div>
     </Screen>
   );
 }
@@ -378,7 +381,7 @@ function ConversationView({ conversation, self, title, known, request, onBack, o
       else await sendText(conversation.groupId, text);
       setDraft("");
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : "Couldn't send. Try again.");
+      setError(e instanceof Error && e.message ? e.message : t`Couldn't send. Try again.`);
     } finally {
       setSending(false);
     }
@@ -399,26 +402,26 @@ function ConversationView({ conversation, self, title, known, request, onBack, o
               </div>
             </div>
           );
-        }) : <p className="m-auto text-center text-sm text-ink2">Messages here are end-to-end encrypted. Say hello.</p>}
+        }) : <p className="m-auto text-center text-sm text-ink2"><Trans>Messages here are end-to-end encrypted. Say hello.</Trans></p>}
         <div ref={bottom} />
       </div>
       {request && (
         <div className="mx-4 mb-3 rounded-[14px] border border-rule bg-surface p-3.5 text-[13px]">
-          <p className="text-ink2">This is a message request. They won't know you've seen it until you accept.</p>
-          <div className="mt-3 flex gap-2"><button type="button" onClick={() => void acceptRequest(conversation.groupId)} className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-bg">Accept</button><button type="button" onClick={() => void leaveConversation(conversation.groupId).then(onBack)} className="rounded-full border border-rule px-4 py-2 text-xs font-semibold">Decline</button></div>
+          <p className="text-ink2"><Trans>This is a message request. They won't know you've seen it until you accept.</Trans></p>
+          <div className="mt-3 flex gap-2"><button type="button" onClick={() => void acceptRequest(conversation.groupId)} className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-bg">Accept</button><button type="button" onClick={() => void leaveConversation(conversation.groupId).then(onBack)} className="rounded-full border border-rule px-4 py-2 text-xs font-semibold"><Trans>Decline</Trans></button></div>
         </div>
       )}
       {error && <p role="alert" className="mx-4 mb-2 text-[12.5px] text-danger">{error}</p>}
       {!request && (
         <form onSubmit={e => void send(e)} ref={bottomBar} className="sticky bottom-0 flex items-center gap-2 border-t border-rule bg-surface px-3 py-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
-          <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Message" maxLength={4000} className="h-10 min-w-0 flex-1 rounded-full bg-chip px-4 text-[16px] outline-none" />
-          <button type="submit" disabled={!draft.trim() || sending} aria-label="Send" className="grid h-10 w-10 place-items-center rounded-full bg-accent text-white disabled:opacity-50"><Icon name="arrow-up" size={17} /></button>
+          <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={t`Message`} maxLength={4000} className="h-10 min-w-0 flex-1 rounded-full bg-chip px-4 text-[16px] outline-none" />
+          <button type="submit" disabled={!draft.trim() || sending} aria-label={t`Send`} className="grid h-10 w-10 place-items-center rounded-full bg-accent text-white disabled:opacity-50"><Icon name="arrow-up" size={17} /></button>
         </form>
       )}
       <div className="px-5 pb-8 pt-3 text-center">
-        {conversation.groupId && <button type="button" onClick={() => void safetyNumber(conversation.groupId).then(setSafety)} className="inline-flex items-center gap-1.5 text-[12px] text-ink2"><Icon name="lock-key" size={12} />End-to-end encrypted · Safety number</button>}
+        {conversation.groupId && <button type="button" onClick={() => void safetyNumber(conversation.groupId).then(setSafety)} className="inline-flex items-center gap-1.5 text-[12px] text-ink2"><Icon name="lock-key" size={12} /><Trans>End-to-end encrypted · Safety number</Trans></button>}
         {safety && <p className="mt-2 font-mono text-[13px] tracking-wide text-ink">{safety}</p>}
-        {safety && <p className="mt-1 text-[11px] text-ink2">Compare this with the people in this chat. If it matches on every phone, nobody has swapped keys.</p>}
+        {safety && <p className="mt-1 text-[11px] text-ink2"><Trans>Compare this with the people in this chat. If it matches on every phone, nobody has swapped keys.</Trans></p>}
       </div>
     </Screen>
   );
@@ -465,7 +468,7 @@ function NewMessage({ onCancel, onStart, onStartGroup, onJoin }: { onCancel: () 
     setPicked(cur => {
       if (cur.some(x => x.id === p.id)) return cur.filter(x => x.id !== p.id);
       if (cur.length && bskyOnly(p) !== bskyOnly(cur[0]!)) {
-        setNote("People on Bluesky only and people on the fediverse can't share one chat: Bluesky chats aren't encrypted. Start a separate chat for each.");
+        setNote(t`People on Bluesky only and people on the fediverse can't share one chat: Bluesky chats aren't encrypted. Start a separate chat for each.`);
         return cur;
       }
       return [...cur, p].slice(0, bskyOnly(p) ? (limit?.groupMemberLimit ?? 50) - 1 : 49);
@@ -481,7 +484,7 @@ function NewMessage({ onCancel, onStart, onStartGroup, onJoin }: { onCancel: () 
     try {
       await onStartGroup(groupName, picked.map(p => p.did!));
     } catch (e) {
-      setNote(e instanceof Error && e.message ? e.message : "Couldn't start the group. Try again.");
+      setNote(e instanceof Error && e.message ? e.message : t`Couldn't start the group. Try again.`);
     } finally {
       setStarting(false);
     }
@@ -489,19 +492,19 @@ function NewMessage({ onCancel, onStart, onStartGroup, onJoin }: { onCancel: () 
 
   return (
     <Screen ownHeader>
-      <MessageHeader title="New message" onBack={onCancel} />
-      <div className="px-4 pb-3 pt-3"><label className="flex h-10 items-center gap-2 rounded-xl bg-chip px-2.5 text-ink2"><Icon name="magnifying-glass" size={17} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Search people" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2" /></label></div>
-      {!picked.length && <button type="button" onClick={onJoin} className="mx-4 mb-3 flex items-center gap-2 text-[13px] font-semibold text-accent"><Icon name="users-three" size={15} />Join a Bluesky group with an invite code</button>}
+      <MessageHeader title={t`New message`} onBack={onCancel} />
+      <div className="px-4 pb-3 pt-3"><label className="flex h-10 items-center gap-2 rounded-xl bg-chip px-2.5 text-ink2"><Icon name="magnifying-glass" size={17} /><input value={q} onChange={e => setQ(e.target.value)} placeholder={t`Search people`} className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2" /></label></div>
+      {!picked.length && <button type="button" onClick={onJoin} className="mx-4 mb-3 flex items-center gap-2 text-[13px] font-semibold text-accent"><Icon name="users-three" size={15} /><Trans>Join a Bluesky group with an invite code</Trans></button>}
       {picked.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
           {picked.map(p => <button key={p.id} type="button" onClick={() => toggle(p)} className="flex items-center gap-1.5 rounded-full bg-chip px-3 py-1.5 text-[12.5px]">{p.name || p.handle}<Icon name="x" size={12} /></button>)}
-          <button type="button" disabled={starting || (bskyGroup && (!groupName.trim() || limit?.canCreateGroups === false))} onClick={() => void start()} className="ml-auto rounded-full bg-accent px-4 py-2 text-[12.5px] font-semibold text-white disabled:opacity-50">{bskyGroup ? "Start Bluesky group" : picked.length > 1 ? "Start group chat" : picked.some(bskyOnly) ? "Start Bluesky chat" : "Start chat"}</button>
+          <button type="button" disabled={starting || (bskyGroup && (!groupName.trim() || limit?.canCreateGroups === false))} onClick={() => void start()} className="ml-auto rounded-full bg-accent px-4 py-2 text-[12.5px] font-semibold text-white disabled:opacity-50">{bskyGroup ? t`Start Bluesky group` : picked.length > 1 ? t`Start group chat` : picked.some(bskyOnly) ? t`Start Bluesky chat` : t`Start chat`}</button>
         </div>
       )}
       {bskyGroup && (
         <div className="px-4 pb-3">
-          <input value={groupName} onChange={e => setGroupName(e.target.value)} placeholder="Name the group" maxLength={128} className="h-10 w-full rounded-xl bg-chip px-3 text-[16px] outline-none" />
-          <p className="mt-1.5 text-[12px] leading-[1.45] text-ink2">{limit?.canCreateGroups === false ? "Bluesky doesn't let this account start groups yet." : "A Bluesky group isn't end-to-end encrypted. Everyone you add gets a request, and each person's own setting decides who may add them."}</p>
+          <input value={groupName} onChange={e => setGroupName(e.target.value)} placeholder={t`Name the group`} maxLength={128} className="h-10 w-full rounded-xl bg-chip px-3 text-[16px] outline-none" />
+          <p className="mt-1.5 text-[12px] leading-[1.45] text-ink2">{limit?.canCreateGroups === false ? t`Bluesky doesn't let this account start groups yet.` : t`A Bluesky group isn't end-to-end encrypted. Everyone you add gets a request, and each person's own setting decides who may add them.`}</p>
         </div>
       )}
       {note && <p className="px-4 pb-3 text-[12.5px] text-ink2">{note}</p>}
@@ -511,12 +514,12 @@ function NewMessage({ onCancel, onStart, onStartGroup, onJoin }: { onCancel: () 
           return (
             <button type="button" key={p.id} aria-pressed={on} onClick={() => toggle(p)} className="flex w-full items-center gap-3 border-b border-hair px-5 py-3 text-left">
               <Avatar name={p.name ?? p.handle ?? ""} src={p.avatarUrl ?? undefined} size={42} />
-              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{p.name ?? p.handle}</span>{p.handle && <span className="block truncate font-mono text-[11px] text-ink2">{p.handle}{bskyOnly(p) ? " · Bluesky, not encrypted" : ""}</span>}</span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{p.name ?? p.handle}</span>{p.handle && <span className="block truncate font-mono text-[11px] text-ink2">{p.handle}{bskyOnly(p) ? t` · Bluesky, not encrypted` : ""}</span>}</span>
               <Icon name={on ? "check-circle" : "circle"} filled={on} size={18} className={on ? "text-accent" : "text-ink2"} />
             </button>
           );
         })}
-        {q.trim().length >= 2 && !results.length && <p className="px-5 py-8 text-center text-sm text-ink2">No people found.</p>}
+        {q.trim().length >= 2 && !results.length && <p className="px-5 py-8 text-center text-sm text-ink2"><Trans>No people found.</Trans></p>}
       </div>
     </Screen>
   );
@@ -525,11 +528,11 @@ function NewMessage({ onCancel, onStart, onStartGroup, onJoin }: { onCancel: () 
 function BlueskyRow({ c, title, self, avatar, onOpen }: { c: BlueskyConversation; title: string; self: string; avatar?: string; onOpen: () => void }) {
   const last = c.last;
   return (
-    <div role="button" tabIndex={0} aria-label={`Open Bluesky chat with ${title}`} onClick={onOpen} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") onOpen(); }} className="flex min-h-[68px] w-full cursor-pointer items-center gap-3 border-b border-hair px-3.5 py-2.5">
+    <div role="button" tabIndex={0} aria-label={t`Open Bluesky chat with ${title}`} onClick={onOpen} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") onOpen(); }} className="flex min-h-[68px] w-full cursor-pointer items-center gap-3 border-b border-hair px-3.5 py-2.5">
       <span className="relative shrink-0"><Avatar name={title} src={avatar} size={46} /></span>
       <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-2"><span className="truncate font-serif text-[16px] font-semibold tracking-[-0.01em]">{title}</span><span className="shrink-0 rounded-full bg-chip px-1.5 py-px font-mono text-[9.5px] text-ink2">{c.group ? "Bluesky group" : "Bluesky"} · not encrypted</span><time className="ml-auto shrink-0 font-mono text-[10.5px] text-ink2">{when(last?.at ?? "")}</time></span>
-        <span className="mt-0.5 flex items-center gap-2"><span className={`truncate text-[13px] ${c.unread ? "font-semibold text-ink" : "text-ink2"}`}>{last ? `${last.sender === self ? "You: " : ""}${last.deleted ? "Message deleted" : last.text}` : c.group ? `${c.group.memberCount} people` : "No messages yet"}</span>{c.unread > 0 && <span className="ml-auto grid h-[19px] min-w-[19px] shrink-0 place-items-center rounded-full bg-accent px-1.5 font-mono text-[10px] font-semibold text-white">{c.unread}</span>}</span>
+        <span className="flex items-baseline gap-2"><span className="truncate font-serif text-[16px] font-semibold tracking-[-0.01em]">{title}</span><span className="shrink-0 rounded-full bg-chip px-1.5 py-px font-mono text-[9.5px] text-ink2">{c.group ? t`Bluesky group · not encrypted` : t`Bluesky · not encrypted`}</span><time className="ml-auto shrink-0 font-mono text-[10.5px] text-ink2">{when(last?.at ?? "")}</time></span>
+        <span className="mt-0.5 flex items-center gap-2"><span className={`truncate text-[13px] ${c.unread ? "font-semibold text-ink" : "text-ink2"}`}>{last ? `${last.sender === self ? t`You: ` : ""}${last.deleted ? t`Message deleted` : last.text}` : c.group ? t`${c.group.memberCount} people` : t`No messages yet`}</span>{c.unread > 0 && <span className="ml-auto grid h-[19px] min-w-[19px] shrink-0 place-items-center rounded-full bg-accent px-1.5 font-mono text-[10px] font-semibold text-white">{c.unread}</span>}</span>
       </span>
     </div>
   );
@@ -607,7 +610,7 @@ function BlueskyThread({ conversation, self, title, members, onBack, onFirstSend
       }
       setDraft("");
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : "Couldn't send. Try again.");
+      setError(e instanceof Error && e.message ? e.message : t`Couldn't send. Try again.`);
     } finally {
       setSending(false);
     }
@@ -615,8 +618,8 @@ function BlueskyThread({ conversation, self, title, members, onBack, onFirstSend
 
   return (
     <Screen ownHeader>
-      <MessageHeader title={title} onBack={onBack} action={onInfo} actionIcon="info" actionLabel="Group info" />
-      <div className="mx-4 mt-3 flex items-start gap-2 rounded-[12px] bg-chip px-3 py-2.5 text-[12.5px] leading-[1.45] text-ink2"><Icon name="lock-key-open" size={14} className="mt-0.5 shrink-0" />{conversation.group ? "This is a Bluesky group chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages." : "This is a Bluesky chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages."}</div>
+      <MessageHeader title={title} onBack={onBack} action={onInfo} actionIcon="info" actionLabel={t`Group info`} />
+      <div className="mx-4 mt-3 flex items-start gap-2 rounded-[12px] bg-chip px-3 py-2.5 text-[12.5px] leading-[1.45] text-ink2"><Icon name="lock-key-open" size={14} className="mt-0.5 shrink-0" />{conversation.group ? t`This is a Bluesky group chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages.` : t`This is a Bluesky chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages.`}</div>
       <div className="flex min-h-[55vh] flex-col gap-3 px-4 py-5">
         {messages.length ? messages.map(m => {
           if (m.notice) return <p key={m.id} className="mx-auto max-w-[85%] text-center text-[11.5px] text-ink2">{m.text}</p>;
@@ -624,26 +627,26 @@ function BlueskyThread({ conversation, self, title, members, onBack, onFirstSend
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[82%] rounded-[20px] px-4 py-2.5 ${mine ? "rounded-br-md bg-accent text-white" : "rounded-bl-md bg-chip text-ink"}`}>
-                {conversation.group && !mine && <p className="mb-0.5 text-[11px] font-semibold text-ink2">{members.get(m.sender)?.name ?? "Someone"}</p>}
-                <p className={`whitespace-pre-wrap text-[14px] leading-relaxed ${m.deleted ? "italic opacity-70" : ""}`}>{m.deleted ? "Message deleted" : m.text}</p>
+                {conversation.group && !mine && <p className="mb-0.5 text-[11px] font-semibold text-ink2">{members.get(m.sender)?.name ?? t`Someone`}</p>}
+                <p className={`whitespace-pre-wrap text-[14px] leading-relaxed ${m.deleted ? "italic opacity-70" : ""}`}>{m.deleted ? t`Message deleted` : m.text}</p>
                 <time className={`mt-1 block text-right font-mono text-[9px] ${mine ? "text-white/70" : "text-ink2"}`}>{when(m.at)}</time>
               </div>
             </div>
           );
-        }) : <p className="m-auto text-center text-sm text-ink2">{id ? "No messages yet." : "Say hello. The chat starts when you send the first message."}</p>}
+        }) : <p className="m-auto text-center text-sm text-ink2">{id ? t`No messages yet.` : t`Say hello. The chat starts when you send the first message.`}</p>}
         <div ref={bottom} />
       </div>
       {request && (
         <div className="mx-4 mb-3 rounded-[14px] border border-rule bg-surface p-3.5 text-[13px]">
-          <p className="text-ink2">{conversation.group ? "You were added to this group. Accept to join it, or decline to leave it." : "This is a message request. They won't know you've seen it until you accept."}</p>
-          <div className="mt-3 flex gap-2"><button type="button" onClick={() => void acceptBlueskyRequest(id)} className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-bg">Accept</button><button type="button" onClick={() => void leaveBlueskyConversation(id).then(onBack)} className="rounded-full border border-rule px-4 py-2 text-xs font-semibold">Decline</button></div>
+          <p className="text-ink2">{conversation.group ? t`You were added to this group. Accept to join it, or decline to leave it.` : t`This is a message request. They won't know you've seen it until you accept.`}</p>
+          <div className="mt-3 flex gap-2"><button type="button" onClick={() => void acceptBlueskyRequest(id)} className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-bg">Accept</button><button type="button" onClick={() => void leaveBlueskyConversation(id).then(onBack)} className="rounded-full border border-rule px-4 py-2 text-xs font-semibold"><Trans>Decline</Trans></button></div>
         </div>
       )}
       {error && <p role="alert" className="mx-4 mb-2 text-[12.5px] text-danger">{error}</p>}
       {!request && (
         <form onSubmit={e => void send(e)} ref={bottomBar} className="sticky bottom-0 flex items-center gap-2 border-t border-rule bg-surface px-3 py-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
-          <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Bluesky message" maxLength={BLUESKY_MAX_TEXT} className="h-10 min-w-0 flex-1 rounded-full bg-chip px-4 text-[16px] outline-none" />
-          <button type="submit" disabled={!draft.trim() || sending} aria-label="Send" className="grid h-10 w-10 place-items-center rounded-full bg-accent text-white disabled:opacity-50"><Icon name="arrow-up" size={17} /></button>
+          <input value={draft} onChange={e => setDraft(e.target.value)} placeholder={t`Bluesky message`} maxLength={BLUESKY_MAX_TEXT} className="h-10 min-w-0 flex-1 rounded-full bg-chip px-4 text-[16px] outline-none" />
+          <button type="submit" disabled={!draft.trim() || sending} aria-label={t`Send`} className="grid h-10 w-10 place-items-center rounded-full bg-accent text-white disabled:opacity-50"><Icon name="arrow-up" size={17} /></button>
         </form>
       )}
     </Screen>

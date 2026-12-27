@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useState } from "react";
 import { fetchTagPage } from "../lib/api/feed";
 import { exploreLoads } from "../lib/api/exploreLoads";
@@ -78,8 +79,8 @@ export default function TagPosts({ tag, words = tag }: { tag: string; words?: st
     <>
       {posts.length > 0
         ? <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} onOpen={() => openPost(post)}/></div>)}</PostList></div>
-        : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? "No recent public posts about this were found." : "Finding posts on both networks…"}</Note>}</div>}
-      {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? "Loading…" : more.failed ? "Didn’t load. Try again" : "Show more"}</button></div>}
+        : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? t`No recent public posts about this were found.` : t`Finding posts on both networks…`}</Note>}</div>}
+      {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? t`Loading…` : more.failed ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </>
   );
 }

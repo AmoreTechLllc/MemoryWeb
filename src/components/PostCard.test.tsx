@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -25,7 +27,7 @@ afterEach(() => act(async () => root?.unmount()));
 async function draw(node: React.ReactNode) {
   const place = document.body.appendChild(document.createElement("div"));
   root = createRoot(place);
-  await act(async () => root!.render(node));
+  await act(async () => root!.render(<I18nProvider i18n={i18n}>{node}</I18nProvider>));
   return place;
 }
 

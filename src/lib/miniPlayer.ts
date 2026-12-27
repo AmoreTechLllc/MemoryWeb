@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useSyncExternalStore } from "react";
 import { f7 } from "framework7-react";
 import { retryDelay } from "./mediaRetry";
@@ -139,8 +140,8 @@ const start = (element: HTMLMediaElement) => void element.play().catch((error: u
 function fail() {
   const item = state.item;
   closeMiniPlayer();
-  if (item && offline()) toast("You’re offline. Try again once you’re connected.");
-  else if (item) toast(`This ${item.kind !== "audio" ? "video" : item.link ? "episode" : "audio"} can’t be played here.${item.link ? " Open its page instead." : ""}`);
+  if (item && offline()) toast(t`You’re offline. Try again once you’re connected.`);
+  else if (item) toast(cannotPlay(item));
 }
 
 function empty() {
@@ -151,6 +152,11 @@ function empty() {
   release?.();
   release = undefined;
   if (state.item && state.item.kind !== "youtube" && elements) releasePlayback(heard[state.item.kind]);
+}
+
+function cannotPlay({ kind, link }: MediaItem) {
+  if (kind !== "audio") return link ? t`This video can’t be played here. Open its page instead.` : t`This video can’t be played here.`;
+  return link ? t`This episode can’t be played here. Open its page instead.` : t`This audio can’t be played here.`;
 }
 
 /**
@@ -206,7 +212,7 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
           load(src, time);
         };
         set({ playing: false, loading: false, time });
-        toast("The connection was lost. Tap Play to go on.");
+        toast(t`The connection was lost. Tap Play to go on.`);
         return;
       }
       const wait = waiting = { goOn: waiting?.goOn ?? !element.paused };

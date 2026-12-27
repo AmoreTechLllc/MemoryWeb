@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { blursAuthor } from "../lib/moderationView";
 import { postPage } from "../lib/nav";
 import { useSettingEnabled } from "../lib/settings";
@@ -45,10 +46,10 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
       </div>
     )}
     {[...(item.audio ? [item.audio] : []), ...(item.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={from} className="mt-2.5" />)}
-    {item.slides && <MediaSlides slides={item.slides} from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
+    {item.slides && <MediaSlides slides={item.slides} from={{ title: t`Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
     {item.video && !item.slides && (
       <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">
-        <VideoPlayer key={item.video.src} video={item.video} contain from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} />
+        <VideoPlayer key={item.video.src} video={item.video} contain from={{ title: t`Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} />
         {!altAlways && <AltBadge alt={item.video.alt} badge="left-[11px] top-[10px]" />}
         {videoAlone && again}
       </div>

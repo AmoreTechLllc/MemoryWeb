@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAlertSettings, fetchStories, markStorySeen, saveAlertSettings } from "../../lib/api/alerts";
 import { ACTIVITY_CHANGED_EVENT } from "../../lib/api/activity";
@@ -64,7 +65,7 @@ export function useLiveStories(accountId: number | null, storiesOn: boolean) {
     ...mate,
     frames: mate.frames.flatMap((frame) => {
       const filter = notificationFilterOf(frame.text);
-      return !filter ? [{ ...frame, text: frame.shown ?? frame.text }] : filter.hide ? [] : [{ ...frame, replyTo: undefined, text: `Filtered: ${filter.title}` }];
+      return !filter ? [{ ...frame, text: frame.shown ?? frame.text }] : filter.hide ? [] : [{ ...frame, replyTo: undefined, text: t`Filtered: ${filter.title}` }];
     }),
   })).filter((mate) => mate.frames.length > 0) ?? null;
 

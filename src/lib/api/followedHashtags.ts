@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useSyncExternalStore } from "react";
 import { toast } from "../toast";
 import { apiRequest, MemoryApiRequestError } from "./client";
@@ -96,7 +97,7 @@ export function refreshFollowedHashtags() {
 function errorText(error: unknown, tag: string, follow: boolean) {
   // Memory says what is wrong, and where to put it right, for these.
   if (error instanceof MemoryApiRequestError && (error.code === "HASHTAGS_ACCESS_REQUIRED" || error.code === "INVALID_HASHTAG")) return error.message;
-  return `#${tag} couldn’t be ${follow ? "followed" : "unfollowed"}. Try again in a moment.`;
+  return follow ? t`#${tag} couldn’t be followed. Try again in a moment.` : t`#${tag} couldn’t be unfollowed. Try again in a moment.`;
 }
 
 /** Follows or unfollows a hashtag. Shows at once; changes are saved one after another. */
@@ -123,7 +124,7 @@ export function setHashtagFollowed(tag: string, follow: boolean): Promise<void> 
       settle({ saved, failed: false });
       // For You has other posts now.
       markFeedsStale();
-      if (follow) toast(`#${tag} is in your For You feed`);
+      if (follow) toast(t`#${tag} is in your For You feed`);
     } catch (error) {
       if (account !== askedFor) return;
       settle({});

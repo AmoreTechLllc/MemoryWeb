@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { clockTime, languageName, parseVtt } from "./webvtt";
+import { languageName } from "./i18n/postLanguage";
+import { clockTime, parseVtt } from "./webvtt";
 
 it("reads cues with names, settings and markup, and leaves out what is none", () => {
   expect(parseVtt("\uFEFFWEBVTT - Title\r\n\r\nNOTE a note\r\n\r\nSTYLE\r\n::cue { color: red }\r\n\r\nintro\r\n00:01.000 --> 00:02.500 line:0\r\n<v Ann>Fish &amp; <i>chips</i></v>\r\nplease\r\n\r\n1:00:00.000 --> 1:00:01.000\r\nLate\r\n\r\n00:03.000 --> 00:04.000\r\n")).toEqual([

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import type { MediaSlide } from "../lib/api/types";
 import { awaitedVideo } from "../lib/miniPlayer";
@@ -36,7 +37,7 @@ export default function MediaSlides({ slides, from, className, contain = false, 
   const current = slides[Math.min(shot, slides.length - 1)];
   const fit = contain ? "object-contain" : "object-cover";
   return (
-    <div role="group" aria-roledescription="carousel" aria-label={`${slides.length} files`} className={className}>
+    <div role="group" aria-roledescription={t`carousel`} aria-label={t`${slides.length} files`} className={className}>
       <div
         ref={track}
         onScroll={({ currentTarget }) => {
@@ -48,7 +49,7 @@ export default function MediaSlides({ slides, from, className, contain = false, 
         className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto"
       >
         {slides.map((slide, index) => (
-          <div key={index} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`} className="relative h-full w-full flex-none snap-center snap-always">
+          <div key={index} role="group" aria-roledescription={t`slide`} aria-label={t`${index + 1} of ${slides.length}`} className="relative h-full w-full flex-none snap-center snap-always">
             {Math.abs(index - shot) <= 1 && (slide.video
               ? <VideoPlayer key={slide.video.src} video={slide.video} contain={contain} from={from} />
               : slide.image.gif
