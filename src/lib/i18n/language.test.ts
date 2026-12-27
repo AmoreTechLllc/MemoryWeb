@@ -4,6 +4,8 @@ import { acceptLanguage, pickLanguage, supported } from "./language";
 import { named } from "./named";
 import { messages as es } from "../../locales/es.po";
 import { messages as fr } from "../../locales/fr.po";
+import { messages as pt } from "../../locales/pt.po";
+import { messages as ja } from "../../locales/ja.po";
 import { messages as en } from "../../locales/en.po";
 
 afterEach(() => {
@@ -15,12 +17,14 @@ describe("which language Paper uses", () => {
   it("takes the choice first, then the browser's languages, then English", () => {
     expect(pickLanguage("fr", ["es-MX"])).toBe("fr");
     expect(pickLanguage(null, ["de-DE", "es-MX", "fr"])).toBe("es");
-    expect(pickLanguage(null, ["de", "ja"])).toBe("en");
+    expect(pickLanguage(null, ["de", "ja-JP"])).toBe("ja");
+    expect(pickLanguage(null, ["de", "ko"])).toBe("en");
     expect(pickLanguage("xx", [])).toBe("en");
   });
 
   it("knows regional tags, and nothing it isn't written in", () => {
     expect(supported("ES-419")).toBe("es");
+    expect(supported("pt-PT")).toBe("pt");
     expect(supported("est")).toBeNull();
     expect(supported("")).toBeNull();
     expect(supported(null)).toBeNull();
@@ -60,6 +64,8 @@ function parts(message: unknown): string[] {
 describe.each([
   ["es", es],
   ["fr", fr],
+  ["pt", pt],
+  ["ja", ja],
 ])("the %s texts", (_, translated) => {
   it("fill in the same values and markup as the English", () => {
     const wrong = Object.keys(en).filter((id) => translated[id] && parts(en[id]).join() !== parts(translated[id]).join());

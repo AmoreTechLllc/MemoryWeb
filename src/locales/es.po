@@ -6895,6 +6895,10 @@ msgstr "Esta foto puede mostrar"
 msgid "This picture couldn’t be loaded"
 msgstr "No se pudo cargar esta imagen"
 
+#: src/components/PostCard.tsx
+msgid "This post couldn’t be shown."
+msgstr "No se pudo mostrar esta publicación."
+
 #: src/features/feed/ThreadPage.tsx
 msgid "This post isn't available"
 msgstr "Esta publicación no está disponible"

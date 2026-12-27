@@ -64,7 +64,7 @@ type Props = {
 /** A post in a list. One that can't be drawn says so in its place, and the rest of the list stays. */
 export default function PostCard(props: Props) {
   return (
-    <Contained fallback={<p role="status" className="px-5 py-4 text-[13px] text-ink2">This post couldn’t be shown.</p>}>
+    <Contained fallback={<p role="status" className="px-5 py-4 text-[13px] text-ink2"><Trans>This post couldn’t be shown.</Trans></p>}>
       <Card {...props} />
     </Contained>
   );

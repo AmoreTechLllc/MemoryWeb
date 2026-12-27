@@ -27,7 +27,7 @@ type Props = {
  * covered or locked video isn't fetched, and covering it again stops it. A GIF loops without sound, and a tap stops it.
  */
 export default function VideoPlayer(props: Props) {
-  const fallback = <p role="status" className={`flex h-full w-full items-center justify-center bg-[#100f0d] px-6 text-center text-[14px] text-white ${props.className ?? ""}`}>This {props.video.loop ? "GIF" : "video"} couldn’t be played.</p>;
+  const fallback = <p role="status" className={`flex h-full w-full items-center justify-center bg-[#100f0d] px-6 text-center text-[14px] text-white ${props.className ?? ""}`}>{props.video.loop ? t`This GIF couldn’t be played.` : t`This video couldn’t be played.`}</p>;
   return <Contained fallback={fallback}><Player {...props} /></Contained>;
 }
 
