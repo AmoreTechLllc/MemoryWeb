@@ -4,6 +4,7 @@ import { subscribeToSession } from "./session";
 import type { Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
+import { knownFrom, replyToOf, shownWords, type RawReplyTo } from "../replyContext";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
 
 // The Memory API's unified feed (GET /v1/at/feed) and thread (GET /v1/at/thread), mapped to Paper's Post.
@@ -339,6 +340,10 @@ function quotedOf(item: Raw): QuotedPostRef | undefined {
   return { uri, post };
 }
 
+/** The author of the post above, as shown. */
+export const answeredBy = (above: RawReplyTo): Author =>
+  authorOf({ authorName: above.authorName, authorWebId: above.authorId, authorHandle: above.authorHandle }, above.authorId.startsWith("did:") ? "atproto" : "activitypub");
+
 /** One API feed or thread item as a Paper Post, or null when it has no address to open it by. */
 export function toPost(input: unknown): Post | null {
   const item = record(input);
@@ -383,6 +388,8 @@ export function toPost(input: unknown): Post | null {
   const likes = count(item.likeCount);
   const reposts = Math.max(count(item.repostCount), count(group?.count));
   const isReply = Boolean(str(item.replyParentUri));
+  const above = isReply ? replyToOf(item.replyTo) : null;
+  const answered = above && answeredBy(above);
 
   return {
     id: uri,
@@ -411,6 +418,8 @@ export function toPost(input: unknown): Post | null {
       uri,
       source,
       parentUri: str(item.replyParentUri) || undefined,
+      replyTo: answered ? { name: answered.name, id: answered.id } : undefined,
+      shown: html && above && answered ? shownWords(html, knownFrom(above, answered.handle)) : undefined,
       createdAt: str(item.createdAt) || undefined,
       html,
       textLinks,
@@ -633,7 +642,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         labels: fetchedRoot.labels ?? cached.labels,
         authorModeration: fetchedRoot.authorModeration ?? cached.authorModeration,
         authorLabels: fetchedRoot.authorLabels ?? cached.authorLabels,
-        live: cached.live && { ...cached.live, html: fetchedRoot.live?.html, textLinks: fetchedRoot.live?.textLinks },
+        live: cached.live && { ...cached.live, html: fetchedRoot.live?.html, textLinks: fetchedRoot.live?.textLinks, parentUri: fetchedRoot.live?.parentUri, replyTo: fetchedRoot.live?.replyTo, shown: fetchedRoot.live?.shown },
       }
     : cached ?? fetchedRoot;
   const postsIn = (items: unknown) => (Array.isArray(items) ? items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri) : []);

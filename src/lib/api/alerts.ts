@@ -1,6 +1,8 @@
 import { apiRequest } from "./client";
 import type { ActivityPerson } from "./activity";
+import { answeredBy } from "./feed";
 import type { Mate } from "./types";
+import { foldedNames, placeReplyTo } from "../replyContext";
 
 /**
  * Account alerts (the bell) and Stories, kept by the account's Pod through Memory. The bell asks for new posts
@@ -15,7 +17,7 @@ type StoryPerson = {
   subject: string;
   person: ActivityPerson;
   unseen: boolean;
-  items: { id: string; statusUri: string | null; text: string | null; warning: string | null; createdAt: string; unseen: boolean }[];
+  items: { id: string; statusUri: string | null; text: string | null; place?: unknown; warning: string | null; createdAt: string; unseen: boolean }[];
 };
 
 export async function fetchAlerts(): Promise<AlertEntry[]> {
@@ -59,13 +61,18 @@ export async function fetchStories(): Promise<Mate[]> {
     handle: entry.person.handle ?? "",
     avatar: entry.person.avatarUrl ?? undefined,
     fresh: entry.unseen,
-    frames: [...entry.items].reverse().map((item) => ({
-      kind: "text" as const,
-      when: whenOf(item.createdAt),
-      text: item.warning ? `Filtered: ${item.warning}` : item.text ?? "",
-      uri: item.statusUri ?? undefined,
-      liveId: item.id,
-    })),
+    frames: [...entry.items].reverse().map((item) => {
+      const above = item.warning ? null : placeReplyTo(item.place);
+      return {
+        kind: "text" as const,
+        when: whenOf(item.createdAt),
+        text: item.warning ? `Filtered: ${item.warning}` : item.text ?? "",
+        shown: above && item.text ? foldedNames(item.text, item.place) : undefined,
+        replyTo: above ? answeredBy(above).name : undefined,
+        uri: item.statusUri ?? undefined,
+        liveId: item.id,
+      };
+    }),
   }));
 }
 
