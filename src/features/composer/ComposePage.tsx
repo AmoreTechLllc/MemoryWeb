@@ -418,8 +418,14 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       }
     }, 250);
   };
+  /** A post that is full has no place for a voice note beside its files; one that has a note may change it. */
+  const noRoomForVoice = () => {
+    if (voiceClip || media.length < ATTACHMENT_LIMIT) return false;
+    setRecordingError(`A post can carry up to ${ATTACHMENT_LIMIT} files. Remove one to add a voice note.`);
+    return true;
+  };
   const handleVoiceFile = (file: File | undefined) => {
-    if (!file) return;
+    if (!file || noRoomForVoice()) return;
     if (voiceUrlRef.current) URL.revokeObjectURL(voiceUrlRef.current);
     const url = URL.createObjectURL(file);
     voiceUrlRef.current = url;
@@ -454,6 +460,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     }
 
     setRecordingError("");
+    if (noRoomForVoice()) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setRecordingError("Opening your device recorder because live microphone access is unavailable here.");
       voiceFileInput.current?.click();
@@ -556,7 +563,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       showToast("Media can’t be added to a post that is already out");
       return;
     }
-    const { taken, problem } = takeFiles(Array.from(files), [...media.map((item) => item.kind), ...(voiceClip ? ["audio" as const] : [])]);
+    const { taken, problem } = takeFiles(Array.from(files), [...media.map((item) => item.kind), ...(voiceClip || recordingVoice ? ["audio" as const] : [])]);
     if (problem) showToast(problem);
     const additions = taken.map(({ file, kind }) => ({ url: URL.createObjectURL(file), name: file.name, alt: "", file, kind }));
     if (additions.length) setMedia((current) => [...current, ...additions]);
@@ -566,7 +573,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       showToast("Media can’t be added to a post that is already out");
       return;
     }
-    if (media.length + (voiceClip ? 1 : 0) >= ATTACHMENT_LIMIT) {
+    if (media.length + (voiceClip || recordingVoice ? 1 : 0) >= ATTACHMENT_LIMIT) {
       showToast(`A post can carry up to ${ATTACHMENT_LIMIT} files`);
       return;
     }

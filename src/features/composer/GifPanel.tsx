@@ -82,7 +82,9 @@ export function GifPanel({ onPick, onChooseFile, onClose }: { onPick: (gif: Klip
       >
         {gifs.map((gif) => (
           <button key={gif.slug} type="button" onClick={() => onPick(gif, query)} aria-label={`Add GIF: ${gif.title || "no description"}`} className="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-chip">
-            <img src={moves ? gif.preview : gif.still ?? gif.preview} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover"/>
+            {moves || gif.still
+              ? <img src={moves ? gif.preview : gif.still} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="h-full w-full object-cover"/>
+              : <span className="grid h-full place-content-center justify-items-center gap-1 px-2 text-center text-[11px] text-ink2"><Icon name="gif" size={20}/><span className="line-clamp-2">{gif.title || "GIF"}</span></span>}
           </button>
         ))}
         {(loading || problem || gifs.length === 0) && <div role="status" className="col-span-2 flex flex-col items-center gap-2 py-6 text-center text-xs text-ink2">
