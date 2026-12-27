@@ -46,7 +46,8 @@ export function previewCardOf(url: string, answer: unknown): LinkCard | null {
   if (!answer || typeof answer !== "object") return null;
   const raw = answer as Record<string, unknown>;
   const title = words(raw.title, 300);
-  const domain = new URL(url).hostname.replace(/^www\./, "");
+  const page = isHttpUrl(raw.url) && raw.url !== url ? raw.url : undefined;
+  const domain = new URL(page ?? url).hostname.replace(/^www\./, "");
   const authors = pageAuthorsOf(raw.authors);
   const image = isHttpUrl(raw.image) && raw.image.startsWith("https:") ? raw.image : undefined;
   if (!title || (!image && !authors && title.replace(/^www\./, "") === domain)) return null;
@@ -58,7 +59,7 @@ export function previewCardOf(url: string, answer: unknown): LinkCard | null {
     image,
     authorName: words(raw.authorName, 120) || undefined,
     authors,
-    page: isHttpUrl(raw.url) && raw.url !== url ? raw.url : undefined,
+    page,
     player: playerOf(raw.player),
   };
 }
