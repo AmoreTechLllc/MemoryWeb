@@ -11,6 +11,7 @@ import PostText from "../../components/PostText";
 import Screen from "../../components/Screen";
 import { go, goBack, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
+import { bioText } from "../../lib/textLinks";
 import { useSettingEnabled } from "../../lib/settings";
 import { useSignedInUserId } from "../../lib/api/session";
 import { MemoryApiRequestError } from "../../lib/api/client";
@@ -451,7 +452,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         {bellOn && profile.following && (
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-accent"><Icon name="bell" size={14} filled />Alerts on for {first}</p>
         )}
-        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText text={profile.bio}/></p>}
+        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText {...bioText(profile)}/></p>}
         {counts.length > 0 && (
           <div className="mt-[14px] flex gap-[22px]">
             {counts.map((item) => (
