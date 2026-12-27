@@ -1,9 +1,10 @@
-import { f7 } from "framework7-react";
 import Icon from "./ui/Icon";
 import { useBarsHidden } from "../lib/barScroll";
+import { go } from "../lib/nav";
 import type { Platform } from "../lib/platform";
 import { useSideRail } from "../lib/sideRail";
 
+/** New post, on Home and on your own profile. The composer opens on top of the page it was opened from, and goes back to it. */
 export default function ComposeFab({ platform }: { platform: Platform }) {
   const ios = platform === "ios";
   const hidden = useBarsHidden();
@@ -20,7 +21,7 @@ export default function ComposeFab({ platform }: { platform: Platform }) {
   return (
     <div className="app-compose-fab-anchor pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto h-0 max-w-[480px]">
       <button
-        onClick={() => f7.views.main.router.navigate("/compose/")}
+        onClick={() => go("/compose/")}
         aria-label="New post"
         tabIndex={hidden ? -1 : 0}
         className={`absolute grid place-items-center text-[#fffefb] transition-[transform,opacity] duration-[400ms] active:scale-95 ${look} ${

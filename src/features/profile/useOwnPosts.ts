@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { fetchAccountCollections, type ProfileCollectionItem, type ProfileCollectionKind } from "../../lib/api/accounts";
-import { fetchAuthorPage, FEEDS_STALE_EVENT } from "../../lib/api/feed";
+import { fetchAuthorPage, FEEDS_STALE_EVENT, type FeedPage } from "../../lib/api/feed";
+import { loadKept, peekKept } from "../../lib/api/kept";
+import { LOOK_AGAIN_MS, LOOKS_AGAIN, profileLoads } from "../../lib/api/profileLoads";
 import { readApiSession } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
+import { takeOver } from "../../lib/quietInsert";
 
 type Session = ReturnType<typeof readApiSession>;
 const KEY = (session: Session) => (session ? `${session.user.webId}|${session.user.atprotoDid ?? ""}` : null);
@@ -14,7 +17,11 @@ export function useOwnPosts(session: Session) {
   const key = KEY(session);
   const uri = session?.user.webId ?? null;
   const did = session?.user.atprotoDid ?? null;
-  const [rows, setRows] = useState<Rows<Post> | null>(null);
+  // Opened again soon after, the page has its posts from the start.
+  const [rows, setRows] = useState<Rows<Post> | null>(() => {
+    const kept = key ? peekKept<FeedPage>(profileLoads.posts({ uri, did }).key)?.value : null;
+    return key && kept ? { key, items: kept.posts, cursor: kept.nextCursor, loading: false, failed: false } : null;
+  });
   const [round, setRound] = useState(0);
   // Posted or deleted meanwhile: read again.
   useEffect(() => {
@@ -24,11 +31,22 @@ export function useOwnPosts(session: Session) {
   }, []);
   useEffect(() => {
     if (!key) return;
-    const controller = new AbortController();
-    fetchAuthorPage({ uri, did }, "start", controller.signal)
-      .then((page) => setRows({ key, items: page.posts, cursor: page.nextCursor, loading: false, failed: false }))
-      .catch(() => { if (!controller.signal.aborted) setRows((now) => (now?.key === key ? now : { key, items: [], cursor: null, loading: false, failed: true })); });
-    return () => controller.abort();
+    let left = false;
+    let timer = 0;
+    const { key: kept, load } = profileLoads.posts({ uri, did });
+    const read = (looks: number) => {
+      loadKept(kept, load)
+        .then((page) => {
+          if (left) return;
+          setRows((now) => (looks && now?.key === key
+            ? { ...now, items: takeOver(now.items, page.posts) }
+            : { key, items: page.posts, cursor: page.nextCursor, loading: false, failed: false }));
+          if (page.arriving && looks < LOOKS_AGAIN) timer = window.setTimeout(() => read(looks + 1), LOOK_AGAIN_MS * (looks + 1));
+        })
+        .catch(() => { if (!left) setRows((now) => (now?.key === key ? now : { key, items: [], cursor: null, loading: false, failed: true })); });
+    };
+    read(0);
+    return () => { left = true; window.clearTimeout(timer); };
   }, [key, uri, did, round]);
   const shown = rows?.key === key ? rows : null;
   const more = () => {

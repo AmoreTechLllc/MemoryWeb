@@ -1,6 +1,7 @@
 import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import ComposeFab from "../../components/ComposeFab";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
@@ -224,7 +225,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const visiblePulseRows = pulseLayout === "card" && pulseRows.length > 0 ? [pulseRows[pulseSlide % pulseRows.length]] : pulseRows;
 
   return (
-    <Screen onReachEnd={() => { if (collectionTab) collection.more(); else if (activeTab !== "Bookmarks") own.more(); }} ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]">
+    <Screen onReachEnd={() => { if (collectionTab) collection.more(); else if (activeTab !== "Bookmarks") own.more(); }} ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]" fab={<ComposeFab platform={ios ? "ios" : "android"} />}>
       {openedFromActivity && createPortal(
         <div className="app-main-pane-anchor pointer-events-none fixed inset-x-0 top-0 z-[9999] mx-auto h-0 max-w-[480px]">
           <button type="button" aria-label="Close notification" onClick={() => goBack("/activity/")} className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"><Icon name="x" size={14} /></button>
