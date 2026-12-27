@@ -74,7 +74,7 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
   const title = from?.title ?? "";
   const by = from?.by;
   const page = from?.page;
-  const item = useMemo(() => ({ kind: "video" as const, src: video.src, image: video.poster, title: title || video.alt || "Video", by, page, loop: isClip, clip: isClip }), [video, title, by, page, isClip]);
+  const item = useMemo(() => ({ kind: "video" as const, src: video.src, image: video.poster, captions: video.captions, title: title || video.alt || "Video", by, page, loop: isClip, clip: isClip }), [video, title, by, page, isClip]);
 
   // Moved out: this place gives its copy up, and starts nothing by itself.
   const [wasAway, setWasAway] = useState(away);

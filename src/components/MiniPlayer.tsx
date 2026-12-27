@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import MediaScrubber from "./MediaScrubber";
+import MiniCaptions from "./MiniCaptions";
 import Icon from "./ui/Icon";
 import { useArea, useFloating, useGrip, useSize } from "./useFloating";
 import { BACK, clock, closeMiniPlayer, forwardFor, miniPlayerVideo, muteMiniPlayer, nextRate, openFromMiniPlayer, skipMiniPlayer, toggleMiniPlayer, useMiniPlayer, youtubeOnPage, type MediaItem } from "../lib/miniPlayer";
@@ -114,7 +115,7 @@ function VideoWindow({ item }: { item: MediaItem }) {
     <div
       ref={box} role="region" tabIndex={0} aria-label={`Mini player: ${item.title}`} data-corner={corner} {...dragging}
       onKeyDown={keys} onClickCapture={(event) => { if ((event.target as Element).closest("button, input")) stir(); }} onFocus={(event) => { if (event.target.matches(":focus-visible")) stir(); }} onPointerEnter={(event) => { if (event.pointerType === "mouse") stir(); }}
-      style={{ width, height, "--mini-height": `${height}px` } as React.CSSProperties}
+      style={{ width, height, "--mini-height": `${height}px`, "--mini-words": `${Math.round(Math.min(20, Math.max(12, width / 26)))}px` } as React.CSSProperties}
       className={`${BOX} cursor-grab touch-none rounded-2xl border border-white/15 bg-[#0c0b09] shadow-[0_14px_34px_rgba(12,11,9,.44)] active:cursor-grabbing`}
     >
       <div ref={putVideo} className="absolute inset-0">
@@ -137,6 +138,7 @@ function VideoWindow({ item }: { item: MediaItem }) {
         </div>}
         {skips && <MediaScrubber className="absolute inset-x-0 bottom-0"/>}
       </div>
+      <MiniCaptions key={item.src} item={item} muted={player.muted} className={skips && visible ? "bottom-[54px]" : "bottom-2"}/>
       {player.loading && <span role="status" aria-label="Loading" className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white motion-reduce:animate-none"/>}
       {!(skips && visible) && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-white/20"><div className="h-full bg-accent" style={{ width: `${done}%` }}/></div>}
     </div>

@@ -3,6 +3,7 @@ import { f7 } from "framework7-react";
 import { retryDelay } from "./mediaRetry";
 import { go } from "./nav";
 import { toast } from "./toast";
+import type { MediaCaptions } from "./api/types";
 import { attachVideo, claimPlayback, releasePlayback, type Heard } from "./videoSource";
 import { connectYouTube, type YouTubeRemote } from "./youtube";
 
@@ -20,6 +21,8 @@ export type MediaItem = {
   /** A video's still, or an episode's artwork. */
   image?: string;
   loop?: boolean;
+  /** Those that came with its post; a stream brings its own. */
+  captions?: MediaCaptions[];
   /** Where "Back to post" leads in the app... */
   page?: string;
   /** ...or on the web. */
