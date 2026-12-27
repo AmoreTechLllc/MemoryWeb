@@ -200,6 +200,11 @@ msgstr "{0}さんはまだ暗号化メッセージを受信できません。サ
 msgid "{0} files"
 msgstr "ファイル{0}件"
 
+#. placeholder {0}: service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "{0} first, and this device when that fails"
+msgstr "まず{0}、うまくいかないときはこのデバイス"
+
 #. placeholder {0}: request.name.split(" ")[0]
 #: src/features/activity/RequestsPage.tsx
 msgid "{0} follows you now"
@@ -223,6 +228,11 @@ msgstr "{0}時間{1}分"
 msgid "{0} is your friend now"
 msgstr "{0}さんと友達になりました"
 
+#. placeholder {0}: clock(player.duration - player.time)
+#: src/components/MiniPlayer.tsx
+msgid "{0} left"
+msgstr "残り{0}"
+
 #. placeholder {0}: list.members.length
 #: src/features/more/MorePages.tsx
 msgid "{0} members"
@@ -244,6 +254,13 @@ msgstr "{0}分"
 #: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{1}件中{0}件目"
+
+#. placeholder {0}: clock(time)
+#. placeholder {1}: clock(duration)
+#: src/components/MediaScrubber.tsx
+msgctxt "time played"
+msgid "{0} of {1}"
+msgstr "{1}中{0}"
 
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
@@ -801,6 +818,10 @@ msgstr "ヘッダーを追加"
 msgid "Add a labeler"
 msgstr "ラベラーを追加"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Add a language"
+msgstr "言語を追加"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Add a private note about this account"
 msgstr "このアカウントに非公開メモを追加"
@@ -903,6 +924,10 @@ msgstr "あなたを{0}に追加しました。{1}人のBlueskyグループで�
 #: src/features/profile/LinkFields.tsx
 msgid "Address of link {0}"
 msgstr "リンク{0}のアドレス"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Address of the LibreTranslate server"
+msgstr "LibreTranslateサーバーのアドレス"
 
 #: src/features/more/MorePages.tsx
 msgid "Adds an Activity tab to your profile"
@@ -1197,6 +1222,10 @@ msgstr "著者クレジット。"
 msgid "Auto-save is off in Composer settings, so leaving without saving loses this post."
 msgstr "作成画面の設定で自動保存がオフのため、保存せずに離れるとこの投稿は失われます。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Automatic"
+msgstr "自動"
+
 #: src/features/more/MorePages.tsx
 msgid "Autoplay video"
 msgstr "動画を自動再生"
@@ -1216,9 +1245,18 @@ msgstr "動画を自動再生"
 msgid "Back"
 msgstr "戻る"
 
+#. placeholder {0}: Math.abs(seconds)
+#: src/components/MiniPlayer.tsx
+msgid "Back {0} seconds"
+msgstr "{0}秒戻る"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Back to camera"
 msgstr "カメラに戻る"
+
+#: src/components/MiniPlayer.tsx
+msgid "Back to Clips"
+msgstr "クリップに戻る"
 
 #: src/features/more/MorePages.tsx
 msgid "Back to connections"
@@ -1231,6 +1269,10 @@ msgstr "フィードに戻る"
 #: src/features/more/PodModerationLists.tsx
 msgid "Back to lists"
 msgstr "リストに戻る"
+
+#: src/components/MiniPlayer.tsx
+msgid "Back to post"
+msgstr "投稿に戻る"
 
 #. placeholder {0}: day(check.checkedAt)
 #: src/components/ProfileLinks.tsx
@@ -1660,9 +1702,14 @@ msgstr "受信トレイを確認してください"
 msgid "Checking this device"
 msgstr "このデバイスを確認しています"
 
+#: src/features/more/TranslationSettings.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Checking…"
 msgstr "確認中…"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Choose"
+msgstr "選ぶ"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Choose a warning type, then describe what the reader should know."
@@ -1729,19 +1776,17 @@ msgstr "検索をクリア"
 msgid "Climate"
 msgstr "気候"
 
+#. placeholder {0}: clip.name
+#. placeholder {0}: post.author.name
+#: src/features/clips/ClipsPage.tsx
+#: src/features/clips/LiveClips.tsx
+msgid "Clip by {0}"
+msgstr "{0}さんのクリップ"
+
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
 msgid "Clip link copied"
 msgstr "クリップのリンクをコピーしました"
-
-#: src/features/clips/ClipsPage.tsx
-msgid "Clip preview unavailable"
-msgstr "クリップのプレビューは利用できません"
-
-#. placeholder {0}: clip.caption
-#: src/features/clips/ClipsPage.tsx
-msgid "Clip preview unavailable: {0}"
-msgstr "クリップのプレビューは利用できません: {0}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Clip ready to post"
@@ -1796,6 +1841,10 @@ msgstr "通知を閉じる"
 msgid "Close panel"
 msgstr "パネルを閉じる"
 
+#: src/components/MiniPlayer.tsx
+msgid "Close player"
+msgstr "プレーヤーを閉じる"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "Close post"
 msgstr "投稿を閉じる"
@@ -1807,6 +1856,10 @@ msgstr "投稿の設定を閉じる"
 #: src/features/feed/StoryViewer.tsx
 msgid "Close story"
 msgstr "ストーリーを閉じる"
+
+#: src/components/MiniPlayer.tsx
+msgid "Close video"
+msgstr "動画を閉じる"
 
 #: src/features/more/MorePages.tsx
 msgid "closest to Fakt Pro"
@@ -2491,6 +2544,10 @@ msgstr "フォローしたフィードがここに表示されます。"
 msgid "Feeds."
 msgstr "フィード。"
 
+#: src/components/MiniPlayer.tsx
+msgid "Fewer controls"
+msgstr "操作ボタンを減らす"
+
 #: src/features/more/MorePages.tsx
 msgid "Files"
 msgstr "ファイル"
@@ -2724,6 +2781,10 @@ msgstr "フォロー中、ハッシュタグ、リレーをまとめて表示"
 msgid "Following…"
 msgstr "フォロー中…"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Follows Paper’s language until you pick another"
+msgstr "別の言語を選ぶまではPaperの言語に合わせます"
+
 #: src/lib/i18n/interests.ts
 msgid "Food"
 msgstr "フード"
@@ -2755,6 +2816,10 @@ msgstr "興味に合わせて"
 msgid "Format"
 msgstr "書式"
 
+#: src/components/MiniPlayer.tsx
+msgid "Forward {seconds} seconds"
+msgstr "{seconds}秒進む"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Frequently used"
 msgstr "よく使うもの"
@@ -2764,6 +2829,10 @@ msgstr "よく使うもの"
 #: src/lib/i18n/named.ts
 msgid "Friends"
 msgstr "友達"
+
+#: src/components/PostBody.tsx
+msgid "From"
+msgstr "原文"
 
 #. placeholder {0}: post.author.name
 #. placeholder {1}: post.when
@@ -2801,6 +2870,10 @@ msgstr "あなたの投稿から:"
 msgid "Gaming"
 msgstr "ゲーム"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Get a {name} key"
+msgstr "{name}のキーを取得"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Get started"
 msgstr "はじめる"
@@ -2808,6 +2881,10 @@ msgstr "はじめる"
 #: src/features/more/NotificationSettings.tsx
 msgid "Get them on this device for what you pick below."
 msgstr "下で選んだ通知をこのデバイスで受け取ります。"
+
+#: src/components/PostBody.tsx
+msgid "Getting {name} for this device · {percent}%"
+msgstr "このデバイスに{name}をダウンロード中 · {percent}%"
 
 #: src/components/VideoPlayer.tsx
 msgid "Getting this GIF…"
@@ -2941,6 +3018,7 @@ msgid "Hidden words"
 msgstr "隠した言葉"
 
 #: src/components/ContentLabels.tsx
+#: src/components/PostBody.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Hide"
 msgstr "非表示"
@@ -3063,6 +3141,14 @@ msgstr "OPMLを読み込む…"
 msgid "In timeline"
 msgstr "タイムライン内"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "In use, and kept encrypted on your Pod"
+msgstr "使用中。Podに暗号化して保管されています"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "In use. This is a key for DeepL’s free plan: DeepL may keep what you translate."
+msgstr "使用中。DeepLの無料プランのキーです。翻訳した内容をDeepLが保存することがあります。"
+
 #: src/features/more/MorePages.tsx
 msgid "Included in LivePulse"
 msgstr "LivePulseに含める"
@@ -3140,10 +3226,6 @@ msgstr "{0}に参加"
 msgid "Keep an Activity tab"
 msgstr "「アクティビティ」タブを表示する"
 
-#: src/features/more/MorePages.tsx
-msgid "Keep clips playing"
-msgstr "クリップの再生を続ける"
-
 #: src/features/composer/ComposePage.tsx
 msgid "Keep editing"
 msgstr "編集を続ける"
@@ -3159,6 +3241,10 @@ msgstr "既読の投稿をフィードに残す"
 #: src/features/composer/ComposePage.tsx
 msgid "Keep unsent posts"
 msgstr "未送信の投稿を保存する"
+
+#: src/features/more/MorePages.tsx
+msgid "Keep videos playing"
+msgstr "動画の再生を続ける"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Keep writing"
@@ -3176,6 +3262,18 @@ msgstr "Podに保存され、Paperでのみ有効です。ほかのアプリで�
 #: src/features/more/PodModerationLists.tsx
 msgid "Kept in your Pod and works in Paper only. In other apps, people on it can still see and reply to your public posts."
 msgstr "Podに保存され、Paperでのみ有効です。ほかのアプリでは、リストの人が公開投稿を見て返信できます。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key"
+msgstr "キー"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key for {name}"
+msgstr "{name}のキー"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key, if the server asks for one"
+msgstr "キー（サーバーが求める場合）"
 
 #: src/features/composer/ComposePage.tsx
 #: src/features/composer/GifPanel.tsx
@@ -3253,6 +3351,10 @@ msgstr "字幕の言語"
 msgid "Language of this post"
 msgstr "この投稿の言語"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Languages you read"
+msgstr "読める言語"
+
 #: src/features/more/MorePages.tsx
 msgid "Latest"
 msgstr "最新"
@@ -3279,8 +3381,8 @@ msgid "Leave without saving?"
 msgstr "保存せずに離れますか？"
 
 #: src/features/more/MorePages.tsx
-msgid "Leaving Clips while a video is playing moves it into the floating player instead of stopping it. Drag it anywhere."
-msgstr "動画の再生中にクリップを離れると、停止せずフローティングプレーヤーに移ります。好きな場所にドラッグできます。"
+msgid "Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere."
+msgstr "クリップや音声を聞いている動画から離れると、停止せずフローティングプレーヤーに移ります。好きな場所にドラッグできます。"
 
 #: src/lib/i18n/interests.ts
 msgid "Leisure & Travel"
@@ -3484,6 +3586,10 @@ msgstr "さらに読み込む"
 msgid "Load older replies"
 msgstr "以前の返信を読み込む"
 
+#: src/components/MiniPlayer.tsx
+msgid "Loading"
+msgstr "読み込み中"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading account profile…"
 msgstr "アカウントのプロフィールを読み込み中…"
@@ -3560,6 +3666,7 @@ msgstr "フィードを読み込み中…"
 msgid "Loading your packs…"
 msgstr "パックを読み込み中…"
 
+#: src/components/MiniPlayer.tsx
 #: src/components/TagPosts.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3814,6 +3921,11 @@ msgstr "マイクへのアクセスがブロックされました。スマート
 msgid "Mine"
 msgstr "自分"
 
+#. placeholder {0}: item.title
+#: src/components/MiniPlayer.tsx
+msgid "Mini player: {0}"
+msgstr "ミニプレーヤー: {0}"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Missing alt text"
 msgstr "代替テキストなし"
@@ -3896,6 +4008,12 @@ msgstr "音楽"
 msgid "Mute"
 msgstr "ミュート"
 
+#. Turn the sound off
+#: src/components/MiniPlayer.tsx
+msgctxt "sound"
+msgid "Mute"
+msgstr "消音"
+
 #. placeholder {0}: post.author.name
 #: src/components/PostMenu.tsx
 msgid "Mute {0}"
@@ -3970,6 +4088,10 @@ msgstr "成人向けコンテンツをオンにする必要があります"
 #: src/features/profile/PersonPage.tsx
 msgid "Neither of you will see the other’s posts in Paper."
 msgstr "Paperではお互いの投稿が表示されなくなります。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Neither this browser nor your Pod can translate yet. Your own key, below, turns it on."
+msgstr "このブラウザーもPodもまだ翻訳できません。下でご自身のキーを設定すると使えるようになります。"
 
 #: src/lib/i18n/named.ts
 msgid "Never"
@@ -4365,6 +4487,14 @@ msgstr "保存したものはまだありません"
 msgid "Nothing yet"
 msgstr "まだありません"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Nothing you read leaves it. Each language downloads once."
+msgstr "読んだ内容がデバイスの外に出ることはありません。各言語のダウンロードは一度だけです。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Nothing you read leaves it. Each language downloads once. Paper asks before it uses anything else."
+msgstr "読んだ内容がデバイスの外に出ることはありません。各言語のダウンロードは一度だけです。ほかのサービスを使う前にはPaperが確認します。"
+
 #: src/components/TopBar.tsx
 #: src/features/feed/HeroCarousel.tsx
 #: src/features/more/MorePages.tsx
@@ -4452,6 +4582,10 @@ msgstr "iPhoneとiPadでは、先にPaperをホーム画面に追加し、そこ
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
 msgstr "Fediverseでは、相手のサーバーに通知されます。"
+
+#: src/components/PostBody.tsx
+msgid "On this device"
+msgstr "このデバイスで翻訳"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "On, “cat” won’t catch “category”. Matching ignores case and accents."
@@ -4565,6 +4699,10 @@ msgstr "{0}とのチャットを開く"
 #: src/features/profile/PersonPage.tsx
 msgid "Open hidden post by {0}"
 msgstr "{0}さんの非表示の投稿を開く"
+
+#: src/components/MiniPlayer.tsx
+msgid "Open its page"
+msgstr "ページを開く"
 
 #: src/features/more/MorePages.tsx
 msgid "Open links in the Reader"
@@ -4686,6 +4824,11 @@ msgstr "選択肢{0}"
 msgid "Optional group name"
 msgstr "グループ名（任意）"
 
+#. placeholder {0}: providerService.name
+#: src/features/more/TranslationSettings.tsx
+msgid "Optional: your Pod already translates with {0}."
+msgstr "任意：Podではすでに{0}で翻訳できます。"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "owner"
 msgstr "オーナー"
@@ -4758,6 +4901,10 @@ msgstr "子育て"
 msgid "Part of the search didn’t answer in time."
 msgstr "検索の一部が時間内に応答しませんでした。"
 
+#: src/components/MiniPlayer.tsx
+msgid "Pause"
+msgstr "一時停止"
+
 #. placeholder {0}: filter.word
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Pause {0}"
@@ -4780,6 +4927,10 @@ msgstr "録音を一時停止"
 msgid "Pause the episode"
 msgstr "エピソードを一時停止"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Pause the video"
+msgstr "動画を一時停止"
+
 #: src/components/VideoPlayer.tsx
 msgid "Pause video"
 msgstr "動画を一時停止"
@@ -4787,6 +4938,10 @@ msgstr "動画を一時停止"
 #: src/features/more/MorePages.tsx
 msgid "Pause while I post"
 msgstr "投稿中は一時停止"
+
+#: src/components/MediaCover.tsx
+msgid "Pause: {title}"
+msgstr "一時停止: {title}"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paused"
@@ -4941,6 +5096,10 @@ msgstr "ピン留めした投稿"
 msgid "Pinned to your profile"
 msgstr "プロフィールにピン留めしました"
 
+#: src/components/MiniPlayer.tsx
+msgid "Play"
+msgstr "再生"
+
 #. placeholder {0}: item.name
 #: src/features/composer/AttachmentPreview.tsx
 msgid "Play {0}"
@@ -4968,17 +5127,39 @@ msgstr "GIFを再生"
 msgid "Play the episode"
 msgstr "エピソードを再生"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Play the video"
+msgstr "動画を再生"
+
 #: src/components/VideoPlayer.tsx
 msgid "Play video"
 msgstr "動画を再生"
+
+#. placeholder {0}: post.author.name
+#: src/features/feed/TodayDeck.tsx
+msgid "Play video by {0}"
+msgstr "{0}さんの動画を再生"
+
+#. placeholder {0}: link.title
+#: src/components/LinkPlayButton.tsx
+msgid "Play video: {0}"
+msgstr "動画を再生: {0}"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Play voice note preview"
 msgstr "ボイスメモのプレビューを再生"
 
+#: src/components/MediaCover.tsx
+msgid "Play: {title}"
+msgstr "再生: {title}"
+
 #: src/features/more/MorePages.tsx
 msgid "Playing"
 msgstr "プレイ中"
+
+#: src/components/VideoPlayer.tsx
+msgid "Playing in the mini player. Tap to play it here."
+msgstr "ミニプレーヤーで再生中です。タップするとここで再生します。"
 
 #: src/features/more/MorePages.tsx
 msgid "Playing Outer Wilds"
@@ -5031,6 +5212,10 @@ msgstr "アンケートの質問"
 msgid "Polls aren’t connected yet. Remove it to post"
 msgstr "アンケートはまだ利用できません。投稿するには削除してください"
 
+#: src/components/VideoPlayer.tsx
+msgid "Pop out video"
+msgstr "動画をミニプレーヤーで開く"
+
 #: src/features/more/MorePages.tsx
 msgid "Popular"
 msgstr "人気"
@@ -5047,6 +5232,11 @@ msgstr "人気のハッシュタグ"
 #: src/features/search/LiveExplore.tsx
 msgid "Popular posts"
 msgstr "人気の投稿"
+
+#. How far a video or episode has played
+#: src/components/MediaScrubber.tsx
+msgid "Position"
+msgstr "再生位置"
 
 #: src/components/ProfileFeatured.tsx
 #: src/features/composer/ComposePage.tsx
@@ -5125,6 +5315,7 @@ msgid "posts"
 msgstr "投稿"
 
 #: src/features/more/MorePages.tsx
+#: src/features/more/TranslationSettings.tsx
 #: src/features/search/LiveExplore.tsx
 #: src/features/search/SearchPage.tsx
 #: src/lib/i18n/named.ts
@@ -5142,6 +5333,10 @@ msgstr "投稿は{characterLimit}文字までです"
 #: src/features/feed/HomePage.tsx
 msgid "Posts from people you follow show up here. Follow people from Search or a starter pack."
 msgstr "フォロー中の人の投稿がここに表示されます。検索やスターターパックから人をフォローしましょう。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Posts in these stay as they are, with no Translate"
+msgstr "これらの言語の投稿はそのまま表示され、「翻訳」は出ません"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Posts open with the warning shown above them."
@@ -5406,6 +5601,10 @@ msgstr "削除"
 msgid "Remove {0}"
 msgstr "{0}を削除"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove {name}"
+msgstr "{name}を削除"
+
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Remove {site}"
 msgstr "{site}を削除"
@@ -5461,6 +5660,11 @@ msgstr "{0}の行を削除"
 #: src/features/composer/ComposePage.tsx
 msgid "Remove voice note"
 msgstr "ボイスメモを削除"
+
+#. placeholder {0}: own.service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove your {0} key"
+msgstr "{0}のキーを削除"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Replies"
@@ -5641,6 +5845,7 @@ msgstr "{0}の同じ話題"
 #: src/features/feed/TodayDeck.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/TranslationSettings.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Save"
 msgstr "保存"
@@ -5831,6 +6036,10 @@ msgstr "センシティブなメディア"
 msgid "Sent. The author approves replies first"
 msgstr "送信しました。返信は作者の承認後に表示されます"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Service"
+msgstr "サービス"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Set up"
 msgstr "設定する"
@@ -5998,6 +6207,10 @@ msgstr "返信{1}件中{0}件を表示"
 msgid "Shown on your profile, up to {MAX_FEATURED_TAGS}. People can tap one to see your posts with it."
 msgstr "プロフィールに{MAX_FEATURED_TAGS}件まで表示されます。タップすると、そのタグの付いたあなたの投稿を見られます。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Shows Translate under posts in languages you don’t read"
+msgstr "読めない言語の投稿の下に「翻訳」を表示します"
+
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx
 #: src/features/feed/ThreadPage.tsx
@@ -6082,9 +6295,18 @@ msgstr "追加するサイト"
 msgid "Sites that may credit you"
 msgstr "あなたをクレジットできるサイト"
 
+#. Of the mini player
+#: src/components/MiniPlayer.tsx
+msgid "Size"
+msgstr "サイズ"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Skip"
 msgstr "スキップ"
+
+#: src/components/MiniPlayer.tsx
+msgid "Skip and speed"
+msgstr "スキップと速度"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Skips the veil on other people’s photos, GIFs and video."
@@ -6167,6 +6389,11 @@ msgstr "空白"
 #: src/features/composer/ComposePage.tsx
 msgid "Space"
 msgstr "空白"
+
+#. placeholder {0}: player.rate
+#: src/components/MiniPlayer.tsx
+msgid "Speed: {0}"
+msgstr "速度: {0}"
 
 #: src/components/PostCard.tsx
 #: src/features/composer/ComposePage.tsx
@@ -6536,6 +6763,7 @@ msgstr "投稿が見つかりませんでした。"
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/AuthorCreditSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "That wasn't saved. Try again."
 msgstr "保存できませんでした。もう一度お試しください。"
 
@@ -6595,6 +6823,10 @@ msgstr "コードはオフのため、誰も参加できません。"
 msgid "The composer asks once before an undescribed image goes out."
 msgstr "説明のない画像を投稿する前に、作成画面で一度確認します。"
 
+#: src/lib/miniPlayer.ts
+msgid "The connection was lost. Tap Play to go on."
+msgstr "接続が切れました。「再生」をタップすると続きから再生します。"
+
 #: src/features/feeds/LiveFeeds.tsx
 msgid "The feeds you follow couldn’t be loaded."
 msgstr "フォロー中のフィードを読み込めませんでした。"
@@ -6647,6 +6879,10 @@ msgstr "招待リンクがオンになりました"
 #: src/features/more/MorePages.tsx
 msgid "The landlord never asked about the blackout blind. Five years on, the bathroom still doubles as a darkroom three nights a week, and the trays live under the bath."
 msgstr "大家さんは遮光カーテンのことを一度も聞かなかった。5年たった今も浴室は週に三晩、暗室になり、現像バットは浴槽の下に置いてある。"
+
+#: src/components/PostBody.tsx
+msgid "The language of the post"
+msgstr "投稿の言語"
 
 #: src/features/clips/LiveClips.tsx
 msgid "The link couldn’t be shared"
@@ -6725,6 +6961,10 @@ msgstr "新しい投稿の初期設定です。投稿ごとに作成画面でも
 msgid "The transcript couldn’t be opened. Try again."
 msgstr "文字起こしを開けませんでした。もう一度お試しください。"
 
+#: src/components/PostBody.tsx
+msgid "The translation didn’t arrive. Try again."
+msgstr "翻訳を受け取れませんでした。もう一度お試しください。"
+
 #: src/features/more/PodModerationLists.tsx
 msgid "Their posts and replies are hidden from you. They aren’t told."
 msgstr "この人の投稿と返信は表示されません。相手に通知されることはありません。"
@@ -6786,6 +7026,10 @@ msgstr "この人はBlueskyでメッセージを受け付けていません。"
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "このアカウントには暗号化チャットがありますが、復元用のパスキーやフレーズがありません。オンにしたデバイスで「チャットの暗号化」を開いて保存してください。"
 
+#: src/lib/miniPlayer.ts
+msgid "This audio can’t be played here."
+msgstr "この音声はここでは再生できません。"
+
 #: src/lib/warningCover.ts
 msgid "This audio may contain"
 msgstr "この音声に含まれる可能性があるもの:"
@@ -6798,6 +7042,10 @@ msgstr "このブラウザではパスキーを作成できません。代わり
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "This browser can’t show notifications. Activity still lists everything."
 msgstr "このブラウザは通知を表示できません。「アクティビティ」ではすべて確認できます。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "This browser can’t translate by itself. Sign in to translate through your Pod."
+msgstr "このブラウザーだけでは翻訳できません。サインインするとPodを通じて翻訳できます。"
 
 #: src/components/MediaCover.tsx
 msgid "This can’t be opened here."
@@ -6815,6 +7063,14 @@ msgstr "このクリップには共有できるリンクがありません"
 msgid "This couldn’t be shown."
 msgstr "表示できませんでした。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This device"
+msgstr "このデバイス"
+
+#: src/components/PostBody.tsx
+msgid "This device can’t translate this language."
+msgstr "このデバイスではこの言語を翻訳できません。"
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "このデバイスにはまだチャットキーがありません。復元用パスキーかリカバリーフレーズでロックを解除してください。"
@@ -6823,12 +7079,17 @@ msgstr "このデバイスにはまだチャットキーがありません。復
 msgid "This device gets them for what you pick below."
 msgstr "このデバイスでは、下で選んだ通知を受け取ります。"
 
+#. placeholder {0}: service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "This device when it has the language, otherwise {0}"
+msgstr "このデバイスに言語があればこのデバイス、なければ{0}"
+
 #: src/lib/useKept.ts
 msgid "This didn’t load. Try again in a moment."
 msgstr "読み込めませんでした。しばらくしてからもう一度お試しください。"
 
-#: src/features/feed/useEpisode.ts
-msgid "This episode can't be played here. Open its page instead."
+#: src/lib/miniPlayer.ts
+msgid "This episode can’t be played here. Open its page instead."
 msgstr "このエピソードはここでは再生できません。配信ページを開いてください。"
 
 #. placeholder {0}: service ?? t`Its operator`
@@ -6974,6 +7235,14 @@ msgstr "プロフィールを読み込めませんでした。しばらくして
 msgid "This sign-in wasn't started from this tab. Please sign in again."
 msgstr "このサインインはこのタブで開始されたものではありません。もう一度サインインしてください。"
 
+#: src/lib/miniPlayer.ts
+msgid "This video can’t be played here."
+msgstr "この動画はここでは再生できません。"
+
+#: src/lib/miniPlayer.ts
+msgid "This video can’t be played here. Open its page instead."
+msgstr "この動画はここでは再生できません。配信ページを開いてください。"
+
 #: src/components/VideoPlayer.tsx
 msgid "This video couldn’t be played."
 msgstr "この動画を再生できませんでした。"
@@ -6993,6 +7262,18 @@ msgstr "スレッドの要約"
 #: src/features/more/MorePages.tsx
 msgid "Three layers, in the order they apply: who can reach you, what you never want to see, and who else gets to label things on your behalf."
 msgstr "適用される順に3つの層があります。誰が連絡できるか、何を見たくないか、誰があなたに代わってラベルを付けられるかです。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your own key"
+msgstr "ご自身のキーを使用"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your Pod"
+msgstr "Podを通じて翻訳"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your Pod. This browser has no translator of its own."
+msgstr "Podを通じて翻訳します。このブラウザーには翻訳機能がありません。"
 
 #: src/features/more/MorePages.tsx
 msgid "Tight"
@@ -7047,6 +7328,39 @@ msgstr "再生した曲が、ジャケットとアーティスト名付きのパ
 #: src/components/MediaCover.tsx
 msgid "Transcript"
 msgstr "文字起こし"
+
+#: src/components/PostBody.tsx
+msgid "Translate from {name}"
+msgstr "{name}から翻訳"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate into"
+msgstr "翻訳先の言語"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts"
+msgstr "投稿を翻訳"
+
+#: src/features/more/MorePages.tsx
+msgid "Translate posts, the languages you read, and your own translation key"
+msgstr "投稿の翻訳、読める言語、ご自身の翻訳キー"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate short posts by themselves"
+msgstr "短い投稿を自動で翻訳"
+
+#: src/components/PostBody.tsx
+msgid "Translating…"
+msgstr "翻訳中…"
+
+#: src/components/PostBody.tsx
+#: src/features/more/MorePages.tsx
+msgid "Translation"
+msgstr "翻訳"
+
+#: src/features/more/MorePages.tsx
+msgid "Translation."
+msgstr "翻訳。"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Treat people as people. No harassment, threats or hate."
@@ -7224,6 +7538,12 @@ msgstr "このデバイスでチャットのロックを解除"
 msgid "Unmute"
 msgstr "ミュートを解除"
 
+#. Turn the sound on
+#: src/components/MiniPlayer.tsx
+msgctxt "sound"
+msgid "Unmute"
+msgstr "消音を解除"
+
 #: src/features/more/MorePages.tsx
 msgid "Unmute list"
 msgstr "リストのミュートを解除"
@@ -7249,6 +7569,10 @@ msgstr "プロフィールのピン留めを解除しました"
 msgid "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it."
 msgstr "未送信の投稿は30日間保存されます。添付ファイル、警告、書式も復元されます。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
+msgstr "警告のない140文字までの投稿が対象です。長い投稿はタップすると翻訳されます。"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
 msgstr "アップロード"
@@ -7264,6 +7588,11 @@ msgstr "プロフィール写真をアップロード"
 #: src/features/more/MorePages.tsx
 msgid "Use"
 msgstr "使う"
+
+#. placeholder {0}: status.service.name
+#: src/components/PostBody.tsx
+msgid "Use {0}"
+msgstr "{0}を使う"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Use an AVIF, GIF, JPEG, PNG or WebP picture."
@@ -7318,15 +7647,15 @@ msgstr "動画"
 msgid "Video · {0}"
 msgstr "動画 · {0}"
 
+#. placeholder {0}: from.name
 #. placeholder {0}: post.author.name
+#: src/components/CompactMedia.tsx
+#: src/components/PostCard.tsx
+#: src/features/feed/ThreadPage.tsx
+#: src/features/feed/TodayDeck.tsx
 #: src/lib/api/highlights.ts
 msgid "Video by {0}"
 msgstr "{0}さんの動画"
-
-#. placeholder {0}: clip.caption
-#: src/features/clips/ClipsPage.tsx
-msgid "Video clip: {0}"
-msgstr "動画クリップ: {0}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "video only"
@@ -7548,6 +7877,10 @@ msgstr "「{0}」について話している人"
 msgid "Who this post reaches"
 msgstr "この投稿が届く人"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Who translates"
+msgstr "翻訳に使うもの"
+
 #: src/features/link/LinkPage.tsx
 msgid "Who’s talking about it"
 msgstr "話している人"
@@ -7573,6 +7906,10 @@ msgstr "理由"
 #: src/lib/api/linkConversation.ts
 msgid "With {who} from {0}"
 msgstr "{0}の{who}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
+msgstr "ご自身のキーを使うと、翻訳する投稿はそのサービスのご自身のアカウントに送られます。キーは暗号化されてPodに保管され、アプリから読み出すことはできません。"
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -7743,6 +8080,10 @@ msgstr "準備完了です{0}。"
 msgid "You're not signed in, so these are sample posts."
 msgstr "サインインしていないため、サンプル投稿を表示しています。"
 
+#: src/lib/miniPlayer.ts
+msgid "You’re offline. Try again once you’re connected."
+msgstr "オフラインです。接続してからもう一度お試しください。"
+
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx
 #: src/features/feed/ThreadPage.tsx
@@ -7883,6 +8224,10 @@ msgstr "自分のフィルター"
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "あなたのサーバーが音声を聞き取って書き起こします。公開前に自分で確認できます。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Your own translation key"
+msgstr "ご自身の翻訳キー"
+
 #: src/features/packs/PacksPage.tsx
 msgid "Your packs"
 msgstr "自分のパック"
@@ -7902,6 +8247,10 @@ msgstr "写真、ヘッダー、名前、自己紹介がプロフィールにな
 #: src/lib/api/moderation.ts
 msgid "Your Pod can’t keep a block private yet. Nothing was blocked."
 msgstr "Podはまだ非公開のブロックに対応していません。ブロックは行われませんでした。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod can’t read this key any more. Remove it and enter it again."
+msgstr "Podがこのキーを読み取れなくなりました。削除してもう一度入力してください。"
 
 #: src/lib/api/moderationLists.ts
 msgid "Your Pod could not use that list."
@@ -8032,6 +8381,10 @@ msgstr "Podのサインインページを開けませんでした。もう一度
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your Pod's sign-up page couldn't be opened. Please try again."
 msgstr "Podの登録ページを開けませんでした。もう一度お試しください。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod’s translation service couldn’t be reached. Try again later."
+msgstr "Podの翻訳サービスに接続できませんでした。しばらくしてからもう一度お試しください。"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Your post"

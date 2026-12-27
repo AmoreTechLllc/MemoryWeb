@@ -1,3 +1,4 @@
+import { Translation } from "../../components/PostBody";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
@@ -102,6 +103,7 @@ function Profile({ profile, blocked }: { profile: AccountProfile; blocked?: bool
         )}
         {state.requested && !state.following && <p className="mt-2 text-[13px] font-semibold text-amber-600"><Trans>Request sent. They approve followers by hand.</Trans></p>}
         {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16px] leading-[1.48] text-ink/90 [overflow-wrap:anywhere]"><PostText text={profile.bio} /></p>}
+        {profile.bio && <Translation text={profile.bio} brief inset="mx-0" className="font-serif text-[16px] leading-[1.48] text-ink/90 [overflow-wrap:anywhere]" />}
         <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
       </section>
       {blocked ? <Said>{t`You blocked this account.`}</Said>

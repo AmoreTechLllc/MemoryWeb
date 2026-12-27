@@ -22,13 +22,16 @@ import { takeOver } from "../../lib/quietInsert";
 import { placeReplies, threadRows, type ThreadRow } from "../../lib/threadOrder";
 import { keepPlace, useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedErrorText } from "./useLiveFeed";
-import { go, goBack } from "../../lib/nav";
+import { go, goBack, postPage } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
 import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
-import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "../../components/ContentLabels";
+import { HideAgain, LabelChip, LabelCover, LabelWhySheet } from "../../components/ContentLabels";
+import LinkPlayButton from "../../components/LinkPlayButton";
+import PostBody from "../../components/PostBody";
 import VideoPlayer, { AnimatedImage } from "../../components/VideoPlayer";
 import { AltBadge, AltList } from "../../components/AltText";
+import { mediaLanguage } from "../../lib/translation/mediaLanguage";
 import CompactMedia from "../../components/CompactMedia";
 import { wordsOf } from "../../lib/replyContext";
 import ReplyTo from "../../components/ReplyTo";
@@ -158,7 +161,9 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
               <CoveredText text={words.text} onReveal={warnings.reveal} className="mt-4 font-serif text-[20px] leading-[1.5]" />
             ) : words.html ? (
               // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-              <SpoilerBody
+              <PostBody
+                translatable={Boolean(post.live)}
+                brief={!post.cw}
                 lang={post.live?.language}
                 text={words.text}
                 html={words.html}
@@ -166,7 +171,9 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
                 className="post-html mt-4 font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]"
               />
             ) : (
-              <SpoilerBody
+              <PostBody
+                translatable={Boolean(post.live)}
+                brief={!post.cw}
                 lang={post.live?.language}
                 text={words.text}
                 links={words.textLinks}
@@ -179,7 +186,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
             {coverOn && <MediaCover item={post} labels={post.labels} warnings={warnings} keyword={filter?.word} ratio={post.ratio ?? "4 / 3"} className="mt-4 rounded-2xl" onWhy={() => setWhyOpen(true)} />}
 
             {!coverOn && post.slides && (
-              <MediaSlides slides={post.slides} className="relative mt-4 aspect-[4/5] max-h-[70vh] w-full overflow-hidden rounded-2xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>
+              <MediaSlides slides={post.slides} from={{ title: t`Video by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} className="relative mt-4 aspect-[4/5] max-h-[70vh] w-full overflow-hidden rounded-2xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>
                 {warnings.canCover && <CoverAgain onClick={warnings.cover} />}
               </MediaSlides>
             )}
@@ -197,7 +204,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
                       {img.gif
                         ? <AnimatedImage src={img.src} still={img.still} alt={img.alt ?? ""} className="h-full w-full object-cover" />
                         : <Picture src={img.src} alt={img.alt ?? (post.live ? "" : post.alt ?? "")} className="h-full w-full object-cover" />}
-                      {!altAlways && <AltBadge alt={img.alt ?? (post.live ? undefined : post.alt)} badge="bottom-2 left-2" />}
+                      {!altAlways && <AltBadge lang={mediaLanguage(post)} alt={img.alt ?? (post.live ? undefined : post.alt)} badge="bottom-2 left-2" />}
                     </div>
                   ))}
                 </div>
@@ -216,20 +223,20 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
 
             {!coverOn && post.video && !post.slides && (
               <div className="relative mt-4 overflow-hidden rounded-2xl" style={{ aspectRatio: post.ratio ?? "4 / 3" }}>
-                <VideoPlayer key={post.video.src} video={post.video} contain />
-                {!altAlways && <AltBadge alt={post.video.alt} badge="left-[11px] top-[10px]" />}
+                <VideoPlayer key={post.video.src} video={post.video} contain from={{ title: t`Video by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} />
+                {!altAlways && <AltBadge lang={mediaLanguage(post)} alt={post.video.alt} badge="left-[11px] top-[10px]" />}
                 {videoAlone && warnings.canCover && <CoverAgain onClick={warnings.cover} />}
               </div>
             )}
 
-            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">{post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="aspect-[1.91/1] w-full object-cover"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" />{!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-4" />}</div>}
+            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} author={post.author.id} className="aspect-[1.91/1] w-full"/><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">{post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="aspect-[1.91/1] w-full object-cover"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" />{!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-4" />}</div>}
 
-            {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} className="mt-4" />)}
+            {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className="mt-4" />)}
 
             {post.audioEmbed && !coverOn && <div className={`mt-4 overflow-hidden rounded-2xl ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}><div className="flex items-center gap-3 p-3.5"><span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-accent/20"><Icon name="music-note" size={25}/></span><span className="min-w-0 flex-1"><span className="font-mono text-[10px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? t`Spotify · Preview` : t`Audio`}</span><span className="mt-1 block truncate font-serif text-[19px] font-semibold">{post.audioEmbed.title}</span><span className="block truncate text-[13px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</span><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></span><button type="button" aria-label={audioPlaying ? t`Pause audio preview` : t`Play audio preview`} onClick={() => setAudioPlaying((value) => !value)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-bg"><Icon name={audioPlaying ? "pause" : "play"} size={20} filled/></button></div><div className="mx-4 mb-3 h-1 rounded-full bg-rule"><span className={`block h-full rounded-full bg-accent ${audioPlaying ? "w-1/3" : "w-0"}`}/></div></div>}
 
             {/* Alt text, written out: every picture's, and the video's */}
-            {!coverOn && <AltList images={videoAlone ? undefined : post.live ? post.images : post.images?.map((image, index) => ({ ...image, alt: image.alt ?? (index === 0 ? post.alt : undefined) }))} video={post.video} slides={post.slides} />}
+            {!coverOn && <AltList lang={mediaLanguage(post)} images={videoAlone ? undefined : post.live ? post.images : post.images?.map((image, index) => ({ ...image, alt: image.alt ?? (index === 0 ? post.alt : undefined) }))} video={post.video} slides={post.slides} />}
 
             {!cwHidden && post.quoted && <QuotedPost quoted={post.quoted} context={THREAD_CONTEXT} className="mt-4" />}
 
@@ -429,9 +436,9 @@ function LiveReply({ reply: given, row: { nested, answers, html }, wrote }: { re
       {!covered && cwHidden && cwOnCover && <CoveredText text={reply.text} onReveal={warnings.reveal} className="mt-2.5 font-serif text-base leading-[1.48]" />}
       {!shown ? null : reply.html ? (
         // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-        <SpoilerBody lang={reply.language} text={reply.text} html={html ?? reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <PostBody translatable={Boolean(reply.post?.live)} brief={!reply.cw} lang={reply.language} text={reply.text} html={html ?? reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       ) : (
-        <SpoilerBody lang={reply.language} text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <PostBody translatable={Boolean(reply.post?.live)} brief={!reply.cw} lang={reply.language} text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       )}
       {!covered && <CompactMedia item={reply} warnings={warnings} keyword={filter?.word} onWhy={() => setWhyOpen(true)} />}
       {shown && reply.quoted && <QuotedPost quoted={reply.quoted} context={THREAD_CONTEXT} className="mt-2.5" />}

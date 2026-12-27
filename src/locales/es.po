@@ -200,6 +200,11 @@ msgstr "{0} aún no puede recibir mensajes cifrados: su servidor no publica clav
 msgid "{0} files"
 msgstr "{0} archivos"
 
+#. placeholder {0}: service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "{0} first, and this device when that fails"
+msgstr "Primero {0}, y este dispositivo si falla"
+
 #. placeholder {0}: request.name.split(" ")[0]
 #: src/features/activity/RequestsPage.tsx
 msgid "{0} follows you now"
@@ -223,6 +228,11 @@ msgstr "{0} h {1} min"
 msgid "{0} is your friend now"
 msgstr "Ahora {0} y tú se siguen mutuamente"
 
+#. placeholder {0}: clock(player.duration - player.time)
+#: src/components/MiniPlayer.tsx
+msgid "{0} left"
+msgstr "Quedan {0}"
+
 #. placeholder {0}: list.members.length
 #: src/features/more/MorePages.tsx
 msgid "{0} members"
@@ -242,6 +252,13 @@ msgstr "{0} min"
 #. placeholder {0}: index + 1
 #. placeholder {1}: slides.length
 #: src/components/MediaSlides.tsx
+msgid "{0} of {1}"
+msgstr "{0} de {1}"
+
+#. placeholder {0}: clock(time)
+#. placeholder {1}: clock(duration)
+#: src/components/MediaScrubber.tsx
+msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{0} de {1}"
 
@@ -801,6 +818,10 @@ msgstr "Añadir una portada"
 msgid "Add a labeler"
 msgstr "Añadir un etiquetador"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Add a language"
+msgstr "Añadir un idioma"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Add a private note about this account"
 msgstr "Añade una nota privada sobre esta cuenta"
@@ -903,6 +924,10 @@ msgstr "Te añadió a {0}, un grupo de Bluesky de {1}."
 #: src/features/profile/LinkFields.tsx
 msgid "Address of link {0}"
 msgstr "Dirección del enlace {0}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Address of the LibreTranslate server"
+msgstr "Dirección del servidor de LibreTranslate"
 
 #: src/features/more/MorePages.tsx
 msgid "Adds an Activity tab to your profile"
@@ -1197,6 +1222,10 @@ msgstr "Crédito de autoría."
 msgid "Auto-save is off in Composer settings, so leaving without saving loses this post."
 msgstr "El guardado automático está desactivado en los ajustes del editor, así que si sales sin guardar perderás esta publicación."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Automatic"
+msgstr "Automático"
+
 #: src/features/more/MorePages.tsx
 msgid "Autoplay video"
 msgstr "Reproducir vídeos automáticamente"
@@ -1216,9 +1245,18 @@ msgstr "Reproducir vídeos automáticamente"
 msgid "Back"
 msgstr "Atrás"
 
+#. placeholder {0}: Math.abs(seconds)
+#: src/components/MiniPlayer.tsx
+msgid "Back {0} seconds"
+msgstr "Retroceder {0} segundos"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Back to camera"
 msgstr "Volver a la cámara"
+
+#: src/components/MiniPlayer.tsx
+msgid "Back to Clips"
+msgstr "Volver a Clips"
 
 #: src/features/more/MorePages.tsx
 msgid "Back to connections"
@@ -1231,6 +1269,10 @@ msgstr "Volver a los feeds"
 #: src/features/more/PodModerationLists.tsx
 msgid "Back to lists"
 msgstr "Volver a las listas"
+
+#: src/components/MiniPlayer.tsx
+msgid "Back to post"
+msgstr "Volver a la publicación"
 
 #. placeholder {0}: day(check.checkedAt)
 #: src/components/ProfileLinks.tsx
@@ -1660,9 +1702,14 @@ msgstr "Revisa tu correo"
 msgid "Checking this device"
 msgstr "Comprobando este dispositivo"
 
+#: src/features/more/TranslationSettings.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Checking…"
 msgstr "Comprobando…"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Choose"
+msgstr "Elegir"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Choose a warning type, then describe what the reader should know."
@@ -1729,19 +1776,17 @@ msgstr "Borrar búsqueda"
 msgid "Climate"
 msgstr "Clima"
 
+#. placeholder {0}: clip.name
+#. placeholder {0}: post.author.name
+#: src/features/clips/ClipsPage.tsx
+#: src/features/clips/LiveClips.tsx
+msgid "Clip by {0}"
+msgstr "Clip de {0}"
+
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
 msgid "Clip link copied"
 msgstr "Enlace del clip copiado"
-
-#: src/features/clips/ClipsPage.tsx
-msgid "Clip preview unavailable"
-msgstr "Vista previa del clip no disponible"
-
-#. placeholder {0}: clip.caption
-#: src/features/clips/ClipsPage.tsx
-msgid "Clip preview unavailable: {0}"
-msgstr "Vista previa del clip no disponible: {0}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Clip ready to post"
@@ -1796,6 +1841,10 @@ msgstr "Cerrar aviso"
 msgid "Close panel"
 msgstr "Cerrar panel"
 
+#: src/components/MiniPlayer.tsx
+msgid "Close player"
+msgstr "Cerrar el reproductor"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "Close post"
 msgstr "Cerrar publicación"
@@ -1807,6 +1856,10 @@ msgstr "Cerrar los ajustes de la publicación"
 #: src/features/feed/StoryViewer.tsx
 msgid "Close story"
 msgstr "Cerrar historia"
+
+#: src/components/MiniPlayer.tsx
+msgid "Close video"
+msgstr "Cerrar el vídeo"
 
 #: src/features/more/MorePages.tsx
 msgid "closest to Fakt Pro"
@@ -2491,6 +2544,10 @@ msgstr "Los feeds que sigas aparecerán aquí."
 msgid "Feeds."
 msgstr "Feeds."
 
+#: src/components/MiniPlayer.tsx
+msgid "Fewer controls"
+msgstr "Menos controles"
+
 #: src/features/more/MorePages.tsx
 msgid "Files"
 msgstr "Archivos"
@@ -2724,6 +2781,10 @@ msgstr "Seguidos, hashtags y relés, mezclados"
 msgid "Following…"
 msgstr "Siguiendo…"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Follows Paper’s language until you pick another"
+msgstr "Sigue el idioma de Paper hasta que elijas otro"
+
 #: src/lib/i18n/interests.ts
 msgid "Food"
 msgstr "Comida"
@@ -2755,6 +2816,10 @@ msgstr "Según tus intereses"
 msgid "Format"
 msgstr "Formato"
 
+#: src/components/MiniPlayer.tsx
+msgid "Forward {seconds} seconds"
+msgstr "Avanzar {seconds} segundos"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Frequently used"
 msgstr "Usados con frecuencia"
@@ -2764,6 +2829,10 @@ msgstr "Usados con frecuencia"
 #: src/lib/i18n/named.ts
 msgid "Friends"
 msgstr "Amigos"
+
+#: src/components/PostBody.tsx
+msgid "From"
+msgstr "Del"
 
 #. placeholder {0}: post.author.name
 #. placeholder {1}: post.when
@@ -2801,6 +2870,10 @@ msgstr "De tus publicaciones:"
 msgid "Gaming"
 msgstr "Videojuegos"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Get a {name} key"
+msgstr "Conseguir una clave de {name}"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Get started"
 msgstr "Empezar"
@@ -2808,6 +2881,10 @@ msgstr "Empezar"
 #: src/features/more/NotificationSettings.tsx
 msgid "Get them on this device for what you pick below."
 msgstr "Recibe en este dispositivo lo que elijas abajo."
+
+#: src/components/PostBody.tsx
+msgid "Getting {name} for this device · {percent}%"
+msgstr "Descargando {name} en este dispositivo · {percent} %"
 
 #: src/components/VideoPlayer.tsx
 msgid "Getting this GIF…"
@@ -2941,6 +3018,7 @@ msgid "Hidden words"
 msgstr "Palabras ocultas"
 
 #: src/components/ContentLabels.tsx
+#: src/components/PostBody.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Hide"
 msgstr "Ocultar"
@@ -3063,6 +3141,14 @@ msgstr "Importar OPML…"
 msgid "In timeline"
 msgstr "En la cronología"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "In use, and kept encrypted on your Pod"
+msgstr "En uso, y guardada cifrada en tu Pod"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "In use. This is a key for DeepL’s free plan: DeepL may keep what you translate."
+msgstr "En uso. Es una clave del plan gratuito de DeepL: DeepL puede guardar lo que traduces."
+
 #: src/features/more/MorePages.tsx
 msgid "Included in LivePulse"
 msgstr "Incluida en LivePulse"
@@ -3140,10 +3226,6 @@ msgstr "Se unió en {0}"
 msgid "Keep an Activity tab"
 msgstr "Conservar una pestaña Actividad"
 
-#: src/features/more/MorePages.tsx
-msgid "Keep clips playing"
-msgstr "Seguir reproduciendo clips"
-
 #: src/features/composer/ComposePage.tsx
 msgid "Keep editing"
 msgstr "Seguir editando"
@@ -3159,6 +3241,10 @@ msgstr "Conservar en el feed lo ya leído"
 #: src/features/composer/ComposePage.tsx
 msgid "Keep unsent posts"
 msgstr "Conservar lo que no se publicó"
+
+#: src/features/more/MorePages.tsx
+msgid "Keep videos playing"
+msgstr "Seguir reproduciendo vídeos"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Keep writing"
@@ -3176,6 +3262,18 @@ msgstr "Se queda en tu Pod y funciona solo en Paper. En otras aplicaciones aún 
 #: src/features/more/PodModerationLists.tsx
 msgid "Kept in your Pod and works in Paper only. In other apps, people on it can still see and reply to your public posts."
 msgstr "Se queda en tu Pod y funciona solo en Paper. En otras aplicaciones, quienes estén en ella aún pueden ver tus publicaciones públicas y responder."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key"
+msgstr "Clave"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key for {name}"
+msgstr "Clave de {name}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key, if the server asks for one"
+msgstr "Clave, si el servidor la pide"
 
 #: src/features/composer/ComposePage.tsx
 #: src/features/composer/GifPanel.tsx
@@ -3253,6 +3351,10 @@ msgstr "Idioma de los subtítulos"
 msgid "Language of this post"
 msgstr "Idioma de esta publicación"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Languages you read"
+msgstr "Idiomas que lees"
+
 #: src/features/more/MorePages.tsx
 msgid "Latest"
 msgstr "Lo último"
@@ -3279,8 +3381,8 @@ msgid "Leave without saving?"
 msgstr "¿Salir sin guardar?"
 
 #: src/features/more/MorePages.tsx
-msgid "Leaving Clips while a video is playing moves it into the floating player instead of stopping it. Drag it anywhere."
-msgstr "Si sales de Clips con un vídeo en marcha, pasa al reproductor flotante en vez de detenerse. Puedes arrastrarlo."
+msgid "Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere."
+msgstr "Si sales de Clips o de un vídeo que estás escuchando, pasa al reproductor flotante en vez de detenerse. Puedes arrastrarlo."
 
 #: src/lib/i18n/interests.ts
 msgid "Leisure & Travel"
@@ -3484,6 +3586,10 @@ msgstr "Cargar más"
 msgid "Load older replies"
 msgstr "Cargar respuestas anteriores"
 
+#: src/components/MiniPlayer.tsx
+msgid "Loading"
+msgstr "Cargando"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading account profile…"
 msgstr "Cargando el perfil de la cuenta…"
@@ -3560,6 +3666,7 @@ msgstr "Cargando tus feeds…"
 msgid "Loading your packs…"
 msgstr "Cargando tus packs…"
 
+#: src/components/MiniPlayer.tsx
 #: src/components/TagPosts.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3814,6 +3921,11 @@ msgstr "Se bloqueó el acceso al micrófono. En un teléfono, grabar en directo 
 msgid "Mine"
 msgstr "Mías"
 
+#. placeholder {0}: item.title
+#: src/components/MiniPlayer.tsx
+msgid "Mini player: {0}"
+msgstr "Minirreproductor: {0}"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Missing alt text"
 msgstr "Falta texto alternativo"
@@ -3896,6 +4008,12 @@ msgstr "Música"
 msgid "Mute"
 msgstr "Silenciar"
 
+#. Turn the sound off
+#: src/components/MiniPlayer.tsx
+msgctxt "sound"
+msgid "Mute"
+msgstr "Quitar el sonido"
+
 #. placeholder {0}: post.author.name
 #: src/components/PostMenu.tsx
 msgid "Mute {0}"
@@ -3970,6 +4088,10 @@ msgstr "Requiere activar el contenido para adultos"
 #: src/features/profile/PersonPage.tsx
 msgid "Neither of you will see the other’s posts in Paper."
 msgstr "Ninguno de los dos verá las publicaciones del otro en Paper."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Neither this browser nor your Pod can translate yet. Your own key, below, turns it on."
+msgstr "Ni este navegador ni tu Pod pueden traducir todavía. Tu propia clave, más abajo, lo activa."
 
 #: src/lib/i18n/named.ts
 msgid "Never"
@@ -4365,6 +4487,14 @@ msgstr "Aún no hay nada guardado"
 msgid "Nothing yet"
 msgstr "Nada por ahora"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Nothing you read leaves it. Each language downloads once."
+msgstr "Nada de lo que lees sale de él. Cada idioma se descarga una vez."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Nothing you read leaves it. Each language downloads once. Paper asks before it uses anything else."
+msgstr "Nada de lo que lees sale de él. Cada idioma se descarga una vez. Paper pregunta antes de usar otra cosa."
+
 #: src/components/TopBar.tsx
 #: src/features/feed/HeroCarousel.tsx
 #: src/features/more/MorePages.tsx
@@ -4452,6 +4582,10 @@ msgstr "En iPhone y iPad, primero añade Paper a tu pantalla de inicio y ábrelo
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
 msgstr "En el fediverso, se avisa a su servidor."
+
+#: src/components/PostBody.tsx
+msgid "On this device"
+msgstr "En este dispositivo"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "On, “cat” won’t catch “category”. Matching ignores case and accents."
@@ -4565,6 +4699,10 @@ msgstr "Abrir la conversación con {0}"
 #: src/features/profile/PersonPage.tsx
 msgid "Open hidden post by {0}"
 msgstr "Abrir la publicación oculta de {0}"
+
+#: src/components/MiniPlayer.tsx
+msgid "Open its page"
+msgstr "Abrir su página"
 
 #: src/features/more/MorePages.tsx
 msgid "Open links in the Reader"
@@ -4686,6 +4824,11 @@ msgstr "Opción {0}"
 msgid "Optional group name"
 msgstr "Nombre de grupo opcional"
 
+#. placeholder {0}: providerService.name
+#: src/features/more/TranslationSettings.tsx
+msgid "Optional: your Pod already translates with {0}."
+msgstr "Opcional: tu Pod ya traduce con {0}."
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "owner"
 msgstr "propietario"
@@ -4758,6 +4901,10 @@ msgstr "Crianza"
 msgid "Part of the search didn’t answer in time."
 msgstr "Parte de la búsqueda no respondió a tiempo."
 
+#: src/components/MiniPlayer.tsx
+msgid "Pause"
+msgstr "Pausar"
+
 #. placeholder {0}: filter.word
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Pause {0}"
@@ -4780,6 +4927,10 @@ msgstr "Pausar grabación"
 msgid "Pause the episode"
 msgstr "Pausar el episodio"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Pause the video"
+msgstr "Pausar el vídeo"
+
 #: src/components/VideoPlayer.tsx
 msgid "Pause video"
 msgstr "Pausar vídeo"
@@ -4787,6 +4938,10 @@ msgstr "Pausar vídeo"
 #: src/features/more/MorePages.tsx
 msgid "Pause while I post"
 msgstr "Pausar mientras publico"
+
+#: src/components/MediaCover.tsx
+msgid "Pause: {title}"
+msgstr "Pausar: {title}"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paused"
@@ -4941,6 +5096,10 @@ msgstr "Publicaciones fijadas"
 msgid "Pinned to your profile"
 msgstr "Fijada en tu perfil"
 
+#: src/components/MiniPlayer.tsx
+msgid "Play"
+msgstr "Reproducir"
+
 #. placeholder {0}: item.name
 #: src/features/composer/AttachmentPreview.tsx
 msgid "Play {0}"
@@ -4968,17 +5127,39 @@ msgstr "Reproducir GIF"
 msgid "Play the episode"
 msgstr "Reproducir el episodio"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Play the video"
+msgstr "Reproducir el vídeo"
+
 #: src/components/VideoPlayer.tsx
 msgid "Play video"
 msgstr "Reproducir vídeo"
+
+#. placeholder {0}: post.author.name
+#: src/features/feed/TodayDeck.tsx
+msgid "Play video by {0}"
+msgstr "Reproducir el vídeo de {0}"
+
+#. placeholder {0}: link.title
+#: src/components/LinkPlayButton.tsx
+msgid "Play video: {0}"
+msgstr "Reproducir el vídeo: {0}"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Play voice note preview"
 msgstr "Reproducir la nota de voz"
 
+#: src/components/MediaCover.tsx
+msgid "Play: {title}"
+msgstr "Reproducir: {title}"
+
 #: src/features/more/MorePages.tsx
 msgid "Playing"
 msgstr "Jugando a"
+
+#: src/components/VideoPlayer.tsx
+msgid "Playing in the mini player. Tap to play it here."
+msgstr "Se está reproduciendo en el minirreproductor. Toca para verlo aquí."
 
 #: src/features/more/MorePages.tsx
 msgid "Playing Outer Wilds"
@@ -5031,6 +5212,10 @@ msgstr "Pregunta de la encuesta"
 msgid "Polls aren’t connected yet. Remove it to post"
 msgstr "Las encuestas aún no están conectadas. Quítala para publicar"
 
+#: src/components/VideoPlayer.tsx
+msgid "Pop out video"
+msgstr "Abrir el vídeo en el minirreproductor"
+
 #: src/features/more/MorePages.tsx
 msgid "Popular"
 msgstr "Populares"
@@ -5047,6 +5232,11 @@ msgstr "Hashtags populares"
 #: src/features/search/LiveExplore.tsx
 msgid "Popular posts"
 msgstr "Publicaciones populares"
+
+#. How far a video or episode has played
+#: src/components/MediaScrubber.tsx
+msgid "Position"
+msgstr "Posición"
 
 #: src/components/ProfileFeatured.tsx
 #: src/features/composer/ComposePage.tsx
@@ -5125,6 +5315,7 @@ msgid "posts"
 msgstr "publicaciones"
 
 #: src/features/more/MorePages.tsx
+#: src/features/more/TranslationSettings.tsx
 #: src/features/search/LiveExplore.tsx
 #: src/features/search/SearchPage.tsx
 #: src/lib/i18n/named.ts
@@ -5142,6 +5333,10 @@ msgstr "Las publicaciones pueden tener hasta {characterLimit} caracteres"
 #: src/features/feed/HomePage.tsx
 msgid "Posts from people you follow show up here. Follow people from Search or a starter pack."
 msgstr "Aquí aparecen las publicaciones de las personas que sigues. Sigue a gente desde Buscar o con un pack de inicio."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Posts in these stay as they are, with no Translate"
+msgstr "Las publicaciones en estos idiomas se quedan como están, sin Traducir"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Posts open with the warning shown above them."
@@ -5406,6 +5601,10 @@ msgstr "Quitar"
 msgid "Remove {0}"
 msgstr "Quitar {0}"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove {name}"
+msgstr "Quitar {name}"
+
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Remove {site}"
 msgstr "Quitar {site}"
@@ -5461,6 +5660,11 @@ msgstr "Quitar la línea de {0}"
 #: src/features/composer/ComposePage.tsx
 msgid "Remove voice note"
 msgstr "Quitar nota de voz"
+
+#. placeholder {0}: own.service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove your {0} key"
+msgstr "Quitar tu clave de {0}"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Replies"
@@ -5641,6 +5845,7 @@ msgstr "La misma noticia en {0}"
 #: src/features/feed/TodayDeck.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/TranslationSettings.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Save"
 msgstr "Guardar"
@@ -5831,6 +6036,10 @@ msgstr "Contenido sensible"
 msgid "Sent. The author approves replies first"
 msgstr "Enviada. El autor aprueba antes las respuestas"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Service"
+msgstr "Servicio"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Set up"
 msgstr "Configurar"
@@ -5998,6 +6207,10 @@ msgstr "{0} de {1} respuestas"
 msgid "Shown on your profile, up to {MAX_FEATURED_TAGS}. People can tap one to see your posts with it."
 msgstr "Aparecen en tu perfil, hasta {MAX_FEATURED_TAGS}. Al tocar uno, se ven tus publicaciones con él."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Shows Translate under posts in languages you don’t read"
+msgstr "Muestra Traducir bajo las publicaciones en idiomas que no lees"
+
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx
 #: src/features/feed/ThreadPage.tsx
@@ -6082,9 +6295,18 @@ msgstr "Sitio que añadir"
 msgid "Sites that may credit you"
 msgstr "Sitios que pueden darte crédito"
 
+#. Of the mini player
+#: src/components/MiniPlayer.tsx
+msgid "Size"
+msgstr "Tamaño"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Skip"
 msgstr "Omitir"
+
+#: src/components/MiniPlayer.tsx
+msgid "Skip and speed"
+msgstr "Saltar y velocidad"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Skips the veil on other people’s photos, GIFs and video."
@@ -6167,6 +6389,11 @@ msgstr "espacio"
 #: src/features/composer/ComposePage.tsx
 msgid "Space"
 msgstr "Espacio"
+
+#. placeholder {0}: player.rate
+#: src/components/MiniPlayer.tsx
+msgid "Speed: {0}"
+msgstr "Velocidad: {0}"
 
 #: src/components/PostCard.tsx
 #: src/features/composer/ComposePage.tsx
@@ -6536,6 +6763,7 @@ msgstr "No se encontró esa publicación."
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/AuthorCreditSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "That wasn't saved. Try again."
 msgstr "No se guardó. Inténtalo de nuevo."
 
@@ -6595,6 +6823,10 @@ msgstr "El código está desactivado, así que nadie puede unirse con él."
 msgid "The composer asks once before an undescribed image goes out."
 msgstr "El editor pregunta una vez antes de publicar una imagen sin descripción."
 
+#: src/lib/miniPlayer.ts
+msgid "The connection was lost. Tap Play to go on."
+msgstr "Se perdió la conexión. Toca Reproducir para continuar."
+
 #: src/features/feeds/LiveFeeds.tsx
 msgid "The feeds you follow couldn’t be loaded."
 msgstr "No se pudieron cargar los feeds que sigues."
@@ -6647,6 +6879,10 @@ msgstr "Se activó el enlace de invitación"
 #: src/features/more/MorePages.tsx
 msgid "The landlord never asked about the blackout blind. Five years on, the bathroom still doubles as a darkroom three nights a week, and the trays live under the bath."
 msgstr "El casero nunca preguntó por la cortina opaca. Cinco años después, el baño sigue siendo un cuarto oscuro tres noches por semana, y las cubetas viven debajo de la bañera."
+
+#: src/components/PostBody.tsx
+msgid "The language of the post"
+msgstr "El idioma de la publicación"
 
 #: src/features/clips/LiveClips.tsx
 msgid "The link couldn’t be shared"
@@ -6725,6 +6961,10 @@ msgstr "El ajuste con el que empieza cada publicación nueva. Puedes cambiarlo e
 msgid "The transcript couldn’t be opened. Try again."
 msgstr "No se pudo abrir la transcripción. Inténtalo de nuevo."
 
+#: src/components/PostBody.tsx
+msgid "The translation didn’t arrive. Try again."
+msgstr "La traducción no llegó. Inténtalo de nuevo."
+
 #: src/features/more/PodModerationLists.tsx
 msgid "Their posts and replies are hidden from you. They aren’t told."
 msgstr "No ves sus publicaciones ni sus respuestas. No se les avisa."
@@ -6786,6 +7026,10 @@ msgstr "No acepta mensajes en Bluesky."
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "Esta cuenta tiene Chat cifrado, pero no una clave de acceso ni una frase de recuperación. Abre Cifrado del chat en el dispositivo donde lo activaste y guarda una allí."
 
+#: src/lib/miniPlayer.ts
+msgid "This audio can’t be played here."
+msgstr "Este audio no se puede reproducir aquí."
+
 #: src/lib/warningCover.ts
 msgid "This audio may contain"
 msgstr "Este audio puede contener"
@@ -6798,6 +7042,10 @@ msgstr "Este navegador no puede crear claves de acceso. Usa la frase de recupera
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "This browser can’t show notifications. Activity still lists everything."
 msgstr "Este navegador no puede mostrar notificaciones. En Actividad sigue apareciendo todo."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "This browser can’t translate by itself. Sign in to translate through your Pod."
+msgstr "Este navegador no puede traducir por sí mismo. Inicia sesión para traducir a través de tu Pod."
 
 #: src/components/MediaCover.tsx
 msgid "This can’t be opened here."
@@ -6815,6 +7063,14 @@ msgstr "Este clip no tiene enlace para compartir"
 msgid "This couldn’t be shown."
 msgstr "No se pudo mostrar."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This device"
+msgstr "Este dispositivo"
+
+#: src/components/PostBody.tsx
+msgid "This device can’t translate this language."
+msgstr "Este dispositivo no puede traducir este idioma."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "Este dispositivo aún no tiene tu clave de chat. Desbloquéalo con tu clave de acceso o tu frase de recuperación."
@@ -6823,12 +7079,17 @@ msgstr "Este dispositivo aún no tiene tu clave de chat. Desbloquéalo con tu cl
 msgid "This device gets them for what you pick below."
 msgstr "Este dispositivo recibe lo que elijas abajo."
 
+#. placeholder {0}: service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "This device when it has the language, otherwise {0}"
+msgstr "Este dispositivo cuando tiene el idioma; si no, {0}"
+
 #: src/lib/useKept.ts
 msgid "This didn’t load. Try again in a moment."
 msgstr "No se cargó. Inténtalo de nuevo en un momento."
 
-#: src/features/feed/useEpisode.ts
-msgid "This episode can't be played here. Open its page instead."
+#: src/lib/miniPlayer.ts
+msgid "This episode can’t be played here. Open its page instead."
 msgstr "Este episodio no se puede reproducir aquí. Abre su página."
 
 #. placeholder {0}: service ?? t`Its operator`
@@ -6974,6 +7235,14 @@ msgstr "No se pudo cargar este perfil. Inténtalo de nuevo en un momento."
 msgid "This sign-in wasn't started from this tab. Please sign in again."
 msgstr "Este inicio de sesión no empezó en esta pestaña. Inicia sesión de nuevo."
 
+#: src/lib/miniPlayer.ts
+msgid "This video can’t be played here."
+msgstr "Este vídeo no se puede reproducir aquí."
+
+#: src/lib/miniPlayer.ts
+msgid "This video can’t be played here. Open its page instead."
+msgstr "Este vídeo no se puede reproducir aquí. Abre su página."
+
 #: src/components/VideoPlayer.tsx
 msgid "This video couldn’t be played."
 msgstr "No se pudo reproducir este vídeo."
@@ -6993,6 +7262,18 @@ msgstr "Resúmenes de hilos"
 #: src/features/more/MorePages.tsx
 msgid "Three layers, in the order they apply: who can reach you, what you never want to see, and who else gets to label things on your behalf."
 msgstr "Tres capas, en el orden en que se aplican: quién puede llegar a ti, qué no quieres ver nunca y quién más puede etiquetar cosas por ti."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your own key"
+msgstr "Con tu propia clave"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your Pod"
+msgstr "A través de tu Pod"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your Pod. This browser has no translator of its own."
+msgstr "A través de tu Pod. Este navegador no tiene traductor propio."
 
 #: src/features/more/MorePages.tsx
 msgid "Tight"
@@ -7047,6 +7328,39 @@ msgstr "Lo que escuchas aparece con la carátula y el artista. Los servicios de 
 #: src/components/MediaCover.tsx
 msgid "Transcript"
 msgstr "Transcripción"
+
+#: src/components/PostBody.tsx
+msgid "Translate from {name}"
+msgstr "Traducir del {name}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate into"
+msgstr "Traducir al"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts"
+msgstr "Traducir publicaciones"
+
+#: src/features/more/MorePages.tsx
+msgid "Translate posts, the languages you read, and your own translation key"
+msgstr "Traducir publicaciones, los idiomas que lees y tu propia clave de traducción"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate short posts by themselves"
+msgstr "Traducir solas las publicaciones cortas"
+
+#: src/components/PostBody.tsx
+msgid "Translating…"
+msgstr "Traduciendo…"
+
+#: src/components/PostBody.tsx
+#: src/features/more/MorePages.tsx
+msgid "Translation"
+msgstr "Traducción"
+
+#: src/features/more/MorePages.tsx
+msgid "Translation."
+msgstr "Traducción."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Treat people as people. No harassment, threats or hate."
@@ -7224,6 +7538,12 @@ msgstr "Desbloquea tus chats en este dispositivo"
 msgid "Unmute"
 msgstr "Dejar de silenciar"
 
+#. Turn the sound on
+#: src/components/MiniPlayer.tsx
+msgctxt "sound"
+msgid "Unmute"
+msgstr "Activar el sonido"
+
 #: src/features/more/MorePages.tsx
 msgid "Unmute list"
 msgstr "Dejar de silenciar la lista"
@@ -7249,6 +7569,10 @@ msgstr "Ya no está fijada en tu perfil"
 msgid "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it."
 msgstr "Lo que no publicas se conserva 30 días. Los archivos, las advertencias y el formato vuelven con ello."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
+msgstr "Hasta 140 caracteres, sin advertencia. Las más largas esperan un toque."
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
 msgstr "Subir"
@@ -7264,6 +7588,11 @@ msgstr "Subir la foto de perfil"
 #: src/features/more/MorePages.tsx
 msgid "Use"
 msgstr "Usar"
+
+#. placeholder {0}: status.service.name
+#: src/components/PostBody.tsx
+msgid "Use {0}"
+msgstr "Usar {0}"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Use an AVIF, GIF, JPEG, PNG or WebP picture."
@@ -7318,15 +7647,15 @@ msgstr "Vídeo"
 msgid "Video · {0}"
 msgstr "Vídeo · {0}"
 
+#. placeholder {0}: from.name
 #. placeholder {0}: post.author.name
+#: src/components/CompactMedia.tsx
+#: src/components/PostCard.tsx
+#: src/features/feed/ThreadPage.tsx
+#: src/features/feed/TodayDeck.tsx
 #: src/lib/api/highlights.ts
 msgid "Video by {0}"
 msgstr "Vídeo de {0}"
-
-#. placeholder {0}: clip.caption
-#: src/features/clips/ClipsPage.tsx
-msgid "Video clip: {0}"
-msgstr "Videoclip: {0}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "video only"
@@ -7548,6 +7877,10 @@ msgstr "Quién habla de {0}"
 msgid "Who this post reaches"
 msgstr "A quién llega esta publicación"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Who translates"
+msgstr "Quién traduce"
+
 #: src/features/link/LinkPage.tsx
 msgid "Who’s talking about it"
 msgstr "Quién habla de ello"
@@ -7573,6 +7906,10 @@ msgstr "¿Por qué?"
 #: src/lib/api/linkConversation.ts
 msgid "With {who} from {0}"
 msgstr "Con {who} de {0}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
+msgstr "Con tu propia clave, las publicaciones que traduces van a ese servicio en tu cuenta de allí. La clave se queda en tu Pod, cifrada, y ninguna app puede volver a leerla."
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -7743,6 +8080,10 @@ msgstr "Todo listo{0}."
 msgid "You're not signed in, so these are sample posts."
 msgstr "No has iniciado sesión, así que estas publicaciones son de ejemplo."
 
+#: src/lib/miniPlayer.ts
+msgid "You’re offline. Try again once you’re connected."
+msgstr "No tienes conexión. Vuelve a intentarlo cuando te conectes."
+
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx
 #: src/features/feed/ThreadPage.tsx
@@ -7883,6 +8224,10 @@ msgstr "Tus propios filtros"
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "Tu propio servidor escucha y escribe lo que se dice. Lo revisas antes de publicarlo."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Your own translation key"
+msgstr "Tu propia clave de traducción"
+
 #: src/features/packs/PacksPage.tsx
 msgid "Your packs"
 msgstr "Tus packs"
@@ -7902,6 +8247,10 @@ msgstr "Tu foto, portada, nombre y biografía forman tu perfil. Tu nombre y tu n
 #: src/lib/api/moderation.ts
 msgid "Your Pod can’t keep a block private yet. Nothing was blocked."
 msgstr "Tu Pod aún no puede mantener un bloqueo en privado. No se bloqueó nada."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod can’t read this key any more. Remove it and enter it again."
+msgstr "Tu Pod ya no puede leer esta clave. Quítala y vuelve a introducirla."
 
 #: src/lib/api/moderationLists.ts
 msgid "Your Pod could not use that list."
@@ -8032,6 +8381,10 @@ msgstr "No se pudo abrir la página de inicio de sesión de tu Pod. Inténtalo d
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your Pod's sign-up page couldn't be opened. Please try again."
 msgstr "No se pudo abrir la página de registro de tu Pod. Inténtalo de nuevo."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod’s translation service couldn’t be reached. Try again later."
+msgstr "No se pudo contactar con el servicio de traducción de tu Pod. Inténtalo más tarde."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Your post"

@@ -4,11 +4,15 @@ import { useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
+import LinkPlayButton from '../../components/LinkPlayButton'
 import LinkPreviewImage from '../../components/LinkPreviewImage'
+import { AudioAttachment } from '../../components/MediaCover'
 import Picture from '../../components/Picture'
 import PostText from '../../components/PostText'
 import type { Post } from '../../lib/api/types'
 import { useLinkPreview } from '../../lib/api/linkPreview'
+import { playInMiniPlayer } from '../../lib/miniPlayer'
+import { postPage } from '../../lib/nav'
 import { useEngagement } from '../../lib/engagement'
 import { lookData, postLook } from '../../lib/quickLook'
 import { wordsOf } from '../../lib/replyContext'
@@ -49,9 +53,12 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
   const [failed, setFailed] = useState<string | null>(null)
   const own = post.images?.[0]
   const picture = own && own.src !== failed ? own.src : undefined
-  const page = picture ? undefined : post.linkCard
+  // A film plays in the mini player: the card is too small for one, and slides away.
+  const video = post.video && !post.video.loop ? post.video : undefined
+  const page = picture || video ? undefined : post.linkCard
+  const audio = picture || video || page ? undefined : post.audio
   const words = wordsOf(post)
-  const large = !picture && !page && words.text.length <= SHORT
+  const large = !picture && !video && !page && !audio && words.text.length <= SHORT
 
   const action = (event: MouseEvent, run: () => void) => {
     event.stopPropagation()
@@ -83,35 +90,46 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
           className={`whitespace-pre-line font-serif [overflow-wrap:anywhere] [text-wrap:pretty] ${
             large
               ? "line-clamp-9 text-[21px] leading-[1.32] tracking-[-0.012em]"
-              : `text-[16.5px] leading-[1.42] tracking-[-0.005em] ${picture || page ? "line-clamp-3" : "line-clamp-11"}`
+              : `text-[16.5px] leading-[1.42] tracking-[-0.005em] ${picture || video || page || audio ? "line-clamp-3" : "line-clamp-11"}`
           }`}
         >
           <PostText text={words.text} links={words.textLinks}/>
         </p>
       </div>
-      {picture && (
-        <Picture
-          src={picture}
-          alt={own?.alt ?? ""}
-          onGiveUp={() => setFailed(picture)}
-          className="h-48 w-full flex-none rounded-2xl bg-chip object-cover"
-        />
+      {(picture || video) && (
+        <div className="relative h-48 w-full flex-none overflow-hidden rounded-2xl bg-chip">
+          {picture && <Picture src={picture} alt={own?.alt ?? ""} onGiveUp={() => setFailed(picture)} className="h-full w-full object-cover" />}
+          {video && (
+            <button
+              type="button"
+              aria-label={t`Play video by ${post.author.name}`}
+              onClick={(event) => action(event, () => playInMiniPlayer({ kind: "video", src: video.src, title: t`Video by ${post.author.name}`, by: post.author.handle, author: post.author.id, image: video.poster, captions: video.captions, page: postPage(post) }))}
+              className="absolute left-1/2 top-1/2 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/30 bg-[rgba(12,11,9,.52)] text-[#fffefb] backdrop-blur-[4px] active:opacity-80"
+            >
+              <Icon name="play" size={22} filled className="ml-0.5" />
+            </button>
+          )}
+        </div>
       )}
+      {audio && <AudioAttachment audio={{ ...audio, captions: undefined }} from={{ name: post.author.name, avatar: post.author.avatar, page: postPage(post), author: post.author.id }} className="flex-none" />}
       {page && (
-        <a
-          href={page.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(event) => event.stopPropagation()}
-          data-look={lookData({ kind: 'link', url: page.url, card: page })}
-          className="block flex-none overflow-hidden rounded-xl border border-rule bg-chip/50"
-        >
-          {page.image && <LinkPreviewImage src={page.image} className="h-[116px] w-full object-cover" />}
-          <span className="block px-3 pb-2.5 pt-2">
-            <span className="block truncate font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{page.domain}</span>
-            <span className="mt-0.5 line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{page.title}</span>
-          </span>
-        </a>
+        <div className="relative flex-none">
+          <LinkPlayButton link={page} by={post.author.name} page={postPage(post)} author={post.author.id} className="h-[116px] w-full" />
+          <a
+            href={page.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(event) => event.stopPropagation()}
+            data-look={lookData({ kind: "link", url: page.url, card: page })}
+            className="block overflow-hidden rounded-xl border border-rule bg-chip/50"
+          >
+            {page.image && <LinkPreviewImage src={page.image} className="h-[116px] w-full object-cover" />}
+            <span className="block px-3 pb-2.5 pt-2">
+              <span className="block truncate font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{page.domain}</span>
+              <span className="mt-0.5 line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{page.title}</span>
+            </span>
+          </a>
+        </div>
       )}
       <div className="relative mt-auto flex items-center justify-between border-t border-rule pt-2 text-ink2">
         <button aria-label={t`Comment`} onClick={(e) => action(e, onOpen)} className="flex items-center gap-1">

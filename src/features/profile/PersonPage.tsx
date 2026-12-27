@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
+import { Translation } from "../../components/PostBody";
 import ProfileAlt from "../../components/ProfileAlt";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
@@ -15,6 +16,7 @@ import PostText from "../../components/PostText";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
 import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
+import { closeMediaOf } from "../../lib/miniPlayer";
 import { go, goBack, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { bioText } from "../../lib/textLinks";
@@ -357,6 +359,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           ? [profile.uri && { subjectId: profile.uri, protocol: "activitypub" as const }, profile.did && { subjectId: profile.did, protocol: "atproto" as const }]
           : [profile.uri ? { subjectId: profile.uri, protocol: "activitypub" as const } : profile.did ? { subjectId: profile.did, protocol: "atproto" as const } : null];
         for (const subject of subjects) if (subject) await addModeration(action, { ...subject, private: action === "block" && reach === "private" });
+        closeMediaOf({ authors: [profile.uri, profile.did] });
         if (action === "block") {
           // The Pod ends a fediverse follow with the block; one made on Bluesky stays in the account's repository.
           setProfile({ ...profile, following: profile.protocol === "atproto" && profile.following, requested: false, alerts: { posts: false, replies: false } });
@@ -507,6 +510,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-accent"><Icon name="bell" size={14} filled /><Trans>Alerts on for {first}</Trans></p>
         )}
         {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText {...bioText(profile)}/></p>}
+        {profile.bio && <Translation text={profile.bio} brief inset="mx-0" className="font-serif text-[16.5px] leading-[1.52] text-ink/90" />}
         <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
       </section>
 

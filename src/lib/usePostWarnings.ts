@@ -1,10 +1,11 @@
 import { useState } from "react";
 import type { ContentSafetyFields, Reply, Post } from "./api/types";
 import { useWarningDisplay } from "./contentLabelHooks";
+import { closeMedia } from "./miniPlayer";
 import { moderationView, revealState } from "./moderationView";
 import { coveredKind } from "./warningCover";
 
-type Warned = ContentSafetyFields & Pick<Post, "cw" | "cwKind" | "sensitive"> & Partial<Pick<Post, "images" | "audio" | "video" | "audioEmbed" | "linkCard" | "kind">> & Partial<Pick<Reply, "mediaKind">>;
+type Warned = ContentSafetyFields & Pick<Post, "cw" | "cwKind" | "sensitive"> & Partial<Pick<Post, "images" | "audio" | "moreAudio" | "video" | "slides" | "audioEmbed" | "linkCard" | "kind">> & Partial<Pick<Reply, "mediaKind">>;
 
 /**
  * What of a post or reply is hidden right now, and the taps that open and close it. With media, everything hiding
@@ -43,6 +44,9 @@ export function usePostWarnings(post: Warned, keywordBlur = false) {
   // Under a cover that hides several things, a tap opens what it can; locked, there is nothing left to open.
   const coverLocked = view.locked || (!cwHidden && view.mediaLocked);
 
+  // What was popped out of the post is hidden with it.
+  const hideMedia = () => closeMedia(post.video?.src, post.audio?.src, post.linkCard?.url, ...(post.slides ?? []).map((slide) => slide.video?.src), ...(post.moreAudio ?? []).map((audio) => audio.src));
+
   return {
     view,
     kind,
@@ -62,8 +66,14 @@ export function usePostWarnings(post: Warned, keywordBlur = false) {
     /** The author's warning is open over media that stays locked, so the words need their own way back. */
     onlyWordsOpen: coverOn && Boolean(post.cw) && !cwHidden && !autoReveal,
     openLabel: () => setLabelShown(true),
-    closeLabel: () => setLabelShown(false),
-    toggleCw: () => setRevealed((value) => !value),
+    closeLabel: () => {
+      hideMedia();
+      setLabelShown(false);
+    },
+    toggleCw: () => {
+      if (revealed) hideMedia();
+      setRevealed(!revealed);
+    },
     reveal: () => {
       if (coverLocked) return;
       setRevealed(true);
@@ -72,6 +82,7 @@ export function usePostWarnings(post: Warned, keywordBlur = false) {
       setKeywordShown(true);
     },
     cover: () => {
+      hideMedia();
       if (post.cw) setRevealed(false);
       if (veilSensitive) setMediaTapped(false);
       setLabelMediaShown(false);
