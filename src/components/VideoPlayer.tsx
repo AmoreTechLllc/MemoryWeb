@@ -84,11 +84,11 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
     clearTimeout(nextTry.current);
   }, [away, video.src]);
 
-  const resume = useCallback(({ time, muted: silent }: { time: number; muted: boolean }) => {
+  const resume = useCallback(({ time, muted: silent, playing }: { time: number; muted: boolean; playing: boolean }) => {
     clearTimeout(nextTry.current);
     failures.current = 0;
     startAt.current = time;
-    stopped.current = false;
+    stopped.current = !playing;
     setTapped(!silent);
     onMuted?.(silent);
     setFailed(false);
@@ -126,6 +126,10 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
       ready: () => {
         // Asked for again after the reader scrolled on: it waits until they are back.
         if (failures.current > 0 && !watched.current) return;
+        if (stopped.current) {
+          target.preload = "metadata";
+          return;
+        }
         void target.play().catch(() => undefined);
       },
       failed: fail,
@@ -228,7 +232,7 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
         preload="none"
         aria-label={video.alt || (video.loop ? "GIF" : "Video")}
         onPlaying={() => { failures.current = 0; setFetching(false); }}
-        onPlay={(event) => { setPaused(false); claimPlayback(event.currentTarget); }}
+        onPlay={(event) => { stopped.current = false; setPaused(false); claimPlayback(event.currentTarget); }}
         onPause={() => setPaused(true)}
         onVolumeChange={(event) => { if (!event.currentTarget.paused) claimPlayback(event.currentTarget); }}
         onError={(event) => { if (event.currentTarget.getAttribute("src")) fail(); }}
@@ -245,10 +249,10 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
       {failed ? (
         <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70 px-6 text-center text-[14px] text-white">
           <span>This {noun} couldn’t be played.</span>
-          <button type="button" onClick={() => { failures.current = 0; setTapped(true); setFailed(false); setStarted(true); }} className="rounded-full border border-white/40 px-4 py-2 text-[13px] font-semibold">Try again</button>
+          <button type="button" onClick={() => { failures.current = 0; stopped.current = false; setTapped(true); setFailed(false); setStarted(true); }} className="rounded-full border border-white/40 px-4 py-2 text-[13px] font-semibold">Try again</button>
         </div>
       ) : away ? (
-        <button type="button" onClick={() => { const place = takeOut(); if (place) resume(place); }} className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2.5 border-0 bg-black/60 px-6 text-center text-[13.5px] font-semibold text-[#fffefb] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
+        <button type="button" onClick={() => { const place = takeOut(); if (place) resume({ ...place, playing: true }); }} className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2.5 border-0 bg-black/60 px-6 text-center text-[13.5px] font-semibold text-[#fffefb] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white">
           <Icon name="picture-in-picture" size={26}/>
           <span>Playing in the mini player. Tap to play it here.</span>
         </button>

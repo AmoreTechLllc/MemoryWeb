@@ -85,8 +85,15 @@ it("gives the video back to its post's page, where it goes on", () => {
   player.offerPlace({ src: video.src, clip: false, shown: () => false, resume: vi.fn() })();
   expect([player.miniPlayer().playing, player.awaitedVideo()]).toEqual([true, video.src]);
   expect(player.arrive("https://a.example/2.mp4")).toBeNull();
-  expect(player.arrive(video.src)).toEqual({ src: video.src, time: 33, muted: false });
+  expect(player.arrive(video.src)).toEqual({ src: video.src, time: 33, muted: false, playing: true });
   expect(player.miniPlayer().item).toBeNull();
+});
+
+it("gives a paused video back paused", () => {
+  player.playInMiniPlayer(video);
+  player.toggleMiniPlayer();
+  player.openFromMiniPlayer();
+  expect(player.arrive(video.src)).toMatchObject({ src: video.src, playing: false });
 });
 
 it("leaves alone what was put in while the post opened", () => {

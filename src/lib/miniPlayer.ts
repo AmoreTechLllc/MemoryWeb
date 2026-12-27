@@ -30,7 +30,7 @@ export type MediaItem = {
 };
 
 export type MiniPlayer = { item: MediaItem | null; playing: boolean; loading: boolean; muted: boolean; time: number; duration: number };
-type Place = { src: string; time: number; muted: boolean };
+type Place = { src: string; time: number; muted: boolean; /** Paused in the mini player, it stays so. */ playing: boolean };
 
 const NOTHING: MiniPlayer = { item: null, playing: false, loading: false, muted: false, time: 0, duration: 0 };
 let state = NOTHING;
@@ -239,7 +239,7 @@ export function seekMiniPlayer(time: number) {
 /** Takes a video out, to go on where it was in its own place. */
 export function takeOut(): Place | null {
   if (state.item?.kind !== "video") return null;
-  const place = { src: state.item.src, time: state.time, muted: state.muted };
+  const place = { src: state.item.src, time: state.time, muted: state.muted, playing: state.playing };
   closeMiniPlayer();
   return place;
 }
