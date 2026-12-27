@@ -14,6 +14,7 @@ import { useSettingEnabled } from "../lib/settings";
 import { go, openTag, postPage } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { usePostListStyle } from "../lib/postStyle";
+import { lookData, postLook } from "../lib/quickLook";
 import { wordsOf } from "../lib/replyContext";
 import ReplyTo from "./ReplyTo";
 import { personPath } from "../lib/api/accounts";
@@ -142,6 +143,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
   return (
     <article
       ref={card}
+      data-look={lookData(postLook(post))}
       onClick={(e) => {
         // Taps on buttons and links do their own thing; anywhere else opens the thread
         if ((e.target as HTMLElement).closest("button, a")) return;
@@ -181,7 +183,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
 
       <div className="flex items-center gap-[10px] px-5 pt-[14px]">
         {post.author.id ? (
-          <button type="button" aria-label={`Open ${post.author.name}'s profile`} onClick={() => go(personPath(post.author.id!))} className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
+          <button type="button" aria-label={`Open ${post.author.name}'s profile`} onClick={() => go(personPath(post.author.id!))} data-look={lookData({ kind: "person", id: post.author.id })} className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
             <Avatar name={post.author.name} src={post.author.avatar} size={34} />
           </button>
         ) : (
@@ -193,7 +195,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
         <div className="flex min-w-0 flex-1 flex-col items-start gap-px">
           <span className="flex min-w-0 max-w-full flex-[0_1_auto] items-baseline gap-[5px]">
             {post.author.id ? (
-              <button type="button" onClick={() => go(personPath(post.author.id!))} className="min-w-0 flex-[0_1_auto] truncate text-left text-[13px] font-bold tracking-[-0.005em] text-ink">
+              <button type="button" onClick={() => go(personPath(post.author.id!))} data-look={lookData({ kind: "person", id: post.author.id })} className="min-w-0 flex-[0_1_auto] truncate text-left text-[13px] font-bold tracking-[-0.005em] text-ink">
                 {post.author.name}
               </button>
             ) : (
@@ -280,7 +282,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
 
           {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
             <LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} author={post.author.id} className="h-36 w-full" />
-            <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">
+            <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} data-look={lookData({ kind: "link", url: post.linkCard.url, card: post.linkCard })} className="block">
               {post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="h-36 w-full object-cover"/>}
               <div className="px-3.5 pt-3"><span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{post.linkCard.domain}</span><h3 className="mt-1 line-clamp-3 font-serif text-[18px] font-semibold leading-[1.25]">{post.linkCard.title}</h3>
                 {!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-1.5 line-clamp-3 text-[12px] leading-[1.4] text-ink2">{post.linkCard.description}</p>}
@@ -516,7 +518,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             <Icon name="bookmark-simple" size={17} filled={saved} />
           </button>
 
-          <PostMenu post={post} size={19} className={`${ACT} ${IDLE} ml-auto !px-1`} />
+          <PostMenu post={post} quickLook size={19} className={`${ACT} ${IDLE} ml-auto !px-1`} />
         </div>
       </div>
 

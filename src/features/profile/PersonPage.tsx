@@ -40,7 +40,7 @@ import { authorOfId, LOOK_AGAIN_MS, LOOKS_AGAIN, profileLoads } from "../../lib/
 import type { Post } from "../../lib/api/types";
 import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { savedFeedType } from "../../lib/api/savedFeeds";
-import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
+import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, moderationEntries, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
@@ -57,11 +57,6 @@ const PERSON_TABS = ["Posts", "Articles", "Media", "Feeds", "Starter Packs", "Li
 const FIRST_SCREEN = 5;
 type PersonTab = (typeof PERSON_TABS)[number];
 const TAB_KIND: Partial<Record<PersonTab, ProfileCollectionKind>> = { Feeds: "feeds", "Starter Packs": "starter-packs", Lists: "lists" };
-const sameId = (a: string, b: string) => a.replace(/\/$/, "") === b.replace(/\/$/, "");
-/** The Pod entries (blocks or mutes) that name this person, on either network. */
-function entriesFor(list: ModeratedAccount[], profile: AccountProfile): ModeratedAccount[] {
-  return list.filter((entry) => (profile.uri && sameId(entry.subjectId, profile.uri)) || (profile.did && entry.subjectId === profile.did));
-}
 /** Where a profile can be opened by anyone: the fediverse actor's page, or Bluesky's for a Bluesky-only account. */
 function shareUrl(profile: AccountProfile): string {
   return profile.uri ?? `https://bsky.app/profile/${encodeURIComponent(profile.did ?? profile.handle.replace(/^@/, ""))}`;
@@ -168,8 +163,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     return () => { live = false; };
   }, [session]);
   const modLists = moderation && moderation !== "error" && moderation.key === String(session) ? moderation : null;
-  const blockedEntries = profile && modLists ? entriesFor(modLists.blocks, profile) : [];
-  const mutedEntries = profile && modLists ? entriesFor(modLists.mutes, profile) : [];
+  const blockedEntries = profile && modLists ? moderationEntries(modLists.blocks, profile) : [];
+  const mutedEntries = profile && modLists ? moderationEntries(modLists.mutes, profile) : [];
   const blocked = blockedEntries.length > 0;
   const muted = mutedEntries.length > 0;
 

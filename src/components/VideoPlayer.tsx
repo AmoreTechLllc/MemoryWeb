@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Contained from "./Contained";
 import Icon from "./ui/Icon";
 import Picture from "./Picture";
@@ -8,6 +8,7 @@ import { setShownClip } from "../lib/clipPlayback";
 import { comesThroughPipeline, retryDelay } from "../lib/mediaRetry";
 import { arrive, comeBack, followReader, miniPlayer, offerPlace, playInMiniPlayer, readyToFollow, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
 import { useCaptions, useGivenCaptions } from "../lib/captions";
+import { isLooking } from "../lib/quickLook";
 import { attachVideo, claimPlayback, releasePlayback } from "../lib/videoSource";
 
 const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -159,6 +160,13 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
       return place !== null;
     };
   }, [from, follows, loops, item, resume, video.src]);
+
+  // Heard in a quick look that is closed, or that opens its post, it goes on like one whose page is left.
+  useLayoutEffect(() => {
+    const target = element.current;
+    if (!target?.closest(".quick-look")) return;
+    return () => { if (!isLooking() && !target.paused) leave.current(target); };
+  }, []);
 
   // Plays on screen, rests off it: scrolled away, behind another tab of the app, or under a page opened on top.
   useEffect(() => {

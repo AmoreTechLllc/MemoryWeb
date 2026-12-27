@@ -544,6 +544,122 @@ body:has([aria-modal="true"], .app-story-frame, > .fixed.inset-0) .app-rail > *,
   opacity: 0.4;
 }
 
+/* A quick look (components/QuickSheet.tsx; design: Link Peek.dc.html): a sheet on a phone, a panel at the side from 760px. */
+.quick-look {
+  /* Its shadow stays off iPhone Duo's strip. */
+  overflow: hidden;
+  background: rgba(22, 21, 15, 0.28);
+  animation: quick-look-in 0.2s ease both;
+}
+
+.quick-look-sheet {
+  position: absolute;
+  inset: 30% 0 0;
+  max-width: 640px;
+  margin-inline: auto;
+  box-shadow: 0 -10px 40px rgba(22, 21, 15, 0.22);
+  transition: top 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: quick-look-up 0.34s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+
+.quick-look-sheet[data-full] {
+  top: calc(env(safe-area-inset-top) + 12px);
+}
+
+.quick-look-head {
+  touch-action: none;
+}
+
+.quick-look-body {
+  height: auto;
+  padding: 0;
+  background: var(--surface);
+}
+
+/* A phone held sideways has no height to spare. */
+@media (max-height: 560px) {
+  .quick-look-sheet {
+    top: 12px;
+  }
+}
+
+@media (min-width: 760px), (horizontal-viewport-segments: 2) {
+  .quick-look-sheet,
+  .quick-look-sheet[data-full] {
+    inset: 0 0 0 auto;
+    width: clamp(420px, 50%, 560px);
+    max-width: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 0;
+    border-left: 1px solid var(--rule);
+    border-radius: 0;
+    box-shadow: -18px 0 50px rgba(22, 21, 15, 0.18);
+    animation-name: quick-look-aside;
+  }
+
+  html[data-rail] .quick-look-sheet {
+    padding-right: 0;
+  }
+
+  .quick-look-grab {
+    height: 12px;
+  }
+
+  .quick-look-grab > span {
+    display: none;
+  }
+}
+
+/* Open like a book, the page is on the right screen: the look goes on the left one, clear of the hinge. */
+@media (horizontal-viewport-segments: 2) {
+  .quick-look {
+    background: none;
+  }
+
+  .quick-look-sheet,
+  .quick-look-sheet[data-full] {
+    inset: 0 auto 0 0;
+    width: env(viewport-segment-width 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-look,
+  .quick-look-sheet {
+    transition: none;
+    animation: none;
+  }
+}
+
+@keyframes quick-look-in {
+  from { opacity: 0; }
+}
+@keyframes quick-look-up {
+  from { transform: translateY(100%); }
+}
+@keyframes quick-look-aside {
+  from { transform: translateX(100%); }
+}
+
+/* Held down with a finger, these open a quick look, not the phone's own menu or a text selection. In the look, and on
+   a post's own page, text is selected as usual. */
+@media (pointer: coarse) {
+  [data-look],
+  .post-link,
+  .post-html a {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .quick-look [data-look],
+  .quick-look .post-link,
+  .quick-look .post-html a {
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
 /* Inline ||spoilers|| (design: Post.dc.html runs): hidden as an ink bar, open with a light accent wash. */
 @layer components {
   .paper-spoiler {
@@ -655,6 +771,13 @@ body:has([aria-modal="true"], .app-story-frame, > .fixed.inset-0) .app-rail > *,
 html[data-rail] .app-mini-player {
   --mini-bottom: 16px;
   --mini-over-post: 16px;
+}
+
+/* Over a quick look, above its two buttons: what is started in it can be seen and stopped. */
+body:has(.quick-look) .app-mini-player {
+  --mini-bottom: calc(94px + env(safe-area-inset-bottom));
+  --mini-over-post: calc(94px + env(safe-area-inset-bottom));
+  z-index: 10001;
 }
 
 body:has(.app-shell-wide) .app-mini-player {
