@@ -1,10 +1,13 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Icon from "./ui/Icon";
 import { AdultContentWebNote } from "./ContentLabels";
 import { useLabelText } from "../lib/contentLabelHooks";
-import type { Post, PostLabel, Reply } from "../lib/api/types";
+import { readCaptions } from "../lib/api/clipCaptions";
+import type { MediaCaptions, Post, PostLabel, Reply } from "../lib/api/types";
+import { captionsFor } from "../lib/captions";
+import { parseVtt } from "../lib/webvtt";
 import { mediaTag, warningCover, type CoverCauses, type CoverTone, type CoveredKind } from "../lib/warningCover";
 import type { PostWarnings } from "../lib/usePostWarnings";
 
@@ -112,5 +115,28 @@ export function AudioAttachment({ audio, className = "" }: { audio: NonNullable<
   return <div onClick={(event) => event.stopPropagation()} className={`rounded-[14px] border border-rule bg-surface p-3.5 ${className}`}>
     <div className="mb-2.5 flex items-center gap-2 text-[13px] leading-[1.4] text-ink2"><Icon name="music-note" size={16} className="shrink-0"/><span className="min-w-0 break-words">{audio.alt || t`Audio`}</span></div>
     <audio controls preload="none" src={audio.src} aria-label={audio.alt || t`Audio`} className="block w-full [color-scheme:light] dark:[color-scheme:dark]"/>
+    {audio.captions && <Transcript captions={audio.captions}/>}
+  </div>;
+}
+
+/** What is said in it, for those who can't listen or would rather read. Fetched when it is opened. */
+function Transcript({ captions }: { captions: MediaCaptions[] }) {
+  const [state, setState] = useState<"closed" | "loading" | "failed" | "open">("closed");
+  const [words, setWords] = useState("");
+  const chosen = captionsFor(captions);
+  if (!chosen) return null;
+  const toggle = () => {
+    if (state === "open" || state === "loading") return setState("closed");
+    if (words) return setState("open");
+    setState("loading");
+    readCaptions(chosen.url).then((vtt) => {
+      setWords(parseVtt(vtt).map((cue) => cue.text.replace(/\n/g, " ")).join(" "));
+      setState((now) => (now === "loading" ? "open" : now));
+    }).catch(() => setState((now) => (now === "loading" ? "failed" : now)));
+  };
+  return <div className="mt-2.5">
+    <button type="button" aria-expanded={state === "open"} onClick={toggle} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink2"><Icon name="closed-captioning" size={16}/>{state === "open" ? t`Hide transcript` : state === "loading" ? t`Opening transcript…` : t`Transcript`}</button>
+    {state === "failed" && <p role="status" className="mt-1.5 text-[13px] text-ink2"><Trans>The transcript couldn’t be opened. Try again.</Trans></p>}
+    {state === "open" && <p lang={chosen.language} dir="auto" className="mt-1.5 max-h-[40dvh] overflow-y-auto text-[14px] leading-[1.5]">{words || t`Nothing is said in it.`}</p>}
   </div>;
 }

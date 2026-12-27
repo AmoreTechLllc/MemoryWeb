@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { Router } from "framework7/types";
 import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
@@ -19,7 +19,8 @@ import { MemoryApiRequestError } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchThreadPage, rememberedPost, type ThreadPage as ThreadPageData } from "../../lib/api/feed";
 import { useSignedInUserId } from "../../lib/api/session";
 import { takeOver } from "../../lib/quietInsert";
-import { useQuietTimeline } from "../../lib/useQuietTimeline";
+import { placeReplies, threadRows, type ThreadRow } from "../../lib/threadOrder";
+import { keepPlace, useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedErrorText } from "./useLiveFeed";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPost } from "../../lib/savedPosts";
@@ -82,6 +83,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
   const [readerOpen, setReaderOpen] = useState(false);
   const { saved, toggleSaved } = useSavedPost(post.id, post);
   const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
+  const rows = useMemo(() => threadRows(given.thread, given), [given]);
   const [mine, setMine] = useState<string | null>(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [replyRelationships, setReplyRelationships] = useState<Record<string, "mutual" | "following" | "none">>(() => Object.fromEntries(Object.entries(REPLY_RELATIONSHIPS)));
@@ -300,7 +302,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
 
         {post.thread.length > 0 ? (
           <div className="flex flex-col gap-px border-y border-rule bg-rule">
-            {post.thread.map((r, i) => r.id ? <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row><LiveReply reply={r} wrote={wrotePage(post, r.post?.author.id)} /></div> : (
+            {rows.map(({ reply: r, ...row }, i) => r.id ? <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row className={row.nested ? "-mt-px bg-surface pl-[34px] pr-5" : undefined}><LiveReply reply={r} row={row} wrote={wrotePage(post, r.post?.author.id)} /></div> : (
               (() => { const relationship = replyRelationships[r.who] ?? "none"; const followed = relationship !== "none"; const mutual = relationship === "mutual"; const highlightStyle = relationshipHighlight === "glow" && followed ? { filter: `drop-shadow(0 0 5px ${mutual ? "#4d79d8" : "var(--follow)"})` } : undefined; const highlightClass = relationshipHighlight === "border" ? (mutual ? "ring-[2px] ring-offset-2 ring-offset-surface ring-[#4d79d8]" : followed ? "ring-[2px] ring-offset-2 ring-offset-surface ring-follow" : "") : ""; return <div key={i} className="bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-[9px]">
                   <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />
@@ -361,6 +363,19 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
   );
 }
 
+/** Who a reply answers, as the design has it; a tap opens their profile. */
+function ReplyTo({ answers }: { answers: Reply | "missing" }) {
+  const id = answers === "missing" ? undefined : answers.post?.author.id;
+  return (
+    <div className="mt-[5px] flex min-w-0 items-center gap-[5px] text-[11.5px] font-semibold text-ink2">
+      <Icon name="chat-teardrop-text" size={12} className="shrink-0" />
+      {answers === "missing" ? <span className="truncate"><Trans>Reply to a post that isn’t shown here</Trans></span> : (
+        <span className="truncate">{id ? <Trans>Reply to <button type="button" className="inline" onClick={() => go(personPath(id))}>{answers.who}</button></Trans> : <Trans>Reply to {answers.who}</Trans>}</span>
+      )}
+    </div>
+  );
+}
+
 /** Reply, repost and like under a reply; the counts show once there are any. */
 function ReplyActions({ post }: { post: Post }) {
   const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
@@ -379,7 +394,7 @@ function ReplyActions({ post }: { post: Post }) {
  * A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one.
  * `wrote`: its author made the page the post links to.
  */
-function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
+function LiveReply({ reply: given, row: { nested, answers, html }, wrote }: { reply: Reply; row: Omit<ThreadRow, "reply">; wrote: boolean }) {
   const row = useRef<HTMLDivElement>(null);
   const reply = useLinkPreview(given, row, THREAD_CONTEXT);
   const filter = useKeywordFilter(reply, THREAD_CONTEXT);
@@ -393,11 +408,11 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
   const [whyOpen, setWhyOpen] = useState(false);
   const shown = !covered && !cwHidden;
   return (
-    <div ref={row} className={`bg-surface px-5 py-3.5 ${filter?.action === "dim" ? "opacity-50" : ""}`}>
+    <div ref={row} className={`bg-surface ${nested ? "border-l-2 border-rule pb-3 pl-4 pt-1.5" : "px-5 py-3.5"} ${filter?.action === "dim" ? "opacity-50" : ""}`}>
       <div className="flex items-center gap-[9px]">
         <button type="button" aria-label={t`Open ${reply.who}'s profile`} disabled={!reply.post?.author.id} onClick={() => go(personPath(reply.post!.author.id!))} className="flex min-w-0 flex-1 items-center gap-[9px] text-left">
           <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
-            <Avatar name={reply.who} src={reply.avatar} size={30} />
+            <Avatar name={reply.who} src={reply.avatar} size={nested ? 26 : 30} />
           </span>
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-center gap-[5px]"><span className="truncate text-[12.5px] font-bold">{reply.who}</span>{wrote && <AuthorTag />}</span>
@@ -406,6 +421,7 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
         </button>
         <span className="font-mono text-[11px] text-ink2">{reply.when}</span>
       </div>
+      {answers && <ReplyTo answers={answers} />}
       {!warnings.covered && filter?.action === "tag" && <KeywordFilterTag filter={filter} className="mt-2.5" />}
       {!warnings.covered && filter && filterCovers && <KeywordFilterCover filter={filter} locked={labelView.locked} noun="reply" className="mt-2.5 w-full" onShow={() => setFilterOpened(true)} />}
       {warnings.covered && labelView.cover && <LabelCover view={labelView.cover} labels={reply.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />}
@@ -423,7 +439,7 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
       {!covered && cwHidden && cwOnCover && <CoveredText text={reply.text} onReveal={warnings.reveal} className="mt-2.5 font-serif text-base leading-[1.48]" />}
       {!shown ? null : reply.html ? (
         // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-        <PostBody translatable={Boolean(reply.post?.live)} lang={reply.language} text={reply.text} html={reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <PostBody translatable={Boolean(reply.post?.live)} lang={reply.language} text={reply.text} html={html ?? reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       ) : (
         <PostBody translatable={Boolean(reply.post?.live)} lang={reply.language} text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       )}
@@ -480,7 +496,7 @@ function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThread
     ...state,
     status: "ready",
     root: page.root ?? state.root,
-    replies: keepOlder ? mergeReplies(page.replies, state.replies) : page.replies,
+    replies: placeReplies(mergeReplies([...page.replies, ...page.parents], keepOlder ? state.replies : [])),
     replyCount: Math.max(page.replyCount, state.pages > 0 ? 0 : state.replyCount),
     cursor: keepOlder ? state.cursor : page.nextCursor,
     pages: keepOlder ? state.pages : 1,
@@ -496,7 +512,7 @@ function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThread
  */
 function withLatest(state: LiveThreadState, page: ThreadPageData): LiveThreadState {
   if (!state.replies.length) return withFirstPage(state, page);
-  const latest = new Map(page.replies.map((reply) => [reply.id, reply]));
+  const latest = new Map([...page.replies, ...page.parents].map((reply) => [reply.id, reply]));
   return {
     ...state,
     root: page.root ?? state.root,
@@ -525,10 +541,13 @@ function ThreadNotice({ title, detail, action }: { title: string; detail: string
   );
 }
 
-/** The thread of a post from the Memory API: the post, then its replies, newest first. */
+/** The thread of a post from the Memory API: the post, then its replies, each with its answers under it. */
 function useLiveThread(uri: string, accountId: number | null) {
   const [state, setState] = useState<LiveThreadState>(() => initialThreadState(uri));
   const inFlight = useRef(false);
+  /** Older replies that new ones answer, from the reads that found those. */
+  const answered = useRef(new Map<string, ListedReply>());
+  const listOf = useRef<RefObject<HTMLDivElement | null> | null>(null);
   // Every read that replaces the first page (on open, a pull to refresh) takes the next number, and only the newest
   // one may answer, so an older read can't put back what a newer one replaced.
   const firstPageAsk = useRef(0);
@@ -537,6 +556,7 @@ function useLiveThread(uri: string, accountId: number | null) {
   const [staleGeneration, setStaleGeneration] = useState(0);
   useEffect(() => {
     const onStale = () => {
+      answered.current.clear();
       setState((current) => ({ ...current, pages: 0, cursor: null }));
       setStaleGeneration((generation) => generation + 1);
     };
@@ -570,13 +590,14 @@ function useLiveThread(uri: string, accountId: number | null) {
     setState((current) => ({ ...current, loadingMore: true, moreError: undefined, moreErrorFrom: undefined }));
     fetchThreadPage(uri, cursor)
       .then((page) => {
-        setState((current) => current.cursor !== cursor ? { ...current, loadingMore: false } : {
+        // An older answer goes under what it answers, which can be above what is read.
+        keepPlace(listOf.current?.current ?? null, () => setState((current) => current.cursor !== cursor ? { ...current, loadingMore: false } : {
           ...current,
-          replies: mergeReplies(current.replies, page.replies),
+          replies: placeReplies(mergeReplies(current.replies, [...page.replies, ...page.parents]), current.replies),
           cursor: page.nextCursor,
           pages: current.pages + 1,
           loadingMore: false,
-        });
+        }));
       })
       .catch((error: unknown) => setState((current) => threadError(current, error, "more")))
       .finally(() => {
@@ -617,13 +638,27 @@ function useLiveThread(uri: string, accountId: number | null) {
       const ask = firstPageAsk.current;
       const page = await fetchThreadPage(uri, cursor);
       if (!cursor && firstPageAsk.current === ask) setState((current) => (current.status === "ready" ? withLatest(current, page) : current));
+      for (const parent of listed(page.parents)) answered.current.set(parent.id, parent);
       return { posts: listed(page.replies), nextCursor: page.nextCursor };
     },
     news: { threadUri: uri },
+    // A newer answer brings the older reply it answers when that isn't listed yet, and goes in under it.
+    arrange: (rows, newer) => {
+      const known = new Set([...rows, ...newer].map((reply) => reply.id));
+      const parents: ListedReply[] = [];
+      for (const reply of newer) {
+        for (let up = answered.current.get(reply.parentUri ?? ""); up && !known.has(up.id) && !hidden(up); up = answered.current.get(up.parentUri ?? "")) {
+          known.add(up.id);
+          parents.push(up);
+        }
+      }
+      return placeReplies([...rows, ...newer.filter((reply) => !rows.some((row) => row.id === reply.id)), ...parents], rows, "before");
+    },
     // The API asked the origin server for this thread: look again to show what came back.
     soonMs: state.refreshing ? ORIGIN_REFRESH_DELAY_MS : undefined,
     onInsert: (rows) => setState((current) => ({ ...current, replies: takeOver(listed(current.replies), rows) })),
   });
+  useEffect(() => { listOf.current = list; }, [list]);
 
   return { state, replies, loadMore, refresh, list };
 }
