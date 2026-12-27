@@ -256,7 +256,7 @@ body {
 /* Book posture: keep each app surface within one physical screen and leave the hinge empty. */
 @media (horizontal-viewport-segments: 2) {
   #root {
-    width: 100vw;
+    width: 100%;
     max-width: none;
     margin: 0;
   }
@@ -412,7 +412,7 @@ body {
 /* Tabletop posture: content ends at the hinge; navigation remains on the lower screen. */
 @media (vertical-viewport-segments: 2) {
   #root {
-    width: 100vw;
+    width: 100%;
     max-width: none;
     margin: 0;
   }
@@ -430,7 +430,7 @@ body {
     top: 0;
     bottom: auto;
     left: 0;
-    width: 100vw;
+    width: 100%;
     max-width: none;
     height: env(viewport-segment-height 0 0);
     transform: none;
@@ -671,11 +671,11 @@ body:has(.app-shell-book) .app-mini-player {
 }
 
 .app-mini-player[data-corner="bl"] {
-  bottom: max(var(--mini-bottom), calc(var(--bottom-bar, 0px) + 10px));
+  bottom: min(max(var(--mini-bottom), calc(var(--bottom-bar, 0px) + 10px)), calc(100% - 170px));
 }
 
 .app-mini-player[data-corner="br"] {
-  bottom: max(var(--mini-over-post), calc(var(--bottom-bar, 0px) + 10px));
+  bottom: min(max(var(--mini-over-post), calc(var(--bottom-bar, 0px) + 10px)), calc(100% - 170px));
 }
 
 .app-mini-player[data-corner$="l"] {

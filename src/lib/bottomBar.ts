@@ -23,6 +23,8 @@ export function bottomBar(bar: HTMLElement | null) {
   const sized = new ResizeObserver(measure);
   seen.observe(bar);
   sized.observe(bar);
+  // The keyboard moves it without changing its size: the page it closes gets shorter.
+  if (bar.parentElement) sized.observe(bar.parentElement);
   window.addEventListener("resize", measure);
   return () => {
     seen.disconnect();

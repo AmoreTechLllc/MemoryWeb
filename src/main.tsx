@@ -10,6 +10,7 @@ import "framework7-icons/css/framework7-icons.css";
 import "./index.css";
 import "./f7-paper.css";
 import App from "./App.tsx";
+import { startAppUpdate } from "./lib/appUpdate";
 import { startSideRail } from "./lib/sideRail";
 
 const interfaceFontChoices = ["system", "inter", "hanken", "instrument"];
@@ -18,6 +19,7 @@ document.documentElement.dataset.interfaceFont =
   interfaceFontChoices.find((choice) => choice === savedInterfaceFont) ??
   "system";
 
+startAppUpdate();
 startSideRail();
 
 // Framework7.use is the library's global plugin registration API, not a React hook.
