@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 
 /** One saved feed, kept the way Bluesky keeps it: a feed generator, a list, or the Following timeline. */
@@ -21,7 +22,7 @@ export async function fetchSavedFeeds() {
 /** Pins or unpins one feed (saving it if needed); answers the whole list. */
 export async function setFeedPinned(uri: string, pinned: boolean) {
   const type = savedFeedType(uri);
-  if (!type) throw new Error("This feed can't be pinned.");
+  if (!type) throw new Error(t`This feed can't be pinned.`);
   const result = await apiRequest<{ data: { items: SavedFeed[] } }>("feeds/saved", {
     method: "POST",
     body: JSON.stringify({ type, value: uri, pinned }),

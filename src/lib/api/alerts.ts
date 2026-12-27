@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import type { ActivityPerson } from "./activity";
 import { answeredBy } from "./feed";
@@ -66,7 +67,7 @@ export async function fetchStories(): Promise<Mate[]> {
       return {
         kind: "text" as const,
         when: whenOf(item.createdAt),
-        text: item.warning ? `Filtered: ${item.warning}` : item.text ?? "",
+        text: item.warning ? t`Filtered: ${item.warning}` : item.text ?? "",
         shown: above && item.text ? foldedNames(item.text, item.place) : undefined,
         replyTo: above ? answeredBy(above).name : undefined,
         uri: item.statusUri ?? undefined,

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useSyncExternalStore } from "react";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import { markFeedsStale } from "./feed";
@@ -196,7 +197,7 @@ function failureOf(error: unknown): Pick<Snapshot, "error" | "accessNeeded"> {
     const details = error.details as unknown as Raw | undefined;
     return { error: null, accessNeeded: { url: safeApprovalUrl(details?.settingsUrl) } };
   }
-  return { error: error instanceof Error && error.message ? error.message : "Your Pod didn't answer.", accessNeeded: null };
+  return { error: error instanceof Error && error.message ? error.message : t`Your Pod didn't answer.`, accessNeeded: null };
 }
 
 /** Reads the settings from the Pod; the answer is kept only if it is the newest read for the same session. */
@@ -214,7 +215,7 @@ export function reloadLabelSettings(options: { keepError?: boolean } = {}): Prom
       const settings = settingsOf(answer);
       if (!settings) {
         failedAt = Date.now();
-        publish({ ...own(), status: "error", error: "Your Pod's answer couldn't be read." });
+        publish({ ...own(), status: "error", error: t`Your Pod's answer couldn't be read.` });
         return false;
       }
       readAt = Date.now();
@@ -283,7 +284,7 @@ export function changeLabelSettings(change: LabelSettingsChange): Promise<boolea
     } catch (error) {
       if (token() !== session) return false;
       const failure = failureOf(error);
-      publish({ ...own(), saving: false, ...failure, error: failure.accessNeeded ? null : `Your Pod didn't take the change. ${failure.error ?? ""}`.trim() });
+      publish({ ...own(), saving: false, ...failure, error: failure.accessNeeded ? null : t`Your Pod didn't take the change. ${failure.error ?? ""}`.trim() });
       // What the Pod has now.
       void reloadLabelSettings({ keepError: true });
       // An earlier change in the row may have gone through.
@@ -453,12 +454,12 @@ export function useLabelerDefinitions(dids: readonly string[]) {
 
 /** Bluesky's global and system labels, in Paper's words (the design's where it has them). */
 export const BUILT_IN_LABELS: Record<string, { name: string; description: string }> = {
-  porn: { name: "Adult content", description: "Explicit sexual images." },
-  sexual: { name: "Sexually suggestive", description: "Does not include nudity." },
-  nudity: { name: "Non-sexual nudity", description: "For example, artistic nudes." },
-  "graphic-media": { name: "Graphic media", description: "Violent or bloody imagery." },
-  "!hide": { name: "Hidden by moderators", description: "The moderators of this labeler hid this content." },
-  "!warn": { name: "Content warning", description: "The moderators of this labeler put a general warning on this content." },
+  porn: { name: t`Adult content`, description: t`Explicit sexual images.` },
+  sexual: { name: t`Sexually suggestive`, description: t`Does not include nudity.` },
+  nudity: { name: t`Non-sexual nudity`, description: t`For example, artistic nudes.` },
+  "graphic-media": { name: t`Graphic media`, description: t`Violent or bloody imagery.` },
+  "!hide": { name: t`Hidden by moderators`, description: t`The moderators of this labeler hid this content.` },
+  "!warn": { name: t`Content warning`, description: t`The moderators of this labeler put a general warning on this content.` },
 };
 
 function titleCase(value: string) {

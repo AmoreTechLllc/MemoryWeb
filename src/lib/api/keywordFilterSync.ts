@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { wipe } from "../e2ee/bytes";
 import { deviceRecoveryKey } from "../e2ee/client";
@@ -334,7 +335,7 @@ async function persist(current: () => Store, doc: FilterDoc): Promise<FilterDoc>
       lastSaved = true;
     } catch {
       pending = true;
-      set({ error: "Your filters are saved on this device. Paper couldn't save them to your Pod yet and tries again later." }, mine);
+      set({ error: t`Your filters are saved on this device. Paper couldn't save them to your Pod yet and tries again later.` }, mine);
     }
   }
   await writeLocal(mine.actor, stored, pending).catch(() => undefined);
@@ -373,7 +374,7 @@ async function syncReadable(current: () => Store, doc: FilterDoc): Promise<Filte
   } else {
     readableLeft = readable.length;
   }
-  set({ moderation: true, sharing, readableLeft, ...(failed ? { error: "Your Pod didn't take every change to the readable copy. Paper tries again later." } : {}) }, current());
+  set({ moderation: true, sharing, readableLeft, ...(failed ? { error: t`Your Pod didn't take every change to the readable copy. Paper tries again later.` } : {}) }, current());
   return next;
 }
 
@@ -504,7 +505,7 @@ function changeSharing(on: boolean): boolean {
       }
       set({ doc: await persist(current, doc) }, current());
     } catch {
-      set({ error: "Your Pod didn't take the change. Try again." }, current());
+      set({ error: t`Your Pod didn't take the change. Try again.` }, current());
     } finally {
       set({ saving: false }, current());
     }

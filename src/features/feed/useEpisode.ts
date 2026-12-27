@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "../../lib/api/types";
 import { toast } from "../../lib/toast";
@@ -54,7 +55,7 @@ export function useEpisode(slides: HeroSlide[]) {
     audio.addEventListener("error", () => {
       if (!mine()) return;
       stop();
-      toast("This episode can't be played here. Open its page instead.");
+      toast(t`This episode can't be played here. Open its page instead.`);
     });
     void audio.play().catch(() => undefined);
   }, [stop]);

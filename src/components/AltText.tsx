@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import Icon from "./ui/Icon";
 import type { MediaSlide, PostImage, PostVideo } from "../lib/api/types";
@@ -18,20 +20,20 @@ type OverlayProps = {
 export function AltOverlay({ alt, open, onToggle, badge }: OverlayProps) {
   if (!alt) return null;
   return <>
-    {badge && <button type="button" aria-label="Image description" aria-expanded={open} onClick={(event) => { event.stopPropagation(); onToggle(true); }} className={`${BADGE} ${badge}`}>ALT</button>}
+    {badge && <button type="button" aria-label={t`Image description`} aria-expanded={open} onClick={(event) => { event.stopPropagation(); onToggle(true); }} className={`${BADGE} ${badge}`}>ALT</button>}
     {open && (
       <button
         type="button"
-        aria-label="Close image description"
+        aria-label={t`Close image description`}
         onClick={(event) => { event.stopPropagation(); onToggle(false); }}
         className="absolute inset-x-0 bottom-0 z-[6] flex max-h-[58%] w-full cursor-pointer flex-col gap-[7px] overflow-y-auto bg-[linear-gradient(0deg,rgba(12,11,9,.9)_0%,rgba(12,11,9,.78)_74%,rgba(12,11,9,0)_100%)] px-[15px] pb-3 pt-4 text-left backdrop-blur-[3px]"
       >
         <span className="flex items-center justify-between text-[rgba(255,254,251,.72)]">
-          <span className="font-mono text-[11px] uppercase tracking-[0.059em]">Image description</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.059em]"><Trans>Image description</Trans></span>
           <Icon name="x" size={14} />
         </span>
         <span className="font-serif text-[14px] leading-[1.45] text-[#fffefb] text-pretty">{alt}</span>
-        <span className="font-mono text-[11px] uppercase tracking-[0.054em] text-[rgba(255,254,251,.5)]">tap to close</span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.054em] text-[rgba(255,254,251,.5)]"><Trans>tap to close</Trans></span>
       </button>
     )}
   </>;
@@ -51,7 +53,7 @@ export function AltList({ images, video, slides, className = "mt-2" }: { images?
   return <div className={`flex flex-col gap-1.5 ${className}`}>
     {described.map(({ alt, index }) => (
       <p key={index} className="text-[13px] leading-[1.45] text-ink2">
-        <span className="mr-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-ink">{files.length > 1 ? `Alt ${index + 1}` : "Alt"}</span>
+        <span className="mr-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-ink">{files.length > 1 ? t`Alt ${index + 1}` : "Alt"}</span>
         {alt}
       </p>
     ))}

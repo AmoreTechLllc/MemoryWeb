@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +21,7 @@ beforeAll(() => {
 });
 beforeEach(async () => {
   root = createRoot(document.body.appendChild(document.createElement("div")));
-  await act(async () => root.render(<><p>The page</p><QuickLook /></>));
+  await act(async () => root.render(<I18nProvider i18n={i18n}><p>The page</p><QuickLook /></I18nProvider>));
 });
 afterEach(async () => {
   await act(async () => { closeLook(); root.unmount(); });

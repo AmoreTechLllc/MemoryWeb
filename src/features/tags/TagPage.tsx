@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import type { Router } from "framework7/types";
 import FollowTagButton from "../../components/FollowTagButton";
 import PostCard from "../../components/PostCard";
@@ -15,6 +17,8 @@ import { asTag } from "../../lib/hashtags";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { useKept } from "../../lib/useKept";
 import { posts } from "../../mocks/posts";
+import { peopleCount } from "../../lib/i18n/counts";
+import { compact } from "../../lib/i18n/format";
 
 /** A hashtag's own timeline, opened by a tap on it anywhere: its posts and those that say the same without the # (design: Hashtag feed). */
 export default function TagPage({ f7route }: { f7route?: Router.Route }) {
@@ -24,7 +28,7 @@ export default function TagPage({ f7route }: { f7route?: Router.Route }) {
   const accountId = useSignedInUserId();
   return (
     <Screen ownHeader contentClassName="p-0 pb-[calc(84px+env(safe-area-inset-bottom))]">
-      {!tag ? <><Header name={name || "Hashtag"}/><Note>This isn’t a hashtag.</Note></>
+      {!tag ? <><Header name={name || "Hashtag"}/><Note><Trans>This isn’t a hashtag.</Trans></Note></>
         : accountId === null ? <><Header name={name}/><SamplePosts tag={tag}/></>
         : <OpenTag key={`${accountId} ${tag} ${words}`} name={name} tag={tag} words={words}/>}
     </Screen>
@@ -34,7 +38,7 @@ export default function TagPage({ f7route }: { f7route?: Router.Route }) {
 function Header({ name, tag, activity }: { name: string; tag?: string; activity?: TagActivity | null }) {
   return (
     <header className="sticky top-0 z-20 flex items-center gap-2.5 bg-bg/90 px-3.5 pb-3 pt-[calc(env(safe-area-inset-top)+8px)] backdrop-blur">
-      <button type="button" aria-label="Back" onClick={() => goBackToOpener("/search/")} className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={16}/></button>
+      <button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/search/")} className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={16}/></button>
       <div className="min-w-0 flex-1">
         <h1 className="flex min-w-0 items-center gap-[7px] text-[21px] font-bold leading-tight tracking-[-0.015em]"><Icon name="hash" size={16} className="shrink-0 text-ink2"/><span className="truncate">{name}</span></h1>
         {tag && <p className="mt-[3px] min-h-[18px] truncate text-[12.5px] leading-[18px] text-ink2">{activity && summary(activity)}</p>}
@@ -44,13 +48,12 @@ function Header({ name, tag, activity }: { name: string; tag?: string; activity?
   );
 }
 
-const count = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
 
 /** Counted among the posts Paper has, so that it says what the list below holds. */
 function summary({ posts: found, people, today, more }: TagActivity) {
   const least = more ? "+" : "";
-  if (!found) return "No posts this week";
-  return `${count.format(found)}${least} this week · ${count.format(people)}${least} ${people === 1 ? "person" : "people"} · ${count.format(today)}${least} today`;
+  if (!found) return t`No posts this week`;
+  return t`${compact.format(found)}${least} this week · ${peopleCount(people, `${compact.format(people)}${least}`)} · ${compact.format(today)}${least} today`;
 }
 
 function OpenTag({ name, tag, words }: { name: string; tag: string; words: string }) {
@@ -62,7 +65,7 @@ function OpenTag({ name, tag, words }: { name: string; tag: string; words: strin
       <Header name={name} tag={tag} activity={activity.newer ?? activity.value}/>
       <button type="button" onClick={() => go(`/compose/?${new URLSearchParams({ tag: name })}`)} className="mb-2 flex min-h-[58px] w-full items-center gap-3 border-y border-rule px-5 py-3 text-left">
         <Avatar name={me} src={actorImageUrl(profile?.icon)} size={34}/>
-        <span className="min-w-0 flex-1 truncate text-[15px] text-ink2">Post to {name}…</span>
+        <span className="min-w-0 flex-1 truncate text-[15px] text-ink2"><Trans>Post to {name}…</Trans></span>
       </button>
       <TagPosts tag={tag} words={words}/>
     </>
@@ -72,5 +75,5 @@ function OpenTag({ name, tag, words }: { name: string; tag: string; words: strin
 /** Signed out, Paper shows samples, as Home does. */
 function SamplePosts({ tag }: { tag: string }) {
   const found = posts.filter((post) => post.text.toLocaleLowerCase().split(/[^\p{L}\p{M}\p{N}_]+/u).includes(tag));
-  return found.length ? <PostList>{found.map((post) => <PostCard key={post.id} post={post} onOpen={() => openPost(post)}/>)}</PostList> : <Note>No posts found.</Note>;
+  return found.length ? <PostList>{found.map((post) => <PostCard key={post.id} post={post} onOpen={() => openPost(post)}/>)}</PostList> : <Note><Trans>No posts found.</Trans></Note>;
 }
