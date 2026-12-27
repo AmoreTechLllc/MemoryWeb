@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
-import { appScriptOf, updateIfOld } from "./appUpdate";
+import { appScriptOf, isBusy, updateIfOld } from "./appUpdate";
 
 const page = (script: string) => `<!doctype html><html><head><link rel="stylesheet" href="/assets/icons/style.css" />
   <script type="module" crossorigin src="${script}"></script><link rel="stylesheet" crossorigin href="/assets/index-CjGf2Bqg.css"></head></html>`;
@@ -86,4 +86,13 @@ describe("the service worker at a start of Paper", () => {
     expect(start({ mode: "navigate", method: "POST" }, server)).toBeUndefined();
     expect(server).not.toHaveBeenCalled();
   });
+});
+
+it("waits while something is in the mini player, whose audio isn't on the page", () => {
+  const pageWith = (shown: string | null) => ({
+    querySelector: (selector: string) => (shown && selector.split(", ").includes(shown) ? {} : null),
+    querySelectorAll: () => [],
+  }) as unknown as ParentNode;
+  expect(isBusy(pageWith(".app-mini-player"))).toBe(true);
+  expect(isBusy(pageWith(null))).toBe(false);
 });

@@ -13,7 +13,7 @@ import RepostButton from "./ui/RepostButton";
 import type { Post } from "../lib/api/types";
 import { useSavedPost } from "../lib/savedPosts";
 import { useSettingEnabled } from "../lib/settings";
-import { go, openTag } from "../lib/nav";
+import { go, openTag, postPage } from "../lib/nav";
 import { getPlatform } from "../lib/platform";
 import { usePostListStyle } from "../lib/postStyle";
 import { lookData, postLook } from "../lib/quickLook";
@@ -26,6 +26,7 @@ import { KeywordFilterCover, KeywordFilterTag } from "./KeywordFilterCover";
 import { blursAuthor } from "../lib/moderationView";
 import { usePostWarnings } from "../lib/usePostWarnings";
 import { HideAgain, LabelChip, LabelCover, LabelWhySheet } from "./ContentLabels";
+import LinkPlayButton from "./LinkPlayButton";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 import LinkPreviewImage from "./LinkPreviewImage";
 import Picture from "./Picture";
@@ -290,7 +291,8 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
 
           {coverOn && <MediaCover item={post} labels={post.labels} warnings={warnings} keyword={activeKeywordFilter?.word} className={`mx-3 mt-[11px] ${android ? "rounded-[28px]" : "rounded-[24px]"}`} onWhy={() => setWhyOpen(true)} />}
 
-          {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
+          {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
+            <LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} author={post.author.id} className="h-36 w-full" />
             <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} data-look={lookData({ kind: "link", url: post.linkCard.url, card: post.linkCard })} className="block">
               {post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="h-36 w-full object-cover"/>}
               <div className="px-3.5 pt-3"><span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{post.linkCard.domain}</span><h3 className="mt-1 line-clamp-3 font-serif text-[18px] font-semibold leading-[1.25]">{post.linkCard.title}</h3>
@@ -301,7 +303,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             {!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-3.5" />}
           </div>}
 
-          {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} className="mx-5 mt-[11px]" />)}
+          {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className="mx-5 mt-[11px]" />)}
 
           {post.audioEmbed && !coverOn && <div className={`mx-5 mt-[11px] overflow-hidden rounded-[14px] ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}>
             <div className="flex items-center gap-3 p-3.5"><div className={`grid h-[62px] w-[62px] shrink-0 place-items-center overflow-hidden rounded-[10px] ${post.audioEmbed.source === "apple" ? "bg-[linear-gradient(145deg,#b57153,#483d55)] text-white" : post.audioEmbed.source === "spotify" ? "bg-[linear-gradient(145deg,#527568,#273d36)] text-white" : "bg-chip text-ink2"}`}><Icon name="music-note" size={25}/></div><div className="min-w-0 flex-1"><span className="font-mono text-[9px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? t`Spotify · Preview` : t`Audio`}</span><h3 className="mt-0.5 truncate font-serif text-[18px] font-semibold leading-tight">{post.audioEmbed.title}</h3><p className="truncate text-[12px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</p><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></div><button type="button" aria-label={audioPlaying ? t`Pause audio preview` : t`Play audio preview`} aria-pressed={audioPlaying} onClick={() => setAudioPlaying((playing) => !playing)} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${post.audioEmbed.source === "apple" ? "bg-[#fa2d48] text-white" : post.audioEmbed.source === "spotify" ? "bg-[#1ed760] text-[#10251b]" : "bg-ink text-bg"}`}><Icon name={audioPlaying ? "pause" : "play"} size={19} filled/></button></div>
@@ -309,7 +311,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
           </div>}
 
           {!coverOn && post.slides && (
-            <MediaSlides slides={post.slides} lang={mediaLanguage(post)} className={`${mediaFrame} bg-chip`} showAlt={!altAlways} corner={warnings.canCover}>{coverAgain}</MediaSlides>
+            <MediaSlides slides={post.slides} lang={mediaLanguage(post)} from={{ title: t`Video by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} className={`${mediaFrame} bg-chip`} showAlt={!altAlways} corner={warnings.canCover}>{coverAgain}</MediaSlides>
           )}
           {!coverOn && post.slides && altAlways && <AltList lang={mediaLanguage(post)} slides={post.slides} className="px-5 pt-[9px]" />}
 
@@ -426,7 +428,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
 
           {!coverOn && post.video && !post.slides && (
             <div className={mediaFrame}>
-              <VideoPlayer key={post.video.src} video={post.video} />
+              <VideoPlayer key={post.video.src} video={post.video} from={{ title: t`Video by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} />
               {post.video.loop && <span className="pointer-events-none absolute bottom-[10px] left-[11px] rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">GIF</span>}
               {videoIsMedia ? <>{altNote}{coverAgain}</> : !altAlways && <AltBadge lang={mediaLanguage(post)} alt={post.video.alt} badge="left-[11px] top-[10px]" />}
             </div>
