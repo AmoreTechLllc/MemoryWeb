@@ -21,7 +21,7 @@ import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
 import { KeywordFilterCover, KeywordFilterTag } from "./KeywordFilterCover";
 import { blursAuthor } from "../lib/moderationView";
 import { usePostWarnings } from "../lib/usePostWarnings";
-import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "./ContentLabels";
+import { HideAgain, LabelChip, LabelCover, LabelWhySheet } from "./ContentLabels";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 import LinkPreviewImage from "./LinkPreviewImage";
 import Picture from "./Picture";
@@ -29,7 +29,11 @@ import { useLinkPreview } from "../lib/api/linkPreview";
 import { AltBadge, AltList, AltOverlay } from "./AltText";
 import QuotedPost from "./QuotedPost";
 import MediaSlides from "./MediaSlides";
+import PostBody from "./PostBody";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "./MediaCover";
+
+/** Nothing but words, so a short one may be translated by itself. */
+const wordsOnly = (post: Post) => post.kind === "text" && !post.cw && !post.linkCard && !post.quoted;
 
 const REACTIONS = ["❤️", "🌊", "👏", "🤔", "🥹", "🔥", "🫡"];
 
@@ -252,14 +256,18 @@ export default function PostCard({
             />
           ) : post.live?.html ? (
             // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-            <SpoilerBody
+            <PostBody
+              translatable={Boolean(post.live)}
+              brief={wordsOnly(post)}
               lang={post.live?.language}
               text={post.text}
               html={post.live.html}
               className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
           ) : post.text && (
-            <SpoilerBody
+            <PostBody
+              translatable={Boolean(post.live)}
+              brief={wordsOnly(post)}
               lang={post.live?.language}
               text={post.text}
               links={post.live?.textLinks}

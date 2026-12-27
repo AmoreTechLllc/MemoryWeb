@@ -20,6 +20,7 @@
     "@scure/bip39": "^2.0.1",
     "@tailwindcss/vite": "^4.3.3",
     "dompurify": "^3.5.2",
+    "eld": "^2.1.1",
     "framework7": "^9.4.0",
     "framework7-icons": "^5.0.5",
     "framework7-react": "^9.4.0",
@@ -33,6 +34,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@lingui/cli": "^6.13.0",
+    "@lingui/format-po": "^6.13.0",
     "@lingui/vite-plugin": "^6.13.0",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
@@ -47,7 +49,6 @@
     "typescript-eslint": "^8.71.2",
     "vite": "^8.3.4",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.2",
-    "@lingui/format-po": "^6.13.0"
+    "vitest": "^5.1.2"
   }
 }

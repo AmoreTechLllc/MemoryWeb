@@ -24,7 +24,8 @@ import { feedErrorText } from "./useLiveFeed";
 import { go, goBack } from "../../lib/nav";
 import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
-import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "../../components/ContentLabels";
+import PostBody from "../../components/PostBody";
+import { HideAgain, LabelChip, LabelCover, LabelWhySheet } from "../../components/ContentLabels";
 import VideoPlayer, { AnimatedImage } from "../../components/VideoPlayer";
 import { AltBadge, AltList } from "../../components/AltText";
 import CompactMedia from "../../components/CompactMedia";
@@ -150,7 +151,8 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
               <CoveredText text={post.text} onReveal={warnings.reveal} className="mt-4 font-serif text-[20px] leading-[1.5]" />
             ) : post.live?.html ? (
               // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-              <SpoilerBody
+              <PostBody
+                translatable={Boolean(post.live)}
                 lang={post.live?.language}
                 text={post.text}
                 html={post.live.html}
@@ -158,7 +160,8 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
                 className="post-html mt-4 font-serif text-[20px] leading-[1.5] tracking-[-0.005em] [text-wrap:pretty]"
               />
             ) : (
-              <SpoilerBody
+              <PostBody
+                translatable={Boolean(post.live)}
                 lang={post.live?.language}
                 text={post.text}
                 links={post.live?.textLinks}
@@ -420,9 +423,9 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
       {!covered && cwHidden && cwOnCover && <CoveredText text={reply.text} onReveal={warnings.reveal} className="mt-2.5 font-serif text-base leading-[1.48]" />}
       {!shown ? null : reply.html ? (
         // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-        <SpoilerBody lang={reply.language} text={reply.text} html={reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <PostBody translatable={Boolean(reply.post?.live)} lang={reply.language} text={reply.text} html={reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       ) : (
-        <SpoilerBody lang={reply.language} text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <PostBody translatable={Boolean(reply.post?.live)} lang={reply.language} text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       )}
       {!covered && <CompactMedia item={reply} warnings={warnings} keyword={filter?.word} onWhy={() => setWhyOpen(true)} />}
       {shown && reply.quoted && <QuotedPost quoted={reply.quoted} context={THREAD_CONTEXT} className="mt-2.5" />}
