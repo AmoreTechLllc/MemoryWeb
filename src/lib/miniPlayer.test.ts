@@ -81,9 +81,11 @@ it("gives the video back to its post's page, where it goes on", () => {
   expect(player.miniPlayer()).toMatchObject({ item: video, playing: true });
   picture().currentTime = 33;
   picture().dispatchEvent(new Event("timeupdate"));
-  const resume = vi.fn();
-  player.offerPlace({ src: video.src, clip: false, shown: () => true, resume })();
-  expect(resume).toHaveBeenCalledWith({ src: video.src, time: 33, muted: false });
+  // There, but not in sight yet: among several files it may not be the one shown.
+  player.offerPlace({ src: video.src, clip: false, shown: () => false, resume: vi.fn() })();
+  expect([player.miniPlayer().playing, player.awaitedVideo()]).toEqual([true, video.src]);
+  expect(player.arrive("https://a.example/2.mp4")).toBeNull();
+  expect(player.arrive(video.src)).toEqual({ src: video.src, time: 33, muted: false });
   expect(player.miniPlayer().item).toBeNull();
 });
 
@@ -91,9 +93,7 @@ it("leaves alone what was put in while the post opened", () => {
   player.playInMiniPlayer(video);
   player.openFromMiniPlayer();
   player.toggleAudio(episode);
-  const resume = vi.fn();
-  player.offerPlace({ src: video.src, clip: false, shown: () => true, resume })();
-  expect(resume).not.toHaveBeenCalled();
+  expect(player.arrive(video.src)).toBeNull();
   expect(player.miniPlayer()).toMatchObject({ item: episode, playing: true });
 });
 

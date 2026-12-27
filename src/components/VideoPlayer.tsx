@@ -6,7 +6,7 @@ import type { PostVideo } from "../lib/api/types";
 import { useSettingEnabled } from "../lib/settings";
 import { setShownClip } from "../lib/clipPlayback";
 import { comesThroughPipeline, retryDelay } from "../lib/mediaRetry";
-import { comeBack, followReader, miniPlayer, offerPlace, playInMiniPlayer, readyToFollow, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
+import { arrive, comeBack, followReader, miniPlayer, offerPlace, playInMiniPlayer, readyToFollow, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
 import { useCaptions, useGivenCaptions } from "../lib/captions";
 import { attachVideo, claimPlayback, releasePlayback } from "../lib/videoSource";
 
@@ -151,8 +151,9 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
   useEffect(() => {
     leave.current = (target) => Boolean(from) && follows && !loops && !target.muted && target.volume > 0 && !target.ended && followReader(item, target.currentTime);
     returnTo.current = () => {
-      if (!from || loops || (eachNeedsATap() && !everTapped.current)) return false;
-      const place = comeBack(video.src);
+      if (loops) return false;
+      const byItself = from && (!eachNeedsATap() || everTapped.current);
+      const place = arrive(video.src) ?? (byItself ? comeBack(video.src) : null);
       if (place) resume(place);
       return place !== null;
     };
@@ -185,8 +186,10 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
     };
     const observer = new IntersectionObserver(([entry]) => {
       // Most of it is seen, or it fills most of the screen: on a wide one a tall video never fits whole. In a tab that
-      // was left, the screen counts as nothing high, and so would the video that fills it.
-      inView.current = entry !== undefined && entry.isIntersecting && (entry.intersectionRatio >= 0.6 || entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6);
+      // was left, the screen counts as nothing high, and so would the video that fills it. One beside the file that is
+      // shown is as high, but not as wide.
+      inView.current = entry !== undefined && entry.isIntersecting && (entry.intersectionRatio >= 0.6
+        || (entry.intersectionRect.height >= (entry.rootBounds?.height ?? Infinity) * 0.6 && entry.intersectionRect.width >= entry.boundingClientRect.width * 0.6));
       glimpsed.current = entry !== undefined && entry.intersectionRatio >= 0.3;
       follow();
     }, { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.6] });
