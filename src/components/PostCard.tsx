@@ -26,6 +26,8 @@ import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 import LinkPreviewImage from "./LinkPreviewImage";
 import Picture from "./Picture";
 import { useLinkPreview } from "../lib/api/linkPreview";
+import { AltBadge, AltList, AltOverlay } from "./AltText";
+import QuotedPost from "./QuotedPost";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "./MediaCover";
 
 const REACTIONS = ["❤️", "🌊", "👏", "🤔", "🥹", "🔥", "🫡"];
@@ -112,40 +114,17 @@ export default function PostCard({
   };
   const endPress = () => window.clearTimeout(pressTimer.current);
 
-  const altBadge =
-    post.alt && !altAlways ? (
-      <button
-        type="button"
-        aria-label="Image description"
-        onClick={() => setAltOpen(true)}
-        className={`absolute z-[3] cursor-pointer rounded-[5px] border border-white/[.28] bg-[rgba(12,11,9,.66)] px-[7px] py-[3px] font-mono text-[11px] font-semibold tracking-[0.059em] text-[#fffefb] ${kind === "gif" && warnings.canCover ? "right-[52px] top-[15px]" : post.video && kind === "video" ? "left-[11px] top-[10px]" : ALT_POS[kind]}`}
-      >
-        ALT
-      </button>
-    ) : null;
-
-  const altOverlay =
-    altOpen && post.alt ? (
-      <button
-        type="button"
-        aria-label="Close image description"
-        onClick={() => setAltOpen(false)}
-        className="absolute inset-x-0 bottom-0 z-[6] flex max-h-[58%] w-full cursor-pointer flex-col gap-[7px] overflow-y-auto bg-[linear-gradient(0deg,rgba(12,11,9,.9)_0%,rgba(12,11,9,.78)_74%,rgba(12,11,9,0)_100%)] px-[15px] pb-3 pt-4 text-left backdrop-blur-[3px]"
-      >
-        <span className="flex items-center justify-between text-[rgba(255,254,251,.72)]">
-          <span className="font-mono text-[11px] uppercase tracking-[0.059em]">
-            Image description
-          </span>
-          <Icon name="x" size={14} />
-        </span>
-        <span className="font-serif text-[14px] leading-[1.45] text-[#fffefb] text-pretty">
-          {post.alt}
-        </span>
-        <span className="font-mono text-[11px] uppercase tracking-[0.054em] text-[rgba(255,254,251,.5)]">
-          tap to close
-        </span>
-      </button>
-    ) : null;
+  // The description of what is on screen: the video's, or that of the picture swiped to.
+  const videoIsMedia = Boolean(post.video) && (kind === "video" || kind === "gif");
+  const alt = videoIsMedia ? post.video?.alt : images[kind === "carousel" ? shot : 0]?.alt ?? (post.live ? undefined : post.alt);
+  const altNote = (
+    <AltOverlay
+      alt={alt}
+      open={altOpen}
+      onToggle={setAltOpen}
+      badge={altAlways ? undefined : kind === "gif" && warnings.canCover ? "right-[52px] top-[15px]" : videoIsMedia && kind === "video" ? "left-[11px] top-[10px]" : ALT_POS[kind]}
+    />
+  );
 
   const coverAgain = warnings.canCover ? <CoverAgain onClick={() => { setAltOpen(false); warnings.cover(); }} /> : null;
 
@@ -316,8 +295,7 @@ export default function PostCard({
                 loading="lazy"
                 className="h-full w-full object-cover"
               />
-              {altBadge}
-              {altOverlay}
+              {altNote}
               {coverAgain}
             </div>
           )}
@@ -326,7 +304,7 @@ export default function PostCard({
             <div
               className={`${mediaFrame} bg-[#5d6a62]`}
             >
-              {post.live ? <AnimatedImage src={first.src} still={first.still} alt={post.alt ?? ""} className="h-full w-full object-cover" /> : <img
+              {post.live ? <AnimatedImage src={first.src} still={first.still} alt={first.alt ?? ""} className="h-full w-full object-cover" /> : <img
                 src={first.src}
                 alt={post.alt ?? ""}
                 loading="lazy"
@@ -343,8 +321,7 @@ export default function PostCard({
               <span className="pointer-events-none absolute left-[11px] top-[10px] font-mono text-[11px] uppercase tracking-[0.045em] text-white/55">
                 loops
               </span>
-              {altBadge}
-              {altOverlay}
+              {altNote}
               {coverAgain}
             </div>
           )}
@@ -368,8 +345,7 @@ export default function PostCard({
                 </span>
               )}
               <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white/[.18]" />
-              {altBadge}
-              {altOverlay}
+              {altNote}
               {coverAgain}
             </div>
           )}
@@ -379,15 +355,22 @@ export default function PostCard({
               <div
                 onScroll={(e) => {
                   const el = e.currentTarget;
-                  setShot(Math.round(el.scrollLeft / el.clientWidth));
+                  const next = Math.round(el.scrollLeft / el.clientWidth);
+                  if (next === shot) return;
+                  setShot(next);
+                  setAltOpen(false);
                 }}
                 className="flex h-full snap-x snap-mandatory gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                {images.map((img) => (
+                {images.map((img, index) => img.gif ? (
+                  <span key={`${img.src}:${index}`} className="relative block h-full w-full flex-none snap-start">
+                    <AnimatedImage src={img.src} still={img.still} alt={img.alt ?? ""} className="h-full w-full object-cover" />
+                  </span>
+                ) : (
                   <Picture
-                    key={img.src}
+                    key={`${img.src}:${index}`}
                     src={img.src}
-                    alt={img.alt ?? post.alt ?? ""}
+                    alt={img.alt ?? (post.live ? "" : post.alt ?? "")}
                     loading="lazy"
                     className="h-full w-full flex-none snap-start object-cover"
                   />
@@ -408,8 +391,7 @@ export default function PostCard({
                   />
                 ))}
               </div>
-              {altBadge}
-              {altOverlay}
+              {altNote}
               {coverAgain}
             </div>
           )}
@@ -418,11 +400,11 @@ export default function PostCard({
             <div className={mediaFrame}>
               <VideoPlayer key={post.video.src} video={post.video} from={{ title: `Video by ${post.author.name}`, by: post.author.handle, page: postPage(post) }} />
               {post.video.loop && <span className="pointer-events-none absolute bottom-[10px] left-[11px] rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">GIF</span>}
-              {(kind === "video" || kind === "gif") && <>{altBadge}{altOverlay}{coverAgain}</>}
+              {videoIsMedia ? <>{altNote}{coverAgain}</> : !altAlways && <AltBadge alt={post.video.alt} badge="left-[11px] top-[10px]" />}
             </div>
           )}
 
-          {!coverOn && post.alt && altAlways && (
+          {!coverOn && alt && altAlways && (
             <div className="flex items-start gap-2 px-5 pt-[9px]">
               <button
                 type="button"
@@ -433,10 +415,14 @@ export default function PostCard({
                 ALT
               </button>
               <span className="flex-1 font-serif text-[13.5px] italic leading-[1.44] text-ink2 text-pretty">
-                {post.alt}
+                {alt}
               </span>
             </div>
           )}
+
+          {!coverOn && altAlways && !videoIsMedia && <AltList video={post.video} className="px-5 pt-[9px]" />}
+
+          {!cwHidden && post.quoted && <QuotedPost quoted={post.quoted} context={filterContext} className="mx-5 mt-[11px]" />}
         </>
       )}
 

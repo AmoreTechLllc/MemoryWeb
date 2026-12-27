@@ -2,6 +2,7 @@ import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import ComposeFab from "../../components/ComposeFab";
+import ProfileAlt from "../../components/ProfileAlt";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
@@ -34,7 +35,7 @@ import { fetchOwnFeaturedTags, saveOwnFeaturedTags, useAuthorTagPosts, useFeatur
 import TagFields from "./TagFields";
 import LinkFields, { type LinkDraft } from "./LinkFields";
 import { profilePermissionPage } from "../../lib/api/memoryApp";
-import { actorCount, actorImageUrl, actorText, currentProfileHandle, currentProfileName, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile } from "../../lib/api/profile";
+import { actorCount, actorImageAlt, actorImageUrl, actorText, currentProfileHandle, currentProfileName, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile, withImageAlt } from "../../lib/api/profile";
 
 type ProfilePicture = "icon" | "image";
 const PICTURE_TYPES = "image/avif,image/gif,image/jpeg,image/png,image/webp";
@@ -93,6 +94,8 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const [permissionUrl, setPermissionUrl] = useState<string | null>(null);
   /** A new photo and banner, picked and not saved yet. */
   const [pictures, setPictures] = useState<Partial<Record<ProfilePicture, { file: File; url: string }>>>({});
+  /** How the photo and banner are described, as edited; left out while they are as the Pod has them. */
+  const [pictureAlts, setPictureAlts] = useState<Partial<Record<ProfilePicture, string>>>({});
   const pickPicture = (kind: ProfilePicture, picked: { file: File; url: string } | undefined) => {
     if (pictures[kind]) URL.revokeObjectURL(pictures[kind].url);
     setPictures((current) => ({ ...current, [kind]: picked }));
@@ -104,6 +107,8 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
     else {
       setProfileProblem("");
       pickPicture(kind, { file, url: URL.createObjectURL(file) });
+      // The old description is of the old picture.
+      setPictureAlts((current) => ({ ...current, [kind]: "" }));
     }
   };
   /** Your links and other fields as the Pod has them; null until read. */
@@ -129,6 +134,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
     setTagDrafts(null);
     if (token) void fetchOwnFeaturedTags().then((saved) => setTagDrafts((current) => current ?? { saved, now: saved })).catch(() => undefined);
     setLinkDrafts(null);
+    setPictureAlts({});
     setProfileProblem("");
     setPermissionUrl(null);
     setEditOpen(true);
@@ -156,9 +162,14 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       }
       const name = displayName.trim();
       const summary = bio.trim();
-      if (!session || !saved || name !== currentProfileName(saved, session) || summary !== actorText(saved.summary)) {
+      const described = (["icon", "image"] as const).filter((kind) => pictureAlts[kind] !== undefined && pictureAlts[kind].trim() !== actorImageAlt(saved?.[kind]));
+      if (!session || !saved || name !== currentProfileName(saved, session) || summary !== actorText(saved.summary) || described.length > 0) {
         // Only what was changed here: the rest, such as a photo set on another device, stays as the Pod has it now.
-        saved = await updateCurrentProfile({ name, summary });
+        saved = await updateCurrentProfile((current) => ({
+          name,
+          summary,
+          ...Object.fromEntries(described.map((kind) => [kind, withImageAlt(current[kind], pictureAlts[kind]!)])),
+        }));
       }
       if (token && ownDetails && linkDrafts) {
         const links = linkDrafts.map(({ title, url }) => ({ title: title.trim(), url: url.trim() })).filter(({ title, url }) => title || url);
@@ -189,7 +200,6 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const [notice, setNotice] = useState("");
   const [noteEditorOpen, setNoteEditorOpen] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
-  const [altDescriptionTarget, setAltDescriptionTarget] = useState<"avatar" | "banner" | null>(null);
   const showProfileAlt = useSettingEnabled("alt-profile", false);
   const profileNote = useStoredSetting("paper-profile-private-note", "");
   const [presenceOpen, setPresenceOpen] = useState(false);
@@ -282,7 +292,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       )}
       <div className={`relative h-[186px] bg-cover bg-center ${profileBanner ? "" : "bg-chip"}`} style={{ backgroundImage: cssImage(profileBanner) }}>
         {profileBanner && <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />}
-        {showProfileAlt && <><button type="button" aria-label="Read banner description" aria-expanded={altDescriptionTarget === "banner"} onClick={() => setAltDescriptionTarget((target) => target === "banner" ? null : "banner")} className="absolute bottom-2 left-3 rounded-[5px] bg-black/65 px-1.5 py-[3px] font-mono text-[9px] font-semibold tracking-[0.05em] text-white">ALT</button>{altDescriptionTarget === "banner" && <span role="status" className="absolute bottom-9 left-3 max-w-[230px] rounded-lg bg-black/80 px-3 py-2 text-[12px] leading-[1.4] text-white">Paper studio artwork.</span>}</>}
+        {showProfileAlt && profileBanner && <ProfileAlt of="banner" alt={liveAccount ? actorImageAlt(apiProfile?.image) : "Paper studio artwork."} />}
         {!openedFromActivity && <div className="absolute right-4 flex items-center gap-4 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
           <button type="button" aria-label="Share profile" onClick={shareProfile} className="grid h-9 w-9 place-items-center rounded-full bg-black/25"><Icon name="share-network" size={17} /></button>
           <button type="button" aria-label="Settings" onClick={() => go("/settings/")} className="grid h-9 w-9 place-items-center rounded-full bg-black/25"><Icon name="settings" size={17} /></button>
@@ -293,7 +303,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         <div className="-mt-[42px] flex items-end justify-between">
           <span className="relative block">
             <Avatar name={displayName} src={profileAvatar} size={88} />
-            {showProfileAlt && <><button type="button" aria-label="Read profile photo description" aria-expanded={altDescriptionTarget === "avatar"} onClick={() => setAltDescriptionTarget((target) => target === "avatar" ? null : "avatar")} className="absolute bottom-1 left-0 rounded-[5px] bg-black/65 px-1.5 py-[3px] font-mono text-[9px] font-semibold tracking-[0.05em] text-white">ALT</button>{altDescriptionTarget === "avatar" && <span role="status" className="absolute bottom-full left-0 z-20 mb-2 w-[230px] rounded-lg bg-black/80 px-3 py-2 text-[12px] leading-[1.4] text-white">Profile portrait illustration.</span>}</>}
+            {showProfileAlt && profileAvatar && <ProfileAlt of="avatar" alt={liveAccount ? actorImageAlt(apiProfile?.icon) : "Profile portrait illustration."} />}
           </span>
           <button type="button" aria-label="Profile menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="mb-1 grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink"><Icon name="dots-three" size={18} /></button>
         </div>
@@ -458,6 +468,9 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           </div>
           {profileProblem && <p role="alert" className="mb-3 text-[13px] text-[#c8412a]">{profileProblem}</p>}
           {permissionUrl && <button type="button" onClick={() => window.location.assign(permissionUrl)} className="mb-3 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-white">Review on your Pod</button>}
+          {([["icon", "Photo", pictures.icon?.url ?? profileAvatar], ["image", "Banner", pictures.image?.url ?? profileBanner]] as const).map(([kind, noun, shown]) => shown && (
+            <label key={kind} className="mb-3 block text-xs font-semibold">{noun} description<input value={pictureAlts[kind] ?? actorImageAlt(apiProfile?.[kind])} maxLength={1500} disabled={profileSaving} onChange={(event) => setPictureAlts((current) => ({ ...current, [kind]: event.target.value }))} placeholder={`What your ${noun.toLowerCase()} shows, for people who can’t see it`} className="mt-1.5 h-11 w-full rounded-xl border border-rule bg-bg px-3 text-sm outline-none" /></label>
+          ))}
           <label className="mb-3 block text-xs font-semibold">Name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-rule bg-bg px-3 text-sm outline-none" /></label>
           <label className="block text-xs font-semibold">Bio<textarea value={bio} onChange={(event) => setBio(event.target.value)} rows={4} className="mt-1.5 w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none" /></label>
           {editedLinks && <LinkFields links={editedLinks} onChange={setLinkDrafts} disabled={profileSaving} />}

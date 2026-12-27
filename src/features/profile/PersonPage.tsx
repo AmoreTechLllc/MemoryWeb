@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
+import ProfileAlt from "../../components/ProfileAlt";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import FollowButton from "../../components/FollowButton";
@@ -17,7 +18,7 @@ import { getPlatform } from "../../lib/platform";
 import { bioText } from "../../lib/textLinks";
 import { useSettingEnabled } from "../../lib/settings";
 import { useSignedInUserId } from "../../lib/api/session";
-import { MemoryApiRequestError } from "../../lib/api/client";
+import { MemoryApiRequestError, RIGHT_MISSING } from "../../lib/api/client";
 import { BlockReachChoice } from "../../components/BlockReachChoice";
 import type { BlockReach } from "../../lib/blockReach";
 import {
@@ -83,6 +84,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const ios = getPlatform() === "ios";
   const session = useSignedInUserId();
   const storiesOn = useSettingEnabled("story-home", true);
+  const showProfileAlt = useSettingEnabled("alt-profile", false);
   const key = `${session ?? ""}|${id}`;
   // Results are kept with the id (and account) they were read for, so a late answer never shows on another profile.
   // Opened again soon after, the page has them from the start.
@@ -326,8 +328,9 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         await followAccount(profile.id, [profile.uri, profile.did]);
         markFeedsStale();
       }
-    } catch {
-      showNotice(profile.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
+    } catch (error) {
+      if (error instanceof MemoryApiRequestError && error.code === RIGHT_MISSING) showNotice(error.message);
+      else showNotice(profile.following ? "Couldn’t unfollow. Try again." : "Couldn’t follow. Try again.");
     } finally {
       setBusy(false);
     }
@@ -442,6 +445,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     <Screen ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]" onReachEnd={loadMore}>
       <div className={`relative h-[186px] bg-cover bg-center ${profile.bannerUrl ? "" : "bg-chip"}`} style={{ backgroundImage: cssImage(profile.bannerUrl) }}>
         {profile.bannerUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />}
+        {showProfileAlt && profile.bannerUrl && <ProfileAlt of="banner" alt={profile.bannerAlt} />}
         <button type="button" aria-label="Back" onClick={() => goBack("/")} className="absolute left-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
           <Icon name="caret-left" size={18} />
         </button>
@@ -452,7 +456,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
 
       <section className="relative px-5">
         <div className="-mt-[42px] flex items-end justify-between">
-          <Avatar name={profile.name} src={profile.avatarUrl ?? undefined} size={88} />
+          <span className="relative block">
+            <Avatar name={profile.name} src={profile.avatarUrl ?? undefined} size={88} />
+            {showProfileAlt && profile.avatarUrl && <ProfileAlt of="avatar" alt={profile.avatarAlt} />}
+          </span>
           <div className="mb-1 flex items-center gap-2.5">
             {bellShown && !blocked && (
               <button type="button" aria-label={bellOn ? "Change alerts" : "Turn on alerts"} aria-haspopup="dialog" onClick={() => setBellOpen(true)} className={`grid h-[38px] w-[38px] place-items-center rounded-full ${bellOn ? "bg-accent text-white" : "bg-chip text-ink"}`}>

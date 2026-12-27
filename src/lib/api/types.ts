@@ -82,9 +82,14 @@ export type AudioEmbed = {
 export type PostImage = {
   src: string
   alt?: string
-  /** An animated picture's still frame, for when it may not move on its own. */
+  /** An animated picture, which moves on its own only when video may. */
+  gif?: boolean
+  /** Its still frame, for when it may not. */
   still?: string
 }
+
+/** The post another one quotes; `post` is null when it can't be shown to the reader. */
+export type QuotedPostRef = { uri: string; post: Post | null }
 
 /** A label a labeler (or the author) put on a post or an account, as the Memory API gives it. */
 export type PostLabel = { src: string; val: string; labelerName?: string; name?: string }
@@ -165,6 +170,7 @@ export type Reply = ContentSafetyFields & {
   audio?: PostAudio
   video?: PostVideo
   linkCard?: LinkCard
+  quoted?: QuotedPostRef
   /** The page the reply links to, whose preview (or, for a card the post brought, whose authors) is read near the screen. */
   previewUrl?: string
   /** Never set on a reply; here so a reply reads like a post where its media is covered. */
@@ -201,6 +207,8 @@ export type Post = ContentSafetyFields & {
   audio?: PostAudio
   /** Live posts only: the first video (or GIF kept as one). `images` holds its still image when nothing else is attached. */
   video?: PostVideo
+  /** Live posts only: the post it quotes. */
+  quoted?: QuotedPostRef
   summary?: string
   thread: Reply[]
   reactions: [string, number][]
