@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isHttpUrl } from "../sanitizeHtml";
 import { apiRequest } from "./client";
 
 /** A link on a profile (Memory's ProfileLink). `support`: a page for giving the person money. */
@@ -24,7 +25,7 @@ export function linkHost(url: string): string {
 
 export function linkIcon(link: ProfileLink): string | null {
   const host = linkHost(link.url);
-  return link.iconUrl ?? (SHIPPED.has(host) ? `/assets/favicons/${host}.png` : null);
+  return isHttpUrl(link.iconUrl) ? link.iconUrl : (SHIPPED.has(host) ? `/assets/favicons/${host}.png` : null);
 }
 
 export async function fetchOwnDetails(signal?: AbortSignal): Promise<ProfileDetails> {

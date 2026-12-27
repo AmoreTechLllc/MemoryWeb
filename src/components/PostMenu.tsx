@@ -8,6 +8,7 @@ import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
 import { FeedTakingFeedback } from "../lib/feedFeedback";
 import { go } from "../lib/nav";
+import { openLook, postLook } from "../lib/quickLook";
 import { readApiSession } from "../lib/api/session";
 import type { Post } from "../lib/api/types";
 import { toast } from "../lib/toast";
@@ -29,7 +30,7 @@ const ROW = "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14
 const DANGER = "text-[#c8412a]";
 
 /** The ⋯ button of a post and its menu: more or less like it (in a feed that takes that), share, copy link, mute the author, or edit and delete the person's own post. */
-export default function PostMenu({ post, size, className, onDeleted }: { post: Post; size: number; className: string; onDeleted?: () => void }) {
+export default function PostMenu({ post, size, className, quickLook = false, onDeleted }: { post: Post; size: number; className: string; quickLook?: boolean; onDeleted?: () => void }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -160,6 +161,13 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
                     {event === "more" ? "More like this" : "Less like this"}
                   </button>
                 ))}
+                {/* Also for those who can't hold down or Shift-click. */}
+                {quickLook && (
+                  <button type="button" role="menuitem" onClick={() => { close(); openLook(postLook(post)); }} className={ROW}>
+                    <Icon name="eye" size={17} />
+                    Quick look
+                  </button>
+                )}
                 {typeof navigator.share === "function" && (
                   <button type="button" role="menuitem" onClick={() => void share(live.uri)} className={ROW}>
                     <Icon name="export" size={17} />

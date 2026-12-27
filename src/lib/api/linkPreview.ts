@@ -15,11 +15,13 @@ const AT_ONCE = 4;
 const RETRY_MS = 60_000;
 
 const known = new Map<string, LinkCard | null>();
+/** Addresses Memory would not open: private or unsafe ones, or none there is. */
+const refused = new Set<string>();
 const loading = new Map<string, Promise<LinkCard | null>>();
 const waiting: Array<() => void> = [];
 let running = 0;
 
-if (typeof window !== "undefined") subscribeToSession(() => known.clear());
+if (typeof window !== "undefined") subscribeToSession(() => { known.clear(); refused.clear(); });
 
 const words = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
 
@@ -65,7 +67,9 @@ export function loadPreview(url: string): Promise<LinkCard | null> {
   if (kept !== undefined) return Promise.resolve(kept);
   const already = loading.get(url);
   if (already) return already;
+  refused.delete(url);
   const request = read(url).catch((error: unknown) => {
+    if (error instanceof MemoryApiRequestError && error.status === 400) refused.add(url);
     // Memory's own no (a page it won't or can't read) stands; anything else may pass.
     if (!(error instanceof MemoryApiRequestError) || ![400, 502].includes(error.status))
       setTimeout(() => { if (known.get(url) === null) known.delete(url); }, RETRY_MS);
@@ -78,6 +82,9 @@ export function loadPreview(url: string): Promise<LinkCard | null> {
   loading.set(url, request);
   return request;
 }
+
+/** Whether Memory refused to open an address, once loadPreview has asked. */
+export const wasRefused = (url: string) => refused.has(url);
 
 type Previewed = Pick<Post, "previewUrl" | "linkCard">;
 

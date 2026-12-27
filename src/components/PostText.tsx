@@ -15,6 +15,6 @@ export default function PostText({ text, links }: { text: string; links?: TextLi
       if (type === "tag") openTag(value);
       else go(personPath(value));
     };
-    return <span key={index} role="link" tabIndex={0} onClick={open} onKeyDown={open} className="post-link">{run.text}</span>;
+    return <span key={index} role="link" tabIndex={0} data-mention={type === "mention" ? value : undefined} onClick={open} onKeyDown={open} className="post-link">{run.text}</span>;
   });
 }
