@@ -1,7 +1,7 @@
 import { apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
-import type { Author, ContentSafetyFields, LinkCard, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
+import type { Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
@@ -130,6 +130,15 @@ function reposterOf(actor: Raw): Author {
   return { ...author, name: author.name || "Someone" };
 }
 
+/** Only paths of Memory's own: a link to the server that a post came from is never followed. */
+function captionsOf(value: unknown): MediaCaptions[] | undefined {
+  const captions = (Array.isArray(value) ? value : []).flatMap((entry) => {
+    const { language, url, automatic } = record(entry) ?? {};
+    return typeof language === "string" && typeof url === "string" && /^\/media\/captions\/[\w.-]+$/.test(url) ? [{ language, url, ...(automatic === true ? { automatic } : {}) }] : [];
+  });
+  return captions.length > 0 ? captions : undefined;
+}
+
 function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; moreAudio?: PostAudio[]; video?: PostVideo; slides?: MediaSlide[] } {
   const list = Array.isArray(item.media) ? item.media : [];
   const pictures: PostImage[] = [];
@@ -145,15 +154,16 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     const alt = str(media.alt) || undefined;
     const width = count(media.width) || undefined;
     const height = count(media.height) || undefined;
+    const captions = captionsOf(media.captions);
     if (type === "audio") {
-      sounds.push({ src: media.url, alt });
+      sounds.push({ src: media.url, alt, ...(captions ? { captions } : {}) });
       continue;
     }
     const poster = isHttpUrl(media.poster) ? media.poster : undefined;
     // A GIF is a picture as it was uploaded, and a short silent video once the pipeline has made one of it. Other
     // servers send theirs as such a video, which Memory marks.
     if (type === "video" || (type === "gif" && isVideoFile(media.url))) {
-      const clip: PostVideo = { src: media.url, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height };
+      const clip: PostVideo = { src: media.url, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height, ...(captions ? { captions } : {}) };
       video ??= clip;
       slides.push({ video: clip });
     } else if (type === "image" || type === "gif") {

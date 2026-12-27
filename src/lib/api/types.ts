@@ -30,10 +30,13 @@ export type Author = {
   verified?: boolean
 }
 
-export type PostAudio = { src: string; alt?: string }
+/** Captions of a video or a sound: WebVTT at a path on Memory's API. */
+export type MediaCaptions = { language: string; url: string; automatic?: boolean }
+
+export type PostAudio = { src: string; alt?: string; captions?: MediaCaptions[] }
 
 /** A video that plays in the post. `loop`: a GIF, shown as a short silent loop. */
-export type PostVideo = { src: string; poster?: string; alt?: string; loop?: boolean; width?: number; height?: number }
+export type PostVideo = { src: string; poster?: string; alt?: string; loop?: boolean; width?: number; height?: number; captions?: MediaCaptions[] }
 
 export type PostKind = 'text' | 'photo' | 'carousel' | 'video' | 'gif' | 'link' | 'audio' | 'poll' | 'embed'
 
