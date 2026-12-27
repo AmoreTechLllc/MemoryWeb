@@ -38,7 +38,8 @@ const ASKS_AGAIN = 6;
 const ASK_AGAIN_MS = 10_000;
 const FIRST_YOURS = 3;
 
-function YourFeeds({ uris, loaded, unread, following }: { uris: string[]; loaded: boolean; unread: boolean; following: Following }) {
+/** onReload: given when the list of followed feeds couldn't be read. */
+function YourFeeds({ uris, loaded, onReload, following }: { uris: string[]; loaded: boolean; onReload?: () => void; following: Following }) {
   // What is asked for only grows, so unfollowing one doesn't load the rest again.
   const [asked, setAsked] = useState<string[]>(uris);
   if (uris.some((uri) => !asked.includes(uri))) setAsked(uris);
@@ -53,11 +54,11 @@ function YourFeeds({ uris, loaded, unread, following }: { uris: string[]; loaded
     if (first) prefetchKept(first.split(" ").map((uri) => feedLoads.posts(uri, false)));
   }, [first]);
   return (
-    <Section title="Your feeds" action={loaded && !unread && <span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{uris.length} {uris.length === 1 ? "feed" : "feeds"}</span>}>
+    <Section title="Your feeds" action={loaded && !onReload && <span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{uris.length} {uris.length === 1 ? "feed" : "feeds"}</span>}>
       {feeds.length ? <Tiles feeds={feeds} following={following}/>
         : !loaded || (uris.length > 0 && !info.value && !info.error) ? <Note>Loading your feeds…</Note>
         : uris.length ? <Note onRetry={info.retry}>{info.error ?? "Your feeds didn’t answer."}</Note>
-        : unread ? <Note>The feeds you follow couldn’t be loaded.</Note>
+        : onReload ? <Note onRetry={onReload}>The feeds you follow couldn’t be loaded.</Note>
         : <Note>Feeds you follow show here, and in any Bluesky app you sign in to with this account.</Note>}
     </Section>
   );
@@ -73,7 +74,7 @@ function CategoryChips({ offered, picked, onPick }: { offered: ExploreCategory[]
   );
 }
 
-function Browse({ following, loaded, unread }: { following: Following; loaded: boolean; unread: boolean }) {
+function Browse({ following, loaded, onReload }: { following: Following; loaded: boolean; onReload?: () => void }) {
   const [picked, setPicked] = useState<ExploreCategory | null>(null);
   const found = useKept(feedLoads.explore());
   const feeds = found.value;
@@ -96,7 +97,7 @@ function Browse({ following, loaded, unread }: { following: Following; loaded: b
   const featured = feeds ? featuredFeeds(feeds) : [];
   return (
     <>
-      <YourFeeds uris={yours} loaded={loaded} unread={unread} following={following}/>
+      <YourFeeds uris={yours} loaded={loaded} onReload={onReload} following={following}/>
       {!feeds ? <Note onRetry={error && !waiting ? retry : undefined}>{error && !waiting ? error : "Finding feeds…"}</Note> : <>
         <CategoryChips offered={categories.map(({ category }) => category)} picked={inPicked ? picked : null} onPick={setPicked}/>
         {inPicked ? <Section title={EXPLORE_CATEGORIES[inPicked.category]} detail="Feeds that posted lately, most liked first."><Rows feeds={inPicked.feeds} following={following} numbered/></Section> : <>
@@ -146,7 +147,7 @@ function Results({ query, following }: { query: string; following: Following }) 
 
 /** The Feeds page of a signed-in account: its own feeds, and finding others by subject, by what is rising, by the account's interests and follows, and by name. */
 export default function LiveFeeds() {
-  const { pinned, pending, error, unread, loaded, toggle } = usePinnedFeeds();
+  const { pinned, pending, error, unread, reload, loaded, toggle } = usePinnedFeeds();
   const following: Following = { uris: pinned, pending, toggle: (uri, follow) => void toggle(uri, follow) };
   const [typed, setTyped] = useState("");
   const query = typed.trim().replace(/\s+/g, " ").slice(0, 100);
@@ -160,7 +161,7 @@ export default function LiveFeeds() {
       <header className="px-4 pb-4 pt-[calc(env(safe-area-inset-top)+12px)]"><h1 className="font-serif text-[28px] font-semibold tracking-tight">Feeds.</h1><p className="mt-1.5 text-[13.5px] leading-relaxed text-ink2">Custom feeds made by people, on Bluesky’s network and with Paper. Nothing enters Home that you did not choose.</p></header>
       <label className="mx-4 mb-5 flex h-10 items-center gap-2 rounded-xl bg-chip px-3 text-ink2"><Icon name="magnifying-glass" size={17}/><input value={typed} onChange={(event) => setTyped(event.target.value)} placeholder="Search feeds" aria-label="Search feeds" className="min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2"/>{typed && <button type="button" aria-label="Clear search" onClick={() => setTyped("")} className="grid h-8 w-8 place-items-center"><Icon name="x" size={17}/></button>}</label>
       {error && <p role="alert" className="mx-4 mb-4 text-[13px] text-danger">{error}</p>}
-      {!query ? <Browse following={following} loaded={loaded} unread={unread}/>
+      {!query ? <Browse following={following} loaded={loaded} onReload={unread ? reload : undefined}/>
         : [...query].length < 2 ? <Note>Type at least two characters.</Note>
         : settled !== query ? <Note>Searching feeds…</Note>
         : <Results key={query} query={query} following={following}/>}

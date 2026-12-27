@@ -17,6 +17,7 @@ export function usePinnedFeeds() {
   const [pending, setPending] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [unread, setUnread] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState(false);
   // A pin made before the saved list arrives wins over that (older) list.
   const changed = useRef(false);
@@ -25,7 +26,9 @@ export function usePinnedFeeds() {
     localStorage.removeItem(LEGACY_PINNED_FEEDS_KEY);
     fetchSavedFeeds()
       .then((items) => {
-        if (active && !changed.current) setPinned(pinnedIn(items));
+        if (!active || changed.current) return;
+        setPinned(pinnedIn(items));
+        setUnread(false);
       })
       .catch(() => {
         if (active && !changed.current) setUnread(true);
@@ -43,7 +46,7 @@ export function usePinnedFeeds() {
       active = false;
       window.removeEventListener(PINNED_FEEDS_EVENT, onChanged);
     };
-  }, []);
+  }, [attempt]);
   // Changes go to the server one after another, and only the answer to the last one replaces the list, so an
   // older answer never undoes a pin made after it.
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -62,8 +65,8 @@ export function usePinnedFeeds() {
         setPinned((current) => (pin ? current.filter((value) => value !== uri) : [...new Set([...current, uri])]));
         setError(
           failure instanceof MemoryApiRequestError && failure.status === 409
-            ? "Following a feed needs the Bluesky side of your account, which isn't set up yet."
-            : `That feed couldn't be ${pin ? "followed" : "unfollowed"}. Try again in a moment.`,
+            ? "Saving feeds needs the Bluesky side of your account, which isn't set up yet."
+            : `That couldn't be ${pin ? "added to" : "removed from"} your feeds. Try again in a moment.`,
         );
       } finally {
         queued.current -= 1;
@@ -73,5 +76,5 @@ export function usePinnedFeeds() {
     queue.current = queue.current.then(run);
     return queue.current;
   }, []);
-  return { pinned, pending, error, unread, loaded, toggle };
+  return { pinned, pending, error, unread, reload: () => setAttempt((count) => count + 1), loaded, toggle };
 }
