@@ -31,6 +31,9 @@ export const wordsOf = (text: string): string =>
 
 const guesses = new Map<string, string | null>();
 
+/** What was guessed before for this text, at once. */
+export const guessedBefore = (text: string): string | null => guesses.get(wordsOf(text).slice(0, 500)) ?? null;
+
 /**
  * The language of a post whose author gave none, or null when that isn't sure. Told on this device by ELD (Apache-2.0),
  * whose data loads with the first such post.

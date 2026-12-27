@@ -4,12 +4,13 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react
 import { MemoryApiRequestError } from "../lib/api/client";
 import { useTranslationStatus } from "../lib/api/translation";
 import { languageName, postLanguages } from "../lib/i18n/postLanguage";
-import { guessLanguage, sameLanguage } from "../lib/translation/languages";
+import { guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
 import { useTranslationChoice } from "../lib/translation/settings";
-import { DeviceCannotError, translate, translateInTurn, waysOf, type Translated } from "../lib/translation/translate";
+import { DeviceCannotError, PassedError, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
 import { spoilerRuns } from "../lib/moderationView";
 import { htmlToLinkedText } from "../lib/textLinks";
 import { SpoilerBody } from "./ContentLabels";
+import Reveal from "./Reveal";
 import Icon from "./ui/Icon";
 
 type BodyProps = ComponentProps<typeof SpoilerBody>;
@@ -18,50 +19,72 @@ const LINE = "flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px
 const TAP = "min-h-6 cursor-pointer border-0 bg-transparent p-0 font-mono text-[11px] uppercase tracking-[0.054em]";
 /** Longer posts are not translated by themselves. */
 const SHORT = 140;
+/** How far ahead short posts are translated, so that they are ready when they come on screen. */
+const AHEAD = "200% 0px 600% 0px";
+/** Translations put away with Hide, which don't come back by themselves. */
+const putAway = new Set<string>();
 
 /**
  * A post's words, with a translation under them for who doesn't read its language. `translatable` is for posts from the
- * networks; `brief` says that nothing else (a warning, media, a link) comes with the words, so a short one may be
- * translated by itself.
+ * networks; `brief` says that no warning comes with the words, so a short one may be translated by itself.
  */
 export default function PostBody({ translatable, brief = false, ...body }: BodyProps & { translatable: boolean; brief?: boolean }) {
   return <>
     <SpoilerBody {...body}/>
-    {translatable && body.text.trim() !== "" && <PostTranslation key={body.text} body={body} brief={brief}/>}
+    {translatable && <Translation {...body} brief={brief}/>}
   </>;
 }
 
-function PostTranslation({ body, brief }: { body: BodyProps; brief: boolean }) {
-  const { text, html, lang, inset = "mx-5" } = body;
+/**
+ * The translation of a text that stands above it. `lang` is what its author said; with `unsure` that is the language of
+ * something else, such as the post a picture is in, and only counts when the text itself doesn't tell.
+ */
+export function Translation(props: BodyProps & { brief?: boolean; unsure?: boolean }) {
+  return props.text.trim() === "" ? null : <TextTranslation key={props.text} {...props}/>;
+}
+
+function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps & { brief?: boolean; unsure?: boolean }) {
+  const { text, html, inset = "mx-5" } = body;
   const links = useMemo(() => body.links ?? (html ? htmlToLinkedText(html).links : undefined), [body.links, html]);
   const choice = useTranslationChoice();
   const status = useTranslationStatus(choice.on);
   const ways = waysOf(choice.using, status);
   const able = choice.on && ways.length > 0;
 
-  const [guessed, setGuessed] = useState<string | null>(null);
+  const [guessed, setGuessed] = useState<string | null>(() => guessedBefore(text));
+  const [asked, setAsked] = useState(guessed !== null);
+  const guess = able && (unsure || !body.lang);
   useEffect(() => {
-    if (lang || !able) return;
+    if (!guess) return;
     let here = true;
-    void guessLanguage(text).then((language) => { if (here) setGuessed(language); });
+    void guessLanguage(text).then((language) => { if (here) { setGuessed(language); setAsked(true); } });
     return () => { here = false; };
-  }, [lang, able, text]);
+  }, [guess, text]);
+  const lang = unsure ? guessed ?? (asked ? body.lang : null) : body.lang ?? guessed;
 
   /** The language the reader says it is, when the author or the guess was wrong. */
   const [corrected, setCorrected] = useState<string | null>(null);
   const [shown, setShown] = useState<Translated | null>(null);
+  const [away, setAway] = useState(() => putAway.has(text));
+  const [quiet, setQuiet] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [failure, setFailure] = useState<{ message: string; offerService: boolean } | null>(null);
   const latest = useRef(0);
 
-  const source = corrected ?? lang ?? guessed;
+  const source = corrected ?? lang ?? null;
   const into = choice.into;
-  const foreign = source !== null && source !== undefined && !sameLanguage(source, into) && !choice.reading.some((each) => sameLanguage(each, source));
-  const result = shown && sameLanguage(shown.target, into) ? shown : null;
+  const foreign = source !== null && !sameLanguage(source, into) && !choice.reading.some((each) => sameLanguage(each, source));
+  const auto = able && foreign && choice.auto && brief && !away && text.length <= SHORT && !spoilerRuns(text);
+  const before = auto && !shown ? translatedBefore({ text, source, target: into, ways }) : null;
+  const result = shown && sameLanguage(shown.target, into) ? shown : before;
+  /** There from the first moment, so nothing has to make room for it. */
+  const [ready] = useState(result !== null);
 
   const run = async (from: string | null, using = ways) => {
     const mine = ++latest.current;
+    putAway.delete(text);
+    setAway(false);
     setBusy(true);
     setFailure(null);
     setProgress(null);
@@ -81,29 +104,45 @@ function PostTranslation({ body, brief }: { body: BodyProps; brief: boolean }) {
   };
 
   const line = useRef<HTMLDivElement>(null);
-  const byItself = able && foreign && choice.auto && brief && text.length <= SHORT && !spoilerRuns(text) && !result;
+  const byItself = auto && !result && !quiet && !busy;
   const wayList = ways.join();
   useEffect(() => {
     const element = line.current;
     if (!byItself || !element) return;
     let here = true;
+    let near = false;
+    let under = false;
+    const start = () => {
+      if (under) return;
+      under = true;
+      translate({ text, links, source, target: into, ways: wayList.split(",") as typeof ways, tapped: false, wanted: () => here && near }).then(
+        (made) => { if (here) setShown(made); },
+        (error) => {
+          under = false;
+          if (!here) return;
+          // Nobody asked, so a failure stays quiet: Translate is there to tap.
+          if (!(error instanceof PassedError)) setQuiet(true);
+          else if (near) start();
+        },
+      );
+    };
     const watch = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      watch.disconnect();
-      // Nobody asked, so a failure stays quiet: Translate is still there to tap.
-      void translateInTurn({ text, links, source: source ?? null, target: into, ways: wayList.split(",") as typeof ways, tapped: false }, () => here)
-        .then((made) => { if (here && made) setShown(made); }, () => undefined);
-    });
+      near = entries.at(-1)!.isIntersecting;
+      if (near) start();
+    }, { root: element.closest(".page-content"), rootMargin: AHEAD });
     watch.observe(element);
     return () => { here = false; watch.disconnect(); };
   }, [byItself, text, links, source, into, wayList]);
 
   if (!result && !(able && foreign)) return null;
 
+  // On its way by itself: nothing shows until it is there.
+  if (byItself) return <div ref={line}/>;
+
   const name = source ? languageName(source) : "";
   if (!result) {
     const percent = progress !== null && progress < 1 ? Math.round(progress * 100) : null;
-    return <div ref={line} className={`${inset} mt-[11px]`}>
+    return <div className={`${inset} mt-[11px]`}>
       <button type="button" disabled={busy} onClick={(event) => { event.stopPropagation(); void run(source ?? null); }} className={`${LINE} min-h-6 cursor-pointer border-0 bg-transparent p-0 text-left`}>
         <Icon name="globe-simple" size={12}/>
         <span role={busy ? "status" : undefined}>{!busy ? t`Translate from ${name}` : percent === null ? t`Translating…` : t`Getting ${name} for this device · ${percent}%`}</span>
@@ -117,7 +156,7 @@ function PostTranslation({ body, brief }: { body: BodyProps; brief: boolean }) {
 
   const from = result.source ?? source ?? "";
   const { by } = result;
-  return <div role="group" aria-label={t`Translation`}>
+  const translation = <div role="group" aria-label={t`Translation`}>
     <div className={`${inset} mt-[13px] border-t border-hair pt-[9px] ${LINE}`}>
       <Icon name="globe-simple" size={12}/>
       {/* The list lies unseen over the name: on its own it would be as wide as the longest language. */}
@@ -132,10 +171,11 @@ function PostTranslation({ body, brief }: { body: BodyProps; brief: boolean }) {
       <span aria-hidden="true">·</span>
       {by === "device" ? <span><Trans>On this device</Trans></span> : <a href={by.url} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="normal-case underline decoration-dotted underline-offset-2">{by.name}</a>}
       <span aria-hidden="true">·</span>
-      <button type="button" onClick={(event) => { event.stopPropagation(); latest.current += 1; setBusy(false); setShown(null); setCorrected(null); }} className={`${TAP} text-ink2`}><Trans>Hide</Trans></button>
+      <button type="button" onClick={(event) => { event.stopPropagation(); latest.current += 1; setBusy(false); setShown(null); setCorrected(null); putAway.add(text); setAway(true); }} className={`${TAP} text-ink2`}><Trans>Hide</Trans></button>
     </div>
     {busy ? <p role="status" className={`${inset} mt-1 text-[12.5px] text-ink2`}><Trans>Translating…</Trans></p>
       : failure ? <p role="alert" className={`${inset} mt-1 text-[12.5px] leading-[1.45] text-[#a2571f] dark:text-[#d9a468]`}>{failure.message}</p>
         : <SpoilerBody text={result.text} links={result.links} lang={into} inset={inset} className={`whitespace-pre-line ${body.className.replace(/\b(?:post-html|whitespace-pre-line|mt-\S+)/g, "")}`}/>}
   </div>;
+  return ready ? translation : <Reveal>{translation}</Reveal>;
 }

@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { guessLanguage, sameLanguage, wordsOf } from "./languages";
 import { parseChoice, presumedReads } from "./settings";
 import { joinPieces, piecesOf, relink } from "./text";
-import { DeviceCannotError, forgetTranslations, translate, waysOf } from "./translate";
+import { DeviceCannotError, forgetTranslations, PassedError, translate, translatedBefore, waysOf } from "./translate";
+import { MemoryApiRequestError } from "../api/client";
 import { translateTexts, type TranslationStatus } from "../api/translation";
 
 vi.mock("../api/translation", () => ({ translateTexts: vi.fn() }));
@@ -91,10 +92,28 @@ describe("who translates", () => {
 
   test("a language still to download goes to the service, or waits for a tap", async () => {
     const create = device("downloadable");
-    expect(await translate({ ...post, target: "fr" })).toMatchObject({ by: LIBRE });
+    expect(await translate({ ...post, target: "fr", tapped: false })).toMatchObject({ by: LIBRE });
     await expect(translate({ ...post, target: "fr", ways: ["device"], tapped: false })).rejects.toBeInstanceOf(DeviceCannotError);
     expect(create).not.toHaveBeenCalled();
     expect(await translate({ ...post, target: "fr", ways: ["device"] })).toMatchObject({ by: "device" });
+  });
+
+  test("a tap has the device fetch the language, while the service answers", async () => {
+    const create = device("downloadable");
+    expect(await translate({ ...post, target: "it" })).toMatchObject({ by: LIBRE });
+    expect(create).toHaveBeenCalledTimes(1);
+    device("available");
+    expect(await translate({ ...post, text: "Adios", target: "it" })).toMatchObject({ text: "ADIOS", by: "device" });
+  });
+
+  test("a language that keeps coming up is fetched at the next tap anywhere", async () => {
+    const create = device("downloadable");
+    const taps: (() => void)[] = [];
+    vi.stubGlobal("document", { addEventListener: (_: string, tap: () => void) => taps.push(tap) });
+    for (const text of ["uno", "dos", "tres", "cuatro"]) await translate({ ...post, text, target: "de", tapped: false });
+    expect([taps.length, create.mock.calls.length]).toEqual([1, 0]);
+    taps[0]();
+    expect(create).toHaveBeenCalledTimes(1);
   });
 
   test("this device alone: nothing is sent when it can't", async () => {
@@ -117,5 +136,38 @@ describe("who translates", () => {
     server.mockRejectedValue(new Error("limit"));
     await expect(translate(post)).rejects.toThrow("limit");
     await expect(translate({ ...post, ways: ["service", "device"] })).rejects.toThrow("limit");
+  });
+
+  describe("texts that nobody tapped", () => {
+    const ways = ["service" as const];
+    const near = (text: string, more = {}) => translate({ ...post, text, ways, tapped: false, wanted: () => true, ...more });
+    beforeEach(() => {
+      server.mockImplementation(async (texts) => ({ service: LIBRE, translations: texts.map((text) => ({ text: `${text}!`, source: "es" })) }));
+    });
+
+    test("go together, each getting its own back, and are there at once the next time", async () => {
+      const made = await Promise.all([near("uno"), near("dos\n\ntres"), near("quatre", { source: "fr" }), near("cinco")]);
+      expect(made.map(({ text }) => text)).toEqual(["uno!", "dos!\n\ntres!", "quatre!", "cinco!"].map((text) => expect.stringContaining(text.slice(0, 3))));
+      expect(server).toHaveBeenCalledTimes(2);
+      expect(server.mock.calls.map(([, , source]) => source)).toEqual(["es", "fr"]);
+      expect(translatedBefore({ ...post, text: "uno", ways })?.text).toBe("uno!");
+      expect(translatedBefore({ ...post, text: "seis", ways })).toBeNull();
+    });
+
+    test("one scrolled past is not sent, and can be asked for again", async () => {
+      const [passed, kept] = await Promise.allSettled([near("uno", { wanted: () => false }), near("dos")]);
+      expect(passed).toMatchObject({ status: "rejected", reason: expect.any(PassedError) });
+      expect(kept.status).toBe("fulfilled");
+      expect(server.mock.calls.map(([texts]) => texts)).toEqual([["dos"]]);
+      expect((await near("uno")).text).toBe("uno!");
+    });
+
+    test("a busy service is left alone, but still answers a tap", async () => {
+      server.mockRejectedValueOnce(new MemoryApiRequestError("Too many", 429, "RATE_LIMITED"));
+      await expect(near("uno")).rejects.toThrow("Too many");
+      await expect(near("dos")).rejects.toThrow();
+      expect(server).toHaveBeenCalledTimes(1);
+      expect((await translate({ ...post, text: "dos", ways })).text).toBe("dos!");
+    });
   });
 });

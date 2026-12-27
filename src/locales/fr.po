@@ -7370,8 +7370,8 @@ msgid "Unsent posts are kept for 30 days. Attachments, warnings and formatting c
 msgstr "Les publications non envoyées sont gardées 30 jours. Les fichiers, les avertissements et la mise en forme reviennent avec."
 
 #: src/features/more/TranslationSettings.tsx
-msgid "Up to 140 characters, without media or a warning. Longer ones wait for a tap."
-msgstr "Jusqu’à 140 caractères, sans média ni avertissement. Les plus longues attendent un appui."
+msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
+msgstr "Jusqu’à 140 caractères, sans avertissement. Les plus longues attendent un appui."
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
