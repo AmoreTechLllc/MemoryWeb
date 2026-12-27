@@ -4,6 +4,7 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
 import { designPhoto } from "../../lib/designAssets";
+import { asTag } from "../../lib/hashtags";
 import { goBackToOpener } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { posts } from "../../mocks/posts";
@@ -179,7 +180,12 @@ const readDataUrl = (file: File) => new Promise<string>((resolve, reject) => {
 });
 
 export default function ComposePage({ f7route }: { f7route: Router.Route }) {
-  const [text, setText] = useState("");
+  // "Post to" on a hashtag's timeline starts the post with that hashtag.
+  const [text, setText] = useState(() => {
+    const name = (new URL(f7route.url, window.location.origin).searchParams.get("tag") ?? "").trim().replace(/^[#＃]/, "");
+    const tag = asTag(name);
+    return tag ? `#${name.toLocaleLowerCase() === tag ? name : tag} ` : "";
+  });
   const [media, setMedia] = useState<Array<{ url: string; name: string; alt: string; file: File; kind: AttachmentKind }>>([]);
   const [pollOpen, setPollOpen] = useState(false);
   const [pollQuestion, setPollQuestion] = useState("");
@@ -223,7 +229,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const attachRecordingRef = useRef(false);
   const voiceUrlRef = useRef<string | null>(null);
   const renderedFormatRanges = useRef<string | null>(null);
-  const [caretOffset, setCaretOffset] = useState(0);
+  const [caretOffset, setCaretOffset] = useState(text.length);
   const isAndroid = getPlatform() === "android";
   const useNativeKeyboard = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

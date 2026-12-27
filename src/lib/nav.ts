@@ -10,9 +10,11 @@ export function openPost(post: Post) {
   go(post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
 }
 
-/** Opens the posts with a hashtag, given without its #. */
-export function openTag(tag: string) {
-  go(`/search/?q=${encodeURIComponent(`#${tag}`)}`);
+/** Opens a hashtag's timeline; `tag` without its #, `words` as it was searched for when that is written otherwise ("super bowl"). */
+export function openTag(tag: string, words?: string) {
+  const query = new URLSearchParams({ name: tag });
+  if (words && words.toLocaleLowerCase() !== tag.toLocaleLowerCase()) query.set("words", words);
+  go(`/tag/?${query}`);
 }
 
 export function goBack(fallback = "/") {

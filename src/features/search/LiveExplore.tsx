@@ -1,45 +1,26 @@
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
 import FollowTagButton from "../../components/FollowTagButton";
+import TagPosts from "../../components/TagPosts";
+import Note from "../../components/ui/Note";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
-import { go, openPost } from "../../lib/nav";
+import { go, openPost, openTag } from "../../lib/nav";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
 import { cardOfTrend, EXPLORE_CATEGORIES, searchPeople, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
-import { fetchTagPage, markFeedsStale } from "../../lib/api/feed";
+import { markFeedsStale } from "../../lib/api/feed";
 import { useFollowedHashtags } from "../../lib/api/followedHashtags";
 import { exploreLoads } from "../../lib/api/exploreLoads";
-import { loadKept, prefetchKept } from "../../lib/api/kept";
-import type { Post } from "../../lib/api/types";
+import { prefetchKept } from "../../lib/api/kept";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
-import { takeOver } from "../../lib/quietInsert";
+import { asTag } from "../../lib/hashtags";
 import { useKept, useLoaded } from "../../lib/useKept";
-import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import TrendingLinkRow from "./TrendingLinks";
 
 const TYPING_PAUSE_MS = 350;
-/** Fewer posts than this don't fill a screen: Memory is taking more in, so they are asked for once more after a moment. */
-const FIRST_SCREEN = 5;
-const LOOK_AGAIN_MS = 6000;
 const HEADING = "font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2";
 const LIST = "overflow-hidden rounded-[14px] border border-rule bg-surface";
-
-/** The hashtag a search could mean: letters, their marks, digits and _, with the dots a tag may have inside, as Memory keeps tags. Null when it can't be one. */
-function asTag(query: string): string | null {
-  const tag = query.replace(/^#/, "").replace(/\s+/g, "").toLocaleLowerCase();
-  return /^[\p{L}\p{N}_][\p{L}\p{M}\p{N}_\u00B7\u30FB\u200C]{0,62}[\p{L}\p{M}\p{N}_]$/u.test(tag) ? tag : null;
-}
-
-function Note({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {
-  return (
-    <p role="status" className="px-3.5 py-4 text-[13px] text-ink2">
-      {children}
-      {onRetry && <button type="button" onClick={onRetry} className="ml-2 font-semibold text-accent">Try again</button>}
-    </p>
-  );
-}
 
 function PersonRow({ person }: { person: ExplorePerson }) {
   const [state, setState] = useState<"idle" | "busy" | "following" | "requested" | "failed">(person.following ? "following" : "idle");
@@ -86,84 +67,37 @@ function trendDetail(trend: ExploreTrend) {
   return [trend.category && EXPLORE_CATEGORIES[trend.category], people, where].filter(Boolean).join(" · ");
 }
 
-function TagPosts({ tag }: { tag: string }) {
-  const first = useKept(exploreLoads.tag(tag));
-  // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
-  const [grown, setGrown] = useState<{ posts: Post[]; cursor: string | null } | null>(null);
-  const [more, setMore] = useState({ busy: false, failed: false });
-  const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.value.nextCursor });
+/** People listed before the posts; the rest open below them. */
+const FIRST_PEOPLE = 3;
 
-  const loadMore = async () => {
-    if (!page?.cursor || more.busy) return;
-    setMore({ busy: true, failed: false });
-    try {
-      const next = await fetchTagPage(tag, page.cursor);
-      // Newer posts may have joined the list meanwhile: they stay.
-      setGrown((now) => {
-        const posts = now?.posts ?? page.posts;
-        const known = new Set(posts.map((post) => post.id));
-        return { posts: [...posts, ...next.posts.filter((post) => !known.has(post.id))], cursor: next.nextCursor };
-      });
-      setMore({ busy: false, failed: false });
-    } catch {
-      setMore({ busy: false, failed: true });
-    }
-  };
-
-  const seen = new Set<string>();
-  const posts = (page?.posts ?? [])
-    .filter((post) => !seen.has(post.id) && Boolean(seen.add(post.id)))
-    .map((post) => ({ post, filter: matchedKeywordFilter(post, "Search results") }))
-    .filter(({ filter }) => filter?.action !== "drop");
-  const list = useQuietTimeline({
-    key: first.value ? `tag:${tag}` : null,
-    rows: posts.map(({ post }) => post),
-    load: (cursor) => {
-      if (cursor) return fetchTagPage(tag, cursor);
-      const { key, load } = exploreLoads.tag(tag);
-      return loadKept(key, load);
-    },
-    hides: (post) => matchedKeywordFilter(post, "Search results")?.action === "drop",
-    given: first.newer,
-    news: { hashtag: tag },
-    soonMs: first.value && first.value.posts.length < FIRST_SCREEN ? LOOK_AGAIN_MS : undefined,
-    onInsert: (rows) => setGrown((now) => {
-      const before = now ?? page;
-      return { posts: takeOver(before?.posts ?? [], rows), cursor: before?.cursor ?? null };
-    }),
-  });
-  return (
-    <section>
-      <div className="flex items-center justify-between gap-3 px-5 pb-3">
-        <h2 className={`min-w-0 break-words ${HEADING}`}>Posts tagged #{tag}</h2>
-        <FollowTagButton tag={tag}/>
-      </div>
-      {posts.length > 0
-        ? <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} onOpen={() => openPost(post)}/></div>)}</PostList></div>
-        : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? "No recent public posts with this tag were found." : "Finding posts on both networks…"}</Note>}</div>}
-      {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? "Loading…" : more.failed ? "Didn’t load. Try again" : "Show more"}</button></div>}
-    </section>
-  );
-}
-
-function SearchResults({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
+/** What a search finds, whether it was typed as "nfl" or "#nfl": the hashtag to open or follow, people, and the posts that say either. */
+function SearchResults({ query }: { query: string }) {
   const found = useLoaded(query, (signal) => searchPeople(query, signal));
+  const [all, setAll] = useState(false);
   const tag = asTag(query);
+  const people = found.value?.people ?? [];
   return (
-    <div className="px-4">
-      {tag && <div className={`mb-4 flex items-center gap-3 pr-3.5 ${LIST}`}>
-        <button type="button" onClick={() => onQuery(`#${tag}`)} className="flex min-h-[48px] min-w-0 flex-1 items-center gap-3 pl-3.5 text-left text-[14px] font-semibold"><Icon name="hash" size={17}/><span className="min-w-0 flex-1 truncate">Posts tagged #{tag}</span></button>
-        <FollowTagButton tag={tag} small/>
-      </div>}
-      <h2 className={`px-1 pb-2 ${HEADING}`}>People</h2>
-      <div className={LIST}>
-        {found.error ? <Note onRetry={found.retry}>{found.error}</Note>
-          : !found.value ? <Note>Searching the fediverse and Bluesky…</Note>
-          : found.value.people.length ? found.value.people.map((person) => <PersonRow key={person.id} person={person}/>)
-          : <Note>No people found. Try their full address, such as @name@server or name.bsky.social.</Note>}
+    <>
+      <div className="px-4">
+        {tag && <div className={`mb-4 flex items-center gap-3 pr-3.5 ${LIST}`}>
+          <button type="button" onClick={() => openTag(tag, query)} className="flex min-h-[48px] min-w-0 flex-1 items-center gap-3 pl-3.5 text-left text-[14px] font-semibold"><Icon name="hash" size={17}/><span className="min-w-0 flex-1 truncate">{tag}</span></button>
+          <FollowTagButton tag={tag}/>
+        </div>}
+        <h2 className={`px-1 pb-2 ${HEADING}`}>People</h2>
+        <div className={`${LIST} ${tag && !found.value && !found.error ? "min-h-[176px]" : ""}`}>
+          {found.error ? <Note onRetry={found.retry}>{found.error}</Note>
+            : !found.value ? <Note>Searching the fediverse and Bluesky…</Note>
+            : people.length ? people.slice(0, tag && !all ? FIRST_PEOPLE : undefined).map((person) => <PersonRow key={person.id} person={person}/>)
+            : <Note>No people found. Try their full address, such as @name@server or name.bsky.social.</Note>}
+        </div>
+        {tag && !all && people.length > FIRST_PEOPLE && <div className="pt-2 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent">Show more people</button></div>}
+        {found.value?.partial && <Note onRetry={found.retry}>Part of the search didn’t answer in time.</Note>}
       </div>
-      {found.value?.partial && <Note onRetry={found.retry}>Part of the search didn’t answer in time.</Note>}
-    </div>
+      {tag && <section className="pt-5">
+        <h2 className={`px-5 pb-2 ${HEADING}`}>Posts</h2>
+        <TagPosts tag={tag} words={query}/>
+      </section>}
+    </>
   );
 }
 
@@ -199,7 +133,7 @@ function TrendingLinks({ category }: { category: ExploreCategory | null }) {
 }
 
 /** The followed hashtags, first on Explore (design: "Yours."). Nothing while there are none. */
-function FollowedTags({ onQuery }: { onQuery: (query: string) => void }) {
+function FollowedTags() {
   const { tags } = useFollowedHashtags();
   if (tags.length === 0) return null;
   return (
@@ -210,7 +144,7 @@ function FollowedTags({ onQuery }: { onQuery: (query: string) => void }) {
       </div>
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-4">
         {tags.map((tag) => (
-          <button key={tag} type="button" aria-label={`Open #${tag}`} onPointerDown={() => prefetchKept([exploreLoads.tag(tag)])} onClick={() => onQuery(`#${tag}`)} className="flex max-w-[240px] flex-none items-center gap-2.5 rounded-[16px] border border-hair bg-surface py-1.5 pl-1.5 pr-3.5">
+          <button key={tag} type="button" aria-label={`Open #${tag}`} onPointerDown={() => prefetchKept([exploreLoads.tag(tag)])} onClick={() => openTag(tag)} className="flex max-w-[240px] flex-none items-center gap-2.5 rounded-[16px] border border-hair bg-surface py-1.5 pl-1.5 pr-3.5">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-chip text-accent-ico"><Icon name="hash" size={17}/></span>
             <span className="min-w-0 truncate text-[14px] font-bold">{tag}</span>
           </button>
@@ -241,7 +175,7 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
 
 function TrendRow({ trend, place, onQuery }: { trend: ExploreTrend; place?: number; onQuery: (query: string) => void }) {
   return (
-    <button type="button" onPointerDown={() => trend.tag && prefetchKept([exploreLoads.tag(trend.tag)])} onClick={() => onQuery(trend.tag ? `#${trend.tag}` : trend.name)} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
+    <button type="button" onPointerDown={() => trend.tag && prefetchKept([exploreLoads.tag(trend.tag)])} onClick={() => (trend.tag ? openTag(trend.tag) : onQuery(trend.name))} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
       {place !== undefined && <span className="w-[22px] shrink-0 font-mono text-[13px] text-ink2">{place}</span>}
       <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block text-[13px] leading-[1.35] text-ink2">{trendDetail(trend)}</span></span>
       {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{compact.format(trend.posts)} {trend.posts === 1 ? "post" : "posts"}</span>}
@@ -265,7 +199,7 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
   }, [ahead]);
   return (
     <>
-      <FollowedTags onQuery={onQuery}/>
+      <FollowedTags/>
       <CategoryChips picked={category} onPick={setCategory}/>
       <section className="px-4">
         <h2 className={`px-1 pb-2 ${HEADING}`}>Trending</h2>
@@ -314,7 +248,7 @@ const asTyped = (query: string) => query.trim().replace(/\s+/g, " ").slice(0, 10
 
 /**
  * Explore for a signed-in account: trending topics, popular hashtags, links and posts by
- * category, suggested people and starter packs, and search. People come from the whole fediverse and Bluesky's network; posts are found by hashtag, among those that reached Memory.
+ * category, suggested people and starter packs, and search. People come from the whole fediverse and Bluesky's network; posts are found by hashtag or word, among those that reached Memory.
  */
 export default function LiveExplore({ query, onQuery }: { query: string; onQuery: (query: string) => void }) {
   const typed = asTyped(query);
@@ -332,6 +266,7 @@ export default function LiveExplore({ query, onQuery }: { query: string; onQuery
   if (!typed) return <Browse onQuery={open}/>;
   if (typed.length < 2 || typed === "#") return <div className="px-1.5"><Note>Type at least two characters.</Note></div>;
   if (settled !== typed) return <div className="px-1.5"><Note>Searching…</Note></div>;
-  const tag = typed.startsWith("#") ? asTag(typed) : null;
-  return tag ? <TagPosts key={tag} tag={tag}/> : <SearchResults key={typed} query={typed} onQuery={open}/>;
+  // "nfl" and "#nfl" are one search; capitals stay, because they show where the words of "FinalFantasy" are.
+  const words = typed.replace(/^#/, "").trim();
+  return <SearchResults key={words} query={words}/>;
 }

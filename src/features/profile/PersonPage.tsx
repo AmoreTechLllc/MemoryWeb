@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
+import FollowButton from "../../components/FollowButton";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
@@ -346,10 +347,6 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     }
   };
 
-  const followLabel = profile.following ? "Following" : requested ? "Requested" : "Follow";
-  const followNote = requested
-    ? `Request sent. ${first} approves followers by hand.`
-    : profile.following ? "Following" : "";
   const bellNote = profile.following
     ? storiesOn
       ? `New posts from ${first} appear in your Stories. Only you can see that you set alerts.`
@@ -395,10 +392,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 <Icon name="prohibit" size={15} />Unblock
               </button>
             ) : (
-              <button type="button" disabled={busy} aria-pressed={profile.following || requested} onClick={() => void toggleFollow()} className={`flex h-[38px] items-center gap-1.5 rounded-full px-4 text-[14px] font-semibold disabled:opacity-60 ${profile.following || requested ? "bg-chip text-ink" : "bg-accent text-white"}`}>
-                <Icon name={profile.following ? "check" : requested ? "lock" : "plus"} size={15} />
-                {followLabel}
-              </button>
+              <FollowButton name={profile.name || profile.handle} state={{ following: profile.following, requested }} busy={busy} onPress={() => void toggleFollow()}/>
             )}
           </div>
         </div>
@@ -408,7 +402,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           {profile.locked && <span aria-label="Locked account" className="text-ink2"><Icon name="lock" size={17} /></span>}
         </div>
         <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profile.handle}</div>
-        {followNote && <p className={`mt-1 text-[13.5px] font-semibold ${requested ? "text-amber-600" : "text-emerald-600"}`}>{followNote}</p>}
+        {requested && <p className="mt-1 text-[13.5px] font-semibold text-amber-600">Request sent. {first} approves followers by hand.</p>}
         {muted && !blocked && (
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-ink2"><Icon name="speaker-simple-x" size={14} />Muted. Their posts stay out of your feeds.</p>
         )}
