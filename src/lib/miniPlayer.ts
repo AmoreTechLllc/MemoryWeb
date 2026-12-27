@@ -3,7 +3,7 @@ import { f7 } from "framework7-react";
 import { retryDelay } from "./mediaRetry";
 import { go } from "./nav";
 import { toast } from "./toast";
-import { attachVideo, claimPlayback, releasePlayback } from "./videoSource";
+import { attachVideo, claimPlayback, releasePlayback, type Heard } from "./videoSource";
 import { connectYouTube, type YouTubeRemote } from "./youtube";
 
 // The mini player (design: Paper v3.dc.html, "Picture in picture"): what plays in it goes on whatever page or tab is
@@ -59,13 +59,18 @@ function players() {
   video.playsInline = true;
   video.className = "pointer-events-none absolute inset-0 h-full w-full object-cover";
   const audio = document.createElement("audio");
+  heard = { video: heardAs(video), audio: heardAs(audio) };
   for (const element of [video, audio]) {
     const mine = () => state.item !== null && current() === element;
     const on = (names: string[], listener: () => void) => names.forEach((name) => element.addEventListener(name, () => { if (mine()) listener(); }));
+    // Muted, it leaves the lock screen and headphones to what is heard.
+    const claim = () => {
+      claimPlayback(heard[element === video ? "video" : "audio"], { apart: true });
+      if (!element.muted) describe(state.item);
+    };
     on(["play"], () => {
-      claimPlayback(element, { apart: true });
       set({ playing: true });
-      describe(state.item!);
+      claim();
     });
     on(["pause", "ended"], () => set({ playing: waiting?.goOn ?? false }));
     on(["playing", "canplay"], () => {
@@ -76,13 +81,24 @@ function players() {
     on(["timeupdate", "durationchange", "seeked"], () => set({ time: element.currentTime, duration: Number.isFinite(element.duration) ? element.duration : 0 }));
     on(["volumechange"], () => {
       set({ muted: element.muted });
-      if (!element.paused) claimPlayback(element, { apart: true });
+      if (!element.paused) claim();
     });
     // Taking the file away again is an error event too, on an element without one.
     on(["error"], () => { if (element.getAttribute("src")) failed(); });
   }
   return (elements = { video, audio });
 }
+
+/** How each takes its turn at being heard. What stops it for something else gets the lock screen and headphones too. */
+let heard: Record<"video" | "audio", Heard>;
+const heardAs = (element: HTMLMediaElement): Heard => ({
+  get muted() { return element.muted; },
+  pause: () => {
+    if (element !== current()) return element.pause();
+    play(false);
+    describe(null);
+  },
+});
 
 const current = (): HTMLMediaElement | null => (state.item && state.item.kind !== "youtube" ? players()[state.item.kind] : null);
 /** YouTube's player, while it is on the page. */
@@ -92,7 +108,7 @@ let movedItself = false;
 /** What to do when what is in it can't be played: ask again, or give up. */
 let failed: () => void = fail;
 let failures = 0;
-/** Set between asking for a file and asking for it again: whether it plays then. */
+/** Set while its address is looked up, and between asking for a file and asking for it again: whether it plays then. */
 let waiting: { goOn: boolean } | null = null;
 /** The picture, for the mini player to show. */
 export const miniPlayerVideo = () => players().video;
@@ -111,11 +127,10 @@ function fail() {
 function empty() {
   turn += 1;
   movedItself = false;
-  const element = current();
   waiting = null;
   release?.();
   release = undefined;
-  if (element) releasePlayback(element);
+  if (state.item && state.item.kind !== "youtube" && elements) releasePlayback(heard[state.item.kind]);
 }
 
 /**
@@ -127,12 +142,10 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
   if (item.kind === "youtube" && state.item?.kind === "youtube" && state.item.src === item.src) return youtube?.play();
   empty();
   const mine = turn;
+  describe(null);
   set({ ...NOTHING, item, muted, time: at, loading: true });
-  if (item.kind === "youtube") {
-    // It starts by itself once it is on the page, or, where the browser wants a tap on it, when it is tapped.
-    describe(null);
-    return;
-  }
+  // It starts by itself once it is on the page, or, where the browser wants a tap on it, when it is tapped.
+  if (item.kind === "youtube") return;
   const element = players()[item.kind];
   const rate = item.kind === "audio" ? audioRate() : 1;
   element.defaultPlaybackRate = rate;
@@ -176,7 +189,16 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
     }
   };
   if (!find) return load(item.src);
-  find().then((src) => { if (mine === turn) load(src); }, () => { if (mine === turn) fail(); });
+  const wait = waiting = { goOn: true };
+  find().then((src) => {
+    if (mine !== turn) return;
+    waiting = null;
+    if (!wait.goOn) {
+      element.pause();
+      set({ loading: false, playing: false });
+    }
+    load(src, at, wait.goOn);
+  }, () => { if (mine === turn) fail(); });
 }
 
 /** The component has put YouTube's player on the page. Returns what lets go of it. */
