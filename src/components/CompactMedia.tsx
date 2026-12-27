@@ -5,6 +5,7 @@ import type { PostWarnings } from "../lib/usePostWarnings";
 import type { Post, Reply } from "../lib/api/types";
 import { picturesOf } from "../lib/shownMedia";
 import { AltBadge, AltList } from "./AltText";
+import { mediaLanguage } from "../lib/translation/mediaLanguage";
 import LinkPreviewImage from "./LinkPreviewImage";
 import MediaSlides from "./MediaSlides";
 import MediaCover, { AudioAttachment, CoverAgain } from "./MediaCover";
@@ -23,6 +24,7 @@ function sourceOf(item: Post | Reply) {
  * the link, audio, video and pictures, each with its description.
  */
 export default function CompactMedia({ item, warnings, keyword, onWhy }: { item: Post | Reply; warnings: PostWarnings; keyword?: string; onWhy: () => void }) {
+  const lang = mediaLanguage(item);
   const altAlways = useSettingEnabled("alt-always", false);
   if (warnings.coverOn) return <MediaCover item={item} labels={item.labels} warnings={warnings} keyword={keyword} ratio="16 / 10" className="mt-2.5 rounded-xl" onWhy={onWhy} />;
   const { pictures, videoAlone } = picturesOf(item);
@@ -39,11 +41,11 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
       </a>
     )}
     {[...(item.audio ? [item.audio] : []), ...(item.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={from} className="mt-2.5" />)}
-    {item.slides && <MediaSlides slides={item.slides} from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page }} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
+    {item.slides && <MediaSlides slides={item.slides} lang={lang} from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page }} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
     {item.video && !item.slides && (
       <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">
         <VideoPlayer key={item.video.src} video={item.video} contain from={{ title: `Video by ${from.name}`, by: from.handle, page: from.page }} />
-        {!altAlways && <AltBadge alt={item.video.alt} badge="left-[11px] top-[10px]" />}
+        {!altAlways && <AltBadge lang={lang} alt={item.video.alt} badge="left-[11px] top-[10px]" />}
         {videoAlone && again}
       </div>
     )}
@@ -58,12 +60,12 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
             {image.gif
               ? <AnimatedImage src={image.src} still={image.still} alt={image.alt ?? ""} className={`w-full object-cover ${wide ? "aspect-[2/1]" : shape}`} />
               : <Picture src={image.src} alt={image.alt ?? ""} loading="lazy" className={`w-full object-cover ${wide ? "aspect-[2/1]" : shape}`} />}
-            {!altAlways && <AltBadge alt={image.alt} badge="bottom-[8px] left-[8px]" />}
+            {!altAlways && <AltBadge lang={lang} alt={image.alt} badge="bottom-[8px] left-[8px]" />}
           </div>;
         })}
         {again}
       </div>
     )}
-    {altAlways && <AltList images={pictures} video={item.video} slides={item.slides} />}
+    {altAlways && <AltList lang={lang} images={pictures} video={item.video} slides={item.slides} />}
   </>;
 }

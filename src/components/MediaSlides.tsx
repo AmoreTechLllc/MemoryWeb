@@ -13,10 +13,12 @@ const altOf = (slide: MediaSlide) => (slide.video ?? slide.image)?.alt;
  * set of pictures is. Only the file on screen and the ones beside it are there, so a post with many videos fetches no
  * more than it shows. Opened from the mini player, it starts at the video that plays there. `children` go on top (its "Hide again" button, which `corner` leaves room for).
  */
-export default function MediaSlides({ slides, from, className, contain = false, showAlt = true, corner = false, children }: {
+export default function MediaSlides({ slides, from, lang, className, contain = false, showAlt = true, corner = false, children }: {
   slides: MediaSlide[];
   /** Who its videos are from, for the mini player. */
   from?: ComponentProps<typeof VideoPlayer>["from"];
+  /** The language of the post, for its descriptions. */
+  lang?: string | null;
   className: string;
   contain?: boolean;
   /** Off where every description is written out already. */
@@ -65,7 +67,7 @@ export default function MediaSlides({ slides, from, className, contain = false, 
       {!current?.video && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[9px] flex justify-center gap-[5px]">
         {slides.map((_, index) => <span key={index} className={`h-[5px] rounded-full transition-[width] duration-200 ${index === shot ? "w-[15px] bg-[#fffefb]" : "w-[5px] bg-white/50"}`} />)}
       </span>}
-      {current && <AltOverlay alt={altOf(current)} open={altOpen} onToggle={setAltOpen} badge={showAlt ? "left-[11px] top-[10px]" : undefined} />}
+      {current && <AltOverlay lang={lang} alt={altOf(current)} open={altOpen} onToggle={setAltOpen} badge={showAlt ? "left-[11px] top-[10px]" : undefined} />}
       {children}
     </div>
   );
