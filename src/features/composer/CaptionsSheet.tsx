@@ -3,6 +3,7 @@ import Icon from "../../components/ui/Icon";
 import { clockTime, languageName } from "../../lib/webvtt";
 import type { AttachmentKind } from "./attachments";
 import { CAPTION_LANGUAGES, tooLongForBluesky, type ClipCaptions, type WrittenCaptions } from "./clipCaptions";
+import { claimPlayback } from "../../lib/videoSource";
 
 const MAX_CUE = 500;
 const STEPS = { sending: "Sending the file to your Pod…", waiting: "Waiting for its turn…", working: "Listening…" } as const;
@@ -48,8 +49,8 @@ export function CaptionsSheet({ clip, captions, spoken, onSpoken, onBluesky, onM
         <h2 className="flex items-center gap-2 font-serif text-[19px] font-semibold tracking-[-0.015em]"><Icon name="closed-captioning" size={19}/>Captions</h2>
         <p className="mt-1 text-[12px] leading-relaxed text-ink2">{written && !making ? "Check the words. Nothing goes out until you add them to the post." : "Your own server listens and writes down what is said. You check it before it goes out."}</p>
         {clip.kind === "video"
-          ? <video ref={player as React.RefObject<HTMLVideoElement>} src={`${clip.url}#t=0.001`} controls playsInline preload="metadata" aria-label={clip.name} className="mt-3 max-h-[26dvh] w-full rounded-[14px] bg-black object-contain"/>
-          : <audio ref={player as React.RefObject<HTMLAudioElement>} src={clip.url} controls preload="metadata" aria-label={clip.name} className="mt-3 h-10 w-full"/>}
+          ? <video ref={player as React.RefObject<HTMLVideoElement>} src={`${clip.url}#t=0.001`} controls playsInline onPlay={(event) => claimPlayback(event.currentTarget)} preload="metadata" aria-label={clip.name} className="mt-3 max-h-[26dvh] w-full rounded-[14px] bg-black object-contain"/>
+          : <audio ref={player as React.RefObject<HTMLAudioElement>} src={clip.url} controls onPlay={(event) => claimPlayback(event.currentTarget)} preload="metadata" aria-label={clip.name} className="mt-3 h-10 w-full"/>}
       </div>
       {making ? <div className="shrink-0 border-t border-hair px-[18px] py-4">
         <div role="status" className="flex items-center justify-between text-[13px]"><span>{STEPS[making.step]}</span>{making.step === "working" && <span className="font-mono text-[11px] text-ink2">{Math.round(making.progress * 100)}%</span>}</div>
