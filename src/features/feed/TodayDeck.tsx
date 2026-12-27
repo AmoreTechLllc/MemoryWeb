@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react'
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
 import LinkPreviewImage from '../../components/LinkPreviewImage'
+import Picture from '../../components/Picture'
 import PostText from '../../components/PostText'
 import type { Post } from '../../lib/api/types'
 import { useLinkPreview } from '../../lib/api/linkPreview'
@@ -81,10 +82,10 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
         </p>
       </div>
       {picture && (
-        <img
+        <Picture
           src={picture}
           alt={own?.alt ?? ""}
-          onError={() => setFailed(picture)}
+          onGiveUp={() => setFailed(picture)}
           className="h-48 w-full flex-none rounded-2xl bg-chip object-cover"
         />
       )}

@@ -27,6 +27,7 @@ import VideoPlayer from "../../components/VideoPlayer";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "../../components/MediaCover";
 import { usePostWarnings } from "../../lib/usePostWarnings";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
+import Picture from "../../components/Picture";
 import { useLinkPreview } from "../../lib/api/linkPreview";
 import { blursAuthor } from "../../lib/moderationView";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
@@ -169,7 +170,7 @@ function ThreadBody({ post: given, moreReplies }: { post: Post; moreReplies?: Mo
                   className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto"
                 >
                   {post.images.map((img, i) => (
-                    <img
+                    <Picture
                       key={i}
                       src={img.src}
                       alt={img.alt ?? post.alt ?? ""}
@@ -439,7 +440,7 @@ function LiveReply({ reply: given, wrote }: { reply: Reply; wrote: boolean }) {
       {!covered && !coverOn && images.length > 0 && (
         <div className={`relative mt-2.5 grid gap-1 overflow-hidden rounded-xl ${images.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
           {images.slice(0, 4).map((image, index) => (
-            <img
+            <Picture
               key={`${image.src}:${index}`}
               src={image.src}
               alt={image.alt ?? ""}
