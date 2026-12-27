@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiRequest, MemoryApiRequestError } from "./client";
+import { apiRequest, MemoryApiRequestError, RIGHT_MISSING_EVENT } from "./client";
 import { readApiSession, subscribeToSession } from "./session";
 
 /**
@@ -15,6 +15,12 @@ type MemoryAppStatus = {
   hasInboxWebhook?: boolean;
   authorizeUrl?: string | null;
 };
+
+/**
+ * Where the person can give a right that their Pod refused something for. "approve" is the Pod's approval page, while
+ * it waits for an answer; "settings" is their apps on the Pod, for a right they left out when they approved.
+ */
+export type RightsPage = { page: "approve" | "settings"; url: string };
 
 /** The account whose approval prompt was set aside for this visit. */
 const APPROVAL_DISMISSED = "paper-memory-app-approval-dismissed";
@@ -34,6 +40,12 @@ export function safeApprovalUrl(value: unknown): string | null {
 
 async function readStatus(): Promise<MemoryAppStatus> {
   return apiRequest<MemoryAppStatus>("activitypods/notifications/status");
+}
+
+async function readRightsPage(): Promise<RightsPage | null> {
+  const found = await apiRequest<{ page?: unknown; url?: unknown }>("activitypods/rights-page");
+  const url = safeApprovalUrl(found.url);
+  return url && (found.page === "approve" || found.page === "settings") ? { page: found.page, url } : null;
 }
 
 async function bootstrap(): Promise<MemoryAppStatus | null> {
@@ -67,7 +79,7 @@ export async function connectMemoryApp(): Promise<string | null> {
 export async function profilePermissionPage(error: unknown): Promise<string | null> {
   if (!(error instanceof MemoryApiRequestError) || error.code !== "PROFILE_PERMISSION_NEEDED") return null;
   try {
-    return safeApprovalUrl((await readStatus()).authorizeUrl);
+    return (await readRightsPage())?.url ?? null;
   } catch {
     return null;
   }
@@ -82,16 +94,42 @@ export function markReturnedFromApproval() {
   }
 }
 
+/** Gives the Pod's page for it each time the Pod refuses something because Memory hasn't been given the right to do it. */
+export function onRightMissing(show: (found: RightsPage) => void): () => void {
+  let active = true;
+  let asking = false;
+  const ask = () => {
+    // Several refusals at once, as from following a whole list, are one question.
+    if (asking) return;
+    asking = true;
+    void readRightsPage()
+      .then((found) => {
+        if (active && found) show(found);
+      })
+      .catch(() => {
+        // The message beside what they did already says that it didn't go through.
+      })
+      .finally(() => {
+        asking = false;
+      });
+  };
+  window.addEventListener(RIGHT_MISSING_EVENT, ask);
+  return () => {
+    active = false;
+    window.removeEventListener(RIGHT_MISSING_EVENT, ask);
+  };
+}
+
 function sessionKey() {
   const session = readApiSession();
   return session ? `${session.user.id}:${session.expiresAt}` : null;
 }
 
-/** The Pod page where the person can approve Memory, while one is needed and not set aside. */
+/** The Pod page where the person can approve Memory or give it a right, while one is needed and not set aside. */
 export function useMemoryAppApproval() {
   // Keyed by account and session, never by the session token itself.
   const [token, setToken] = useState(sessionKey);
-  const [approval, setApproval] = useState<{ token: string; url: string } | null>(null);
+  const [approval, setApproval] = useState<(RightsPage & { token: string }) | null>(null);
   const [dismissedFor, setDismissedFor] = useState<string | null>(() => {
     try {
       return sessionStorage.getItem(APPROVAL_DISMISSED);
@@ -107,7 +145,7 @@ export function useMemoryAppApproval() {
     let active = true;
     void connectMemoryApp()
       .then((url) => {
-        if (active) setApproval(url ? { token, url } : null);
+        if (active) setApproval(url ? { token, page: "approve", url } : null);
       })
       .catch(() => {
         // Memory or the Pod is unreachable just now; Paper keeps working and checks again on the next sign-in.
@@ -117,7 +155,17 @@ export function useMemoryAppApproval() {
     };
   }, [token]);
 
-  const url = token && approval?.token === token && dismissedFor !== token ? approval.url : null;
+  // Something the person just did was refused for want of a right: ask now, also when they set the question aside before.
+  useEffect(() => {
+    if (!token) return;
+    return onRightMissing((found) => {
+      markReturnedFromApproval();
+      setDismissedFor(null);
+      setApproval({ token, ...found });
+    });
+  }, [token]);
+
+  const needed = token && approval?.token === token && dismissedFor !== token ? approval : null;
   const dismiss = () => {
     if (!token) return;
     setDismissedFor(token);
@@ -127,5 +175,5 @@ export function useMemoryAppApproval() {
       // Dismissed for this visit only.
     }
   };
-  return { url, dismiss };
+  return { needed, dismiss };
 }
