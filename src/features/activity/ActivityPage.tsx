@@ -17,6 +17,7 @@ import { MemoryApiRequestError } from "../../lib/api/client";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import { ACTIVITY_CHANGED_EVENT, fetchActivity, markActivityRead, type ActivityKind, type LiveActivityItem } from "../../lib/api/activity";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { foldedNames } from "../../lib/replyContext";
 import { notificationFilterOf } from "../../lib/keywordFilters";
 
 type Section = "Today" | "This week" | "Earlier";
@@ -149,7 +150,7 @@ function liveRow(item: LiveActivityItem, now: Date): ActivityRow {
     unread: item.unreadCount > 0,
     emoji: item.emoji?.name,
     emojiUrl: item.emoji?.url,
-    reply: item.text,
+    reply: item.text && foldedNames(item.text, item.place),
     post: item.post?.text ?? null,
     warning: item.warning,
     open: () => {

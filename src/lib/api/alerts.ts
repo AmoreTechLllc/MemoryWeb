@@ -1,6 +1,7 @@
 import { apiRequest } from "./client";
 import type { ActivityPerson } from "./activity";
 import type { Mate } from "./types";
+import { foldedNames } from "../replyContext";
 
 /**
  * Account alerts (the bell) and Stories, kept by the account's Pod through Memory. The bell asks for new posts
@@ -15,7 +16,7 @@ type StoryPerson = {
   subject: string;
   person: ActivityPerson;
   unseen: boolean;
-  items: { id: string; statusUri: string | null; text: string | null; warning: string | null; createdAt: string; unseen: boolean }[];
+  items: { id: string; statusUri: string | null; text: string | null; place?: unknown; warning: string | null; createdAt: string; unseen: boolean }[];
 };
 
 export async function fetchAlerts(): Promise<AlertEntry[]> {
@@ -63,6 +64,7 @@ export async function fetchStories(): Promise<Mate[]> {
       kind: "text" as const,
       when: whenOf(item.createdAt),
       text: item.warning ? `Filtered: ${item.warning}` : item.text ?? "",
+      shown: item.warning || !item.text ? undefined : foldedNames(item.text, item.place),
       uri: item.statusUri ?? undefined,
       liveId: item.id,
     })),

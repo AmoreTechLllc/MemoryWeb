@@ -17,6 +17,7 @@ import { useOnScreen } from "../../lib/useOnScreen";
 import { useSavedPost } from "../../lib/savedPosts";
 import { coversPost, useKeywordFilter } from "../../lib/useKeywordFilter";
 import { usePostWarnings } from "../../lib/usePostWarnings";
+import { wordsOf } from "../../lib/replyContext";
 import { useClipFeed } from "./useClipFeed";
 
 const FEEDS = LIVE_FEED_TABS.filter((tab) => !tab.comingSoon);
@@ -153,7 +154,7 @@ function Clip({ post, context, muted, ios, onNotice }: { post: Post; context: st
   const open = !covered && !filterCovers && !coverOn;
   const words = !covered && !filterCovers && !cwHidden;
   // A caption with inline spoilers is read in the thread, where each opens on its own.
-  const caption = spoilerRuns(post.text) ? "This caption has a spoiler. Open the post to read it." : post.text;
+  const caption = spoilerRuns(post.text) ? "This caption has a spoiler. Open the post to read it." : wordsOf(post).text;
   const video = post.video!;
   const wide = Boolean(video.width && video.height && video.width > video.height);
 

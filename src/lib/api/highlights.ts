@@ -1,5 +1,6 @@
 import { isHttpUrl } from "../sanitizeHtml";
 import { formatWhen, requestPosts, sessionGeneration, toPosts } from "./feed";
+import { wordsOf } from "../replyContext";
 import type { HeroSlide, Post } from "./types";
 
 // What the carousel at the top of Home shows (GET /v1/explore/highlights): videos, links and podcasts, each with the
@@ -66,7 +67,7 @@ export function toHeroSlide(input: unknown, post: Post | null): HeroSlide | null
   }
   const people = typeof raw.people === "number" ? raw.people : 0;
   const likes = post.live?.likes ?? 0;
-  const title = words(raw.title, 300) || titleOf(post.text) || `Video by ${post.author.name}`;
+  const title = words(raw.title, 300) || titleOf(wordsOf(post).text) || `Video by ${post.author.name}`;
   return {
     id: url ?? post.id,
     kind,

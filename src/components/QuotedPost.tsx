@@ -2,6 +2,8 @@ import { useState } from "react";
 import { blursAuthor } from "../lib/moderationView";
 import { openPost } from "../lib/nav";
 import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
+import { wordsOf } from "../lib/replyContext";
+import ReplyTo from "./ReplyTo";
 import { hasPictures } from "../lib/shownMedia";
 import { usePostWarnings } from "../lib/usePostWarnings";
 import type { Post, QuotedPostRef } from "../lib/api/types";
@@ -32,7 +34,8 @@ function QuoteCard({ post, context, className }: { post: Post; context: string; 
   const filterCovers = coversPost(filter) && (!filterOpened || view.locked);
   const covered = warnings.covered || filterCovers;
   const cwOnCover = Boolean(post.cw) && warnings.kind !== null;
-  const words = "mt-2 line-clamp-6 font-serif text-[15px] leading-[1.42] tracking-[-0.005em] text-ink text-pretty";
+  const words = wordsOf(post);
+  const type = "mt-2 line-clamp-6 font-serif text-[15px] leading-[1.42] tracking-[-0.005em] text-ink text-pretty";
 
   return (
     <div
@@ -55,6 +58,7 @@ function QuoteCard({ post, context, className }: { post: Post; context: string; 
       {!warnings.covered && filter?.action === "tag" && <KeywordFilterTag filter={filter} className="mt-2" />}
       {!warnings.covered && filter && filterCovers && <KeywordFilterCover filter={filter} locked={view.locked} className="mt-2 w-full" onShow={() => setFilterOpened(true)} />}
 
+      {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another post" className="mt-1.5" />}
       {!covered && <>
         {(view.cover ? [view.cover.reason, ...view.chips] : view.chips).map((reason) => (
           <LabelChip key={`${reason.kind}:${reason.labeler ?? ""}:${reason.label ?? ""}`} reason={reason} labels={post.labels} inset="mx-0" onClick={() => setWhyOpen(true)} />
@@ -66,8 +70,8 @@ function QuoteCard({ post, context, className }: { post: Post; context: string; 
           </div>
         )}
         {cwHidden
-          ? cwOnCover && <CoveredText text={post.text} onReveal={warnings.reveal} className="mt-2 font-serif text-[15px] leading-[1.42]" />
-          : post.text && <SpoilerBody text={post.text} html={post.live?.html} links={post.live?.html ? undefined : post.live?.textLinks} inset="mx-0" className={`${post.live?.html ? "post-html" : "whitespace-pre-line"} ${words}`} />}
+          ? cwOnCover && <CoveredText text={words.text} onReveal={warnings.reveal} className="mt-2 font-serif text-[15px] leading-[1.42]" />
+          : words.text && <SpoilerBody text={words.text} html={words.html} links={words.html ? undefined : words.textLinks} inset="mx-0" className={`${words.html ? "post-html" : "whitespace-pre-line"} ${type}`} />}
         {(!cwHidden || cwOnCover) && <CompactMedia item={post} warnings={warnings} keyword={filter?.word} onWhy={() => setWhyOpen(true)} />}
         {((warnings.canCover && !hasPictures(post)) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label="Hide quoted post again" onClick={warnings.cover} />}
       </>}
