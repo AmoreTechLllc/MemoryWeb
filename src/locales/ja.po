@@ -200,6 +200,11 @@ msgstr "{0}さんはまだ暗号化メッセージを受信できません。サ
 msgid "{0} files"
 msgstr "ファイル{0}件"
 
+#. placeholder {0}: service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "{0} first, and this device when that fails"
+msgstr "まず{0}、うまくいかないときはこのデバイス"
+
 #. placeholder {0}: request.name.split(" ")[0]
 #: src/features/activity/RequestsPage.tsx
 msgid "{0} follows you now"
@@ -809,6 +814,10 @@ msgstr "ヘッダーを追加"
 msgid "Add a labeler"
 msgstr "ラベラーを追加"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Add a language"
+msgstr "言語を追加"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Add a private note about this account"
 msgstr "このアカウントに非公開メモを追加"
@@ -911,6 +920,10 @@ msgstr "あなたを{0}に追加しました。{1}人のBlueskyグループで�
 #: src/features/profile/LinkFields.tsx
 msgid "Address of link {0}"
 msgstr "リンク{0}のアドレス"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Address of the LibreTranslate server"
+msgstr "LibreTranslateサーバーのアドレス"
 
 #: src/features/more/MorePages.tsx
 msgid "Adds an Activity tab to your profile"
@@ -1204,6 +1217,10 @@ msgstr "著者クレジット。"
 #: src/features/composer/ComposePage.tsx
 msgid "Auto-save is off in Composer settings, so leaving without saving loses this post."
 msgstr "作成画面の設定で自動保存がオフのため、保存せずに離れるとこの投稿は失われます。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Automatic"
+msgstr "自動"
 
 #: src/features/more/MorePages.tsx
 msgid "Autoplay video"
@@ -1668,9 +1685,14 @@ msgstr "受信トレイを確認してください"
 msgid "Checking this device"
 msgstr "このデバイスを確認しています"
 
+#: src/features/more/TranslationSettings.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Checking…"
 msgstr "確認中…"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Choose"
+msgstr "選ぶ"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Choose a warning type, then describe what the reader should know."
@@ -2736,6 +2758,10 @@ msgstr "フォロー中、ハッシュタグ、リレーをまとめて表示"
 msgid "Following…"
 msgstr "フォロー中…"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Follows Paper’s language until you pick another"
+msgstr "別の言語を選ぶまではPaperの言語に合わせます"
+
 #: src/lib/i18n/interests.ts
 msgid "Food"
 msgstr "フード"
@@ -2776,6 +2802,10 @@ msgstr "よく使うもの"
 #: src/lib/i18n/named.ts
 msgid "Friends"
 msgstr "友達"
+
+#: src/components/PostBody.tsx
+msgid "From"
+msgstr "原文"
 
 #. placeholder {0}: post.author.name
 #. placeholder {1}: post.when
@@ -2821,6 +2851,10 @@ msgstr "いいねとPaperでのフォローが、いつもより速く増えて�
 msgid "Gaming"
 msgstr "ゲーム"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Get a {name} key"
+msgstr "{name}のキーを取得"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Get started"
 msgstr "はじめる"
@@ -2828,6 +2862,10 @@ msgstr "はじめる"
 #: src/features/more/NotificationSettings.tsx
 msgid "Get them on this device for what you pick below."
 msgstr "下で選んだ通知をこのデバイスで受け取ります。"
+
+#: src/components/PostBody.tsx
+msgid "Getting {name} for this device · {percent}%"
+msgstr "このデバイスに{name}をダウンロード中 · {percent}%"
 
 #: src/components/VideoPlayer.tsx
 msgid "Getting this GIF…"
@@ -2961,6 +2999,7 @@ msgid "Hidden words"
 msgstr "隠した言葉"
 
 #: src/components/ContentLabels.tsx
+#: src/components/PostBody.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Hide"
 msgstr "非表示"
@@ -3087,6 +3126,14 @@ msgstr "このフィードの投稿"
 msgid "In timeline"
 msgstr "タイムライン内"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "In use, and kept encrypted on your Pod"
+msgstr "使用中。Podに暗号化して保管されています"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "In use. This is a key for DeepL’s free plan: DeepL may keep what you translate."
+msgstr "使用中。DeepLの無料プランのキーです。翻訳した内容をDeepLが保存することがあります。"
+
 #: src/features/more/MorePages.tsx
 msgid "Included in LivePulse"
 msgstr "LivePulseに含める"
@@ -3201,6 +3248,18 @@ msgstr "Podに保存され、Paperでのみ有効です。ほかのアプリで�
 msgid "Kept in your Pod and works in Paper only. In other apps, people on it can still see and reply to your public posts."
 msgstr "Podに保存され、Paperでのみ有効です。ほかのアプリでは、リストの人が公開投稿を見て返信できます。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Key"
+msgstr "キー"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key for {name}"
+msgstr "{name}のキー"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Key, if the server asks for one"
+msgstr "キー（サーバーが求める場合）"
+
 #: src/features/composer/ComposePage.tsx
 #: src/features/composer/GifPanel.tsx
 msgid "Keyboard"
@@ -3276,6 +3335,10 @@ msgstr "字幕の言語"
 #: src/features/composer/ComposePage.tsx
 msgid "Language of this post"
 msgstr "この投稿の言語"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Languages you read"
+msgstr "読める言語"
 
 #: src/features/more/MorePages.tsx
 msgid "Latest"
@@ -3995,6 +4058,10 @@ msgstr "成人向けコンテンツをオンにする必要があります"
 msgid "Neither of you will see the other’s posts in Paper."
 msgstr "Paperではお互いの投稿が表示されなくなります。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Neither this browser nor your Pod can translate yet. Your own key, below, turns it on."
+msgstr "このブラウザーもPodもまだ翻訳できません。下でご自身のキーを設定すると使えるようになります。"
+
 #: src/lib/i18n/named.ts
 msgid "Never"
 msgstr "なし"
@@ -4398,6 +4465,14 @@ msgstr "保存したものはまだありません"
 msgid "Nothing yet"
 msgstr "まだありません"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Nothing you read leaves it. Each language downloads once."
+msgstr "読んだ内容がデバイスの外に出ることはありません。各言語のダウンロードは一度だけです。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Nothing you read leaves it. Each language downloads once. Paper asks before it uses anything else."
+msgstr "読んだ内容がデバイスの外に出ることはありません。各言語のダウンロードは一度だけです。ほかのサービスを使う前にはPaperが確認します。"
+
 #: src/components/TopBar.tsx
 #: src/features/feed/HeroCarousel.tsx
 #: src/features/more/MorePages.tsx
@@ -4485,6 +4560,10 @@ msgstr "iPhoneとiPadでは、先にPaperをホーム画面に追加し、そこ
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
 msgstr "Fediverseでは、相手のサーバーに通知されます。"
+
+#: src/components/PostBody.tsx
+msgid "On this device"
+msgstr "このデバイスで翻訳"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "On, “cat” won’t catch “category”. Matching ignores case and accents."
@@ -4723,6 +4802,11 @@ msgstr "選択肢{0}"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Optional group name"
 msgstr "グループ名（任意）"
+
+#. placeholder {0}: providerService.name
+#: src/features/more/TranslationSettings.tsx
+msgid "Optional: your Pod already translates with {0}."
+msgstr "任意：Podではすでに{0}で翻訳できます。"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "owner"
@@ -5172,6 +5256,7 @@ msgid "posts"
 msgstr "投稿"
 
 #: src/features/more/MorePages.tsx
+#: src/features/more/TranslationSettings.tsx
 #: src/features/search/LiveExplore.tsx
 #: src/features/search/SearchPage.tsx
 #: src/lib/i18n/named.ts
@@ -5189,6 +5274,10 @@ msgstr "投稿は{characterLimit}文字までです"
 #: src/features/feed/HomePage.tsx
 msgid "Posts from people you follow show up here. Follow people from Search or a starter pack."
 msgstr "フォロー中の人の投稿がここに表示されます。検索やスターターパックから人をフォローしましょう。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Posts in these stay as they are, with no Translate"
+msgstr "これらの言語の投稿はそのまま表示され、「翻訳」は出ません"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Posts open with the warning shown above them."
@@ -5463,6 +5552,10 @@ msgstr "削除"
 msgid "Remove {0}"
 msgstr "{0}を削除"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove {name}"
+msgstr "{name}を削除"
+
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Remove {site}"
 msgstr "{site}を削除"
@@ -5518,6 +5611,11 @@ msgstr "{0}の行を削除"
 #: src/features/composer/ComposePage.tsx
 msgid "Remove voice note"
 msgstr "ボイスメモを削除"
+
+#. placeholder {0}: own.service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove your {0} key"
+msgstr "{0}のキーを削除"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Replies"
@@ -5698,6 +5796,7 @@ msgstr "{0}の同じ話題"
 #: src/features/feed/TodayDeck.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/TranslationSettings.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Save"
 msgstr "保存"
@@ -5888,6 +5987,10 @@ msgstr "センシティブなメディア"
 msgid "Sent. The author approves replies first"
 msgstr "送信しました。返信は作者の承認後に表示されます"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Service"
+msgstr "サービス"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Set up"
 msgstr "設定する"
@@ -6054,6 +6157,10 @@ msgstr "返信{1}件中{0}件を表示"
 #: src/features/profile/TagFields.tsx
 msgid "Shown on your profile, up to {MAX_FEATURED_TAGS}. People can tap one to see your posts with it."
 msgstr "プロフィールに{MAX_FEATURED_TAGS}件まで表示されます。タップすると、そのタグの付いたあなたの投稿を見られます。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Shows Translate under posts in languages you don’t read"
+msgstr "読めない言語の投稿の下に「翻訳」を表示します"
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx
@@ -6597,6 +6704,7 @@ msgstr "投稿が見つかりませんでした。"
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/AuthorCreditSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "That wasn't saved. Try again."
 msgstr "保存できませんでした。もう一度お試しください。"
 
@@ -6709,6 +6817,10 @@ msgstr "招待リンクがオンになりました"
 msgid "The landlord never asked about the blackout blind. Five years on, the bathroom still doubles as a darkroom three nights a week, and the trays live under the bath."
 msgstr "大家さんは遮光カーテンのことを一度も聞かなかった。5年たった今も浴室は週に三晩、暗室になり、現像バットは浴槽の下に置いてある。"
 
+#: src/components/PostBody.tsx
+msgid "The language of the post"
+msgstr "投稿の言語"
+
 #: src/features/clips/LiveClips.tsx
 msgid "The link couldn’t be shared"
 msgstr "リンクを共有できませんでした"
@@ -6786,6 +6898,10 @@ msgstr "新しい投稿の初期設定です。投稿ごとに作成画面でも
 msgid "The transcript couldn’t be opened. Try again."
 msgstr "文字起こしを開けませんでした。もう一度お試しください。"
 
+#: src/components/PostBody.tsx
+msgid "The translation didn’t arrive. Try again."
+msgstr "翻訳を受け取れませんでした。もう一度お試しください。"
+
 #: src/features/more/PodModerationLists.tsx
 msgid "Their posts and replies are hidden from you. They aren’t told."
 msgstr "この人の投稿と返信は表示されません。相手に通知されることはありません。"
@@ -6860,6 +6976,10 @@ msgstr "このブラウザではパスキーを作成できません。代わり
 msgid "This browser can’t show notifications. Activity still lists everything."
 msgstr "このブラウザは通知を表示できません。「アクティビティ」ではすべて確認できます。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This browser can’t translate by itself. Sign in to translate through your Pod."
+msgstr "このブラウザーだけでは翻訳できません。サインインするとPodを通じて翻訳できます。"
+
 #: src/components/MediaCover.tsx
 msgid "This can’t be opened here."
 msgstr "ここでは開けません。"
@@ -6876,6 +6996,14 @@ msgstr "このクリップには共有できるリンクがありません"
 msgid "This couldn’t be shown."
 msgstr "表示できませんでした。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This device"
+msgstr "このデバイス"
+
+#: src/components/PostBody.tsx
+msgid "This device can’t translate this language."
+msgstr "このデバイスではこの言語を翻訳できません。"
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "このデバイスにはまだチャットキーがありません。復元用パスキーかリカバリーフレーズでロックを解除してください。"
@@ -6883,6 +7011,11 @@ msgstr "このデバイスにはまだチャットキーがありません。復
 #: src/features/more/NotificationSettings.tsx
 msgid "This device gets them for what you pick below."
 msgstr "このデバイスでは、下で選んだ通知を受け取ります。"
+
+#. placeholder {0}: service.name
+#: src/features/more/TranslationSettings.tsx
+msgid "This device when it has the language, otherwise {0}"
+msgstr "このデバイスに言語があればこのデバイス、なければ{0}"
 
 #: src/lib/useKept.ts
 msgid "This didn’t load. Try again in a moment."
@@ -7055,6 +7188,18 @@ msgstr "スレッドの要約"
 msgid "Three layers, in the order they apply: who can reach you, what you never want to see, and who else gets to label things on your behalf."
 msgstr "適用される順に3つの層があります。誰が連絡できるか、何を見たくないか、誰があなたに代わってラベルを付けられるかです。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your own key"
+msgstr "ご自身のキーを使用"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your Pod"
+msgstr "Podを通じて翻訳"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Through your Pod. This browser has no translator of its own."
+msgstr "Podを通じて翻訳します。このブラウザーには翻訳機能がありません。"
+
 #: src/features/more/MorePages.tsx
 msgid "Tight"
 msgstr "狭い"
@@ -7108,6 +7253,39 @@ msgstr "再生した曲が、ジャケットとアーティスト名付きのパ
 #: src/components/MediaCover.tsx
 msgid "Transcript"
 msgstr "文字起こし"
+
+#: src/components/PostBody.tsx
+msgid "Translate from {name}"
+msgstr "{name}から翻訳"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate into"
+msgstr "翻訳先の言語"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts"
+msgstr "投稿を翻訳"
+
+#: src/features/more/MorePages.tsx
+msgid "Translate posts, the languages you read, and your own translation key"
+msgstr "投稿の翻訳、読める言語、ご自身の翻訳キー"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate short posts by themselves"
+msgstr "短い投稿を自動で翻訳"
+
+#: src/components/PostBody.tsx
+msgid "Translating…"
+msgstr "翻訳中…"
+
+#: src/components/PostBody.tsx
+#: src/features/more/MorePages.tsx
+msgid "Translation"
+msgstr "翻訳"
+
+#: src/features/more/MorePages.tsx
+msgid "Translation."
+msgstr "翻訳。"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Treat people as people. No harassment, threats or hate."
@@ -7319,6 +7497,10 @@ msgstr "プロフィールのピン留めを解除しました"
 msgid "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it."
 msgstr "未送信の投稿は30日間保存されます。添付ファイル、警告、書式も復元されます。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
+msgstr "警告のない140文字までの投稿が対象です。長い投稿はタップすると翻訳されます。"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
 msgstr "アップロード"
@@ -7334,6 +7516,11 @@ msgstr "プロフィール写真をアップロード"
 #: src/features/more/MorePages.tsx
 msgid "Use"
 msgstr "使う"
+
+#. placeholder {0}: status.service.name
+#: src/components/PostBody.tsx
+msgid "Use {0}"
+msgstr "{0}を使う"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Use an AVIF, GIF, JPEG, PNG or WebP picture."
@@ -7618,6 +7805,10 @@ msgstr "「{0}」について話している人"
 msgid "Who this post reaches"
 msgstr "この投稿が届く人"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Who translates"
+msgstr "翻訳に使うもの"
+
 #: src/features/link/LinkPage.tsx
 msgid "Who’s talking about it"
 msgstr "話している人"
@@ -7643,6 +7834,10 @@ msgstr "理由"
 #: src/lib/api/linkConversation.ts
 msgid "With {who} from {0}"
 msgstr "{0}の{who}"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
+msgstr "ご自身のキーを使うと、翻訳する投稿はそのサービスのご自身のアカウントに送られます。キーは暗号化されてPodに保管され、アプリから読み出すことはできません。"
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -7958,6 +8153,10 @@ msgstr "自分のフィルター"
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "あなたのサーバーが音声を聞き取って書き起こします。公開前に自分で確認できます。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Your own translation key"
+msgstr "ご自身の翻訳キー"
+
 #: src/features/packs/PacksPage.tsx
 msgid "Your packs"
 msgstr "自分のパック"
@@ -7977,6 +8176,10 @@ msgstr "写真、ヘッダー、名前、自己紹介がプロフィールにな
 #: src/lib/api/moderation.ts
 msgid "Your Pod can’t keep a block private yet. Nothing was blocked."
 msgstr "Podはまだ非公開のブロックに対応していません。ブロックは行われませんでした。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod can’t read this key any more. Remove it and enter it again."
+msgstr "Podがこのキーを読み取れなくなりました。削除してもう一度入力してください。"
 
 #: src/lib/api/moderationLists.ts
 msgid "Your Pod could not use that list."
@@ -8107,6 +8310,10 @@ msgstr "Podのサインインページを開けませんでした。もう一度
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your Pod's sign-up page couldn't be opened. Please try again."
 msgstr "Podの登録ページを開けませんでした。もう一度お試しください。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod’s translation service couldn’t be reached. Try again later."
+msgstr "Podの翻訳サービスに接続できませんでした。しばらくしてからもう一度お試しください。"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Your post"

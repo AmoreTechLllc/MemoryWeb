@@ -25,14 +25,16 @@ import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
 import { KeywordFilterCover, KeywordFilterTag } from "./KeywordFilterCover";
 import { blursAuthor } from "../lib/moderationView";
 import { usePostWarnings } from "../lib/usePostWarnings";
-import { HideAgain, LabelChip, LabelCover, LabelWhySheet, SpoilerBody } from "./ContentLabels";
+import { HideAgain, LabelChip, LabelCover, LabelWhySheet } from "./ContentLabels";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 import LinkPreviewImage from "./LinkPreviewImage";
 import Picture from "./Picture";
 import { useLinkPreview } from "../lib/api/linkPreview";
 import { AltBadge, AltList, AltOverlay } from "./AltText";
+import { mediaLanguage } from "../lib/translation/mediaLanguage";
 import QuotedPost from "./QuotedPost";
 import MediaSlides from "./MediaSlides";
+import PostBody from "./PostBody";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "./MediaCover";
 
 const REACTIONS = ["❤️", "🌊", "👏", "🤔", "🥹", "🔥", "🫡"];
@@ -133,6 +135,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
   const altNote = (
     <AltOverlay
       alt={alt}
+      lang={mediaLanguage(post)}
       open={altOpen}
       onToggle={setAltOpen}
       badge={altAlways ? undefined : kind === "gif" && warnings.canCover ? "right-[52px] top-[15px]" : videoIsMedia && kind === "video" ? "left-[11px] top-[10px]" : ALT_POS[kind]}
@@ -266,14 +269,18 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             />
           ) : words.html ? (
             // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-            <SpoilerBody
+            <PostBody
+              translatable={Boolean(post.live)}
+              brief={!post.cw}
               lang={post.live?.language}
               text={words.text}
               html={words.html}
               className="post-html px-5 pt-[9px] font-[family-name:var(--postBody,var(--font-serif))] text-[length:var(--postBodySize,16.5px)] leading-[1.42] tracking-[-0.005em] text-ink text-pretty"
             />
           ) : words.text && (
-            <SpoilerBody
+            <PostBody
+              translatable={Boolean(post.live)}
+              brief={!post.cw}
               lang={post.live?.language}
               text={words.text}
               links={words.textLinks}
@@ -302,9 +309,9 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
           </div>}
 
           {!coverOn && post.slides && (
-            <MediaSlides slides={post.slides} className={`${mediaFrame} bg-chip`} showAlt={!altAlways} corner={warnings.canCover}>{coverAgain}</MediaSlides>
+            <MediaSlides slides={post.slides} lang={mediaLanguage(post)} className={`${mediaFrame} bg-chip`} showAlt={!altAlways} corner={warnings.canCover}>{coverAgain}</MediaSlides>
           )}
-          {!coverOn && post.slides && altAlways && <AltList slides={post.slides} className="px-5 pt-[9px]" />}
+          {!coverOn && post.slides && altAlways && <AltList lang={mediaLanguage(post)} slides={post.slides} className="px-5 pt-[9px]" />}
 
           {!coverOn && first && kind === "photo" && (
             <div
@@ -421,7 +428,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             <div className={mediaFrame}>
               <VideoPlayer key={post.video.src} video={post.video} />
               {post.video.loop && <span className="pointer-events-none absolute bottom-[10px] left-[11px] rounded-[5px] bg-[rgba(12,11,9,.74)] px-2 py-[3px] font-mono text-[11px] tracking-[0.059em] text-[#fffefb]">GIF</span>}
-              {videoIsMedia ? <>{altNote}{coverAgain}</> : !altAlways && <AltBadge alt={post.video.alt} badge="left-[11px] top-[10px]" />}
+              {videoIsMedia ? <>{altNote}{coverAgain}</> : !altAlways && <AltBadge lang={mediaLanguage(post)} alt={post.video.alt} badge="left-[11px] top-[10px]" />}
             </div>
           )}
 
@@ -441,7 +448,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             </div>
           )}
 
-          {!coverOn && altAlways && !videoIsMedia && <AltList video={post.video} className="px-5 pt-[9px]" />}
+          {!coverOn && altAlways && !videoIsMedia && <AltList lang={mediaLanguage(post)} video={post.video} className="px-5 pt-[9px]" />}
 
           {!cwHidden && post.quoted && <QuotedPost quoted={post.quoted} context={filterContext} className="mx-5 mt-[11px]" />}
         </>
