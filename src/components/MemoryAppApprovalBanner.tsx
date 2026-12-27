@@ -1,7 +1,8 @@
+import type { RightsPage } from "../lib/api/memoryApp";
 import Icon from "./ui/Icon";
 
-/** Asks the person to approve Memory on their Pod, which only they can do; the Pod's own page takes the approval. */
-export default function MemoryAppApprovalBanner({ url, onDismiss }: { url: string; onDismiss: () => void }) {
+/** Asks the person to approve Memory on their Pod, or to turn on a right they left out; only they can, on the Pod's own pages. */
+export default function MemoryAppApprovalBanner({ page, url, onDismiss }: RightsPage & { onDismiss: () => void }) {
   return (
     <div
       role="status"
@@ -9,7 +10,9 @@ export default function MemoryAppApprovalBanner({ url, onDismiss }: { url: strin
     >
       <Icon name="shield-check" size={20} className="shrink-0 text-accent" />
       <p className="min-w-0 flex-1 text-[13px] leading-[1.4]">
-        Your Pod needs your OK before Paper can follow, like and repost for you, or show notifications and pinned feeds.
+        {page === "settings"
+          ? "You haven't allowed this on your Pod. To change that, open Memory's settings in your apps there."
+          : "Your Pod needs your OK before Paper can follow, like and repost for you, or show notifications and pinned feeds."}
       </p>
       <button
         type="button"
