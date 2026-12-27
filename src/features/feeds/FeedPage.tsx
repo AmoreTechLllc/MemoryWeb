@@ -20,12 +20,13 @@ import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
 import { usePersonalFeed } from "../../lib/personalFeeds";
 import { takeOver } from "../../lib/quietInsert";
+import { FILTERED_AS } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { FeedPicture, Note } from "./FeedParts";
+import WholeHandle from "./WholeHandle";
 
-const FILTERED_AS = "Subscribed feeds";
 /** Posts on their way to Memory are looked for again this many times, waiting longer each time. */
 const LOOKS_AGAIN = 3;
 const LOOK_AGAIN_MS = 4000;
@@ -183,8 +184,8 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
           <button type="button" onClick={() => go(personPath(feed.creator.did))} data-look={lookData({ kind: "person", id: feed.creator.did })} className="mt-3.5 flex w-full min-w-0 items-center gap-2.5 text-left">
             <Avatar name={feedMaker(feed)} src={feed.creator.avatarUrl ?? undefined} size={36}/>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] text-ink2"><Trans>Created by <span className="font-semibold text-ink">{feedMaker(feed)}</span></Trans></span>
-              {feed.creator.name && feed.creator.handle && <span className="block truncate text-xs text-ink2">@{feed.creator.handle}</span>}
+              <span className={`block text-[13px] text-ink2 ${feed.creator.name ? "truncate" : "[overflow-wrap:anywhere]"}`}><Trans>Created by <span className="font-semibold text-ink">{feedMaker(feed)}</span></Trans></span>
+              {feed.creator.name && feed.creator.handle && <WholeHandle handle={`@${feed.creator.handle}`} className="block text-xs text-ink2"/>}
             </span>
           </button>
         </>}

@@ -95,8 +95,8 @@ msgstr "{0, plural, one {Suivi par {1} personne que vous suivez} other {Suivi pa
 #. placeholder {1}: compact.format(feed.likesToday)
 #. placeholder {2}: compact.format(feed.likesToday)
 #: src/lib/feedText.ts
-msgid "{0, plural, one {Liked by {1} person today} other {Liked by {2} people today}}"
-msgstr "{0, plural, one {Aimé par {1} personne aujourd’hui} other {Aimé par {2} personnes aujourd’hui}}"
+msgid "{0, plural, one {Liked or followed by {1} person today} other {Liked or followed by {2} people today}}"
+msgstr "{0, plural, one {Aimé ou suivi par {1} personne aujourd’hui} other {Aimé ou suivi par {2} personnes aujourd’hui}}"
 
 #. placeholder {0}: methods.passkeys
 #: src/features/more/ChatEncryptionSettings.tsx
@@ -727,6 +727,10 @@ msgstr "Une liste que vous avez créée."
 msgid "A pack is a list someone keeps by hand: the accounts and feeds they would hand a newcomer. Follow the whole thing, or open it and take what you want."
 msgstr "Un kit est une liste tenue à la main : les comptes et les fils que l’on donnerait à un nouveau venu. Suivez-le en entier, ou ouvrez-le et prenez ce que vous voulez."
 
+#: src/features/feeds/FeedParts.tsx
+msgid "A post"
+msgstr "Une publication"
+
 #: src/features/composer/attachments.ts
 #: src/features/composer/ComposePage.tsx
 msgid "A post can carry up to {ATTACHMENT_LIMIT} files"
@@ -773,6 +777,10 @@ msgstr "À propos"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "About {0} posts a day in your timeline."
 msgstr "Environ {0} publications par jour dans votre fil."
+
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "About this feed"
+msgstr "À propos de ce fil"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "About three minutes"
@@ -1380,10 +1388,6 @@ msgstr "Selon vos centres d’intérêt"
 msgid "Beauty"
 msgstr "Beauté"
 
-#: src/features/feeds/LiveFeeds.tsx
-msgid "Being liked more than usual today."
-msgstr "Plus aimés que d’habitude aujourd’hui."
-
 #: src/features/feed/ThreadPage.tsx
 msgid "Best reply"
 msgstr "Meilleure réponse"
@@ -1610,6 +1614,10 @@ msgstr "Par <0>{0}</0>"
 #: src/features/feeds/LiveFeeds.tsx
 msgid "By people and apps that use Paper’s own way of making feeds."
 msgstr "Par des personnes et des applications qui utilisent la méthode de Paper pour créer des fils."
+
+#: src/features/feeds/FeedParts.tsx
+msgid "By someone you follow"
+msgstr "Par une personne que vous suivez"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "camera preview"
@@ -1945,6 +1953,10 @@ msgstr "Fermer la publication"
 #: src/features/composer/ComposePage.tsx
 msgid "Close post settings"
 msgstr "Fermer les paramètres de la publication"
+
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "Close preview"
+msgstr "Fermer l’aperçu"
 
 #: src/features/feed/StoryViewer.tsx
 msgid "Close story"
@@ -2951,6 +2963,10 @@ msgstr "De Surf"
 msgid "From the interests you picked and the hashtags you follow."
 msgstr "D’après les centres d’intérêt choisis et les hashtags que vous suivez."
 
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "From this feed"
+msgstr "De ce fil"
+
 #: src/features/link/LinkPage.tsx
 msgid "From this site"
 msgstr "De ce site"
@@ -2958,6 +2974,10 @@ msgstr "De ce site"
 #: src/features/profile/TagFields.tsx
 msgid "From your posts:"
 msgstr "De vos publications :"
+
+#: src/features/feeds/LiveFeeds.tsx
+msgid "Gaining people faster than usual, by likes and by follows on Paper."
+msgstr "Ils gagnent du monde plus vite que d’habitude, par les mentions J’aime et les abonnements sur Paper."
 
 #: src/features/more/MorePages.tsx
 #: src/lib/api/explore.ts
@@ -3251,6 +3271,10 @@ msgstr "Dans l’actualité"
 #: src/features/entity/EntityPage.tsx
 msgid "In the same stories"
 msgstr "Dans les mêmes articles"
+
+#: src/features/feeds/FeedParts.tsx
+msgid "In this feed"
+msgstr "Dans ce fil"
 
 #: src/components/Entities.tsx
 msgid "In this story"
@@ -4273,6 +4297,7 @@ msgid "Never"
 msgstr "Jamais"
 
 #. A trend that hardly anyone used before
+#: src/features/feeds/FeedParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "New"
@@ -4294,6 +4319,14 @@ msgstr "Nouveau filtre"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "New followers"
 msgstr "Nouveaux abonnés"
+
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "New here"
+msgstr "Nouveau ici"
+
+#: src/features/feeds/FeedParts.tsx
+msgid "New in this feed"
+msgstr "Nouveau dans ce fil"
 
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
@@ -4892,6 +4925,10 @@ msgstr "Ouvrir le chat Bluesky avec {title}"
 msgid "Open conversation with {0}"
 msgstr "Ouvrir la conversation avec {0}"
 
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "Open feed"
+msgstr "Ouvrir le fil"
+
 #. placeholder {0}: post.author.name
 #: src/features/profile/PersonPage.tsx
 msgid "Open hidden post by {0}"
@@ -4925,6 +4962,7 @@ msgstr "Ouvrir le panneau"
 
 #: src/components/QuickLook.tsx
 #: src/features/feed/StoryViewer.tsx
+#: src/features/feeds/FeedPreviewViewer.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/features/search/SearchPage.tsx
 msgid "Open post"
@@ -5432,6 +5470,7 @@ msgstr "Les sondages ne sont pas encore connectés. Retirez-le pour publier"
 msgid "Pop out video"
 msgstr "Ouvrir la vidéo dans le mini-lecteur"
 
+#: src/features/feeds/FeedParts.tsx
 #: src/features/more/MorePages.tsx
 msgid "Popular"
 msgstr "Populaires"
@@ -5444,6 +5483,14 @@ msgstr "Populaire · {0} J’aime"
 #: src/features/search/LiveExplore.tsx
 msgid "Popular hashtags."
 msgstr "Hashtags populaires."
+
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "Popular here"
+msgstr "Populaire ici"
+
+#: src/features/feeds/FeedParts.tsx
+msgid "Popular in this feed"
+msgstr "Populaire dans ce fil"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Popular posts."
@@ -5585,6 +5632,16 @@ msgstr "Les publications qui les contiennent apparaîtront dans votre fil. Paper
 #: src/features/more/MorePages.tsx
 msgid "Presence layout"
 msgstr "Présentation de la présence"
+
+#. placeholder {0}: feed.name
+#: src/features/feeds/FeedParts.tsx
+msgid "Preview {0}"
+msgstr "Aperçu de {0}"
+
+#. placeholder {0}: feed.name
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "Preview of {0}"
+msgstr "Aperçu de {0}"
 
 #: src/components/BlockReachChoice.tsx
 msgid "Private"
@@ -6896,6 +6953,10 @@ msgstr "Hashtags utilisés avec celui-ci"
 msgid "Tags you follow"
 msgstr "Hashtags que vous suivez"
 
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "Tap right to read the posts"
+msgstr "Touchez à droite pour lire les publications"
+
 #: src/features/more/MorePages.tsx
 msgid "Tap the bookmark on a post to keep it here for later."
 msgstr "Touchez le signet d’une publication pour la garder ici."
@@ -7654,6 +7715,7 @@ msgid "Treat people as people. No harassment, threats or hate."
 msgstr "Traitez les gens comme des personnes. Ni harcèlement, ni menaces, ni haine."
 
 #: src/features/composer/GifPanel.tsx
+#: src/features/feeds/FeedParts.tsx
 #: src/features/search/SearchPage.tsx
 msgid "Trending"
 msgstr "Tendances"
@@ -7662,6 +7724,14 @@ msgstr "Tendances"
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Trending feeds"
 msgstr "Fils tendance"
+
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "Trending here"
+msgstr "Tendances ici"
+
+#: src/features/feeds/FeedParts.tsx
+msgid "Trending in this feed"
+msgstr "Tendances dans ce fil"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Trending links."
@@ -8296,6 +8366,11 @@ msgstr "Vous pouvez vous abonner à {MAX_LABELERS} étiqueteurs au maximum."
 #: src/lib/api/blueskyChat.ts
 msgid "You can't add someone you've blocked or who has blocked you."
 msgstr "Vous ne pouvez pas ajouter une personne que vous avez bloquée ou qui vous a bloqué."
+
+#: src/features/feeds/FeedParts.tsx
+#: src/features/feeds/FeedPreviewViewer.tsx
+msgid "You follow"
+msgstr "Vous suivez"
 
 #: src/features/activity/RequestsPage.tsx
 msgid "You follow Gus. Accepting makes you friends."

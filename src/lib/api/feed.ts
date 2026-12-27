@@ -430,6 +430,7 @@ export function toPost(input: unknown): Post | null {
       reposts,
       likedByYou: item.viewerHasLiked === true,
       repostedByYou,
+      byFollowed: item.viewerFollowsAuthor === true || undefined,
       article: str(item.postType) === "article" || undefined,
       remote: source === "activitypub" && item.authorId == null,
     },
