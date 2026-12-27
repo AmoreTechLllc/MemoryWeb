@@ -7,6 +7,7 @@ import FollowButton from "../../components/FollowButton";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { go, goBack, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
@@ -438,6 +439,16 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           {profile.locked && <span aria-label="Locked account" className="text-ink2"><Icon name="lock" size={17} /></span>}
         </div>
         <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profile.handle}</div>
+        {counts.length > 0 && (
+          <div className="mt-[14px] flex flex-wrap gap-x-[22px] gap-y-1">
+            {counts.map((item) => (
+              <span key={item.label}>
+                <span className="text-[15px] font-bold tabular-nums text-accent">{item.value!.toLocaleString()}</span>
+                <span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.041em] text-ink">{item.label}</span>
+              </span>
+            ))}
+          </div>
+        )}
         {requested && <p className="mt-1 text-[13.5px] font-semibold text-amber-600">Request sent. {first} approves followers by hand.</p>}
         {muted && !blocked && (
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-ink2"><Icon name="speaker-simple-x" size={14} />Muted. Their posts stay out of your feeds.</p>
@@ -446,16 +457,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-accent"><Icon name="bell" size={14} filled />Alerts on for {first}</p>
         )}
         {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90">{profile.bio}</p>}
-        {counts.length > 0 && (
-          <div className="mt-[14px] flex gap-[22px]">
-            {counts.map((item) => (
-              <span key={item.label}>
-                <span className="text-[15px] font-bold tabular-nums text-accent">{item.value!.toLocaleString()}</span>
-                <span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">{item.label}</span>
-              </span>
-            ))}
-          </div>
-        )}
+        <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
       </section>
 
       {blocked ? (
