@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ThreadLook } from "../features/feed/ThreadPage";
 import ProfileLook from "../features/profile/ProfileLook";
 import { loadPreview } from "../lib/api/linkPreview";
+import { linkHost } from "../lib/api/profileLinks";
 import type { LinkCard } from "../lib/api/types";
 import { go } from "../lib/nav";
 import { closeLook, followHolds, lookPath, useLook, type Look } from "../lib/quickLook";
@@ -44,6 +45,6 @@ function LinkLook({ url, card }: { url: string; card?: LinkCard }) {
     void loadPreview(url).then((found) => { if (!left) setRead(found); });
     return () => { left = true; };
   }, [url, card]);
-  const domain = new URL(url).hostname.replace(/^www\./, "");
+  const domain = linkHost(url);
   return <LinkReaderSheet link={card ?? read ?? { url, domain, title: domain }} onClose={closeLook} />;
 }

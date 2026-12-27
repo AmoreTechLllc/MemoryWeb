@@ -40,7 +40,8 @@ export function lookAt(target: EventTarget | null): Look | null {
   const href = pressed.getAttribute("href");
   const mention = pressed.dataset.mention ?? mentionOf(said, href);
   if (mention) return { kind: "person", id: mention };
-  if (href && !tagOf(said)) return { kind: "link", url: href };
+  // Mail and other addresses keep what the browser does with them.
+  if (!tagOf(said)) return href && /^https?:\/\//i.test(href) ? { kind: "link", url: href } : null;
   // A hashtag is a word of the post.
   const post = pressed.parentElement?.closest<HTMLElement>("[data-look]");
   return post?.dataset.look ? JSON.parse(post.dataset.look) as Look : null;
