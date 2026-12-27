@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiRequest, MemoryApiRequestError } from "./client";
+import { apiRequest, MemoryApiRequestError, RIGHT_MISSING_EVENT } from "./client";
 import { readApiSession, subscribeToSession } from "./session";
 
 /**
@@ -82,6 +82,33 @@ export function markReturnedFromApproval() {
   }
 }
 
+/** Gives the Pod's approval page each time the Pod refuses something because Memory hasn't been given the right to do it. */
+export function onRightMissing(show: (url: string) => void): () => void {
+  let active = true;
+  let asking = false;
+  const ask = () => {
+    // Several refusals at once, as from following a whole list, are one question.
+    if (asking) return;
+    asking = true;
+    void readStatus()
+      .then((status) => {
+        const url = safeApprovalUrl(status.authorizeUrl);
+        if (active && url) show(url);
+      })
+      .catch(() => {
+        // The message beside what they did already says that it didn't go through.
+      })
+      .finally(() => {
+        asking = false;
+      });
+  };
+  window.addEventListener(RIGHT_MISSING_EVENT, ask);
+  return () => {
+    active = false;
+    window.removeEventListener(RIGHT_MISSING_EVENT, ask);
+  };
+}
+
 function sessionKey() {
   const session = readApiSession();
   return session ? `${session.user.id}:${session.expiresAt}` : null;
@@ -115,6 +142,16 @@ export function useMemoryAppApproval() {
     return () => {
       active = false;
     };
+  }, [token]);
+
+  // Something the person just did was refused for want of a right: ask now, also when they set the question aside before.
+  useEffect(() => {
+    if (!token) return;
+    return onRightMissing((url) => {
+      markReturnedFromApproval();
+      setDismissedFor(null);
+      setApproval({ token, url });
+    });
   }, [token]);
 
   const url = token && approval?.token === token && dismissedFor !== token ? approval.url : null;
