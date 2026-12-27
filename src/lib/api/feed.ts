@@ -410,6 +410,7 @@ export function toPost(input: unknown): Post | null {
     live: {
       uri,
       source,
+      parentUri: str(item.replyParentUri) || undefined,
       createdAt: str(item.createdAt) || undefined,
       html,
       textLinks,
@@ -555,6 +556,7 @@ export const sessionGeneration = () => rememberedGeneration;
 export function toReply(post: Post): Reply {
   return {
     id: post.live?.uri ?? post.id,
+    parentUri: post.live?.parentUri,
     post: post.live ? post : undefined,
     who: post.author.name,
     handle: post.author.handle,
@@ -590,6 +592,8 @@ export type ThreadPage = {
   /** True when the API asked the origin server for this thread again (a remote post, or one Memory hasn't seen). */
   refreshing: boolean;
   replies: Reply[];
+  /** Older replies that these answer; they come again with their own page. */
+  parents: Reply[];
   replyCount: number;
   nextCursor: string | null;
 };
@@ -632,14 +636,16 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         live: cached.live && { ...cached.live, html: fetchedRoot.live?.html, textLinks: fetchedRoot.live?.textLinks },
       }
     : cached ?? fetchedRoot;
-  const items = Array.isArray(result?.items) ? result.items : [];
-  const replies = items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri);
-  if (askedIn === rememberedGeneration) remember(replies);
+  const postsIn = (items: unknown) => (Array.isArray(items) ? items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri) : []);
+  const replies = postsIn(result?.items);
+  const parents = postsIn(result?.parents);
+  if (askedIn === rememberedGeneration) remember([...parents, ...replies]);
   const replyCount = Math.max(count(result?.replyCount), root?.replies ?? 0);
   return {
     root: root ? { ...root, replies: replyCount } : null,
     refreshing: !rawRoot || (str(rawRoot.source) !== "atproto" && rawRoot.authorId == null),
     replies: replies.map(toReply),
+    parents: parents.map(toReply),
     replyCount,
     nextCursor: result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null,
   };

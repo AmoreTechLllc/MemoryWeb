@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { FEEDS_STALE_EVENT } from "./api/feed";
 import { MODERATION_CHANGED_EVENT } from "./api/client";
 import { followNewPosts, type NewPostsIn } from "./api/newPosts";
@@ -32,14 +33,33 @@ function measure(list: HTMLElement, scroller: HTMLElement): (OnScreen & { rows: 
   };
 }
 
+/** Makes a change to the list around a reader, at once, and puts what they read back where it was. */
+export function keepPlace(list: HTMLElement | null, change: () => void) {
+  const scroller = list?.closest<HTMLElement>(".page-content");
+  const seen = list && scroller ? measure(list, scroller) : null;
+  const row = seen && seen.first <= seen.last ? seen.rows[seen.first] : undefined;
+  if (!scroller || !row) return change();
+  const { top } = row.getBoundingClientRect();
+  // As in useQuietInsert: the browser must not move the page a second time.
+  const browserAnchor = scroller.style.getPropertyValue("overflow-anchor");
+  scroller.style.setProperty("overflow-anchor", "none");
+  flushSync(change);
+  const moved = row.isConnected ? row.getBoundingClientRect().top - top : 0;
+  if (Math.abs(moved) >= 1) {
+    scroller.scrollTop += moved;
+    scrollWasMoved(scroller);
+  }
+  requestAnimationFrame(() => scroller.style.setProperty("overflow-anchor", browserAnchor));
+}
+
 /**
  * Adds `newer` posts to the list while it is read, once the page is still, without moving what is on screen.
  * `list` is an element around the list, in which each of `rows`, in order, is a `data-post-row` element.
  */
-function useQuietInsert<T extends Row>(list: RefObject<HTMLDivElement | null>, rows: T[], newer: T[] | null, onInsert: (rows: T[]) => void) {
+function useQuietInsert<T extends Row>(list: RefObject<HTMLDivElement | null>, rows: T[], newer: T[] | null, onInsert: (rows: T[]) => void, arrange?: Timeline<T>["arrange"]) {
   const anchor = useRef<{ row: HTMLElement; top: number; scroller: HTMLElement } | null>(null);
-  const latest = useRef({ rows, newer, onInsert });
-  useLayoutEffect(() => { latest.current = { rows, newer, onInsert }; });
+  const latest = useRef({ rows, newer, onInsert, arrange });
+  useLayoutEffect(() => { latest.current = { rows, newer, onInsert, arrange }; });
 
   // Before the reader sees the longer list: what they read goes back to where it was.
   useLayoutEffect(() => {
@@ -56,14 +76,14 @@ function useQuietInsert<T extends Row>(list: RefObject<HTMLDivElement | null>, r
     const now = latest.current;
     // With nothing on the page to move, what arrived is the list.
     if (!now.rows.length && now.newer?.length) {
-      now.onInsert(now.newer);
+      now.onInsert(now.arrange?.([], now.newer) ?? now.newer);
       return;
     }
     const scroller = list.current?.closest<HTMLElement>(".page-content");
     if (!list.current || !scroller || !now.newer?.length) return;
     const onScreen = measure(list.current, scroller);
     if (!onScreen || onScreen.rows.length !== now.rows.length) return;
-    const next = insertQuietly(now.rows, now.newer, onScreen);
+    const next = insertQuietly(now.rows, now.arrange?.(now.rows, now.newer) ?? now.newer, onScreen);
     if (next === now.rows) return;
     // A list that starts below the screen has no post to hold in place: what goes in is below what is read.
     const row = onScreen.last < 0 ? null : onScreen.rows[Math.min(onScreen.first, onScreen.rows.length - 1)];
@@ -126,6 +146,8 @@ type Timeline<T extends Row> = {
   load: (cursor?: string) => Promise<Page<T>>;
   /** A post the page leaves out, such as one a keyword filter hides. */
   hides?: (post: T) => boolean;
+  /** For a list that isn't newest first: the listed and the newer posts together in its order. */
+  arrange?: (rows: T[], newer: T[]) => T[];
   /** `rows` with newer posts put in. */
   onInsert: (rows: T[]) => void;
   /** A newer first page that was read already. */
@@ -140,7 +162,7 @@ type Timeline<T extends Row> = {
  * Keeps a timeline up to date while it is read: looks for newer posts when there are some, and puts them in without moving
  * what is on screen (see useQuietInsert; the returned ref goes on an element around the list).
  */
-export function useQuietTimeline<T extends Row>({ key, rows, load, hides, onInsert, given = null, news, soonMs }: Timeline<T>) {
+export function useQuietTimeline<T extends Row>({ key, rows, load, hides, arrange, onInsert, given = null, news, soonMs }: Timeline<T>) {
   const [arrivals, setArrivals] = useState<{ key: string; posts: T[] } | null>(null);
   const latest = useRef({ rows, load });
   useEffect(() => { latest.current = { rows, load }; });
@@ -269,6 +291,6 @@ export function useQuietTimeline<T extends Row>({ key, rows, load, hides, onInse
   const seen = new Set<string>();
   const waiting = arrivals?.key === key ? arrivals.posts.filter((post) => !hides?.(post) && !seen.has(post.id) && Boolean(seen.add(post.id))) : [];
   const newer = waiting.some((post) => !listed.has(post.id)) ? waiting : null;
-  useQuietInsert(list, rows, newer, onInsert);
+  useQuietInsert(list, rows, newer, onInsert, arrange);
   return list;
 }
