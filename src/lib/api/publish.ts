@@ -48,13 +48,18 @@ export type PostSource = {
   sensitive: boolean;
   audience: Audience;
   hasMedia: boolean;
+  /** Its files, whose descriptions can be changed. Left out by a Memory from before 2026-12-27. */
+  media?: PostedFile[];
 };
+
+/** A file of a post, as its editor shows it. `media` is null when nothing shows it right now. */
+export type PostedFile = { id: string; type: "image" | "gif" | "video" | "audio"; alt: string; media: { url: string; poster?: string } | null };
 
 export function fetchPostSource(uri: string, signal?: AbortSignal): Promise<PostSource> {
   return apiRequest<PostSource>(`posts/source?${new URLSearchParams({ uri })}`, { signal });
 }
 
-export type PostEdit = { content: string; formats: TextStyle[]; summary: string | null; sensitive: boolean };
+export type PostEdit = { content: string; formats: TextStyle[]; summary: string | null; sensitive: boolean; alts?: { id: string; alt: string }[] };
 
 /** Changes one of the account's own posts, on both networks. `shown`: the address it was opened by. */
 export async function editPost(uri: string, edit: PostEdit, shown = uri): Promise<void> {

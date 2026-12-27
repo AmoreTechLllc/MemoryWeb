@@ -1,0 +1,16 @@
+import type { Post, PostImage, Reply } from "./api/types";
+
+type Item = Post | Reply;
+
+/** The pictures of a post, apart from the still image that only stands for its video. */
+export function picturesOf(item: Item): { pictures: PostImage[]; videoAlone: boolean } {
+  const kind = ("mediaKind" in item ? item.mediaKind : undefined) ?? ("kind" in item ? item.kind : undefined);
+  const videoAlone = Boolean(item.video) && (kind === "video" || kind === "gif");
+  return { pictures: videoAlone ? [] : item.images ?? [], videoAlone };
+}
+
+/** Whether a picture or video is shown, which carries its own "Hide again" button. */
+export function hasPictures(item: Item): boolean {
+  const { pictures, videoAlone } = picturesOf(item);
+  return pictures.length > 0 || videoAlone;
+}

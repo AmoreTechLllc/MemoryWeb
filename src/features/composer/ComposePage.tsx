@@ -11,6 +11,7 @@ import { posts } from "../../mocks/posts";
 import { rememberedPost } from "../../lib/api/feed";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { editPost, fetchPostSource, publishPost, uploadMedia, type Audience, type PostSource } from "../../lib/api/publish";
+import PostedMedia from "./PostedMedia";
 import { AttachmentPreview } from "./AttachmentPreview";
 import { blueskyLeavesOut, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
 import { incomingText, outgoingText, type FormatMark, type FormatRange } from "../../lib/postText";
@@ -215,6 +216,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [leavePrompt, setLeavePrompt] = useState(false);
   const [altPrompt, setAltPrompt] = useState(false);
   const [altEditingIndex, setAltEditingIndex] = useState<number | null>(null);
+  /** Editing a post: new descriptions of its files, by file. */
+  const [postedAlts, setPostedAlts] = useState<Record<string, string>>({});
   const [toast, setToast] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const gifInput = useRef<HTMLInputElement>(null);
@@ -351,6 +354,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     { title: "Nightswimming", sub: "R.E.M. — Automatic for the People", service: "YouTube Music" },
     { title: "Dungeness", sub: "Hannah Peel — Fir Wave", service: "Spotify" },
   ].filter((track) => (musicService === "All" || track.service === musicService) && `${track.title} ${track.sub}`.toLowerCase().includes(musicSearch.toLowerCase()));
+  const postedFiles = source?.media ?? [];
+  const changedAlts = postedFiles.flatMap(({ id, alt }) => (postedAlts[id] !== undefined && postedAlts[id].trim() !== alt.trim() ? [{ id, alt: postedAlts[id].trim() }] : []));
   /** What an edit would send, to see whether anything was changed. */
   const editOf = () => {
     const warning = warningOpen && warningKind !== "inline" ? warningText.trim() : "";
@@ -359,6 +364,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       summary: warning ? (warningKind === "spoiler" && !/^spoiler/i.test(warning) ? `Spoiler: ${warning}` : warning) : null,
       // Without media there is no switch: the mark stays, unless the warning it came with is taken off.
       sensitive: source?.hasMedia ? sensitive : source?.sensitive === true && !(source.summary && !warning),
+      ...(changedAlts.length > 0 ? { alts: changedAlts } : {}),
     };
   };
   const closeComposer = () => {
@@ -664,6 +670,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         setAudienceIndex(Math.max(0, audiences.findIndex(({ value }) => value === read.audience)));
         unchanged.current = JSON.stringify({ ...outgoingText(written, ranges), summary: read.summary && spoiler ? `Spoiler: ${read.summary.slice(spoiler[0].length).trim()}` : read.summary?.trim() || null, sensitive: read.sensitive });
         readFor.current = reading;
+        setPostedAlts({});
         setSource(read);
       })
       .catch((error: unknown) => {
@@ -846,11 +853,12 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             <button type="button" onClick={() => setDismissedLink(visibleLink)} aria-label="Remove link preview" className="mr-2 mt-2 grid h-6 w-6 shrink-0 place-items-center self-start rounded-full bg-surface text-ink2"><Icon name="x" size={13} /></button>
           </div>}
           {pollOpen && <div className="mt-3 rounded-[14px] border border-rule bg-tint p-3"><div className="mb-2 flex items-center justify-between"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2">Poll</span><button type="button" onClick={() => setPollOpen(false)} aria-label="Remove poll"><Icon name="x" size={15}/></button></div><input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value)} placeholder="Add poll question…" className="w-full border-0 bg-transparent text-sm outline-none placeholder:text-ink2"/><div className="mt-2 space-y-2">{pollOptions.map((option, index) => <div key={index} className="flex items-center gap-2 rounded-lg border border-rule bg-surface px-3 py-2"><input value={option} onChange={(event) => setPollOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={`Option ${index + 1}`} className="min-w-0 flex-1 bg-transparent text-xs outline-none"/>{pollOptions.length > 2 && <button type="button" onClick={() => setPollOptions((items) => items.filter((_, itemIndex) => itemIndex !== index))} aria-label={`Remove option ${index + 1}`}><Icon name="x" size={13}/></button>}</div>)}</div>{pollOptions.length < 4 && <button type="button" onClick={() => setPollOptions((items) => [...items, ""])} className="mt-2 text-xs font-semibold text-accent">+ Add option</button>}<div className="mt-3 flex items-center justify-between border-t border-hair pt-2 text-[11px] text-ink2"><button type="button" role="switch" aria-checked={multipleChoices} onClick={() => setMultipleChoices((value) => !value)} className="flex items-center gap-1.5"><span className={`grid h-4 w-4 place-items-center rounded-full border ${multipleChoices ? "border-accent bg-accent text-white" : "border-ink2"}`}>{multipleChoices && <Icon name="check" size={10}/>}</span>Allow multiple choices</button><select aria-label="Poll duration" value={pollDuration} onChange={(event) => setPollDuration(event.target.value)} className="bg-transparent text-[11px] text-ink2 outline-none"><option>1 day</option><option>1 hour</option><option>6 hours</option><option>3 days</option><option>7 days</option></select></div></div>}
+          {editUri && <PostedMedia files={postedFiles} alts={postedAlts} onChange={(id, alt) => setPostedAlts((current) => ({ ...current, [id]: alt }))}/>}
           {media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-2">{media.map((item, index) => <div key={item.url} className="relative overflow-hidden rounded-xl border border-rule bg-tint"><div className="relative aspect-square"><AttachmentPreview item={item} controls className="h-full w-full"/><button type="button" onClick={() => { setAltEditingIndex(index); requestAnimationFrame(() => firstAltInput.current?.focus()); }} aria-label={item.alt ? `Edit alt text for ${item.name}` : `Add alt text for ${item.name}`} className={`absolute ${item.kind === "video" ? "top-1.5" : "bottom-1.5"} left-1.5 rounded-[5px] border border-white/30 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white ${item.alt ? "bg-accent" : "bg-black/65"}`}>{item.alt ? "ALT" : "+ ALT"}</button><button type="button" onClick={() => { URL.revokeObjectURL(item.url); setMedia((items) => items.filter((_, itemIndex) => itemIndex !== index)); setAltEditingIndex(null); }} aria-label={`Remove ${item.name}`} className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white"><Icon name="x" size={13}/></button></div>{altEditingIndex === index && <input autoFocus ref={firstAltInput} aria-label={`Alt text for ${item.name}`} value={item.alt} onChange={(event) => setMedia((items) => items.map((entry, itemIndex) => itemIndex === index ? { ...entry, alt: event.target.value } : entry))} onBlur={() => setAltEditingIndex(null)} placeholder={item.kind === "picture" ? "Describe this picture…" : item.kind === "video" ? "Describe this video…" : "Describe this audio…"} className="w-full bg-surface px-2.5 py-2 text-xs outline-none"/>}</div>)}</div>}
           {selectedTrack && <div className="mt-3 flex items-center gap-2.5 rounded-[14px] border border-rule bg-tint p-2.5"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[selectedTrack.title] ?? 208} 28% 46%), hsl(${((trackArtHues[selectedTrack.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[selectedTrack.service] }}><MusicServiceIcon service={selectedTrack.service} size={11}/></span></span><span className="min-w-0 flex-1"><b className="block truncate text-xs">{selectedTrack.title}</b><span className="block truncate text-[10px] text-ink2">{selectedTrack.sub}</span></span><button type="button" onClick={() => setSelectedTrack(null)} aria-label="Remove song"><Icon name="x" size={14}/></button></div>}
           {voiceClip && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rule bg-tint px-3 py-2 text-xs"><Icon name="microphone" size={16} className="text-accent"/><span className="font-semibold">Voice note - {formatDuration(voiceClip.duration)}</span><audio controls src={voiceClip.url} aria-label="Play attached voice note" className="h-8 min-w-0 flex-1"/><button type="button" onClick={() => { URL.revokeObjectURL(voiceClip.url); voiceUrlRef.current = null; setVoiceClip(null); setVoiceDuration(0); }} aria-label="Remove voice note"><Icon name="x" size={14}/></button></div>}
           <div className="mt-3 flex items-center justify-between border-t border-hair pt-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{editUri && source?.hasMedia ? "Media stays as it is" : overBluesky ? "Bluesky shows the first 300" : blueskyNote ? blueskyNote : media.length ? (missingAltCount ? "Alt text missing" : "All media described") : editUri ? "Editing" : "Draft"}</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{editUri && source?.hasMedia ? (postedFiles.length > 0 ? "Files stay, alt text can change" : "Media stays as it is") : overBluesky ? "Bluesky shows the first 300" : blueskyNote ? blueskyNote : media.length ? (missingAltCount ? "Alt text missing" : "All media described") : editUri ? "Editing" : "Draft"}</span>
             <span className={`text-[11.5px] ${characterCount > characterLimit ? "font-semibold text-[#c8412a]" : "text-ink2"}`}>
               <strong className="font-semibold">{characterCount}</strong> of {characterLimit} characters
             </span>
