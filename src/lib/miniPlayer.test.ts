@@ -72,6 +72,15 @@ it("gives the video back to its post's page, where it goes on", () => {
   expect(resume).toHaveBeenCalledWith({ src: video.src, time: 30, muted: false });
 });
 
+it("opens the post of a video that was looked up, and goes on playing it", async () => {
+  const page = "https://tube.example/w/1";
+  player.playInMiniPlayer({ ...video, src: page, link: page }, { find: async () => "https://tube.example/1.mp4" });
+  await vi.waitFor(() => expect(picture().src).toBe("https://tube.example/1.mp4"));
+  player.openFromMiniPlayer();
+  expect(f7.views.current.router.navigate).toHaveBeenCalledWith("/post/1/");
+  expect(player.miniPlayer()).toMatchObject({ item: { src: page }, playing: true });
+});
+
 it("ignores an address that arrives after something else was put in", async () => {
   let found: (src: string) => void = () => {};
   player.playInMiniPlayer(video, { find: () => new Promise((resolve) => { found = resolve; }) });

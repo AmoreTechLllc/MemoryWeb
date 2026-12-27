@@ -212,7 +212,8 @@ export function openFromMiniPlayer() {
     return;
   }
   const already = f7.views.current.router.currentRoute.url === item.page;
-  if (item.kind === "video") {
+  // One that was looked up has only a link in its post, no place to go on in: it stays in the mini player.
+  if (item.kind === "video" && item.src !== item.link) {
     const place = already ? [...inPage].find(({ src, clip, shown }) => !clip && src === item.src && shown()) : undefined;
     // On its page with the video out of sight, or under a cover: it stays where it can be seen.
     if (already && !place) return;

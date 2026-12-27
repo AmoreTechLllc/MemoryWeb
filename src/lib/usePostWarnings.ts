@@ -44,6 +44,9 @@ export function usePostWarnings(post: Warned, keywordBlur = false) {
   // Under a cover that hides several things, a tap opens what it can; locked, there is nothing left to open.
   const coverLocked = view.locked || (!cwHidden && view.mediaLocked);
 
+  // What was popped out of the post is hidden with it.
+  const hideMedia = () => closeMedia(post.video?.src, post.audio?.src, post.linkCard?.url);
+
   return {
     view,
     kind,
@@ -63,8 +66,14 @@ export function usePostWarnings(post: Warned, keywordBlur = false) {
     /** The author's warning is open over media that stays locked, so the words need their own way back. */
     onlyWordsOpen: coverOn && Boolean(post.cw) && !cwHidden && !autoReveal,
     openLabel: () => setLabelShown(true),
-    closeLabel: () => setLabelShown(false),
-    toggleCw: () => setRevealed((value) => !value),
+    closeLabel: () => {
+      hideMedia();
+      setLabelShown(false);
+    },
+    toggleCw: () => {
+      if (revealed) hideMedia();
+      setRevealed(!revealed);
+    },
     reveal: () => {
       if (coverLocked) return;
       setRevealed(true);
@@ -73,8 +82,7 @@ export function usePostWarnings(post: Warned, keywordBlur = false) {
       setKeywordShown(true);
     },
     cover: () => {
-      // What was popped out of it is covered with it.
-      closeMedia(post.video?.src, post.audio?.src);
+      hideMedia();
       if (post.cw) setRevealed(false);
       if (veilSensitive) setMediaTapped(false);
       setLabelMediaShown(false);
