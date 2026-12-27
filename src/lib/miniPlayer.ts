@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useSyncExternalStore } from "react";
 import { f7 } from "framework7-react";
 import { retryDelay } from "./mediaRetry";
@@ -34,7 +35,7 @@ export type MediaItem = {
 };
 
 export type MiniPlayer = { item: MediaItem | null; playing: boolean; loading: boolean; muted: boolean; time: number; duration: number; rate: number };
-type Place = { src: string; time: number; muted: boolean };
+type Place = { src: string; time: number; muted: boolean; /** Paused in the mini player, it stays so. */ playing: boolean };
 
 const NOTHING: MiniPlayer = { item: null, playing: false, loading: false, muted: false, time: 0, duration: 0, rate: 1 };
 let state = NOTHING;
@@ -139,8 +140,8 @@ const start = (element: HTMLMediaElement) => void element.play().catch((error: u
 function fail() {
   const item = state.item;
   closeMiniPlayer();
-  if (item && offline()) toast("You’re offline. Try again once you’re connected.");
-  else if (item) toast(`This ${item.kind !== "audio" ? "video" : item.link ? "episode" : "audio"} can’t be played here.${item.link ? " Open its page instead." : ""}`);
+  if (item && offline()) toast(t`You’re offline. Try again once you’re connected.`);
+  else if (item) toast(cannotPlay(item));
 }
 
 function empty() {
@@ -151,6 +152,11 @@ function empty() {
   release?.();
   release = undefined;
   if (state.item && state.item.kind !== "youtube" && elements) releasePlayback(heard[state.item.kind]);
+}
+
+function cannotPlay({ kind, link }: MediaItem) {
+  if (kind !== "audio") return link ? t`This video can’t be played here. Open its page instead.` : t`This video can’t be played here.`;
+  return link ? t`This episode can’t be played here. Open its page instead.` : t`This audio can’t be played here.`;
 }
 
 /**
@@ -206,7 +212,7 @@ export function playInMiniPlayer(item: MediaItem, { at = 0, muted = false, find 
           load(src, time);
         };
         set({ playing: false, loading: false, time });
-        toast("The connection was lost. Tap Play to go on.");
+        toast(t`The connection was lost. Tap Play to go on.`);
         return;
       }
       const wait = waiting = { goOn: waiting?.goOn ?? !element.paused };
@@ -390,7 +396,7 @@ export function nextRate() {
 /** Takes a video out, to go on where it was in its own place. */
 export function takeOut(): Place | null {
   if (state.item?.kind !== "video") return null;
-  const place = { src: state.item.src, time: state.time, muted: state.muted };
+  const place = { src: state.item.src, time: state.time, muted: state.muted, playing: state.playing };
   closeMiniPlayer();
   return place;
 }

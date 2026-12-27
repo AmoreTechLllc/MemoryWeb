@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useEffect, useState, type RefObject } from "react";
 import { embedOf } from "../embeds";
 import { matchedKeywordFilter } from "../keywordFilters";
@@ -16,11 +17,13 @@ const AT_ONCE = 4;
 const RETRY_MS = 60_000;
 
 const known = new Map<string, LinkCard | null>();
+/** Addresses Memory would not open: private or unsafe ones, or none there is. */
+const refused = new Set<string>();
 const loading = new Map<string, Promise<LinkCard | null>>();
 const waiting: Array<() => void> = [];
 let running = 0;
 
-if (typeof window !== "undefined") subscribeToSession(() => known.clear());
+if (typeof window !== "undefined") subscribeToSession(() => { known.clear(); refused.clear(); });
 
 const words = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
 
@@ -38,7 +41,9 @@ function playerOf(value: unknown): LinkCard["player"] {
 /** The card of a page that couldn't be read, when its site has a player that can still show it. */
 function bareCard(url: string): LinkCard | null {
   const embed = embedOf({ url });
-  return embed ? { url, domain: new URL(url).hostname.replace(/^www\./, ""), title: `${embed.kind === "post" ? "Post" : embed.kind === "video" ? "Video" : "Listen"} on ${embed.site}` } : null;
+  if (!embed) return null;
+  const { kind, site } = embed;
+  return { url, domain: new URL(url).hostname.replace(/^www\./, ""), title: kind === "post" ? t`Post on ${site}` : kind === "video" ? t`Video on ${site}` : t`Listen on ${site}` };
 }
 
 /** Memory's answer as a card; null when it says no more than the link itself does. */
@@ -87,7 +92,9 @@ export function loadPreview(url: string): Promise<LinkCard | null> {
   const already = loading.get(url);
   if (already) return already;
   const failed = bareCard(url);
+  refused.delete(url);
   const request = read(url).catch((error: unknown) => {
+    if (error instanceof MemoryApiRequestError && error.status === 400) refused.add(url);
     // Memory's own no (a page it won't or can't read) stands; anything else may pass.
     if (!(error instanceof MemoryApiRequestError) || ![400, 502].includes(error.status))
       setTimeout(() => { if (known.get(url) === failed) known.delete(url); }, RETRY_MS);
@@ -100,6 +107,9 @@ export function loadPreview(url: string): Promise<LinkCard | null> {
   loading.set(url, request);
   return request;
 }
+
+/** Whether Memory refused to open an address, once loadPreview has asked. */
+export const wasRefused = (url: string) => refused.has(url);
 
 type Previewed = Pick<Post, "previewUrl" | "linkCard">;
 

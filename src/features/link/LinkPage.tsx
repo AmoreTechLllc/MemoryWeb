@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import type { Router } from "framework7/types";
 import ArticleList from "../../components/ArticleList";
@@ -30,8 +33,8 @@ const LOOK_AGAIN_MS = 3000;
 const MORE_ARTICLES = 3;
 const HEADING = "font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2";
 
-function Note({ children, onRetry }: { children: string; onRetry?: () => void }) {
-  return <p role="status" className="px-5 py-8 text-center text-[13.5px] text-ink2">{children}{onRetry && <button type="button" onClick={onRetry} className="ml-2 min-h-[36px] font-semibold text-accent">Try again</button>}</p>;
+function Note({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {
+  return <p role="status" className="px-5 py-8 text-center text-[13.5px] text-ink2">{children}{onRetry && <button type="button" onClick={onRetry} className="ml-2 min-h-[36px] font-semibold text-accent"><Trans>Try again</Trans></button>}</p>;
 }
 
 function MoreFrom({ author, url }: { author: PageAuthor; url: string }) {
@@ -43,8 +46,8 @@ function MoreFrom({ author, url }: { author: PageAuthor; url: string }) {
   return (
     <section className="px-4 pt-6">
       <div className="flex items-baseline justify-between gap-3 px-1 pb-2">
-        <h2 className={`min-w-0 truncate ${HEADING}`}>More from {author.name}</h2>
-        <button type="button" onClick={() => go(personPath(author.id))} className="flex-none text-[13px] font-semibold text-accent">Profile</button>
+        <h2 className={`min-w-0 truncate ${HEADING}`}><Trans>More from {author.name}</Trans></h2>
+        <button type="button" onClick={() => go(personPath(author.id))} className="flex-none text-[13px] font-semibold text-accent"><Trans>Profile</Trans></button>
       </div>
       <div className="overflow-hidden rounded-[14px] border border-rule bg-surface"><ArticleList articles={others.slice(0, MORE_ARTICLES)}/></div>
     </section>
@@ -57,15 +60,15 @@ function FromSite({ site, authors }: { site: LinkSite; authors: PageAuthor[] }) 
   if (named && site.packs.length === 0) return null;
   return (
     <section className="px-4 pt-6">
-      <h2 className={`truncate px-1 pb-2 ${HEADING}`}>From this site</h2>
+      <h2 className={`truncate px-1 pb-2 ${HEADING}`}><Trans>From this site</Trans></h2>
       <div className="divide-y divide-hair overflow-hidden rounded-[14px] border border-rule bg-surface">
-        {!named && <AuthorRow author={site.account} label="Site"/>}
+        {!named && <AuthorRow author={site.account} label={t`Site`}/>}
         {site.packs.map((pack) => (
           <button key={pack.uri} type="button" onClick={() => go(packPath(pack.uri))} className="flex min-h-[52px] w-full items-center gap-2.5 px-3 py-2.5 text-left">
             <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-chip text-ink2"><Icon name="users-three" size={16}/></span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-[13px] font-semibold">{pack.name}</span>
-              <span className="truncate text-[12px] text-ink2">{pack.description || `Starter pack by ${site.account.name}`}</span>
+              <span className="truncate text-[12px] text-ink2">{pack.description || t`Starter pack by ${site.account.name}`}</span>
             </span>
             <Icon name="caret-right" size={12} className="flex-none text-ink2"/>
           </button>
@@ -141,19 +144,19 @@ function OpenLink({ url }: { url: string }) {
       </section>
       <section className="pt-6">
         <div className="px-5 pb-2">
-          <h2 className={HEADING}>Who’s talking about it</h2>
+          <h2 className={HEADING}><Trans>Who’s talking about it</Trans></h2>
           {sharers && <p className="mt-1.5 text-[14px] font-semibold leading-[1.4]">{sharers}</p>}
           {voices && <p className="mt-1 text-[13px] leading-[1.4] text-ink2">{voices}</p>}
         </div>
         {posts.length > 0
           ? <PostList>{posts.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} filterContext={FILTERED_AS} onOpen={() => openPost(post)}/>)}</PostList>
           : conversation.error ? <Note onRetry={conversation.retry}>{conversation.error}</Note>
-          : <Note>{!conversation.value || conversation.looking ? "Finding posts on both networks…" : "No public posts about this page were found."}</Note>}
-        {posts.length > 0 && conversation.looking && <p role="status" className="px-5 pb-2 text-center text-[13px] text-ink2">Finding more posts…</p>}
+          : <Note>{!conversation.value || conversation.looking ? t`Finding posts on both networks…` : t`No public posts about this page were found.`}</Note>}
+        {posts.length > 0 && conversation.looking && <p role="status" className="px-5 pb-2 text-center text-[13px] text-ink2"><Trans>Finding more posts…</Trans></p>}
       </section>
       {coverage.length > 0 && (
         <section className="px-4 pt-6">
-          <h2 className={`px-1 pb-2 ${HEADING}`}>Same story elsewhere</h2>
+          <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>Same story elsewhere</Trans></h2>
           <div className="overflow-hidden rounded-[14px] border border-rule bg-surface"><CoverageRows pages={coverage}/></div>
         </section>
       )}
@@ -170,11 +173,11 @@ export default function LinkPage({ f7route }: { f7route?: Router.Route }) {
   return (
     <Screen ownHeader contentClassName="pb-[calc(84px+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]">
-        <button type="button" aria-label="Back" onClick={() => goBackToOpener("/search/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button>
-        <span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">Link</span>
+        <button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/search/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button>
+        <span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2"><Trans>Link</Trans></span>
       </header>
-      {!isHttpUrl(url) ? <Note>This isn’t the address of a web page.</Note>
-        : userId === null ? <Note>Sign in to see who’s talking about this page.</Note>
+      {!isHttpUrl(url) ? <Note><Trans>This isn’t the address of a web page.</Trans></Note>
+        : userId === null ? <Note><Trans>Sign in to see who’s talking about this page.</Trans></Note>
         : <OpenLink key={`${userId} ${url}`} url={url}/>}
     </Screen>
   );

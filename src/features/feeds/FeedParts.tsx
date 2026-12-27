@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 import Icon from "../../components/ui/Icon";
 import { feedLoads, feedPath, type CustomFeed } from "../../lib/api/feeds";
@@ -17,7 +19,7 @@ export function Note({ children, onRetry }: { children: ReactNode; onRetry?: () 
   return (
     <p role="status" className="px-4 py-5 text-[13.5px] leading-relaxed text-ink2">
       {children}
-      {onRetry && <button type="button" onClick={onRetry} className="ml-2 font-semibold text-accent">Try again</button>}
+      {onRetry && <button type="button" onClick={onRetry} className="ml-2 font-semibold text-accent"><Trans>Try again</Trans></button>}
     </p>
   );
 }
@@ -31,7 +33,7 @@ export function FeedPicture({ feed, className, iconSize = 22 }: { feed: Pick<Cus
 export function FollowFeedButton({ feed, following, className, size = 16 }: { feed: CustomFeed; following: Following; className: string; size?: number }) {
   const followed = following.uris.includes(feed.uri);
   return (
-    <button type="button" aria-label={`${followed ? "Unfollow" : "Follow"} ${feed.name}`} aria-pressed={followed} disabled={following.pending.includes(feed.uri)} onClick={() => following.toggle(feed.uri, !followed)} className={`grid place-items-center rounded-full disabled:opacity-60 ${className}`}>
+    <button type="button" aria-label={`${followed ? t`Unfollow` : t`Follow`} ${feed.name}`} aria-pressed={followed} disabled={following.pending.includes(feed.uri)} onClick={() => following.toggle(feed.uri, !followed)} className={`grid place-items-center rounded-full disabled:opacity-60 ${className}`}>
       <Icon name={followed ? "check" : "plus"} size={size}/>
     </button>
   );
@@ -58,7 +60,7 @@ export function FeedTile({ feed, following }: { feed: CustomFeed; following: Fol
   return (
     <article className="flex w-[132px] shrink-0 snap-start flex-col gap-2">
       <div className="relative aspect-square overflow-hidden rounded-[17px]">
-        <button type="button" aria-label={`Open ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="absolute inset-0"><FeedPicture feed={feed} iconSize={34} className="h-full w-full"/></button>
+        <button type="button" aria-label={t`Open ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="absolute inset-0"><FeedPicture feed={feed} iconSize={34} className="h-full w-full"/></button>
         <FollowFeedButton feed={feed} following={following} size={15} className="absolute right-2 top-2 h-8 w-8 bg-black/45 text-white backdrop-blur"/>
       </div>
       <button type="button" onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="px-0.5 text-left"><span className="line-clamp-2 block text-[14px] font-semibold leading-tight">{feed.name}</span><span className="mt-0.5 block truncate text-[12px] text-ink2">{feedMaker(feed)}</span></button>

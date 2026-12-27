@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import Icon from "./ui/Icon";
 import { useBarsHidden } from "../lib/barScroll";
 import { go } from "../lib/nav";
@@ -22,7 +23,7 @@ export default function ComposeFab({ platform }: { platform: Platform }) {
     <div className="app-compose-fab-anchor pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto h-0 max-w-[480px]">
       <button
         onClick={() => go("/compose/")}
-        aria-label="New post"
+        aria-label={t`New post`}
         tabIndex={hidden ? -1 : 0}
         className={`absolute grid place-items-center text-[#fffefb] transition-[transform,opacity] duration-[400ms] active:scale-95 ${look} ${
           hidden

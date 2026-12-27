@@ -1,3 +1,4 @@
+import { plural, t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import { type Coverage, coverageFrom } from "./explore";
 import { requestPosts, sessionGeneration, toPosts } from "./feed";
@@ -63,17 +64,17 @@ export const linkLoads = {
 export function followedSharers(posts: LinkConversation["posts"]): string | null {
   const names = posts.filter(({ followed }) => followed).map(({ post }) => post.author.name);
   if (names.length === 0) return null;
-  if (names.length === 1) return `${names[0]}, who you follow, shared this`;
-  if (names.length === 2) return `${names[0]} and ${names[1]}, who you follow, shared this`;
-  return `${names[0]}, ${names[1]} and ${names.length - 2} ${names.length === 3 ? "other" : "others"} you follow shared this`;
+  if (names.length === 1) return t`${names[0]}, who you follow, shared this`;
+  if (names.length === 2) return t`${names[0]} and ${names[1]}, who you follow, shared this`;
+  return plural(names.length - 2, { one: `${names[0]}, ${names[1]} and # other you follow shared this`, other: `${names[0]}, ${names[1]} and # others you follow shared this` });
 }
 
 /** "With Ana and 2 others from The Example"; null when nobody from the site is in the conversation. */
 export function siteVoices(posts: LinkConversation["posts"], site: LinkSite | null): string | null {
   const names = site ? posts.filter(({ post, fromSite }) => fromSite && !site.account.ids.includes(post.author.id ?? "")).map(({ post }) => post.author.name) : [];
   if (!site || names.length === 0) return null;
-  const who = names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} and ${names[1]}` : `${names[0]} and ${names.length - 1} others`;
-  return `With ${who} from ${site.account.name}`;
+  const who = names.length === 1 ? names[0] : names.length === 2 ? t`${names[0]} and ${names[1]}` : t`${names[0]} and ${names.length - 1} others`;
+  return t`With ${who} from ${site.account.name}`;
 }
 
 /** The same page, however its address is written. */

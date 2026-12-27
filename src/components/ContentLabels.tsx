@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { KeyboardEvent, MouseEvent } from "react";
@@ -24,7 +26,7 @@ export function AdultContentWebNote({ className = "", tone = "page" }: { classNa
   const host = url ? new URL(url).host : null;
   const colors = tone === "veil" ? ["text-[rgba(255,254,251,.72)]", "text-[#fffefb] underline underline-offset-2"] : ["text-ink2", "text-accent-ico"];
   return <p className={`text-[12.5px] leading-[1.45] ${colors[0]} [text-wrap:pretty] ${className}`}>
-    Adult content can only be turned on from the web{host ? <> at <a href={url ?? undefined} target="_blank" rel="noopener noreferrer" onClick={stop} className={`font-medium ${colors[1]}`}>{host}</a></> : ", on your Pod’s settings page"}. Once it’s on, it applies here too.
+    <Trans>Adult content can only be turned on from the web</Trans>{host ? <> <Trans>at <a href={url ?? undefined} target="_blank" rel="noopener noreferrer" onClick={stop} className={`font-medium ${colors[1]}`}>{host}</a></Trans></> : t`, on your Pod’s settings page`}<Trans>. Once it’s on, it applies here too.</Trans>
   </p>;
 }
 
@@ -38,11 +40,11 @@ export function LabelCover({ view, labels, onShow, onWhy, inset = "mx-5" }: { vi
       <span className="text-[13.5px] font-bold tracking-[-0.005em] text-ink">{text.name}</span>
     </div>
     {text.description && <div className="text-[11.5px] leading-[1.5] text-ink2 [text-wrap:pretty]">{text.description}</div>}
-    <div className="font-mono text-[11px] uppercase tracking-[0.041em] text-ink2">Labeled by {text.by}</div>
+    <div className="font-mono text-[11px] uppercase tracking-[0.041em] text-ink2"><Trans>Labeled by {text.by}</Trans></div>
     {view.adultLocked && <AdultContentWebNote className="!text-[11.5px]"/>}
     <div className="flex items-center gap-2">
-      {!view.noOverride && <button type="button" onClick={(event) => { event.stopPropagation(); onShow(); }} className="rounded-full border border-rule bg-surface px-[13px] py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-ink">Show post</button>}
-      <button type="button" onClick={(event) => { event.stopPropagation(); onWhy(); }} className="p-0 text-[11.5px] font-semibold text-accent-ico">Why?</button>
+      {!view.noOverride && <button type="button" onClick={(event) => { event.stopPropagation(); onShow(); }} className="rounded-full border border-rule bg-surface px-[13px] py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-ink"><Trans>Show post</Trans></button>}
+      <button type="button" onClick={(event) => { event.stopPropagation(); onWhy(); }} className="p-0 text-[11.5px] font-semibold text-accent-ico"><Trans>Why?</Trans></button>
     </div>
   </div>;
 }
@@ -62,7 +64,7 @@ export function HideAgain({ label, onClick, inset = "mx-5" }: { label: string; o
   </button>;
 }
 
-const SEGMENTS: [LabelVisibility, string][] = [["ignore", "Off"], ["warn", "Warn"], ["hide", "Hide"]];
+const SEGMENTS: [LabelVisibility, string][] = [["ignore", t`Off`], ["warn", t`Warn`], ["hide", t`Hide`]];
 
 export function LabelSegments({ value, locked, disabled, label, onPick }: { value: LabelVisibility; locked: boolean; disabled?: boolean; label: string; onPick: (value: LabelVisibility) => void }) {
   return <div role="radiogroup" aria-label={label} className="flex shrink-0 rounded-[10px] bg-chip p-[3px]">
@@ -77,7 +79,7 @@ function WhyEntry({ reason, labels, onDone }: { reason: ModerationReason; labels
   const setting = pod.settings ? labelSetting(pod.settings, value, text.labeler, text.definition ?? (reason.adultOnly ? { adultOnly: true } : null)) : null;
   const locked = setting?.locked ?? reason.adultOnly === true;
   const inform = text.severity === "inform";
-  const kicker = reason.kind === "account-label" ? "Account label" : inform ? "Informational label" : "Warning label";
+  const kicker = reason.kind === "account-label" ? t`Account label` : inform ? t`Informational label` : t`Warning label`;
   // System labels (!hide, !warn) are the labeler's moderators' and can't be changed.
   const fixed = value.startsWith("!");
   return <div className="border-t border-hair first:border-t-0">
@@ -90,13 +92,13 @@ function WhyEntry({ reason, labels, onDone }: { reason: ModerationReason; labels
     {text.labeler ? <button type="button" onClick={() => { onDone(); go(`/labelers/?did=${encodeURIComponent(text.labeler ?? "")}`); }} className="flex w-full items-center gap-[11px] border-t border-hair px-[18px] py-[11px] text-left">
       <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold text-ink">{text.by}</span><span className="mt-[3px] block truncate font-mono text-[11px] tracking-[0.023em] text-ink2">{text.labeler}</span></span>
       <Icon name="arrow-right" size={14} className="text-ink2"/>
-    </button> : <div className="border-t border-hair px-[18px] py-[11px] text-[12.5px] text-ink2">{reason.kind === "self-label" ? "The author labeled this post themselves." : ""}</div>}
+    </button> : <div className="border-t border-hair px-[18px] py-[11px] text-[12.5px] text-ink2">{reason.kind === "self-label" ? t`The author labeled this post themselves.` : ""}</div>}
     {pod.signedIn && !fixed && <>
       <div className="flex items-center gap-3.5 border-t border-hair px-[18px] pb-1 pt-3">
-        <div className="min-w-0 flex-1 text-[13.5px] font-medium text-ink">What this does for you</div>
-        <LabelSegments value={setting?.value ?? "warn"} locked={locked} disabled={!pod.settings || pod.saving} label={`${text.name}: what this does for you`} onPick={(next) => { if (pod.settings) void pod.change(labelChange(pod.settings, text.labeler, value, next, text.definition ?? (reason.adultOnly ? { adultOnly: true } : null))); }}/>
+        <div className="min-w-0 flex-1 text-[13.5px] font-medium text-ink"><Trans>What this does for you</Trans></div>
+        <LabelSegments value={setting?.value ?? "warn"} locked={locked} disabled={!pod.settings || pod.saving} label={t`${text.name}: what this does for you`} onPick={(next) => { if (pod.settings) void pod.change(labelChange(pod.settings, text.labeler, value, next, text.definition ?? (reason.adultOnly ? { adultOnly: true } : null))); }}/>
       </div>
-      {locked && <div className="px-[18px] pt-1.5 text-[11px] leading-[1.45] text-ink2">Adult content is off, so this label stays hidden.</div>}
+      {locked && <div className="px-[18px] pt-1.5 text-[11px] leading-[1.45] text-ink2"><Trans>Adult content is off, so this label stays hidden.</Trans></div>}
       {locked && <AdultContentWebNote className="px-[18px] pt-1.5 !text-[11px]"/>}
     </>}
     <div className="h-3"/>
@@ -108,12 +110,12 @@ export function LabelWhySheet({ reasons, labels, unavailable, onClose }: { reaso
   const { error } = useContentLabelSettings();
   // On the page itself it would sit under the tab bar, which covered Done.
   return createPortal(<div className="fixed inset-0 z-[10000] flex items-end justify-center bg-[rgba(12,11,9,.42)] p-3.5 backdrop-blur-[3px]" onClick={(event) => { event.stopPropagation(); onClose(); }}>
-    <section role="dialog" aria-modal="true" aria-label="Why this post is labeled" onClick={stop} className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-[28px] border border-rule bg-surface shadow-2xl">
+    <section role="dialog" aria-modal="true" aria-label={t`Why this post is labeled`} onClick={stop} className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-[28px] border border-rule bg-surface shadow-2xl">
       {reasons.map((reason, index) => <WhyEntry key={`${reason.kind}:${reason.labeler ?? ""}:${reason.label ?? index}`} reason={reason} labels={labels} onDone={onClose}/>)}
-      {unavailable && <p className="border-t border-hair px-[18px] py-2.5 text-[11.5px] leading-[1.5] text-ink2">Some of your labelers couldn’t be reached just now, so this post may have more labels.</p>}
+      {unavailable && <p className="border-t border-hair px-[18px] py-2.5 text-[11.5px] leading-[1.5] text-ink2"><Trans>Some of your labelers couldn’t be reached just now, so this post may have more labels.</Trans></p>}
       {error && <p role="alert" className="border-t border-hair px-[18px] py-2.5 text-[11.5px] leading-[1.5] text-ink2">{error}</p>}
       <div className="border-t border-hair px-[18px] pb-4 pt-3.5">
-        <button type="button" onClick={onClose} className="text-[12.5px] font-semibold text-accent-ico">Done</button>
+        <button type="button" onClick={onClose} className="text-[12.5px] font-semibold text-accent-ico"><Trans>Done</Trans></button>
       </div>
       <div className="h-[env(safe-area-inset-bottom)]"/>
     </section>
@@ -123,7 +125,7 @@ export function LabelWhySheet({ reasons, labels, unavailable, onClose }: { reaso
 /** The design's "Reveal all · N hidden" / "Hide all spoilers" line under a post with inline spoilers. */
 function SpoilerAllButton({ hidden, total, onClick, inset }: { hidden: number; total: number; onClick: () => void; inset: string }) {
   if (total === 0) return null;
-  return <HideAgain inset={inset} label={hidden === 0 ? "Hide all spoilers" : `Reveal all · ${hidden} hidden`} onClick={onClick}/>;
+  return <HideAgain inset={inset} label={hidden === 0 ? t`Hide all spoilers` : t`Reveal all · ${hidden} hidden`} onClick={onClick}/>;
 }
 
 /**
@@ -131,7 +133,7 @@ function SpoilerAllButton({ hidden, total, onClick, inset }: { hidden: number; t
  * `html` is already sanitized; only its text between tags is touched. Hashtags and mentions open in Paper; `links` are those the
  * network gave with a plain text.
  */
-export function SpoilerBody({ text, html, links, className, inset = "mx-5" }: { text: string; html?: string; links?: TextLink[]; className: string; inset?: string }) {
+export function SpoilerBody({ text, html, links, lang, className, inset = "mx-5" }: { text: string; html?: string; links?: TextLink[]; lang?: string; className: string; inset?: string }) {
   const revealSpoilers = useSettingEnabled("reveal-spoilers");
   const [toggled, setToggled] = useState<Record<number, boolean>>({});
   const isOpen = (index: number) => toggled[index] ?? revealSpoilers;
@@ -158,11 +160,11 @@ export function SpoilerBody({ text, html, links, className, inset = "mx-5" }: { 
     };
     return <>
       {/* Sanitized by sanitizePostHtml before it reaches here; linkedHtml and spoilerHtml only wrap text runs. */}
-      <div className={className} onClick={onPress} onKeyDown={onPress} dangerouslySetInnerHTML={{ __html: marked?.html ?? linked }}/>
+      <div lang={lang} className={className} onClick={onPress} onKeyDown={onPress} dangerouslySetInnerHTML={{ __html: marked?.html ?? linked }}/>
       <SpoilerAllButton hidden={total - open.size} total={total} onClick={all} inset={inset}/>
     </>;
   }
-  if (!runs) return text ? <div className={className}><PostText text={text} links={links}/></div> : null;
+  if (!runs) return text ? <div lang={lang} className={className}><PostText text={text} links={links}/></div> : null;
   // Where each run starts in the text, the || marks included, to move the links with it.
   const starts = runs.map((_, position) => runs.slice(0, position).reduce((at, run) => at + run.text.length + (run.index === null ? 0 : 4), 0));
   return <>
@@ -170,7 +172,7 @@ export function SpoilerBody({ text, html, links, className, inset = "mx-5" }: { 
       if (run.index === null) return <span key={position}><PostText text={run.text} links={links?.map((link) => ({ ...link, start: link.start - starts[position], end: link.end - starts[position] }))}/></span>;
       const mine = run.index;
       const shown = open.has(mine);
-      return <span key={position} role="button" tabIndex={0} aria-label={shown ? "Hide spoiler" : "Show spoiler"} onClick={(event) => { event.stopPropagation(); flip(mine); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(mine); } }} className={`paper-spoiler${shown ? " paper-spoiler-open" : ""}`}>{run.text}</span>;
+      return <span key={position} role="button" tabIndex={0} aria-label={shown ? t`Hide spoiler` : t`Show spoiler`} onClick={(event) => { event.stopPropagation(); flip(mine); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(mine); } }} className={`paper-spoiler${shown ? " paper-spoiler-open" : ""}`}>{run.text}</span>;
     })}</div>
     <SpoilerAllButton hidden={total - open.size} total={total} onClick={all} inset={inset}/>
   </>;
