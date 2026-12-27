@@ -74,7 +74,7 @@ const INNER: Record<Corner, string> = { br: "left-0 top-0", bl: "right-0 top-0",
 function VideoWindow({ item }: { item: MediaItem }) {
   const player = useMiniPlayer();
   const area = useArea();
-  const [size, setSize] = useSize("paper-mini-size", usualSize(false, area.width));
+  const [size, setSize] = useSize("paper-mini-size", usualSize(false, window.innerWidth));
   const [shape, setShape] = useState(16 / 9);
   const [shown, setShown] = useState(true);
   const [stirred, setStirred] = useState(0);
@@ -152,7 +152,7 @@ const BAR = 44;
 function YouTubePlayer({ item }: { item: MediaItem }) {
   const area = useArea();
   const video = youtubeVideo(item.src);
-  const [size, setSize] = useSize("paper-mini-size-youtube", usualSize(true, area.width));
+  const [size, setSize] = useSize("paper-mini-size-youtube", usualSize(true, window.innerWidth));
   const { box, corner, dragging } = useFloating("br");
   const connect = useCallback((frame: HTMLIFrameElement | null) => (frame ? youtubeOnPage(frame) : undefined), []);
   if (!video) return null;

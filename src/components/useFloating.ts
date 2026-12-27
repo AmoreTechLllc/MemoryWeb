@@ -5,8 +5,11 @@ import { resized, settle, clampSize, type Corner } from "../lib/miniPlayerPlace"
 const EASE = "cubic-bezier(.32,.72,0,1)";
 type Finger = { x: number; y: number };
 
-/** The page's size, without the strip that an iPhone Duo keeps for itself. */
-const readArea = () => `${Math.round(document.body.getBoundingClientRect().width)}x${window.innerHeight}`;
+/** The pages' size: beside a menu that stays open, and without the strip that an iPhone Duo keeps for itself. */
+const readArea = () => {
+  const pages = document.querySelector(".app-shell > .views") ?? document.body;
+  return `${Math.round(pages.getBoundingClientRect().width)}x${window.innerHeight}`;
+};
 const onResize = (listener: () => void) => {
   window.addEventListener("resize", listener);
   return () => window.removeEventListener("resize", listener);

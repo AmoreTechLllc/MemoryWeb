@@ -62,7 +62,7 @@ export function attachVideo(element: HTMLVideoElement, src: string, on: { ready:
 }
 
 /** What plays: an element, or a player that is spoken to. */
-type Heard = Pick<HTMLMediaElement, "muted" | "pause">;
+export type Heard = Pick<HTMLMediaElement, "muted" | "pause">;
 let sounding: Heard | null = null;
 let silent: Heard | null = null;
 

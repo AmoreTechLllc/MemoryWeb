@@ -210,6 +210,11 @@ it("works YouTube's player, which stops for what is heard elsewhere", () => {
     claimPlayback(new Media() as unknown as HTMLMediaElement);
     player.skipMiniPlayer(-15);
     expect(told.slice(1)).toEqual(["pauseVideo", "seekTo"]);
+    // Its link's play button again: the same player goes on, and is still listened to.
+    player.playInMiniPlayer(tube);
+    expect(told.at(-1)).toBe("playVideo");
+    says({ playerState: 1, currentTime: 5 });
+    expect(player.miniPlayer()).toMatchObject({ playing: true, time: 5, duration: 60 });
     letGo();
     says({ playerState: 2 });
     expect(player.miniPlayer().playing).toBe(true);
@@ -218,4 +223,31 @@ it("works YouTube's player, which stops for what is heard elsewhere", () => {
     vi.stubGlobal("document", { createElement: () => new Media() });
     vi.useRealTimers();
   }
+});
+
+it("stays paused when it was paused while its video was looked up", async () => {
+  for (const pause of [player.toggleMiniPlayer, () => claimPlayback(new Media() as unknown as HTMLMediaElement)]) {
+    let found: (src: string) => void = () => {};
+    player.playInMiniPlayer(video, { find: () => new Promise((resolve) => { found = resolve; }) });
+    pause();
+    expect(player.miniPlayer().playing).toBe(false);
+    found("https://a.example/found.mp4");
+    await vi.waitFor(() => expect(picture().src).toBe("https://a.example/found.mp4"));
+    expect([picture().paused, player.miniPlayer().playing, player.miniPlayer().loading]).toEqual([true, false, false]);
+  }
+});
+
+it("has the headphones' buttons only while it is what is heard", () => {
+  const buttons = new Map<string, unknown>();
+  vi.stubGlobal("navigator", { mediaSession: { metadata: null, setActionHandler: (name: string, does: unknown) => buttons.set(name, does) } });
+  vi.stubGlobal("MediaMetadata", class {});
+  player.toggleAudio(episode);
+  expect(buttons.get("pause")).toBeTypeOf("function");
+  claimPlayback(new Media() as unknown as HTMLMediaElement);
+  expect([player.miniPlayer().playing, buttons.get("pause"), buttons.get("play")]).toEqual([false, null, null]);
+  player.toggleAudio(episode);
+  expect(buttons.get("pause")).toBeTypeOf("function");
+  player.playInMiniPlayer(video, { muted: true });
+  expect(buttons.get("pause")).toBeNull();
+  vi.stubGlobal("navigator", undefined);
 });
