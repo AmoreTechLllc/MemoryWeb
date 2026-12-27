@@ -8,7 +8,6 @@ import MediaCover, { AudioAttachment, CoverAgain } from "./MediaCover";
 import Picture from "./Picture";
 import VideoPlayer, { AnimatedImage } from "./VideoPlayer";
 
-
 /**
  * The media of a reply or a quoted post, smaller than in a post of its own: its cover while something hides it, else
  * the link, audio, video and pictures, each with its description.
@@ -39,7 +38,8 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
     {pictures.length > 0 && (
       <div className={`relative mt-2.5 grid gap-1 overflow-hidden rounded-xl ${pictures.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}>
         {pictures.map((image, index) => {
-          const shape = pictures.length > 1 ? "aspect-square" : "max-h-[320px]";
+          // A GIF that waits for a tap may have no still image to give it a height.
+          const shape = pictures.length > 1 ? "aspect-square" : image.gif ? "aspect-[4/3]" : "max-h-[320px]";
           // An odd last one fills its row.
           const wide = pictures.length > 1 && pictures.length % 2 === 1 && index === pictures.length - 1;
           return <div key={`${image.src}:${index}`} className={`relative overflow-hidden ${wide ? "col-span-2" : ""}`}>
