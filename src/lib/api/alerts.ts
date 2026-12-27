@@ -2,7 +2,7 @@ import { apiRequest } from "./client";
 import type { ActivityPerson } from "./activity";
 import { answeredBy } from "./feed";
 import type { Mate } from "./types";
-import { foldedNames, replyToOf } from "../replyContext";
+import { foldedNames, placeReplyTo } from "../replyContext";
 
 /**
  * Account alerts (the bell) and Stories, kept by the account's Pod through Memory. The bell asks for new posts
@@ -62,7 +62,7 @@ export async function fetchStories(): Promise<Mate[]> {
     avatar: entry.person.avatarUrl ?? undefined,
     fresh: entry.unseen,
     frames: [...entry.items].reverse().map((item) => {
-      const above = item.warning ? null : replyToOf((item.place as { replyTo?: unknown } | undefined)?.replyTo);
+      const above = item.warning ? null : placeReplyTo(item.place);
       return {
         kind: "text" as const,
         when: whenOf(item.createdAt),

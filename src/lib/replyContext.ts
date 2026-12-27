@@ -18,6 +18,9 @@ export function replyToOf(value: unknown): RawReplyTo | null {
   return raw && str(raw.authorId) ? { authorId: str(raw.authorId), authorName: str(raw.authorName), authorHandle: str(raw.authorHandle) || null, mentions: raw.mentions } : null;
 }
 
+/** Whom a status in Activity or Stories answers, from the `place` Memory gives it. */
+export const placeReplyTo = (place: unknown) => replyToOf(record(place)?.replyTo);
+
 type Mention = { text: string; names: string[] };
 
 function mentionsOf(value: unknown): Mention[] {
@@ -60,7 +63,7 @@ export function lineOf(post: Parameters<typeof wordsOf>[0] & { live?: { replyTo?
  * the start is matched with the account it links to, never by its short form alone.
  */
 export function foldedNames(text: string, place: unknown): string {
-  const [mentions, replyTo] = [mentionsOf(record(place)?.mentions), replyToOf(record(place)?.replyTo)];
+  const [mentions, replyTo] = [mentionsOf(record(place)?.mentions), placeReplyTo(place)];
   if (!mentions.length || !replyTo) return text;
   const known = knownFrom(replyTo);
   const kept: string[] = [];
