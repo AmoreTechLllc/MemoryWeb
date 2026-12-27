@@ -6,6 +6,7 @@ import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
 import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { go, openPost } from "../../lib/nav";
@@ -27,6 +28,8 @@ import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, tog
 import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { uploadProfileImage } from "../../lib/api/onboarding";
 import { fetchOwnDetails, saveOwnLinks, type ProfileDetails } from "../../lib/api/profileLinks";
+import { fetchOwnFeaturedTags, saveOwnFeaturedTags, useAuthorTagPosts, useFeatured } from "../../lib/api/featured";
+import TagFields from "./TagFields";
 import LinkFields, { type LinkDraft } from "./LinkFields";
 import { profilePermissionPage } from "../../lib/api/memoryApp";
 import { actorCount, actorImageUrl, actorText, currentProfileHandle, currentProfileName, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile } from "../../lib/api/profile";
@@ -116,7 +119,11 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       });
     return () => controller.abort();
   }, [token]);
+  /** Your featured hashtags as the Pod had them when editing began, and as edited; null when they couldn't be read. */
+  const [tagDrafts, setTagDrafts] = useState<{ saved: string[]; now: string[] } | null>(null);
   const openEdit = () => {
+    setTagDrafts(null);
+    if (token) void fetchOwnFeaturedTags().then((saved) => setTagDrafts((current) => current ?? { saved, now: saved })).catch(() => undefined);
     setLinkDrafts(ownDetails ? ownDetails.links.map(({ title, url }, key) => ({ key, title, url })) : null);
     setProfileProblem("");
     setPermissionUrl(null);
@@ -156,6 +163,10 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           setDetails({ token, value: await saveOwnLinks(links) });
           invalidateCurrentProfile();
         }
+      }
+      if (token && tagDrafts && JSON.stringify(tagDrafts.now) !== JSON.stringify(tagDrafts.saved)) {
+        const kept = await saveOwnFeaturedTags(tagDrafts.now);
+        setTagDrafts({ saved: kept, now: kept });
       }
       setEditOpen(false);
       showNotice("Profile updated");
@@ -208,9 +219,16 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
     }
     return [...counts.entries()].sort((a, b) => b[1] - a[1]);
   }, [ownPosts, bio]);
-  const timelinePosts = selectedTag
-    ? ownPosts.filter((post) => post.text.toLowerCase().includes(selectedTag))
-    : ownPosts;
+  // Signed in, the hashtags are those chosen for the profile, as others see them; signed out, the sample's own.
+  const featured = useFeatured(session?.user.webId ?? null, session?.user.id ?? null);
+  const shownTags = liveAccount ? featured?.tags ?? [] : featuredTags.map(([tag, posts]) => ({ name: tag.slice(1), posts }));
+  const pinnedPosts = liveAccount ? featured?.pinned ?? [] : [];
+  const tagged = useAuthorTagPosts({ uri: session?.user.webId ?? null, did: session?.user.atprotoDid ?? null }, liveAccount ? selectedTag : null);
+  const timelinePosts = !selectedTag ? ownPosts : liveAccount ? tagged.posts : ownPosts.filter((post) => post.text.toLowerCase().includes(`#${selectedTag}`));
+  const pickTag = (tag: string | null) => {
+    setSelectedTag(tag);
+    if (tag) setActiveTab("Posts");
+  };
 
   const showNotice = (message: string) => {
     setNotice(message);
@@ -240,7 +258,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
     <PostList flat>
       {items.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => openPost(post)} />)}
     </PostList>
-  ) : <div className="px-5 py-8 text-center text-[13.5px] text-ink2">{activeTab === "Bookmarks" ? "No saved posts yet." : own.failed ? "Your posts couldn’t be loaded. Try again in a moment." : liveAccount && own.loading ? "Loading posts…" : "No posts yet."}</div>;
+  ) : <div className="px-5 py-8 text-center text-[13.5px] text-ink2">{activeTab === "Bookmarks" ? "No saved posts yet." : liveAccount && selectedTag && activeTab === "Posts" ? (tagged.loading ? "Loading posts…" : tagged.failed ? "Your posts couldn’t be loaded. Try again in a moment." : `No posts tagged #${selectedTag} have loaded yet.`) : own.failed ? "Your posts couldn’t be loaded. Try again in a moment." : liveAccount && own.loading ? "Loading posts…" : "No posts yet."}</div>;
   const sourceCategory: Record<string, string> = {
     Spotify: "Music", "Apple Music": "Music", SoundCloud: "Music", "YouTube Music": "Music", "Last.fm": "Music",
     Steam: "Gaming", Xbox: "Gaming", "PlayStation Network": "Gaming", "Nintendo Switch": "Gaming", Twitch: "Gaming",
@@ -251,7 +269,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const visiblePulseRows = pulseLayout === "card" && pulseRows.length > 0 ? [pulseRows[pulseSlide % pulseRows.length]] : pulseRows;
 
   return (
-    <Screen onReachEnd={() => { if (collectionTab) collection.more(); else if (activeTab !== "Bookmarks") own.more(); }} ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]">
+    <Screen onReachEnd={() => { if (collectionTab) collection.more(); else if (activeTab === "Posts" && selectedTag) tagged.more(); else if (activeTab !== "Bookmarks") own.more(); }} ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]">
       {openedFromActivity && createPortal(
         <div className="app-main-pane-anchor pointer-events-none fixed inset-x-0 top-0 z-[9999] mx-auto h-0 max-w-[480px]">
           <button type="button" aria-label="Close notification" onClick={() => goBack("/activity/")} className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"><Icon name="x" size={14} /></button>
@@ -323,6 +341,9 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         </div>
       </section>
 
+      <FeaturedTagStrip tags={shownTags} picked={selectedTag} onPick={pickTag} />
+      {!selectedTag && <PinnedPosts posts={pinnedPosts} />}
+
       <div role="tablist" aria-label="Profile" className={`mt-4 flex gap-2 overflow-x-auto px-4 scrollbar-none ${ios ? "bg-chip p-[3px]" : "border-b border-rule px-4"}`} style={ios ? { borderRadius: 11 } : undefined}>
         {profileTabs.map((tab) => <button key={tab} role="tab" aria-selected={activeTab === tab} type="button" onClick={() => setActiveTab(tab)} className={ios
           ? `min-h-[38px] shrink-0 rounded-[9px] px-3 text-[13px] font-medium ${activeTab === tab ? "bg-surface text-ink shadow-sm" : "text-ink2"}`
@@ -330,13 +351,6 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       </div>
 
       {activeTab === "Posts" && <>
-        {featuredTags.length > 0 && <div className="border-y border-rule bg-chip/50 py-3.5">
-          <div className="flex gap-2 overflow-x-auto px-5 scrollbar-none">
-            {featuredTags.map(([tag, count]) => <button key={tag} type="button" aria-pressed={selectedTag === tag} onClick={() => setSelectedTag(selectedTag === tag ? null : tag)} className={`flex shrink-0 flex-col rounded-xl border px-3 py-2 text-left ${selectedTag === tag ? "border-accent bg-accent/10 text-accent" : "border-rule bg-surface text-ink"}`}>
-              <span className="text-[13px] font-semibold">{tag}</span><span className="mt-0.5 font-mono text-[10px] text-ink2">{count} {count === 1 ? "post" : "posts"}</span>
-            </button>)}
-          </div>
-        </div>}
         {!selectedTag && !liveAccount && <>
           <div className="flex items-center justify-between px-5 pb-2 pt-4">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.05em] text-ink2"><Icon name="push-pin" size={13} className="text-accent" />Pinned · {pinnedStories.length}</div>
@@ -352,7 +366,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
             </button>)}
           </div>
         </>}
-        {selectedTag && <div className="px-5 py-3 font-mono text-[11px] uppercase tracking-[0.04em] text-ink2">Posts tagged {selectedTag}<button type="button" onClick={() => setSelectedTag(null)} className="ml-3 text-accent">Clear</button></div>}
+        {selectedTag && <TagFilterBar tag={selectedTag} posts={shownTags.find(({ name }) => name === selectedTag)?.posts ?? null} onClear={() => pickTag(null)} />}
         {renderPosts(timelinePosts)}
       </>}
       {activeTab === "Bookmarks" && <>
@@ -443,6 +457,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           <label className="mb-3 block text-xs font-semibold">Name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-rule bg-bg px-3 text-sm outline-none" /></label>
           <label className="block text-xs font-semibold">Bio<textarea value={bio} onChange={(event) => setBio(event.target.value)} rows={4} className="mt-1.5 w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none" /></label>
           {linkDrafts && <LinkFields links={linkDrafts} onChange={setLinkDrafts} disabled={profileSaving} />}
+          {tagDrafts && <TagFields tags={tagDrafts.now} suggested={featuredTags.map(([tag]) => tag.slice(1))} onChange={(now) => setTagDrafts({ ...tagDrafts, now })} disabled={profileSaving} />}
         </form>
       </div>, document.body)}
     </Screen>
