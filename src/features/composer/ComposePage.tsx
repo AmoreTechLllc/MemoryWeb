@@ -10,10 +10,12 @@ import { getPlatform } from "../../lib/platform";
 import { posts } from "../../mocks/posts";
 import { rememberedPost } from "../../lib/api/feed";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
-import { editPost, fetchPostSource, publishPost, uploadMedia, type Audience, type PostSource } from "../../lib/api/publish";
+import { editPost, fetchPostSource, publishPost, attachGif, uploadMedia, type Audience, type PostSource } from "../../lib/api/publish";
 import PostedMedia from "./PostedMedia";
 import { AttachmentPreview } from "./AttachmentPreview";
-import { blueskyLeavesOut, isGif, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
+import { ATTACHMENT_LIMIT, blueskyLeavesOut, isGif, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
+import { GifPanel } from "./GifPanel";
+import { reportUse, type KlipyGif } from "../../lib/klipy";
 import { incomingText, outgoingText, type FormatMark, type FormatRange } from "../../lib/postText";
 import { setSettingEnabled, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { toast as shellToast } from "../../lib/toast";
@@ -54,7 +56,9 @@ const emojiCategories = [
   { id: "objects", icon: "lightbulb", items: "\u{1F4A1}\u{1F4DA}\u{1F4F7}\u{1F3A7}\u{1F3AC}\u{1F4BB}\u{1F4F1}\u{1F4E6}\u{1F4DD}\u{1F4CC}\u{1F4A5}\u{1F525}\u{1F389}\u{1F4AF}\u{1F4B0}\u{1F512}" },
 ];
 
-type VoiceClip = { url: string; duration: number; mimeType: string };
+type VoiceClip = { url: string; duration: number; mimeType: string; file: File };
+/** A file from the device, or a GIF of Klipy's, which stays there. */
+type ChosenMedia = { url: string; name: string; alt: string; kind: AttachmentKind } & ({ file: File; klipy?: undefined } | { klipy: KlipyGif; file?: undefined });
 
 function formatDuration(seconds: number) {
   const wholeSeconds = Math.max(0, Math.floor(seconds));
@@ -187,7 +191,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     const tag = asTag(name);
     return tag ? `#${name.toLocaleLowerCase() === tag ? name : tag} ` : "";
   });
-  const [media, setMedia] = useState<Array<{ url: string; name: string; alt: string; file: File; kind: AttachmentKind }>>([]);
+  const [media, setMedia] = useState<ChosenMedia[]>([]);
   const [pollOpen, setPollOpen] = useState(false);
   const [pollQuestion, setPollQuestion] = useState("");
   const [pollOptions, setPollOptions] = useState(["", ""]);
@@ -335,7 +339,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const underBlueskyPost = parent?.live?.source === "atproto" || source?.network === "atproto";
   const audience = audiences[underBlueskyPost ? 0 : audienceIndex];
   const overBluesky = audience.value === "public" && !underBlueskyPost && characterCount > BLUESKY_LIMIT;
-  const blueskyNote = audience.value === "public" ? blueskyLeavesOut(media.map((item) => ({ kind: item.kind, gif: isGif(item.file) }))) : null;
+  const blueskyNote = audience.value === "public" ? blueskyLeavesOut([...media.map((item) => ({ kind: item.kind, gif: item.klipy !== undefined || isGif(item.file) })), ...(voiceClip ? [{ kind: "audio" as const }] : [])]) : null;
   const cycleAudience = () => {
     if (editUri) showToast("Who can see a post stays as it was");
     else if (underBlueskyPost) showToast(`A ${isQuote ? "quote of" : "reply to"} a Bluesky post is always public`);
@@ -382,12 +386,12 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const saveDraft = async () => {
     try {
       // Only pictures: a video or a song is far larger than a browser keeps here.
-      const pictures = await Promise.all(media.filter((item) => item.kind === "picture").map(async ({ file, name, alt }) => ({ dataUrl: await readDataUrl(file), name, alt })));
+      const pictures = await Promise.all(media.filter((item) => item.kind === "picture").map(async ({ file, klipy, name, alt }) => klipy ? { klipy, name, alt } : { dataUrl: await readDataUrl(file), name, alt }));
       const drafts = JSON.parse(localStorage.getItem("paper:composer-drafts") || "[]") as Array<Record<string, unknown>>;
       drafts.unshift({ text, media: pictures, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, audienceIndex, canReply, activeFormat, formatRanges, savedAt: new Date().toISOString() });
       localStorage.setItem("paper:composer-drafts", JSON.stringify(drafts.slice(0, 20)));
       setLeavePrompt(false);
-      if (pictures.length < media.length) shellToast("Draft saved without its video or audio");
+      if (pictures.length < media.length || voiceClip) shellToast("Draft saved without its video or audio");
       goBackToOpener();
     } catch {
       showToast("Could not save this draft on this device");
@@ -419,7 +423,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     if (voiceUrlRef.current) URL.revokeObjectURL(voiceUrlRef.current);
     const url = URL.createObjectURL(file);
     voiceUrlRef.current = url;
-    const clip = { url, duration: 0, mimeType: file.type || "audio/*" };
+    const clip = { url, duration: 0, mimeType: file.type || "audio/*", file };
     setVoiceClip(clip);
     setVoiceDuration(0);
     const audio = new Audio();
@@ -460,7 +464,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mimeType = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]
         .find((type) => MediaRecorder.isTypeSupported(type));
-      const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      const mediaRecorder = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 96_000 });
       if (voiceUrlRef.current) URL.revokeObjectURL(voiceUrlRef.current);
       voiceUrlRef.current = null;
       setVoiceClip(null);
@@ -482,7 +486,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         if (attachRecordingRef.current && blob.size > 0) {
           voiceUrlRef.current = url;
           const duration = Math.floor(voiceElapsedRef.current / 1000);
-          setVoiceClip({ url, duration, mimeType: blob.type });
+          setVoiceClip({ url, duration, mimeType: blob.type, file: new File([blob], `voice-note.${blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm"}`, { type: blob.type }) });
           setVoiceDuration(duration);
           setActivePanel("");
         } else {
@@ -552,10 +556,24 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       showToast("Media can’t be added to a post that is already out");
       return;
     }
-    const { taken, problem } = takeFiles(Array.from(files), media.map((item) => item.kind));
+    const { taken, problem } = takeFiles(Array.from(files), [...media.map((item) => item.kind), ...(voiceClip ? ["audio" as const] : [])]);
     if (problem) showToast(problem);
     const additions = taken.map(({ file, kind }) => ({ url: URL.createObjectURL(file), name: file.name, alt: "", file, kind }));
     if (additions.length) setMedia((current) => [...current, ...additions]);
+  };
+  const addGif = (gif: KlipyGif, query: string) => {
+    if (editUri) {
+      showToast("Media can’t be added to a post that is already out");
+      return;
+    }
+    if (media.length + (voiceClip ? 1 : 0) >= ATTACHMENT_LIMIT) {
+      showToast(`A post can carry up to ${ATTACHMENT_LIMIT} files`);
+      return;
+    }
+    // Klipy's own words describe it until its poster writes better ones.
+    setMedia((current) => current.some((item) => item.klipy?.slug === gif.slug) ? current : [...current, { url: gif.url, name: gif.title || "GIF", alt: gif.title, kind: "picture", klipy: gif }]);
+    reportUse(gif.slug, query);
+    returnToKeyboard();
   };
   const applyFormat = (mark: string) => {
     const selected = mark as FormatMark;
@@ -691,9 +709,10 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     setPosting(true);
     try {
       const attachmentIds: string[] = [];
-      for (const { url, file, alt } of media) {
+      const voice: ChosenMedia[] = voiceClip ? [{ url: voiceClip.url, name: voiceClip.file.name, alt: "", kind: "audio", file: voiceClip.file }] : [];
+      for (const { url, file, klipy, alt } of [...media, ...voice]) {
         const known = `${url} ${alt.trim()}`;
-        const id = uploads.current.get(known) ?? await uploadMedia(file, alt);
+        const id = uploads.current.get(known) ?? await (klipy ? attachGif(klipy, alt) : uploadMedia(file, alt));
         uploads.current.set(known, id);
         attachmentIds.push(id);
       }
@@ -702,7 +721,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         ...outgoingText(text, formatRanges),
         audience: audience.value,
         summary: warning ? (warningKind === "spoiler" && !/^spoiler/i.test(warning) ? `Spoiler: ${warning}` : warning) : undefined,
-        sensitive: (sensitive && media.length > 0) || undefined,
+        sensitive: (sensitive && attachmentIds.length > 0) || undefined,
         attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
         replyTo: isReply ? parent?.live?.uri : undefined,
         quoteOf: isQuote ? parent?.live?.uri : undefined,
@@ -748,9 +767,9 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       return;
     }
     // Not connected yet: said here, rather than posting without them.
-    const missing = editUri ? "" : pollOpen ? "Polls aren’t" : selectedTrack ? "Songs aren’t" : voiceClip ? "Voice notes aren’t" : canReply !== "Anyone" ? "Choosing who can reply isn’t" : "";
+    const missing = editUri ? "" : pollOpen ? "Polls aren’t" : selectedTrack ? "Songs aren’t" : canReply !== "Anyone" ? "Choosing who can reply isn’t" : "";
     if (missing) {
-      showToast(`${missing} connected yet. ${canReply !== "Anyone" && !pollOpen && !selectedTrack && !voiceClip ? "Set it to Anyone to post" : "Remove it to post"}`);
+      showToast(`${missing} connected yet. ${canReply !== "Anyone" && !pollOpen && !selectedTrack ? "Set it to Anyone to post" : "Remove it to post"}`);
       return;
     }
     if (warningOpen && warningKind !== "inline" && !warningText.trim()) {
@@ -901,7 +920,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           }} aria-label={tool.label} title={tool.label} className={`grid h-11 min-w-[46px] flex-1 place-items-center rounded-full border ${active ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink2"}`}><Icon name={tool.icon} size={17} filled={!!tool.filled} phosphor={tool.phosphor}/></button>;
         })}<input id="compose-media-input" ref={fileInput} type="file" accept={pickerTypes()} multiple className="hidden" onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }}/><input ref={gifInput} type="file" accept="image/gif,.gif" className="hidden" aria-label="Choose an animated GIF" onChange={(event) => { if (event.target.files?.length) { addFiles(event.target.files); returnToKeyboard(); } event.target.value = ""; }}/><input ref={voiceFileInput} type="file" accept="audio/*" capture className="hidden" aria-label="Record or choose a voice note" onChange={(event) => { handleVoiceFile(event.target.files?.[0]); event.target.value = ""; }}/></div>
         {activePanel === "emoji" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-kbplate px-2 py-2"><div className="flex shrink-0 items-center gap-2 rounded-lg bg-chip px-2.5 py-2 text-xs text-ink2"><Icon name="magnifying-glass" size={14}/><input value={emojiSearch} onChange={(event) => setEmojiSearch(event.target.value)} placeholder="Search Emoji" className="min-w-0 flex-1 bg-transparent outline-none"/></div>{isAndroid && <div className="flex shrink-0 justify-around border-b border-hair px-1 py-2">{emojiCategories.map((category) => <button key={category.id} type="button" onClick={() => setEmojiCategory(category.id)} aria-label={category.id} className={`grid h-8 w-9 place-items-center rounded-lg ${emojiCategory === category.id ? "bg-keyalt text-ink" : "text-ink2"}`}><Icon name={category.icon} size={17}/></button>)}</div>}<div className="min-h-0 flex-1 overflow-y-auto pt-2"><p className="mb-1 text-[12px] font-semibold text-ink2">{emojiCategory === "recent" ? "Frequently used" : emojiCategory}</p><div className="grid grid-cols-8 gap-y-1">{Array.from(emojiCategories.find((category) => category.id === emojiCategory)?.items ?? emojiCategories[1].items).filter((emoji) => !emojiSearch || emoji.includes(emojiSearch)).map((emoji, index) => <button key={`${emoji}-${index}`} type="button" onClick={() => typeKeyboardText(emoji)} className="grid h-9 place-items-center text-[22px]">{emoji}</button>)}</div></div><button type="button" onClick={returnToKeyboard} className="h-[34px] shrink-0 rounded-lg bg-keyalt px-4 text-[12px] font-semibold">ABC</button></div>}
-        {activePanel === "gif" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-bg px-4 py-3"><div className="flex items-center justify-between"><div className="flex items-center gap-2"><Icon name="gif" size={18} className="text-accent"/><span className="text-sm font-semibold">Add a GIF</span></div><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="flex flex-1 flex-col items-center justify-center text-center"><p className="max-w-[250px] text-xs leading-relaxed text-ink2">Choose an animated GIF from your device. It will stay animated in the post.</p><button type="button" onClick={() => gifInput.current?.click()} className="mt-3 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white">Choose GIF</button><p className="mt-2 font-mono text-[9px] uppercase tracking-wide text-ink2">GIF search needs a connected provider</p></div></div>}
+        {activePanel === "gif" && <GifPanel onPick={addGif} onChooseFile={() => gifInput.current?.click()} onClose={returnToKeyboard}/>}
         {activePanel === "music" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col overflow-y-auto bg-bg px-3 py-2.5"><div className="mb-2 flex items-center gap-2 rounded-full bg-chip px-3 py-2"><Icon name="magnifying-glass" size={14} className="text-ink2"/><input value={musicSearch} onChange={(event) => setMusicSearch(event.target.value)} placeholder="Search a song" className="min-w-0 flex-1 bg-transparent text-xs outline-none"/><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2">Keyboard</button></div><div className="mb-2 flex gap-1.5 overflow-x-auto">{["All", "Spotify", "Apple Music", "SoundCloud", "YouTube Music"].map((service) => <button key={service} type="button" onClick={() => setMusicService(service)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-[11px] py-1.5 text-[11px] font-semibold ${musicService === service ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"}`}><MusicServiceIcon service={service} size={12} color={service === musicService ? "currentColor" : musicServiceColors[service]}/>{service}</button>)}</div><p className="mb-1 px-1 font-mono text-[9px] uppercase tracking-wide text-ink2">{musicService === "All" ? "What people are listening to" : musicService}</p>{tracks.map((track) => <button key={track.title} type="button" onClick={() => { setSelectedTrack(track); returnToKeyboard(); }} className="flex w-full items-center gap-2.5 border-t border-hair py-2 text-left"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[track.title] ?? 208} 28% 46%), hsl(${((trackArtHues[track.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[track.service] }}><MusicServiceIcon service={track.service} size={11}/></span></span><span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-semibold">{track.title}</span><span className="block truncate text-[11.5px] text-ink2">{track.sub}</span></span><Icon name="plus" size={14} className="text-ink2"/></button>)}</div>}
         {activePanel === "voice" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col items-center justify-center gap-3 overflow-y-auto bg-bg px-5 py-3"><span className="font-mono text-[9px] uppercase tracking-wide text-ink2">Voice note · max 2:00</span><div className="flex h-[62px] w-full items-center justify-center gap-[3px]">{Array.from({ length: 42 }, (_, index) => <span key={index} className={`w-[3px] rounded-full transition-colors ${recordingVoice && !pausedVoice ? "bg-accent animate-pulse" : voiceDuration > index ? "bg-accent" : "bg-rule"}`} style={{ height: `${8 + Math.abs(Math.sin(index * 0.7)) * 34 + (index % 5) * 2}px`, animationDelay: `${index * 18}ms` }}/>)}</div><span className="font-mono text-[15px] tabular-nums tracking-[0.04em]">{formatDuration(voiceDuration)}</span><span className="min-h-4 text-center text-[10px] text-[#b0712e]">{recordingError || (recordingVoice ? pausedVoice ? "Recording paused" : "Recording from your microphone" : voiceClip ? "Voice note ready" : "Nothing has been recorded yet")}</span><div className="flex items-center gap-[22px]"><button type="button" onClick={cancelVoiceNote} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Cancel</button><button type="button" onClick={startVoiceRecording} aria-label={recordingVoice ? pausedVoice ? "Resume recording" : "Pause recording" : "Start recording"} className="grid h-[58px] w-[58px] place-items-center rounded-full bg-accent text-white"><Icon name={recordingVoice && !pausedVoice ? "pause" : pausedVoice ? "play" : "microphone"} size={22}/></button><button type="button" onClick={attachVoiceNote} disabled={!recordingVoice && !voiceClip} className="font-mono text-[9px] font-medium uppercase tracking-[0.05em] text-accent disabled:opacity-40">Attach</button></div><button type="button" onClick={() => voiceFileInput.current?.click()} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Use device recorder or choose audio</button></div>}
         {activePanel === "warn" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col gap-[11px] overflow-y-auto bg-bg px-[14px] pt-[13px]"><div className="flex items-center justify-between"><span className="font-mono text-[9px] uppercase tracking-[0.06em] text-ink2">Add a content warning</span><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase tracking-[0.05em] text-ink2">Keyboard</button></div><div className="flex gap-1.5 overflow-x-auto">{[{ id: "cw" as const, label: "Content warning", icon: "warning" }, { id: "spoiler" as const, label: "Spoiler", icon: "warning" }, { id: "inline" as const, label: "Inline", icon: "eye-slash" }].map((kind) => <button key={kind.id} type="button" onClick={() => chooseWarning(kind.id)} className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[11px] font-semibold ${warningKind === kind.id ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"}`}><Icon name={kind.icon} size={13}/>{kind.label}</button>)}</div>{warningKind ? <><div className="flex flex-col gap-1 rounded-[10px] border border-[#c88a4a]/40 bg-[#c88a4a]/10 px-[11px] py-[9px]"><span className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#b0712e]">{warningKind === "spoiler" ? "Spoiler for" : warningKind === "inline" ? "Hidden inline" : "Warning label"}</span><input aria-label="Warning text" value={warningText} onChange={(event) => setWarningText(event.target.value)} placeholder={warningKind === "spoiler" ? "What does this spoil?" : warningKind === "inline" ? "Describe the words to hide" : "What should readers know?"} className="w-full bg-transparent font-serif text-[15px] leading-tight text-ink outline-none" /></div><p className="text-[10px] leading-[1.4] text-ink2">{warningKind === "spoiler" ? "Readers see the spoiler label and your note before they open the post." : warningKind === "inline" ? "Inline spoiler formatting hides only the marked words in the post." : "Readers see this warning and your note before the post text, then choose whether to open it."}</p></> : <p className="text-[11px] leading-[1.4] text-ink2">Choose a warning type, then describe what the reader should know.</p>}<button type="button" role="switch" aria-checked={sensitive} onClick={() => { setSensitive((value) => !value); setMediaPreviewRevealed(false); }} className="flex items-center gap-[11px] border-t border-hair pt-[11px] text-left"><span className="flex-1"><b className="block text-[12px]">Mark media as sensitive</b><span className="block text-[10px] leading-[1.4] text-ink2">Attached media stays veiled until a reader reveals it.</span></span><span className={`relative h-6 w-10 shrink-0 rounded-full p-[3px] transition-colors ${sensitive ? "bg-accent" : "bg-rule"}`}><span className={`block h-[18px] w-[18px] rounded-full bg-surface shadow transition-transform ${sensitive ? "translate-x-4" : "translate-x-0"}`} /></span></button></div>}
