@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
 import PostMenu from "./PostMenu";
+import SharedFeed from "./SharedFeed";
 import { useEngagement } from "../lib/engagement";
 import Icon from "./ui/Icon";
 import LinkAuthors, { TalkRow } from "./LinkAuthors";
@@ -431,6 +432,7 @@ export default function PostCard({
           {!coverOn && altAlways && !videoIsMedia && <AltList video={post.video} className="px-5 pt-[9px]" />}
 
           {!cwHidden && post.quoted && <QuotedPost quoted={post.quoted} context={filterContext} className="mx-5 mt-[11px]" />}
+          {!cwHidden && post.sharedFeedUri && <SharedFeed uri={post.sharedFeedUri} className="mx-5 mt-[11px] w-[calc(100%-40px)]" />}
         </>
       )}
 

@@ -12,6 +12,7 @@ import { loadKept } from "../../lib/api/kept";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
+import { FeedTakingFeedback } from "../../lib/feedFeedback";
 import { feedMaker, feedReach } from "../../lib/feedText";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
@@ -128,12 +129,13 @@ function StatusNote({ status, personal, onRetry }: { status: FeedStatus; persona
   return <Note onRetry={onRetry}>Nothing in this feed right now.</Note>;
 }
 
-function KnownReader({ service, known, onChange }: { service: string | null; known: boolean; onChange: (known: boolean) => void }) {
+function KnownReader({ service, takesFeedback, known, onChange }: { service: string | null; takesFeedback: boolean; known: boolean; onChange: (known: boolean) => void }) {
+  const feedback = takesFeedback ? <> Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu.</> : null;
   return (
     <div className="mt-4 rounded-[14px] border border-rule bg-chip px-3.5 py-3">
       <p className="text-[13px] leading-relaxed text-ink2">{known
-        ? <>This feed knows it’s you, so it can pick posts for you. {service ?? "Its operator"} sees when your account opens it.</>
-        : <>This feed can pick posts for you if it knows who you are. {service ?? "Its operator"} would then see when your account opens it. Until you allow that, Paper reads it without naming you.</>}</p>
+        ? <>This feed knows it’s you, so it can pick posts for you. {service ?? "Its operator"} sees when your account opens it.{feedback}</>
+        : <>This feed can pick posts for you if it knows who you are. {service ?? "Its operator"} would then see when your account opens it. Until you allow that, Paper reads it without naming you.{takesFeedback && " It also takes “More like this” and “Less like this” from readers it knows."}</>}</p>
       <button type="button" onClick={() => onChange(!known)} className="mt-2 min-h-[36px] text-[13px] font-semibold text-accent">{known ? "Stop sharing who I am" : "Let this feed know it’s me"}</button>
     </div>
   );
@@ -164,7 +166,7 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
   const [known, setKnown] = usePersonalFeed(accountId, uri);
   // The feed's own answer says it too, for one that isn't marked as personal.
   const [status, setStatus] = useState<FeedStatus | null>(null);
-  const asksWho = known || feed?.personal || status === "sign-in" || status === "unavailable";
+  const asksWho = known || feed?.personal || feed?.takesFeedback || status === "sign-in" || status === "unavailable";
   return (
     <>
       <Header title={feed?.name ?? "Feed"}/>
@@ -186,9 +188,9 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
             </span>
           </button>
         </>}
-        {asksWho && <KnownReader service={feed?.service ?? null} known={known} onChange={setKnown}/>}
+        {asksWho && <KnownReader service={feed?.service ?? null} takesFeedback={feed?.takesFeedback ?? false} known={known} onChange={setKnown}/>}
       </section>
-      <Posts key={String(known)} uri={uri} personal={known} onStatus={setStatus}/>
+      <FeedTakingFeedback value={known && feed?.takesFeedback ? uri : null}><Posts key={String(known)} uri={uri} personal={known} onStatus={setStatus}/></FeedTakingFeedback>
     </>
   );
 }

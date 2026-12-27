@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./ui/Icon";
 import { addModeration } from "../lib/api/moderation";
+import { sendFeedFeedback } from "../lib/api/feeds";
 import { fetchFeatured, setPinned } from "../lib/api/featured";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
+import { FeedTakingFeedback } from "../lib/feedFeedback";
 import { go } from "../lib/nav";
 import { readApiSession } from "../lib/api/session";
 import type { Post } from "../lib/api/types";
@@ -26,12 +28,13 @@ function isOwn(post: Post): boolean {
 const ROW = "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip";
 const DANGER = "text-[#c8412a]";
 
-/** The ⋯ button of a post and its menu: share, copy link, mute the author, or edit and delete the person's own post. */
+/** The ⋯ button of a post and its menu: more or less like it (in a feed that takes that), share, copy link, mute the author, or edit and delete the person's own post. */
 export default function PostMenu({ post, size, className, onDeleted }: { post: Post; size: number; className: string; onDeleted?: () => void }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const { live } = post;
+  const feed = useContext(FeedTakingFeedback);
   const author = post.author.id;
   const close = () => {
     setOpen(false);
@@ -44,6 +47,15 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
       await navigator.share({ url: webAddress(uri) });
     } catch {
       // Closed without sharing.
+    }
+  };
+  const tellFeed = async (uri: string, event: "more" | "less") => {
+    close();
+    try {
+      const status = await sendFeedFeedback(uri, post, event);
+      toast(status === "sent" ? `The feed knows you want ${event} like this` : status === "refused" ? "This feed doesn’t take feedback from your account" : "The feed didn’t answer. Try again.");
+    } catch {
+      toast("The feed could not be told. Try again.");
     }
   };
   const copy = async (uri: string) => {
@@ -142,6 +154,12 @@ export default function PostMenu({ post, size, className, onDeleted }: { post: P
               </>
             ) : (
               <>
+                {feed && live.source === "atproto" && (["more", "less"] as const).map((event) => (
+                  <button key={event} type="button" role="menuitem" onClick={() => void tellFeed(feed, event)} className={ROW}>
+                    <Icon name={event === "more" ? "plus" : "minus"} size={17} />
+                    {event === "more" ? "More like this" : "Less like this"}
+                  </button>
+                ))}
                 {typeof navigator.share === "function" && (
                   <button type="button" role="menuitem" onClick={() => void share(live.uri)} className={ROW}>
                     <Icon name="export" size={17} />

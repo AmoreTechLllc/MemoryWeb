@@ -1,6 +1,7 @@
 import { apiRequest, MemoryApiRequestError } from "./client";
 import type { ExploreCategory } from "./explore";
 import { FEED_PAGE_SIZE, requestPosts, sessionGeneration, toPosts } from "./feed";
+import { isFeedUri } from "../feedUri";
 import { isHttpUrl } from "../sanitizeHtml";
 import type { Post } from "./types";
 
@@ -23,6 +24,8 @@ export type CustomFeed = {
   video: boolean;
   /** It only works when it knows who reads. */
   personal: boolean;
+  /** Its maker takes "more like this" and "less like this". */
+  takesFeedback: boolean;
   lastPostAt: string | null;
 };
 
@@ -41,8 +44,7 @@ export type FeedsExplore = {
 /** Code of the error that stands for a directory with nothing in it. */
 export const FEEDS_GATHERING = "FEEDS_GATHERING";
 
-const FEED_URI = /^at:\/\/did:[a-z]+:[A-Za-z0-9._:%-]+\/app\.bsky\.feed\.generator\/[A-Za-z0-9._:~-]+$/;
-export const isFeedUri = (uri: string) => FEED_URI.test(uri);
+export { isFeedUri };
 
 /** Where a feed opens. */
 export const feedPath = (uri: string) => `/feed/?${new URLSearchParams({ uri })}`;
@@ -74,6 +76,7 @@ export function toFeed(value: unknown): CustomFeed | null {
     category: text(raw.category) as ExploreCategory | null,
     video: raw.video === true,
     personal: raw.personal === true,
+    takesFeedback: raw.takesFeedback === true,
     lastPostAt: text(raw.lastPostAt),
   };
 }
@@ -138,6 +141,13 @@ export async function fetchFeedPosts(uri: string, personal: boolean, cursor?: st
     nextCursor: answer?.hasMore === true ? text(answer.nextCursor) : null,
     arriving: number(answer?.arriving) ?? 0,
   };
+}
+
+/** Tells a feed what the reader wants of its posts, as their account. Only for a feed they let know them. */
+export async function sendFeedFeedback(uri: string, post: Post, event: "more" | "less"): Promise<"sent" | "refused" | "unavailable"> {
+  const token = post.live?.feedToken;
+  const { status } = await apiRequest<{ status?: unknown }>("feeds/feedback", { method: "POST", body: JSON.stringify({ uri, post: post.live?.uri ?? post.id, event, ...(token ? { token } : {}) }) });
+  return status === "sent" || status === "refused" ? status : "unavailable";
 }
 
 /** What the Feeds screens keep: the key each is kept under and how it is loaded. */
