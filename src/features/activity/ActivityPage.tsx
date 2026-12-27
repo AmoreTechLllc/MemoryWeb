@@ -13,6 +13,7 @@ import { toast } from "../../lib/toast";
 import { useShell } from "../../components/shell";
 import { designAvatar } from "../../lib/designAssets";
 import { go } from "../../lib/nav";
+import { lookData } from "../../lib/quickLook";
 import { followRequests, useFollowRequests } from "../../lib/followRequests";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { MemoryApiRequestError } from "../../lib/api/client";
@@ -466,7 +467,7 @@ export default function ActivityPage() {
               </div>
               <div className="flex min-w-0 flex-1 flex-col gap-1.75">
                 {grouped && <div className="flex items-center">
-                  {row.people.slice(0, 5).map((person, index) => <button key={`${person.name}-${index}`} type="button" aria-label={t`Open ${person.name}`} onClick={(event) => { event.stopPropagation(); go(live && person.id ? personPath(person.id) : "/profile/"); }} className={`relative h-7.5 w-7.5 shrink-0 overflow-hidden rounded-full border-2 border-surface ${index ? "-ml-1.75" : ""}`}><Avatar name={person.name} src={person.src} size={30}/></button>)}
+                  {row.people.slice(0, 5).map((person, index) => <button key={`${person.name}-${index}`} type="button" aria-label={t`Open ${person.name}`} onClick={(event) => { event.stopPropagation(); go(live && person.id ? personPath(person.id) : "/profile/"); }} data-look={live && person.id ? lookData({ kind: "person", id: person.id }) : undefined} className={`relative h-7.5 w-7.5 shrink-0 overflow-hidden rounded-full border-2 border-surface ${index ? "-ml-1.75" : ""}`}><Avatar name={person.name} src={person.src} size={30}/></button>)}
                   {row.people.length > 1 && <button type="button" aria-label={isExpanded ? t`Hide people` : t`Show all ${total} people`} aria-expanded={isExpanded} onClick={(event) => { event.stopPropagation(); setExpanded((current) => isExpanded ? current.filter((id) => id !== row.id) : [...current, row.id]); }} className="ml-1 flex h-11 min-w-11 items-center gap-1 text-ink2"><Icon name={isExpanded ? "arrow-up" : "caret-down"} size={15}/>{total > 5 && !isExpanded && <span className="font-mono text-xs">+{total - 5}</span>}</button>}
                 </div>}
 

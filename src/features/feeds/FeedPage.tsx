@@ -17,6 +17,7 @@ import type { Post } from "../../lib/api/types";
 import { feedMaker, feedReach } from "../../lib/feedText";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
+import { lookData } from "../../lib/quickLook";
 import { usePersonalFeed } from "../../lib/personalFeeds";
 import { takeOver } from "../../lib/quietInsert";
 import { useKept } from "../../lib/useKept";
@@ -179,7 +180,7 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
         {feed && <>
           <p className="mt-1 font-mono text-[10px] text-ink2">{[feed.madeWith === "paper" ? t`Made with Paper` : null, feed.service, feedReach(feed)].filter(Boolean).join(" · ")}</p>
           {feed.description && <p className="mt-3 whitespace-pre-line break-words text-[13px] leading-relaxed">{feed.description}</p>}
-          <button type="button" onClick={() => go(personPath(feed.creator.did))} className="mt-3.5 flex w-full min-w-0 items-center gap-2.5 text-left">
+          <button type="button" onClick={() => go(personPath(feed.creator.did))} data-look={lookData({ kind: "person", id: feed.creator.did })} className="mt-3.5 flex w-full min-w-0 items-center gap-2.5 text-left">
             <Avatar name={feedMaker(feed)} src={feed.creator.avatarUrl ?? undefined} size={36}/>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] text-ink2"><Trans>Created by <span className="font-semibold text-ink">{feedMaker(feed)}</span></Trans></span>

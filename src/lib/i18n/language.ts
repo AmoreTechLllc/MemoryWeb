@@ -5,6 +5,8 @@ export const LANGUAGES = [
   { code: "en", name: "English" },
   { code: "es", name: "Español" },
   { code: "fr", name: "Français" },
+  { code: "pt", name: "Português" },
+  { code: "ja", name: "日本語" },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]["code"];
@@ -16,6 +18,8 @@ const catalogues: Record<Language, () => Promise<{ messages: Messages }>> = {
   en: () => import("../../locales/en.po"),
   es: () => import("../../locales/es.po"),
   fr: () => import("../../locales/fr.po"),
+  pt: () => import("../../locales/pt.po"),
+  ja: () => import("../../locales/ja.po"),
 };
 
 const base = (tag: string) => tag.toLowerCase().split("-")[0];

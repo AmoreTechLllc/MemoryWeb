@@ -9,6 +9,7 @@ import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import { go, openPost, openTag } from "../../lib/nav";
+import { lookData } from "../../lib/quickLook";
 import { followAccount, packPath, personPath } from "../../lib/api/accounts";
 import { cardOfTrend, EXPLORE_CATEGORIES, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
 import { markFeedsStale } from "../../lib/api/feed";
@@ -43,7 +44,7 @@ function PersonRow({ person }: { person: ExplorePerson }) {
   };
   return (
     <div className="flex min-h-[58px] items-center gap-3 border-t border-hair px-3.5 py-2 first:border-0">
-      <button type="button" onClick={() => go(personPath(person.id))} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+      <button type="button" onClick={() => go(personPath(person.id))} data-look={lookData({ kind: "person", id: person.id })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <Avatar name={name} src={person.avatarUrl ?? undefined} size={40}/>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-semibold">{name}</span>

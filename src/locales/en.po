@@ -1648,6 +1648,7 @@ msgstr "Chat isn't ready."
 msgid "Chat."
 msgstr "Chat."
 
+#: src/features/feed/ThreadPage.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Check again"
 msgstr "Check again"
@@ -1785,8 +1786,8 @@ msgstr "Clips"
 msgid "Clips feed"
 msgstr "Clips feed"
 
-#: src/components/LinkReaderSheet.tsx
 #: src/components/ProfileLinks.tsx
+#: src/components/QuickSheet.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Close"
@@ -1824,10 +1825,6 @@ msgstr "Close post"
 #: src/features/composer/ComposePage.tsx
 msgid "Close post settings"
 msgstr "Close post settings"
-
-#: src/components/LinkReaderSheet.tsx
-msgid "Close reader"
-msgstr "Close reader"
 
 #: src/features/feed/StoryViewer.tsx
 msgid "Close story"
@@ -1976,6 +1973,7 @@ msgstr "Couldn’t change alerts. Try again."
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Couldn’t follow. Try again."
 msgstr "Couldn’t follow. Try again."
 
@@ -2002,6 +2000,7 @@ msgstr "Couldn’t unblock {first}. Try again."
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Couldn’t unfollow. Try again."
 msgstr "Couldn’t unfollow. Try again."
 
@@ -2696,6 +2695,7 @@ msgid "Follower approval is saved now and switches on in a later update."
 msgstr "Follower approval is saved now and switches on in a later update."
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "followers"
 msgstr "followers"
@@ -2705,6 +2705,7 @@ msgid "Followers"
 msgstr "Followers"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "following"
 msgstr "following"
@@ -3319,6 +3320,10 @@ msgstr "Languages you read"
 msgid "Latest"
 msgstr "Latest"
 
+#: src/features/profile/ProfileLook.tsx
+msgid "Latest posts"
+msgstr "Latest posts"
+
 #. placeholder {0}: entry.latest
 #: src/features/more/MorePages.tsx
 msgid "Latest: {0}"
@@ -3580,11 +3585,13 @@ msgstr "Loading post…"
 
 #: src/features/feed/HomePage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading posts…"
 msgstr "Loading posts…"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Loading profile…"
 msgstr "Loading profile…"
 
@@ -3639,6 +3646,7 @@ msgid "locked"
 msgstr "locked"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Locked account"
 msgstr "Locked account"
 
@@ -3799,8 +3807,8 @@ msgid "Memory couldn't start your session. Please sign in again."
 msgstr "Memory couldn't start your session. Please sign in again."
 
 #: src/features/feed/ThreadPage.tsx
-msgid "Memory is fetching it from its server. Pull down in a moment to check again."
-msgstr "Memory is fetching it from its server. Pull down in a moment to check again."
+msgid "Memory is fetching it from its server. Check again in a moment."
+msgstr "Memory is fetching it from its server. Check again in a moment."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Memory needs your Pod's Chat permission. Open your Pod's Settings, go to Apps, and allow Chat for Memory."
@@ -4228,6 +4236,7 @@ msgstr "No posts this week"
 msgid "No posts yet"
 msgstr "No posts yet"
 
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "No posts yet."
 msgstr "No posts yet."
@@ -4544,6 +4553,10 @@ msgstr "One moment."
 msgid "Only approved followers see {first}’s posts"
 msgstr "Only approved followers see {first}’s posts"
 
+#: src/features/profile/ProfileLook.tsx
+msgid "Only approved followers see their posts."
+msgstr "Only approved followers see their posts."
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Only people on Bluesky can be in a Bluesky group. People on the fediverse get encrypted Chat instead."
 msgstr "Only people on Bluesky can be in a Bluesky group. People on the fediverse get encrypted Chat instead."
@@ -4654,6 +4667,7 @@ msgstr "Open original"
 msgid "Open panel"
 msgstr "Open panel"
 
+#: src/components/QuickLook.tsx
 #: src/features/feed/StoryViewer.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/features/search/SearchPage.tsx
@@ -4666,6 +4680,10 @@ msgstr "Open post"
 #: src/features/profile/ProfilePage.tsx
 msgid "Open post by {0}"
 msgstr "Open post by {0}"
+
+#: src/components/QuickLook.tsx
+msgid "Open profile"
+msgstr "Open profile"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Open Settings"
@@ -4779,6 +4797,10 @@ msgstr "Paper Chat recovery phrase"
 #: src/features/more/MorePages.tsx
 msgid "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
 msgstr "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
+
+#: src/components/LinkReaderSheet.tsx
+msgid "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
+msgstr "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper couldn't reach your Pod, so these are the filters on this device."
@@ -5115,6 +5137,11 @@ msgstr "Popular posts"
 msgid "Post"
 msgstr "Post"
 
+#: src/components/QuickLook.tsx
+msgctxt "A post, as a heading"
+msgid "Post"
+msgstr "Post"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Post anyway"
 msgstr "Post anyway"
@@ -5176,6 +5203,7 @@ msgid "Posting"
 msgstr "Posting"
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "posts"
 msgstr "posts"
@@ -5253,6 +5281,7 @@ msgid "Private note saved"
 msgstr "Private note saved"
 
 #: src/components/Drawer.tsx
+#: src/components/QuickLook.tsx
 #: src/components/TabBar.tsx
 #: src/features/link/LinkPage.tsx
 #: src/features/profile/PersonPage.tsx
@@ -5307,6 +5336,10 @@ msgstr "Public"
 #: src/features/more/NotificationSettings.tsx
 msgid "Push notifications"
 msgstr "Push notifications"
+
+#: src/components/PostMenu.tsx
+msgid "Quick look"
+msgstr "Quick look"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Quiet"
@@ -5613,6 +5646,10 @@ msgstr "Request pending"
 #: src/features/profile/PersonPage.tsx
 msgid "Request sent. {first} approves followers by hand."
 msgstr "Request sent. {first} approves followers by hand."
+
+#: src/features/profile/ProfileLook.tsx
+msgid "Request sent. They approve followers by hand."
+msgstr "Request sent. They approve followers by hand."
 
 #: src/components/LinkAuthors.tsx
 msgid "Request to follow"
@@ -6111,6 +6148,7 @@ msgid "Sign in to read this thread."
 msgstr "Sign in to read this thread."
 
 #: src/features/profile/PersonPage.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Sign in to see this profile."
 msgstr "Sign in to see this profile."
 
@@ -6807,6 +6845,14 @@ msgstr "The translation didn’t arrive. Try again."
 msgid "Their posts and replies are hidden from you. They aren’t told."
 msgstr "Their posts and replies are hidden from you. They aren’t told."
 
+#: src/features/profile/ProfileLook.tsx
+msgid "Their posts couldn’t be loaded."
+msgstr "Their posts couldn’t be loaded."
+
+#: src/features/profile/ProfileLook.tsx
+msgid "Their posts couldn’t be loaded. Try again in a moment."
+msgstr "Their posts couldn’t be loaded. Try again in a moment."
+
 #: src/features/profile/PersonPage.tsx
 msgid "Their replies to other people as well"
 msgstr "Their replies to other people as well"
@@ -6884,6 +6930,10 @@ msgstr "This caption has a spoiler. Open the post to read it."
 #: src/features/clips/LiveClips.tsx
 msgid "This clip has no link to share"
 msgstr "This clip has no link to share"
+
+#: src/components/QuickLook.tsx
+msgid "This couldn’t be shown."
+msgstr "This couldn’t be shown."
 
 #: src/features/more/TranslationSettings.tsx
 msgid "This device"
@@ -7028,6 +7078,10 @@ msgstr "This photo may show"
 msgid "This picture couldn’t be loaded"
 msgstr "This picture couldn’t be loaded"
 
+#: src/components/PostCard.tsx
+msgid "This post couldn’t be shown."
+msgstr "This post couldn’t be shown."
+
 #: src/features/feed/ThreadPage.tsx
 msgid "This post isn't available"
 msgstr "This post isn't available"
@@ -7038,8 +7092,12 @@ msgid "This post matches “{0}”, which you set to hide."
 msgstr "This post matches “{0}”, which you set to hide."
 
 #: src/components/LinkReaderSheet.tsx
-msgid "This preview uses the link details attached to the post. Open the original site to read the full article."
-msgstr "This preview uses the link details attached to the post. Open the original site to read the full article."
+msgid "This preview uses the page’s own title and description. Open the original site to read the full article."
+msgstr "This preview uses the page’s own title and description. Open the original site to read the full article."
+
+#: src/features/profile/ProfileLook.tsx
+msgid "This profile couldn’t be loaded."
+msgstr "This profile couldn’t be loaded."
 
 #: src/features/profile/PersonPage.tsx
 msgid "This profile couldn’t be loaded. Try again in a moment."
@@ -7782,6 +7840,10 @@ msgstr "You approve new followers by hand. Until you accept, they only see your 
 #: src/features/profile/PersonPage.tsx
 msgid "You blocked {first}"
 msgstr "You blocked {first}"
+
+#: src/features/profile/ProfileLook.tsx
+msgid "You blocked this account."
+msgstr "You blocked this account."
 
 #: src/features/composer/CaptionsSheet.tsx
 msgid "You can close this and keep writing."
