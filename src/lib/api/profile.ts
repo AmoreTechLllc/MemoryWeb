@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "./client";
+import { FEEDS_STALE_EVENT } from "./feed";
 import { readApiSession, subscribeToSession } from "./session";
 import type { MemoryApiSession } from "./types";
 
@@ -19,20 +20,48 @@ function requestProfile(session: MemoryApiSession) {
   return request;
 }
 
-export type FollowCounts = { followers: number | null; following: number | null };
+export type ProfileCounts = { posts?: number | null; followers: number | null; following: number | null };
 
-// The actor document only links its followers and following collections; Memory reads their totals on the Pod.
-const countRequests = new Map<string, Promise<FollowCounts>>();
+// The actor document only links its outbox, followers and following collections; Memory reads their totals on the Pod.
+const countRequests = new Map<string, Promise<ProfileCounts>>();
 
-function requestFollowCounts(session: MemoryApiSession) {
+// A post made or deleted, or a follow, changes the counts. Registered before any page's own listener, so every page
+// that reads them again after the same event shares one request.
+if (typeof window !== "undefined") window.addEventListener(FEEDS_STALE_EVENT, () => countRequests.clear());
+
+function requestCounts(session: MemoryApiSession) {
   const cached = countRequests.get(session.token);
   if (cached) return cached;
-  const request = apiRequest<FollowCounts>("profile/counts").catch((error: unknown) => {
-    countRequests.delete(session.token);
+  const request = apiRequest<ProfileCounts>("profile/counts").catch((error: unknown) => {
+    if (countRequests.get(session.token) === request) countRequests.delete(session.token);
     throw error;
   });
   countRequests.set(session.token, request);
   return request;
+}
+
+/** Shows the account's counts now and again whenever they may have changed, until the returned function is called. */
+export function watchProfileCounts(session: MemoryApiSession, show: (counts: ProfileCounts) => void) {
+  let watching = true;
+  const read = () => {
+    const request = requestCounts(session);
+    void request
+      .then((counts) => {
+        // An answer from before the last change never replaces the one after it.
+        if (watching && countRequests.get(session.token) === request) show(counts);
+      })
+      .catch(() => {
+        // The counts stay as they were until the next read.
+      });
+  };
+  read();
+  window.addEventListener("paper:profile-updated", read);
+  window.addEventListener(FEEDS_STALE_EVENT, read);
+  return () => {
+    watching = false;
+    window.removeEventListener("paper:profile-updated", read);
+    window.removeEventListener(FEEDS_STALE_EVENT, read);
+  };
 }
 
 export function invalidateCurrentProfile() {
@@ -107,7 +136,7 @@ export function currentProfileName(profile: ActivityProfile | null, session: Mem
 }
 
 type ProfileLoad = { token: string; profile: ActivityProfile | null; loading: boolean; error: boolean };
-type CountsLoad = { token: string; counts: FollowCounts };
+type CountsLoad = { token: string; counts: ProfileCounts };
 
 export function useCurrentProfile() {
   const [session, setSession] = useState(() => readApiSession());
@@ -138,13 +167,6 @@ export function useCurrentProfile() {
         loading: true,
         error: false,
       }));
-      void requestFollowCounts(session)
-        .then((counts) => {
-          if (active) setCountsLoad({ token, counts });
-        })
-        .catch(() => {
-          // The counts stay as the actor gives them (usually none) until the next load.
-        });
       void requestProfile(session)
         .then((result) => {
           if (active) setLoad({ token, profile: result, loading: false, error: false });
@@ -160,6 +182,11 @@ export function useCurrentProfile() {
       active = false;
       window.removeEventListener("paper:profile-updated", fetchProfile);
     };
+  }, [session]);
+
+  useEffect(() => {
+    if (!session) return;
+    return watchProfileCounts(session, (counts) => setCountsLoad({ token: session.token, counts }));
   }, [session]);
 
   // A load that belongs to an earlier account is never shown for the current one.

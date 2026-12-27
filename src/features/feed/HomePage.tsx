@@ -134,7 +134,7 @@ export default function HomePage() {
   const hero = useRef<HTMLDivElement>(null);
   const heroOnScreen = useOnScreen(hero);
   const [heroPlaying, setHeroPlaying] = useState(false);
-  const { slides, revision: slidesRevision, refresh: refreshSlides } = useHeroSlides(accountId, hero, heroOnScreen || topOnScreen || belowOnScreen, heroOnScreen || heroPlaying);
+  const { slides, revision: slidesRevision, refresh: refreshSlides } = useHeroSlides(accountId, hero, heroOnScreen || topOnScreen || belowOnScreen, heroOnScreen, heroPlaying);
   const refreshAll = useCallback((done?: () => void) => {
     refreshToday();
     refreshSlides();
