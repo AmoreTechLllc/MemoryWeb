@@ -16,8 +16,8 @@ test("names are kept once, and only those an app can open", () => {
 });
 
 test("a page needs its entity, and links only to Wikipedia as such", async () => {
-  answer({ ...ana, photo: { url: "https://commons.wikimedia.org/a.jpg" }, wikipedia: "https://en.wikipedia.org.evil.example/wiki/Ana", stories: [{ url: "https://news.example/a", title: "Ana leaves" }] });
-  expect(await fetchEntity("Q42")).toMatchObject({ about: { id: "Q42", photo: null, wikipedia: null }, stories: [{ coverage: [] }], others: [], account: null });
+  answer({ ...ana, photo: { url: "https://commons.wikimedia.org/a.jpg" }, intro: "Ana is a footballer.", wikipedia: "https://en.wikipedia.org.evil.example/wiki/Ana", stories: [{ url: "https://news.example/a", title: "Ana leaves" }] });
+  expect(await fetchEntity("Q42")).toMatchObject({ about: { id: "Q42", photo: null, intro: null, wikipedia: null }, stories: [{ coverage: [] }], others: [], account: null });
   answer({});
   await expect(fetchEntity("Q42")).rejects.toThrow();
 });
@@ -27,6 +27,9 @@ test("a trend nothing is known about has no cards of its own", async () => {
   expect(shownNews(await fetchTrendNews("tides"))).toBeNull();
   answer({ about: ana, stories: [], others: [] });
   expect(shownNews(await fetchTrendNews("tides"))?.about?.name).toBe("Ana Beltrán");
+  const article = { ...ana, intro: "Ana swims.", wikipedia: "https://en.wikipedia.org/wiki/Ana" };
+  answer({ about: article, stories: [], others: [] });
+  expect(shownNews(await fetchTrendNews("tides"))?.about).toMatchObject({ intro: "Ana swims.", wikipedia: article.wikipedia });
   expect(entityLoads.trend("#Tides").key).toBe(entityLoads.trend("tides").key);
 });
 

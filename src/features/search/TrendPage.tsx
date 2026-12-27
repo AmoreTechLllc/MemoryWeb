@@ -65,7 +65,7 @@ function OpenTrend({ name, tag, words, onAll }: { name: string; tag: string; wor
   const picture = (own?: string | null) => own ?? (pool.length > 0 ? pool[next++ % pool.length] : null);
 
   const about: StoryCard[] = news?.about ? [{
-    key: "about", icon: "info", label: "About", picture: news.about.photo?.url ?? null, face: news.about.kind === "person", size: "large",
+    key: "about", icon: "info", label: "About", picture: news.about.photo?.url ?? null, face: news.about.kind === "person", size: news.about.intro ? "medium" : "large",
     body: <EntityFacts about={news.about} heading={2}/>,
     source: { title: news.about.name, detail: news.about.wikipedia ? "Wikidata and Wikipedia" : "Wikidata", picture: news.about.picture },
     share: news.about.wikipedia ?? undefined,

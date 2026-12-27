@@ -50,9 +50,11 @@ export function EntityFacts({ about, heading }: { about: EntityOverview; heading
   return (
     <>
       <span role="heading" aria-level={heading} className="block break-words font-serif text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] text-pretty">{about.name}</span>
-      {about.description && <p className="mt-2 text-[16px] leading-[1.45]">{about.description}</p>}
+      {about.description && <p className={`mt-2 leading-[1.45] ${about.intro ? "text-[14px] text-ink2" : "text-[16px]"}`}>{about.description}</p>}
+      {about.intro && <p lang={about.wikipedia?.slice("https://".length).split(".")[0]} className="mt-2.5 text-[16px] leading-[1.45] text-pretty">{about.intro}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         {about.wikipedia && <a href={about.wikipedia} target="_blank" rel="noopener noreferrer" className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-rule bg-surface px-3.5 text-[13.5px] font-semibold text-ink">More on Wikipedia<Icon name="arrow-up-right" size={12}/></a>}
+        {about.intro && <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer" className="flex min-h-[38px] items-center text-[12px] text-ink2 underline underline-offset-2">Text from Wikipedia, CC BY-SA</a>}
         {about.photo && <a href={about.photo.page} target="_blank" rel="noopener noreferrer" className="flex min-h-[38px] items-center text-[12px] text-ink2 underline underline-offset-2">Photo credit</a>}
       </div>
     </>

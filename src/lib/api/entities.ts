@@ -13,6 +13,8 @@ export type EntityName = { id: string; name: string; description: string | null;
 export type EntityOverview = EntityName & {
   /** A large picture, and its page on Wikimedia Commons with its author and licence. */
   photo: { url: string; page: string } | null;
+  /** The first paragraph of the article at `wikipedia`, as written there (CC BY-SA 4.0), so never without that link. */
+  intro: string | null;
   wikipedia: string | null;
 };
 export type EntityStory = Coverage & { coverage: Coverage[] };
@@ -41,11 +43,13 @@ export function namesFrom(value: unknown): EntityName[] {
 function overviewOf(value: unknown): EntityOverview | null {
   const name = nameOf(value);
   if (!name) return null;
-  const { photo, wikipedia } = value as { photo?: Raw | null; wikipedia?: unknown };
+  const { photo, intro, wikipedia } = value as { photo?: Raw | null; intro?: unknown; wikipedia?: unknown };
+  const article = isHttpUrl(wikipedia) && /^https:\/\/[a-z]+\.wikipedia\.org\//.test(wikipedia) ? wikipedia : null;
   return {
     ...name,
     photo: isHttpUrl(photo?.url) && isHttpUrl(photo?.page) ? { url: photo.url, page: photo.page } : null,
-    wikipedia: isHttpUrl(wikipedia) && /^https:\/\/[a-z]+\.wikipedia\.org\//.test(wikipedia) ? wikipedia : null,
+    intro: article && text(intro),
+    wikipedia: article,
   };
 }
 
@@ -83,13 +87,15 @@ const FILTERED_AS = "Discover";
 const allowed = (item: { text: string; linkCard?: { url: string; domain: string; title: string; description?: string } }) => !matchedKeywordFilter(item, FILTERED_AS);
 /** Names have no post around them to put behind a warning, so any of the reader's filters leaves them out. */
 export const shownNames = <T extends EntityName>(names: T[]): T[] => names.filter(({ name, description }) => allowed({ text: `${name} ${description ?? ""}` }));
+/** A paragraph with a word the reader filters out is left out; the rest of the overview stays. */
+export const withAllowedIntro = (about: EntityOverview): EntityOverview => (about.intro && !allowed({ text: about.intro }) ? { ...about, intro: null } : about);
 export const shownStories = (stories: EntityStory[]): EntityStory[] =>
   stories.filter(({ url, title, description }) => allowed({ text: "", linkCard: { url, domain: siteOf(url), title, description: description ?? undefined } }));
 
 /** What is known about a trend, without what the reader filters out; null when that is nothing. */
 export function shownNews(news: TrendNews | null): TrendNews | null {
   if (!news) return null;
-  const [about = null] = shownNames(news.about ? [news.about] : []);
+  const [about = null] = shownNames(news.about ? [withAllowedIntro(news.about)] : []);
   const stories = shownStories(news.stories);
   return about || stories.length ? { about, stories, others: shownNames(news.others) } : null;
 }

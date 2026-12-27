@@ -6,7 +6,7 @@ import Screen from "../../components/Screen";
 import TagPosts from "../../components/TagPosts";
 import Icon from "../../components/ui/Icon";
 import Note from "../../components/ui/Note";
-import { entityLoads, isEntityId, shownNames, shownStories } from "../../lib/api/entities";
+import { entityLoads, isEntityId, shownNames, shownStories, withAllowedIntro } from "../../lib/api/entities";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
 import { asTag } from "../../lib/hashtags";
@@ -20,7 +20,8 @@ function OpenEntity({ id }: { id: string }) {
   useKeywordFiltersVersion();
   const found = useKept(entityLoads.entity(id));
   if (!found.value) return <Note onRetry={found.error ? found.retry : undefined}>{found.error ?? "Loading…"}</Note>;
-  const { about, account } = found.value;
+  const { account } = found.value;
+  const about = withAllowedIntro(found.value.about);
   const stories = shownStories(found.value.stories);
   const others = shownNames(found.value.others);
   const tag = asTag(about.name);
