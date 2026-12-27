@@ -29,8 +29,8 @@ function isOwn(post: Post): boolean {
 const ROW = "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip";
 const DANGER = "text-[#c8412a]";
 
-/** The ⋯ button of a post and its menu: share, copy link, mute the author, or edit and delete the person's own post. */
-export default function PostMenu({ post, size, className, quickLook = false, onDeleted }: { post: Post; size: number; className: string; quickLook?: boolean; onDeleted?: () => void }) {
+/** The ⋯ button of a post and its menu: with `repost` (for a reply, which has no button for it) repost and quote, then share, copy link, mute the author, or edit and delete the person's own post. */
+export default function PostMenu({ post, size, className, quickLook = false, onDeleted, repost }: { post: Post; size: number; className: string; quickLook?: boolean; onDeleted?: () => void; repost?: { reposted: boolean; onRepost: () => void; onQuote: () => void } }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -145,6 +145,18 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
               </>
             ) : (
               <>
+                {repost && (
+                  <>
+                    <button type="button" role="menuitem" onClick={() => { close(); repost.onRepost(); }} className={ROW}>
+                      <Icon name="repeat" size={17} />
+                      {repost.reposted ? t`Undo repost` : t`Repost`}
+                    </button>
+                    <button type="button" role="menuitem" onClick={() => { close(); repost.onQuote(); }} className={ROW}>
+                      <Icon name="quotes" size={17} />
+                      <Trans>Quote</Trans>
+                    </button>
+                  </>
+                )}
                 {/* Also for those who can't hold down or Shift-click. */}
                 {quickLook && (
                   <button type="button" role="menuitem" onClick={() => { close(); openLook(postLook(post)); }} className={ROW}>

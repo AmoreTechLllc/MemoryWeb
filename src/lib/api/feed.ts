@@ -602,7 +602,7 @@ export function toReply(post: Post): Reply {
 
 export type ThreadPage = {
   root: Post | null;
-  /** True when the API asked the origin server for this thread again (a remote post, or one Memory hasn't seen). */
+  /** True when the API may have asked where the posts come from for this thread again: worth another look in a moment. */
   refreshing: boolean;
   replies: Reply[];
   /** Older replies that these answer; they come again with their own page. */
@@ -656,7 +656,8 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   const replyCount = Math.max(count(result?.replyCount), root?.replies ?? 0);
   return {
     root: root ? { ...root, replies: replyCount } : null,
-    refreshing: !rawRoot || (str(rawRoot.source) !== "atproto" && rawRoot.authorId == null),
+    // Of the threads it knows, only one on a post made here that nobody answered has no other place to ask.
+    refreshing: !rawRoot || str(rawRoot.source) === "atproto" || rawRoot.authorId == null || replyCount > 0,
     replies: replies.map(toReply),
     parents: parents.map(toReply),
     replyCount,

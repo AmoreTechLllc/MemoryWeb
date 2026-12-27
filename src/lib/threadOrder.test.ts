@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import type { Post, Reply } from "./api/types";
-import { placeReplies, threadRows } from "./threadOrder";
+import { placeReplies, threadLayout, threadRows } from "./threadOrder";
 
 /** "b<a@3" is b, answering a, written at minute 3. */
 const reply = (said: string): Reply => {
@@ -54,5 +54,39 @@ describe("threadRows", () => {
     expect(shown[3]!.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()).toBe("@gone hm");
     // The reply itself, which filters and the reply's own page read, is as it was.
     expect(list[0]!.html).toContain("dani");
+  });
+});
+
+describe("the author's own thread", () => {
+  /** As reply(), written by the post's author when its id starts with "me". */
+  const mine = (said: string): Reply => {
+    const made = reply(said);
+    return made.id!.startsWith("me") ? { ...made, post: { ...made.post!, author: post.author } } : made;
+  };
+  const list = (said: string) => said.split(" ").filter(Boolean).map(mine);
+  const ids = (replies: Reply[]) => replies.map(({ id }) => id).join(" ");
+
+  it("comes first and in one piece, with the answers to its parts after it", () => {
+    expect(ids(placeReplies(list("a<root@9 b<a@20 me3<me2@4 x<me1@3 me2<me1@2 y<me2@8 me1<root@1"), [], "after", post))).toBe("me1 me2 me3 x y a b");
+    // An answer of theirs to someone else isn't part of it, and a circle ends.
+    expect(ids(placeReplies(list("a<root@9 me5<a@20"), [], "after", post))).toBe("a me5");
+    expect(ids(placeReplies(list("me1<me2@1 me2<me1@2"), [], "after", post)).split(" ").sort()).toEqual(["me1", "me2"]);
+  });
+
+  const layout = (said: string, opened?: Record<string, boolean>) => {
+    const { items, ...rest } = threadLayout(threadRows(placeReplies(list(said), [], "after", post), post), post, opened);
+    const drawn = items.map((item) => item.kind === "reply" ? `${item.row.nested ? ">" : ""}${item.row.reply.id}${item.part ? `:${item.part}` : ""}${item.folded ? "-" : ""}` : `${item.kind}(${item.branch})`);
+    return { drawn: drawn.join(" "), ...rest };
+  };
+
+  it("numbers its parts, and folds a branch with more than three answers", () => {
+    const long = "me1<root@1 me2<me1@2 a<root@3 b<a@4 c<b@5 d<a@6 e<a@7 f<root@2 g<f@3";
+    expect(layout(long)).toEqual({ drawn: "me1:2 me2:3 a fold(a) >b- >c- >d- >e- f >g join(f)", parts: 3, folds: ["a"] });
+    expect(layout(long, { a: true }).drawn).toBe("me1:2 me2:3 a fold(a) >b >c >d >e join(a) f >g join(f)");
+  });
+
+  it("joins the last part's branch with answers to any part", () => {
+    expect(layout("me1<root@1 me2<me1@2 x<me1@3")).toEqual({ drawn: "me1:2 me2:3 >x join(me2)", parts: 3, folds: [] });
+    expect(layout("")).toEqual({ drawn: "", parts: 0, folds: [] });
   });
 });

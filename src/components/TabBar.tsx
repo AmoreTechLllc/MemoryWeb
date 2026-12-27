@@ -56,10 +56,10 @@ export default function TabBar({
   const keepClipsPlaying = useSettingEnabled("clip-pip", true);
   const accountName = session ? currentProfileName(profile, session) : "Damon Outlaw";
   const accountAvatar = session ? actorImageUrl(profile?.icon) : profileAvatar;
-  // Settings and the composer use the bottom of the screen themselves, in whichever tab they were opened.
+  // Settings, the composer and a conversation use the bottom of the screen themselves, in whichever tab they were opened.
   const [path, setPath] = useState("");
   const composing = path.startsWith("/compose/");
-  const routeHides = path.startsWith("/settings/") || composing;
+  const routeHides = path.startsWith("/settings/") || path.startsWith("/thread/") || path.startsWith("/post/") || composing;
 
   useEffect(() => {
     const syncRoute = () => {
