@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { blursAuthor } from "../lib/moderationView";
 import { openPost } from "../lib/nav";
+import { lookData, postLook } from "../lib/quickLook";
 import { coversPost, useKeywordFilter } from "../lib/useKeywordFilter";
 import { wordsOf } from "../lib/replyContext";
 import ReplyTo from "./ReplyTo";
@@ -35,6 +36,7 @@ function QuoteCard({ post, context, className }: { post: Post; context: string; 
   const covered = warnings.covered || filterCovers;
   const cwOnCover = Boolean(post.cw) && warnings.kind !== null;
   const words = wordsOf(post);
+  const look = lookData(postLook(post));
   const type = "mt-2 line-clamp-6 font-serif text-[15px] leading-[1.42] tracking-[-0.005em] text-ink text-pretty";
 
   return (
@@ -45,9 +47,10 @@ function QuoteCard({ post, context, className }: { post: Post; context: string; 
         if ((event.target as HTMLElement).closest("button, a")) return;
         openPost(post);
       }}
+      data-look={look}
       className={`cursor-pointer rounded-[14px] border border-rule bg-surface px-3.5 py-3 text-ink ${className}`}
     >
-      <button type="button" aria-label={`Open the quoted post by ${post.author.name}`} onClick={() => openPost(post)} className="flex w-full min-w-0 items-center gap-2 text-left">
+      <button type="button" aria-label={`Open the quoted post by ${post.author.name}`} onClick={() => openPost(post)} data-look={look} className="flex w-full min-w-0 items-center gap-2 text-left">
         <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[4px]" : ""}`}><Avatar name={post.author.name} src={post.author.avatar} size={22} /></span>
         <span className="min-w-0 shrink truncate text-[12.5px] font-bold">{post.author.name}</span>
         <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-ink2">{post.author.handle === post.author.name ? "" : post.author.handle}</span>

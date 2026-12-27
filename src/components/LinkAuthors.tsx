@@ -6,6 +6,7 @@ import { toggleFollow } from "../lib/api/pageAuthors";
 import { readApiSession } from "../lib/api/session";
 import type { LinkCard, PageAuthor } from "../lib/api/types";
 import { go } from "../lib/nav";
+import { lookData } from "../lib/quickLook";
 import Avatar from "./ui/Avatar";
 import Icon from "./ui/Icon";
 
@@ -35,7 +36,7 @@ export function AuthorRow({ author, second = false, label: part = second ? "Co-a
   };
   return (
     <div className={`flex items-center gap-2.5 px-3 py-2.5 ${second ? "border-t border-hair" : ""}`}>
-      <button type="button" aria-label={`Open ${author.name}'s profile`} onClick={(event) => { event.stopPropagation(); go(readApiSession() ? personPath(author.id) : "/activity/profile/"); }} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+      <button type="button" aria-label={`Open ${author.name}'s profile`} onClick={(event) => { event.stopPropagation(); go(readApiSession() ? personPath(author.id) : "/activity/profile/"); }} data-look={lookData({ kind: "person", id: author.id })} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
         <Avatar name={author.name} src={author.avatar} size={32} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex min-w-0 flex-wrap items-center gap-x-[5px] gap-y-[3px]">
