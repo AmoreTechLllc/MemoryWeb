@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { linkHost, linkIcon, useCheckedLinks, type CheckedLink, type ProfileFact, type ProfileLink } from "../lib/api/profileLinks";
 import { getPlatform } from "../lib/platform";
+import { lookData } from "../lib/quickLook";
 import Icon from "./ui/Icon";
 import PostText from "./PostText";
 
@@ -49,7 +50,7 @@ function LinkChip({ link, check, onExplain }: { link: ProfileLink; check: Checke
   const verified = check?.verified === true;
   return (
     <span className={`flex h-9 max-w-full items-center rounded-full text-[14.5px] font-semibold ${link.support ? "bg-follow text-surface" : "bg-chip text-ink"}`}>
-      <a href={link.url} title={link.url} target="_blank" rel="me noopener noreferrer nofollow ugc" aria-label={`${link.title}, ${linkHost(link.url)}`} className={`flex h-full min-w-0 items-center gap-[7px] rounded-full pl-2 text-inherit no-underline ${verified ? "pr-[7px]" : "pr-[13px]"}`}>
+      <a href={link.url} title={link.url} data-look={lookData({ kind: "link", url: link.url })} target="_blank" rel="me noopener noreferrer nofollow ugc" aria-label={`${link.title}, ${linkHost(link.url)}`} className={`flex h-full min-w-0 items-center gap-[7px] rounded-full pl-2 text-inherit no-underline ${verified ? "pr-[7px]" : "pr-[13px]"}`}>
         <span className="grid h-5 w-5 flex-none place-items-center overflow-hidden rounded-[5px] bg-[#fffefb] text-[#5a564e]">
           {icon ? <img src={icon} alt="" className="h-3.5 w-3.5 object-contain" onError={() => setBroken(true)} /> : <Icon name={link.support ? "hand-heart" : "link"} size={12} />}
         </span>

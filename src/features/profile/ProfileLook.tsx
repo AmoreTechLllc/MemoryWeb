@@ -3,6 +3,7 @@ import FollowButton from "../../components/FollowButton";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import PostText from "../../components/PostText";
+import ProfileLinks from "../../components/ProfileLinks";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Note from "../../components/ui/Note";
@@ -82,8 +83,6 @@ function Profile({ profile, blocked }: { profile: AccountProfile; blocked?: bool
           </div>
           {!profile.isSelf && blocked === false && <FollowButton name={name} state={state} busy={busy} onPress={() => void toggleFollow()} />}
         </div>
-        {state.requested && !state.following && <p className="mt-2 text-[13px] font-semibold text-amber-600">Request sent. They approve followers by hand.</p>}
-        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16px] leading-[1.48] text-ink/90 [overflow-wrap:anywhere]"><PostText text={profile.bio} /></p>}
         {counts.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-x-[22px] gap-y-1">
             {counts.map(([label, count]) => (
@@ -94,6 +93,9 @@ function Profile({ profile, blocked }: { profile: AccountProfile; blocked?: bool
             ))}
           </div>
         )}
+        {state.requested && !state.following && <p className="mt-2 text-[13px] font-semibold text-amber-600">Request sent. They approve followers by hand.</p>}
+        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16px] leading-[1.48] text-ink/90 [overflow-wrap:anywhere]"><PostText text={profile.bio} /></p>}
+        <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
       </section>
       {blocked ? <Said>You blocked this account.</Said>
         : profile.locked && !state.following && !profile.isSelf ? <Said>Only approved followers see their posts.</Said>
