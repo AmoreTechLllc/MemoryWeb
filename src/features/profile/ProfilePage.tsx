@@ -69,7 +69,7 @@ const pinnedStories = [
 export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const openedFromActivity = f7route.url.includes("/activity/profile/");
   const ios = getPlatform() === "ios";
-  const { session, profile: apiProfile, setProfile: setApiProfile, loading: profileLoading, error: profileError, counts: followCounts } = useCurrentProfile();
+  const { session, profile: apiProfile, setProfile: setApiProfile, loading: profileLoading, error: profileError, counts: profileCounts } = useCurrentProfile();
   const liveAccount = Boolean(session);
   const profileHandle = session ? currentProfileHandle(apiProfile, session) : demoProfileHandle;
   const profileAvatar = liveAccount ? actorImageUrl(apiProfile?.icon) : demoProfileAvatar;
@@ -266,9 +266,10 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         <div className="mt-[14px] flex gap-[22px]">
           {(liveAccount
             ? [
-              { value: actorCount(apiProfile?.outbox) ?? 0, label: "posts" },
-              { value: followCounts?.followers ?? actorCount(apiProfile?.followers) ?? 0, label: "followers" },
-              { value: followCounts?.following ?? actorCount(apiProfile?.following) ?? 0, label: "following" },
+              // A dash, not 0, for a number that isn't known (yet).
+              { value: profileCounts?.posts ?? actorCount(apiProfile?.outbox) ?? "–", label: "posts" },
+              { value: profileCounts?.followers ?? actorCount(apiProfile?.followers) ?? "–", label: "followers" },
+              { value: profileCounts?.following ?? actorCount(apiProfile?.following) ?? "–", label: "following" },
             ]
             : [{ value: "148", label: "posts" }, { value: "2,910", label: "followers" }, { value: "312", label: "following" }]
           ).map((item) => <button key={item.label} type="button" className="text-left">
