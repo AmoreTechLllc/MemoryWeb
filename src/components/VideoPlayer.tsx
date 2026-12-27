@@ -3,7 +3,7 @@ import Icon from "./ui/Icon";
 import type { PostVideo } from "../lib/api/types";
 import { useSettingEnabled } from "../lib/settings";
 import { setShownClip } from "../lib/clipPlayback";
-import { offerPlace, playInMiniPlayer, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
+import { miniPlayer, offerPlace, playInMiniPlayer, takeOut, useInMiniPlayer } from "../lib/miniPlayer";
 import { attachVideo, claimPlayback, releasePlayback } from "../lib/videoSource";
 
 const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -58,7 +58,10 @@ export default function VideoPlayer({ video, className = "", contain = false, cl
     setWasAway(away);
     if (away) setStarted(false);
   }
-  useEffect(() => { if (away) stopped.current = true; }, [away]);
+  useEffect(() => {
+    // Asked again here: a page opened by "Back to post" may have taken it over already.
+    if (away && miniPlayer().item?.src === video.src) stopped.current = true;
+  }, [away, video.src]);
 
   const resume = useCallback(({ time, muted: silent }: { time: number; muted: boolean }) => {
     startAt.current = time;

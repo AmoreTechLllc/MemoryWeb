@@ -66,10 +66,24 @@ it("gives the video back to its post's page, where it goes on", () => {
   picture().dispatchEvent(new Event("timeupdate"));
   player.openFromMiniPlayer();
   expect(f7.views.current.router.navigate).toHaveBeenCalledWith("/post/1/");
-  expect(player.miniPlayer().item).toBeNull();
+  // It plays on until the page has its video, however long that takes to open or uncover.
+  expect(player.miniPlayer()).toMatchObject({ item: video, playing: true });
+  picture().currentTime = 33;
+  picture().dispatchEvent(new Event("timeupdate"));
   const resume = vi.fn();
-  player.offerPlace({ src: video.src, clip: false, shown: () => true, resume });
-  expect(resume).toHaveBeenCalledWith({ src: video.src, time: 30, muted: false });
+  player.offerPlace({ src: video.src, clip: false, shown: () => true, resume })();
+  expect(resume).toHaveBeenCalledWith({ src: video.src, time: 33, muted: false });
+  expect(player.miniPlayer().item).toBeNull();
+});
+
+it("leaves alone what was put in while the post opened", () => {
+  player.playInMiniPlayer(video);
+  player.openFromMiniPlayer();
+  player.toggleAudio(episode);
+  const resume = vi.fn();
+  player.offerPlace({ src: video.src, clip: false, shown: () => true, resume })();
+  expect(resume).not.toHaveBeenCalled();
+  expect(player.miniPlayer()).toMatchObject({ item: episode, playing: true });
 });
 
 it("opens the post of a video that was looked up, and goes on playing it", async () => {

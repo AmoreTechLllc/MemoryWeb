@@ -179,16 +179,17 @@ export function takeOut(): Place | null {
 /** A video in a page that can take over from the mini player. */
 type InPage = { src: string; clip: boolean; shown: () => boolean; resume: (place: Place) => void };
 const inPage = new Set<InPage>();
-/** For the page "Back to post" is opening, whose video isn't there yet. */
-let expected: (Place & { until: number }) | null = null;
+/** For the page "Back to post" is opening, whose video isn't there yet: until it is, the mini player plays on. */
+let expected: { src: string; until: number } | null = null;
 const OPENING_MS = 15_000;
 
 export function offerPlace(place: InPage): () => void {
   inPage.add(place);
   if (expected?.src === place.src && !place.clip) {
-    const { until, ...from } = expected;
+    const { until } = expected;
     expected = null;
-    if (Date.now() < until) place.resume(from);
+    const from = state.item?.src === place.src && Date.now() < until ? takeOut() : null;
+    if (from) place.resume(from);
   }
   return () => void inPage.delete(place);
 }
@@ -217,9 +218,9 @@ export function openFromMiniPlayer() {
     const place = already ? [...inPage].find(({ src, clip, shown }) => !clip && src === item.src && shown()) : undefined;
     // On its page with the video out of sight, or under a cover: it stays where it can be seen.
     if (already && !place) return;
-    const from = takeOut();
-    if (from && place) place.resume(from);
-    else if (from) expected = { ...from, until: Date.now() + OPENING_MS };
+    const from = place && takeOut();
+    if (from) place.resume(from);
+    else expected = { src: item.src, until: Date.now() + OPENING_MS };
   }
   if (!already) go(item.page);
 }
