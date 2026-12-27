@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useSyncExternalStore } from "react";
 import { apiRequest, MemoryApiRequestError, RIGHT_MISSING } from "./api/client";
 import { subscribeToSession } from "./api/session";
@@ -37,11 +38,11 @@ if (typeof window !== "undefined") {
 }
 
 const FAILED: Record<Kind, [string, string]> = {
-  like: ["Your like didn’t go through. Try again.", "Your like is still there. Try again."],
-  repost: ["Your repost didn’t go through. Try again.", "Your repost is still there. Try again."],
+  like: [t`Your like didn’t go through. Try again.`, t`Your like is still there. Try again.`],
+  repost: [t`Your repost didn’t go through. Try again.`, t`Your repost is still there. Try again.`],
 };
 
-const NEEDS_OK = "Your Pod needs your OK first.";
+const NEEDS_OK = t`Your Pod needs your OK first.`;
 
 async function send(kind: Kind, uri: string, wanted: boolean) {
   await apiRequest(`at/${kind}s${wanted ? "" : "/remove"}`, {
@@ -74,7 +75,7 @@ export async function toggleEngagement(kind: Kind, post: Post): Promise<void> {
       wish.wanted = wish.confirmed;
       changed();
       const refusal = error instanceof MemoryApiRequestError ? error : null;
-      toast(refusal?.status === 401 ? "Sign in again to do that." : refusal?.code === RIGHT_MISSING ? NEEDS_OK : FAILED[kind][wanted ? 0 : 1]);
+      toast(refusal?.status === 401 ? t`Sign in again to do that.` : refusal?.code === RIGHT_MISSING ? NEEDS_OK : FAILED[kind][wanted ? 0 : 1]);
     }
   });
   wish.running = run;

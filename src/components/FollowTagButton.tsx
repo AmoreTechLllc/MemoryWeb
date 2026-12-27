@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { setHashtagFollowed, useFollowedHashtags } from "../lib/api/followedHashtags";
 import Icon from "./ui/Icon";
 
@@ -12,7 +13,7 @@ export default function FollowTagButton({ tag }: { tag: string }) {
     <button
       type="button"
       aria-pressed={following}
-      aria-label={`Follow #${tag}`}
+      aria-label={t`Follow #${tag}`}
       disabled={!known}
       onClick={() => void setHashtagFollowed(tag, !following)}
       className={`grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full border transition-colors ${known ? "" : "invisible"} ${following ? "border-[#43815f]/30 bg-[#43815f]/10 text-[#43815f] dark:border-[#6cc78c]/40 dark:bg-[#6cc78c]/15 dark:text-[#6cc78c]" : "border-rule bg-surface text-ink"}`}

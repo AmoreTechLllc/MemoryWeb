@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState, type ReactNode } from "react";
 import Icon from "./ui/Icon";
 import MediaScrubber from "./MediaScrubber";
@@ -46,7 +48,7 @@ export default function MediaCover(props: Props) {
     cwSubject: "cwSubject" in item ? item.cwSubject : undefined,
     sensitive: warnings.sensitiveHidden,
     sensitiveReason: item.sensitiveReason,
-    keyword: warnings.keywordHidden ? props.keyword || "Keyword filter" : null,
+    keyword: warnings.keywordHidden ? props.keyword || t`Keyword filter` : null,
   };
   return warnings.labelMedia
     ? <LabeledCover {...props} view={warnings.labelMedia} causes={causes} kind={warnings.kind}/>
@@ -86,9 +88,9 @@ function Cover({ item, warnings, causes, kind, ratio, className, onWhy }: Props 
           {cover.subject && <span className="break-words font-semibold" style={{ color: line }}>{cover.subject}</span>}
           {cover.by && <span className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[12.5px] text-[rgba(255,254,251,.78)]">
             <span className="min-w-0 break-words">{cover.by}</span>
-            <button type="button" onClick={(event) => { event.stopPropagation(); onWhy(); }} className="pointer-events-auto -my-1.5 cursor-pointer border-0 bg-transparent px-0 py-1.5 font-semibold text-[#fffefb] underline underline-offset-2">Why?</button>
+            <button type="button" onClick={(event) => { event.stopPropagation(); onWhy(); }} className="pointer-events-auto -my-1.5 cursor-pointer border-0 bg-transparent px-0 py-1.5 font-semibold text-[#fffefb] underline underline-offset-2"><Trans>Why?</Trans></button>
           </span>}
-          {cover.adultLocked ? <AdultContentWebNote tone="veil" className="pointer-events-auto mt-1 !text-[12.5px]"/> : cover.locked && <span className="mt-1 text-[12.5px] text-[rgba(255,254,251,.78)]">This can’t be opened here.</span>}
+          {cover.adultLocked ? <AdultContentWebNote tone="veil" className="pointer-events-auto mt-1 !text-[12.5px]"/> : cover.locked && <span className="mt-1 text-[12.5px] text-[rgba(255,254,251,.78)]"><Trans>This can’t be opened here.</Trans></span>}
         </span>
       </div>
     </div>
@@ -105,7 +107,7 @@ export function CoveredText({ text, onReveal, className }: { text: string; onRev
 
 /** The round "Hide again" button on opened media, top right (design: awHideStyle). */
 export function CoverAgain({ onClick }: { onClick: () => void }) {
-  return <button type="button" aria-label="Hide again" onClick={(event) => { event.stopPropagation(); onClick(); }} className="absolute right-[10px] top-[10px] z-[4] flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[.24] bg-[rgba(12,11,9,.5)] p-0 text-[#fffefb] after:absolute after:-inset-1.5">
+  return <button type="button" aria-label={t`Hide again`} onClick={(event) => { event.stopPropagation(); onClick(); }} className="absolute right-[10px] top-[10px] z-[4] flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/[.24] bg-[rgba(12,11,9,.5)] p-0 text-[#fffefb] after:absolute after:-inset-1.5">
     <Icon name="eye-slash" size={15}/>
   </button>;
 }
@@ -115,10 +117,10 @@ export function AudioAttachment({ audio, from, className = "" }: { audio: NonNul
   const player = useMiniPlayer();
   const here = player.item?.src === audio.src;
   const playing = here && player.playing;
-  const title = audio.alt || "Audio";
+  const title = audio.alt || t`Audio`;
   return <div onClick={(event) => event.stopPropagation()} className={`rounded-[14px] border border-rule bg-surface p-3.5 ${className}`}>
     <div className="flex items-center gap-3">
-      <button type="button" aria-label={`${playing ? "Pause" : "Play"}: ${title}`} onClick={() => toggleAudio({ kind: "audio", src: audio.src, title, by: from?.name, image: from?.avatar, page: from?.page })} className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent text-[#fffefb] active:opacity-80"><Icon name={playing ? "pause" : "play"} size={19} filled/></button>
+      <button type="button" aria-label={playing ? t`Pause: ${title}` : t`Play: ${title}`} onClick={() => toggleAudio({ kind: "audio", src: audio.src, title, by: from?.name, image: from?.avatar, page: from?.page })} className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent text-[#fffefb] active:opacity-80"><Icon name={playing ? "pause" : "play"} size={19} filled/></button>
       <div className="min-w-0 flex-1">
         <span className="line-clamp-3 break-words text-[13.5px] leading-[1.4]">{title}</span>
         {here && <div className="mt-0.5 flex items-center gap-2.5"><MediaScrubber className="min-w-0 flex-1 [--line-at:center]"/><span className="flex-none font-mono text-[11px] tabular-nums text-ink2">{clock(player.time)}{player.duration > 0 && ` / ${clock(player.duration)}`}</span></div>}
@@ -144,8 +146,8 @@ function Transcript({ captions }: { captions: MediaCaptions[] }) {
     }).catch(() => setState((now) => (now === "loading" ? "failed" : now)));
   };
   return <div className="mt-2.5">
-    <button type="button" aria-expanded={state === "open"} onClick={toggle} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink2"><Icon name="closed-captioning" size={16}/>{state === "open" ? "Hide transcript" : state === "loading" ? "Opening transcript…" : "Transcript"}</button>
-    {state === "failed" && <p role="status" className="mt-1.5 text-[13px] text-ink2">The transcript couldn’t be opened. Try again.</p>}
-    {state === "open" && <p lang={chosen.language} dir="auto" className="mt-1.5 max-h-[40dvh] overflow-y-auto text-[14px] leading-[1.5]">{words || "Nothing is said in it."}</p>}
+    <button type="button" aria-expanded={state === "open"} onClick={toggle} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink2"><Icon name="closed-captioning" size={16}/>{state === "open" ? t`Hide transcript` : state === "loading" ? t`Opening transcript…` : t`Transcript`}</button>
+    {state === "failed" && <p role="status" className="mt-1.5 text-[13px] text-ink2"><Trans>The transcript couldn’t be opened. Try again.</Trans></p>}
+    {state === "open" && <p lang={chosen.language} dir="auto" className="mt-1.5 max-h-[40dvh] overflow-y-auto text-[14px] leading-[1.5]">{words || t`Nothing is said in it.`}</p>}
   </div>;
 }

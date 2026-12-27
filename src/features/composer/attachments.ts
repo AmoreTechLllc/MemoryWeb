@@ -1,4 +1,5 @@
 /** What the media button takes: the same types and sizes as Memory's media/uploads. */
+import { t } from "@lingui/core/macro";
 export type AttachmentKind = "picture" | "video" | "audio";
 
 const MB = 1024 * 1024;
@@ -39,9 +40,9 @@ export function attachmentKind(file: { name: string; type: string }): Attachment
 /** Why a file can't be added, or null when it can. */
 export function attachmentProblem(file: { name: string; type: string; size: number }): string | null {
   const kind = attachmentKind(file);
-  if (!kind) return "That kind of file can’t be added. Choose a picture, a video or audio";
+  if (!kind) return t`That kind of file can’t be added. Choose a picture, a video or audio`;
   if (file.size > MAX_MB[kind] * MB) {
-    return `${kind === "picture" ? "Pictures" : kind === "video" ? "Videos" : "Audio files"} can be up to ${MAX_MB[kind]} MB`;
+    return kind === "picture" ? t`Pictures can be up to ${MAX_MB[kind]} MB` : kind === "video" ? t`Videos can be up to ${MAX_MB[kind]} MB` : t`Audio files can be up to ${MAX_MB[kind]} MB`;
   }
   return null;
 }
@@ -54,7 +55,7 @@ export function takeFiles<T extends { name: string; type: string; size: number }
   for (const file of files) {
     const kind = attachmentKind(file);
     const refusal = attachmentProblem(file)
-      ?? (kinds.length >= ATTACHMENT_LIMIT ? `A post can carry up to ${ATTACHMENT_LIMIT} files` : null);
+      ?? (kinds.length >= ATTACHMENT_LIMIT ? t`A post can carry up to ${ATTACHMENT_LIMIT} files` : null);
     if (refusal || !kind) {
       problem ??= refusal;
       continue;
@@ -72,7 +73,7 @@ export const isGif = (file: { name: string; type: string }) => file.type === "im
 export function blueskyLeavesOut(files: Array<{ kind: AttachmentKind; gif?: boolean }>): string | null {
   const videos = files.filter((file) => file.kind === "video").length;
   const gifs = files.filter((file) => file.gif).length;
-  if (videos > 0 && files.length > 1) return videos > 1 ? "Bluesky shows only the first video" : "Bluesky shows only the video";
-  if (gifs > 0 && files.length > 1) return gifs > 1 ? "Bluesky shows only the first GIF" : "Bluesky shows only the GIF";
-  return files.some((file) => file.kind === "audio") ? "Bluesky leaves out audio" : null;
+  if (videos > 0 && files.length > 1) return videos > 1 ? t`Bluesky shows only the first video` : t`Bluesky shows only the video`;
+  if (gifs > 0 && files.length > 1) return gifs > 1 ? t`Bluesky shows only the first GIF` : t`Bluesky shows only the GIF`;
+  return files.some((file) => file.kind === "audio") ? t`Bluesky leaves out audio` : null;
 }

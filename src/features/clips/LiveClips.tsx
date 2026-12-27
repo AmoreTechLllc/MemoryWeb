@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
@@ -20,6 +22,7 @@ import { usePostWarnings } from "../../lib/usePostWarnings";
 import ReplyTo from "../../components/ReplyTo";
 import { wordsOf } from "../../lib/replyContext";
 import { useClipFeed } from "./useClipFeed";
+import { compact } from "../../lib/i18n/format";
 
 const FEEDS = LIVE_FEED_TABS.filter((tab) => !tab.comingSoon);
 /** The next videos are looked for this many before the last one. */
@@ -107,12 +110,12 @@ export default function LiveClips({ accountId }: { accountId: number }) {
         <Clip key={clip.id} post={clip} context={contextOf(feedId)} muted={muted} onMuted={setMuted} ios={ios} onNotice={toast} />
       ) : (
         <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-10 text-center text-[14.5px] leading-[1.45] text-white/80">
-          {status === "loading" ? "Looking for videos…" : status === "error" ? <>
+          {status === "loading" ? t`Looking for videos…` : status === "error" ? <>
             <span>{error}</span>
-            <button type="button" onClick={again} className="rounded-full border border-white/30 px-4 py-2 text-[13px] font-semibold text-white">Try again</button>
+            <button type="button" onClick={again} className="rounded-full border border-white/30 px-4 py-2 text-[13px] font-semibold text-white"><Trans>Try again</Trans></button>
           </> : <>
-            <span>No videos in the latest posts of {tab.label}.</span>
-            {hasMore && <button type="button" onClick={more} className="rounded-full border border-white/30 px-4 py-2 text-[13px] font-semibold text-white">Look further back</button>}
+            <span><Trans>No videos in the latest posts of {tab.label}.</Trans></span>
+            {hasMore && <button type="button" onClick={more} className="rounded-full border border-white/30 px-4 py-2 text-[13px] font-semibold text-white"><Trans>Look further back</Trans></button>}
           </>}
         </div>
       )}
@@ -122,15 +125,15 @@ export default function LiveClips({ accountId }: { accountId: number }) {
           <div className={`flex items-center gap-[3px] rounded-full p-1 ${PILL}`}>
             {FEEDS.slice(0, 2).map((feed) => <button type="button" key={feed.id} aria-pressed={feedId === feed.id} onClick={() => choose(feed.id)} className={`rounded-full px-[15px] py-2 text-[14px] font-bold ${feedId === feed.id ? "bg-[#26241f] text-white" : "text-white/75"}`}>{feed.label}</button>)}
           </div>
-          <button type="button" onClick={() => setPicking((open) => !open)} aria-label="Choose clips feed" aria-expanded={picking} className={`-mt-px flex h-[22px] w-[46px] items-center justify-center rounded-b-[13px] border-t-0 text-white/80 ${PILL}`}><Icon name="caret-down" size={14}/></button>
+          <button type="button" onClick={() => setPicking((open) => !open)} aria-label={t`Choose clips feed`} aria-expanded={picking} className={`-mt-px flex h-[22px] w-[46px] items-center justify-center rounded-b-[13px] border-t-0 text-white/80 ${PILL}`}><Icon name="caret-down" size={14}/></button>
         </div>
-        <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? "Unmute" : "Mute"} className={`absolute right-0 grid h-[34px] w-[34px] place-items-center rounded-full ${PILL}`}><Icon name={muted ? "speaker-slash" : "speaker-high"} size={16}/></button>
+        <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? t`Unmute` : t`Mute`} className={`absolute right-0 grid h-[34px] w-[34px] place-items-center rounded-full ${PILL}`}><Icon name={muted ? "speaker-slash" : "speaker-high"} size={16}/></button>
       </div>
 
       {picking && <>
-        <button type="button" aria-label="Close feed picker" onClick={() => setPicking(false)} className="absolute inset-0 z-[5] bg-black/55"/>
+        <button type="button" aria-label={t`Close feed picker`} onClick={() => setPicking(false)} className="absolute inset-0 z-[5] bg-black/55"/>
         <section className="absolute left-[14px] right-[14px] z-[6] flex flex-col rounded-[20px] border border-white/15 bg-[rgba(24,23,20,.94)] px-[14px] pb-2 pt-[13px] shadow-xl backdrop-blur-xl" style={{ top: ios ? 106 : 90 }}>
-          <span className="px-1 pb-2 font-mono text-[11px] text-white/55">Videos from</span>
+          <span className="px-1 pb-2 font-mono text-[11px] text-white/55"><Trans>Videos from</Trans></span>
           {FEEDS.map((feed) => <button key={feed.id} type="button" aria-pressed={feedId === feed.id} onClick={() => choose(feed.id)} className="flex items-center gap-3 border-b border-white/10 px-1 py-3 text-left last:border-0"><span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold">{feed.label}</span><span className="mt-0.5 block text-[12px] text-white/60">{feed.description}</span></span>{feedId === feed.id && <Icon name="check" size={16}/>}</button>)}
         </section>
       </>}
@@ -140,7 +143,6 @@ export default function LiveClips({ accountId }: { accountId: number }) {
 }
 
 const ACTION = "flex flex-col items-center gap-[3px] text-[11px] font-bold drop-shadow";
-const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
 function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; context: string; muted: boolean; onMuted: (muted: boolean) => void; ios: boolean; onNotice: (message: string) => void }) {
   const filter = useKeywordFilter(post, context);
@@ -155,21 +157,21 @@ function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; co
   const open = !covered && !filterCovers && !coverOn;
   const words = !covered && !filterCovers && !cwHidden;
   // A caption with inline spoilers is read in the thread, where each opens on its own.
-  const caption = spoilerRuns(post.text) ? "This caption has a spoiler. Open the post to read it." : wordsOf(post).text;
+  const caption = spoilerRuns(post.text) ? t`This caption has a spoiler. Open the post to read it.` : wordsOf(post).text;
   const video = post.video!;
   const wide = Boolean(video.width && video.height && video.width > video.height);
 
   const share = async () => {
     const address = shareAddress(post);
-    if (!address) return onNotice("This clip has no link to share");
+    if (!address) return onNotice(t`This clip has no link to share`);
     try {
       if (navigator.share) await navigator.share({ url: address });
       else {
         await navigator.clipboard.writeText(address);
-        onNotice("Clip link copied");
+        onNotice(t`Clip link copied`);
       }
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) onNotice("The link couldn’t be shared");
+      if (!(error instanceof DOMException && error.name === "AbortError")) onNotice(t`The link couldn’t be shared`);
     }
   };
 
@@ -186,20 +188,20 @@ function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; co
     {open && <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/50 via-transparent via-[26%] to-black/80" />}
 
     <div className="absolute z-[2] flex flex-col items-center gap-[15px]" style={{ right: 11, bottom: ios ? 98 : 96 }}>
-      {open && warnings.canCover && <button type="button" aria-label="Hide again" onClick={warnings.cover} className={ACTION}><Icon name="eye-slash" size={26}/></button>}
-      <button type="button" aria-label="Like clip" aria-pressed={liked} onClick={toggleLike} className={ACTION}><Icon name="hand-heart" size={26} filled={liked} className={liked ? "text-[#e2503f]" : ""}/><span>{compact.format(likes)}</span></button>
-      <button type="button" aria-label="Reply" onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)} className={ACTION}><Icon name="chat-teardrop-text" size={26}/><span>{compact.format(post.replies)}</span></button>
-      <button type="button" aria-label={reposted ? "Undo repost" : "Repost"} aria-pressed={reposted} onClick={toggleRepost} className={ACTION}><Icon name="repeat" size={26} filled={reposted}/><span>{compact.format(reposts)}</span></button>
-      <button type="button" aria-label="Share" onClick={() => void share()} className={ACTION}><Icon name="paper-plane-right" size={26}/></button>
-      <button type="button" aria-label={saved ? "Remove saved clip" : "Save clip"} aria-pressed={saved} onClick={toggleSaved} className={ACTION}><Icon name="bookmark-simple" size={26} filled={saved}/></button>
+      {open && warnings.canCover && <button type="button" aria-label={t`Hide again`} onClick={warnings.cover} className={ACTION}><Icon name="eye-slash" size={26}/></button>}
+      <button type="button" aria-label={t`Like clip`} aria-pressed={liked} onClick={toggleLike} className={ACTION}><Icon name="hand-heart" size={26} filled={liked} className={liked ? "text-[#e2503f]" : ""}/><span>{compact.format(likes)}</span></button>
+      <button type="button" aria-label={t`Reply`} onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)} className={ACTION}><Icon name="chat-teardrop-text" size={26}/><span>{compact.format(post.replies)}</span></button>
+      <button type="button" aria-label={reposted ? t`Undo repost` : t`Repost`} aria-pressed={reposted} onClick={toggleRepost} className={ACTION}><Icon name="repeat" size={26} filled={reposted}/><span>{compact.format(reposts)}</span></button>
+      <button type="button" aria-label={t`Share`} onClick={() => void share()} className={ACTION}><Icon name="paper-plane-right" size={26}/></button>
+      <button type="button" aria-label={saved ? t`Remove saved clip` : t`Save clip`} aria-pressed={saved} onClick={toggleSaved} className={ACTION}><Icon name="bookmark-simple" size={26} filled={saved}/></button>
     </div>
 
     <div className="absolute z-[2] flex flex-col gap-[7px]" style={{ left: 16, right: 68, bottom: ios ? 84 : 82 }}>
-      <button type="button" aria-label={`Open post by ${post.author.name}`} onClick={() => openPost(post)} className="flex min-w-0 items-center gap-[9px] text-left">
+      <button type="button" aria-label={t`Open post by ${post.author.name}`} onClick={() => openPost(post)} className="flex min-w-0 items-center gap-[9px] text-left">
         <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}><Avatar name={post.author.name} src={post.author.avatar} size={34}/></span>
         <span className="min-w-0 flex-1"><span className="flex items-baseline gap-[7px]"><span className="truncate text-[15px] font-bold tracking-tight drop-shadow">{post.author.name}</span><span className="shrink-0 text-[13px] text-white/70">{post.when}</span></span><span className="block truncate text-[12px] text-white/75">{post.author.handle}</span></span>
       </button>
-      {words && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another post" tone="text-white/80 drop-shadow" />}
+      {words && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" tone="text-white/80 drop-shadow" />}
       {words && caption && <button type="button" onClick={() => openPost(post)} className="line-clamp-2 text-left text-[13.5px] leading-[1.45] text-white/95 drop-shadow">{caption}</button>}
     </div>
     {whyOpen && <LabelWhySheet reasons={view.labels} labels={post.labels} unavailable={view.labelsUnavailable} onClose={() => setWhyOpen(false)} />}

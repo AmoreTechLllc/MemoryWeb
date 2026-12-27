@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchFeedPage, type LiveFeedTab } from "../../lib/api/feed";
@@ -20,10 +21,10 @@ const LOADING: LiveFeedState = { status: "loading", posts: [], cursor: null, loa
 
 export function feedErrorText(error: unknown) {
   if (error instanceof MemoryApiRequestError) {
-    if (error.status === 429) return "Too many requests in a short time. Try again in a minute.";
-    if (error.status >= 500) return "The Memory API couldn't load posts just now.";
+    if (error.status === 429) return t`Too many requests in a short time. Try again in a minute.`;
+    if (error.status >= 500) return t`The Memory API couldn't load posts just now.`;
   }
-  return error instanceof Error && error.message ? error.message : "Something went wrong.";
+  return error instanceof Error && error.message ? error.message : t`Something went wrong.`;
 }
 
 function isSignedOut(error: unknown) {

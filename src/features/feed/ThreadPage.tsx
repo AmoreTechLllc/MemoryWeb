@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { Router } from "framework7/types";
 import ActionButton from "../../components/ui/ActionButton";
@@ -121,7 +123,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
           </div>
           <span className="font-mono text-[11px] text-ink2">{post.when}</span>
         </div>
-        {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another post" className="mt-2" />}
+        {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="mt-2" />}
 
         {covered && labelView.cover && <LabelCover view={labelView.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />}
         {!covered && (labelView.cover ? [labelView.cover.reason, ...labelView.chips] : labelView.chips).map((reason) => (
@@ -134,7 +136,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
             <div className="min-w-0">
               <div className="mb-1 inline-flex items-center gap-1 rounded-full border border-[#d7a77e] bg-[#fbf2e9] px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-wider text-[#a65a2b] dark:border-[#795334] dark:bg-[#30241b] dark:text-[#e4ae7e]">
                 <Icon name="warning" size={11} />
-                {post.cwKind === "spoiler" ? "Spoiler" : "Content warning"}
+                {post.cwKind === "spoiler" ? t`Spoiler` : t`Content warning`}
                 {post.cwSubject ? ` · ${post.cwSubject}` : ""}
               </div>
               <p className="text-sm font-medium">{post.cw}</p>
@@ -143,7 +145,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
               onClick={warnings.toggleCw}
               className="mt-2 inline-flex rounded-lg border border-rule bg-surface px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink"
             >
-              {cwHidden ? "Show more" : "Show less"}
+              {cwHidden ? t`Show more` : t`Show less`}
             </button>}
           </div>
         )}
@@ -158,6 +160,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
             ) : words.html ? (
               // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
               <SpoilerBody
+                lang={post.live?.language}
                 text={words.text}
                 html={words.html}
                 inset="mx-0"
@@ -165,6 +168,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
               />
             ) : (
               <SpoilerBody
+                lang={post.live?.language}
                 text={words.text}
                 links={words.textLinks}
                 inset="mx-0"
@@ -223,7 +227,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
 
             {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post) }} className="mt-4" />)}
 
-            {post.audioEmbed && !coverOn && <div className={`mt-4 overflow-hidden rounded-2xl ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}><div className="flex items-center gap-3 p-3.5"><span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-accent/20"><Icon name="music-note" size={25}/></span><span className="min-w-0 flex-1"><span className="font-mono text-[10px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? "Spotify · Preview" : "Audio"}</span><span className="mt-1 block truncate font-serif text-[19px] font-semibold">{post.audioEmbed.title}</span><span className="block truncate text-[13px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</span><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></span><button type="button" aria-label={audioPlaying ? "Pause audio preview" : "Play audio preview"} onClick={() => setAudioPlaying((value) => !value)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-bg"><Icon name={audioPlaying ? "pause" : "play"} size={20} filled/></button></div><div className="mx-4 mb-3 h-1 rounded-full bg-rule"><span className={`block h-full rounded-full bg-accent ${audioPlaying ? "w-1/3" : "w-0"}`}/></div></div>}
+            {post.audioEmbed && !coverOn && <div className={`mt-4 overflow-hidden rounded-2xl ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}><div className="flex items-center gap-3 p-3.5"><span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-accent/20"><Icon name="music-note" size={25}/></span><span className="min-w-0 flex-1"><span className="font-mono text-[10px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? t`Spotify · Preview` : t`Audio`}</span><span className="mt-1 block truncate font-serif text-[19px] font-semibold">{post.audioEmbed.title}</span><span className="block truncate text-[13px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</span><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></span><button type="button" aria-label={audioPlaying ? t`Pause audio preview` : t`Play audio preview`} onClick={() => setAudioPlaying((value) => !value)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-bg"><Icon name={audioPlaying ? "pause" : "play"} size={20} filled/></button></div><div className="mx-4 mb-3 h-1 rounded-full bg-rule"><span className={`block h-full rounded-full bg-accent ${audioPlaying ? "w-1/3" : "w-0"}`}/></div></div>}
 
             {/* Alt text, written out: every picture's, and the video's */}
             {!coverOn && <AltList images={videoAlone ? undefined : post.live ? post.images : post.images?.map((image, index) => ({ ...image, alt: image.alt ?? (index === 0 ? post.alt : undefined) }))} video={post.video} slides={post.slides} />}
@@ -254,24 +258,24 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
           </>
         )}
 
-        {labelOpen && <HideAgain inset="mx-0" label="Hide post again" onClick={warnings.closeLabel} />}
+        {labelOpen && <HideAgain inset="mx-0" label={t`Hide post again`} onClick={warnings.closeLabel} />}
 
         {!covered && !filterCovers && (cwOnCover || !post.cw ? (warnings.canCover && !post.images?.length && !post.video) || warnings.onlyWordsOpen : !cwHidden) && (
-          <HideAgain inset="mx-0" label="Hide post again" onClick={cwOnCover || !post.cw ? warnings.cover : warnings.toggleCw} />
+          <HideAgain inset="mx-0" label={t`Hide post again`} onClick={cwOnCover || !post.cw ? warnings.cover : warnings.toggleCw} />
         )}
 
         {/* Actions */}
         <div className="-ml-1 mt-4 flex items-center justify-between border-t border-hair pr-2 pt-3">
           <ActionButton
             icon="chat-teardrop-text"
-            label="Reply"
+            label={t`Reply`}
             count={post.replies}
             onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)}
           />
           <RepostButton count={post.live && reposts} reposted={reposted} onRepost={toggleRepost} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
           <ActionButton
             icon="hand-heart"
-            label="React"
+            label={t`React`}
             count={totalReactions}
             active={liked}
             activeTone="love"
@@ -279,7 +283,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
           />
           <ActionButton
             icon="bookmark-simple"
-            label="Save"
+            label={t`Save`}
             active={saved}
             onClick={toggleSaved}
           />
@@ -291,7 +295,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
       <section ref={moreReplies?.list}>
         <div className="flex flex-col gap-1.5 px-5 pb-3.5 pt-4">
           <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
-            Replies · {post.replies}
+            <Trans>Replies · {post.replies}</Trans>
           </span>
           {summariesEnabled && post.summary && (
             <p className="text-[13px] leading-[1.55] opacity-85 [text-wrap:pretty]">
@@ -308,12 +312,12 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
                   <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[12.5px] font-bold">{r.who}</span>
-                    {followed && <span className="block text-[11px] leading-[1.35] text-ink2">{mutual ? "Friends" : "Following"}</span>}
+                    {followed && <span className="block text-[11px] leading-[1.35] text-ink2">{mutual ? t`Friends` : t`Following`}</span>}
                   </span>
-                  <button type="button" aria-label={followed ? `Unfollow ${r.who}` : `Follow ${r.who}`} aria-pressed={followed} onClick={() => setReplyRelationships((current) => ({ ...current, [r.who]: current[r.who] === "none" || !current[r.who] ? (REPLY_RELATIONSHIPS[r.who] === "mutual" ? "mutual" : "following") : "none" }))} className={`grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full border ${followed ? "border-follow bg-follow/10 text-follow" : "border-rule bg-surface text-ink"}`}><Icon name={followed ? (mutual ? "users" : "user-check") : "user-plus"} size={16} /></button>
+                  <button type="button" aria-label={followed ? t`Unfollow ${r.who}` : t`Follow ${r.who}`} aria-pressed={followed} onClick={() => setReplyRelationships((current) => ({ ...current, [r.who]: current[r.who] === "none" || !current[r.who] ? (REPLY_RELATIONSHIPS[r.who] === "mutual" ? "mutual" : "following") : "none" }))} className={`grid h-[38px] w-[38px] shrink-0 place-items-center rounded-full border ${followed ? "border-follow bg-follow/10 text-follow" : "border-rule bg-surface text-ink"}`}><Icon name={followed ? (mutual ? "users" : "user-check") : "user-plus"} size={16} /></button>
                   {r.best && (
                     <span className="rounded-[5px] border border-accent px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-accent">
-                      Best reply
+                      <Trans>Best reply</Trans>
                     </span>
                   )}
                   <span className="font-mono text-[11px] text-ink2">
@@ -327,13 +331,13 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
             ))}
           </div>
         ) : moreReplies?.loading || moreReplies?.error ? null : (
-          <p className="px-5 pb-2 text-sm text-ink2">No replies yet.</p>
+          <p className="px-5 pb-2 text-sm text-ink2"><Trans>No replies yet.</Trans></p>
         )}
 
         <button type="button" onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)} className="mx-5 mt-4 flex w-[calc(100%-40px)] items-center gap-3 rounded-full border border-rule bg-surface px-4 py-3 text-left">
           <Avatar name="You" size={28} />
           <span className="flex-1 font-serif text-[15.5px] text-ink2">
-            Reply in this thread
+            <Trans>Reply in this thread</Trans>
           </span>
           <Icon name="pencil-simple-line" size={18} className="text-ink2" />
         </button>
@@ -341,12 +345,12 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
         {moreReplies && (moreReplies.loading || moreReplies.error || moreReplies.hasMore) && (
           <div className="flex flex-col items-center gap-2 px-5 pt-4">
             {moreReplies.loading ? (
-              <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">Loading replies…</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.036em] text-ink2"><Trans>Loading replies…</Trans></p>
             ) : (
               <>
                 {moreReplies.error && <p className="text-center text-[13px] text-ink2">{moreReplies.error}</p>}
                 <button type="button" onClick={moreReplies.onLoadMore} className="rounded-full border border-rule px-4 py-2 text-[13px] font-semibold text-ink">
-                  {moreReplies.error ? "Try again" : "Load older replies"}
+                  {moreReplies.error ? t`Try again` : t`Load older replies`}
                 </button>
               </>
             )}
@@ -354,7 +358,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
         )}
 
         <p className="px-5 pb-6 pt-3.5 font-mono text-[11px] leading-[1.7] tracking-[0.032em] text-ink2">
-          Showing {post.thread.length} of {Math.max(post.replies, post.thread.length)} replies
+          <Trans>Showing {post.thread.length} of {Math.max(post.replies, post.thread.length)} replies</Trans>
         </p>
       </section>
       {readerOpen && post.linkCard && <LinkReaderSheet link={post.linkCard} onClose={() => setReaderOpen(false)} />}
@@ -370,9 +374,9 @@ function ReplyActions({ post }: { post: Post }) {
   const button = "flex min-h-9 items-center gap-1.5 font-mono text-[11px] transition-opacity active:opacity-60";
   return (
     <div className="-mb-1.5 mt-1.5 flex items-center gap-6">
-      <button type="button" aria-label="Reply" onClick={() => compose("replyTo")} className={`${button} text-ink2`}><Icon name="chat-teardrop-text" size={16} /></button>
+      <button type="button" aria-label={t`Reply`} onClick={() => compose("replyTo")} className={`${button} text-ink2`}><Icon name="chat-teardrop-text" size={16} /></button>
       <RepostButton count={reposts || undefined} reposted={reposted} onRepost={toggleRepost} onQuote={() => compose("quoteTo")} className={`${button} text-ink2`} />
-      <button type="button" aria-label={liked ? "Unlike" : "Like"} aria-pressed={liked} onClick={toggleLike} className={`${button} ${liked ? "text-[#e2503f]" : "text-ink2"}`}><Icon name="hand-heart" size={16} filled={liked} />{likes > 0 && likes}</button>
+      <button type="button" aria-label={liked ? t`Unlike` : t`Like`} aria-pressed={liked} onClick={toggleLike} className={`${button} ${liked ? "text-[#e2503f]" : "text-ink2"}`}><Icon name="hand-heart" size={16} filled={liked} />{likes > 0 && likes}</button>
     </div>
   );
 }
@@ -397,7 +401,7 @@ function LiveReply({ reply: given, row: { nested, answers, html }, wrote }: { re
   return (
     <div ref={row} className={`bg-surface ${nested ? "border-l-2 border-rule pb-3 pl-4 pt-1.5" : "px-5 py-3.5"} ${filter?.action === "dim" ? "opacity-50" : ""}`}>
       <div className="flex items-center gap-[9px]">
-        <button type="button" aria-label={`Open ${reply.who}'s profile`} disabled={!reply.post?.author.id} onClick={() => go(personPath(reply.post!.author.id!))} data-look={reply.post?.author.id && lookData({ kind: "person", id: reply.post.author.id })} className="flex min-w-0 flex-1 items-center gap-[9px] text-left">
+        <button type="button" aria-label={t`Open ${reply.who}'s profile`} disabled={!reply.post?.author.id} onClick={() => go(personPath(reply.post!.author.id!))} data-look={reply.post?.author.id && lookData({ kind: "person", id: reply.post.author.id })} className="flex min-w-0 flex-1 items-center gap-[9px] text-left">
           <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
             <Avatar name={reply.who} src={reply.avatar} size={nested ? 26 : 30} />
           </span>
@@ -419,22 +423,22 @@ function LiveReply({ reply: given, row: { nested, answers, html }, wrote }: { re
         <div className="mt-2.5 flex items-center gap-2">
           <span className="min-w-0 flex-1 text-[13px] text-ink2">{reply.cw}</span>
           {!labelView.locked && !cwOnCover && <button type="button" aria-expanded={shown} onClick={warnings.toggleCw} className="shrink-0 rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink">
-            {shown ? "Show less" : "Show more"}
+            {shown ? t`Show less` : t`Show more`}
           </button>}
         </div>
       )}
       {!covered && cwHidden && cwOnCover && <CoveredText text={reply.text} onReveal={warnings.reveal} className="mt-2.5 font-serif text-base leading-[1.48]" />}
       {!shown ? null : reply.html ? (
         // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-        <SpoilerBody text={reply.text} html={html ?? reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <SpoilerBody lang={reply.language} text={reply.text} html={html ?? reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       ) : (
-        <SpoilerBody text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <SpoilerBody lang={reply.language} text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
       )}
       {!covered && <CompactMedia item={reply} warnings={warnings} keyword={filter?.word} onWhy={() => setWhyOpen(true)} />}
       {shown && reply.quoted && <QuotedPost quoted={reply.quoted} context={THREAD_CONTEXT} className="mt-2.5" />}
-      {!covered && ((warnings.canCover && !hasPictures(reply)) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.cover} />}
+      {!covered && ((warnings.canCover && !hasPictures(reply)) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label={t`Hide reply again`} onClick={warnings.cover} />}
       {!covered && reply.post && <ReplyActions post={reply.post} />}
-      {labelOpen && <HideAgain inset="mx-0" label="Hide reply again" onClick={warnings.closeLabel} />}
+      {labelOpen && <HideAgain inset="mx-0" label={t`Hide reply again`} onClick={warnings.closeLabel} />}
       {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={reply.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </div>
   );
@@ -671,9 +675,9 @@ function LiveThreadBody({ thread, onDeleted }: { thread: ReturnType<typeof useLi
     <>
       {root && rootFilter?.action === "drop" ? (
         <ThreadNotice
-          title="Hidden by your keyword filter"
-          detail={`This post matches “${rootFilter.word}”, which you set to hide.`}
-          action={{ label: "Keyword filters", onClick: () => go("/settings/keyword-filters/") }}
+          title={t`Hidden by your keyword filter`}
+          detail={t`This post matches “${rootFilter.word}”, which you set to hide.`}
+          action={{ label: t`Keyword filters`, onClick: () => go("/settings/keyword-filters/") }}
         />
       ) : root ? (
         <ThreadBody
@@ -686,23 +690,23 @@ function LiveThreadBody({ thread, onDeleted }: { thread: ReturnType<typeof useLi
             hasMore: Boolean(state.cursor),
             loading: state.loadingMore || (state.status === "loading" && state.replies.length === 0),
             // A failed first page (the post itself shown from the feed's copy) offers Try again too.
-            error: state.moreError ?? (state.status === "error" ? state.error ?? "Can't load the replies." : undefined),
+            error: state.moreError ?? (state.status === "error" ? state.error ?? t`Can't load the replies.` : undefined),
             onLoadMore: state.status === "error" || (state.moreError && (state.moreErrorFrom !== "more" || !state.cursor)) ? () => refresh() : loadMore,
           }}
         />
       ) : state.status === "loading" ? (
-        <p className="px-5 pt-20 text-center text-sm text-ink2">Loading post…</p>
+        <p className="px-5 pt-20 text-center text-sm text-ink2"><Trans>Loading post…</Trans></p>
       ) : state.status === "signed-out" ? (
-        <ThreadNotice title="You're signed out" detail="Sign in again to read this thread." action={{ label: "Sign in", onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />
+        <ThreadNotice title={t`You're signed out`} detail={t`Sign in again to read this thread.`} action={{ label: t`Sign in`, onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />
       ) : state.status === "error" ? (
-        <ThreadNotice title="Can't load this post" detail={state.error ?? "Something went wrong."} action={{ label: "Try again", onClick: () => refresh() }} />
+        <ThreadNotice title={t`Can't load this post`} detail={state.error ?? t`Something went wrong.`} action={{ label: t`Try again`, onClick: () => refresh() }} />
       ) : (
         <ThreadNotice
-          title="This post isn't available"
+          title={t`This post isn't available`}
           detail={state.refreshing
-            ? "Memory is fetching it from its server. Check again in a moment."
-            : "It may have been deleted, or it's hidden by your filters."}
-          action={state.refreshing ? { label: "Check again", onClick: () => refresh() } : undefined}
+            ? t`Memory is fetching it from its server. Check again in a moment.`
+            : t`It may have been deleted, or it's hidden by your filters.`}
+          action={state.refreshing ? { label: t`Check again`, onClick: () => refresh() } : undefined}
         />
       )}
     </>
@@ -716,7 +720,7 @@ export function ThreadLook({ uri, sampleId, onClose }: { uri?: string; sampleId?
     ? <LiveThreadLook key={`${accountId}:${uri}`} uri={uri} accountId={accountId} onClose={onClose} />
     : <SignedOut />;
   const post = posts.find((p) => p.id === sampleId);
-  return post ? <ThreadBody post={post} /> : <p className="px-5 py-10 text-ink2">That post could not be found.</p>;
+  return post ? <ThreadBody post={post} /> : <p className="px-5 py-10 text-ink2"><Trans>That post could not be found.</Trans></p>;
 }
 
 function LiveThreadLook({ uri, accountId, onClose }: { uri: string; accountId: number; onClose: () => void }) {
@@ -724,7 +728,7 @@ function LiveThreadLook({ uri, accountId, onClose }: { uri: string; accountId: n
 }
 
 function SignedOut() {
-  return <ThreadNotice title="You're signed out" detail="Sign in to read this thread." action={{ label: "Sign in", onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />;
+  return <ThreadNotice title={t`You're signed out`} detail={t`Sign in to read this thread.`} action={{ label: t`Sign in`, onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />;
 }
 
 function CloseButton() {
@@ -734,7 +738,7 @@ function CloseButton() {
       <button
         type="button"
         onClick={() => goBack("/")}
-        aria-label="Close post"
+        aria-label={t`Close post`}
         className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"
       >
         <Icon name="x" size={14} />
@@ -773,7 +777,7 @@ export default function ThreadPage({ f7route }: ThreadPageProps) {
       {post ? (
         <ThreadBody key={post.id} post={post} />
       ) : (
-        <p className="px-5 py-10 text-ink2">That post could not be found.</p>
+        <p className="px-5 py-10 text-ink2"><Trans>That post could not be found.</Trans></p>
       )}
     </Screen>
   );
