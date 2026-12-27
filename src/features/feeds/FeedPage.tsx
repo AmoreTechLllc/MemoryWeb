@@ -4,6 +4,7 @@ import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import Screen from "../../components/Screen";
+import Avatar from "../../components/ui/Avatar";
 import { personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { feedLoads, fetchFeedPosts, isFeedUri, type FeedStatus } from "../../lib/api/feeds";
@@ -176,7 +177,13 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
         {feed && <>
           <p className="mt-1 font-mono text-[10px] text-ink2">{[feed.madeWith === "paper" ? "Made with Paper" : null, feed.service, feedReach(feed)].filter(Boolean).join(" · ")}</p>
           {feed.description && <p className="mt-3 whitespace-pre-line break-words text-[13px] leading-relaxed">{feed.description}</p>}
-          <p className="mt-3 text-xs text-ink2">Created by <button type="button" onClick={() => go(personPath(feed.creator.did))} className="font-semibold text-ink">{feedMaker(feed)}{feed.creator.name && feed.creator.handle ? ` · @${feed.creator.handle}` : ""}</button></p>
+          <button type="button" onClick={() => go(personPath(feed.creator.did))} className="mt-3.5 flex w-full min-w-0 items-center gap-2.5 text-left">
+            <Avatar name={feedMaker(feed)} src={feed.creator.avatarUrl ?? undefined} size={36}/>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] text-ink2">Created by <span className="font-semibold text-ink">{feedMaker(feed)}</span></span>
+              {feed.creator.name && feed.creator.handle && <span className="block truncate text-xs text-ink2">@{feed.creator.handle}</span>}
+            </span>
+          </button>
         </>}
         {asksWho && <KnownReader service={feed?.service ?? null} known={known} onChange={setKnown}/>}
       </section>
