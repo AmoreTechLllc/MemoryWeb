@@ -93,18 +93,18 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
   const step = useRef(move);
   useEffect(() => { step.current = move; });
   useEffect(() => {
-    if (!onScreen) return;
+    if (!onScreen || picking) return;
     const onKey = (event: KeyboardEvent) => {
       const amount = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
       if (!amount || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       // Not while something is being written, or a sheet or menu is open over the clip.
-      if ((event.target as Element | null)?.closest?.("input, textarea, select, [contenteditable='true']") || document.querySelector(".modal-in")) return;
+      if ((event.target as Element | null)?.closest?.("input, textarea, select, [contenteditable='true']") || document.querySelector(".modal-in, [aria-modal='true']")) return;
       event.preventDefault();
       step.current(amount);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onScreen]);
+  }, [onScreen, picking]);
   const toast = (message: string) => {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 1600);
