@@ -10,7 +10,7 @@ import NewStoryPage from "./NewStoryPage";
 import PastStoriesPage from "./PastStoriesPage";
 import ProfilePicture from "./ProfilePicture";
 
-const api = vi.hoisted(() => ({ requests: [] as { path: string; body?: unknown }[], answer: (() => ({})) as (path: string, body?: unknown) => unknown, uploads: 0 }));
+const api = vi.hoisted(() => ({ requests: [] as { path: string; body?: unknown }[], answer: (() => ({})) as (path: string, body?: unknown) => unknown, uploads: 0, whileUploading: () => undefined as void }));
 vi.mock("../../lib/api/client", async (original) => ({
   ...(await original<object>()),
   apiRequest: async (path: string, init?: RequestInit) => {
@@ -19,7 +19,7 @@ vi.mock("../../lib/api/client", async (original) => ({
     return api.answer(path, body);
   },
 }));
-vi.mock("../../lib/api/publish", () => ({ uploadMedia: async () => `upload-${++api.uploads}` }));
+vi.mock("../../lib/api/publish", () => ({ uploadMedia: async () => { api.whileUploading(); return `upload-${++api.uploads}`; } }));
 vi.mock("./storyPicture", async (original) => ({
   ...(await original<object>()),
   loadStoryFont: async () => undefined,
@@ -32,7 +32,7 @@ const signedIn = vi.hoisted(() => ({ id: 1, changed: () => undefined as void }))
 vi.mock("../../lib/api/session", async (original) => {
   const { useSyncExternalStore } = await import("react");
   const listen = (changed: () => void) => { signedIn.changed = changed; return () => undefined; };
-  return { ...(await original<object>()), useSignedInUserId: () => useSyncExternalStore(listen, () => signedIn.id) };
+  return { ...(await original<object>()), readApiSession: () => ({ token: "x", user: { id: signedIn.id, webId: `https://pod.example/user-${signedIn.id}` } }), useSignedInUserId: () => useSyncExternalStore(listen, () => signedIn.id) };
 });
 const left = vi.hoisted(() => ({ times: 0 }));
 vi.mock("../../lib/nav", () => ({ go: vi.fn(), openTag: vi.fn(), goBackToOpener: () => { left.times += 1; } }));
@@ -54,6 +54,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   api.requests = [];
   api.uploads = 0;
+  api.whileUploading = () => undefined;
   left.times = 0;
   signedIn.id = 1;
 });
@@ -177,7 +178,7 @@ describe("another account signing in", () => {
     expect(place.innerHTML).not.toContain("cat");
   });
 
-  it("never finds the last one's unposted story", async () => {
+  it("never finds or posts the last one's story", async () => {
     await show(<NewStoryPage />);
     const words = () => document.querySelector("textarea")!;
     await act(async () => {
@@ -185,6 +186,9 @@ describe("another account signing in", () => {
       words().dispatchEvent(new Event("input", { bubbles: true }));
     });
     expect(words().value).toBe("Not for others");
+    api.whileUploading = () => { signedIn.id = 2; };
+    await press("Post story");
+    expect([api.uploads, api.requests]).toEqual([1, []]);
     await signIn(2);
     expect(words().value).toBe("");
   });

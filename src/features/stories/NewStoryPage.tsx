@@ -5,7 +5,7 @@ import Screen from "../../components/Screen";
 import Icon from "../../components/ui/Icon";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { uploadMedia } from "../../lib/api/publish";
-import { useSignedInUserId } from "../../lib/api/session";
+import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import { postStory, warningName, type StoryWarning } from "../../lib/api/stories";
 import { go, goBackToOpener } from "../../lib/nav";
 import { toast } from "../../lib/toast";
@@ -129,10 +129,15 @@ function NewStory() {
     setPosting(true);
     // Words on a colour describe themselves.
     const described = media ? alt.trim() : words.trim();
+    // Each request goes out as whoever is signed in by then, which another tab can change: this story is only for the account that made it.
+    const account = readApiSession()?.user.id;
+    const changed = () => readApiSession()?.user.id !== account;
     try {
       const file = video ? video.file : await storyFile(canvas.current!);
       const content = video ? video.url : JSON.stringify([fill, background, words, place, file.size]);
+      if (changed()) return;
       if (sent.current?.content !== content) sent.current = { content, id: await uploadMedia(file, described) };
+      if (changed()) return;
       await postStory({
         mediaAttachmentId: sent.current.id,
         alt: described,
@@ -140,6 +145,7 @@ function NewStory() {
         ...(warning ? { warning } : {}),
         ...(video ? { seconds: Math.min(VIDEO_SECONDS, video.seconds), width: video.width, height: video.height } : {}),
       });
+      if (changed()) return;
       toast(t`Your story is up for 24 hours`);
       goBackToOpener();
     } catch (error) {
