@@ -83,6 +83,26 @@ describe("making a story", () => {
     expect([api.uploads, left.times]).toEqual([1, 1]);
   });
 
+  it("waits for a chosen photo before it can post, and shows the last one chosen", async () => {
+    const read: ((bitmap: unknown) => void)[] = [];
+    vi.stubGlobal("createImageBitmap", () => new Promise((done) => { read.push(done); }));
+    await show(<NewStoryPage />);
+    const choose = () => act(async () => {
+      const input = document.querySelector<HTMLInputElement>("input[type=file]")!;
+      Object.defineProperty(input, "files", { configurable: true, value: [new File(["x"], "a.jpg", { type: "image/jpeg" })] });
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const first = { width: 900, height: 1600, close: vi.fn() };
+    const second = { width: 900, height: 1600, close: vi.fn() };
+    await choose();
+    await choose();
+    expect(button("Post story").disabled).toBe(true);
+    await act(async () => read[1](second));
+    expect(button("Post story").disabled).toBe(false);
+    await act(async () => read[0](first));
+    expect([first.close.mock.calls.length, second.close.mock.calls.length]).toEqual([1, 0]);
+  });
+
   it("doesn't post a story that was discarded while its file was still going out", async () => {
     let arrived = () => undefined as void;
     api.whileUploading = () => new Promise<void>((done) => { arrived = done; });

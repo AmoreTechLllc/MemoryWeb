@@ -75,6 +75,8 @@ function LiveFeedStatus({ tabId, comingSoon, state, onRetry }: { tabId: string; 
   return null;
 }
 
+const NONE_SEEN: ReadonlySet<string> = new Set();
+
 export default function HomePage() {
   const showStoryPreviews = useSettingEnabled("story-home", true);
   const { platform, openDrawer } = useShell();
@@ -83,9 +85,12 @@ export default function HomePage() {
   const liveAccount = accountId !== null;
   const tabs = liveAccount ? LIVE_FEED_TABS : feedTabs;
   const [feed, setFeed] = useState(liveAccount ? "following" : "friends");
-  const [seen, setSeen] = useState<Set<string>>(() => new Set());
+  // Both are only for the account they were for: another one can sign in while this page is open.
+  const [seenBy, setSeenBy] = useState<{ account: number | null; keys: ReadonlySet<string> }>({ account: accountId, keys: new Set() });
+  const seen = seenBy.account === accountId ? seenBy.keys : NONE_SEEN;
   // The people as they were when it opened: the row can be read again meanwhile.
-  const [viewer, setViewer] = useState<{ index: number; mates: Mate[] } | null>(null);
+  const [opened, setViewer] = useState<{ account: number | null; index: number; mates: Mate[] } | null>(null);
+  const viewer = opened?.account === accountId ? opened : null;
   const [, setFilterRevision] = useState(0);
   useEffect(() => { const refresh = () => setFilterRevision((value) => value + 1); window.addEventListener("paper-keyword-filters-change", refresh); return () => window.removeEventListener("paper-keyword-filters-change", refresh); }, []);
 
@@ -171,9 +176,12 @@ export default function HomePage() {
   const markSeen = useCallback((id: string) => {
     const mate = viewer?.mates.find((m) => m.id === id);
     if (!mate || mate.own) return;
-    setSeen((prev) => (prev.has(seenKey(mate)) ? prev : new Set(prev).add(seenKey(mate))));
+    setSeenBy((prev) => {
+      const keys = prev.account === accountId ? prev.keys : NONE_SEEN;
+      return keys.has(seenKey(mate)) ? prev : { account: accountId, keys: new Set(keys).add(seenKey(mate)) };
+    });
     if (liveAccount) markLiveSeen(mate);
-  }, [viewer, liveAccount, markLiveSeen]);
+  }, [viewer, accountId, liveAccount, markLiveSeen]);
   const closeViewer = useCallback(() => setViewer(null), []);
 
   return (
@@ -205,7 +213,7 @@ export default function HomePage() {
         className="relative z-[1] bg-surface"
         style={{ marginTop: -radius, paddingTop: radius }}
       >
-        {showStoryPreviews && (me || storyMates.length > 0) && <StoryRings mates={storyMates} seen={seen} onOpen={(index) => setViewer({ index, mates: storyMates })} me={me} onNew={() => go("/story/new/")} />}
+        {showStoryPreviews && (me || storyMates.length > 0) && <StoryRings mates={storyMates} seen={seen} onOpen={(index) => setViewer({ account: accountId, index, mates: storyMates })} me={me} onNew={() => go("/story/new/")} />}
         {today.length > 0 && <TodayDeck posts={today} onOpen={openPost} />}
       </div>
 

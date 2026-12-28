@@ -30,11 +30,15 @@ const readVideo = (file: File) => new Promise<Video>((resolve, reject) => {
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
   video.preload = "metadata";
+  // Some devices never answer for a file they can't read.
+  const late = window.setTimeout(() => video.onerror?.(""), 20_000);
   video.onloadedmetadata = () => {
+    window.clearTimeout(late);
     if (Number.isFinite(video.duration) && video.videoWidth > 0) resolve({ kind: "video", file, url, seconds: video.duration, width: video.videoWidth, height: video.videoHeight });
     else video.onerror?.("");
   };
   video.onerror = () => {
+    window.clearTimeout(late);
     URL.revokeObjectURL(url);
     reject(new Error("unreadable video"));
   };
@@ -61,6 +65,9 @@ function NewStory() {
   const [alt, setAlt] = useState("");
   const [warning, setWarning] = useState<StoryWarning | null>(null);
   // Its file goes first and can be stopped; "sending" is the story itself, which can't.
+  // While a photo or video is being read, what is on screen isn't yet what was chosen.
+  const [choosing, setChoosing] = useState(false);
+  const picks = useRef(0);
   const [posting, setPosting] = useState<"file" | "sending" | null>(null);
   const [problem, setProblem] = useState("");
   const [fits, setFits] = useState(true);
@@ -97,26 +104,36 @@ function NewStory() {
     if (refused) return setProblem(refused);
     setProblem("");
     sent.current = null;
+    const pick = ++picks.current;
+    const latest = () => pick === picks.current && here.current;
+    setChoosing(true);
     try {
       if (kind === "video") {
         const next = await readVideo(file);
         if (next.seconds > VIDEO_SECONDS) {
           URL.revokeObjectURL(next.url);
-          return setProblem(t`A story’s video can be up to ${VIDEO_SECONDS} seconds`);
+          if (latest()) setProblem(t`A story’s video can be up to ${VIDEO_SECONDS} seconds`);
+          return;
         }
+        if (!latest()) return URL.revokeObjectURL(next.url);
         setMedia(next);
       } else {
         const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+        if (!latest()) return bitmap.close();
         setMedia({ kind: "photo", bitmap });
         setFill(fillsWell(bitmap.width, bitmap.height));
       }
+      // It described the last one.
+      setAlt("");
     } catch {
-      setProblem(kind === "video" ? t`This device can’t read that video. Try another one` : t`This device can’t read that photo. Try a JPEG or PNG`);
+      if (latest()) setProblem(kind === "video" ? t`This device can’t read that video. Try another one` : t`This device can’t read that photo. Try a JPEG or PNG`);
+    } finally {
+      if (latest()) setChoosing(false);
     }
   };
 
   const post = async () => {
-    if (posting) return;
+    if (posting || choosing) return;
     if (!media && !words.trim()) {
       setProblem(t`Add a photo, a video or some words first`);
       wordsInput.current?.focus();
@@ -189,7 +206,7 @@ function NewStory() {
           <Icon name="caret-left" size={17} />
         </button>
         <h1 className="flex-1 text-center font-serif text-[25px] font-semibold leading-none tracking-[-0.022em]"><Trans>new story.</Trans></h1>
-        <button type="button" onClick={() => void post()} disabled={posting !== null} aria-busy={posting !== null} aria-label={posting ? t`Posting` : t`Post story`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-white disabled:opacity-60">
+        <button type="button" onClick={() => void post()} disabled={posting !== null || choosing} aria-busy={posting !== null} aria-label={posting ? t`Posting` : t`Post story`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-white disabled:opacity-60">
           {posting ? <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="paper-plane-right" size={17} filled />}
         </button>
       </header>
@@ -206,7 +223,7 @@ function NewStory() {
       <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
         {picker(t`Photo or video`, "image")}
         {picker(t`Camera`, "camera", true)}
-        {media && <button type="button" onClick={() => setMedia(null)} className="px-2 py-2 text-[12.5px] font-semibold text-ink2"><Trans>Remove</Trans></button>}
+        {media && <button type="button" onClick={() => { picks.current += 1; setChoosing(false); setMedia(null); }} className="px-2 py-2 text-[12.5px] font-semibold text-ink2"><Trans>Remove</Trans></button>}
       </div>
       {photo && (
         <div className="mt-3 flex justify-center gap-2">

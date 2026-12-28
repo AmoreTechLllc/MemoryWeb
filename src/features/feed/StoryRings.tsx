@@ -14,7 +14,7 @@ const kindIcon: Record<StoryKind, string> = {
 
 type StoryRingsProps = {
   mates: Mate[]
-  seen: Set<string>
+  seen: ReadonlySet<string>
   onOpen: (index: number) => void
   /** Whose first ring, with a plus, makes a story; its own stories come first in `mates`. Left out, there is none. */
   me?: { name: string; avatar?: string }
