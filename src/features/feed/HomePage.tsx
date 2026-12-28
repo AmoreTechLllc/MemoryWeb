@@ -17,7 +17,7 @@ import {
 import { posts } from "../../mocks/posts";
 import FeedTabs from "./FeedTabs";
 import HeroCarousel from "./HeroCarousel";
-import StoryRings from "./StoryRings";
+import StoryRings, { seenKey } from "./StoryRings";
 import StoryViewer from "./StoryViewer";
 import TodayDeck from "./TodayDeck";
 import { todayPosts } from "./todayPosts";
@@ -30,7 +30,8 @@ import Icon from "../../components/ui/Icon";
 import { prefetchExplore } from "../../lib/api/exploreLoads";
 import { MODERATION_CHANGED_EVENT } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchFeedPage } from "../../lib/api/feed";
-import type { Post } from "../../lib/api/types";
+import type { Mate, Post } from "../../lib/api/types";
+import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useNews } from "../../lib/useNews";
 import { useOnScreen } from "../../lib/useOnScreen";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
@@ -82,7 +83,8 @@ export default function HomePage() {
   const tabs = liveAccount ? LIVE_FEED_TABS : feedTabs;
   const [feed, setFeed] = useState(liveAccount ? "following" : "friends");
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
-  const [viewer, setViewer] = useState<number | null>(null);
+  // The people as they were when it opened: the row can be read again meanwhile.
+  const [viewer, setViewer] = useState<{ index: number; mates: Mate[] } | null>(null);
   const [, setFilterRevision] = useState(0);
   useEffect(() => { const refresh = () => setFilterRevision((value) => value + 1); window.addEventListener("paper-keyword-filters-change", refresh); return () => window.removeEventListener("paper-keyword-filters-change", refresh); }, []);
 
@@ -137,11 +139,17 @@ export default function HomePage() {
   const heroOnScreen = useOnScreen(hero);
   const [heroPlaying, setHeroPlaying] = useState(false);
   const { slides, revision: slidesRevision, refresh: refreshSlides } = useHeroSlides(accountId, hero, heroOnScreen || topOnScreen || belowOnScreen, heroOnScreen, heroPlaying);
+  // Signed in, the row is what people the account follows posted as stories, and posts from those whose bell is on;
+  // signed out, Paper's sample row.
+  const { mates: liveMates, own: ownStories, seen: markLiveSeen, refresh: refreshStories } = useLiveStories(accountId, showStoryPreviews);
+  const { session, profile } = useCurrentProfile();
+  const me = session && ownStories ? { name: currentProfileName(profile, session), avatar: actorImageUrl(profile?.icon), handle: currentProfileHandle(profile, session) } : undefined;
   const refreshAll = useCallback((done?: () => void) => {
+    refreshStories();
     refreshToday();
     refreshSlides();
     refresh(done);
-  }, [refresh, refreshToday, refreshSlides]);
+  }, [refresh, refreshToday, refreshSlides, refreshStories]);
   const filterContext = tab.id === "friends" || tab.id === "following" || tab.id === "foryou" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
@@ -155,14 +163,16 @@ export default function HomePage() {
     onInsert: insert,
   });
 
-  // Signed in, the row is the people the account turned the bell on for; signed out, Paper's sample row.
-  const { mates: liveMates, seen: markLiveSeen } = useLiveStories(accountId, showStoryPreviews);
-  const storyMates = liveAccount ? liveMates ?? [] : mates;
+  const storyMates = !liveAccount ? mates : [
+    ...(me && ownStories?.length ? [{ ...me, id: "own", own: true, fresh: false, frames: ownStories }] : []),
+    ...(liveMates ?? []),
+  ];
   const markSeen = useCallback((id: string) => {
-    setSeen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
-    const mate = liveMates?.find((m) => m.id === id);
-    if (mate) markLiveSeen(mate);
-  }, [liveMates, markLiveSeen]);
+    const mate = viewer?.mates.find((m) => m.id === id);
+    if (!mate || mate.own) return;
+    setSeen((prev) => (prev.has(seenKey(mate)) ? prev : new Set(prev).add(seenKey(mate))));
+    if (liveAccount) markLiveSeen(mate);
+  }, [viewer, liveAccount, markLiveSeen]);
   const closeViewer = useCallback(() => setViewer(null), []);
 
   return (
@@ -194,7 +204,7 @@ export default function HomePage() {
         className="relative z-[1] bg-surface"
         style={{ marginTop: -radius, paddingTop: radius }}
       >
-        {showStoryPreviews && storyMates.length > 0 && <StoryRings mates={storyMates} seen={seen} onOpen={setViewer} />}
+        {showStoryPreviews && (me || storyMates.length > 0) && <StoryRings mates={storyMates} seen={seen} onOpen={(index) => setViewer({ index, mates: storyMates })} me={me} onNew={() => go("/story/new/")} />}
         {today.length > 0 && <TodayDeck posts={today} onOpen={openPost} />}
       </div>
 
@@ -258,8 +268,8 @@ export default function HomePage() {
       {viewer !== null &&
         createPortal(
           <StoryViewer
-            mates={storyMates}
-            startIndex={viewer}
+            mates={viewer.mates}
+            startIndex={viewer.index}
             onSeen={markSeen}
             onClose={closeViewer}
           />,

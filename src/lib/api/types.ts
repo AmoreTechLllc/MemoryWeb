@@ -317,12 +317,21 @@ export type StoryFrame = {
   uri?: string
   /** The Pod's id for this post in Stories, to mark it seen. */
   liveId?: string
+  /** When it was posted, for a live one. */
+  at?: string
+  video?: string
+  /** A story someone posted, rather than a post shown as one. */
+  story?: { id: string; own: boolean; alt: string; warning: 'nudity' | 'sexual' | 'graphic-media' | null; seconds: number }
 }
 
 export type Mate = {
   id: string
   /** A live person's address in Stories (their fediverse address or Bluesky DID). */
   subject?: string
+  /** Whose posted stories these are, by address, to mark them seen. */
+  author?: string
+  /** The signed-in account's own. */
+  own?: boolean
   name: string
   handle: string
   avatar?: string
