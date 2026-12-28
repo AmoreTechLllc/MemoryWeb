@@ -530,6 +530,16 @@ msgstr "新着{newReplies}件"
 msgid "{others, plural, one {and # other} other {and # others}}"
 msgstr "{others, plural, other {ほか#人}}"
 
+#. placeholder {0}: repostedBy.name
+#. placeholder {1}: repostedBy.name
+#: src/features/feed/HeroCarousel.tsx
+#~ msgid "{others, plural, one {Reposted by {0} and # other} other {Reposted by {1} and # others}}"
+#~ msgstr ""
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "{others, plural, one {Reposted by {by} and # other} other {Reposted by {by} and # others}}"
+msgstr "{others, plural, other {{by}さんと他#人がリポスト}}"
+
 #: src/features/activity/ActivityPage.tsx
 msgid "{pendingRequests, plural, one {# person wants to follow you} other {# people want to follow you}}"
 msgstr "{pendingRequests, plural, other {#人がフォローを希望しています}}"
@@ -1593,6 +1603,7 @@ msgstr "キャンセル"
 msgid "Cancel follow request to"
 msgstr "フォローリクエストを取り消す:"
 
+#: src/components/MiniCaptions.tsx
 #: src/components/VideoPlayer.tsx
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Captions"
@@ -3027,6 +3038,10 @@ msgstr "港のスパム"
 #: src/features/more/MorePages.tsx
 msgid "harbourreview.org · vouches for 4 accounts"
 msgstr "harbourreview.org · 4件のアカウントを保証"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Has captions"
+msgstr "字幕あり"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Hashtag insights"
@@ -5450,6 +5465,10 @@ msgstr "返信先の投稿"
 msgid "Posted"
 msgstr "投稿しました"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Posted this video"
+msgstr "この動画を投稿"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Posted without alt text"
 msgstr "代替テキストなしで投稿しました"
@@ -5903,6 +5922,15 @@ msgstr "リポスト"
 msgid "Repost options"
 msgstr "リポストのオプション"
 
+#. placeholder {0}: repostedBy.name
+#: src/features/feed/HeroCarousel.tsx
+#~ msgid "Reposted by {0}"
+#~ msgstr ""
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Reposted by {by}"
+msgstr "{by}さんがリポスト"
+
 #: src/components/ui/RepostButton.tsx
 msgid "reposted by you"
 msgstr "リポスト済み"
@@ -6255,6 +6283,10 @@ msgstr "プレイ中、視聴中、再生中のものを共有できます。進
 #: src/components/PostMenu.tsx
 msgid "Share…"
 msgstr "共有…"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Shared this video"
+msgstr "この動画を共有"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Shift"

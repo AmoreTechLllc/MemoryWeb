@@ -530,6 +530,16 @@ msgstr "{newReplies} new"
 msgid "{others, plural, one {and # other} other {and # others}}"
 msgstr "{others, plural, one {and # other} other {and # others}}"
 
+#. placeholder {0}: repostedBy.name
+#. placeholder {1}: repostedBy.name
+#: src/features/feed/HeroCarousel.tsx
+#~ msgid "{others, plural, one {Reposted by {0} and # other} other {Reposted by {1} and # others}}"
+#~ msgstr "{others, plural, one {Reposted by {0} and # other} other {Reposted by {1} and # others}}"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "{others, plural, one {Reposted by {by} and # other} other {Reposted by {by} and # others}}"
+msgstr "{others, plural, one {Reposted by {by} and # other} other {Reposted by {by} and # others}}"
+
 #: src/features/activity/ActivityPage.tsx
 msgid "{pendingRequests, plural, one {# person wants to follow you} other {# people want to follow you}}"
 msgstr "{pendingRequests, plural, one {# person wants to follow you} other {# people want to follow you}}"
@@ -1593,6 +1603,7 @@ msgstr "Cancel"
 msgid "Cancel follow request to"
 msgstr "Cancel follow request to"
 
+#: src/components/MiniCaptions.tsx
 #: src/components/VideoPlayer.tsx
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Captions"
@@ -3027,6 +3038,10 @@ msgstr "Harbour spam"
 #: src/features/more/MorePages.tsx
 msgid "harbourreview.org · vouches for 4 accounts"
 msgstr "harbourreview.org · vouches for 4 accounts"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Has captions"
+msgstr "Has captions"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Hashtag insights"
@@ -5450,6 +5465,10 @@ msgstr "Post you are replying to"
 msgid "Posted"
 msgstr "Posted"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Posted this video"
+msgstr "Posted this video"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Posted without alt text"
 msgstr "Posted without alt text"
@@ -5903,6 +5922,15 @@ msgstr "Repost"
 msgid "Repost options"
 msgstr "Repost options"
 
+#. placeholder {0}: repostedBy.name
+#: src/features/feed/HeroCarousel.tsx
+#~ msgid "Reposted by {0}"
+#~ msgstr "Reposted by {0}"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Reposted by {by}"
+msgstr "Reposted by {by}"
+
 #: src/components/ui/RepostButton.tsx
 msgid "reposted by you"
 msgstr "reposted by you"
@@ -6255,6 +6283,10 @@ msgstr "Share what you are playing, watching or listening to. Anything live stac
 #: src/components/PostMenu.tsx
 msgid "Share…"
 msgstr "Share…"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Shared this video"
+msgstr "Shared this video"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Shift"
