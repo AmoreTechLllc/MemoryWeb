@@ -156,7 +156,7 @@ describe("asking", () => {
     vi.stubGlobal("indexedDB", new IDBFactory());
     pod.sent = [];
     expect(await code(() => translateTexts(["Hola"], "en", null))).toBe("KEY_REFUSED");
-    expect(pod.sent).toEqual([]);
+    expect(pod.sent.filter((each) => !each.startsWith("GET "))).toEqual([]);
   });
 
   test("without a key the Pod translates; signed out, the key is gone from here", async () => {
@@ -231,6 +231,33 @@ describe("the person's other devices and tabs", () => {
     // Removed here, it is known again.
     await removeOwnService();
     expect((await translateTexts(["Hola"], "en", null)).translations[0].text).toBe("from the Pod");
+  });
+
+  test("a device without the recovery key waits too, unless the key was removed", async () => {
+    await otherDevice();
+    device.recoveryKey = null;
+    expect(await translationKeys.read()).toEqual({ own: null, kept: "sealed" });
+    expect(await code(() => translateTexts(["Hola"], "en", null))).toBe("UNREACHABLE");
+    pod.up = false;
+    expect(await translationKeys.read()).toEqual({ own: null, kept: "later" });
+    pod.up = true;
+    // The other device takes it away.
+    device.recoveryKey = recoveryKey;
+    await removeOwnService();
+    await otherDevice();
+    for (const key of [null, new Uint8Array(32).fill(6)]) {
+      device.recoveryKey = key;
+      expect((await translationKeys.read())?.own).toBeNull();
+      expect((await translateTexts(["Hola"], "en", null)).translations[0].text).toBe("from the Pod");
+    }
+    // The shortest key there can be is still told from a removal.
+    device.recoveryKey = recoveryKey;
+    await saveOwnService({ service: "proton", key: "x" }).catch(() => undefined);
+    answer = () => ({ body: { languages: [{ code: "en" }] } });
+    await saveOwnService({ service: "proton", key: "x" });
+    await otherDevice();
+    device.recoveryKey = null;
+    expect(await translationKeys.read()).toEqual({ own: null, kept: "sealed" });
   });
 
   test("a tab learns that another one removed the key, or signed out and in again", async () => {

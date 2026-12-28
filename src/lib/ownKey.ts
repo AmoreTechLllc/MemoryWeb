@@ -50,6 +50,12 @@ export const within = <T>(ms: number, work: Promise<T>) =>
     work.then(resolve, reject).finally(() => clearTimeout(timer));
   });
 
+/**
+ * Whether a sealed item that can't be opened here holds a key, not a removal: { v, own: null, changedAt } is 44 characters
+ * and the seal adds 28, while with the shortest key it is over 100.
+ */
+const holdsKey = (ciphertext: string) => fromBase64(ciphertext).length > 84;
+
 type Vault = { key: CryptoKey; keyId: string };
 
 async function openVault(actor: string): Promise<Vault | null> {
@@ -122,6 +128,7 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
   /** On signing out: a shared computer keeps nobody's key. The vault still has it for the person's devices. */
   async function forget(): Promise<void> {
     show(null);
+    clearTimeout(again);
     const clear = () => run("readwrite", (store) => store.clear()).then(() => undefined, () => undefined);
     await clear();
     // Once more after what was under way.
@@ -130,13 +137,24 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
 
   // ---- The vault on the Pod ----
 
-  async function readVault({ key, keyId }: Vault): Promise<{ doc: Doc | null; version: number }> {
+  async function readVault({ key, keyId }: Vault): Promise<{ doc: Doc | null; version: number; sealed: boolean }> {
     try {
       const item = await chatApi.vaultGet(ITEM);
       const doc = item.keyId === keyId ? await openJson<Doc>(key, fromBase64(item.ciphertext), VAULT_AAD(keyId)).catch(() => null) : null;
-      return { doc: isDoc(doc) ? doc : null, version: item.version };
+      return { doc: isDoc(doc) ? doc : null, version: item.version, sealed: !isDoc(doc) && holdsKey(item.ciphertext) };
     } catch (error) {
-      if (error instanceof MemoryApiRequestError && error.status === 404) return { doc: null, version: 0 };
+      if (error instanceof MemoryApiRequestError && error.status === 404) return { doc: null, version: 0, sealed: false };
+      throw error;
+    }
+  }
+
+  /** Whether the vault has a key, for a device that can't open the vault. */
+  async function vaultHasKey(): Promise<boolean> {
+    try {
+      return holdsKey((await chatApi.vaultGet(ITEM)).ciphertext);
+    } catch (error) {
+      // None, or a vault this app has no part in: then none of its devices could have put a key there.
+      if (error instanceof MemoryApiRequestError && error.status >= 400 && error.status < 500 && error.status !== 408 && error.status !== 429) return false;
       throw error;
     }
   }
@@ -150,14 +168,14 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
     };
     for (let attempt = 0; attempt < 4; attempt++) {
       mine();
-      const { doc: remote, version } = await readVault(vault);
+      const { doc: remote, version, sealed } = await readVault(vault);
       mine();
       if (remote && (!local || remote.changedAt >= local.changedAt)) {
         if (remote.changedAt !== local?.changedAt) await writeLocal(actor, remote, mine);
         return remote;
       }
       if (!local) {
-        if (version > 0) throw new Error("SEALED");
+        if (sealed) throw new Error("SEALED");
         return null;
       }
       const ciphertext = await sealJson(vault.key, local, VAULT_AAD(vault.keyId));
@@ -177,6 +195,7 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
   let seen: { actor: string; state: State; at: number } | null = null;
   let queue: Promise<unknown> = Promise.resolve();
   let asking: string | null = null;
+  let again: ReturnType<typeof setTimeout> | undefined;
   const listeners = new Set<() => void>();
 
   function show(next: typeof seen) {
@@ -195,7 +214,11 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
     let doc = await readLocal(actor);
     const tell = (kept: KeyState<Shown>["kept"]) => {
       const state = { own: doc?.own ? inUse(doc.own) : null, kept };
-      if (account() === actor) show({ actor, state, at: Date.now() });
+      if (account() !== actor) return state;
+      show({ actor, state, at: Date.now() });
+      // Posts on screen wait for the answer, so it is asked for again without them coming and going.
+      clearTimeout(again);
+      if (kept === "later" && undecided(state)) again = setTimeout(() => { if (listeners.size > 0) void read().catch(() => undefined); }, UNDECIDED_MS);
       return state;
     };
     const turn = { over: false };
@@ -203,7 +226,8 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
     if (seen?.actor !== actor) tell("asking");
     try {
       const vault = await openVault(actor);
-      if (!vault) return tell("device");
+      // What was set or removed here counts here.
+      if (!vault) return tell(!doc && (await within(VAULT_MS, vaultHasKey())) ? "sealed" : "device");
       doc = await within(VAULT_MS, sync(actor, vault, doc, turn));
       return tell("everywhere");
     } catch (error) {
