@@ -2137,6 +2137,7 @@ msgstr "Conversación"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/AuthorCreditSettings.tsx
+#: src/features/profile/LinkFields.tsx
 msgid "Copied"
 msgstr "Copiado"
 
@@ -2147,6 +2148,10 @@ msgstr "Copiar"
 #: src/components/PostMenu.tsx
 msgid "Copy link"
 msgstr "Copiar enlace"
+
+#: src/features/profile/LinkFields.tsx
+msgid "Copy profile address"
+msgstr "Copiar la dirección del perfil"
 
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Copy tag"
@@ -8037,8 +8042,8 @@ msgid "Title of link {0}"
 msgstr "Título del enlace {0}"
 
 #: src/features/profile/LinkFields.tsx
-msgid "To get a check on a link, have that page link to your profile with rel=\"me\"."
-msgstr "Para que un enlace lleve marca, haz que esa página enlace a tu perfil con rel=\"me\"."
+msgid "To get a check on a link, link back to your profile from there. On Mastodon, paste your profile address into your profile. On your own website, add a link to it with rel=\"me\"."
+msgstr "Para que un enlace tenga la marca de verificación, enlaza a tu perfil desde allí. En Mastodon, pega la dirección de tu perfil en el tuyo. En tu propio sitio web, añade un enlace a ella con rel=\"me\"."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "To get notifications on iPhone or iPad, add Paper to your Home Screen, open it from there and turn them on in Settings."
