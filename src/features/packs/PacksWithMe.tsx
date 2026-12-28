@@ -16,6 +16,7 @@ export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void 
   const [packs, setPacks] = useState<PackOfMine[]>([]);
   const [ask, setAsk] = useState<boolean | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [savingAsk, setSavingAsk] = useState(false);
   const [problem, setProblem] = useState("");
 
   useEffect(() => {
@@ -48,6 +49,8 @@ export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void 
   };
   const flip = async () => {
     const before = ask;
+    // One change at a time: two on their way could arrive in the other order.
+    setSavingAsk(true);
     setAsk(!before);
     setProblem("");
     try {
@@ -55,6 +58,8 @@ export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void 
     } catch {
       setAsk(before);
       setProblem(t`That didn’t save. Try again.`);
+    } finally {
+      setSavingAsk(false);
     }
   };
 
@@ -90,7 +95,7 @@ export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void 
       {ask !== null && (
         <div className="mt-5 flex items-center gap-3 border-y border-rule bg-surface px-5 py-3.5">
           <span className="min-w-0 flex-1"><span className="block text-[14px] font-medium"><Trans>Ask me before adding me to a pack</Trans></span><span className="mt-0.5 block text-[12px] leading-[1.45] text-ink2"><Trans>On Bluesky anyone can add you without asking. You can leave a pack there after you open it.</Trans></span></span>
-          <button type="button" role="switch" aria-checked={ask} aria-label={t`Ask me before adding me to a pack`} onClick={() => void flip()} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${ask ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm" /></button>
+          <button type="button" role="switch" aria-checked={ask} disabled={savingAsk} aria-label={t`Ask me before adding me to a pack`} onClick={() => void flip()} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${ask ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm" /></button>
         </div>
       )}
     </>
