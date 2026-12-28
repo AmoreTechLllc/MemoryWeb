@@ -1284,6 +1284,7 @@ msgstr "Autoplay video"
 
 #: src/components/Pageheader.tsx
 #: src/features/activity/RequestsPage.tsx
+#: src/features/clips/LiveClips.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/link/LinkPage.tsx
@@ -8231,6 +8232,10 @@ msgstr "Warning text"
 #: src/features/more/MorePages.tsx
 msgid "Warnings & media"
 msgstr "Warnings & media"
+
+#: src/features/tags/TagPage.tsx
+msgid "Watch in Clips"
+msgstr "Watch in Clips"
 
 #: src/features/more/MorePages.tsx
 msgid "Watching"

@@ -1,19 +1,19 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { LabelCover, LabelWhySheet } from "../../components/ContentLabels";
 import { KeywordFilterCover } from "../../components/KeywordFilterCover";
 import MediaCover from "../../components/MediaCover";
 import VideoPlayer from "../../components/VideoPlayer";
-import { LIVE_FEED_TABS } from "../../lib/api/feed";
+import { type ClipSource, LIVE_FEED_TABS } from "../../lib/api/feed";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import type { Post } from "../../lib/api/types";
 import { useEngagement } from "../../lib/engagement";
 import { dropsPost } from "../../lib/keywordFilters";
 import { blursAuthor, spoilerRuns } from "../../lib/moderationView";
-import { go, openPost, postPage } from "../../lib/nav";
+import { go, goBackToOpener, openPost, postPage } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { useOnScreen } from "../../lib/useOnScreen";
 import { useSavedPost } from "../../lib/savedPosts";
@@ -22,6 +22,8 @@ import { usePostWarnings } from "../../lib/usePostWarnings";
 import PostAbove from "../../components/PostAbove";
 import ReplyTo from "../../components/ReplyTo";
 import { wordsOf } from "../../lib/replyContext";
+import { fitsClips, noteLength } from "./clipLength";
+import NextClip from "./NextClip";
 import { useClipFeed } from "./useClipFeed";
 import { compact } from "../../lib/i18n/format";
 
@@ -40,8 +42,8 @@ function shareAddress(post: Post): string | null {
   return /^https?:\/\//.test(uri) ? uri : null;
 }
 
-/** Clips for a signed-in account: the videos in its own feeds, one at a time. */
-export default function LiveClips({ accountId }: { accountId: number }) {
+/** Clips for a signed-in account, one at a time: the videos in its own feeds, or those with a hashtag it looked up. */
+export default function LiveClips({ accountId, lookedUp }: { accountId: number; lookedUp?: { name: string; tag: string; words: string } }) {
   const ios = getPlatform() === "ios";
   const [feedId, setFeedId] = useState("following");
   // Every tab of the app is on the page from the start: nothing is read before this one is first opened.
@@ -49,7 +51,10 @@ export default function LiveClips({ accountId }: { accountId: number }) {
   const onScreen = useOnScreen(page);
   const [shown, setShown] = useState(false);
   if (onScreen && !shown) setShown(true);
-  const tab = FEEDS.find((feed) => feed.id === feedId) ?? FEEDS[0]!;
+  const [tab, context] = useMemo((): [ClipSource, string] => (lookedUp
+    ? [{ id: `tag ${lookedUp.tag}`, label: `#${lookedUp.name}`, description: "", topic: true, mode: "chronological", tag: lookedUp.tag, words: lookedUp.words }, "Search results"]
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- by its parts: the object is made anew at each render
+    : [FEEDS.find((feed) => feed.id === feedId) ?? FEEDS[0]!, contextOf(feedId)]), [feedId, lookedUp?.name, lookedUp?.tag, lookedUp?.words]);
   // The clip on screen, by its post: a filter that drops one before it doesn't move the reader.
   const [at, setAt] = useState<{ id: string; index: number } | null>(null);
   const watching = useRef<{ id: string; index: number } | null>(null);
@@ -64,7 +69,10 @@ export default function LiveClips({ accountId }: { accountId: number }) {
 
   // A post a keyword filter hides is left out; one behind a warning stays, under its cover.
   useKeywordFiltersVersion();
-  const clips = posts.filter((post) => !dropsPost(post, contextOf(feedId)));
+  // One that proved too long is left out too, mostly before the reader comes to it.
+  const [, setLong] = useState(0);
+  const onLength = (src: string, seconds: number) => { if (noteLength(src, seconds)) setLong((count) => count + 1); };
+  const clips = posts.filter((post) => !dropsPost(post, context) && fitsClips(tab, post));
   const found = at ? clips.findIndex((post) => post.id === at.id) : 0;
   const index = Math.max(0, found >= 0 ? found : Math.min(at?.index ?? 0, clips.length - 1));
   const clip = clips[index];
@@ -108,7 +116,7 @@ export default function LiveClips({ accountId }: { accountId: number }) {
       }}
     >
       {clip ? (
-        <Clip key={clip.id} post={clip} context={contextOf(feedId)} muted={muted} onMuted={setMuted} ios={ios} onNotice={toast} />
+        <Clip key={clip.id} post={clip} context={context} onLength={onLength} muted={muted} onMuted={setMuted} ios={ios} onNotice={toast} />
       ) : (
         <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-10 text-center text-[14.5px] leading-[1.45] text-white/80">
           {status === "loading" ? t`Looking for videos…` : status === "error" ? <>
@@ -121,13 +129,18 @@ export default function LiveClips({ accountId }: { accountId: number }) {
         </div>
       )}
 
+      {onScreen && clips.slice(index + 1, index + 1 + AHEAD).map((post) => <NextClip key={post.id} post={post} context={context} onLength={onLength}/>)}
+
       <div className="absolute left-[14px] right-[14px] z-[2] flex items-start justify-center" style={{ top: ios ? 56 : 40 }}>
-        <div className="flex flex-col items-center">
+        {lookedUp ? <>
+          <button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/clips/")} className={`absolute left-0 grid h-[34px] w-[34px] place-items-center rounded-full ${PILL}`}><Icon name="arrow-left" size={16}/></button>
+          <h1 className={`max-w-[62%] truncate rounded-full px-[15px] py-2 text-[14px] font-bold ${PILL}`}>{tab.label}</h1>
+        </> : <div className="flex flex-col items-center">
           <div className={`flex items-center gap-[3px] rounded-full p-1 ${PILL}`}>
             {FEEDS.slice(0, 2).map((feed) => <button type="button" key={feed.id} aria-pressed={feedId === feed.id} onClick={() => choose(feed.id)} className={`rounded-full px-[15px] py-2 text-[14px] font-bold ${feedId === feed.id ? "bg-[#26241f] text-white" : "text-white/75"}`}>{feed.label}</button>)}
           </div>
           <button type="button" onClick={() => setPicking((open) => !open)} aria-label={t`Choose clips feed`} aria-expanded={picking} className={`-mt-px flex h-[22px] w-[46px] items-center justify-center rounded-b-[13px] border-t-0 text-white/80 ${PILL}`}><Icon name="caret-down" size={14}/></button>
-        </div>
+        </div>}
         <button type="button" onClick={() => setMuted((value) => !value)} aria-label={muted ? t`Unmute` : t`Mute`} className={`absolute right-0 grid h-[34px] w-[34px] place-items-center rounded-full ${PILL}`}><Icon name={muted ? "speaker-slash" : "speaker-high"} size={16}/></button>
       </div>
 
@@ -145,7 +158,7 @@ export default function LiveClips({ accountId }: { accountId: number }) {
 
 const ACTION = "flex flex-col items-center gap-[3px] text-[11px] font-bold drop-shadow";
 
-function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; context: string; muted: boolean; onMuted: (muted: boolean) => void; ios: boolean; onNotice: (message: string) => void }) {
+function Clip({ post, context, onLength, muted, onMuted, ios, onNotice }: { post: Post; context: string; onLength: (src: string, seconds: number) => void; muted: boolean; onMuted: (muted: boolean) => void; ios: boolean; onNotice: (message: string) => void }) {
   const filter = useKeywordFilter(post, context);
   const warnings = usePostWarnings(post, filter?.action === "blur");
   const { view, covered, cwHidden, coverOn } = warnings;
@@ -178,7 +191,7 @@ function Clip({ post, context, muted, onMuted, ios, onNotice }: { post: Post; co
 
   return <>
     {open ? (
-      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted, onMuted }} from={{ title: t`Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} /></div>
+      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted, onMuted, onLength: (seconds) => onLength(video.src, seconds) }} from={{ title: t`Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} /></div>
     ) : (
       <div className="absolute inset-x-4 top-1/2 z-[2] -translate-y-1/2 text-ink">
         {covered && view.cover ? <div className="rounded-[20px] bg-surface p-3"><LabelCover view={view.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} /></div>

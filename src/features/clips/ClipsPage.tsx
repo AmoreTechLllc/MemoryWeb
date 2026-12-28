@@ -1,12 +1,14 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useRef, useState } from "react";
+import type { Router } from "framework7/types";
 import Icon from "../../components/ui/Icon";
 import RepostButton from "../../components/ui/RepostButton";
 import Screen from "../../components/Screen";
 import VideoPlayer from "../../components/VideoPlayer";
 import type { PostVideo } from "../../lib/api/types";
 import { useSignedInUserId } from "../../lib/api/session";
+import { asTag } from "../../lib/hashtags";
 import { getPlatform } from "../../lib/platform";
 import LiveClips from "./LiveClips";
 import { compact } from "../../lib/i18n/format";
@@ -39,11 +41,14 @@ const localVideoFiles: Record<string, string> = {
 };
 const videos: Record<string, PostVideo> = Object.fromEntries(clips.map(({ file, caption }) => [file, { src: `${import.meta.env.BASE_URL}assets/media/${localVideoFiles[file]}`, alt: caption }]));
 
-/** Clips: the videos of the account's own feeds; signed out, Paper's samples. */
-export default function ClipsPage() {
+/** Clips: the videos of the account's own feeds, or of a hashtag it opened them from; signed out, Paper's samples. */
+export default function ClipsPage({ f7route }: { f7route?: Router.Route }) {
   const accountId = useSignedInUserId();
+  const name = (f7route?.query?.tag ?? "").trim().replace(/^[#＃]/, "");
+  const tag = asTag(name);
+  const words = (f7route?.query?.words ?? "").trim().slice(0, 100);
   return accountId === null ? <SampleClips/> : (
-    <Screen ownHeader edgeToEdge contentClassName="p-0"><LiveClips key={accountId} accountId={accountId}/></Screen>
+    <Screen ownHeader edgeToEdge contentClassName="p-0"><LiveClips key={`${accountId} ${tag ?? ""}`} accountId={accountId} lookedUp={tag ? { name, tag, words: words || name } : undefined}/></Screen>
   );
 }
 

@@ -1284,6 +1284,7 @@ msgstr "動画を自動再生"
 
 #: src/components/Pageheader.tsx
 #: src/features/activity/RequestsPage.tsx
+#: src/features/clips/LiveClips.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/link/LinkPage.tsx
@@ -8231,6 +8232,10 @@ msgstr "警告文"
 #: src/features/more/MorePages.tsx
 msgid "Warnings & media"
 msgstr "警告とメディア"
+
+#: src/features/tags/TagPage.tsx
+msgid "Watch in Clips"
+msgstr "クリップで見る"
 
 #: src/features/more/MorePages.tsx
 msgid "Watching"
