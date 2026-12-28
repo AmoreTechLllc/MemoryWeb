@@ -9,6 +9,7 @@ import TagPosts from "../../components/TagPosts";
 import Icon from "../../components/ui/Icon";
 import Note from "../../components/ui/Note";
 import { entityLoads, isEntityId, shownNames, shownStories, withAllowedIntro } from "../../lib/api/entities";
+import type { PageAuthor } from "../../lib/api/types";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
 import { asTag } from "../../lib/hashtags";
@@ -17,6 +18,15 @@ import { useKept } from "../../lib/useKept";
 
 const HEADING = "pb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2";
 const LIST = "overflow-hidden rounded-[14px] border border-rule bg-surface";
+
+const TheirAccount = ({ account }: { account: PageAuthor }) =>
+  <div className="border-t border-rule bg-tint"><AuthorRow author={account} label={t`Their account`}/></div>;
+
+/** Their account, when it is found after the page is already open. */
+function LateAccount({ id }: { id: string }) {
+  const { value } = useKept(entityLoads.theirAccount(id));
+  return value && <TheirAccount account={value}/>;
+}
 
 function OpenEntity({ id }: { id: string }) {
   useKeywordFiltersVersion();
@@ -35,7 +45,7 @@ function OpenEntity({ id }: { id: string }) {
             {about.photo && <LinkPreviewImage src={about.photo.url} className={`max-h-[300px] w-full bg-white @2xl:max-h-[440px] @2xl:w-[38%] @2xl:flex-none @2xl:self-start ${about.kind === "person" ? "aspect-[4/3] object-cover object-[50%_20%] @2xl:aspect-[4/5]" : "aspect-[16/10] object-cover @2xl:aspect-square"}`}/>}
             <div className="min-w-0 flex-1 px-4 pb-3 pt-4"><EntityFacts about={about} heading={1}/></div>
           </div>
-          {account && <div className="border-t border-rule bg-tint"><AuthorRow author={account} label={t`Their account`}/></div>}
+          {account ? <TheirAccount account={account}/> : found.value.accountPending && <LateAccount id={id}/>}
         </div>
       </section>
       {stories.length > 0 && <section className="px-4 pt-6">
