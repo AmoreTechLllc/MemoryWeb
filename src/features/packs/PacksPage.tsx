@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { Router } from "framework7/types";
+import PostText from "../../components/PostText";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
@@ -19,7 +20,11 @@ import {
   feedLabel,
   fetchOwnStarterPacks,
   fetchPackSuggestions,
+  fetchPopularKits,
+  leaveStarterPack,
+  linkedPack,
   packPeople,
+  packShareUrl,
   viewStarterPack,
   type OwnStarterPack,
   type PackPerson,
@@ -28,6 +33,12 @@ import {
 } from "../../lib/api/starterPacks";
 import { accountCount, feedCount } from "../../lib/i18n/counts";
 import { named } from "../../lib/i18n/named";
+import { toast } from "../../lib/toast";
+import PackEditor from "./PackEditor";
+import PackPosts from "./PackPosts";
+import { packPostsKey } from "../../lib/api/feed";
+import { dropKept } from "../../lib/api/kept";
+import PacksWithMe from "./PacksWithMe";
 import { shownName } from "../../lib/shownName";
 
 type Tab = "Posts" | "People" | "Feeds";
@@ -79,7 +90,7 @@ function Header({ onBack, title, right }: { onBack: () => void; title?: string; 
   );
 }
 
-function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
+function PackDetail({ uri, onBack, onEdit }: { uri: string; onBack: () => void; /** For the account's own pack. */ onEdit?: () => void }) {
   const [pack, setPack] = useState<StarterPackView | null>(null);
   const [people, setPeople] = useState<Map<string, PackPerson>>(new Map());
   const [missing, setMissing] = useState<string[]>([]);
@@ -92,6 +103,8 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
   const [followAllDone, setFollowAllDone] = useState(false);
   const [followAllBusy, setFollowAllBusy] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<"asking" | "busy" | "left" | null>(null);
+  const [leaveError, setLeaveError] = useState<string | null>(null);
   const { pinned, pending: pinPending, error: pinError, pin: togglePin } = usePinnedFeeds();
 
   useEffect(() => {
@@ -163,6 +176,34 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
     else setFollowAllDone(true);
   };
 
+  // Leaving a Bluesky pack can be taken back; elsewhere the curator is told and would have to ask again.
+  const leavesBluesky = pack?.uri.startsWith("at://") === true;
+  const leave = async (undo: boolean) => {
+    if (!pack) return;
+    setLeaving("busy");
+    setLeaveError(null);
+    try {
+      await leaveStarterPack(pack.uri, undo);
+      setLeaving(undo ? null : "left");
+    } catch (reason) {
+      setLeaving(undo ? "left" : null);
+      setLeaveError(reason instanceof Error ? reason.message : t`Something went wrong.`);
+    }
+  };
+  const share = async () => {
+    if (!pack) return;
+    const url = packShareUrl(pack.uri);
+    try {
+      if (navigator.share) await navigator.share({ title: pack.name, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        toast(t`Link copied`);
+      }
+    } catch {
+      // The share sheet was closed; nothing to do.
+    }
+  };
+
   if (error) return <Screen ownHeader><Header onBack={onBack} /><Notice icon="warning" title={t`Can't open this pack`} detail={error} /></Screen>;
   if (!pack) return <Screen ownHeader><Header onBack={onBack} /><p className="px-5 py-10 text-center text-sm text-ink2"><Trans>Loading the pack…</Trans></p></Screen>;
 
@@ -171,16 +212,18 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
     <Screen ownHeader>
       <Header
         onBack={onBack}
-        right={!pack.viewer.isCurator && followable.length > 0 && (
-          <button
+        right={<>
+          <button type="button" onClick={() => void share()} aria-label={t`Share pack`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rule"><Icon name="export" size={15} /></button>
+          {pack.viewer.isCurator && onEdit && <button type="button" onClick={onEdit} className="rounded-full border border-accent bg-accent px-3.25 py-1.5 text-[12px] font-semibold text-white"><Trans>Edit</Trans></button>}
+          {!pack.viewer.isCurator && followable.length > 0 && <button
             type="button"
             disabled={followAllBusy || followedAll}
             onClick={() => void followAll()}
             className={`rounded-full border px-3.25 py-1.5 text-[12px] font-semibold ${followedAll ? "border-rule bg-transparent text-ink2" : "border-accent bg-accent text-white"} disabled:opacity-70`}
           >
             {followedAll ? t`Following all` : followAllBusy ? t`Following…` : t`Follow all`}
-          </button>
-        )}
+          </button>}
+        </>}
       />
       {pack.banner && <div className="mx-3.5 h-28 rounded-[14px] border border-rule bg-cover bg-center" style={{ backgroundImage: cssImage(pack.banner) }} role="img" aria-label={t`Pack banner`} />}
       <div className="px-5 pb-4 pt-3">
@@ -194,7 +237,23 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
           <Avatar name={personName(curator, pack.curator)} src={curator?.avatarUrl ?? undefined} size={22} />
           <span className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.041em] text-ink2"><Trans>Starter pack by {curatorHandle ?? personName(curator, pack.curator)}</Trans></span>
         </div>
-        {pack.description && <p className="mt-3 whitespace-pre-line text-[13.5px] leading-normal text-ink/90">{pack.description}</p>}
+        {pack.description && <p className="mt-3 whitespace-pre-line text-[13.5px] leading-normal text-ink/90"><PostText text={pack.description} /></p>}
+        {(pack.viewer.isMember || leaving) && !pack.viewer.isCurator && (
+          <div className="mt-3 rounded-xl border border-rule bg-surface px-3.5 py-3 text-[13px]">
+            {leaving === "left"
+              ? <p role="status" className="flex items-center gap-3"><span className="min-w-0 flex-1"><Trans>You left this pack.</Trans></span>{leavesBluesky && <button type="button" onClick={() => void leave(true)} className="font-semibold text-accent"><Trans>Undo</Trans></button>}</p>
+              : leaving === "asking"
+                ? <>
+                  <p>{leavesBluesky ? t`Bluesky will stop showing you in it. That you left is public there, and you can undo it.` : t`You’ll be taken out, and whoever made it is told. They can’t add you again unless you agree.`}</p>
+                  <div className="mt-2.5 flex gap-2">
+                    <button type="button" onClick={() => setLeaving(null)} className="min-h-10 flex-1 rounded-full border border-rule font-semibold"><Trans>Stay</Trans></button>
+                    <button type="button" onClick={() => void leave(false)} className="min-h-10 flex-1 rounded-full bg-danger font-semibold text-white"><Trans>Leave pack</Trans></button>
+                  </div>
+                </>
+                : <p className="flex items-center gap-3"><span className="min-w-0 flex-1"><Trans>You’re in this pack.</Trans></span><button type="button" disabled={leaving === "busy"} onClick={() => setLeaving("asking")} className="font-semibold text-accent disabled:opacity-60">{leaving === "busy" ? t`One moment…` : t`Leave`}</button></p>}
+            {leaveError && <p role="alert" className="mt-2 text-danger">{leaveError}</p>}
+          </div>
+        )}
         {followError && <p role="alert" className="mt-3 text-[12.5px] text-danger">{followError}</p>}
       </div>
       <div role="tablist" aria-label={t`Starter pack contents`} className="flex gap-2 border-b border-rule px-5">
@@ -270,7 +329,7 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
           })}
         </div>
       )}
-      {tab === "Posts" && <Notice icon="chat-teardrop-text" title={t`Posts are coming`} detail={t`Recent posts from this pack's people will show here once Memory can read them.`} />}
+      {tab === "Posts" && <PackPosts uri={pack.uri} />}
       <div className="px-5 pb-8 pt-4.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2">
         {accountCount(pack.memberCount)}{pack.feeds.length ? ` · ${feedCount(pack.feeds.length)}` : ""}{pack.complete ? "" : t` · some people couldn't be checked just now`}
       </div>
@@ -298,29 +357,25 @@ function PackRow({ pack, onOpen }: { pack: ListedPack; onOpen: () => void }) {
   );
 }
 
-/** A pack address that may be opened from a link: an at:// starter pack or an https collection. */
-function linkedPack(value: unknown): string | null {
-  if (typeof value !== "string" || value.length > 2048) return null;
-  if (/^at:\/\/did:[a-z]+:[A-Za-z0-9._:%-]+\/app\.bsky\.graph\.starterpack\/[A-Za-z0-9._:~-]+$/.test(value)) return value;
-  try {
-    return new URL(value).protocol === "https:" ? value : null;
-  } catch {
-    return null;
-  }
-}
-
 export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
   // Opened from a profile's Starter Packs tab: the pack itself, and Back returns to the profile.
   const linked = linkedPack(f7route?.query?.uri);
   const [openUri, setOpenUri] = useState<string | null>(linked);
   const [suggested, setSuggested] = useState<PackSuggestion[] | null>(null);
+  const [kits, setKits] = useState<PackSuggestion[] | null>(null);
   const [own, setOwn] = useState<OwnStarterPack[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  /** The own pack that is edited, or a new one. */
+  const [editing, setEditing] = useState<OwnStarterPack | "new" | null>(f7route?.query?.new === "1" ? "new" : null);
+  // Counts the saves, so that a pack that was open is read again.
+  const [saves, setSaves] = useState(0);
 
   useEffect(() => {
     let live = true;
     fetchPackSuggestions().then((packs) => { if (live) setSuggested(packs); }).catch((error) => { if (live) { setSuggested([]); setProblem(errorText(error)); } });
+    // Loops not answering leaves only its own list out.
+    fetchPopularKits().then((packs) => { if (live) setKits(packs); }).catch(() => undefined);
     fetchOwnStarterPacks().then((packs) => { if (live) setOwn(packs); }).catch(() => { if (live) setOwn([]); });
     return () => { live = false; };
   }, []);
@@ -330,26 +385,54 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
     const matches = (pack: ListedPack) => !needle || `${pack.name} ${pack.description ?? ""} ${pack.by ?? ""} ${pack.tags.join(" ")}`.toLowerCase().includes(needle);
     const yours: ListedPack[] = (own ?? []).filter((pack): pack is OwnStarterPack & { uri: string } => Boolean(pack.uri)).map((pack) => ({
       uri: pack.uri, name: pack.name, description: pack.description, avatar: pack.avatar, by: null,
-      members: Array.isArray(pack.members) ? pack.members.length : null, tags: [],
+      members: pack.memberCount ?? null, tags: [],
     }));
-    const forYou: ListedPack[] = (suggested ?? []).map((pack) => ({
-      uri: pack.uri, name: pack.name, description: pack.description, avatar: null, by: handleText(pack.curatorHandle), members: pack.members, tags: pack.tags,
+    const listed = (packs: PackSuggestion[] | null): ListedPack[] => (packs ?? []).map((pack) => ({
+      uri: pack.uri, name: pack.name, description: pack.description, avatar: pack.avatar ?? null, by: handleText(pack.curatorHandle), members: pack.members, tags: pack.tags,
     }));
-    return { yours: yours.filter(matches), forYou: forYou.filter(matches) };
-  }, [own, suggested, query]);
+    const forYou = listed(suggested);
+    const known = new Set(forYou.map(({ uri }) => uri));
+    return { yours: yours.filter(matches), forYou: forYou.filter(matches), loops: listed(kits).filter((pack) => !known.has(pack.uri) && matches(pack)) };
+  }, [own, suggested, kits, query]);
 
-  if (openUri) return <PackDetail key={openUri} uri={openUri} onBack={() => (linked && openUri === linked ? goBack("/starter-packs/") : setOpenUri(null))} />;
+  if (editing) {
+    return (
+      <PackEditor
+        pack={editing === "new" ? null : editing}
+        onClose={() => setEditing(null)}
+        onSaved={(saved) => {
+          // Its people may be others now.
+          if (saved.uri) dropKept(packPostsKey(saved.uri));
+          setOwn((now) => [saved, ...(now ?? []).filter(({ uri }) => uri !== saved.uri)]);
+          setSaves((count) => count + 1);
+          setEditing(null);
+          if (saved.uri) setOpenUri(saved.uri);
+        }}
+        onDeleted={() => {
+          setOwn((now) => (now ?? []).filter(({ uri }) => editing === "new" || uri !== editing.uri));
+          setEditing(null);
+          setOpenUri(null);
+          toast(t`Starter pack deleted`);
+        }}
+      />
+    );
+  }
+  const mine = own?.find(({ uri }) => uri === openUri);
+  if (openUri) return <PackDetail key={`${openUri}|${saves}`} uri={openUri} onEdit={mine?.id ? () => setEditing(mine) : undefined} onBack={() => (linked && openUri === linked ? goBack("/starter-packs/") : setOpenUri(null))} />;
 
   const loading = suggested === null || own === null;
+  const pasted = linkedPack(query);
   return (
     <Screen ownHeader>
-      <Header onBack={() => go("/")} title={t`Starter packs`} />
+      <Header onBack={() => go("/")} title={t`Starter packs`} right={<button type="button" onClick={() => setEditing("new")} className="flex items-center gap-1.5 rounded-full border border-accent bg-accent px-3.25 py-1.5 text-[12px] font-semibold text-white"><Icon name="plus" size={13} /><Trans>New pack</Trans></button>} />
       <div className="border-b border-rule px-5 pb-4 pt-0.5">
         <h1 className="font-serif text-[31px] font-semibold leading-tight tracking-tight"><Trans>Starter packs</Trans></h1>
         <p className="mt-2 text-[13.5px] leading-relaxed"><Trans>A pack is a list someone keeps by hand: the accounts and feeds they would hand a newcomer. Follow the whole thing, or open it and take what you want.</Trans></p>
-        <label className="mt-3.5 flex h-9.5 items-center gap-2 rounded-full bg-chip px-3.25 text-ink2"><Icon name="magnifying-glass" size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t`Search packs by topic or person`} className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink2" /></label>
+        <label className="mt-3.5 flex h-9.5 items-center gap-2 rounded-full bg-chip px-3.25 text-ink2"><Icon name="magnifying-glass" size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t`Search packs, or paste a link to one`} className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink2" /></label>
+        {pasted && <button type="button" onClick={() => { setQuery(""); setOpenUri(pasted); }} className="mt-3 min-h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white"><Trans>Open this pack</Trans></button>}
       </div>
       {loading && <p className="px-5 py-10 text-center text-sm text-ink2"><Trans>Loading packs…</Trans></p>}
+      {!query && <PacksWithMe onOpen={setOpenUri} />}
       {!loading && lists.yours.length > 0 && <>
         <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>Your packs</Trans></h2>
         <div>{lists.yours.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
@@ -359,6 +442,10 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
         {lists.forYou.length
           ? <div>{lists.forYou.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
           : <p className="px-5 py-6 text-center text-sm text-ink2">{problem ?? (query ? t`No starter packs match that search.` : t`No packs match your interests yet. Packs show up here as people publish them.`)}</p>}
+        {lists.loops.length > 0 && <>
+          <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>Popular on Loops</Trans></h2>
+          <div>{lists.loops.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
+        </>}
       </>}
     </Screen>
   );

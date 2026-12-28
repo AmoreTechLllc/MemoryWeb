@@ -20,7 +20,8 @@ export type StarterPackView = {
   /** Bluesky feed generators (at:// URIs) bundled with the pack. */
   feeds: string[];
   complete: boolean;
-  viewer: { isCurator: boolean };
+  /** isMember: the account is in it, so it can leave. */
+  viewer: { isCurator: boolean; isMember?: boolean };
 };
 
 export type PackPerson = {
@@ -43,19 +44,41 @@ export type PackSuggestion = {
   members: number | null;
   joined: number | null;
   tags: string[];
+  avatar?: string | null;
+  banner?: string | null;
 };
 
 /** One of the signed-in account's own packs. */
 export type OwnStarterPack = {
   id?: string;
   uri: string | null;
+  curator?: string;
   name: string;
   description: string | null;
   avatar: string | null;
+  banner?: string | null;
+  topic?: string | null;
+  language?: string | null;
+  sensitive?: boolean;
+  /** On the fediverse and on Bluesky for anyone; otherwise only here. */
   discoverable: boolean;
   feeds: string[];
-  members?: unknown[];
+  memberCount?: number;
+  members?: OwnPackMember[];
 };
+
+/** pending: asked, not answered yet. rejected and revoked: they said no, or left. */
+export type OwnPackMember = { actorUri: string; state: "accepted" | "pending" | "rejected" | "revoked" };
+
+/** A pack the account is in or is asked to be in. One from elsewhere can come without its name. */
+export type PackOfMine = { uri: string; curator: string; state: string; name?: string; avatar?: string | null; remote?: boolean };
+
+/** Limits of the Pod provider, and so of every pack made here. */
+export const PACK_NAME_MAX = 50;
+export const PACK_DESCRIPTION_MAX = 300;
+/** Whoever made it counts too. */
+export const PACK_MEMBERS_MAX = 150;
+export const PACK_FEEDS_MAX = 3;
 
 const PEOPLE_BATCH = 50;
 
@@ -95,6 +118,12 @@ export async function fetchPackSuggestions(interests: string[] = []) {
   return Array.isArray(result.packs) ? result.packs : [];
 }
 
+/** Popular starter kits on Loops. */
+export async function fetchPopularKits() {
+  const result = await apiRequest<{ packs: PackSuggestion[] }>("starter-packs/popular");
+  return Array.isArray(result.packs) ? result.packs : [];
+}
+
 export async function fetchOwnStarterPacks() {
   const result = await apiRequest<{ data: OwnStarterPack[] | null }>("starter-packs");
   return Array.isArray(result.data) ? result.data : [];
@@ -117,4 +146,164 @@ export async function addToStarterPack(packId: string, actor: string): Promise<P
   });
   const answer = Array.isArray(result?.members) ? result.members[0]?.result : undefined;
   return answer === "accepted" || answer === "pending" || answer === "already_member" ? answer : "refused";
+}
+
+/** What the editor holds. `avatar` and `banner` are addresses in the account's Pod. */
+export type PackDraft = {
+  name: string;
+  description: string;
+  avatar: string | null;
+  banner: string | null;
+  topic: string;
+  language: string;
+  sensitive: boolean;
+  discoverable: boolean;
+  feeds: string[];
+  /** Actor URIs and DIDs, in the order they were added. */
+  members: string[];
+};
+
+export const EMPTY_PACK: PackDraft = {
+  name: "", description: "", avatar: null, banner: null, topic: "", language: "", sensitive: false, discoverable: true, feeds: [], members: [],
+};
+
+const inPack = (member: OwnPackMember) => member.state === "accepted" || member.state === "pending";
+
+export function draftOf(pack: OwnStarterPack): PackDraft {
+  return {
+    name: pack.name,
+    description: pack.description ?? "",
+    avatar: pack.avatar,
+    banner: pack.banner ?? null,
+    topic: pack.topic ?? "",
+    language: pack.language ?? "",
+    sensitive: pack.sensitive === true,
+    discoverable: pack.discoverable,
+    feeds: pack.feeds,
+    // Whoever made the pack is in it, but not as someone to add or take out.
+    members: (pack.members ?? []).filter((member) => inPack(member) && member.actorUri !== pack.curator).map(({ actorUri }) => actorUri),
+  };
+}
+
+const fieldsOf = (draft: PackDraft) => ({
+  name: draft.name.trim(),
+  description: draft.description.trim() || null,
+  avatar: draft.avatar,
+  banner: draft.banner,
+  topic: draft.topic.trim() || null,
+  language: draft.language || null,
+  sensitive: draft.sensitive,
+  discoverable: draft.discoverable,
+  feeds: draft.feeds,
+});
+
+/** Only the fields that differ, so a change made elsewhere meanwhile stays. */
+export function packChanges(before: PackDraft, after: PackDraft): Record<string, unknown> {
+  const old = fieldsOf(before) as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(fieldsOf(after)).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(old[key])));
+}
+
+type MemberResult = { actorUri: string; result: string; reason?: string };
+type PackAnswer = { data: OwnStarterPack; members?: MemberResult[]; warning?: unknown };
+
+const packAt = (id: string) => `starter-packs/${encodeURIComponent(id)}`;
+const batches = (ids: string[]) => Array.from({ length: Math.ceil(ids.length / PEOPLE_BATCH) }, (_, index) => ids.slice(index * PEOPLE_BATCH, (index + 1) * PEOPLE_BATCH));
+
+/**
+ * Creates the pack, or saves what changed in it: its details first, then who left it and who joins, 50 at a time.
+ * `refused` are the people who could not be added, with the Pod's reason. When people can't all be saved, the pack as
+ * it is by then comes back with `incomplete`, so that trying again goes on from there instead of making a second one.
+ */
+export async function saveStarterPack(pack: OwnStarterPack | null, draft: PackDraft): Promise<{ pack: OwnStarterPack; refused: MemberResult[]; incomplete: boolean }> {
+  const refused: MemberResult[] = [];
+  const note = (answer: PackAnswer) => {
+    refused.push(...(answer.members ?? []).filter(({ result }) => result === "refused"));
+    return answer.data;
+  };
+  let saved: OwnStarterPack;
+  let add: string[];
+  let remove: string[] = [];
+  if (pack?.id) {
+    const before = draftOf(pack);
+    const changes = packChanges(before, draft);
+    saved = Object.keys(changes).length
+      ? (await apiRequest<PackAnswer>(packAt(pack.id), { method: "PATCH", body: JSON.stringify(changes) })).data
+      : pack;
+    add = draft.members.filter((id) => !before.members.includes(id));
+    remove = before.members.filter((id) => !draft.members.includes(id));
+  } else {
+    const [first = [], ...rest] = batches(draft.members);
+    saved = note(await apiRequest<PackAnswer>("starter-packs", {
+      method: "POST",
+      body: JSON.stringify({ ...fieldsOf(draft), ...(first.length ? { members: first } : {}) }),
+    }));
+    add = rest.flat();
+  }
+  try {
+    for (const [method, ids] of [["DELETE", remove], ["POST", add]] as const) {
+      for (const actorUris of batches(ids)) {
+        saved = note(await apiRequest<PackAnswer>(`${packAt(saved.id!)}/members`, { method, body: JSON.stringify({ actorUris }) }));
+      }
+    }
+  } catch {
+    return { pack: saved, refused, incomplete: true };
+  }
+  return { pack: saved, refused, incomplete: false };
+}
+
+export async function deleteStarterPack(id: string) {
+  await apiRequest(packAt(id), { method: "DELETE" });
+}
+
+/** Puts a picture into the account's Pod; the answer is its address there, for the pack. */
+export async function uploadPackPicture(file: File): Promise<string> {
+  const form = new FormData();
+  form.set("file", file, file.name || "picture");
+  return (await apiRequest<{ url: string }>("starter-packs/images", { method: "POST", body: form })).url;
+}
+
+/** The packs the account is in, and those that wait for its answer. */
+export async function fetchPacksWithMe(): Promise<PackOfMine[]> {
+  const lists = await Promise.all(["starter-packs/requests", "starter-packs/featuring-me"].map((path) => apiRequest<{ data: PackOfMine[] | null }>(path)));
+  const byUri = new Map(lists.flatMap(({ data }) => data ?? []).map((pack) => [pack.uri, pack]));
+  return [...byUri.values()].filter(({ state }) => state === "accepted" || state === "pending");
+}
+
+export async function answerPackRequest(packUri: string, answer: "accept" | "decline") {
+  await apiRequest(`starter-packs/requests/${answer}`, { method: "POST", body: JSON.stringify({ packUri }) });
+}
+
+/** Leaves someone's pack. On Bluesky that is a public note in the account's repository, which `undo` takes back. */
+export async function leaveStarterPack(packUri: string, undo = false) {
+  await apiRequest("starter-packs/remove-me", { method: "POST", body: JSON.stringify({ packUri, ...(undo ? { undo } : {}) }) });
+}
+
+export async function fetchPackApproval(): Promise<boolean> {
+  return (await apiRequest<{ data: { approval: string } }>("starter-packs/settings")).data.approval === "manual";
+}
+
+/** Whether the account is asked before it joins someone's pack. */
+export async function setPackApproval(ask: boolean) {
+  await apiRequest("starter-packs/settings", { method: "PUT", body: JSON.stringify({ approval: ask ? "manual" : "automatic" }) });
+}
+
+/** The page others can open: Bluesky's own for a Bluesky pack, Paper's for any other. */
+export function packShareUrl(uri: string): string {
+  const [, did, key] = /^at:\/\/(did:[^/]+)\/app\.bsky\.graph\.starterpack\/([^/]+)$/.exec(uri) ?? [];
+  return did && key ? `https://bsky.app/starter-pack/${did}/${key}` : `${window.location.origin}/starter-packs/?${new URLSearchParams({ uri })}`;
+}
+
+/** A pack address that may be opened from a link: an at:// starter pack, or an https collection or web page of a pack. */
+export function linkedPack(value: unknown): string | null {
+  const address = typeof value === "string" ? value.trim() : "";
+  if (!address || address.length > 2048) return null;
+  if (/^at:\/\/did:[a-z]+:[A-Za-z0-9._:%-]+\/app\.bsky\.graph\.starterpack\/[A-Za-z0-9._:~-]+$/.test(address)) return address;
+  try {
+    const url = new URL(address);
+    // Paper's own link to a pack names the pack it opens.
+    if (url.origin === window.location.origin && url.pathname.startsWith("/starter-packs")) return linkedPack(url.searchParams.get("uri"));
+    return url.protocol === "https:" ? address : null;
+  } catch {
+    return null;
+  }
 }
