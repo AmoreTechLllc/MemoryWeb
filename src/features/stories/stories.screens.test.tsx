@@ -10,7 +10,7 @@ import NewStoryPage from "./NewStoryPage";
 import PastStoriesPage from "./PastStoriesPage";
 import ProfilePicture from "./ProfilePicture";
 
-const api = vi.hoisted(() => ({ requests: [] as { path: string; body?: unknown }[], answer: (() => ({})) as (path: string, body?: unknown) => unknown, uploads: 0, whileUploading: () => undefined as void }));
+const api = vi.hoisted(() => ({ requests: [] as { path: string; body?: unknown }[], answer: (() => ({})) as (path: string, body?: unknown) => unknown, uploads: 0, whileUploading: () => undefined as void | Promise<void> }));
 vi.mock("../../lib/api/client", async (original) => ({
   ...(await original<object>()),
   apiRequest: async (path: string, init?: RequestInit) => {
@@ -19,7 +19,7 @@ vi.mock("../../lib/api/client", async (original) => ({
     return api.answer(path, body);
   },
 }));
-vi.mock("../../lib/api/publish", () => ({ uploadMedia: async () => { api.whileUploading(); return `upload-${++api.uploads}`; } }));
+vi.mock("../../lib/api/publish", () => ({ uploadMedia: async () => { await api.whileUploading(); return `upload-${++api.uploads}`; } }));
 vi.mock("./storyPicture", async (original) => ({
   ...(await original<object>()),
   loadStoryFont: async () => undefined,
@@ -81,6 +81,23 @@ describe("making a story", () => {
     await press("Post story");
     expect(api.requests.at(-1)).toEqual({ path: "stories", body: { mediaAttachmentId: "upload-1", alt: "Low tide #Beach", text: "Low tide #Beach" } });
     expect([api.uploads, left.times]).toEqual([1, 1]);
+  });
+
+  it("doesn't post a story that was discarded while its file was still going out", async () => {
+    let arrived = () => undefined as void;
+    api.whileUploading = () => new Promise<void>((done) => { arrived = done; });
+    await show(<NewStoryPage />);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(document.querySelector("textarea")!, "Changed my mind");
+      document.querySelector("textarea")!.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await press("Post story");
+    expect(document.querySelector("[inert] textarea")).not.toBeNull();
+    await press("Back");
+    await press("Discard story");
+    expect(left.times).toBe(1);
+    await act(async () => { arrived(); await new Promise((done) => setTimeout(done)); });
+    expect([api.uploads, api.requests, left.times]).toEqual([1, [], 1]);
   });
 });
 

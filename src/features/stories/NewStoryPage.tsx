@@ -60,7 +60,8 @@ function NewStory() {
   const [place, setPlace] = useState<WordsPlace>("bottom");
   const [alt, setAlt] = useState("");
   const [warning, setWarning] = useState<StoryWarning | null>(null);
-  const [posting, setPosting] = useState(false);
+  // Its file goes first and can be stopped; "sending" is the story itself, which can't.
+  const [posting, setPosting] = useState<"file" | "sending" | null>(null);
   const [problem, setProblem] = useState("");
   const [fits, setFits] = useState(true);
   const [leaving, setLeaving] = useState(false);
@@ -69,6 +70,12 @@ function NewStory() {
   const wordsInput = useRef<HTMLTextAreaElement>(null);
   /** What was sent already, so that trying again after a failure doesn't send the file twice. */
   const sent = useRef<{ content: string; id: string } | null>(null);
+  const discarded = useRef(false);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => { here.current = false; };
+  }, []);
 
   const video = media?.kind === "video" ? media : null;
   const photo = media?.kind === "photo" ? media : null;
@@ -126,18 +133,20 @@ function NewStory() {
       return;
     }
     setProblem("");
-    setPosting(true);
+    setPosting("file");
     // Words on a colour describe themselves.
     const described = media ? alt.trim() : words.trim();
     // Each request goes out as whoever is signed in by then, which another tab can change: this story is only for the account that made it.
     const account = readApiSession()?.user.id;
-    const changed = () => readApiSession()?.user.id !== account;
+    const stopped = () => discarded.current || readApiSession()?.user.id !== account;
     try {
       const file = video ? video.file : await storyFile(canvas.current!);
       const content = video ? video.url : JSON.stringify([fill, background, words, place, file.size]);
-      if (changed()) return;
+      if (stopped()) return;
       if (sent.current?.content !== content) sent.current = { content, id: await uploadMedia(file, described) };
-      if (changed()) return;
+      if (stopped()) return;
+      setLeaving(false);
+      setPosting("sending");
       await postStory({
         mediaAttachmentId: sent.current.id,
         alt: described,
@@ -145,13 +154,17 @@ function NewStory() {
         ...(warning ? { warning } : {}),
         ...(video ? { seconds: Math.min(VIDEO_SECONDS, video.seconds), width: video.width, height: video.height } : {}),
       });
-      if (changed()) return;
+      if (stopped()) return;
       toast(t`Your story is up for 24 hours`);
-      goBackToOpener();
+      // Someone who went on meanwhile stays where they are.
+      if (here.current) goBackToOpener();
     } catch (error) {
       if (error instanceof MemoryApiRequestError && error.status === 404) sent.current = null;
-      setProblem(error instanceof MemoryApiRequestError && error.message ? error.message : t`Your story didn’t go out. Try again.`);
-      setPosting(false);
+      const why = error instanceof MemoryApiRequestError && error.message ? error.message : t`Your story didn’t go out. Try again.`;
+      if (stopped()) return;
+      if (!here.current) return toast(why);
+      setProblem(why);
+      setPosting(null);
     }
   };
 
@@ -172,16 +185,18 @@ function NewStory() {
   return (
     <Screen ownHeader contentClassName="px-3 pb-32 pt-[calc(env(safe-area-inset-top)+12px)]">
       <header className="sticky top-0 z-10 flex items-center gap-3 bg-bg/90 px-1 pb-3 pt-1 backdrop-blur">
-        <button type="button" onClick={close} aria-label={t`Back`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-chip">
+        <button type="button" onClick={close} disabled={posting === "sending"} aria-label={t`Back`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-chip">
           <Icon name="caret-left" size={17} />
         </button>
         <h1 className="flex-1 text-center font-serif text-[25px] font-semibold leading-none tracking-[-0.022em]"><Trans>new story.</Trans></h1>
-        <button type="button" onClick={() => void post()} disabled={posting} aria-busy={posting} aria-label={posting ? t`Posting` : t`Post story`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-white disabled:opacity-60">
+        <button type="button" onClick={() => void post()} disabled={posting !== null} aria-busy={posting !== null} aria-label={posting ? t`Posting` : t`Post story`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-white disabled:opacity-60">
           {posting ? <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : <Icon name="paper-plane-right" size={17} filled />}
         </button>
       </header>
       {problem && <p role="alert" className="mx-1 mb-3 rounded-xl border border-rule bg-chip px-3.5 py-2.5 text-[12.5px] leading-[1.4]">{problem}</p>}
 
+      {/* What is being sent stays as it was. */}
+      <div inert={posting !== null}>
       <div className="mx-auto aspect-[9/16] w-full max-w-[min(260px,42dvh)] overflow-hidden rounded-[22px] bg-black">
         {video
           ? <video src={video.url} controls playsInline aria-label={t`Your video`} className="h-full w-full object-contain" />
@@ -248,6 +263,7 @@ function NewStory() {
           </p>
         </section>
       </div>
+      </div>
 
       {leaving && (
         <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => setLeaving(false)}>
@@ -255,7 +271,7 @@ function NewStory() {
             <h2 className="px-2 py-3 text-center font-serif text-[19px] font-semibold"><Trans>Discard this story?</Trans></h2>
             <div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2">
               <button type="button" onClick={() => setLeaving(false)} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold"><Trans>Keep editing</Trans></button>
-              <button type="button" onClick={() => goBackToOpener()} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]"><Trans>Discard story</Trans></button>
+              <button type="button" onClick={() => { discarded.current = true; goBackToOpener(); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]"><Trans>Discard story</Trans></button>
             </div>
           </section>
         </div>
