@@ -5,13 +5,18 @@ import PageHeader from "../../components/Pageheader";
 import Screen from "../../components/Screen";
 import Icon from "../../components/ui/Icon";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
+import { useSignedInUserId } from "../../lib/api/session";
 import { fetchPastStories } from "../../lib/api/stories";
 import type { StoryFrame } from "../../lib/api/types";
 import { goBackToOpener } from "../../lib/nav";
 import StoryViewer from "../feed/StoryViewer";
 
-/** The account's own stories that are over: only it can see them, on its Pod. */
+/** The account's own stories that are over: only it can see them, on its Pod. Paper keeps its pages through a sign-out, so each account gets a page of its own. */
 export default function PastStoriesPage() {
+  return <PastStories key={useSignedInUserId()} />;
+}
+
+function PastStories() {
   const { session, profile } = useCurrentProfile();
   const [frames, setFrames] = useState<StoryFrame[]>([]);
   const [next, setNext] = useState<string | null>(null);

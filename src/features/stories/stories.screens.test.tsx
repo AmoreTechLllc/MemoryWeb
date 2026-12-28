@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import type { PostedStory } from "../../lib/api/stories";
 import NewStoryPage from "./NewStoryPage";
+import PastStoriesPage from "./PastStoriesPage";
 import ProfilePicture from "./ProfilePicture";
 
 const api = vi.hoisted(() => ({ requests: [] as { path: string; body?: unknown }[], answer: (() => ({})) as (path: string, body?: unknown) => unknown, uploads: 0 }));
@@ -27,6 +28,12 @@ vi.mock("./storyPicture", async (original) => ({
 }));
 vi.mock("../../components/Screen", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("../../lib/toast", () => ({ toast: vi.fn() }));
+const signedIn = vi.hoisted(() => ({ id: 1, changed: () => undefined as void }));
+vi.mock("../../lib/api/session", async (original) => {
+  const { useSyncExternalStore } = await import("react");
+  const listen = (changed: () => void) => { signedIn.changed = changed; return () => undefined; };
+  return { ...(await original<object>()), useSignedInUserId: () => useSyncExternalStore(listen, () => signedIn.id) };
+});
 const left = vi.hoisted(() => ({ times: 0 }));
 vi.mock("../../lib/nav", () => ({ go: vi.fn(), openTag: vi.fn(), goBackToOpener: () => { left.times += 1; } }));
 
@@ -48,6 +55,7 @@ beforeEach(() => {
   api.requests = [];
   api.uploads = 0;
   left.times = 0;
+  signedIn.id = 1;
 });
 afterEach(async () => {
   await act(async () => root?.unmount());
@@ -145,5 +153,39 @@ describe("a profile's picture", () => {
     await show(<><ProfilePicture {...ada} /><ProfilePicture {...ada} who={null} /></>);
     expect(document.querySelector("button")).toBeNull();
     expect(api.requests).toHaveLength(1);
+  });
+});
+
+describe("another account signing in", () => {
+  const signIn = (id: number) => act(async () => {
+    signedIn.id = id;
+    signedIn.changed();
+    await new Promise((done) => setTimeout(done));
+  });
+
+  it("never sees the last one's past stories", async () => {
+    const first = { id: "3mbf2vtakc22p", type: "image", url: "https://media.example/first.jpg", alt: "The first account's cat", text: "", warning: null, seconds: 5, width: 1080, height: 1920, createdAt: "2026-12-26T10:00:00Z", expiresAt: "2026-12-27T10:00:00Z" };
+    let late: (page: unknown) => void = () => undefined;
+    api.answer = () => (signedIn.id === 1 ? { data: { items: [first], next: "more" } } : { data: { items: [], next: null } });
+    await show(<PastStoriesPage />);
+    expect(place.innerHTML).toContain("first.jpg");
+    api.answer = (path) => (path.includes("before") ? new Promise((done) => { late = done; }) : { data: { items: [], next: null } });
+    await press("Load more");
+    await signIn(2);
+    await act(async () => late({ data: { items: [first], next: null } }));
+    expect(place.innerHTML).not.toContain("first.jpg");
+    expect(place.innerHTML).not.toContain("cat");
+  });
+
+  it("never finds the last one's unposted story", async () => {
+    await show(<NewStoryPage />);
+    const words = () => document.querySelector("textarea")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(words(), "Not for others");
+      words().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(words().value).toBe("Not for others");
+    await signIn(2);
+    expect(words().value).toBe("");
   });
 });

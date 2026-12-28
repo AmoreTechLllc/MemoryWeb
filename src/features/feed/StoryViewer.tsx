@@ -193,11 +193,12 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
           <p className="pointer-events-none absolute inset-0 grid place-items-center px-10 text-center text-[14px] text-white/80"><Trans>This story can’t be shown right now.</Trans></p>
         )}
         {story?.warning && covered && (
-          <div className="absolute inset-0 grid place-items-center px-10 text-center">
+          // Only its button takes a tap: the rest still goes back and on.
+          <div className="pointer-events-none absolute inset-0 grid place-items-center px-10 text-center">
             <div className="flex flex-col items-center">
               <Icon name="eye-slash" size={28} />
               <p className="mt-3 font-serif text-[21px] font-semibold">{warningName(story.warning)}</p>
-              <button type="button" onClick={() => setRevealed(story.id)} className="mt-4 rounded-full bg-white/20 px-5 py-2 text-[13px] font-semibold"><Trans>Show story</Trans></button>
+              <button type="button" onClick={() => setRevealed(story.id)} className="pointer-events-auto mt-4 rounded-full bg-white/20 px-5 py-2 text-[13px] font-semibold"><Trans>Show story</Trans></button>
             </div>
           </div>
         )}

@@ -5,6 +5,7 @@ import Screen from "../../components/Screen";
 import Icon from "../../components/ui/Icon";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { uploadMedia } from "../../lib/api/publish";
+import { useSignedInUserId } from "../../lib/api/session";
 import { postStory, warningName, type StoryWarning } from "../../lib/api/stories";
 import { go, goBackToOpener } from "../../lib/nav";
 import { toast } from "../../lib/toast";
@@ -46,8 +47,12 @@ function Choice({ on, onClick, children }: { on: boolean; onClick: () => void; c
 
 const Label = ({ children }: { children: ReactNode }) => <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2">{children}</span>;
 
-/** Makes a story: a photo with words on it, words on a colour, or a short video. */
+/** Makes a story: a photo with words on it, words on a colour, or a short video. What one account began never waits for the next one to sign in. */
 export default function NewStoryPage() {
+  return <NewStory key={useSignedInUserId()} />;
+}
+
+function NewStory() {
   const [media, setMedia] = useState<Photo | Video | null>(null);
   const [fill, setFill] = useState(true);
   const [background, setBackground] = useState(0);

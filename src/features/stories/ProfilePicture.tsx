@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { useSignedInUserId } from "../../lib/api/session";
 import { fetchStoriesOf, markStoriesSeen, STORIES_CHANGED_EVENT, type StoriesOf } from "../../lib/api/stories";
 import type { Mate } from "../../lib/api/types";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
@@ -16,8 +17,12 @@ type Props = {
   src?: string;
 };
 
-/** A profile's picture. While the person has a story up it has a ring, and a tap plays their stories. */
-export default function ProfilePicture({ who, own = false, name, handle, src }: Props) {
+/** A profile's picture. While the person has a story up it has a ring, and a tap plays their stories. What one account may see isn't kept for the next. */
+export default function ProfilePicture(props: Props) {
+  return <PictureWithStories key={useSignedInUserId()} {...props} />;
+}
+
+function PictureWithStories({ who, own = false, name, handle, src }: Props) {
   const uri = who?.uri ?? null;
   const did = who?.did ?? null;
   const key = `${uri ?? ""} ${did ?? ""}`;
