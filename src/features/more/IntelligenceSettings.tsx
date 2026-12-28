@@ -104,7 +104,7 @@ function OwnAiKey({ state, section }: { state: AiState; section: (title: string,
     ])}
     {error && <p role="alert" className="px-5 pt-2.5 text-[12.5px] text-[#a2571f] dark:text-[#d9a468]">{error}</p>}
     <p className="px-5 pt-3 text-[12px] leading-[1.5] text-ink2">
-      <Trans>This device asks your AI directly. Whoever runs your Pod can’t open the key, and neither can Paper’s server.</Trans>{" "}
+      <Trans>Only your devices and your AI can read this. Whoever runs your Pod can’t open the key, and neither can Paper’s server.</Trans>{" "}
       {server || own?.service === "server" ? t`Your server gets the words of a new public post, without links or names.` : t`OpenAI gets the words of a new public post, without links or names, for its moderation tool only. It says that tool keeps nothing and trains on nothing.`}{" "}
       <Trans>Signing out removes the key from this device.</Trans>
     </p>
