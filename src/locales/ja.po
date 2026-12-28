@@ -103,6 +103,11 @@ msgstr "{0, plural, one {今日{1}人がいいねまたはフォロー} other {�
 msgid "{0, plural, one {Recovery passkey saved} other {Recovery passkeys saved (#)}}"
 msgstr "{0, plural, other {復元用パスキーを保存済み（#）}}"
 
+#. placeholder {0}: refused.length
+#: src/features/packs/PackEditor.tsx
+msgid "{0, plural, one {Saved, but # person wasn’t added} other {Saved, but # people weren’t added}}"
+msgstr "{0, plural, other {保存しましたが、#人を追加できませんでした}}"
+
 #. placeholder {0}: link.people
 #. placeholder {1}: compact.format(link.people)
 #. placeholder {2}: compact.format(link.people)
@@ -632,6 +637,10 @@ msgstr "{readableLeft, plural, other {#件のフィルターはまだPod上で�
 msgid "{room, plural, one {# place is left.} other {# places are left.}}"
 msgstr "{room, plural, other {残り#人です。}}"
 
+#: src/features/packs/PackEditor.tsx
+msgid "{saidNo, plural, one {# person left this pack or said no to it.} other {# people left this pack or said no to it.}}"
+msgstr "{saidNo, plural, other {#人がこのパックを抜けたか、参加を断りました。}}"
+
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "{site} is already on the list."
 msgstr "{site}はすでにリストにあります。"
@@ -775,6 +784,10 @@ msgstr "ラベラー"
 msgid "A list you created."
 msgstr "あなたが作成したリストです。"
 
+#: src/features/packs/PackEditor.tsx
+msgid "A pack holds up to {PACK_MEMBERS_MAX} people, you included."
+msgstr "パックに入れられるのは、あなたを含めて{PACK_MEMBERS_MAX}人までです。"
+
 #: src/features/packs/PacksPage.tsx
 msgid "A pack is a list someone keeps by hand: the accounts and feeds they would hand a newcomer. Follow the whole thing, or open it and take what you want."
 msgstr "パックは、誰かが手作業でまとめたリストです。初めての人にすすめたいアカウントやフィードが入っています。まとめてフォローすることも、開いて選ぶこともできます。"
@@ -839,6 +852,10 @@ msgstr "{0}について"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "About {0} posts a day in your timeline."
 msgstr "タイムラインに1日約{0}件の投稿が届きます。"
+
+#: src/features/packs/PackEditor.tsx
+msgid "About the pack"
+msgstr "パックについて"
 
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "About this feed"
@@ -919,6 +936,7 @@ msgstr "ActivityPubの投稿、新しい順"
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/onboarding/OnboardingPage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Add"
 msgstr "追加"
@@ -938,6 +956,10 @@ msgstr "コンテンツ警告を追加"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Add a content warning to sensitive media and spoilers."
 msgstr "センシティブなメディアやネタバレにコンテンツ警告を付けます。"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Add a feed"
+msgstr "フィードを追加"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Add a filter label without hiding anything."
@@ -1038,6 +1060,10 @@ msgstr "メンバーを追加"
 msgid "Add people above and their posts will show up here."
 msgstr "上で人を追加すると、その人の投稿がここに表示されます。"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Add people by name or handle"
+msgstr "名前またはハンドルで人を追加"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Add poll question…"
 msgstr "アンケートの質問を追加…"
@@ -1067,6 +1093,7 @@ msgid "Add words, separated by commas"
 msgstr "単語をカンマ区切りで追加"
 
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Added"
 msgstr "追加済み"
@@ -1246,6 +1273,10 @@ msgstr "指定なし"
 msgid "Anyone"
 msgstr "誰でも"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Anyone can find it on the fediverse and on Bluesky. Off, it stays in Paper and is taken down from both."
+msgstr "FediverseとBlueskyで誰でも見つけられます。オフにするとPaperだけに残り、両方から取り下げられます。"
+
 #: src/features/more/MorePages.tsx
 msgid "Anyone can publish a list. Subscribing applies it to your account only, and you can leave at any time."
 msgstr "リストは誰でも公開できます。登録しても適用されるのは自分のアカウントだけで、いつでも解除できます。"
@@ -1316,6 +1347,10 @@ msgstr "芸術"
 msgid "Asia"
 msgstr "アジア"
 
+#: src/features/packs/PacksWithMe.tsx
+msgid "Ask me before adding me to a pack"
+msgstr "パックに追加する前に確認する"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Ask to join"
 msgstr "参加をリクエスト"
@@ -1323,6 +1358,14 @@ msgstr "参加をリクエスト"
 #: src/features/profile/PersonPage.tsx
 msgid "Asked"
 msgstr "リクエスト済み"
+
+#: src/features/packs/PackEditor.tsx
+msgid "asked not to be found"
+msgstr "見つけられないように設定しています"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Asked, no answer yet"
+msgstr "確認中、まだ返事がありません"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Asking to join"
@@ -1624,6 +1667,10 @@ msgstr "Blueskyには最初の300文字が表示されます"
 msgid "Bluesky takes shorter captions than these, so there the video goes out without them."
 msgstr "Blueskyではこの長さの字幕を使えないため、動画は字幕なしで公開されます。"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Bluesky will stop showing you in it. That you left is public there, and you can undo it."
+msgstr "Blueskyではこのパックに表示されなくなります。抜けたことはBluesky上で公開されますが、元に戻せます。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Blur"
 msgstr "ぼかす"
@@ -1736,6 +1783,10 @@ msgstr "カメラロールはまだ接続されていません"
 msgid "Can I change it later?"
 msgstr "後から変更できますか？"
 
+#: src/features/packs/PackEditor.tsx
+msgid "can’t be added because of a block"
+msgstr "ブロックのため追加できません"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "Can't load the replies."
 msgstr "返信を読み込めません。"
@@ -1761,6 +1812,7 @@ msgstr "このパックを開けません"
 #: src/features/composer/ComposePage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Cancel"
@@ -1919,6 +1971,14 @@ msgstr "確認中…"
 #: src/features/more/TranslationSettings.tsx
 msgid "Choose"
 msgstr "選ぶ"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Choose a banner"
+msgstr "バナーを選択"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Choose a picture"
+msgstr "画像を選択"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Choose a warning type, then describe what the reader should know."
@@ -2220,6 +2280,10 @@ msgstr "マイクの録音を開始できませんでした。下のデバイス
 msgid "Couldn’t add"
 msgstr "追加できませんでした"
 
+#: src/features/packs/PackEditor.tsx
+msgid "couldn’t be checked just now"
+msgstr "今は確認できませんでした"
+
 #: src/features/profile/PersonPage.tsx
 msgid "Couldn’t block {first}. Try again."
 msgstr "{first}さんをブロックできませんでした。もう一度お試しください。"
@@ -2276,6 +2340,10 @@ msgstr "{first}さんのミュートを解除できませんでした。もう�
 #: src/lib/i18n/interests.ts
 msgid "Crafts & DIY"
 msgstr "手芸・DIY"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Create"
+msgstr "作成"
 
 #: src/features/more/MorePages.tsx
 msgid "Create a list to organize the accounts you follow."
@@ -2360,6 +2428,7 @@ msgid "Default replies"
 msgstr "返信のデフォルト"
 
 #: src/components/ProfileNote.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Delete"
 msgstr "削除"
 
@@ -2378,9 +2447,17 @@ msgstr "リストを削除"
 msgid "Delete post"
 msgstr "投稿を削除"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Delete starter pack"
+msgstr "スターターパックを削除"
+
 #: src/features/feed/StoryViewer.tsx
 msgid "Delete story"
 msgstr "ストーリーを削除"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Delete this pack?"
+msgstr "このパックを削除しますか？"
 
 #: src/components/PostMenu.tsx
 msgid "Delete this post everywhere? This can’t be undone."
@@ -2391,6 +2468,7 @@ msgid "Delete this story?"
 msgstr "このストーリーを削除しますか？"
 
 #: src/components/PostMenu.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Deleting…"
 msgstr "削除中…"
 
@@ -2422,6 +2500,7 @@ msgid "Describe what it shows first, for people who can’t see it"
 msgstr "見えない人のために、先に内容を説明してください"
 
 #: src/features/more/PodModerationLists.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Description"
 msgstr "説明"
 
@@ -2444,6 +2523,7 @@ msgstr "音声入力"
 #: src/components/TagPosts.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/packs/PackPosts.tsx
 msgid "Didn’t load. Try again"
 msgstr "読み込めませんでした。もう一度お試しください"
 
@@ -2520,6 +2600,7 @@ msgstr "許可しない"
 #: src/components/ContentLabels.tsx
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Done"
 msgstr "完了"
 
@@ -2560,6 +2641,7 @@ msgid "Earlier"
 msgstr "それ以前"
 
 #: src/components/ProfileFriends.tsx
+#: src/features/packs/PacksPage.tsx
 msgid "Edit"
 msgstr "編集"
 
@@ -2612,6 +2694,10 @@ msgstr "投稿を編集"
 #: src/features/profile/ProfilePage.tsx
 msgid "Edit profile"
 msgstr "プロフィールを編集"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Edit starter pack"
+msgstr "スターターパックを編集"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Edit your post"
@@ -2813,6 +2899,7 @@ msgstr "フィードのタイルに、トレンドのタグと最近の投稿が
 
 #: src/components/Drawer.tsx
 #: src/components/TabBar.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
 #: src/lib/i18n/named.ts
 msgid "Feeds"
@@ -2821,6 +2908,10 @@ msgstr "フィード"
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds gather people, publications, podcasts and channels around one subject."
 msgstr "フィードは、ひとつのテーマについて人、発行元、ポッドキャスト、チャンネルをまとめたものです。"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Feeds show in Paper and on Bluesky. Mastodon has no place for them."
+msgstr "フィードはPaperとBlueskyで表示されます。Mastodonには表示する場所がありません。"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Feeds that posted lately, most liked first."
@@ -2909,6 +3000,7 @@ msgid "Find a friend"
 msgstr "友達を検索"
 
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Finding feeds…"
 msgstr "フィードを探しています…"
 
@@ -2920,6 +3012,7 @@ msgstr "さらに投稿を探しています…"
 msgid "Finding people for your interests…"
 msgstr "興味に合う人を探しています…"
 
+#: src/features/packs/PackEditor.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Finding people…"
 msgstr "人を探しています…"
@@ -2932,6 +3025,10 @@ msgstr "両方のネットワークで投稿を探しています"
 #: src/features/link/LinkPage.tsx
 msgid "Finding posts on both networks…"
 msgstr "両方のネットワークで投稿を探しています…"
+
+#: src/features/packs/PackPosts.tsx
+msgid "Finding their posts…"
+msgstr "投稿を探しています…"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Finishing touches"
@@ -3307,6 +3404,10 @@ msgstr "harbourreview.org · 4件のアカウントを保証"
 msgid "Has captions"
 msgstr "字幕あり"
 
+#: src/features/packs/PackEditor.tsx
+msgid "has no account there"
+msgstr "そこにアカウントがありません"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Hashtag insights"
 msgstr "ハッシュタグの分析"
@@ -3580,6 +3681,10 @@ msgstr "認識している読者からの「こういう投稿を増やす」「
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "すべての場所から削除され、自分用のコピーも完全に削除されます。"
 
+#: src/features/packs/PackEditor.tsx
+msgid "It goes away here, on the fediverse and on Bluesky. This can’t be undone."
+msgstr "ここだけでなく、FediverseとBlueskyからも消えます。元に戻せません。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
 msgstr "アカウントを保管し、ルールを決めるサーバーです。どのサーバーの人でもフォローでき、後から引っ越すこともできます。"
@@ -3597,6 +3702,7 @@ msgid "Its operator"
 msgstr "運営者"
 
 #: src/features/messages/BlueskyGroup.tsx
+#: src/features/packs/PacksWithMe.tsx
 #: src/features/search/AccountRow.tsx
 msgid "Join"
 msgstr "参加"
@@ -3627,12 +3733,14 @@ msgid "Keep an Activity tab"
 msgstr "「アクティビティ」タブを表示する"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Keep editing"
 msgstr "編集を続ける"
 
 #: src/components/PostMenu.tsx
 #: src/features/feed/StoryViewer.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Keep it"
 msgstr "残す"
 
@@ -3742,6 +3850,7 @@ msgstr "付けるラベル"
 #: src/features/more/LanguageRow.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Language"
 msgstr "言語"
 
@@ -3788,6 +3897,11 @@ msgstr "最新: {0}"
 msgid "Latin America"
 msgstr "ラテンアメリカ"
 
+#: src/features/packs/PackEditor.tsx
+#: src/features/packs/PacksPage.tsx
+msgid "Leave"
+msgstr "抜ける"
+
 #: src/features/search/AccountRow.tsx
 msgid "Leave {name}"
 msgstr "{name}から退出"
@@ -3796,13 +3910,22 @@ msgstr "{name}から退出"
 msgid "Leave group"
 msgstr "グループを退出"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Leave pack"
+msgstr "パックを抜ける"
+
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Leave without saving?"
 msgstr "保存せずに離れますか？"
 
 #: src/features/more/MorePages.tsx
 msgid "Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere."
 msgstr "クリップや音声を聞いている動画から離れると、停止せずフローティングプレーヤーに移ります。好きな場所にドラッグできます。"
+
+#: src/features/packs/PackEditor.tsx
+msgid "left this pack or said no to it"
+msgstr "このパックを抜けたか、参加を断りました"
 
 #: src/lib/i18n/interests.ts
 msgid "Leisure & Travel"
@@ -3881,6 +4004,7 @@ msgid "Link"
 msgstr "リンク"
 
 #: src/components/PostMenu.tsx
+#: src/features/packs/PacksPage.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/lib/share.ts
 msgid "Link copied"
@@ -4106,6 +4230,7 @@ msgstr "パックを読み込み中…"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/more/AlertsSettings.tsx
+#: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/features/stories/PastStoriesPage.tsx
@@ -4204,6 +4329,10 @@ msgstr "招待コードを作成"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Make captions"
 msgstr "字幕を作成"
+
+#: src/features/profile/PersonPage.tsx
+msgid "Make one"
+msgstr "作成する"
 
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Make them again"
@@ -4534,6 +4663,7 @@ msgstr "マイフィード"
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/onboarding/OnboardingPage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Name"
 msgstr "名前"
@@ -4616,6 +4746,10 @@ msgstr "新しいリスト"
 msgid "New message"
 msgstr "新しいメッセージ"
 
+#: src/features/packs/PacksPage.tsx
+msgid "New pack"
+msgstr "新しいパック"
+
 #: src/components/ComposeFab.tsx
 #: src/components/TabBar.tsx
 msgid "New post"
@@ -4632,6 +4766,10 @@ msgstr "新しい投稿"
 #: src/features/profile/PersonPage.tsx
 msgid "New posts from {first} appear in your Stories. Only you can see that you set alerts."
 msgstr "{first}さんの新しい投稿がストーリーに表示されます。アラートを設定したことは自分にしか見えません。"
+
+#: src/features/packs/PackEditor.tsx
+msgid "New starter pack"
+msgstr "新しいスターターパック"
 
 #: src/features/feed/StoryRings.tsx
 msgid "New story"
@@ -4679,6 +4817,10 @@ msgstr "チャットはまだありません。上の鉛筆アイコンから始
 #: src/features/composer/GifPanel.tsx
 msgid "no description"
 msgstr "説明なし"
+
+#: src/features/packs/PackEditor.tsx
+msgid "No feed by that name was found."
+msgstr "その名前のフィードは見つかりませんでした。"
 
 #: src/features/search/Results.tsx
 msgid "No feeds found."
@@ -4837,6 +4979,10 @@ msgstr "「{query}」に一致する発行元はありません。"
 msgid "No publications yet. Paste a blog’s Fediverse handle, like @journal@coastwriters.blog."
 msgstr "発行元はまだありません。@journal@coastwriters.blog のようなブログのFediverseハンドルを貼り付けてください。"
 
+#: src/features/packs/PackPosts.tsx
+msgid "No recent posts from these people have reached Paper."
+msgstr "この人たちの最近の投稿はまだPaperに届いていません。"
+
 #: src/components/TagPosts.tsx
 msgid "No recent public posts about this were found."
 msgstr "これについての最近の公開投稿は見つかりませんでした。"
@@ -4893,6 +5039,10 @@ msgstr "この興味に合うおすすめはまだありません。検索から
 msgid "No suggestions right now."
 msgstr "現在おすすめはありません。"
 
+#: src/features/packs/PacksWithMe.tsx
+msgid "No thanks"
+msgstr "遠慮する"
+
 #. placeholder {0}: tab.label
 #: src/features/clips/LiveClips.tsx
 msgid "No videos in the latest posts of {0}."
@@ -4905,6 +5055,10 @@ msgstr "復元方法が保存されていません"
 #: src/lib/i18n/named.ts
 msgid "Nobody"
 msgstr "なし"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Nobody by that name was found."
+msgstr "その名前の人は見つかりませんでした。"
 
 #: src/features/more/MorePages.tsx
 msgid "Nobody else can reply"
@@ -4962,6 +5116,7 @@ msgid "Not now"
 msgstr "今はしない"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Not set"
 msgstr "未設定"
 
@@ -5098,6 +5253,10 @@ msgstr "作成画面を離れるときに下書きの保存を確認します"
 msgid "On"
 msgstr "オン"
 
+#: src/features/packs/PacksWithMe.tsx
+msgid "On Bluesky anyone can add you without asking. You can leave a pack there after you open it."
+msgstr "Blueskyでは誰でも確認なしにあなたを追加できます。Blueskyのパックは、開いてから抜けることができます。"
+
 #: src/lib/blockReach.ts
 msgid "On Bluesky, anyone can see the block."
 msgstr "Blueskyでは、ブロックは誰にでも見えます。"
@@ -5130,6 +5289,10 @@ msgstr "テーマごとにおすすめのフィードをひとつ。毎日変わ
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "One moment."
 msgstr "少々お待ちください。"
+
+#: src/features/packs/PacksPage.tsx
+msgid "One moment…"
+msgstr "お待ちください…"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Only approved followers see {first}’s posts"
@@ -5344,6 +5507,10 @@ msgstr "返信先の投稿を開く"
 msgid "Open the quoted post by {0}"
 msgstr "{0}さんの引用投稿を開く"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Open this pack"
+msgstr "このパックを開く"
+
 #: src/features/messages/MessagesPage.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Open your Pod's Settings, go to Apps, and turn on Chat for Memory. Memory only passes encrypted messages along and never sees what they say."
@@ -5410,6 +5577,10 @@ msgstr "パックのバナー"
 #: src/features/packs/PacksPage.tsx
 msgid "Pack picture"
 msgstr "パックの画像"
+
+#: src/features/packs/PacksWithMe.tsx
+msgid "Packs you’re in"
+msgstr "参加しているパック"
 
 #: src/features/more/MorePages.tsx
 msgid "Paper · built on ATProto"
@@ -5528,6 +5699,7 @@ msgid "PC Gaming"
 msgstr "PCゲーム"
 
 #: src/features/onboarding/OnboardingPage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
 #: src/features/search/TrendPage.tsx
@@ -5551,6 +5723,10 @@ msgstr "ほかの人があなたの投稿と返信のベルをオンにできま
 #: src/features/messages/MessagesPage.tsx
 msgid "People on Bluesky only and people on the fediverse can't share one chat: Bluesky chats aren't encrypted. Start a separate chat for each."
 msgstr "Blueskyのみの人とFediverseの人は同じチャットに参加できません。Blueskyのチャットは暗号化されていないためです。別々にチャットを始めてください。"
+
+#: src/features/packs/PackEditor.tsx
+msgid "People on the fediverse can be asked first. On Bluesky, only people with a Bluesky account show in the pack; on the fediverse, only people with a fediverse account."
+msgstr "Fediverseの人には先に確認が行われることがあります。BlueskyではBlueskyアカウントを持つ人だけ、FediverseではFediverseアカウントを持つ人だけがパックに表示されます。"
 
 #: src/features/more/PodModerationLists.tsx
 msgid "People on the list can’t see or reply to your posts in Paper."
@@ -5661,6 +5837,7 @@ msgstr "画像"
 msgid "Pictures can be up to {0} MB"
 msgstr "画像は{0} MBまでです"
 
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Pictures can be up to 10 MB."
 msgstr "画像は10 MBまでです。"
@@ -5846,6 +6023,10 @@ msgstr "ここで人気"
 msgid "Popular in this feed"
 msgstr "このフィードで人気"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Popular on Loops"
+msgstr "Loopsで人気"
+
 #: src/features/search/LiveExplore.tsx
 msgid "Popular posts."
 msgstr "人気の投稿"
@@ -5955,10 +6136,6 @@ msgstr "投稿"
 #: src/lib/i18n/named.ts
 msgid "Posts"
 msgstr "投稿"
-
-#: src/features/packs/PacksPage.tsx
-msgid "Posts are coming"
-msgstr "投稿を取得しています"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Posts can be up to {characterLimit} characters"
@@ -6079,6 +6256,7 @@ msgid "Prototype only. Replays both games from where they were when you opened P
 msgstr "試作版専用です。Paperを開いた時点から両方の試合を再現します。"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Public"
 msgstr "公開"
 
@@ -6189,10 +6367,6 @@ msgstr "サイトを読み込み中…"
 msgid "Ready"
 msgstr "準備完了"
 
-#: src/features/packs/PacksPage.tsx
-msgid "Recent posts from this pack's people will show here once Memory can read them."
-msgstr "Memoryが読み取れるようになると、このパックの人の最近の投稿がここに表示されます。"
-
 #: src/features/clips/ClipsPage.tsx
 msgid "Record a clip"
 msgstr "クリップを録画"
@@ -6250,8 +6424,11 @@ msgstr "関係のハイライト"
 msgid "Remove"
 msgstr "削除"
 
+#. placeholder {0}: feedNames.get(uri) ?? feedLabel(uri)
 #. placeholder {0}: item.name
+#. placeholder {0}: person.name
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Remove {0}"
 msgstr "{0}を削除"
 
@@ -6275,6 +6452,10 @@ msgstr "関連表現から「{term}」を削除"
 msgid "Remove #{tag}"
 msgstr "#{tag}を削除"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Remove banner"
+msgstr "バナーを削除"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Remove from saved"
 msgstr "ブックマークから削除"
@@ -6292,6 +6473,10 @@ msgstr "リンクのプレビューを削除"
 #: src/features/composer/ComposePage.tsx
 msgid "Remove option {0}"
 msgstr "選択肢{0}を削除"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Remove picture"
+msgstr "画像を削除"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Remove poll"
@@ -6515,6 +6700,7 @@ msgstr "{0}の同じ話題"
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/TranslationSettings.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Save"
 msgstr "保存"
@@ -6573,6 +6759,7 @@ msgstr "フィードの保存にはアカウントのBluesky側の設定が必�
 
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/PodModerationLists.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Saving…"
 msgstr "保存中…"
@@ -6616,8 +6803,8 @@ msgid "Search messages"
 msgstr "メッセージを検索"
 
 #: src/features/packs/PacksPage.tsx
-msgid "Search packs by topic or person"
-msgstr "トピックや人でパックを検索"
+msgid "Search packs, or paste a link to one"
+msgstr "パックを検索、またはリンクを貼り付け"
 
 #: src/features/more/MorePages.tsx
 msgid "Search Paper’s picks"
@@ -6699,6 +6886,7 @@ msgstr "ファイルをPodに送信中…"
 msgid "Sending your code…"
 msgstr "コードを送信中…"
 
+#: src/features/packs/PackEditor.tsx
 #: src/lib/warningCover.ts
 msgid "Sensitive"
 msgstr "センシティブ"
@@ -6753,6 +6941,10 @@ msgstr "グループに招待したい人に共有してください。Paperで�
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Share keyword filters with other apps"
 msgstr "キーワードフィルターをほかのアプリと共有"
+
+#: src/features/packs/PacksPage.tsx
+msgid "Share pack"
+msgstr "パックを共有"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Share profile"
@@ -6856,6 +7048,7 @@ msgstr "リンクを表示"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Show more"
 msgstr "もっと見る"
@@ -7067,6 +7260,7 @@ msgstr "選んだ人の中に、フォロー中の人からのグループ招待
 #: src/features/feed/HomePage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feed/useLiveFeed.ts
+#: src/features/packs/PackEditor.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Something went wrong."
 msgstr "問題が発生しました。"
@@ -7180,6 +7374,7 @@ msgid "Start recording"
 msgstr "録音を開始"
 
 #: src/features/packs/PacksPage.tsx
+#: src/features/packs/PacksWithMe.tsx
 msgid "Starter pack"
 msgstr "スターターパック"
 
@@ -7207,6 +7402,10 @@ msgstr "あなたのスターターパック"
 msgid "Starter pack contents"
 msgstr "スターターパックの内容"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Starter pack deleted"
+msgstr "スターターパックを削除しました"
+
 #: src/components/Drawer.tsx
 #: src/features/packs/PacksPage.tsx
 #: src/features/search/SearchPage.tsx
@@ -7224,6 +7423,10 @@ msgstr "スターターパック"
 #: src/features/more/NotificationSettings.tsx
 msgid "Starts once follow requests reach Activity"
 msgstr "フォローリクエストが「アクティビティ」に届くようになると有効になります"
+
+#: src/features/packs/PacksPage.tsx
+msgid "Stay"
+msgstr "とどまる"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Stay in the loop"
@@ -7480,6 +7683,10 @@ msgstr "完了できませんでした。もう一度お試しください。"
 msgid "That didn’t go through. Try again."
 msgstr "完了できませんでした。もう一度お試しください。"
 
+#: src/features/packs/PacksWithMe.tsx
+msgid "That didn’t save. Try again."
+msgstr "保存できませんでした。もう一度お試しください。"
+
 #: src/features/more/NotificationSettings.tsx
 msgid "That didn’t work. Try again in a moment."
 msgstr "うまくいきませんでした。しばらくしてからもう一度お試しください。"
@@ -7693,6 +7900,14 @@ msgstr "このデバイスにメモを保存できませんでした。"
 msgid "The pack came back empty."
 msgstr "パックの内容が空でした。"
 
+#: src/features/packs/PackEditor.tsx
+msgid "The pack is saved, but not everyone could be added or taken out. Save again to finish."
+msgstr "パックは保存されましたが、一部の人を追加または削除できませんでした。もう一度保存すると完了します。"
+
+#: src/features/packs/PackEditor.tsx
+msgid "The people in it often post things some don’t want to see."
+msgstr "見たくない人もいる内容をよく投稿する人が含まれています。"
+
 #: src/components/PostMenu.tsx
 msgid "The pin couldn’t be changed. Try again."
 msgstr "ピン留めを変更できませんでした。もう一度お試しください。"
@@ -7796,6 +8011,10 @@ msgstr "テーマと書体"
 #: src/features/more/MorePages.tsx
 msgid "Theme, accent, relationship highlight, typeface and display options"
 msgstr "テーマ、アクセント、関係のハイライト、書体、表示オプション"
+
+#: src/features/packs/PackEditor.tsx
+msgid "there is no room left"
+msgstr "空きがありません"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "There's no short PIN: whoever hosts your Pod could try every PIN until one fits, but can't guess a passkey or 24 random words."
@@ -8171,6 +8390,10 @@ msgstr "トップフレンド"
 msgid "Top posts"
 msgstr "注目の投稿"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Topic, as a hashtag"
+msgstr "トピック（ハッシュタグ）"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Topics didn’t load."
 msgstr "トピックを読み込めませんでした。"
@@ -8355,6 +8578,7 @@ msgstr "{first}さんのブロックを解除しました"
 
 #: src/features/activity/RequestsPage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/packs/PacksPage.tsx
 msgid "Undo"
 msgstr "元に戻す"
 
@@ -8469,6 +8693,10 @@ msgstr "使う"
 #: src/components/PostBody.tsx
 msgid "Use {0}"
 msgstr "{0}を使う"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Use a JPEG, PNG or WebP picture."
+msgstr "JPEG、PNG、WebPの画像を使ってください。"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Use an AVIF, GIF, JPEG, PNG or WebP picture."
@@ -8884,6 +9112,10 @@ msgstr "そちら向けに投稿を書く"
 msgid "Write something first."
 msgstr "先に何か書いてください。"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Write the topic as one hashtag: letters, digits and _ only."
+msgstr "トピックは1つのハッシュタグで入力してください。使えるのは文字、数字、_だけです。"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Write your post"
 msgstr "投稿を書く"
@@ -8968,6 +9200,10 @@ msgstr "ミュートしている人はいません。"
 msgid "You haven’t subscribed to any publications yet. Start with the ones people you follow write."
 msgstr "まだ発行元を登録していません。フォロー中の人が書いているものから始めましょう。"
 
+#: src/features/packs/PacksPage.tsx
+msgid "You left this pack."
+msgstr "このパックを抜けました。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."
 msgstr "次に、Podの登録ページでユーザー名とパスワードを決めます。Paperがパスワードを見ることはありません。"
@@ -9000,6 +9236,10 @@ msgstr "お互いの投稿は表示されず、フォローもできません。
 msgid "You: "
 msgstr "あなた: "
 
+#: src/features/packs/PacksPage.tsx
+msgid "You’ll be taken out, and whoever made it is told. They can’t add you again unless you agree."
+msgstr "パックから外れ、作成者に通知されます。あなたが同意しない限り、再び追加されることはありません。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You’re @{handle}, the name you picked on your Pod’s page."
 msgstr "あなたのハンドルは、Podのページで決めた @{handle} です。"
@@ -9020,6 +9260,14 @@ msgstr "準備完了"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You’re all set{0}."
 msgstr "準備完了です{0}。"
+
+#: src/features/packs/PacksWithMe.tsx
+msgid "You’re asked to join"
+msgstr "参加の確認が届いています"
+
+#: src/features/packs/PacksPage.tsx
+msgid "You’re in this pack."
+msgstr "このパックに参加しています。"
 
 #: src/features/feed/HomePage.tsx
 msgid "You're not signed in, so these are sample posts."
@@ -9058,6 +9306,10 @@ msgstr "アカウントの準備ができました。投稿はATmosphereとFediv
 #: src/features/profile/ProfilePage.tsx
 msgid "Your activity"
 msgstr "自分のアクティビティ"
+
+#: src/features/packs/PacksWithMe.tsx
+msgid "Your answer didn’t go through. Try again."
+msgstr "返事を送れませんでした。もう一度お試しください。"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your built-in labeler"
@@ -9451,7 +9703,7 @@ msgstr "あなたの動画"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Yours."
-msgstr "マイリスト"
+msgstr "あなたのフィードです。"
 
 #: src/features/more/MorePages.tsx
 msgid "YouTube channels"
