@@ -5309,6 +5309,10 @@ msgid "On this device"
 msgstr "このデバイスで翻訳"
 
 #: src/features/more/IntelligenceSettings.tsx
+msgid "On this device. Checking your Pod…"
+msgstr "この端末にあります。Podを確認しています…"
+
+#: src/features/more/IntelligenceSettings.tsx
 msgid "On this device. Your Pod couldn’t be reached, so your other devices get it later."
 msgstr "この端末にあります。Podに接続できなかったため、ほかの端末には後で届きます。"
 
@@ -9661,6 +9665,10 @@ msgstr "Podの翻訳サービスに接続できませんでした。しばらく
 #: src/features/composer/ComposePage.tsx
 msgid "Your post"
 msgstr "あなたの投稿"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Your post changed. Tap Post again when it’s ready"
+msgstr "投稿が変わりました。準備ができたら、もう一度「投稿」をタップしてください"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Your post didn’t go out. Try again."

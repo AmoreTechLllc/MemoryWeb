@@ -23,6 +23,7 @@ import { CaptionsSheet } from "./CaptionsSheet";
 import { useClipCaptions } from "./clipCaptions";
 import SecondLookDialog, { type SecondLook } from "./SecondLook";
 import { CHECK_OFF, readBeforePosting, useOwnAi } from "../../lib/ai/ownAi";
+import { warmTunnel } from "../../lib/tunnel";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { dropCaptions, saveCaptions } from "../../lib/api/clipCaptions";
 import { reportUse, type KlipyGif } from "../../lib/klipy";
@@ -234,8 +235,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [altPrompt, setAltPrompt] = useState(false);
   /** What the person's own AI thinks the post may come across as, until they decide. */
   const [secondLook, setSecondLook] = useState<SecondLook | null>(null);
-  const left = useRef(false);
-  useEffect(() => { left.current = false; return () => { left.current = true; }; }, []);
+  /** The post as it stands, to tell whether it changed while it was read; null once the page is left. */
+  const standing = useRef<(() => string) | null>(null);
   const [altEditingIndex, setAltEditingIndex] = useState<number | null>(null);
   /** Editing a post: new descriptions of its files, by file. */
   const [postedAlts, setPostedAlts] = useState<Record<string, string>>({});
@@ -398,6 +399,13 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       ...(postLanguage !== (source?.language ?? null) ? { language: postLanguage } : {}),
     };
   };
+  useEffect(() => {
+    standing.current = () => JSON.stringify([text, formatRanges, audienceIndex, postLanguage, warningOpen, warningText, warningKind, sensitive, media.map(({ url, alt }) => [url, alt]), voiceClip?.url, leavePrompt]);
+  });
+  useEffect(() => () => { standing.current = null; }, []);
+  // The first post shouldn't wait for the tunnel to arrive.
+  const tunnelled = checksPosts && ownAi?.own?.service === "openai";
+  useEffect(() => { if (tunnelled) warmTunnel(); }, [tunnelled]);
   const closeComposer = () => {
     if (editUri) {
       if (source && JSON.stringify(editOf()) !== unchanged.current) setLeavePrompt(true);
@@ -875,12 +883,16 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   /** A public post is read by the person's own AI first, when they set one; anything less public never leaves for it. */
   const lookAndSend = async () => {
     if (posting) return;
-    if (ownAi?.own && checksPosts && audience.value === "public" && text.trim()) {
+    if (checksPosts && audience.value === "public" && text.trim()) {
+      const before = standing.current?.();
       setPosting(true);
       const look = await readBeforePosting(text);
       setPosting(false);
-      // They left the page meanwhile, and were asked what to do with the post.
-      if (left.current) return;
+      // They went on writing, chose who sees it, or are leaving: what they do now counts, not the tap before it.
+      if (standing.current?.() !== before) {
+        if (standing.current) showToast(t`Your post changed. Tap Post again when it’s ready`);
+        return;
+      }
       if (look?.kinds.length) {
         setSecondLook(look);
         return;

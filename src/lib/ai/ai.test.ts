@@ -18,7 +18,7 @@ class ApiError extends Error {
     super(message);
   }
 }
-const pod = { vault: new Map<string, Json & { version: number }>(), up: true, sent: [] as string[] };
+const pod = { vault: new Map<string, Json & { version: number }>(), up: true, wait: null as Promise<void> | null, sent: [] as string[] };
 const session = { actor: ALICE as string | null };
 const device = { recoveryKey: null as Uint8Array | null };
 
@@ -26,6 +26,7 @@ vi.mock("../api/client", () => ({
   MemoryApiRequestError: ApiError,
   apiRequest: async (path: string, init: RequestInit = {}) => {
     pod.sent.push(`${init.method ?? "GET"} ${path} ${String(init.body ?? "")}`);
+    await pod.wait;
     if (!pod.up) throw new ApiError("down", 0, "API_UNREACHABLE");
     const itemKey = new URL(path, "https://memory.test/").searchParams.get("itemKey");
     if (init.method !== "PUT") {
@@ -105,6 +106,7 @@ describe("asking a service", () => {
   test("only the words go", () => {
     expect(wordsAlone("Hi @bob@pod.example, see https://x.example/a?b=c\nor write bob.b@mail.example (@ann.bsky.social) ok")).toBe("Hi , see or write ( ) ok");
     expect(wordsAlone("7 @ 8 and C# #Tag")).toBe("7 @ 8 and C# #Tag");
+    expect(wordsAlone("read example.com/private-path?x=1 or www.example.org, ok. Fine.Really e.g. this")).toBe("read or , ok. Fine.Really e.g. this");
     expect(wordsAlone("a".repeat(9000))).toHaveLength(5000);
   });
 
@@ -243,13 +245,43 @@ describe("keeping the key", () => {
     expect(asked[0].init.headers).toMatchObject({ Authorization: "Bearer sk-good" });
   });
 
+  test("the key counts before the Pod answers, and a key isn't saved to whoever signed in meanwhile", async () => {
+    recovery();
+    await save();
+    let answer = () => {};
+    pod.wait = new Promise<void>((done) => { answer = done; });
+    const state = readOwnAiState();
+    asked = [];
+    await readBeforePosting("hello");
+    expect(asked).toHaveLength(1);
+    answer();
+    pod.wait = null;
+    await state;
+
+    pod.vault.clear();
+    const saving = save("sk-alices");
+    session.actor = "https://pod.test/bob";
+    await expect(saving).rejects.toThrow("SIGNED_OUT");
+    expect(pod.vault.size).toBe(0);
+    expect((await readOwnAiState())?.own).toBeNull();
+  });
+
+  test("a service that never answers doesn't hold a post up", async () => {
+    await save();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.stubGlobal("fetch", () => new Promise(() => undefined));
+    const look = readBeforePosting("hello");
+    await vi.waitFor(async () => { vi.advanceTimersByTime(7_000); expect(await Promise.race([look, Promise.resolve("waiting")])).toBeNull(); });
+    vi.useRealTimers();
+  });
+
   test("a check that fails holds no post up, and signing out leaves nothing behind", async () => {
     await save();
     asked = [];
     replies = [{ status: 500, body: "" }];
     expect(await readBeforePosting("hello")).toBeNull();
     session.actor = null;
-    await forgetOwnAi(ALICE);
+    await forgetOwnAi();
     session.actor = ALICE;
     expect((await readOwnAiState())?.own).toBeNull();
   });

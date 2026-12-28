@@ -68,6 +68,10 @@ let loading: Promise<typeof import("libcurl.js").libcurl> | null = null;
 function load() {
   loading ??= (async () => {
     const [{ libcurl }, { default: wasm }] = await Promise.all([import("libcurl.js"), import("libcurl.js/libcurl.wasm?url")]);
+    // libcurl.js never answers when its file doesn't arrive, so it is only started once the browser has the file.
+    const file = await fetch(wasm);
+    if (!file.ok) throw new Error("TUNNEL_FILE");
+    await file.arrayBuffer();
     // It would tell the console what it does.
     libcurl.stdout = libcurl.stderr = libcurl.logger = () => undefined;
     libcurl.transport = TunnelSocket;
@@ -84,10 +88,28 @@ function load() {
 /** Gets the parts of the tunnel, so that the first question doesn't wait for them. */
 export const warmTunnel = () => void load().catch(() => undefined);
 
-/** Like fetch, for the services Memory's tunnel leads to. */
-export async function tunnelFetch(url: string, init: RequestInit): Promise<Response> {
-  const { signal } = init;
-  const libcurl = await load();
-  signal?.throwIfAborted();
-  return libcurl.fetch(url, init);
+/** Settles with the work, or fails when the signal does: whatever the work is waiting for. */
+function until<T>(signal: AbortSignal, work: Promise<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const stop = () => reject(signal.reason);
+    if (signal.aborted) stop();
+    signal.addEventListener("abort", stop, { once: true });
+    work.then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
+  });
+}
+
+/** Like fetch, for the services Memory's tunnel leads to, with the whole answer read. */
+export async function tunnelFetch(url: string, init: RequestInit & { signal: AbortSignal }): Promise<Response> {
+  const libcurl = await until(init.signal, load());
+  // One connection for one question. An interrupted one would otherwise keep curl's clock running for good.
+  const session = new libcurl.HTTPSession();
+  try {
+    return await until(init.signal, session.fetch(url, init).then(async (response) => new Response(await response.text(), { status: response.status })));
+  } finally {
+    // A moment later, as one interrupted while it starts only then has its clock.
+    setTimeout(() => {
+      if (session.event_loop !== null) clearInterval(session.event_loop);
+      session.close();
+    }, 50);
+  }
 }

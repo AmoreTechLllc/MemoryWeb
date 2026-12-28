@@ -30,6 +30,7 @@ const VAULT_AAD = (keyId: string) => `settings\n${ITEM}\n${keyId}`;
 const FRESH_MS = 10 * 60_000;
 /** A post waits this long at most. */
 const CHECK_MS = 6_000;
+const VAULT_MS = 20_000;
 
 // ---- This device's copy ----
 
@@ -68,13 +69,22 @@ async function readLocal(actor: string): Promise<Doc | null> {
 async function writeLocal(actor: string, doc: Doc): Promise<void> {
   const key = await makeDeviceKey();
   const sealed = await sealJson(key, doc, LOCAL_AAD(actor));
+  still(actor);
   await run("readwrite", (store) => store.put({ actor, key, sealed } satisfies Kept));
 }
 
+/** Stops what is under way for an account that isn't the one signed in any more, here or in another tab. */
+function still(actor: string) {
+  if (account() !== actor) throw new Error("SIGNED_OUT");
+}
+
 /** On signing out: a shared computer keeps nobody's key. The vault still has it for the person's devices. */
-export async function forgetOwnAi(actor: string): Promise<void> {
-  if (seen?.actor === actor) show(null);
-  await inTurn(() => run("readwrite", (store) => store.delete(actor))).catch(() => undefined);
+export async function forgetOwnAi(): Promise<void> {
+  show(null);
+  const forget = () => run("readwrite", (store) => store.clear()).then(() => undefined, () => undefined);
+  await forget();
+  // Once more after what was under way.
+  await inTurn(forget);
 }
 
 // ---- The vault on the Pod ----
@@ -105,7 +115,9 @@ async function readVault({ key, keyId }: Vault): Promise<{ doc: Doc | null; vers
 /** The newer of this device's copy and the vault's, in both places afterwards. */
 async function sync(actor: string, vault: Vault, local: Doc | null): Promise<Doc | null> {
   for (let attempt = 0; attempt < 4; attempt++) {
+    still(actor);
     const { doc: remote, version } = await readVault(vault);
+    still(actor);
     if (remote && (!local || remote.changedAt >= local.changedAt)) {
       if (remote.changedAt !== local?.changedAt) await writeLocal(actor, remote);
       return remote;
@@ -127,8 +139,11 @@ async function sync(actor: string, vault: Vault, local: Doc | null): Promise<Doc
 export type AiInUse = { service: AiServiceId; url: string | null; model: string | null };
 export type AiState = {
   own: AiInUse | null;
-  /** Whether the person's other devices have it too: "device" until Chat encryption is on here, "later" when the Pod couldn't be reached. */
-  kept: "everywhere" | "device" | "later";
+  /**
+   * Whether the person's other devices have it too: "device" until Chat encryption is on here, "later" when the Pod
+   * couldn't be reached, "asking" until it answers.
+   */
+  kept: "everywhere" | "device" | "later" | "asking";
 };
 
 let seen: { actor: string; state: AiState; at: number } | null = null;
@@ -151,22 +166,31 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
   return turn;
 }
 
+/** Fails when the Pod takes long, so that what follows doesn't wait for good. */
+const within = <T>(ms: number, work: Promise<T>) =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("TIMEOUT")), ms);
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+
 async function settle(actor: string): Promise<AiState> {
   let doc = await readLocal(actor);
-  let kept: AiState["kept"] = "device";
+  const tell = (kept: AiState["kept"]) => {
+    const state = { own: inUse(doc), kept };
+    if (account() === actor) show({ actor, state, at: Date.now() });
+    return state;
+  };
+  // What is on this device counts at once.
+  if (seen?.actor !== actor) tell("asking");
   try {
     const vault = await openVault(actor);
-    if (vault) {
-      doc = await sync(actor, vault, doc);
-      kept = "everywhere";
-    }
+    if (!vault) return tell("device");
+    doc = await within(VAULT_MS, sync(actor, vault, doc));
+    return tell("everywhere");
   } catch {
     // This device's copy is what counts until the vault answers.
-    kept = "later";
+    return tell("later");
   }
-  const state = { own: inUse(doc), kept };
-  if (account() === actor) show({ actor, state, at: Date.now() });
-  return state;
 }
 
 /** Reads the account's own AI service again. */
@@ -193,8 +217,7 @@ export function useOwnAi(): AiState | null {
   return current && current.actor === actor ? current.state : null;
 }
 
-async function change(own: OwnAi | null): Promise<AiState> {
-  const actor = account();
+async function change(actor: string | null, own: OwnAi | null): Promise<AiState> {
   if (!actor) throw new Error("SIGNED_OUT");
   return inTurn(async () => {
     // Newer than what it replaces, also when the clock of the device that made that runs ahead.
@@ -207,19 +230,19 @@ async function change(own: OwnAi | null): Promise<AiState> {
 
 /** Tries the service from this device, then keeps it. Throws an AiError that says what to put right. */
 export async function saveOwnAi(details: AiDetails): Promise<AiState> {
-  return change(await tryOwnAi(readOwnAi(details)));
+  // For who asked, also when someone else signs in while the service is tried.
+  const actor = account();
+  return change(actor, await tryOwnAi(readOwnAi(details)));
 }
 
-export const removeOwnAi = () => change(null);
+export const removeOwnAi = () => change(account(), null);
 
 /** What a post may come across as, by the person's own service. Nothing when it fails or takes long: it never holds a post up. */
 export async function readBeforePosting(text: string): Promise<{ service: AiServiceId; kinds: HarmKind[] } | null> {
-  const actor = account();
-  const own = actor && (await readLocal(actor))?.own;
-  if (!own) return null;
-  try {
-    return { service: own.service, kinds: await harmIn(own, text, CHECK_MS) };
-  } catch {
-    return null;
-  }
+  const look = async () => {
+    const actor = account();
+    const own = actor && (await readLocal(actor))?.own;
+    return own ? { service: own.service, kinds: await harmIn(own, text, CHECK_MS) } : null;
+  };
+  return within(CHECK_MS, look()).catch(() => null);
 }

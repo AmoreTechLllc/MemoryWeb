@@ -7,6 +7,10 @@ declare module "libcurl.js" {
     logger: (type: string, text: string) => void;
     set_websocket: (url: string) => void;
     load_wasm: (url: string) => Promise<void> | undefined;
-    fetch: (url: string, init?: RequestInit) => Promise<Response>;
+    HTTPSession: new () => {
+      event_loop: ReturnType<typeof setInterval> | null;
+      fetch: (url: string, init?: RequestInit) => Promise<Response>;
+      close: () => void;
+    };
   };
 }

@@ -152,14 +152,15 @@ export async function finishPodSignIn(search: string = window.location.search): 
 }
 
 export async function signOut() {
-  const actor = readApiSession()?.user.webId;
+  // At once, as Memory may take long to answer; and again below, after what was under way.
+  void forgetOwnAi();
   try {
     if (readApiSession()) {
       await apiRequest<{ ok: true }>("logout", { method: "POST" });
     }
   } finally {
     clearApiSession();
-    if (actor) void forgetOwnAi(actor);
+    void forgetOwnAi();
   }
 }
 

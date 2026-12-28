@@ -79,6 +79,7 @@ function OwnAiKey({ state, section }: { state: AiState; section: (title: string,
     everywhere: t`Locked on your devices, with a sealed copy on your Pod for your other ones`,
     device: t`Only on this device. Turn on Chat encryption to have it on your others too.`,
     later: t`On this device. Your Pod couldn’t be reached, so your other devices get it later.`,
+    asking: t`On this device. Checking your Pod…`,
   }[kept];
 
   return <>

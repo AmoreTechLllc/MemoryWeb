@@ -85,6 +85,8 @@ export const wordsAlone = (text: string): string =>
   text
     .slice(0, MAX_READ)
     .replace(/https?:\/\/\S+/giu, " ")
+    // Without https:// too: example.com/page, www.example.com.
+    .replace(/(?<![\p{L}\p{N}@.-])(?:[\p{L}\p{N}-]{1,63}\.){1,8}\p{L}{2,24}(?:\/\S*|(?![\p{L}\p{N}@.]))/gu, (found) => (/\/|^www\./iu.test(found) ? " " : found))
     .replace(/(?<![\p{L}\p{N}])[@＠][\p{L}\p{N}_.-]+(?:@[\p{L}\p{N}.-]+)?/gu, " ")
     .replace(/[^\s@]{1,64}@[^\s@]+\.[^\s@]+/gu, " ")
     .replace(/\s+/gu, " ")

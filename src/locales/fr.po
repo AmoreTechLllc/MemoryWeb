@@ -5309,6 +5309,10 @@ msgid "On this device"
 msgstr "Sur cet appareil"
 
 #: src/features/more/IntelligenceSettings.tsx
+msgid "On this device. Checking your Pod…"
+msgstr "Sur cet appareil. Vérification de votre Pod…"
+
+#: src/features/more/IntelligenceSettings.tsx
 msgid "On this device. Your Pod couldn’t be reached, so your other devices get it later."
 msgstr "Sur cet appareil. Votre Pod est injoignable, vos autres appareils l’auront plus tard."
 
@@ -9661,6 +9665,10 @@ msgstr "Le service de traduction de votre Pod est injoignable. Réessayez plus t
 #: src/features/composer/ComposePage.tsx
 msgid "Your post"
 msgstr "Votre publication"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Your post changed. Tap Post again when it’s ready"
+msgstr "Votre publication a changé. Touchez à nouveau Publier quand elle est prête"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Your post didn’t go out. Try again."

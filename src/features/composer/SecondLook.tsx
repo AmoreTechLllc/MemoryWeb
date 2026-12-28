@@ -17,10 +17,23 @@ export default function SecondLookDialog({ look, onChange, onPost }: { look: Sec
   const change = useRef(onChange);
   useEffect(() => { change.current = onChange; });
   useEffect(() => {
+    const before = document.activeElement;
     dialog.current?.focus({ preventScroll: true });
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") change.current(); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") change.current();
+      if (event.key !== "Tab" || !dialog.current) return;
+      // Tab stays in the dialog: the page under it has a Post button of its own.
+      const stops = [...dialog.current.querySelectorAll<HTMLElement>("a[href], button")];
+      const at = stops.indexOf(document.activeElement as HTMLElement);
+      const next = at < 0 ? (event.shiftKey ? stops.length - 1 : 0) : (at + (event.shiftKey ? -1 : 1) + stops.length) % stops.length;
+      event.preventDefault();
+      stops[next].focus();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true });
+    };
   }, []);
   const hurting = look.kinds.includes("self-harm");
   const reader = look.service === "openai" ? "OpenAI" : t`Your AI server`;
@@ -31,10 +44,10 @@ export default function SecondLookDialog({ look, onChange, onPost }: { look: Sec
       : t`${reader} thinks this may come across as rude. It can be wrong, and only you see this.`;
 
   return <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={onChange}>
-    <section ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="second-look-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl outline-none">
+    <section ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="second-look-title" aria-describedby="second-look-words" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl outline-none">
       <div className="px-2 py-2 text-center">
         <h2 id="second-look-title" className="font-serif text-[19px] font-semibold">{hurting ? t`Before you post` : t`Post it as it is?`}</h2>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-ink2">{hurting ? t`If this is about you and things are heavy right now, you don’t have to carry it alone. There are people you can talk to, at any hour. Only you see this.` : seen}</p>
+        <p id="second-look-words" className="mt-1 text-[12.5px] leading-relaxed text-ink2">{hurting ? t`If this is about you and things are heavy right now, you don’t have to carry it alone. There are people you can talk to, at any hour. Only you see this.` : seen}</p>
       </div>
       <div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2">
         {hurting ? <a href="https://findahelpline.com/" target="_blank" rel="noopener noreferrer" className={MAIN}><Trans>Find someone to talk to</Trans></a> : <button type="button" onClick={onChange} className={MAIN}><Trans>Change it</Trans></button>}
