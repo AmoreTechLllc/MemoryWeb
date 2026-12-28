@@ -46,6 +46,7 @@ function shareAddress(post: Post): string | null {
 export default function LiveClips({ accountId, lookedUp }: { accountId: number; lookedUp?: { name: string; tag: string; words: string } }) {
   const ios = getPlatform() === "ios";
   const [feedId, setFeedId] = useState("following");
+  const [picked, setPicked] = useState(false);
   // Every tab of the app is on the page from the start: nothing is read before this one is first opened.
   const page = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(page);
@@ -77,6 +78,8 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
   const index = Math.max(0, found >= 0 ? found : Math.min(at?.index ?? 0, clips.length - 1));
   const clip = clips[index];
   useEffect(() => { watching.current = clip ? { id: clip.id, index } : null; });
+  // Someone who follows nobody with videos starts at For You, not at an empty page. A feed they pick themselves stays.
+  if (!lookedUp && !picked && feedId === "following" && status === "ready" && clips.length === 0) setFeedId("foryou");
   const nearEnd = index >= clips.length - AHEAD;
 
   useEffect(() => {
@@ -87,11 +90,27 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
     const next = Math.max(0, Math.min(clips.length - 1, index + amount));
     if (clips[next]) setAt({ id: clips[next].id, index: next });
   };
+  const step = useRef(move);
+  useEffect(() => { step.current = move; });
+  useEffect(() => {
+    if (!onScreen) return;
+    const onKey = (event: KeyboardEvent) => {
+      const amount = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+      if (!amount || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      // Not while something is being written, or a sheet or menu is open over the clip.
+      if ((event.target as Element | null)?.closest?.("input, textarea, select, [contenteditable='true']") || document.querySelector(".modal-in")) return;
+      event.preventDefault();
+      step.current(amount);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onScreen]);
   const toast = (message: string) => {
     setNotice(message);
     window.setTimeout(() => setNotice(""), 1600);
   };
   const choose = (id: string) => {
+    setPicked(true);
     setFeedId(id);
     setAt(null);
     setPicking(false);
