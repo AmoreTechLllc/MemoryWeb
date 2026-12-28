@@ -1,3 +1,4 @@
+import { shownName } from "../shownName";
 import { isHttpUrl } from "../sanitizeHtml";
 import { followAccount, unfollowAccount } from "./accounts";
 import { apiRequest } from "./client";
@@ -15,7 +16,7 @@ export function pageAuthorsOf(value: unknown): PageAuthor[] | undefined {
     if (!entry || typeof entry !== "object") return [];
     const raw = entry as Record<string, unknown>;
     const id = words(raw.id, 2048);
-    const name = words(raw.name, 200);
+    const name = shownName(words(raw.name, 200));
     if (!id || !name) return [];
     return [{
       id,

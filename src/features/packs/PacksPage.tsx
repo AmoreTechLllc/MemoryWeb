@@ -28,6 +28,7 @@ import {
 } from "../../lib/api/starterPacks";
 import { accountCount, feedCount } from "../../lib/i18n/counts";
 import { named } from "../../lib/i18n/named";
+import { shownName } from "../../lib/shownName";
 
 type Tab = "Posts" | "People" | "Feeds";
 type ListedPack = { uri: string; name: string; description: string | null; avatar: string | null; by: string | null; members: number | null; tags: string[] };
@@ -45,7 +46,7 @@ function errorText(error: unknown) {
 
 
 function personName(person: PackPerson | undefined, id: string) {
-  return person?.displayName || person?.handle || id;
+  return shownName(person?.displayName ?? "") || person?.handle || id;
 }
 
 function handleText(handle: string | null) {

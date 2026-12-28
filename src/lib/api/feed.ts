@@ -1,3 +1,4 @@
+import { shownName } from "../shownName";
 import { t } from "@lingui/core/macro";
 import { isFeedUri } from "../feedUri";
 import { apiRequest } from "./client";
@@ -93,7 +94,7 @@ function knownHandle(value: unknown): string | undefined {
 }
 
 function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
-  const name = str(item.authorName);
+  const name = shownName(str(item.authorName));
   const webId = str(item.authorWebId);
   const avatar = isHttpUrl(item.authorAvatar) ? item.authorAvatar : undefined;
 
@@ -416,6 +417,7 @@ export function toPost(input: unknown): Post | null {
     author: authorOf(item, source),
     repostBy,
     viaTag: str(item.viaHashtag) || undefined,
+    ...(item.popularVideo === true ? { popularVideo: true } : {}),
     when: formatWhen(item.createdAt),
     text,
     ...safety,
@@ -532,6 +534,10 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE) });
   if (tab.mode) query.set("mode", tab.mode);
   if (tab.source) query.set("source", tab.source);
+  return readPage(query, signal);
+}
+
+async function readPage(query: URLSearchParams, signal?: AbortSignal): Promise<FeedPage> {
   const askedIn = rememberedGeneration;
   const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];
@@ -539,6 +545,21 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   if (askedIn === rememberedGeneration) remember(posts);
   const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
   return { posts, nextCursor };
+}
+
+/** Where Clips takes its videos from: one of the feeds, or a hashtag someone opened (without #, `words` as for fetchTagPage). */
+export type ClipSource = LiveFeedTab & { tag?: string; words?: string };
+
+/** One page of the videos of a feed or hashtag. */
+export async function fetchClipsPage({ mode, source, tag, words }: ClipSource, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
+  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), clips: "true", mode: mode ?? "chronological" });
+  if (source) query.set("source", source);
+  if (tag) {
+    query.set("hashtag", tag);
+    query.set("words", words ?? tag);
+    query.set("context", "search");
+  }
+  return readPage(query, signal);
 }
 
 /** One account's posts that Memory has, newest first: its fediverse address and/or its Bluesky DID; with `tag` (without #) only those. */
@@ -555,9 +576,15 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
   return { posts, nextCursor, unread: result?.originUnread === true, arriving: result?.arriving === true };
 }
 
+/** What to narrow a search for posts to: one network, the last day or week, only the people the account follows. */
+export type PostScope = { network?: "ap" | "at"; within?: "day" | "week"; following?: boolean };
+const DAY_MS = 86_400_000;
+
 /** Posts with a hashtag (without #) or with these words that Memory has, newest first, from both networks. */
-export async function fetchTagPage(tag: string, cursor = "start", { words = tag, signal }: { words?: string; signal?: AbortSignal } = {}): Promise<FeedPage> {
-  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), hashtag: tag, words, mode: "chronological", context: "search" });
+export async function fetchTagPage(tag: string, cursor = "start", { words = tag, scope = {}, signal }: { words?: string; scope?: PostScope; signal?: AbortSignal } = {}): Promise<FeedPage> {
+  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), hashtag: tag, words, mode: scope.following ? "following" : "chronological", context: "search" });
+  if (scope.network) query.set("source", scope.network === "ap" ? "activitypods" : "atproto");
+  if (scope.within) query.set("since", new Date(Date.now() - (scope.within === "day" ? 1 : 7) * DAY_MS).toISOString());
   const askedIn = rememberedGeneration;
   const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];

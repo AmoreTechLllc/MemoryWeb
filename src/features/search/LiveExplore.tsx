@@ -1,142 +1,47 @@
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
-import Avatar from "../../components/ui/Avatar";
-import FollowTagButton from "../../components/FollowTagButton";
-import TagPosts from "../../components/TagPosts";
+import LinkPreviewImage from "../../components/LinkPreviewImage";
+import TintedPart from "../../components/TintedPart";
 import Note from "../../components/ui/Note";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
-import { go, openPost, openTag } from "../../lib/nav";
-import { lookData } from "../../lib/quickLook";
-import { followAccount, packPath, personPath } from "../../lib/api/accounts";
-import { cardOfTrend, EXPLORE_CATEGORIES, type ExploreCategory, type ExplorePerson, type ExploreTrend } from "../../lib/api/explore";
-import { markFeedsStale } from "../../lib/api/feed";
+import { go, openPost, openTag, openTrend } from "../../lib/nav";
+import { packPath } from "../../lib/api/accounts";
+import { entityLoads, shownNews } from "../../lib/api/entities";
+import { cardOfTrend, EXPLORE_CATEGORIES, type ExploreCategory, type ExploreTrend } from "../../lib/api/explore";
+import type { FeedPage } from "../../lib/api/feed";
+import { feedLoads, feedPath } from "../../lib/api/feeds";
 import { useFollowedHashtags } from "../../lib/api/followedHashtags";
 import { exploreLoads } from "../../lib/api/exploreLoads";
-import { loadKept, prefetchKept } from "../../lib/api/kept";
+import { prefetchKept } from "../../lib/api/kept";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
-import { asTag } from "../../lib/hashtags";
+import { mediaTiles } from "../../lib/trendStory";
 import { useKept } from "../../lib/useKept";
+import { useFeedsNamed } from "../../lib/useFeedsNamed";
+import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
+import { FeedPicture } from "../feeds/FeedParts";
+import AccountRow from "./AccountRow";
+import { personLine } from "./found";
+import Results, { LIST } from "./Results";
+import { PartHeading } from "./SearchField";
 import TrendingLinkRow from "./TrendingLinks";
 import { peopleCount, postCount } from "../../lib/i18n/counts";
 import { compact } from "../../lib/i18n/format";
 
 const TYPING_PAUSE_MS = 350;
-const HEADING = "font-mono text-[11px] font-semibold uppercase tracking-wider text-ink2";
-const LIST = "overflow-hidden rounded-[14px] border border-rule bg-surface";
+const INSET_LIST = `mx-4 ${LIST}`;
+/** For a hook that must run where there is nothing to load. */
+const NO_POSTS = { key: "no-posts", load: async (): Promise<FeedPage> => ({ posts: [], nextCursor: null }) };
 
-function PersonRow({ person }: { person: ExplorePerson }) {
-  const [state, setState] = useState<"idle" | "busy" | "following" | "requested" | "failed">(person.following ? "following" : "idle");
-  const name = person.name || person.handle || person.id;
-  const handle = person.handle ? (person.handle.startsWith("@") ? person.handle : `@${person.handle}`) : null;
-  const done = state === "following" || state === "requested";
-  const follow = async () => {
-    setState("busy");
-    try {
-      const result = await followAccount(person.id);
-      setState(result.requested ? "requested" : "following");
-      markFeedsStale();
-    } catch {
-      setState("failed");
-    }
-  };
-  return (
-    <div className="flex min-h-[58px] items-center gap-3 border-t border-hair px-3.5 py-2 first:border-0">
-      <button type="button" onClick={() => go(personPath(person.id))} data-look={lookData({ kind: "person", id: person.id })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-        <Avatar name={name} src={person.avatarUrl ?? undefined} size={40}/>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[14px] font-semibold">{name}</span>
-          {handle && <span className="block truncate font-mono text-[10px] text-ink2">{handle}</span>}
-          {state === "failed"
-            ? <span role="alert" className="block text-[12px] text-danger"><Trans>That follow didn’t go through. Try again.</Trans></span>
-            : person.followedByCount
-              ? <span className="block truncate text-[12px] text-ink2"><Trans>Followed by {compact.format(person.followedByCount)} people you follow</Trans></span>
-              : person.note && <span className="block truncate text-[12px] text-ink2">{person.note}</span>}
-        </span>
-      </button>
-      <button type="button" disabled={done || state === "busy"} aria-label={done ? `${state === "requested" ? t`Requested to follow` : t`Following`} ${name}` : t`Follow ${name}`} onClick={() => void follow()} className={`grid h-9 w-9 shrink-0 place-items-center rounded-full disabled:opacity-60 ${done ? "text-ink2" : "text-accent"}`}>
-        <Icon name={state === "following" ? "check" : state === "requested" ? "lock" : "plus"} size={17}/>
-      </button>
-    </div>
-  );
-}
-
+const peopleToday = (many: number) => plural(many, { one: `${compact.format(many)} person today`, other: `${compact.format(many)} people today` });
 
 function trendDetail(trend: ExploreTrend) {
   const where = trend.source === "bluesky" ? t`Trending on Bluesky`
     : trend.networks.length === 2 ? t`Fediverse and Bluesky` : trend.networks[0] === "at" ? "Bluesky" : t`Fediverse`;
-  const people = trend.source === "bluesky" || trend.people === null ? null : plural(trend.people, { one: `${compact.format(trend.people)} person today`, other: `${compact.format(trend.people)} people today` });
+  const people = trend.source === "bluesky" || trend.people === null ? null : peopleToday(trend.people);
   return [trend.category && EXPLORE_CATEGORIES[trend.category], people, where].filter(Boolean).join(" · ");
-}
-
-/** People listed before the posts; the rest open below them. */
-const FIRST_PEOPLE = 3;
-
-/** How long after a first answer with only part of the people the whole one is asked for. */
-const REST_MS = 500;
-
-/**
- * The people a search finds. The first answer can be those found soonest: the rest is asked for right away and goes
- * below them, so that nobody moves away from under a finger. `partial` once that is all there will be.
- */
-function useFoundPeople(query: string) {
-  const search = exploreLoads.people(query);
-  const found = useKept(search);
-  const [rest, setRest] = useState<{ first: object; people: ExplorePerson[]; partial: boolean } | null>(null);
-  const first = found.value;
-  useEffect(() => {
-    if (!first?.partial) return;
-    let left = false;
-    const timer = window.setTimeout(() => {
-      loadKept(search.key, search.load).then(
-        ({ people, partial }) => { if (!left) setRest({ first, people, partial }); },
-        () => { if (!left) setRest({ first, people: [], partial: true }); },
-      );
-    }, REST_MS);
-    return () => { left = true; window.clearTimeout(timer); };
-    // The first answer belongs to its search.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [first]);
-  const more = rest?.first === first ? rest : null;
-  const known = new Set(first?.people.map(({ id }) => id));
-  return {
-    people: [...first?.people ?? [], ...(more?.people ?? []).filter(({ id }) => !known.has(id))],
-    loaded: first !== null, looking: first?.partial === true && !more, partial: more?.partial === true,
-    error: found.error, retry: found.retry,
-  };
-}
-
-/** What a search finds, whether it was typed as "nfl" or "#nfl": the hashtag to open or follow, people, and the posts that say either. */
-function SearchResults({ query }: { query: string }) {
-  const found = useFoundPeople(query);
-  const [all, setAll] = useState(false);
-  const tag = asTag(query);
-  const { people } = found;
-  return (
-    <>
-      <div className="px-4">
-        {tag && <div className={`mb-4 flex items-center gap-3 pr-3.5 ${LIST}`}>
-          <button type="button" onClick={() => openTag(tag, query)} className="flex min-h-[48px] min-w-0 flex-1 items-center gap-3 pl-3.5 text-left text-[14px] font-semibold"><Icon name="hash" size={17}/><span className="min-w-0 flex-1 truncate">{tag}</span></button>
-          <FollowTagButton tag={tag}/>
-        </div>}
-        <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>People</Trans></h2>
-        <div className={`${LIST} ${tag && !found.loaded && !found.error ? "min-h-[176px]" : ""}`}>
-          {found.error ? <Note onRetry={found.retry}>{found.error}</Note>
-            : !found.loaded || (found.looking && !people.length) ? <Note><Trans>Searching the fediverse and Bluesky…</Trans></Note>
-            : people.length ? people.slice(0, tag && !all ? FIRST_PEOPLE : undefined).map((person) => <PersonRow key={person.id} person={person}/>)
-            : <Note><Trans>No people found. Try their full address, such as @name@server or name.bsky.social.</Trans></Note>}
-        </div>
-        {tag && !all && people.length > FIRST_PEOPLE && <div className="pt-2 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more people</Trans></button></div>}
-        {found.partial && <Note onRetry={found.retry}><Trans>Part of the search didn’t answer in time.</Trans></Note>}
-      </div>
-      {tag && <section className="pt-5">
-        <h2 className={`px-5 pb-2 ${HEADING}`}><Trans>Posts</Trans></h2>
-        <TagPosts tag={tag} words={query}/>
-      </section>}
-    </>
-  );
 }
 
 function CategoryChips({ picked, onPick }: { picked: ExploreCategory | null; onPick: (category: ExploreCategory | null) => void }) {
@@ -158,9 +63,9 @@ function TrendingLinks({ category }: { category: ExploreCategory | null }) {
   // A page has no post around it to put behind a warning, so any of the reader's filters leaves it out.
   const links = (found.value ?? []).filter((link) => !matchedKeywordFilter({ text: "", linkCard: cardOfTrend(link) }, "Discover"));
   return (
-    <section className="px-4 pt-5">
-      <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>Trending links</Trans></h2>
-      <div className={LIST}>
+    <section className="pt-7">
+      <PartHeading>{t`Trending links.`}</PartHeading>
+      <div className={INSET_LIST}>
         {links.length > 0 ? links.slice(0, all ? undefined : FIRST_LINKS).map((link) => <TrendingLinkRow key={link.url} link={link}/>)
           : found.error ? <Note onRetry={found.retry}>{found.error}</Note>
           : <Note>{found.value ? t`No links are trending right now.` : t`Loading links…`}</Note>}
@@ -170,21 +75,43 @@ function TrendingLinks({ category }: { category: ExploreCategory | null }) {
   );
 }
 
-/** The followed hashtags, first on Explore (design: "Yours."). Nothing while there are none. */
-function FollowedTags() {
-  const { tags } = useFollowedHashtags();
-  if (tags.length === 0) return null;
+const PICTURE = "relative grid h-10 w-10 flex-none place-items-center overflow-hidden rounded-[12px] bg-chip text-accent-ico";
+const YOURS = "flex max-w-[240px] flex-none items-center gap-2.5 rounded-[18px] border border-hair bg-surface py-1.5 pl-1.5 pr-3.5 text-left";
+/** So many followed hashtags get their picture and count; the ones after them only their name. */
+const TOLD_TAGS = 6;
+
+function YourTag({ tag, told }: { tag: string; told: boolean }) {
   return (
-    <section className="pb-5">
-      <div className="flex items-baseline justify-between gap-3 px-5 pb-2.5">
-        <h2 className="font-serif text-[22px] font-semibold tracking-[-0.02em]"><Trans>Yours.</Trans></h2>
-        <span className="font-mono text-[10.5px] uppercase tracking-[0.05em] text-ink2"><Trans>Tags you follow</Trans></span>
-      </div>
+    <button type="button" aria-label={t`Open #${tag}`} onPointerDown={() => prefetchKept([exploreLoads.tag(tag)])} onClick={() => openTag(tag)} className={YOURS}>
+      {told ? <ToldTag tag={tag}/> : <><span className={PICTURE}><Icon name="hash" size={17}/></span><span className="min-w-0 truncate text-[14px] font-bold">#{tag}</span></>}
+    </button>
+  );
+}
+
+function ToldTag({ tag }: { tag: string }) {
+  const [picture] = mediaTiles(useKept(exploreLoads.tag(tag)).value?.posts ?? []);
+  const today = useKept(exploreLoads.tagActivity(tag)).value?.today ?? 0;
+  return <>
+    <span className={PICTURE}><Icon name="hash" size={17}/>{picture && <LinkPreviewImage src={picture.src} className="absolute inset-0 h-full w-full object-cover"/>}</span>
+    <span className="min-w-0"><span className="block truncate text-[14px] font-bold">#{tag}</span>{today > 0 && <span className="block truncate font-mono text-[11px] text-accent"><Trans>{compact.format(today)} today</Trans></span>}</span>
+  </>;
+}
+
+/** The followed hashtags and feeds, first on Explore (design: "Yours."). Nothing while there are none. */
+function Yours() {
+  const { tags } = useFollowedHashtags();
+  const { followed } = usePinnedFeeds();
+  const { feeds } = useFeedsNamed(followed);
+  if (tags.length === 0 && feeds.length === 0) return null;
+  return (
+    <section className="pb-5 pt-1">
+      <PartHeading aside={feeds.length === 0 ? t`Tags you follow` : tags.length === 0 ? t`Feeds you follow` : t`Tags and feeds you follow`}>{t`Yours.`}</PartHeading>
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-4">
-        {tags.map((tag) => (
-          <button key={tag} type="button" aria-label={t`Open #${tag}`} onPointerDown={() => prefetchKept([exploreLoads.tag(tag)])} onClick={() => openTag(tag)} className="flex max-w-[240px] flex-none items-center gap-2.5 rounded-[16px] border border-hair bg-surface py-1.5 pl-1.5 pr-3.5">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-chip text-accent-ico"><Icon name="hash" size={17}/></span>
-            <span className="min-w-0 truncate text-[14px] font-bold">{tag}</span>
+        {tags.map((tag, index) => <YourTag key={tag} tag={tag} told={index < TOLD_TAGS}/>)}
+        {feeds.map((feed) => (
+          <button key={feed.uri} type="button" aria-label={t`Open the feed ${feed.name}`} onPointerDown={() => prefetchKept([feedLoads.posts(feed.uri, false)])} onClick={() => go(feedPath(feed.uri))} className={YOURS}>
+            <FeedPicture feed={feed} iconSize={17} className="h-10 w-10 flex-none rounded-[12px]"/>
+            <span className="min-w-0"><span className="block truncate text-[14px] font-bold">{feed.name}</span><span className="block truncate font-mono text-[11px] text-ink2"><Trans>Feed</Trans></span></span>
           </button>
         ))}
       </div>
@@ -201,8 +128,8 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
     .map((entry) => ({ ...entry, filter: matchedKeywordFilter(entry.post, "Discover") }))
     .filter(({ filter }) => filter?.action !== "drop");
   return (
-    <section className="pt-5">
-      <h2 className={`px-5 pb-2 ${HEADING}`}><Trans>Popular posts</Trans></h2>
+    <section className="pt-7">
+      <PartHeading>{t`Popular posts.`}</PartHeading>
       {posts.length > 0
         ? <PostList>{posts.slice(0, all ? undefined : FIRST_POPULAR).map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => openPost(post)}/>)}</PostList>
         : <div className="px-4"><div className={LIST}>{popular.error ? <Note onRetry={popular.retry}>{popular.error}</Note> : <Note>{popular.value ? t`No popular posts here yet.` : t`Loading popular posts…`}</Note>}</div></div>}
@@ -211,10 +138,45 @@ function PopularPosts({ category }: { category: ExploreCategory | null }) {
   );
 }
 
-function TrendRow({ trend, place, onQuery }: { trend: ExploreTrend; place?: number; onQuery: (query: string) => void }) {
+const NETWORKS = { ap: [t`Fediverse`, "bg-[#6364ff]"], at: ["Bluesky", "bg-[#1185fe]"] } as const;
+/** The cards shown before "Show more". */
+const FIRST_TRENDS = 5;
+
+/** A trend with a picture from its posts or its news, and one line on what it is about when that is known. */
+function TrendCard({ trend, onQuery }: { trend: ExploreTrend; onQuery: (query: string) => void }) {
+  const { name, tag, posts, people, networks, pace } = trend;
+  const news = shownNews(useKept(entityLoads.trend(name)).value);
+  const found = useKept(tag ? exploreLoads.tag(tag) : NO_POSTS);
+  const [first] = mediaTiles(found.value?.posts ?? []);
+  const picture = first?.src ?? news?.stories.find(({ image }) => image)?.image ?? news?.about?.photo?.url ?? null;
+  const line = news?.stories[0]?.title ?? news?.about?.description ?? (trend.category && EXPLORE_CATEGORIES[trend.category]);
+  // Bluesky's own list doesn't say how many people that is.
+  const many = trend.source === "bluesky" ? t`Trending on Bluesky` : posts !== null ? postCount(posts, compact.format(posts)) : people !== null ? peopleToday(people) : null;
   return (
-    <button type="button" onPointerDown={() => trend.tag && prefetchKept([exploreLoads.tag(trend.tag)])} onClick={() => (trend.tag ? openTag(trend.tag) : onQuery(trend.name))} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
-      {place !== undefined && <span className="w-[22px] shrink-0 font-mono text-[13px] text-ink2">{place}</span>}
+    <button type="button" onClick={() => (tag ? openTrend(name, tag) : onQuery(name))} className="flex w-full flex-col overflow-hidden rounded-[34px] border border-hair bg-surface text-left">
+      <span className="relative grid h-[150px] w-full flex-none place-items-center bg-chip text-ink/20">
+        <Icon name="hash" size={56}/>
+        {picture && <LinkPreviewImage src={picture} className="absolute inset-0 h-full w-full object-cover"/>}
+        {pace && <span className={`absolute left-3.5 top-3 rounded-full px-2 py-[3px] font-mono text-[10.5px] uppercase tracking-[0.05em] text-white ${pace === "hot" ? "bg-[#9a4a2c]" : "bg-[#16150f]"}`}>{pace === "hot" ? t({ message: "Hot", comment: "A trend that many more people than usual use" }) : t({ message: "New", comment: "A trend that hardly anyone used before" })}</span>}
+      </span>
+      <TintedPart as="span" picture={picture} className="w-full flex-1">
+        <span className="relative block px-4.5 pb-4 pt-3">
+          <span className="block break-words font-serif text-[21px] font-semibold leading-[1.2] tracking-[-0.015em] text-pretty">{name}</span>
+          {line && <span className="mt-1.5 line-clamp-2 text-[14px] leading-[1.42] text-ink2">{line}</span>}
+          <span className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink2">
+            {many && <span className="font-mono text-[11.5px]">{many}</span>}
+            {networks.map((network) => <span key={network} className="flex items-center gap-1.5"><i className={`h-1.5 w-1.5 rounded-full ${NETWORKS[network][1]}`}/>{NETWORKS[network][0]}</span>)}
+          </span>
+        </span>
+      </TintedPart>
+    </button>
+  );
+}
+
+/** A hashtag in a list, with how many people use it. */
+function TagRow({ trend, onQuery }: { trend: ExploreTrend; onQuery: (query: string) => void }) {
+  return (
+    <button type="button" onPointerDown={() => trend.tag && prefetchKept([exploreLoads.tag(trend.tag), entityLoads.trend(trend.name)])} onClick={() => (trend.tag ? openTrend(trend.name, trend.tag) : onQuery(trend.name))} className="flex min-h-[52px] w-full items-center gap-3 border-b border-hair px-3.5 py-2 text-left last:border-0">
       <span className="min-w-0 flex-1"><span className="block truncate text-[16px] font-semibold">{trend.name}</span><span className="block text-[13px] leading-[1.35] text-ink2">{trendDetail(trend)}</span></span>
       {trend.posts !== null && <span className="shrink-0 font-mono text-[10px] text-ink2">{postCount(trend.posts, compact.format(trend.posts))}</span>}
     </button>
@@ -229,47 +191,50 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
   const rising = new Set(trends.value?.map((trend) => trend.name.toLocaleLowerCase()));
   const busy = tags.value?.filter((trend) => !rising.has(trend.name.toLocaleLowerCase())).slice(0, 5) ?? null;
   const people = useKept(exploreLoads.suggested());
+  const [all, setAll] = useState(false);
   const packs = useKept(exploreLoads.packs());
   // The posts of what is listed are loaded ahead, a few at a time from the top, so a tapped hashtag opens to them.
   const ahead = [...(trends.value ?? []), ...(busy ?? [])].flatMap(({ tag }) => (tag ? [tag] : [])).join(" ");
   useEffect(() => {
     if (ahead) prefetchKept(ahead.split(" ").map((tag) => exploreLoads.tag(tag)));
   }, [ahead]);
+  const named = trends.value?.flatMap(({ name, tag }) => (tag ? [name] : [])).join("\n") ?? "";
+  useEffect(() => {
+    if (named) prefetchKept(named.split("\n").map((name) => entityLoads.trend(name)));
+  }, [named]);
   return (
     <>
-      <FollowedTags/>
-      <CategoryChips picked={category} onPick={setCategory}/>
-      <section className="px-4">
-        <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>Trending</Trans></h2>
-        <div className={LIST}>
-          {trends.error ? <Note onRetry={trends.retry}>{trends.error}</Note>
-            : !trends.value ? <Note><Trans>Loading trends…</Trans></Note>
-            : trends.value.length ? trends.value.map((trend, index) => <TrendRow key={`${trend.source}:${trend.name}`} trend={trend} place={index + 1} onQuery={onQuery}/>)
-            : <Note>{category ? t`Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : t`Nothing is trending yet.`}</Note>}
-        </div>
+      <Yours/>
+      <CategoryChips picked={category} onPick={(next) => { setCategory(next); setAll(false); }}/>
+      <section>
+        <PartHeading aside={t`Across your networks`}>{t`Trending.`}</PartHeading>
+        {trends.value?.length
+          ? <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 px-3.5">{trends.value.slice(0, all ? undefined : FIRST_TRENDS).map((trend) => <TrendCard key={`${trend.source}:${trend.name}`} trend={trend} onQuery={onQuery}/>)}</div>
+          : <div className="px-4"><div className={LIST}><Note onRetry={trends.error ? trends.retry : undefined}>{trends.error ?? (!trends.value ? t`Loading trends…` : category ? t`Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : t`Nothing is trending yet.`)}</Note></div></div>}
+        {!all && (trends.value?.length ?? 0) > FIRST_TRENDS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more</Trans></button></div>}
       </section>
-      {(tags.error || busy === null || busy.length > 0) && <section className="px-4 pt-5">
-        <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>Popular hashtags</Trans></h2>
-        <div className={LIST}>
+      {(tags.error || busy === null || busy.length > 0) && <section className="pt-7">
+        <PartHeading>{t`Popular hashtags.`}</PartHeading>
+        <div className={INSET_LIST}>
           {tags.error ? <Note onRetry={tags.retry}>{tags.error}</Note>
             : !busy ? <Note><Trans>Loading hashtags…</Trans></Note>
-            : busy.map((trend) => <TrendRow key={trend.name} trend={trend} onQuery={onQuery}/>)}
+            : busy.map((trend) => <TagRow key={trend.name} trend={trend} onQuery={onQuery}/>)}
         </div>
       </section>}
       <TrendingLinks key={`links-${category ?? "all"}`} category={category}/>
       <PopularPosts key={category ?? "all"} category={category}/>
-      <section className="px-4 pt-5">
-        <h2 className={`px-1 pb-2 ${HEADING}`}><Trans>Suggested for you</Trans></h2>
-        <div className={LIST}>
+      <section className="pt-7">
+        <PartHeading>{t`Suggested for you.`}</PartHeading>
+        <div className={INSET_LIST}>
           {people.error ? <Note onRetry={people.retry}>{people.error}</Note>
             : !people.value ? <Note><Trans>Finding people…</Trans></Note>
-            : people.value.length ? people.value.map((person) => <PersonRow key={person.id} person={person}/>)
+            : people.value.length ? people.value.map((person) => <AccountRow key={person.id} account={person} line={personLine(person)}/>)
             : <Note><Trans>No suggestions right now.</Trans></Note>}
         </div>
       </section>
-      {packs.value && packs.value.length > 0 && <section className="px-4 pt-5">
-        <div className="flex items-center justify-between px-1 pb-2"><h2 className={HEADING}><Trans>Starter packs</Trans></h2><button type="button" onClick={() => go("/starter-packs/")} className="text-[12px] font-semibold text-accent"><Trans>See all</Trans></button></div>
-        <div className={LIST}>
+      {packs.value && packs.value.length > 0 && <section className="pt-7">
+        <PartHeading aside={<button type="button" onClick={() => go("/starter-packs/")} className="flex-none text-[13px] font-semibold text-accent"><Trans>See all</Trans></button>}>{t`Starter packs.`}</PartHeading>
+        <div className={INSET_LIST}>
           {packs.value.slice(0, 4).map((pack) => (
             <button key={pack.uri} type="button" onClick={() => go(packPath(pack.uri))} className="flex min-h-[58px] w-full items-center gap-3 border-b border-hair px-3.5 text-left last:border-0">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-chip text-ink2"><Icon name="users-three" size={18}/></span>
@@ -306,5 +271,5 @@ export default function LiveExplore({ query, onQuery }: { query: string; onQuery
   if (settled !== typed) return <div className="px-1.5"><Note><Trans>Searching…</Trans></Note></div>;
   // "nfl" and "#nfl" are one search; capitals stay, because they show where the words of "FinalFantasy" are.
   const words = typed.replace(/^#/, "").trim();
-  return <SearchResults key={words} query={words}/>;
+  return <Results key={words} query={words}/>;
 }

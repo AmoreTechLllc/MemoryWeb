@@ -4,6 +4,7 @@ import { API_BASE_URL, apiRequest } from "./client";
 import type { Mate, StoryFrame } from "./types";
 import { whenOf } from "./alerts";
 import { useStoredSetting } from "../settings";
+import { shownName } from "../shownName";
 
 /**
  * Stories people post: a picture or a short video, up for 24 hours. The account's Pod keeps them and sends them to both
@@ -57,7 +58,7 @@ export async function fetchPostedStories(whose: StoryPeople): Promise<{ own: Sto
     people: data.people.map(({ uri, person, unseen, items }) => ({
       id: uri,
       author: uri,
-      name: person.name,
+      name: shownName(person.name),
       handle: person.handle ?? "",
       avatar: person.avatarUrl ?? undefined,
       fresh: unseen,
