@@ -14,4 +14,7 @@ export const accountCount = (n: number, shown = number(n)) => plural(n, { one: `
 export const feedCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} feed`, other: `${shown} feeds` });
 export const labelCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} label`, other: `${shown} labels` });
 export const filterCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} filter`, other: `${shown} filters` });
+export const linkCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} link`, other: `${shown} links` });
+export const photoCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} photo`, other: `${shown} photos` });
+export const videoCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} video`, other: `${shown} videos` });
 export const groupCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} group`, other: `${shown} groups` });
