@@ -4,6 +4,7 @@ import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import Note from "../../components/ui/Note";
 import { fetchPackPosts } from "../../lib/api/feed";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import type { Post } from "../../lib/api/types";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { openPost } from "../../lib/nav";
@@ -14,6 +15,7 @@ const CONTEXT = "Subscribed feeds";
 /** What the people in a pack posted, newest first, from both networks. */
 export default function PackPosts({ uri }: { uri: string }) {
   const first = useKept({ key: `pack-posts:${uri}`, load: () => fetchPackPosts(uri) });
+  useKeywordFiltersVersion();
   const [older, setOlder] = useState<{ posts: Post[]; cursor: string | null } | null>(null);
   const [more, setMore] = useState({ busy: false, failed: false });
   const cursor = older ? older.cursor : first.value?.nextCursor ?? null;
