@@ -21,6 +21,8 @@ export type AccountProfile = {
   avatarAlt?: string | null;
   bannerAlt?: string | null;
   bio: string;
+  /** The bio's own HTML when it has links; remote, so only used through bioText. */
+  bioHtml?: string;
   /** Left out by a Memory from before 2026-12-27. */
   links?: ProfileLink[];
   facts?: ProfileFact[];
