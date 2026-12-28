@@ -23,7 +23,7 @@ import ProfileFriends from "../../components/ProfileFriends";
 import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { closeMediaOf } from "../../lib/miniPlayer";
-import { go, goBack, openPost } from "../../lib/nav";
+import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { bioText } from "../../lib/textLinks";
 import { useSettingEnabled } from "../../lib/settings";
@@ -463,7 +463,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     <Screen ownHeader edgeToEdge onBackground contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]" onReachEnd={loadMore}>
       <ProfileBanner src={profile.bannerUrl}>
         {showProfileAlt && profile.bannerUrl && <ProfileAlt of="banner" alt={profile.bannerAlt} open={altOpen === "banner"} onToggle={() => toggleAlt("banner")} />}
-        <button type="button" aria-label={t`Back`} onClick={() => goBack("/")} className={`absolute left-4 ${bannerButton()}`} style={{ top: bannerButtonTop() }}>
+        <button type="button" aria-label={t`Back`} onClick={() => goBackToOpener()} className={`absolute left-4 ${bannerButton()}`} style={{ top: bannerButtonTop() }}>
           <Icon name="caret-left" size={18} />
         </button>
         <button type="button" aria-label={t`More`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className={`absolute right-4 ${bannerButton()}`} style={{ top: bannerButtonTop() }}>

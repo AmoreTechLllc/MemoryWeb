@@ -97,12 +97,14 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
   const name = shownName(str(item.authorName));
   const webId = str(item.authorWebId);
   const avatar = isHttpUrl(item.authorAvatar) ? item.authorAvatar : undefined;
+  // The name they chose, on either network. authorName is often only a handle or a username.
+  const chosen = shownName(str(item.authorDisplayName));
 
   if (source === "atproto") {
-    // The feed carries the account's handle (or its DID while the handle is unresolved), not a display name.
+    // authorName is the account's handle, or its DID while the handle is unresolved.
     const handle = knownHandle(item.authorHandle)?.slice(1) ?? (name && !name.startsWith("did:") ? name.replace(/^@/, "") : "");
     const did = webId || name;
-    return { id: did.startsWith("did:") ? did : undefined, name: handle || shortDid(did) || t`Bluesky account`, handle: handle ? `@${handle}` : shortDid(did), avatar };
+    return { id: did.startsWith("did:") ? did : undefined, name: chosen || handle || shortDid(did) || t`Bluesky account`, handle: handle ? `@${handle}` : shortDid(did), avatar };
   }
 
   let username = "";
@@ -120,7 +122,7 @@ function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
   const known = knownHandle(item.authorHandle);
   if (known) username = known.slice(1).split("@")[0];
   const handle = known ?? (username && domain ? `@${username}@${domain}` : username ? `@${username}` : domain);
-  const display = name && name !== webId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) ? name : username || domain || t`Unknown account`;
+  const display = chosen ? chosen : name && name !== webId && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) ? name : username || domain || t`Unknown account`;
   return { id: webId.startsWith("https://") ? webId : undefined, name: display, handle, avatar };
 }
 
