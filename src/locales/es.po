@@ -609,6 +609,10 @@ msgstr "{room, plural, one {Queda # plaza.} other {Quedan # plazas.}}"
 msgid "{site} is already on the list."
 msgstr "{site} ya está en la lista."
 
+#: src/components/Entities.tsx
+msgid "{stories, plural, one {# recent story} other {# recent stories}}"
+msgstr "{stories, plural, one {# noticia reciente} other {# noticias recientes}}"
+
 #: src/lib/api/blueskyChat.ts
 msgid "{who} joined"
 msgstr "{who} se unió"
@@ -794,9 +798,15 @@ msgid "A written synopsis of the argument above long threads"
 msgstr "Un resumen escrito del debate encima de los hilos largos"
 
 #. Card: who or what this is
+#: src/features/entity/EntityPage.tsx
 #: src/features/search/TrendPage.tsx
 msgid "About"
 msgstr "Acerca de"
+
+#. placeholder {0}: about.name
+#: src/components/Entities.tsx
+msgid "About {0}"
+msgstr "Sobre {0}"
 
 #. placeholder {0}: feedFollowCount * 4
 #: src/features/onboarding/OnboardingPage.tsx
@@ -3407,6 +3417,7 @@ msgstr "Importar OPML…"
 msgid "In <0>{0}</0>’s branch"
 msgstr "En la rama de <0>{0}</0>"
 
+#: src/components/Entities.tsx
 #: src/features/entity/EntityPage.tsx
 msgid "In the news"
 msgstr "En las noticias"
@@ -4064,6 +4075,10 @@ msgstr "Buscar más atrás"
 msgid "Look up"
 msgstr "Buscar"
 
+#: src/components/TagPosts.tsx
+msgid "Looking for posts with pictures…"
+msgstr "Buscando publicaciones con imágenes…"
+
 #: src/features/clips/LiveClips.tsx
 msgid "Looking for videos…"
 msgstr "Buscando vídeos…"
@@ -4716,6 +4731,10 @@ msgstr "Aún no se ha cargado ninguna publicación con #{selectedTag}."
 #: src/features/tags/TagPage.tsx
 msgid "No posts this week"
 msgstr "Sin publicaciones esta semana"
+
+#: src/components/TagPosts.tsx
+msgid "No posts with pictures found so far."
+msgstr "Por ahora no se encontraron publicaciones con imágenes."
 
 #: src/features/feed/HomePage.tsx
 msgid "No posts yet"
@@ -6024,6 +6043,10 @@ msgstr "También reacciones"
 #: src/components/ProfileAlt.tsx
 msgid "Read banner description"
 msgstr "Leer la descripción de la portada"
+
+#: src/components/Entities.tsx
+msgid "Read more on Wikipedia"
+msgstr "Leer más en Wikipedia"
 
 #: src/components/ProfileAlt.tsx
 msgid "Read profile photo description"

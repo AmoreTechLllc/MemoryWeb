@@ -5,6 +5,7 @@ import { FEED_PAGE_SIZE, requestPosts, sessionGeneration, toPosts } from "./feed
 import { isFeedUri } from "../feedUri";
 import { isHttpUrl } from "../sanitizeHtml";
 import type { Post } from "./types";
+import { shownName } from "../shownName";
 
 /** A custom feed someone made: today on ATProto; "ap" is for ActivityPub once it has a standard for feeds. */
 export type CustomFeed = {
@@ -70,7 +71,7 @@ export function toFeed(value: unknown): CustomFeed | null {
     name,
     description: text(raw.description),
     avatarUrl: picture(raw.avatarUrl),
-    creator: { did, handle: text(creator.handle)?.replace(/^@/, "") ?? null, name: text(creator.name), avatarUrl: picture(creator.avatarUrl) },
+    creator: { did, handle: text(creator.handle)?.replace(/^@/, "") ?? null, name: shownName(text(creator.name) ?? "") || null, avatarUrl: picture(creator.avatarUrl) },
     service: text(raw.service),
     likes: number(raw.likes) ?? 0,
     likesToday: number(raw.likesToday),

@@ -609,6 +609,10 @@ msgstr "{room, plural, one {Il reste # place.} other {Il reste # places.}}"
 msgid "{site} is already on the list."
 msgstr "{site} est déjà dans la liste."
 
+#: src/components/Entities.tsx
+msgid "{stories, plural, one {# recent story} other {# recent stories}}"
+msgstr "{stories, plural, one {# article récent} other {# articles récents}}"
+
 #: src/lib/api/blueskyChat.ts
 msgid "{who} joined"
 msgstr "{who} a rejoint le groupe"
@@ -794,9 +798,15 @@ msgid "A written synopsis of the argument above long threads"
 msgstr "Un résumé écrit de la discussion au-dessus des longs fils"
 
 #. Card: who or what this is
+#: src/features/entity/EntityPage.tsx
 #: src/features/search/TrendPage.tsx
 msgid "About"
 msgstr "À propos"
+
+#. placeholder {0}: about.name
+#: src/components/Entities.tsx
+msgid "About {0}"
+msgstr "À propos de {0}"
 
 #. placeholder {0}: feedFollowCount * 4
 #: src/features/onboarding/OnboardingPage.tsx
@@ -3407,6 +3417,7 @@ msgstr "Importer un OPML…"
 msgid "In <0>{0}</0>’s branch"
 msgstr "Dans la branche de <0>{0}</0>"
 
+#: src/components/Entities.tsx
 #: src/features/entity/EntityPage.tsx
 msgid "In the news"
 msgstr "Dans l’actualité"
@@ -4064,6 +4075,10 @@ msgstr "Remonter plus loin"
 msgid "Look up"
 msgstr "Rechercher"
 
+#: src/components/TagPosts.tsx
+msgid "Looking for posts with pictures…"
+msgstr "Recherche de publications avec images…"
+
 #: src/features/clips/LiveClips.tsx
 msgid "Looking for videos…"
 msgstr "Recherche de vidéos…"
@@ -4716,6 +4731,10 @@ msgstr "Aucune publication avec #{selectedTag} n’est encore chargée."
 #: src/features/tags/TagPage.tsx
 msgid "No posts this week"
 msgstr "Aucune publication cette semaine"
+
+#: src/components/TagPosts.tsx
+msgid "No posts with pictures found so far."
+msgstr "Aucune publication avec images trouvée pour l’instant."
 
 #: src/features/feed/HomePage.tsx
 msgid "No posts yet"
@@ -6024,6 +6043,10 @@ msgstr "Réactions aussi"
 #: src/components/ProfileAlt.tsx
 msgid "Read banner description"
 msgstr "Lire la description de la bannière"
+
+#: src/components/Entities.tsx
+msgid "Read more on Wikipedia"
+msgstr "En savoir plus sur Wikipédia"
 
 #: src/components/ProfileAlt.tsx
 msgid "Read profile photo description"

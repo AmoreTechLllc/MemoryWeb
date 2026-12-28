@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import { readApiSession, useSignedInUserId } from "./session";
+import { shownName } from "../shownName";
 
 /**
  * The account's blocks and mutes, kept on its Pod and read through the Memory API, so a block or mute made in any
@@ -55,7 +56,7 @@ export function moderatedAccountOf(raw: ApiAccount): ModeratedAccount | null {
     id,
     subjectId,
     protocol: text(raw.subjectProtocol) === "atproto" || subjectId.startsWith("did:") ? "atproto" : "activitypub",
-    name: text(raw.name) || handle,
+    name: shownName(text(raw.name)) || handle,
     handle,
     ...(avatar ? { avatar } : {}),
     ...(raw.private === true ? { private: true } : {}),

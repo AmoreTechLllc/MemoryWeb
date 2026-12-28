@@ -1,3 +1,4 @@
+import { shownName } from "../shownName";
 import type { ProfileFact, ProfileLink } from "./profileLinks";
 import { apiRequest } from "./client";
 import type { AlertAllow } from "./alerts";
@@ -38,7 +39,9 @@ export type AccountProfile = {
 };
 
 export async function fetchAccount(id: string, signal?: AbortSignal): Promise<AccountProfile> {
-  return (await apiRequest<{ data: AccountProfile }>(`accounts/profile?${new URLSearchParams({ id })}`, { signal })).data;
+  const { data } = await apiRequest<{ data: AccountProfile }>(`accounts/profile?${new URLSearchParams({ id })}`, { signal });
+  // Your own keeps the codes, so that editing it doesn't lose them.
+  return data.isSelf ? data : { ...data, name: shownName(data.name) };
 }
 
 /** `also`: the other addresses of the same person, whose buttons change too. */

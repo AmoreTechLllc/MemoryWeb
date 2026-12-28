@@ -6,6 +6,7 @@ import { prefetchKept } from "../lib/api/kept";
 import { siteOf } from "../lib/coverage";
 import { compact } from "../lib/i18n/format";
 import { go } from "../lib/nav";
+import { useKept } from "../lib/useKept";
 import Coverage from "./Coverage";
 import LinkPreviewImage from "./LinkPreviewImage";
 import Icon from "./ui/Icon";
@@ -61,6 +62,24 @@ export function EntityFacts({ about, heading }: { about: EntityOverview; heading
         {about.photo && <a href={about.photo.page} target="_blank" rel="noopener noreferrer" className="flex min-h-[38px] items-center text-[12px] text-ink2 underline underline-offset-2"><Trans>Photo credit</Trans></a>}
       </div>
     </>
+  );
+}
+
+/** On the profile of someone Paper knows from the news or Wikipedia: opens their page. Nothing for everyone else. */
+export function KnownAsRow({ account }: { account: string }) {
+  const { value } = useKept(entityLoads.knownAs(account));
+  const [about] = shownNames(value ? [value.about] : []);
+  if (!value || !about) return null;
+  const { stories } = value;
+  return (
+    <button type="button" onPointerDown={() => ahead(about.id)} onClick={() => open(about.id)} className="mt-3.5 flex min-h-[56px] w-full items-center gap-3 rounded-[16px] border border-rule bg-surface px-3.5 py-2.5 text-left">
+      <Icon name={stories ? "newspaper" : KIND_ICONS[about.kind]} size={20} className="flex-none text-accent-ico"/>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14.5px] font-bold">{stories ? <Trans>In the news</Trans> : <Trans>About {about.name}</Trans>}</span>
+        <span className="line-clamp-2 text-[13px] leading-[1.35] text-ink2">{stories ? <Plural value={stories} one="# recent story" other="# recent stories"/> : about.description ?? t`Read more on Wikipedia`}</span>
+      </span>
+      <Icon name="caret-right" size={12} className="flex-none text-ink2"/>
+    </button>
   );
 }
 

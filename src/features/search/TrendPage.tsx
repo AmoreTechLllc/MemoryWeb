@@ -14,10 +14,12 @@ import { askRelationships, useRelationship } from "../../lib/api/follows";
 import { peekKept } from "../../lib/api/kept";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
+import { showBars } from "../../lib/barScroll";
 import { siteOf } from "../../lib/coverage";
 import { asTag } from "../../lib/hashtags";
 import { linkCount, photoCount, videoCount } from "../../lib/i18n/counts";
 import { compact, number } from "../../lib/i18n/format";
+import { blursAuthor } from "../../lib/moderationView";
 import { go, goBackToOpener, openPost, openResults, openTag } from "../../lib/nav";
 import { webAddress } from "../../lib/share";
 import { mediaTiles, posters, relatedTags, topPosts, type Poster } from "../../lib/trendStory";
@@ -85,7 +87,7 @@ function OpenTrend({ name, tag, words, onAll }: { name: string; tag: string; wor
       body: found.error ? <Note onRetry={found.retry}>{found.error}</Note> : !first ? <Note><Trans>Loading posts…</Trans></Note>
         : <div className={TILES}>{top.map(({ post }) => <PostTile key={post.id} story post={post} context="Discover" className="rounded-[18px]"/>)}</div>,
       ...(first ? {
-        source: { title: first.post.author.name, detail: first.post.author.handle, picture: first.post.author.avatar, person: first.post.author.name },
+        source: { title: first.post.author.name, detail: first.post.author.handle, picture: blursAuthor(first.post) ? null : first.post.author.avatar, person: first.post.author.name },
         post: first.post, share: first.post.live && webAddress(first.post.live.uri),
       } : { source: { title: name, detail: t`Finding posts on both networks` } }),
     }] : []),
@@ -142,6 +144,8 @@ export default function TrendPage({ f7route }: { f7route?: Router.Route }) {
   const tag = asTag(f7route?.query?.tag ?? name);
   const userId = useSignedInUserId();
   const all = () => openResults(words ?? name);
+  // Explore may have been scrolled down to the trend, which hides the tab bar, and nothing on this page scrolls it back.
+  useEffect(showBars, []);
   return (
     <Screen ownHeader contentClassName="app-own-insets app-trend">
       <h1 className="sr-only">{name}</h1>

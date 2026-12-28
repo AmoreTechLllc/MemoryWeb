@@ -609,6 +609,10 @@ msgstr "{room, plural, other {残り#人です。}}"
 msgid "{site} is already on the list."
 msgstr "{site}はすでにリストにあります。"
 
+#: src/components/Entities.tsx
+msgid "{stories, plural, one {# recent story} other {# recent stories}}"
+msgstr "{stories, plural, one {最近の記事#件} other {最近の記事#件}}"
+
 #: src/lib/api/blueskyChat.ts
 msgid "{who} joined"
 msgstr "{who}が参加しました"
@@ -794,9 +798,15 @@ msgid "A written synopsis of the argument above long threads"
 msgstr "長いスレッドの上に議論の要約を表示します"
 
 #. Card: who or what this is
+#: src/features/entity/EntityPage.tsx
 #: src/features/search/TrendPage.tsx
 msgid "About"
 msgstr "概要"
+
+#. placeholder {0}: about.name
+#: src/components/Entities.tsx
+msgid "About {0}"
+msgstr "{0}について"
 
 #. placeholder {0}: feedFollowCount * 4
 #: src/features/onboarding/OnboardingPage.tsx
@@ -3407,6 +3417,7 @@ msgstr "OPMLを読み込む…"
 msgid "In <0>{0}</0>’s branch"
 msgstr "<0>{0}</0>さんの枝"
 
+#: src/components/Entities.tsx
 #: src/features/entity/EntityPage.tsx
 msgid "In the news"
 msgstr "ニュースで話題"
@@ -4064,6 +4075,10 @@ msgstr "さらにさかのぼる"
 msgid "Look up"
 msgstr "調べる"
 
+#: src/components/TagPosts.tsx
+msgid "Looking for posts with pictures…"
+msgstr "画像付きの投稿を探しています…"
+
 #: src/features/clips/LiveClips.tsx
 msgid "Looking for videos…"
 msgstr "動画を探しています…"
@@ -4716,6 +4731,10 @@ msgstr "#{selectedTag}の付いた投稿はまだ読み込まれていません�
 #: src/features/tags/TagPage.tsx
 msgid "No posts this week"
 msgstr "今週の投稿はありません"
+
+#: src/components/TagPosts.tsx
+msgid "No posts with pictures found so far."
+msgstr "画像付きの投稿はまだ見つかっていません。"
 
 #: src/features/feed/HomePage.tsx
 msgid "No posts yet"
@@ -6024,6 +6043,10 @@ msgstr "リアクションも"
 #: src/components/ProfileAlt.tsx
 msgid "Read banner description"
 msgstr "バナーの説明を読む"
+
+#: src/components/Entities.tsx
+msgid "Read more on Wikipedia"
+msgstr "Wikipediaで詳しく読む"
 
 #: src/components/ProfileAlt.tsx
 msgid "Read profile photo description"

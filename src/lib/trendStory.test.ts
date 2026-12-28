@@ -18,6 +18,8 @@ test("related tags are those most people use with it, once each, without its own
 });
 
 test("who posts most comes first, then whose posts drew most, and posts behind a warning don't count", () => {
-  const posts = [post("ana", "one"), post("ben", "one", { replies: 4 }), post("cy", "one"), post("cy", "two"), post("dee", "hidden", { cw: "Injury" })];
+  const posts = [post("ana", "one"), post("ben", "one", { replies: 4 }), post("cy", "one"), post("cy", "two"), post("dee", "hidden", { cw: "Injury" }),
+    // A label blurs this person's picture everywhere else.
+    post("eve", "one", { authorModeration: { action: "blur-media" } } as never), post("eve", "two", { authorModeration: { action: "blur-media" } } as never)];
   expect(posters(posts).map(({ author, posts: many }) => [author.id, many])).toEqual([["cy", 2], ["ben", 1], ["ana", 1]]);
 });

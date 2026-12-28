@@ -1,5 +1,6 @@
 import type { Author, Post, PostImage, PostVideo } from "./api/types";
 import { matchedKeywordFilter } from "./keywordFilters";
+import { blursAuthor } from "./moderationView";
 
 const TOP_POSTS = 4;
 const MAX_TILES = 12;
@@ -21,8 +22,8 @@ export function topPosts(posts: Post[]) {
 
 export type Tile = { post: Post; src: string; alt: string; video: boolean };
 
-/** Nothing hides any of the post: a tile has no room for a warning, so a post with one stays out. */
-const isOpen = (post: Post) => !post.cw && !post.sensitive && ["none", "inform", undefined].includes(post.moderation?.action) && !matchedKeywordFilter(post, FILTERED_AS);
+/** Nothing hides any of the post or its author: a tile has no room for a warning, so a post with one stays out. */
+const isOpen = (post: Post) => !post.cw && !blursAuthor(post) && !post.sensitive && ["none", "inform", undefined].includes(post.moderation?.action) && !matchedKeywordFilter(post, FILTERED_AS);
 
 /** The pictures of the posts, and the still images of their videos. */
 export function mediaTiles(posts: Post[]): Tile[] {
