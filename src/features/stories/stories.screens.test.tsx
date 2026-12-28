@@ -101,10 +101,11 @@ describe("a profile's picture", () => {
     api.answer = (path) => (path.startsWith("stories/account") ? { data: { uri: ada.who.uri, unseen: true, items: [{ ...story, type: "video", seconds: 0.3 }] } } : {});
     await show(<ProfilePicture {...ada} />);
     await press("Ada's story");
-    const during = async (event: string) => {
+    const during = async (event: string, steps = 8) => {
       await act(async () => { document.querySelector("video")!.dispatchEvent(new Event(event)); });
-      for (let step = 0; step < 8; step += 1) await act(() => new Promise<void>((done) => setTimeout(done, 60)));
+      for (let step = 0; step < steps; step += 1) await act(() => new Promise<void>((done) => setTimeout(done, 60)));
     };
+    await during("playing", 1);
     await during("waiting");
     expect(document.querySelector("video")).not.toBeNull();
     await during("playing");
