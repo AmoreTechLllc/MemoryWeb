@@ -902,7 +902,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   };
 
   return (
-    <Screen ownHeader contentClassName="flex h-full min-h-0 flex-col px-3 pt-[calc(env(safe-area-inset-top)+12px)]">
+    <Screen ownHeader contentClassName="app-own-insets flex h-full min-h-0 flex-col px-3 pt-[calc(env(safe-area-inset-top)+12px)]">
       <div className="flex min-h-0 flex-col" style={keyboardInset ? { height: `calc(100% - ${keyboardInset}px)` } : { height: "100%" }}>
       <header className="flex shrink-0 items-center gap-3 px-1 pb-3">
         <button type="button" onClick={closeComposer} aria-label={t`Back`} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-chip">
