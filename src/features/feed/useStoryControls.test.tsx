@@ -47,7 +47,8 @@ it("takes the focus while it is open, keeps Tab on its own buttons and gives the
   expect(document.activeElement).toBe(story());
   const went = [];
   for (let index = 0; index < 3; index++) { await press("Tab"); went.push(focused()); }
-  expect(went).toEqual(["Show", "Delete", "Show"]);
+  expect(went.slice(0, 2)).toEqual(["Show", "Delete"]);
+  expect(document.activeElement).toBe(story());
   await press("Tab", true);
   expect(focused()).toBe("Delete");
   await act(async () => root.render(null));
@@ -59,6 +60,16 @@ it("stops on Space and goes on with it", async () => {
   await wait(3000);
   expect(progress()).toBe(0);
   await press(" ");
+  await wait(3000);
+  expect(onNext).toHaveBeenCalled();
+});
+
+it("plays on once Tab has gone from its buttons back to it", async () => {
+  await press("Tab");
+  await press("Tab");
+  await wait(3000);
+  expect(onNext).not.toHaveBeenCalled();
+  await press("Tab");
   await wait(3000);
   expect(onNext).toHaveBeenCalled();
 });

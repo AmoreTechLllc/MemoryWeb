@@ -5,10 +5,14 @@ const TICK_MS = 50;
 const SWIPE_PX = 40;
 const STOPS = "a[href], button:not(:disabled)";
 
-/** Where Tab can go in the story: in the question it asks while there is one, and never on a slide out of view. */
+/**
+ * Where Tab can go: the story itself, on which it plays on, and its buttons, but not those on a slide out of view.
+ * While it asks something, only the answers.
+ */
 function stopsIn(story: HTMLElement) {
   const asked = story.querySelector<HTMLElement>("[role=alertdialog]");
-  return [...(asked ?? story).querySelectorAll<HTMLElement>(STOPS)].filter((stop) => !stop.closest("[inert]"));
+  const stops = [...(asked ?? story).querySelectorAll<HTMLElement>(STOPS)].filter((stop) => !stop.closest("[inert]"));
+  return asked ? stops : [story, ...stops];
 }
 
 /**
@@ -16,8 +20,8 @@ function stopsIn(story: HTMLElement) {
  * a swipe does the same, holding it pauses, and the arrow and Escape keys do the same. `frame` names what is on screen.
  * `waiting`: the bar stands still, while a picture loads or something is asked first.
  *
- * With a keyboard, the story has the focus while it is open: Tab goes round its own buttons, and it waits while one of
- * them has the focus. Space pauses it, until the next one.
+ * With a keyboard, the story has the focus while it is open: Tab goes round it and its buttons, and it waits while
+ * a button has the focus. Space pauses it, until the next one.
  */
 export function useStoryControls({ frame, frameMs, waiting = false, onNext, onPrev, onClose }: { frame: string; frameMs: number; waiting?: boolean; onNext: () => void; onPrev: () => void; onClose: () => void }) {
   const [filled, setFilled] = useState({ frame, progress: 0 });
