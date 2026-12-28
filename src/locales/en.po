@@ -1253,8 +1253,8 @@ msgid "An invite link was made"
 msgstr "An invite link was made"
 
 #: src/features/more/TranslationSettings.tsx
-msgid "An old copy of a key is still on your Pod, where whoever runs it could open it. Remove it."
-msgstr "An old copy of a key is still on your Pod, where whoever runs it could open it. Remove it."
+msgid "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
+msgstr "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
 
 #: src/features/more/NotificationSettings.tsx
 msgid "And when a follow request you sent is accepted"
@@ -6548,6 +6548,10 @@ msgstr "Remove saved clip"
 msgid "Remove song"
 msgstr "Remove song"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove the key from your other device"
+msgstr "Remove the key from your other device"
+
 #. placeholder {0}: clockTime(cue.start)
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Remove the line at {0}"
@@ -6957,6 +6961,10 @@ msgstr "Sent. The author approves replies first"
 #: src/features/more/TranslationSettings.tsx
 msgid "Service"
 msgstr "Service"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Set on another device"
+msgstr "Set on another device"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Set up"
@@ -8170,9 +8178,9 @@ msgstr "This couldn’t be shown."
 msgid "This device"
 msgstr "This device"
 
-#: src/lib/api/translation.ts
-msgid "This device can’t open your translation key any more. Remove it and enter it again."
-msgstr "This device can’t open your translation key any more. Remove it and enter it again."
+#: src/features/more/TranslationSettings.tsx
+msgid "This device can’t open the key you use there. Remove it, or enter it again below."
+msgstr "This device can’t open the key you use there. Remove it, or enter it again below."
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "This device can’t read that photo. Try a JPEG or PNG"
@@ -8203,6 +8211,10 @@ msgstr "This device couldn’t reach your translation service."
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
+
+#: src/lib/api/translation.ts
+msgid "This device doesn’t have your translation key any more. Enter it again in Settings."
+msgstr "This device doesn’t have your translation key any more. Enter it again in Settings."
 
 #: src/features/more/NotificationSettings.tsx
 msgid "This device gets them for what you pick below."
@@ -9555,9 +9567,17 @@ msgstr "Your photo, header, name and bio make up your profile. Your name and han
 msgid "Your Pod can’t keep a block private yet. Nothing was blocked."
 msgstr "Your Pod can’t keep a block private yet. Nothing was blocked."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod can’t read this key any more. Remove it and enter it again."
+msgstr "Your Pod can’t read this key any more. Remove it and enter it again."
+
 #: src/lib/api/moderationLists.ts
 msgid "Your Pod could not use that list."
 msgstr "Your Pod could not use that list."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod couldn’t be reached to see whether you use your own key. Until then, nothing is sent to be translated."
+msgstr "Your Pod couldn’t be reached to see whether you use your own key. Until then, nothing is sent to be translated."
 
 #. placeholder {0}: row.name
 #: src/lib/api/moderationLists.ts

@@ -117,6 +117,9 @@ export function codeFor(tag: string, codes: readonly string[]): string | null {
 const MAX_CHARACTERS = 20_000;
 const MAX_ANSWER = 1_000_000;
 const ASK_MS = 30_000;
+/** Services ask to be asked again a little later after these, and charge for none of them. */
+const RETRIED = new Set([429, 500, 503, 529]);
+const RETRY_MS = [400, 1_200];
 /** /detect requests to LibreTranslate at the same time. */
 const DETECTED_AT_ONCE = 6;
 
@@ -135,7 +138,7 @@ function addressOf(own: OwnTranslation): string {
   return own.service === "proton" ? "https://translate-api.proton.me" : isFree(own) ? "https://api-free.deepl.com" : "https://api.deepl.com";
 }
 
-async function ask(own: OwnTranslation, path: string, signal: AbortSignal, body?: Json): Promise<unknown> {
+async function ask(own: OwnTranslation, path: string, signal: AbortSignal, body?: Json, attempt = 0): Promise<unknown> {
   const libre = own.service === "libretranslate";
   let status = 0;
   let said: unknown = null;
@@ -161,6 +164,10 @@ async function ask(own: OwnTranslation, path: string, signal: AbortSignal, body?
     if (!(error instanceof SyntaxError)) throw new OwnTranslationError("UNREACHABLE");
   }
   if (status >= 200 && status < 300 && said !== null) return said;
+  if (RETRIED.has(status) && attempt < RETRY_MS.length) {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_MS[attempt] * (0.75 + Math.random() / 2)));
+    return ask(own, path, signal, body, attempt + 1);
+  }
   if (status === 401 || status === 403) throw new OwnTranslationError("KEY_REFUSED");
   if (status === 402 || status === 456) throw new OwnTranslationError("KEY_USED_UP");
   if (status === 413) throw new OwnTranslationError("TOO_LONG");
@@ -214,7 +221,7 @@ function answers(items: unknown, count: number, sourceKey: string): OwnTranslate
 }
 
 /** LibreTranslate tells one language for a whole request, so each text's is asked for, and those of one go together. */
-async function byLibre(own: OwnTranslation, texts: string[], source: string | null, target: string, signal: AbortSignal): Promise<OwnTranslated[]> {
+async function byLibre(own: OwnTranslation, texts: string[], source: string | null, target: string, languages: readonly Language[], signal: AbortSignal): Promise<OwnTranslated[]> {
   const detect = async (text: string): Promise<string | null> => {
     const words = wordsOf(text);
     if (!words) return null;
@@ -228,7 +235,8 @@ async function byLibre(own: OwnTranslation, texts: string[], source: string | nu
   }
   const results = texts.map((text, index) => ({ text, source: tagOf(sources[index]) }));
   for (const from of new Set(sources)) {
-    if (from === null || from === target) continue;
+    // A text in no language it can tell, in the asked one already, or in one it can't translate from stays as it is.
+    if (from === null || from === target || languages.find((each) => each.code === from)?.targets?.includes(target) === false) continue;
     const group = texts.flatMap((_, index) => (sources[index] === from ? [index] : []));
     const said = await ask(own, "/translate", signal, { q: group.map((index) => texts[index]), source: from, target, format: "text" });
     const translated = isObject(said) ? said.translatedText : null;
@@ -240,6 +248,7 @@ async function byLibre(own: OwnTranslation, texts: string[], source: string | nu
 
 /** Texts translated by the person's own service, asked from this device. */
 export async function translateByOwn(own: OwnTranslation, texts: string[], target: string, source: string | null): Promise<OwnTranslated[]> {
+  if (texts.length === 0) return [];
   if (texts.reduce((sum, text) => sum + text.length, 0) > MAX_CHARACTERS) throw new OwnTranslationError("TOO_LONG");
   const languages = await offeredBy(own);
   const to = codeFor(target, languages.filter((each) => each.target).map((each) => each.code));
@@ -250,7 +259,7 @@ export async function translateByOwn(own: OwnTranslation, texts: string[], targe
   const pairs = from ? languages.find((each) => each.code === from)?.targets : undefined;
   if (pairs && !pairs.includes(to)) throw new OwnTranslationError("LANGUAGE");
   const signal = AbortSignal.timeout(ASK_MS);
-  if (own.service === "libretranslate") return byLibre(own, texts, from, to, signal);
+  if (own.service === "libretranslate") return byLibre(own, texts, from, to, languages, signal);
   if (own.service === "deepl") {
     const said = await ask(own, "/v2/translate", signal, { text: texts, target_lang: to.toUpperCase(), ...(from ? { source_lang: from.toUpperCase() } : {}) });
     return answers(isObject(said) ? said.translations : null, texts.length, "detected_source_language");
@@ -274,7 +283,7 @@ export async function tryOwnTranslation(own: OwnTranslation): Promise<OwnTransla
     const from = languages.find((each) => each.targets?.some((target) => target !== each.code));
     const to = from?.targets?.find((target) => target !== from.code);
     if (!from || !to) throw new OwnTranslationError("FAILED");
-    await byLibre(own, ["OK"], from.code, to, AbortSignal.timeout(ASK_MS));
+    await byLibre(own, ["OK"], from.code, to, languages, AbortSignal.timeout(ASK_MS));
   }
   return own;
 }

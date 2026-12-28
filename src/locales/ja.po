@@ -1253,8 +1253,8 @@ msgid "An invite link was made"
 msgstr "招待リンクが作成されました"
 
 #: src/features/more/TranslationSettings.tsx
-msgid "An old copy of a key is still on your Pod, where whoever runs it could open it. Remove it."
-msgstr "古いキーの控えがまだPodにあり、運営者が開くことができます。削除してください。"
+msgid "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
+msgstr "古いキーがまだPodにあり、運営者が開くことができます。削除するまで、ほかの端末はそれを使います。"
 
 #: src/features/more/NotificationSettings.tsx
 msgid "And when a follow request you sent is accepted"
@@ -6548,6 +6548,10 @@ msgstr "保存したクリップを削除"
 msgid "Remove song"
 msgstr "曲を削除"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove the key from your other device"
+msgstr "ほかの端末のキーを削除"
+
 #. placeholder {0}: clockTime(cue.start)
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Remove the line at {0}"
@@ -6957,6 +6961,10 @@ msgstr "送信しました。返信は作者の承認後に表示されます"
 #: src/features/more/TranslationSettings.tsx
 msgid "Service"
 msgstr "サービス"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Set on another device"
+msgstr "ほかの端末で設定済み"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Set up"
@@ -8170,9 +8178,9 @@ msgstr "表示できませんでした。"
 msgid "This device"
 msgstr "このデバイス"
 
-#: src/lib/api/translation.ts
-msgid "This device can’t open your translation key any more. Remove it and enter it again."
-msgstr "この端末では翻訳キーを開けなくなりました。削除して、もう一度入力してください。"
+#: src/features/more/TranslationSettings.tsx
+msgid "This device can’t open the key you use there. Remove it, or enter it again below."
+msgstr "そこで使っているキーを、この端末では開けません。削除するか、下でもう一度入力してください。"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "This device can’t read that photo. Try a JPEG or PNG"
@@ -8203,6 +8211,10 @@ msgstr "この端末から翻訳サービスに接続できませんでした。
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "このデバイスにはまだチャットキーがありません。復元用パスキーかリカバリーフレーズでロックを解除してください。"
+
+#: src/lib/api/translation.ts
+msgid "This device doesn’t have your translation key any more. Enter it again in Settings."
+msgstr "この端末には翻訳キーがなくなりました。設定でもう一度入力してください。"
 
 #: src/features/more/NotificationSettings.tsx
 msgid "This device gets them for what you pick below."
@@ -9555,9 +9567,17 @@ msgstr "写真、ヘッダー、名前、自己紹介がプロフィールにな
 msgid "Your Pod can’t keep a block private yet. Nothing was blocked."
 msgstr "Podはまだ非公開のブロックに対応していません。ブロックは行われませんでした。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod can’t read this key any more. Remove it and enter it again."
+msgstr "Podがこのキーを読み取れなくなりました。削除してもう一度入力してください。"
+
 #: src/lib/api/moderationLists.ts
 msgid "Your Pod could not use that list."
 msgstr "Podがこのリストを使用できませんでした。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod couldn’t be reached to see whether you use your own key. Until then, nothing is sent to be translated."
+msgstr "自分のキーを使っているかを確認するためのPodに接続できませんでした。確認できるまで、翻訳のためには何も送られません。"
 
 #. placeholder {0}: row.name
 #: src/lib/api/moderationLists.ts

@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import type { KeyState } from "../ownKey";
+import { undecided, type KeyState } from "../ownKey";
 import { ownTranslationLanguages, OwnTranslationError, readOwnTranslation, translateByOwn, translationKeys, TRANSLATION_SERVICES, tryOwnTranslation, type OwnTranslationInUse, type TranslationServiceId } from "../translation/ownService";
 import { apiRequest } from "./client";
 import { readApiSession, subscribeToSession } from "./session";
@@ -20,8 +20,10 @@ export type TranslationStatus = {
   providerService: TranslationService | null;
   /** Its own service. `kept` says where the key is; "pod" is an old key, still in use, that the Pod's host could open. */
   own: { service: TranslationService; url: string | null; free: boolean; kept: KeyState<unknown>["kept"] | "pod" } | null;
-  /** An old key that is still on the Pod. */
-  onPod: TranslationService | null;
+  /** An old key that is still on the Pod; not `readable` when the Pod can't open it any more. */
+  onPod: { service: TranslationService; readable: boolean } | null;
+  /** Why no service translates although one may be set: it isn't known (yet) what the person's other devices have. */
+  held: "asking" | "later" | "sealed" | null;
 };
 
 const FRESH_MS = 10 * 60_000;
@@ -47,16 +49,17 @@ export async function readTranslationStatus(): Promise<PodStatus | null> {
 
 /** Together: the person's own service on this device comes first, then what their Pod has. Null until the first is known. */
 export function statusOf(pod: PodStatus | null, mine: KeyState<OwnTranslationInUse> | null): TranslationStatus | null {
-  // Another device of theirs may have set one: until the vault says so, nothing goes to the Pod's service instead.
-  if (!mine || (!mine.own && mine.kept === "asking")) return null;
+  if (!mine) return null;
   const providerService = pod?.providerService ?? null;
-  const onPod = pod?.own?.service ?? null;
+  const onPod = pod?.own ? { service: pod.own.service, readable: pod.own.readable } : null;
+  // Another device of theirs may have set one: until that is known, nothing goes to the Pod's service instead.
+  if (undecided(mine)) return { available: false, service: null, providerService, own: null, onPod, held: mine.kept as "asking" | "later" | "sealed" };
   if (mine.own) {
     const { service, url, free } = mine.own;
-    return { available: true, service: TRANSLATION_SERVICES[service], providerService, own: { service: TRANSLATION_SERVICES[service], url, free, kept: mine.kept }, onPod };
+    return { available: true, service: TRANSLATION_SERVICES[service], providerService, own: { service: TRANSLATION_SERVICES[service], url, free, kept: mine.kept }, onPod, held: null };
   }
   if (!pod) return null;
-  return { available: pod.available, service: pod.service, providerService, own: pod.own?.readable ? { service: pod.own.service, url: pod.own.url, free: pod.own.free, kept: "pod" } : null, onPod };
+  return { available: pod.available, service: pod.service, providerService, own: pod.own?.readable ? { service: pod.own.service, url: pod.own.url, free: pod.own.free, kept: "pod" } : null, onPod, held: null };
 }
 
 /** Whether, and by whom, posts can be translated for the signed-in account; asked once for all posts on screen. */
@@ -87,18 +90,21 @@ export async function removeFromPod(): Promise<void> {
   if (whose && account() === whose) keep(data, whose);
 }
 
-/** Tries the service from this device, then locks its key here. An old key on the Pod goes: it isn't needed any more. */
+/**
+ * Tries the service from this device, then locks its key here. An old key on the Pod goes once the person's other devices
+ * have the new one; until then those still use it, and the settings say that it is there.
+ */
 export async function saveOwnService(typed: { service: TranslationServiceId; key?: string; url?: string }): Promise<void> {
-  await translationKeys.save(async () => tryOwnTranslation(readOwnTranslation(typed)));
-  // When this fails the settings still show it, to be removed there.
-  if (kept?.account === account() && kept?.status?.own) await removeFromPod().catch(() => undefined);
+  const { kept: where } = await translationKeys.save(async () => tryOwnTranslation(readOwnTranslation(typed)));
+  if (where === "everywhere" && kept?.account === account() && kept?.status?.own) await removeFromPod().catch(() => undefined);
 }
 export const removeOwnService = async (): Promise<void> => void (await translationKeys.remove());
 
 /** The person's own service, for asking it from here; null when the Pod is to be asked. */
-const mine = () => translationKeys.open().catch(() => {
-  // Not the Pod's service instead: this person chose another for what they read.
-  throw new OwnTranslationError("KEY_REFUSED", t`This device can’t open your translation key any more. Remove it and enter it again.`);
+const mine = () => translationKeys.open().catch((error: Error) => {
+  // Not the Pod's service instead: this person may have chosen another for what they read.
+  if (error.message === "KEY_LOST") throw new OwnTranslationError("KEY_REFUSED", t`This device doesn’t have your translation key any more. Enter it again in Settings.`);
+  throw new OwnTranslationError("UNREACHABLE");
 });
 
 export async function fetchTranslationLanguages(): Promise<{ tag: string; target: boolean }[]> {

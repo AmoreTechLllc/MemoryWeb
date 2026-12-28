@@ -23,12 +23,17 @@ export type KeyState<Shown> = {
   own: Shown | null;
   /**
    * Whether the person's other devices have it too: "device" until Chat encryption is on here, "later" when the Pod
-   * couldn't be reached, "asking" until it answers.
+   * couldn't be reached, "asking" until it answers, and "sealed" when the Pod has a copy that this device can't open.
    */
-  kept: "everywhere" | "device" | "later" | "asking";
+  kept: "everywhere" | "device" | "later" | "asking" | "sealed";
 };
 
+/** Nothing here, and it isn't known whether another device of theirs has set something. */
+export const undecided = <Shown>({ own, kept }: KeyState<Shown>) => !own && (kept === "later" || kept === "asking" || kept === "sealed");
+
 const FRESH_MS = 10 * 60_000;
+/** Asked again sooner while it isn't known. */
+const UNDECIDED_MS = 60_000;
 const VAULT_MS = 20_000;
 
 const account = () => readApiSession()?.user.webId ?? null;
@@ -151,7 +156,10 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
         if (remote.changedAt !== local?.changedAt) await writeLocal(actor, remote, mine);
         return remote;
       }
-      if (!local) return null;
+      if (!local) {
+        if (version > 0) throw new Error("SEALED");
+        return null;
+      }
       const ciphertext = await sealJson(vault.key, local, VAULT_AAD(vault.keyId));
       mine();
       try {
@@ -198,10 +206,10 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
       if (!vault) return tell("device");
       doc = await within(VAULT_MS, sync(actor, vault, doc, turn));
       return tell("everywhere");
-    } catch {
+    } catch (error) {
       // This device's copy is what counts until the vault answers.
       turn.over = true;
-      return tell("later");
+      return tell((error as Error).message === "SEALED" ? "sealed" : "later");
     }
   }
 
@@ -222,7 +230,7 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
       () => seen,
     );
     useEffect(() => {
-      if (!wanted || !actor || asking === actor || (seen?.actor === actor && Date.now() - seen.at < FRESH_MS)) return;
+      if (!wanted || !actor || asking === actor || (seen?.actor === actor && Date.now() - seen.at < (undecided(seen.state) ? UNDECIDED_MS : FRESH_MS))) return;
       asking = actor;
       void read().catch(() => undefined).finally(() => { if (asking === actor) asking = null; });
     }, [actor, wanted]);
@@ -240,12 +248,31 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
     });
   }
 
-  /** With its key, for asking the service itself; null when there is none. Fails when there is one that can't be opened. */
+  /**
+   * With its key, for asking the service itself; null when there is none. Fails when that isn't sure: what was meant for
+   * the person's own service must not go to another.
+   */
   const open = async (): Promise<Own | null> => {
     const actor = account();
-    const own = actor ? ((await readLocal(actor))?.own ?? null) : null;
-    if (!own && seen?.actor === actor && seen?.state.own) throw new Error("KEY_LOST");
-    return own;
+    if (!actor) throw new Error("SIGNED_OUT");
+    const doc = await readLocal(actor);
+    still(actor);
+    const known = seen?.actor === actor ? seen : null;
+    if (doc) {
+      // Removed in another tab.
+      if (!doc.own && known?.state.own) show({ ...known, state: { ...known.state, own: null } });
+      return doc.own;
+    }
+    if (known?.state.own) {
+      // Gone from here, by a sign-out in another tab or by the browser: the vault may still have it.
+      await read();
+      const again = (await readLocal(actor))?.own;
+      still(actor);
+      if (again) return again;
+      throw new Error("KEY_LOST");
+    }
+    if (known && undecided(known.state)) throw new Error("UNDECIDED");
+    return null;
   };
   /** Checks what is new first, for who asked: also when someone else signs in while that takes its time. */
   const save = async (check: () => Promise<Own>) => {

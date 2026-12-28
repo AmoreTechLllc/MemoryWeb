@@ -9,7 +9,8 @@ import type { OwnTranslationError } from "./ownService";
 type Json = Record<string, unknown>;
 const KEY = "deepl-very-secret";
 const session = { actor: "https://pod.test/alice" as string | null };
-const pod = { sent: [] as string[], status: null as Json | null };
+const pod = { sent: [] as string[], status: null as Json | null, vault: null as (Json & { version: number }) | null, up: true };
+const device = { recoveryKey: null as Uint8Array | null };
 
 class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly code: string) {
@@ -20,6 +21,15 @@ vi.mock("../api/client", () => ({
   MemoryApiRequestError: ApiError,
   apiRequest: async (path: string, init: RequestInit = {}) => {
     pod.sent.push(`${init.method ?? "GET"} ${path} ${String(init.body ?? "")}`);
+    if (path.startsWith("chat/e2ee/vault")) {
+      if (!pod.up) throw new ApiError("down", 502, "PROVIDER_UNAVAILABLE");
+      if (init.method === "PUT") {
+        pod.vault = { ...(JSON.parse(String(init.body)) as { item: Json }).item, version: (pod.vault?.version ?? 0) + 1 };
+        return { version: pod.vault.version };
+      }
+      if (!pod.vault) throw new ApiError("not found", 404, "NOT_FOUND");
+      return pod.vault;
+    }
     if (path === "translation/own") pod.status = { ...pod.status, own: null };
     if (path === "translation" && init.method === "POST") return { data: { service: { id: "x", name: "Pod's", url: "" }, translations: [{ text: "from the Pod", source: "es" }] } };
     return { data: pod.status };
@@ -30,7 +40,7 @@ vi.mock("../api/session", () => ({
   subscribeToSession: () => () => undefined,
 }));
 vi.mock("../tunnel", () => ({ tunnelFetch: (url: string, init: RequestInit) => (globalThis.fetch as unknown as (to: string, init: RequestInit) => Promise<Response>)(`tunnel:${url}`, init) }));
-vi.mock("../e2ee/client", () => ({ deviceRecoveryKey: async () => null }));
+vi.mock("../e2ee/client", () => ({ deviceRecoveryKey: async () => device.recoveryKey && new Uint8Array(device.recoveryKey) }));
 
 const { readTranslationStatus, removeOwnService, saveOwnService, statusOf, translateTexts, fetchTranslationLanguages } = await import("../api/translation");
 const { codeFor, forgetOwnTranslation, readOwnTranslation, translationKeys } = await import("./ownService");
@@ -45,7 +55,8 @@ beforeEach(async () => {
   session.actor = "https://pod.test/alice";
   await forgetOwnTranslation();
   asked = [];
-  pod.sent = [];
+  Object.assign(pod, { sent: [], vault: null, up: true });
+  device.recoveryKey = null;
   pod.status = { available: true, service: null, providerService: null, own: null };
   answer = (url) => ({ body: url.includes("languages") ? DEEPL : { translations: [{ text: "Hello", detected_source_language: "ES" }] } });
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
@@ -129,6 +140,7 @@ describe("asking", () => {
   test("what goes wrong is told apart, without the service's words", async () => {
     await saveOwnService({ service: "deepl", key: KEY });
     const told: (string | undefined)[] = [];
+    vi.stubGlobal("setTimeout", (work: () => void) => void Promise.resolve().then(work));
     for (const [status, body] of [[401, ""], [456, ""], [413, ""], [429, ""], [500, "x"], [200, "not json"], [200, { translations: [] }], [200, { translations: [{ text: 3 }] }]] as const) {
       answer = () => ({ status, body });
       told.push(await code(() => translateTexts(["Hola"], "en", null)));
@@ -165,17 +177,91 @@ describe("an old key on the Pod", () => {
   const service = { id: "deepl", name: "DeepL", url: "" };
   const old = { available: true, service, providerService: null, own: { service, url: null, free: false, readable: true } };
   test("stays in use, and is told, until one is locked here", async () => {
-    expect(statusOf(old, { own: null, kept: "device" })).toMatchObject({ own: { kept: "pod" }, onPod: { name: "DeepL" } });
+    expect(statusOf(old, { own: null, kept: "device" })).toMatchObject({ own: { kept: "pod" }, onPod: { service, readable: true } });
     pod.status = old;
     await readTranslationStatus();
+    // The person's other devices still use it while the new one is only here.
+    await saveOwnService({ service: "deepl", key: KEY });
+    expect(pod.sent).not.toContain("DELETE translation/own ");
+    expect(statusOf(old, await translationKeys.read())).toMatchObject({ available: true, own: { kept: "device" }, onPod: { readable: true } });
+    device.recoveryKey = new Uint8Array(32).fill(5);
     await saveOwnService({ service: "deepl", key: KEY });
     expect(pod.sent).toContain("DELETE translation/own ");
-    expect(statusOf(null, await translationKeys.read())).toMatchObject({ available: true, own: { kept: "device" }, onPod: null });
   });
 
   test("until it is known whether another device has one, nothing goes to the Pod's service", () => {
-    expect(statusOf({ ...old, own: null }, { own: null, kept: "asking" })).toBeNull();
     expect(statusOf({ ...old, own: null }, null)).toBeNull();
-    expect(statusOf({ ...old, own: null }, { own: null, kept: "later" })).toMatchObject({ available: true, own: null });
+    for (const kept of ["asking", "later", "sealed"] as const) expect(statusOf(old, { own: null, kept })).toMatchObject({ available: false, service: null, own: null, held: kept });
+    for (const kept of ["device", "everywhere"] as const) expect(statusOf({ ...old, own: null }, { own: null, kept })).toMatchObject({ available: true, own: null, held: null });
   });
+});
+
+describe("the person's other devices and tabs", () => {
+  const recoveryKey = new Uint8Array(32).fill(5);
+  /** The same account on a device that has nothing yet. */
+  const otherDevice = async () => {
+    vi.stubGlobal("indexedDB", new IDBFactory());
+    await forgetOwnTranslation();
+    asked = [];
+    pod.sent = [];
+  };
+  beforeEach(async () => {
+    device.recoveryKey = recoveryKey;
+    await saveOwnService({ service: "deepl", key: KEY });
+  });
+
+  test("get the key through the vault, which holds nothing readable", async () => {
+    expect(pod.vault).toMatchObject({ itemKey: "settings:translation", kind: "settings" });
+    expect(JSON.stringify([pod.vault, pod.sent])).not.toContain(KEY);
+    await otherDevice();
+    expect(await translationKeys.read()).toMatchObject({ own: { service: "deepl" }, kept: "everywhere" });
+    expect((await translateTexts(["Hola"], "en", null)).service.name).toBe("DeepL");
+  });
+
+  test("while the vault is away, or holds what this device can't open, no post goes to the Pod's service", async () => {
+    await otherDevice();
+    pod.up = false;
+    expect(await translationKeys.read()).toEqual({ own: null, kept: "later" });
+    expect(await code(() => translateTexts(["Hola"], "en", null))).toBe("UNREACHABLE");
+    pod.up = true;
+    device.recoveryKey = new Uint8Array(32).fill(6);
+    expect(await translationKeys.read()).toEqual({ own: null, kept: "sealed" });
+    expect(await code(() => translateTexts(["Hola"], "en", null))).toBe("UNREACHABLE");
+    expect(pod.sent.filter((each) => each.startsWith("POST"))).toEqual([]);
+    // Removed here, it is known again.
+    await removeOwnService();
+    expect((await translateTexts(["Hola"], "en", null)).translations[0].text).toBe("from the Pod");
+  });
+
+  test("a tab learns that another one removed the key, or signed out and in again", async () => {
+    vi.resetModules();
+    const other = await import("../api/translation");
+    const { forgetOwnTranslation: forgetThere } = await import("./ownService");
+    expect((await translateTexts(["Hola"], "en", null)).service.name).toBe("DeepL");
+    await forgetThere();
+    expect((await translateTexts(["Hola"], "en", null)).service.name).toBe("DeepL");
+    await other.removeOwnService();
+    expect((await translateTexts(["Hola"], "en", null)).translations[0].text).toBe("from the Pod");
+  });
+
+  test("signing out while the key is read sends nothing", async () => {
+    pod.sent = [];
+    asked = [];
+    const sent = code(() => translateTexts(["Hola"], "en", null));
+    session.actor = null;
+    void forgetOwnTranslation();
+    expect(await sent).toBe("UNREACHABLE");
+    expect([asked, pod.sent]).toEqual([[], []]);
+  });
+});
+
+test("nothing is asked for no texts, and a busy service is asked again", async () => {
+  await saveOwnService({ service: "deepl", key: KEY });
+  asked = [];
+  expect((await translateTexts([], "en", null)).translations).toEqual([]);
+  expect(asked).toEqual([]);
+  let busy = 2;
+  answer = () => (busy-- > 0 ? { status: 429, body: "" } : { body: { translations: [{ text: "Hello", detected_source_language: "ES" }] } });
+  expect((await translateTexts(["Hola"], "en", null)).translations[0].text).toBe("Hello");
+  expect(asked).toHaveLength(3);
 });
