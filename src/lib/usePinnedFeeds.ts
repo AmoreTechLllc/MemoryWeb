@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "./api/client";
 import { fetchSavedFeeds, setFeedPlace, type SavedFeed } from "./api/savedFeeds";
-import { useSignedInUserId } from "./api/session";
+import { readApiSession, useSignedInUserId } from "./api/session";
 import { placeOf, withPlace, type FeedPlace } from "./savedFeedList";
 
 const LEGACY_PINNED_FEEDS_KEY = "paper-pinned-feeds";
@@ -23,7 +23,7 @@ export function usePinnedFeeds() {
   const [saved, setSaved] = useState<{ accountId: number | null; items: SavedFeed[]; loaded: boolean; unread: boolean }>({ accountId, items: NONE, loaded: false, unread: false });
   const mine = saved.accountId === accountId;
   const [pending, setPending] = useState<string[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ accountId: number; text: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const change = useCallback((items: (now: SavedFeed[]) => SavedFeed[]) => {
     setSaved((now) => (now.accountId === accountId ? { ...now, items: items(now.items) } : { accountId, items: items(NONE), loaded: false, unread: false }));
@@ -68,18 +68,21 @@ export function usePinnedFeeds() {
     change((now) => withPlace(now, uri, place));
     queued.current += 1;
     const run = async () => {
+      // Another account may have signed in meanwhile: this one's change is not theirs to make.
+      const stillSignedIn = () => readApiSession()?.user.id === accountId;
       try {
+        if (!stillSignedIn()) return;
         const answer = await setFeedPlace(uri, place);
         if (queued.current === 1) window.dispatchEvent(new CustomEvent<SavedFeedsChange>(SAVED_FEEDS_EVENT, { detail: { accountId, items: answer } }));
       } catch (failure) {
-        change((now) => withPlace(now, uri, before));
-        setError(
+        setSaved((now) => (now.accountId === accountId ? { ...now, items: withPlace(now.items, uri, before) } : now));
+        const text =
           failure instanceof MemoryApiRequestError && failure.status === 409
             ? t`Saving feeds needs the Bluesky side of your account, which isn't set up yet.`
             : before === "none" ? t`That couldn't be added to your feeds. Try again in a moment.`
             : place === "none" ? t`That couldn't be removed from your feeds. Try again in a moment.`
-            : t`That couldn't be saved. Try again in a moment.`,
-        );
+            : t`That couldn't be saved. Try again in a moment.`;
+        setError({ accountId, text });
       } finally {
         queued.current -= 1;
         setPending((current) => current.filter((value) => value !== uri));
@@ -95,7 +98,7 @@ export function usePinnedFeeds() {
     followed: items.filter(({ type }) => type !== "timeline").map(({ value }) => value),
     pinned: items.filter((item) => item.pinned).map(({ value }) => value),
     pending,
-    error,
+    error: error?.accountId === accountId ? error.text : null,
     unread: mine && saved.unread,
     reload: () => setAttempt((count) => count + 1),
     loaded: mine && saved.loaded,
