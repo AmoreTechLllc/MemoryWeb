@@ -1,8 +1,10 @@
 import { f7 } from "framework7-react";
+import { trendPath } from "./api/entities";
 import type { Post } from "./api/types";
 
+/** Goes to one of Paper's own addresses. URLSearchParams writes a space as "+", which the router would show as a plus. */
 export function go(url: string) {
-  f7.views.current.router.navigate(url);
+  f7.views.current.router.navigate(url.replace(/\+/g, "%20"));
 }
 
 /** The page of a post's thread: a live post by its address, a sample post by its id. */
@@ -18,6 +20,16 @@ export function openTag(tag: string, words?: string) {
   const query = new URLSearchParams({ name: tag });
   if (words && words.toLocaleLowerCase() !== tag.toLocaleLowerCase()) query.set("words", words);
   go(`/tag/?${query}`);
+}
+
+/** Opens a trend as cards. */
+export function openTrend(name: string, tag: string) {
+  go(trendPath(name, tag));
+}
+
+/** Opens everything a search finds, as a list. */
+export function openResults(query: string) {
+  go(`/search/?${new URLSearchParams({ q: query })}`);
 }
 
 export function goBack(fallback = "/") {

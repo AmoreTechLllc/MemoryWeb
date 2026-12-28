@@ -3,6 +3,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import { readApiSession, subscribeToSession } from "./session";
 import { refreshSignedInUser } from "./auth";
+import { shownName } from "../shownName";
 
 /**
  * Bluesky chat (chat.bsky.convo.*) for people on Bluesky only, through Memory and the account's Pod. It isn't
@@ -67,7 +68,7 @@ export function memberOf(raw: unknown): BlueskyMember | null {
   return {
     did,
     handle: handle ? `@${handle}` : did,
-    name: str(m?.displayName) || handle || did,
+    name: shownName(str(m?.displayName)) || handle || did,
     avatarUrl: str(m?.avatar) || undefined,
     ...(kind?.role === "owner" ? { owner: true } : {}),
   };
@@ -75,7 +76,7 @@ export function memberOf(raw: unknown): BlueskyMember | null {
 
 function personIn(raw: unknown): string {
   const p = raw as Json | null;
-  return str(p?.displayName) || (str(p?.handle) ? `@${str(p?.handle)}` : t`Someone`);
+  return shownName(str(p?.displayName)) || (str(p?.handle) ? `@${str(p?.handle)}` : t`Someone`);
 }
 
 /** A group's own notice in words: who joined or left, a new name, a changed link. */

@@ -25,6 +25,11 @@
     padding-top: 0;
   }
 
+  /* These pages leave room for the status bar and the home bar themselves. */
+  .page-content:has(> .app-own-insets) {
+    padding-block: 0;
+  }
+
   /* Keep the Home screen canvas continuous with its paper surface. */
   .edge-to-edge-screen,
   .edge-to-edge-screen > .page-content {
@@ -487,6 +492,18 @@ html[data-rail="left"] body {
 /* A closed menu waits off to the side, which would be over a strip on the left. */
 html[data-rail] .app-drawer {
   overflow: hidden;
+}
+
+/* A trend's cards fill the page above the tab bar, or down to the edge where the tabs are in the strip. */
+.app-trend {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding-bottom: max(86px, calc(78px + env(safe-area-inset-bottom)));
+}
+
+html[data-rail] .app-trend {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .app-rail {

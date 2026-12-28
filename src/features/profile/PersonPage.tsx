@@ -13,6 +13,7 @@ import { useProfileNote } from "../../lib/profileNotes";
 import { bannerButton, bannerButtonTop, PROFILE_BUTTON } from "../../lib/profileStyle";
 import FollowButton from "../../components/FollowButton";
 import Icon from "../../components/ui/Icon";
+import { KnownAsRow } from "../../components/Entities";
 import ArticleList from "../../components/ArticleList";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
@@ -514,6 +515,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         {profile.bio && <Translation text={profile.bio} brief inset="mx-0" className="font-serif text-[16.5px] leading-[1.52] text-ink/90" />}
         {note && showNotes && <ProfileNoteCard note={note} onEdit={() => setNoteOpen(true)} />}
         <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
+        {session && !blocked && <KnownAsRow key={`${session} ${profile.id}`} account={profile.id} />}
       </section>
 
       {blocked ? (

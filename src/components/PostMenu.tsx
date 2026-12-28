@@ -14,13 +14,8 @@ import { go, postPage } from "../lib/nav";
 import { openLook, postLook } from "../lib/quickLook";
 import { readApiSession } from "../lib/api/session";
 import type { Post } from "../lib/api/types";
+import { webAddress } from "../lib/share";
 import { toast } from "../lib/toast";
-
-/** The post's page on the web, which opens for anyone: a Bluesky post on Bluesky, a fediverse post at its address. */
-function webAddress(uri: string): string {
-  const at = /^at:\/\/([^/]+)\/app\.bsky\.feed\.post\/([^/]+)$/.exec(uri);
-  return at ? `https://bsky.app/profile/${at[1]}/post/${at[2]}` : uri;
-}
 
 function isOwn(post: Post): boolean {
   const user = readApiSession()?.user;
