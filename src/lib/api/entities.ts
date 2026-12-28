@@ -20,7 +20,8 @@ export type EntityOverview = EntityName & {
 export type EntityStory = Coverage & { coverage: Coverage[] };
 export type EntityNews = { stories: EntityStory[]; others: EntityName[] };
 export type TrendNews = EntityNews & { about: EntityOverview | null };
-export type EntityDetail = EntityNews & { about: EntityOverview; account: PageAuthor | null };
+/** `accountPending`: their account is still being looked for. */
+export type EntityDetail = EntityNews & { about: EntityOverview; account: PageAuthor | null; accountPending: boolean };
 
 const ID = /^Q[1-9]\d{0,14}$/;
 const KINDS: ReadonlySet<unknown> = new Set<EntityKind>(["person", "place", "organization", "work", "event"]);
@@ -67,16 +68,33 @@ export async function fetchEntity(id: string): Promise<EntityDetail> {
   const { data } = await apiRequest<{ data?: Raw }>(`explore/entity?${new URLSearchParams({ id })}`);
   const about = overviewOf(data);
   if (!about) throw new Error("The answer has no such entity");
-  return { about, ...newsOf(data ?? {}), account: pageAuthorsOf([data?.account])?.[0] ?? null };
+  return { about, ...newsOf(data ?? {}), account: pageAuthorsOf([data?.account])?.[0] ?? null, accountPending: data?.accountPending === true };
 }
+
+/** Between asking again for what Memory is still looking up. */
+const ASK_AGAIN_MS = [1_000, 2_000, 4_000, 8_000];
+/** Asks until the answer is there. Throws when it takes too long, so that "nobody" isn't kept as the answer. */
+async function whenReady<T>(ask: () => Promise<{ answer: T; pending: boolean }>): Promise<T> {
+  for (const pause of [...ASK_AGAIN_MS, null]) {
+    const { answer, pending } = await ask();
+    if (!pending) return answer;
+    if (pause !== null) await new Promise((resolve) => { setTimeout(resolve, pause); });
+  }
+  throw new Error("Still being looked up");
+}
+
+/** The account of someone whose page came before it. */
+const fetchTheirAccount = (id: string): Promise<PageAuthor | null> =>
+  whenReady(async () => { const { account, accountPending } = await fetchEntity(id); return { answer: account, pending: accountPending }; });
 
 /** Who an account is, where Wikidata or Wikipedia and the account itself agree on it; `stories` lately named them. */
 export type KnownAs = { about: EntityOverview; stories: number };
-export async function fetchKnownAs(account: string): Promise<KnownAs | null> {
-  const { data } = await apiRequest<{ data?: Raw | null }>(`accounts/known-as?${new URLSearchParams({ id: account })}`);
+/** The first to open an account's profile waits here while Memory finds out; everyone after them has it at once. */
+export const fetchKnownAs = (account: string): Promise<KnownAs | null> => whenReady(async () => {
+  const { data, pending } = await apiRequest<{ data?: Raw | null; pending?: boolean }>(`accounts/known-as?${new URLSearchParams({ id: account })}`);
   const about = overviewOf(data);
-  return about && { about, stories: typeof data?.stories === "number" && data.stories > 0 ? Math.trunc(data.stories) : 0 };
-}
+  return { answer: about && { about, stories: typeof data?.stories === "number" && data.stories > 0 ? Math.trunc(data.stories) : 0 }, pending: pending === true };
+});
 
 export const entityLoads = {
   knownAs: (account: string) => ({ key: `known-as:${account}`, load: () => fetchKnownAs(account) }),
@@ -85,6 +103,7 @@ export const entityLoads = {
     return { key: `trend-news:${name.toLocaleLowerCase()}`, load: () => fetchTrendNews(name) };
   },
   entity: (id: string) => ({ key: `entity:${id}`, load: () => fetchEntity(id) }),
+  theirAccount: (id: string) => ({ key: `entity-account:${id}`, load: () => fetchTheirAccount(id) }),
 };
 
 export const entityPath = (id: string) => `/about/?${new URLSearchParams({ id })}`;
