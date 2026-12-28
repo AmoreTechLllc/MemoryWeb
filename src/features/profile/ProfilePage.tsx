@@ -4,9 +4,11 @@ import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import ComposeFab from "../../components/ComposeFab";
-import ProfileAlt from "../../components/ProfileAlt";
+import { ProfileAlt, ProfileAltText, type AltOf } from "../../components/ProfileAlt";
+import { PictureFrame, ProfileBanner, ProfileCounts } from "../../components/ProfileParts";
+import ProfileTabs from "../../components/ProfileTabs";
 import Avatar from "../../components/ui/Avatar";
-import { cssImage } from "../../lib/cssImage";
+import { PROFILE_BUTTON, bannerButtonTop } from "../../lib/profileStyle";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
@@ -29,7 +31,7 @@ import type { Router } from "framework7/types";
 import { goBack } from "../../lib/nav";
 import { packPath, personPath, type ProfileCollectionKind } from "../../lib/api/accounts";
 import { useOwnCollection, useOwnPosts } from "./useOwnPosts";
-import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource } from "../../lib/livePulse";
+import { getLivePulseSources, subscribeLivePulse } from "../../lib/livePulse";
 import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { uploadProfileImage } from "../../lib/api/onboarding";
 import { fetchOwnDetails, saveOwnLinks, type ProfileDetails } from "../../lib/api/profileLinks";
@@ -38,10 +40,9 @@ import TagFields from "./TagFields";
 import LinkFields, { type LinkDraft } from "./LinkFields";
 import { lineOf } from "../../lib/replyContext";
 import { profilePermissionPage } from "../../lib/api/memoryApp";
-import { actorCount, actorImageAlt, actorImageUrl, actorText, currentProfileHandle, currentProfileName, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile, withImageAlt } from "../../lib/api/profile";
+import { actorCount, actorImageAlt, actorImageUrl, actorText, currentProfileName, fullProfileHandle, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile, withImageAlt } from "../../lib/api/profile";
 import { memberCount, peopleCount, postCount } from "../../lib/i18n/counts";
-import { formatLocale, number } from "../../lib/i18n/format";
-import { named } from "../../lib/i18n/named";
+import { number } from "../../lib/i18n/format";
 
 type ProfilePicture = "icon" | "image";
 const PICTURE_TYPES = "image/avif,image/gif,image/jpeg,image/png,image/webp";
@@ -54,10 +55,8 @@ const COLLECTIONS: Partial<Record<ProfileTab, { kind: ProfileCollectionKind; ico
   "Starter Packs": { kind: "starter-packs", icon: "users-three", empty: t`No starter packs yet.` },
   Lists: { kind: "lists", icon: "list-dashes", empty: t`No lists yet.` },
 };
-const livePulseSamples: Record<string, { verb: string; title: string; meta: string }> = {
-  Spotify: { verb: "Listening to Spotify", title: "An Ending (Ascent) — Brian Eno", meta: "1:12 / 4:21" },
-  Steam: { verb: "Playing Outer Wilds", title: "Giant’s Deep", meta: "Since 18:04 — 2h 14m" },
-};
+/** "off" once the card about rich presence was closed. */
+const PRESENCE_HINT_KEY = "paper-presence-hint";
 
 const demoProfileHandle = "@dame.papersns.social";
 const demoProfileAvatar = designAvatar("Damon Outlaw", 180);
@@ -86,7 +85,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const ios = getPlatform() === "ios";
   const { session, profile: apiProfile, setProfile: setApiProfile, loading: profileLoading, error: profileError, counts: profileCounts } = useCurrentProfile();
   const liveAccount = Boolean(session);
-  const profileHandle = session ? currentProfileHandle(apiProfile, session) : demoProfileHandle;
+  const profileHandle = session ? fullProfileHandle(apiProfile, session) : demoProfileHandle;
   const profileAvatar = liveAccount ? actorImageUrl(apiProfile?.icon) : demoProfileAvatar;
   const profileBanner = liveAccount ? actorImageUrl(apiProfile?.image) : demoProfileBanner;
   const [activeTab, setActiveTab] = useState<ProfileTab>(() => f7route.url.includes("/saved/") ? "Bookmarks" : "Posts");
@@ -208,12 +207,12 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const [noteDraft, setNoteDraft] = useState("");
   const showProfileAlt = useSettingEnabled("alt-profile", false);
   const profileNote = useStoredSetting("paper-profile-private-note", "");
-  const [presenceOpen, setPresenceOpen] = useState(false);
   const [connectedSources, setConnectedSources] = useState<string[]>(getLivePulseSources);
-  const [hiddenPulseSources, setHiddenPulseSources] = useState<string[]>(getLivePulseHiddenSources);
-  const [pulseEnabled, setPulseEnabled] = useState(() => localStorage.getItem("paper-livepulse-enabled") !== "off");
-  const [pulseLayout, setPulseLayout] = useState(() => localStorage.getItem("paper-livepulse-layout") ?? "card");
-  const [pulseSlide, setPulseSlide] = useState(0);
+  const presenceHint = useStoredSetting(PRESENCE_HINT_KEY, "on") !== "off";
+  const [altOpen, setAltOpen] = useState<AltOf | null>(null);
+  const toggleAlt = (of: AltOf) => setAltOpen((open) => (open === of ? null : of));
+  const bannerAlt = liveAccount ? actorImageAlt(apiProfile?.image) : t`Paper studio artwork.`;
+  const avatarAlt = liveAccount ? actorImageAlt(apiProfile?.icon) : t`Profile portrait illustration.`;
   const { savedIds, toggleSaved } = useSavedPosts();
   const own = useOwnPosts(session);
   const collectionTab = COLLECTIONS[activeTab];
@@ -263,7 +262,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       setBio(actorText(apiProfile.summary));
     }
   }
-  useEffect(() => subscribeLivePulse(() => { setConnectedSources(getLivePulseSources()); setHiddenPulseSources(getLivePulseHiddenSources()); setPulseEnabled(localStorage.getItem("paper-livepulse-enabled") !== "off"); setPulseLayout(localStorage.getItem("paper-livepulse-layout") ?? "card"); }), []);
+  useEffect(() => subscribeLivePulse(() => setConnectedSources(getLivePulseSources())), []);
   const shareProfile = async () => {
     const url = session?.user.webId ?? window.location.href;
     if (navigator.share) {
@@ -279,96 +278,78 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       {items.map((post) => <PostCard key={post.id} post={post} filterContext="Profiles" onOpen={() => openPost(post)} />)}
     </PostList>
   ) : <div className="px-5 py-8 text-center text-[13.5px] text-ink2">{activeTab === "Bookmarks" ? t`No saved posts yet.` : liveAccount && selectedTag && activeTab === "Posts" ? (tagged.loading ? t`Loading posts…` : tagged.failed ? t`Your posts couldn’t be loaded. Try again in a moment.` : t`No posts tagged #${selectedTag} have loaded yet.`) : own.failed ? t`Your posts couldn’t be loaded. Try again in a moment.` : liveAccount && own.loading ? t`Loading posts…` : t`No posts yet.`}</div>;
-  const sourceCategory: Record<string, string> = {
-    Spotify: t`Music`, "Apple Music": t`Music`, SoundCloud: t`Music`, "YouTube Music": t`Music`, "Last.fm": t`Music`,
-    Steam: "Gaming", Xbox: "Gaming", "PlayStation Network": "Gaming", "Nintendo Switch": "Gaming", Twitch: "Gaming",
-    Plex: "Film & TV", Jellyfin: "Film & TV", Trakt: "Film & TV", Letterboxd: "Film & TV", YouTube: "Film & TV", Netflix: "Film & TV",
-    "Pocket Casts": "Podcasts and books", Overcast: "Podcasts and books", Audible: "Podcasts and books", StoryGraph: "Podcasts and books",
-  };
-  const pulseRows = (liveAccount ? [] : connectedSources.filter((source) => !hiddenPulseSources.includes(source) && livePulseSamples[source])).map((source) => ({ source, ...livePulseSamples[source] }));
-  const visiblePulseRows = pulseLayout === "card" && pulseRows.length > 0 ? [pulseRows[pulseSlide % pulseRows.length]] : pulseRows;
-
   return (
-    <Screen onReachEnd={() => { if (collectionTab) collection.more(); else if (activeTab === "Posts" && selectedTag) tagged.more(); else if (activeTab !== "Bookmarks") own.more(); }} ownHeader edgeToEdge contentClassName="p-0 pb-[calc(156px+env(safe-area-inset-bottom))]" fab={<ComposeFab platform={ios ? "ios" : "android"} />}>
+    <Screen onReachEnd={() => { if (collectionTab) collection.more(); else if (activeTab === "Posts" && selectedTag) tagged.more(); else if (activeTab !== "Bookmarks") own.more(); }} ownHeader edgeToEdge onBackground contentClassName="p-0 pb-[calc(156px+env(safe-area-inset-bottom))]" fab={<ComposeFab platform={ios ? "ios" : "android"} />}>
       {openedFromActivity && createPortal(
         <div className="app-main-pane-anchor pointer-events-none fixed inset-x-0 top-0 z-[9999] mx-auto h-0 max-w-[480px]">
           <button type="button" aria-label={t`Close notification`} onClick={() => goBack("/activity/")} className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"><Icon name="x" size={14} /></button>
         </div>,
         document.body,
       )}
-      <div className={`relative h-[186px] bg-cover bg-center ${profileBanner ? "" : "bg-chip"}`} style={{ backgroundImage: cssImage(profileBanner) }}>
-        {profileBanner && <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />}
-        {showProfileAlt && profileBanner && <ProfileAlt of="banner" alt={liveAccount ? actorImageAlt(apiProfile?.image) : t`Paper studio artwork.`} />}
-        {!openedFromActivity && <div className="absolute right-4 flex items-center gap-4 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
-          <button type="button" aria-label={t`Share profile`} onClick={shareProfile} className="grid h-9 w-9 place-items-center rounded-full bg-black/25"><Icon name="share-network" size={17} /></button>
-          <button type="button" aria-label={t`Settings`} onClick={() => go("/settings/")} className="grid h-9 w-9 place-items-center rounded-full bg-black/25"><Icon name="settings" size={17} /></button>
+      <ProfileBanner src={profileBanner}>
+        {showProfileAlt && profileBanner && <ProfileAlt of="banner" alt={bannerAlt} open={altOpen === "banner"} onToggle={() => toggleAlt("banner")} />}
+        {!openedFromActivity && <div className="absolute right-[7px] flex text-white [text-shadow:0_1px_8px_rgba(0,0,0,.4)]" style={{ top: bannerButtonTop() }}>
+          <button type="button" aria-label={t`Share profile`} onClick={shareProfile} className="-my-2.5 grid h-9 w-9 place-items-center"><Icon name="share-network" size={17} /></button>
+          <button type="button" aria-label={t`Settings`} onClick={() => go("/settings/")} className="-my-2.5 grid h-9 w-9 place-items-center"><Icon name="settings" size={17} /></button>
         </div>}
-      </div>
+      </ProfileBanner>
 
       <section className="relative px-5">
-        <div className="-mt-[42px] flex items-end justify-between">
-          <span className="relative block">
-            <Avatar name={displayName} src={profileAvatar} size={88} />
-            {showProfileAlt && profileAvatar && <ProfileAlt of="avatar" alt={liveAccount ? actorImageAlt(apiProfile?.icon) : t`Profile portrait illustration.`} />}
-          </span>
-          <button type="button" aria-label={t`Profile menu`} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="mb-1 grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink"><Icon name="dots-three" size={18} /></button>
+        <div className="relative -mt-[42px] flex items-end justify-between">
+          <PictureFrame>
+            <Avatar name={displayName} src={profileAvatar} size={82} />
+            {showProfileAlt && profileAvatar && <ProfileAlt of="avatar" alt={avatarAlt} open={altOpen === "avatar"} onToggle={() => toggleAlt("avatar")} />}
+          </PictureFrame>
+          <button type="button" aria-label={t`Profile menu`} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className={`mb-[5px] ${PROFILE_BUTTON}`}><Icon name="dots-three" size={16} filled /></button>
+          {menuOpen && <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-20 cursor-default" />}
+          {menuOpen && <div role="menu" aria-label={t`Profile menu`} className={`absolute right-0 top-[calc(100%+8px)] z-30 w-[220px] overflow-hidden border border-rule bg-surface shadow-xl ${ios ? "rounded-[16px]" : "rounded-[18px]"}`}>
+            {[
+              [t`Edit profile`, "pencil-simple-line", () => { setMenuOpen(false); openEdit(); }],
+              // Notes are on other people's profiles now; one written here before can still be read, changed or emptied.
+              ...(profileNote ? [[t`Private note`, "note-pencil", () => { setMenuOpen(false); setNoteDraft(profileNote); setNoteEditorOpen(true); }]] : []),
+              [t`Share profile`, "share-network", () => { setMenuOpen(false); void shareProfile(); }],
+              [t`Saved posts`, "bookmark-simple", () => { setMenuOpen(false); go("/saved/"); }],
+              [t`Your activity`, "chart-bar", () => { setMenuOpen(false); go("/activity/"); }],
+            ].map(([label, icon, action]) => <button key={label as string} type="button" role="menuitem" onClick={action as () => void} className="flex min-h-[46px] w-full items-center gap-3 border-b border-hair px-4 text-left text-[13px] last:border-0"><Icon name={icon as string} size={16} className="text-ink2" />{label as string}</button>)}
+          </div>}
         </div>
-        {menuOpen && <div role="menu" className={`absolute right-5 top-[48px] z-30 w-[220px] overflow-hidden border border-rule bg-surface shadow-xl ${ios ? "rounded-[16px]" : "rounded-[18px]"}`}>
-          {[
-            [t`Edit profile`, "pencil-simple-line", () => { setMenuOpen(false); openEdit(); }],
-            [t`Private note`, "pencil-simple-line", () => { setMenuOpen(false); setNoteDraft(profileNote); setNoteEditorOpen(true); }],
-            [t`Share profile`, "share-network", () => { setMenuOpen(false); void shareProfile(); }],
-            [t`Saved posts`, "bookmark-simple", () => { setMenuOpen(false); go("/saved/"); }],
-            [t`Your activity`, "chart-bar", () => { setMenuOpen(false); go("/activity/"); }],
-          ].map(([label, icon, action]) => <button key={label as string} type="button" role="menuitem" onClick={action as () => void} className="flex min-h-[46px] w-full items-center gap-3 border-b border-hair px-4 text-left text-[13px] last:border-0"><Icon name={icon as string} size={16} className="text-ink2" />{label as string}</button>)}
-        </div>}
 
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-[13px] flex items-center gap-2">
           <h1 className="font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em]">{displayName}</h1>
           {(!liveAccount || apiProfile?.verified === true) && <span aria-label={t`Verified account`} className="text-accent"><Icon name="seal-check" size={19} filled /></span>}
         </div>
         <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profileHandle}</div>
-        <div className="mt-[14px] flex flex-wrap gap-x-[22px] gap-y-1">
-          {(liveAccount
-            ? [
-              // A dash, not 0, for a number that isn't known (yet).
-              { value: profileCounts?.posts ?? actorCount(apiProfile?.outbox) ?? "–", label: t`posts` },
-              { value: profileCounts?.followers ?? actorCount(apiProfile?.followers) ?? "–", label: t`followers` },
-              { value: profileCounts?.following ?? actorCount(apiProfile?.following) ?? "–", label: t`following` },
-            ]
-            : [{ value: "148", label: t`posts` }, { value: "2,910", label: t`followers` }, { value: "312", label: t`following` }]
-          ).map((item) => <button key={item.label} type="button" className="text-left">
-            <span className="text-[15px] font-bold tabular-nums text-accent">{typeof item.value === "number" ? item.value.toLocaleString(formatLocale()) : item.value}</span><span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.041em] text-ink">{item.label}</span>
-          </button>)}
-        </div>
+        <ProfileCounts counts={liveAccount
+          ? [
+            // A dash, not 0, for a number that isn't known (yet).
+            { value: profileCounts?.posts ?? actorCount(apiProfile?.outbox) ?? "–", label: t`posts` },
+            { value: profileCounts?.followers ?? actorCount(apiProfile?.followers) ?? "–", label: t`followers` },
+            { value: profileCounts?.following ?? actorCount(apiProfile?.following) ?? "–", label: t`following` },
+          ]
+          : [{ value: 148, label: t`posts` }, { value: 2910, label: t`followers` }, { value: 312, label: t`following` }]} />
+        {showProfileAlt && altOpen && <ProfileAltText of={altOpen} alt={altOpen === "banner" ? bannerAlt : avatarAlt} onClose={() => setAltOpen(null)} />}
 
-        {bio && <p className="mt-3 font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText text={bio}/></p>}
+        {bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText text={bio}/></p>}
         {profileError && <p role="status" className="mt-3 text-[12px] text-ink2"><Trans>Profile details couldn’t be loaded. Showing the signed-in account name.</Trans></p>}
         {profileLoading && !apiProfile && <p className="mt-3 text-[12px] text-ink2"><Trans>Loading account profile…</Trans></p>}
         <ProfileLinks accountId={session?.user.webId ?? null} links={ownDetails?.links ?? []} facts={ownDetails?.facts ?? []} joinedAt={liveAccount ? actorText(apiProfile?.published) || null : "2023-04-15T12:00:00Z"} />
 
       </section>
 
-      <section className="mx-5 mt-4 overflow-hidden rounded-[14px] border border-rule bg-surface" aria-label={t`LivePulse`}>
-        <div className="flex items-start gap-3 px-4 py-3.5">
-          <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-chip text-ink2"><Icon name={connectedSources.length ? "broadcast" : "eye-slash"} size={16} /></span>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5"><h2 className="text-[13.5px] font-semibold">{connectedSources.length && pulseEnabled ? t`LivePulse` : t`Only you see this`}</h2>{connectedSources.length > 0 && pulseEnabled && <span className="h-1.5 w-1.5 rounded-full bg-follow" />}</div>
-            <p className="mt-1 text-[12px] leading-[1.45] text-ink2">{connectedSources.length && pulseEnabled ? t`Connected to ${connectedSources.join(", ")}. Live activity appears on your profile while you listen, play or watch.` : connectedSources.length ? t`LivePulse is paused. Your connected sources stay saved and activity is hidden from your profile.` : t`Show what you’re up to. Rich presence shares what you’re listening to, playing or watching, and lets friends join in. It stays hidden until you connect a source.`}</p>
-            {pulseEnabled && visiblePulseRows.length > 0 && <div className="mt-3 overflow-hidden rounded-xl border border-hair bg-chip/40">{visiblePulseRows.map((row, index) => <div key={row.source} className={`flex items-center gap-3 px-3 py-3 ${index ? "border-t border-hair" : ""}`}><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-[linear-gradient(145deg,#62796d,#303d38)] text-white"><Icon name={sourceCategory[row.source] === "Gaming" ? "game-controller" : sourceCategory[row.source] === "Film & TV" ? "tv" : sourceCategory[row.source] === "Podcasts and books" ? "microphone" : "music-note"} size={18}/></span><span className="min-w-0 flex-1"><span className="block font-mono text-[9px] uppercase tracking-wider text-ink2">{row.verb} · {row.source}</span><span className="mt-0.5 block truncate text-[13px] font-semibold">{row.title}</span><span className="mt-0.5 block truncate font-mono text-[9px] text-ink2">{row.meta}</span></span><span className="flex gap-0.5" aria-label={t`Live activity`}><i className="h-2 w-0.5 animate-pulse rounded bg-follow"/><i className="h-3 w-0.5 animate-pulse rounded bg-follow [animation-delay:120ms]"/><i className="h-1.5 w-0.5 animate-pulse rounded bg-follow [animation-delay:240ms]"/></span></div>)}{pulseLayout === "card" && pulseRows.length > 1 && <div className="flex justify-end border-t border-hair px-3 py-1.5"><button type="button" onClick={() => setPulseSlide((index) => (index + 1) % pulseRows.length)} className="text-[11px] font-semibold text-accent"><Trans>Next activity →</Trans></button></div>}</div>}
-            <button type="button" onClick={() => setPresenceOpen(true)} className="mt-2.5 inline-flex min-h-8 items-center gap-1.5 rounded-full border border-rule px-3 text-[12px] font-semibold text-ink"><Icon name="plus" size={13} />{connectedSources.length ? t`Manage sources` : t`Connect a source`}</button>
-          </div>
-        </div>
-      </section>
+      {connectedSources.length === 0 && presenceHint && (
+        <section aria-label={t`Show what you’re up to`} className="relative mx-5 mt-[18px] flex flex-col items-start gap-[7px] rounded-[20px] border border-dashed border-rule px-4 pb-4 pt-[15px]">
+          <button type="button" aria-label={t`Dismiss`} onClick={() => { localStorage.setItem(PRESENCE_HINT_KEY, "off"); notifySettingsChanged(); }} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-ink2 after:absolute after:-inset-1.5"><Icon name="x" size={16} /></button>
+          <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2"><Icon name="eye-slash" size={11} /><Trans>Only you see this</Trans></span>
+          <h2 className="text-[15px] font-semibold tracking-[-0.01em]"><Trans>Show what you’re up to</Trans></h2>
+          <p className="text-[13px] leading-[1.45] text-ink2"><Trans>Rich presence shares what you’re listening to, playing or watching, and lets friends join in. It stays hidden until you connect a source.</Trans></p>
+          <button type="button" onClick={() => go("/settings/connections/")} className="mt-1 min-h-[38px] rounded-full bg-accent px-4 text-[13px] font-semibold text-white"><Trans>Set up in Settings</Trans></button>
+        </section>
+      )}
 
       <FeaturedTagStrip tags={shownTags} picked={selectedTag} onPick={pickTag} />
       {!selectedTag && <PinnedPosts posts={pinnedPosts} />}
 
-      <div role="tablist" aria-label={t`Profile`} className={`mt-4 flex gap-2 overflow-x-auto px-4 scrollbar-none ${ios ? "bg-chip p-[3px]" : "border-b border-rule px-4"}`} style={ios ? { borderRadius: 11 } : undefined}>
-        {profileTabs.map((tab) => <button key={tab} role="tab" aria-selected={activeTab === tab} type="button" onClick={() => setActiveTab(tab)} className={ios
-          ? `min-h-[38px] shrink-0 rounded-[9px] px-3 text-[13px] font-medium ${activeTab === tab ? "bg-surface text-ink shadow-sm" : "text-ink2"}`
-          : `shrink-0 border-b-[3px] px-1 pb-[11px] pt-3 text-[14px] ${activeTab === tab ? "border-accent font-bold text-ink" : "border-transparent font-medium text-ink2"}`}>{named(tab)}</button>)}
-      </div>
+      <ProfileTabs tabs={profileTabs} active={activeTab} onPick={setActiveTab} />
 
       {activeTab === "Posts" && <>
         {!selectedTag && !liveAccount && <>
@@ -449,7 +430,6 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
 
       {noteEditorOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setNoteEditorOpen(false)}><form onSubmit={(event) => { event.preventDefault(); localStorage.setItem("paper-profile-private-note", noteDraft.trim()); notifySettingsChanged(); setNoteEditorOpen(false); showNotice(t`Private note saved`); }} onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}><div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-rule"/><div className="mb-3 flex items-center justify-between"><button type="button" onClick={() => setNoteEditorOpen(false)} className="text-[14px] text-accent"><Trans>Cancel</Trans></button><h2 className="font-serif text-[20px] font-semibold"><Trans>Private note</Trans></h2><button type="submit" className="text-[14px] font-semibold text-accent"><Trans>Save</Trans></button></div><p className="mb-3 text-[12px] text-ink2"><Trans>Only you can see this note.</Trans></p><textarea autoFocus value={noteDraft} onChange={(event) => setNoteDraft(event.target.value)} maxLength={500} rows={4} placeholder={t`Add a private note about this account`} className="w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-[14px] leading-[1.45] outline-none"/></form></div>}
       {notice && <div role="status" className="fixed bottom-[calc(82px+env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-xs font-medium text-bg shadow-lg">{notice}</div>}
-      {presenceOpen && <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setPresenceOpen(false)}><section role="dialog" aria-modal="true" aria-label={t`LivePulse sources`} onClick={(event) => event.stopPropagation()} className={`w-full bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[16px]" : "rounded-t-[28px]"}`}><div className="mx-auto mb-4 h-[5px] w-9 rounded-full bg-rule"/><div className="flex items-center justify-between"><h2 className="font-serif text-[22px] font-semibold"><Trans>LivePulse sources</Trans></h2><button type="button" aria-label={t`Close`} onClick={() => setPresenceOpen(false)} className="grid h-9 w-9 place-items-center rounded-full bg-chip"><Icon name="x" size={16}/></button></div><p className="mt-1 text-[12.5px] leading-[1.45] text-ink2"><Trans>Choose what can share your current listening, gaming or viewing activity. Activity stays private until a source is connected.</Trans></p><div className="mt-3 max-h-[48dvh] divide-y divide-hair overflow-y-auto">{["Spotify", "Apple Music", "SoundCloud", "YouTube Music", "Last.fm", "Steam", "Xbox", "PlayStation Network", "Nintendo Switch", "Twitch", "Plex", "Jellyfin", "Trakt", "Letterboxd", "YouTube", "Netflix", "Pocket Casts", "Overcast", "Audible", "StoryGraph"].map((source) => { const connected = connectedSources.includes(source); const manual = source === "Nintendo Switch" || source === "Netflix"; const note = source === "Nintendo Switch" ? t`No public presence API — add manually` : t`No public API — log through Trakt`; return <button key={source} type="button" disabled={manual} aria-pressed={connected} onClick={() => setConnectedSources(toggleLivePulseSource(source))} className="flex min-h-[48px] w-full items-center gap-3 text-left disabled:cursor-default"><span className="min-w-0 flex-1"><span className="block text-[14px] font-medium">{source}</span>{manual && <span className="block text-[11px] text-ink2">{note}</span>}</span><span className={`rounded-full px-3 py-1.5 text-[12px] font-semibold ${connected || manual ? "bg-chip text-ink2" : "bg-ink text-bg"}`}>{manual ? t`Manual` : connected ? t`Connected` : t`Connect`}</span></button>; })}</div><p className="mt-3 font-mono text-[10px] leading-[1.5] text-ink2"><Trans>Disconnecting a source removes its activity from your profile.</Trans></p></section></div>}
       {editOpen && createPortal(<div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={closeEdit}>
         <form onSubmit={(event) => {
           event.preventDefault();
