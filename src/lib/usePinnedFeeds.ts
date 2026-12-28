@@ -94,13 +94,14 @@ export function usePinnedFeeds() {
   /** Following a feed also puts it on Home, where it can be taken off again on its own page. */
   const follow = useCallback((uri: string, on: boolean) => move(uri, on ? "home" : "none"), [move]);
   const pin = useCallback((uri: string, on: boolean) => move(uri, on ? "home" : "saved"), [move]);
+  const reload = useCallback(() => setAttempt((count) => count + 1), []);
   return {
     followed: items.filter(({ type }) => type !== "timeline").map(({ value }) => value),
     pinned: items.filter((item) => item.pinned).map(({ value }) => value),
     pending,
     error: error?.accountId === accountId ? error.text : null,
     unread: mine && saved.unread,
-    reload: () => setAttempt((count) => count + 1),
+    reload,
     loaded: mine && saved.loaded,
     follow,
     pin,

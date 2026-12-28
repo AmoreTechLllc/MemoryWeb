@@ -98,8 +98,8 @@ export default function HomePage() {
   // Signed in, Home shows the account's live feed; signed out, it shows Paper's sample posts (as Profile does).
   const accountId = useSignedInUserId();
   const liveAccount = accountId !== null;
-  const { pinned } = usePinnedFeeds();
-  const { feeds: pinnedFeeds } = useFeedsNamed(pinned.filter(isFeedUri));
+  const { pinned, unread: pinnedUnread, reload: reloadPinned } = usePinnedFeeds();
+  const { feeds: pinnedFeeds, error: namesUnread, retry: retryNames } = useFeedsNamed(pinned.filter(isFeedUri));
   const tabs = liveAccount
     ? [...LIVE_FEED_TABS.slice(0, TABS_BEFORE_FEEDS), ...pinnedFeeds.map(({ uri, name }) => ({ id: uri, label: name, topic: false })), ...LIVE_FEED_TABS.slice(TABS_BEFORE_FEEDS)]
     : feedTabs;
@@ -175,9 +175,12 @@ export default function HomePage() {
     refreshStories();
     refreshToday();
     refreshSlides();
+    // Without these an account's feeds have no tab, and nothing else asks for them again.
+    if (pinnedUnread) reloadPinned();
+    if (namesUnread) retryNames();
     if (feedPosts.current) feedPosts.current.refresh(done);
     else refresh(done);
-  }, [refresh, refreshToday, refreshSlides, refreshStories]);
+  }, [refresh, refreshToday, refreshSlides, refreshStories, pinnedUnread, reloadPinned, namesUnread, retryNames]);
   const filterContext = tab.id === "friends" || tab.id === "following" || tab.id === "foryou" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
