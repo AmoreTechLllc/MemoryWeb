@@ -21,6 +21,8 @@ import { ATTACHMENT_LIMIT, blueskyLeavesOut, isGif, pickerTypes, takeFiles, type
 import { GifPanel } from "./GifPanel";
 import { CaptionsSheet } from "./CaptionsSheet";
 import { useClipCaptions } from "./clipCaptions";
+import SecondLookDialog, { type SecondLook } from "./SecondLook";
+import { CHECK_OFF, readBeforePosting, useOwnAi } from "../../lib/ai/ownAi";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { dropCaptions, saveCaptions } from "../../lib/api/clipCaptions";
 import { reportUse, type KlipyGif } from "../../lib/klipy";
@@ -230,6 +232,10 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [formatRanges, setFormatRanges] = useState<FormatRange[]>([]);
   const [leavePrompt, setLeavePrompt] = useState(false);
   const [altPrompt, setAltPrompt] = useState(false);
+  /** What the person's own AI thinks the post may come across as, until they decide. */
+  const [secondLook, setSecondLook] = useState<SecondLook | null>(null);
+  const left = useRef(false);
+  useEffect(() => { left.current = false; return () => { left.current = true; }; }, []);
   const [altEditingIndex, setAltEditingIndex] = useState<number | null>(null);
   /** Editing a post: new descriptions of its files, by file. */
   const [postedAlts, setPostedAlts] = useState<Record<string, string>>({});
@@ -317,6 +323,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [livePreview, setLivePreview] = useState(true);
   const [keepUnsent, setKeepUnsent] = useState(true);
   const altNag = useSettingEnabled("alt-nag", true);
+  const ownAi = useOwnAi();
+  const checksPosts = !useSettingEnabled(CHECK_OFF);
   const [hashtagInsights, setHashtagInsights] = useState(true);
   const [suggestionStyle, setSuggestionStyle] = useState<"Strip" | "List">("Strip");
   const [multipleChoices, setMultipleChoices] = useState(false);
@@ -862,6 +870,22 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       setAltPrompt(true);
       return;
     }
+    void lookAndSend();
+  };
+  /** A public post is read by the person's own AI first, when they set one; anything less public never leaves for it. */
+  const lookAndSend = async () => {
+    if (posting) return;
+    if (ownAi?.own && checksPosts && audience.value === "public" && text.trim()) {
+      setPosting(true);
+      const look = await readBeforePosting(text);
+      setPosting(false);
+      // They left the page meanwhile, and were asked what to do with the post.
+      if (left.current) return;
+      if (look?.kinds.length) {
+        setSecondLook(look);
+        return;
+      }
+    }
     void send();
   };
 
@@ -1091,7 +1115,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           </section>
         </div>
       )}
-      {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? (editUri ? t`Leave without saving?` : t`Save this as a draft?`) : t`Missing alt text`}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? editUri ? t`Your post stays as it was before this edit.` : keepUnsent ? t`Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it.` : t`Auto-save is off in Composer settings, so leaving without saving loses this post.` : plural(missingAltCount, { one: "# attachment has no description. Screen readers will skip it.", other: "# attachments have no description. Screen readers will skip them." })}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2">{!(leavePrompt && editUri) && <button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? t`Save draft` : t`Add alt text`}</button>}<button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); void send(); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? (editUri ? t`Keep editing` : t`Keep writing`) : t`Post anyway`}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBackToOpener(); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">{editUri ? t`Discard changes` : t`Discard post`}</button>}</div></section></div>}
+      {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? (editUri ? t`Leave without saving?` : t`Save this as a draft?`) : t`Missing alt text`}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? editUri ? t`Your post stays as it was before this edit.` : keepUnsent ? t`Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it.` : t`Auto-save is off in Composer settings, so leaving without saving loses this post.` : plural(missingAltCount, { one: "# attachment has no description. Screen readers will skip it.", other: "# attachments have no description. Screen readers will skip them." })}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2">{!(leavePrompt && editUri) && <button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? t`Save draft` : t`Add alt text`}</button>}<button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); void lookAndSend(); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? (editUri ? t`Keep editing` : t`Keep writing`) : t`Post anyway`}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBackToOpener(); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">{editUri ? t`Discard changes` : t`Discard post`}</button>}</div></section></div>}
+      {secondLook && <SecondLookDialog look={secondLook} onChange={() => setSecondLook(null)} onPost={() => { setSecondLook(null); void send(); }}/>}
       {toast && <div role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+72px)] left-1/2 z-[12000] -translate-x-1/2 rounded-full bg-ink px-4 py-2.5 text-center text-xs text-bg shadow-xl">{toast}</div>}
       </div>
     </Screen>
