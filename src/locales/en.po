@@ -255,7 +255,10 @@ msgid "{0} min"
 msgstr "{0} min"
 
 #. placeholder {0}: index + 1
+#. placeholder {0}: number(top.length)
+#. placeholder {1}: number(MAX_TOP_FRIENDS)
 #. placeholder {1}: slides.length
+#: src/components/FriendsSheet.tsx
 #: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{0} of {1}"
@@ -330,15 +333,31 @@ msgstr "{0} waiting"
 msgid "{0} You can unblock any time."
 msgstr "{0} You can unblock any time."
 
+#. placeholder {0}: number(page.shared)
+#: src/components/FriendsSheet.tsx
+msgid "{0} you share"
+msgstr "{0} you share"
+
 #. placeholder {0}: entry.label
 #: src/components/TabBar.tsx
 msgid "{0}, {badge} unread"
 msgstr "{0}, {badge} unread"
 
+#. placeholder {0}: friend.name
+#. placeholder {1}: number(index + 1)
+#: src/components/FriendsSheet.tsx
+msgid "{0}, number {1}"
+msgstr "{0}, number {1}"
+
 #. placeholder {0}: names[0]
 #: src/lib/api/linkConversation.ts
 msgid "{0}, who you follow, shared this"
 msgstr "{0}, who you follow, shared this"
+
+#. placeholder {0}: friend.name
+#: src/components/ProfileFriends.tsx
+msgid "{0}, your friend too"
+msgstr "{0}, your friend too"
 
 #. placeholder {0}: link.title
 #: src/components/ProfileLinks.tsx
@@ -418,6 +437,10 @@ msgstr "{first} hasn’t made any starter packs."
 msgid "{first} only allows alerts from people they follow back."
 msgstr "{first} only allows alerts from people they follow back."
 
+#: src/components/FriendsSheet.tsx
+msgid "{first}’s friends"
+msgstr "{first}’s friends"
+
 #: src/features/profile/PersonPage.tsx
 msgid "{first}’s posts couldn’t be loaded. Try again in a moment."
 msgstr "{first}’s posts couldn’t be loaded. Try again in a moment."
@@ -449,6 +472,10 @@ msgstr "{n, plural, one {{shown} feed} other {{shown} feeds}}"
 #: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} filter} other {{shown} filters}}"
 msgstr "{n, plural, one {{shown} filter} other {{shown} filters}}"
+
+#: src/lib/i18n/counts.ts
+msgid "{n, plural, one {{shown} friend} other {{shown} friends}}"
+msgstr "{n, plural, one {{shown} friend} other {{shown} friends}}"
 
 #: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} group} other {{shown} groups}}"
@@ -896,6 +923,10 @@ msgstr "Add an address to each link, or remove it."
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Add another passkey"
 msgstr "Add another passkey"
+
+#: src/components/FriendsSheet.tsx
+msgid "Add below"
+msgstr "Add below"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Add captions for {name}"
@@ -1631,6 +1662,7 @@ msgstr "Can't load your feed"
 msgid "Can't open this pack"
 msgstr "Can't open this pack"
 
+#: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
@@ -1879,6 +1911,7 @@ msgstr "Clips"
 msgid "Clips feed"
 msgstr "Clips feed"
 
+#: src/components/FriendsSheet.tsx
 #: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
@@ -2398,6 +2431,10 @@ msgstr "Draft saved"
 msgid "Draft saved without its video or audio"
 msgstr "Draft saved without its video or audio"
 
+#: src/components/FriendsSheet.tsx
+msgid "Drag to reorder, or tap someone to move or remove them."
+msgstr "Drag to reorder, or tap someone to move or remove them."
+
 #: src/features/more/MorePages.tsx
 msgid "e.g. Local photographers"
 msgstr "e.g. Local photographers"
@@ -2409,6 +2446,10 @@ msgstr "Each site covers its subdomains too. Up to 10 sites. Mastodon and other 
 #: src/lib/i18n/named.ts
 msgid "Earlier"
 msgstr "Earlier"
+
+#: src/components/ProfileFriends.tsx
+msgid "Edit"
+msgstr "Edit"
 
 #. placeholder {0}: filter.word
 #: src/features/more/KeywordFiltersPage.tsx
@@ -2541,6 +2582,10 @@ msgstr "Europe"
 #: src/features/profile/PersonPage.tsx
 msgid "Every post, as it lands"
 msgstr "Every post, as it lands"
+
+#: src/components/FriendsSheet.tsx
+msgid "Everyone"
+msgstr "Everyone"
 
 #: src/features/more/MorePages.tsx
 msgid "Everyone you follow who has a story up, and new posts from people whose bell is on."
@@ -2742,6 +2787,10 @@ msgstr "Filters stay on this device and are never sent anywhere."
 #: src/features/more/MorePages.tsx
 msgid "Find"
 msgstr "Find"
+
+#: src/components/FriendsSheet.tsx
+msgid "Find a friend"
+msgstr "Find a friend"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Finding feeds…"
@@ -2970,11 +3019,17 @@ msgstr "Forward {seconds} seconds"
 msgid "Frequently used"
 msgstr "Frequently used"
 
+#: src/components/FriendsSheet.tsx
+#: src/components/ProfileFriends.tsx
 #: src/features/clips/ClipsPage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/lib/i18n/named.ts
 msgid "Friends"
 msgstr "Friends"
+
+#: src/components/FriendsSheet.tsx
+msgid "Friends couldn’t be loaded. Try again."
+msgstr "Friends couldn’t be loaded. Try again."
 
 #: src/components/PostBody.tsx
 msgid "From"
@@ -4200,6 +4255,16 @@ msgstr "Most liked"
 msgid "Most subscribed this month"
 msgstr "Most subscribed this month"
 
+#. placeholder {0}: person.name
+#: src/components/FriendsSheet.tsx
+msgid "Move {0} earlier"
+msgstr "Move {0} earlier"
+
+#. placeholder {0}: person.name
+#: src/components/FriendsSheet.tsx
+msgid "Move {0} later"
+msgstr "Move {0} later"
+
 #: src/features/profile/TagFields.tsx
 msgid "Move #{tag} up"
 msgstr "Move #{tag} up"
@@ -4439,6 +4504,10 @@ msgstr "No feeds yet. Find one by address or topic, or start from Paper’s pick
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "No filters yet. Add a word or phrase to get started."
 msgstr "No filters yet. Add a word or phrase to get started."
+
+#: src/components/FriendsSheet.tsx
+msgid "No friend by that name."
+msgstr "No friend by that name."
 
 #: src/features/composer/GifPanel.tsx
 msgid "No GIFs found"
@@ -4861,6 +4930,7 @@ msgstr "Only people you follow can message you"
 msgid "Only the group's owner can do that."
 msgstr "Only the group's owner can do that."
 
+#: src/components/FriendsSheet.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Only you"
 msgstr "Only you"
@@ -5332,6 +5402,15 @@ msgstr "Pick at least one place."
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Pick how Paper looks. You can change it later in Settings."
 msgstr "Pick how Paper looks. You can change it later in Settings."
+
+#: src/components/ProfileFriends.tsx
+msgid "Pick top friends"
+msgstr "Pick top friends"
+
+#. placeholder {0}: number(MAX_TOP_FRIENDS)
+#: src/components/FriendsSheet.tsx
+msgid "Pick up to {0} friends to show first on your profile."
+msgstr "Pick up to {0} friends to show first on your profile."
 
 #: src/features/more/MorePages.tsx
 msgid "Picks"
@@ -5914,6 +5993,7 @@ msgstr "Related wording"
 msgid "Relationship highlight"
 msgstr "Relationship highlight"
 
+#: src/components/FriendsSheet.tsx
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
@@ -6175,6 +6255,7 @@ msgstr "Same story elsewhere"
 msgid "Same story in {0}"
 msgstr "Same story in {0}"
 
+#: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/feed/ThreadPage.tsx
@@ -6330,6 +6411,7 @@ msgstr "Searching the fediverse and Bluesky…"
 msgid "Searching…"
 msgstr "Searching…"
 
+#: src/components/ProfileFriends.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "See all"
@@ -6449,6 +6531,11 @@ msgstr "Show"
 msgid "Show a warning"
 msgstr "Show a warning"
 
+#. placeholder {0}: number(people.length)
+#: src/components/ProfileFriends.tsx
+msgid "Show all {0}"
+msgstr "Show all {0}"
+
 #: src/features/activity/ActivityPage.tsx
 msgid "Show all {total} people"
 msgstr "Show all {total} people"
@@ -6464,6 +6551,10 @@ msgstr "Show audio"
 #: src/features/more/MorePages.tsx
 msgid "Show beside my posts"
 msgstr "Show beside my posts"
+
+#: src/components/ProfileFriends.tsx
+msgid "Show fewer"
+msgstr "Show fewer"
 
 #: src/lib/warningCover.ts
 msgid "Show files"
@@ -6504,6 +6595,7 @@ msgstr "Show less"
 msgid "Show link"
 msgstr "Show link"
 
+#: src/components/FriendsSheet.tsx
 #: src/components/PostCard.tsx
 #: src/components/QuotedPost.tsx
 #: src/components/TagPosts.tsx
@@ -7776,6 +7868,10 @@ msgstr "Too many searches in a short time. Try again in a minute."
 msgid "Top"
 msgstr "Top"
 
+#: src/components/ProfileFriends.tsx
+msgid "Top friends"
+msgstr "Top friends"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Topics didn’t load."
 msgstr "Topics didn’t load."
@@ -8383,6 +8479,10 @@ msgstr "Who is on Home"
 msgid "Who is talking about {0}"
 msgstr "Who is talking about {0}"
 
+#: src/components/FriendsSheet.tsx
+msgid "Who sees them"
+msgstr "Who sees them"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Who this post reaches"
 msgstr "Who this post reaches"
@@ -8710,6 +8810,14 @@ msgstr "Your filters stay on this device for now. Unlock Chat encryption on this
 msgid "Your followers"
 msgstr "Your followers"
 
+#: src/components/FriendsSheet.tsx
+msgid "Your friend"
+msgstr "Your friend"
+
+#: src/components/FriendsSheet.tsx
+msgid "Your friends"
+msgstr "Your friends"
+
 #: src/features/more/MorePages.tsx
 msgid "your Google account"
 msgstr "your Google account"
@@ -9014,6 +9122,14 @@ msgstr "Your take"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your timeline starts with {0} follows."
 msgstr "Your timeline starts with {0} follows."
+
+#: src/components/FriendsSheet.tsx
+msgid "Your top friends"
+msgstr "Your top friends"
+
+#: src/components/FriendsSheet.tsx
+msgid "Your top friends couldn’t be saved. Try again."
+msgstr "Your top friends couldn’t be saved. Try again."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next."

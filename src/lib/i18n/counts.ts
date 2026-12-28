@@ -15,3 +15,4 @@ export const feedCount = (n: number, shown = number(n)) => plural(n, { one: `${s
 export const labelCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} label`, other: `${shown} labels` });
 export const filterCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} filter`, other: `${shown} filters` });
 export const groupCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} group`, other: `${shown} groups` });
+export const friendCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} friend`, other: `${shown} friends` });

@@ -255,7 +255,10 @@ msgid "{0} min"
 msgstr "{0}分"
 
 #. placeholder {0}: index + 1
+#. placeholder {0}: number(top.length)
+#. placeholder {1}: number(MAX_TOP_FRIENDS)
 #. placeholder {1}: slides.length
+#: src/components/FriendsSheet.tsx
 #: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{1}件中{0}件目"
@@ -330,15 +333,31 @@ msgstr "{0}件待機中"
 msgid "{0} You can unblock any time."
 msgstr "{0} ブロックはいつでも解除できます。"
 
+#. placeholder {0}: number(page.shared)
+#: src/components/FriendsSheet.tsx
+msgid "{0} you share"
+msgstr "共通の友達{0}人"
+
 #. placeholder {0}: entry.label
 #: src/components/TabBar.tsx
 msgid "{0}, {badge} unread"
 msgstr "{0}、未読{badge}件"
 
+#. placeholder {0}: friend.name
+#. placeholder {1}: number(index + 1)
+#: src/components/FriendsSheet.tsx
+msgid "{0}, number {1}"
+msgstr "{0}、{1}番目"
+
 #. placeholder {0}: names[0]
 #: src/lib/api/linkConversation.ts
 msgid "{0}, who you follow, shared this"
 msgstr "フォロー中の{0}さんがシェアしました"
+
+#. placeholder {0}: friend.name
+#: src/components/ProfileFriends.tsx
+msgid "{0}, your friend too"
+msgstr "{0}、あなたの友達でもあります"
 
 #. placeholder {0}: link.title
 #: src/components/ProfileLinks.tsx
@@ -418,6 +437,10 @@ msgstr "{first}さんはまだスターターパックを作成していませ�
 msgid "{first} only allows alerts from people they follow back."
 msgstr "{first}さんは、フォローバックした人にだけアラートを許可しています。"
 
+#: src/components/FriendsSheet.tsx
+msgid "{first}’s friends"
+msgstr "{first}さんの友達"
+
 #: src/features/profile/PersonPage.tsx
 msgid "{first}’s posts couldn’t be loaded. Try again in a moment."
 msgstr "{first}さんの投稿を読み込めませんでした。しばらくしてからもう一度お試しください。"
@@ -449,6 +472,10 @@ msgstr "{n, plural, other {フィード{shown}件}}"
 #: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} filter} other {{shown} filters}}"
 msgstr "{n, plural, other {フィルター{shown}件}}"
+
+#: src/lib/i18n/counts.ts
+msgid "{n, plural, one {{shown} friend} other {{shown} friends}}"
+msgstr "{n, plural, other {友達{shown}人}}"
 
 #: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} group} other {{shown} groups}}"
@@ -896,6 +923,10 @@ msgstr "各リンクにアドレスを入力するか、リンクを削除して
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Add another passkey"
 msgstr "別のパスキーを追加"
+
+#: src/components/FriendsSheet.tsx
+msgid "Add below"
+msgstr "下から追加"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Add captions for {name}"
@@ -1631,6 +1662,7 @@ msgstr "フィードを読み込めません"
 msgid "Can't open this pack"
 msgstr "このパックを開けません"
 
+#: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
@@ -1879,6 +1911,7 @@ msgstr "クリップ"
 msgid "Clips feed"
 msgstr "クリップのフィード"
 
+#: src/components/FriendsSheet.tsx
 #: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
@@ -2398,6 +2431,10 @@ msgstr "下書きを保存しました"
 msgid "Draft saved without its video or audio"
 msgstr "動画や音声を除いて下書きを保存しました"
 
+#: src/components/FriendsSheet.tsx
+msgid "Drag to reorder, or tap someone to move or remove them."
+msgstr "ドラッグして並べ替えるか、タップして移動または削除します。"
+
 #: src/features/more/MorePages.tsx
 msgid "e.g. Local photographers"
 msgstr "例: 地元の写真家"
@@ -2409,6 +2446,10 @@ msgstr "各サイトにはサブドメインも含まれます。最大10サイ�
 #: src/lib/i18n/named.ts
 msgid "Earlier"
 msgstr "それ以前"
+
+#: src/components/ProfileFriends.tsx
+msgid "Edit"
+msgstr "編集"
 
 #. placeholder {0}: filter.word
 #: src/features/more/KeywordFiltersPage.tsx
@@ -2541,6 +2582,10 @@ msgstr "ヨーロッパ"
 #: src/features/profile/PersonPage.tsx
 msgid "Every post, as it lands"
 msgstr "すべての投稿を届いた順に"
+
+#: src/components/FriendsSheet.tsx
+msgid "Everyone"
+msgstr "全員"
 
 #: src/features/more/MorePages.tsx
 msgid "Everyone you follow who has a story up, and new posts from people whose bell is on."
@@ -2742,6 +2787,10 @@ msgstr "フィルターはこのデバイスにのみ保存され、どこにも
 #: src/features/more/MorePages.tsx
 msgid "Find"
 msgstr "探す"
+
+#: src/components/FriendsSheet.tsx
+msgid "Find a friend"
+msgstr "友達を検索"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Finding feeds…"
@@ -2970,11 +3019,17 @@ msgstr "{seconds}秒進む"
 msgid "Frequently used"
 msgstr "よく使うもの"
 
+#: src/components/FriendsSheet.tsx
+#: src/components/ProfileFriends.tsx
 #: src/features/clips/ClipsPage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/lib/i18n/named.ts
 msgid "Friends"
 msgstr "友達"
+
+#: src/components/FriendsSheet.tsx
+msgid "Friends couldn’t be loaded. Try again."
+msgstr "友達を読み込めませんでした。もう一度お試しください。"
 
 #: src/components/PostBody.tsx
 msgid "From"
@@ -4200,6 +4255,16 @@ msgstr "いいねの多い順"
 msgid "Most subscribed this month"
 msgstr "今月の登録数が多い順"
 
+#. placeholder {0}: person.name
+#: src/components/FriendsSheet.tsx
+msgid "Move {0} earlier"
+msgstr "{0}を前へ移動"
+
+#. placeholder {0}: person.name
+#: src/components/FriendsSheet.tsx
+msgid "Move {0} later"
+msgstr "{0}を後ろへ移動"
+
 #: src/features/profile/TagFields.tsx
 msgid "Move #{tag} up"
 msgstr "#{tag}を上に移動"
@@ -4439,6 +4504,10 @@ msgstr "フィードはまだありません。アドレスやトピックで探
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "No filters yet. Add a word or phrase to get started."
 msgstr "フィルターはまだありません。単語やフレーズを追加して始めましょう。"
+
+#: src/components/FriendsSheet.tsx
+msgid "No friend by that name."
+msgstr "その名前の友達はいません。"
 
 #: src/features/composer/GifPanel.tsx
 msgid "No GIFs found"
@@ -4861,6 +4930,7 @@ msgstr "フォロー中の人だけがメッセージを送れます"
 msgid "Only the group's owner can do that."
 msgstr "この操作はグループのオーナーだけができます。"
 
+#: src/components/FriendsSheet.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Only you"
 msgstr "自分のみ"
@@ -5332,6 +5402,15 @@ msgstr "少なくとも1か所選んでください。"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Pick how Paper looks. You can change it later in Settings."
 msgstr "Paperの見た目を選びましょう。後から「設定」で変更できます。"
+
+#: src/components/ProfileFriends.tsx
+msgid "Pick top friends"
+msgstr "トップフレンドを選ぶ"
+
+#. placeholder {0}: number(MAX_TOP_FRIENDS)
+#: src/components/FriendsSheet.tsx
+msgid "Pick up to {0} friends to show first on your profile."
+msgstr "プロフィールの先頭に表示する友達を{0}人まで選べます。"
 
 #: src/features/more/MorePages.tsx
 msgid "Picks"
@@ -5914,6 +5993,7 @@ msgstr "関連表現"
 msgid "Relationship highlight"
 msgstr "関係のハイライト"
 
+#: src/components/FriendsSheet.tsx
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
@@ -6175,6 +6255,7 @@ msgstr "ほかの媒体の同じ話題"
 msgid "Same story in {0}"
 msgstr "{0}の同じ話題"
 
+#: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/feed/ThreadPage.tsx
@@ -6330,6 +6411,7 @@ msgstr "FediverseとBlueskyを検索中…"
 msgid "Searching…"
 msgstr "検索中…"
 
+#: src/components/ProfileFriends.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "See all"
@@ -6449,6 +6531,11 @@ msgstr "表示"
 msgid "Show a warning"
 msgstr "警告を表示"
 
+#. placeholder {0}: number(people.length)
+#: src/components/ProfileFriends.tsx
+msgid "Show all {0}"
+msgstr "{0}人すべて表示"
+
 #: src/features/activity/ActivityPage.tsx
 msgid "Show all {total} people"
 msgstr "{total}人全員を表示"
@@ -6464,6 +6551,10 @@ msgstr "音声を表示"
 #: src/features/more/MorePages.tsx
 msgid "Show beside my posts"
 msgstr "投稿の横に表示"
+
+#: src/components/ProfileFriends.tsx
+msgid "Show fewer"
+msgstr "表示を減らす"
 
 #: src/lib/warningCover.ts
 msgid "Show files"
@@ -6504,6 +6595,7 @@ msgstr "表示を減らす"
 msgid "Show link"
 msgstr "リンクを表示"
 
+#: src/components/FriendsSheet.tsx
 #: src/components/PostCard.tsx
 #: src/components/QuotedPost.tsx
 #: src/components/TagPosts.tsx
@@ -7776,6 +7868,10 @@ msgstr "短時間に検索が集中しました。1分後にもう一度お試�
 msgid "Top"
 msgstr "上"
 
+#: src/components/ProfileFriends.tsx
+msgid "Top friends"
+msgstr "トップフレンド"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Topics didn’t load."
 msgstr "トピックを読み込めませんでした。"
@@ -8383,6 +8479,10 @@ msgstr "ホームに表示する人"
 msgid "Who is talking about {0}"
 msgstr "「{0}」について話している人"
 
+#: src/components/FriendsSheet.tsx
+msgid "Who sees them"
+msgstr "公開範囲"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Who this post reaches"
 msgstr "この投稿が届く人"
@@ -8710,6 +8810,14 @@ msgstr "フィルターは今のところこのデバイスにあります。「
 msgid "Your followers"
 msgstr "フォロワー"
 
+#: src/components/FriendsSheet.tsx
+msgid "Your friend"
+msgstr "あなたの友達"
+
+#: src/components/FriendsSheet.tsx
+msgid "Your friends"
+msgstr "あなたの友達"
+
 #: src/features/more/MorePages.tsx
 msgid "your Google account"
 msgstr "Googleアカウント"
@@ -9014,6 +9122,14 @@ msgstr "あなたのコメント"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your timeline starts with {0} follows."
 msgstr "{0}件のフォローでタイムラインが始まります。"
+
+#: src/components/FriendsSheet.tsx
+msgid "Your top friends"
+msgstr "あなたのトップフレンド"
+
+#: src/components/FriendsSheet.tsx
+msgid "Your top friends couldn’t be saved. Try again."
+msgstr "トップフレンドを保存できませんでした。もう一度お試しください。"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next."
