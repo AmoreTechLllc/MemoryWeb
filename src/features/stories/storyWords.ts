@@ -9,7 +9,8 @@ export function tappableWords(text: string): string[] {
     ...[...text.matchAll(HASHTAG)].map((match) => ({ at: match.index + match[0].indexOf("#"), word: match[1] })),
     ...[...text.matchAll(LINK)].map((match) => ({ at: match.index, word: match[0].replace(/[.,;:!?)\]}'"”’]+$/u, "") })),
   ].sort((a, b) => a.at - b.at);
-  return [...new Map(found.map(({ word }) => [word.toLowerCase(), word])).values()].slice(0, 8);
+  const seen = new Set<string>();
+  return found.map(({ word }) => word).filter((word) => !seen.has(word.toLowerCase()) && seen.add(word.toLowerCase())).slice(0, 8);
 }
 
 export function linkSafe(word: string): boolean {
