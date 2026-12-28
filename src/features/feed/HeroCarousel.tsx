@@ -1,4 +1,4 @@
-import { t } from "@lingui/core/macro";
+import { plural, t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
 import { AuthorTag } from "../../components/LinkAuthors";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
@@ -70,6 +70,13 @@ function SlideImage({ src, className, style, onSize, onFail }: { src: string; cl
 function Sharer({ slide, onOpen }: { slide: HeroSlide; onOpen: (event: React.MouseEvent) => void }) {
   const wrote = slide.post !== undefined && wrotePage({ linkCard: slide.link, author: slide.post.author }, slide.post.author.id);
   const handle = slide.handle && slide.handle !== slide.who ? slide.handle : "";
+  const { repostedBy } = slide;
+  const others = repostedBy?.others ?? 0;
+  const by = repostedBy?.name ?? "";
+  // Whether they made the video post themselves, passed on a link to one, or someone the reader follows reposted it.
+  const how = slide.kind !== "video" || !slide.post ? ""
+    : repostedBy ? (others ? plural(others, { one: `Reposted by ${by} and # other`, other: `Reposted by ${by} and # others` }) : t`Reposted by ${by}`)
+      : slide.ownVideo ? t`Posted this video` : wrote ? "" : t`Shared this video`;
   const row = "flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left";
   const content = (
     <>
@@ -86,7 +93,12 @@ function Sharer({ slide, onOpen }: { slide: HeroSlide; onOpen: (event: React.Mou
         </span>
         {wrote
           ? <span className="truncate font-mono text-[11px] font-medium text-white/75"><span className="uppercase tracking-[0.032em]">{slide.meta}</span>{handle && ` · ${handle}`}</span>
-          : handle && <span className="truncate font-mono text-[11px] font-medium text-white/75">{handle}</span>}
+          : (how || handle) && (
+            <span className="flex min-w-0 items-center gap-1 font-mono text-[11px] font-medium text-white/75">
+              {repostedBy && <Icon name="repeat" size={12} className="flex-none" />}
+              <span className="truncate">{[how, repostedBy ? "" : handle].filter(Boolean).join(" · ")}</span>
+            </span>
+          )}
       </span>
     </>
   );
@@ -292,6 +304,11 @@ export default function HeroCarousel({
                       <span className="inline-flex flex-none items-center gap-[5px] rounded-[6px] bg-white/[.94] px-[9px] py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] text-[#14120f]">
                         <Icon name={kind.icon} size={12} />
                         {kind.label}
+                      </span>
+                    )}
+                    {h.captioned && (
+                      <span role="img" aria-label={t`Has captions`} title={t`Has captions`} className="flex-none rounded-[6px] border border-white/60 px-[6px] py-[3px] font-mono text-[11px] font-semibold tracking-[0.059em] text-white">
+                        CC
                       </span>
                     )}
                     {h.badge && (

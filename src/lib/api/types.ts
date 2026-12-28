@@ -303,6 +303,12 @@ export type HeroSlide = {
   link?: LinkCard;
   /** An episode's sound file. */
   audio?: string;
+  /** A video its poster put in the post, rather than a link to one elsewhere. */
+  ownVideo?: boolean;
+  /** Someone the reader follows who reposted the post, and how many more of them did. */
+  repostedBy?: { name: string; others: number };
+  /** The video is known to have captions. */
+  captioned?: boolean;
 };
 
 export type StoryKind = 'text' | 'image' | 'gif' | 'video'

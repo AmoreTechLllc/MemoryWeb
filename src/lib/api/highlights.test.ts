@@ -77,3 +77,13 @@ test("an article keeps who made it apart from who shares it", () => {
   expect(wrotePage({ linkCard: his.link, author: his.post!.author }, his.post!.author.id)).toBe(true);
   expect(toHeroSlide(entry({ kind: "link" }), post())!.link).toMatchObject({ authors: undefined, authorName: undefined });
 });
+
+test("a video says whose it is, who reposted it, what it is about and that it has captions", () => {
+  const video = { kind: "video", url: null, title: null, site: null, show: null, audio: null, durationSeconds: null, people: 1 };
+  const people = [{ id: "a", name: "Ada", avatar: null }, { id: "b", name: "Bo", avatar: null }];
+  expect(toHeroSlide(entry({ ...video, topic: "tides", captions: ["en"], repostedBy: people }), post())).toMatchObject({ ownVideo: true, captioned: true, why: "#tides", repostedBy: { name: "Ada", others: 1 } });
+  const linked = toHeroSlide(entry({ kind: "video", site: "youtube.com", show: null, captions: null, repostedBy: [] }), post())!;
+  expect([linked.ownVideo, linked.captioned, linked.repostedBy, linked.why]).toEqual([undefined, undefined, undefined, "youtube.com · 30 min"]);
+  // Older servers say nothing of it.
+  expect(toHeroSlide(entry(video), post())).toMatchObject({ ownVideo: true, why: undefined });
+});
