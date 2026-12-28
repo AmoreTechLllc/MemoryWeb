@@ -15,7 +15,7 @@ import { useStoryControls } from './useStoryControls'
 const FRAME_MS = 5000
 
 /** A posted story's video. It starts with sound; a browser that only lets a silent one start gets that. */
-function StoryVideo({ src, label, paused, onReady, onFailed }: { src: string; label: string; paused: boolean; onReady: () => void; onFailed: () => void }) {
+function StoryVideo({ src, label, paused, onReady, onWaiting, onFailed }: { src: string; label: string; paused: boolean; onReady: () => void; onWaiting: () => void; onFailed: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
   useEffect(() => {
@@ -32,7 +32,7 @@ function StoryVideo({ src, label, paused, onReady, onFailed }: { src: string; la
   }, [paused, src]);
   return (
     <>
-      <video ref={video} src={src} muted={muted} playsInline autoPlay preload="auto" aria-label={label} onPlaying={onReady} onError={onFailed} className="absolute inset-0 h-full w-full object-contain" />
+      <video ref={video} src={src} muted={muted} playsInline autoPlay preload="auto" aria-label={label} onPlaying={onReady} onWaiting={onWaiting} onError={onFailed} className="absolute inset-0 h-full w-full object-contain" />
       <button
         type="button"
         onClick={() => {
@@ -77,8 +77,8 @@ type StoryViewerProps = {
 export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen, onClose, onDeleted }: StoryViewerProps & { startFrame?: number }) {
   const [m, setM] = useState(startIndex)
   const [f, setF] = useState(startFrame)
-  // By story, so that going back to one doesn't ask or load again.
-  const [loaded, setLoaded] = useState<Record<string, "ready" | "failed">>({})
+  // By story, so that going back to one doesn't ask or load again. A video that stops to load waits, and its bar too.
+  const [loaded, setLoaded] = useState<Record<string, "ready" | "waiting" | "failed">>({})
   const [revealed, setRevealed] = useState<string | null>(null)
   const [asking, setAsking] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -122,12 +122,12 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
   const { progress, paused, touch } = useStoryControls({
     frame: `${m}:${f}`,
     frameMs: story && frame.video ? story.seconds * 1000 : FRAME_MS,
-    waiting: asking || covered || !state,
+    waiting: asking || covered || !state || state === "waiting",
     onNext: goNext,
     onPrev: goPrev,
     onClose: asking ? () => setAsking(false) : close,
   })
-  const settle = (one: NonNullable<StoryFrame["story"]>, how: "ready" | "failed") => setLoaded((now) => (now[one.id] === how ? now : { ...now, [one.id]: how }))
+  const settle = (one: NonNullable<StoryFrame["story"]>, how: "ready" | "waiting" | "failed") => setLoaded((now) => (now[one.id] === how ? now : { ...now, [one.id]: how }))
   const leaveFor = (open: () => void) => {
     onSeen(mate.id)
     onClose()
@@ -161,7 +161,7 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
         {story ? (
           <div className="absolute inset-0 bg-black">
             {!covered && (frame.video
-              ? <StoryVideo key={story.id} src={frame.video} label={story.alt} paused={paused || asking} onReady={() => settle(story, "ready")} onFailed={() => settle(story, "failed")} />
+              ? <StoryVideo key={story.id} src={frame.video} label={story.alt} paused={paused || asking} onReady={() => settle(story, "ready")} onWaiting={() => settle(story, "waiting")} onFailed={() => settle(story, "failed")} />
               : <img key={story.id} src={frame.image} alt={story.alt} onLoad={() => settle(story, "ready")} onError={() => settle(story, "failed")} className="absolute inset-0 h-full w-full object-contain" />)}
           </div>
         ) : frame.image ? (

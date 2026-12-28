@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchAlertSettings, fetchStories, markStorySeen, saveAlertSettings } from "../../lib/api/alerts";
 import { ACTIVITY_CHANGED_EVENT } from "../../lib/api/activity";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
-import { notificationFilterOf } from "../../lib/keywordFilters";
+import { matchedKeywordFilter, notificationFilterOf } from "../../lib/keywordFilters";
 import { fetchPostedStories, markStoriesSeen, mergeStories, STORIES_CHANGED_EVENT, useStoryPeople } from "../../lib/api/stories";
 import type { Mate, StoryFrame } from "../../lib/api/types";
 
@@ -86,15 +86,15 @@ export function useLiveStories(accountId: number | null, storiesOn: boolean) {
     if (mate.author && lastStory) void markStoriesSeen(mate.author, lastStory).catch(() => undefined);
   }, [setMates]);
 
-  // Bell posts follow the filters for Notifications, on the device (Memory only knows shared ones): a hide filter
+  // Stories follow the filters for Home, bell posts those for Notifications, on the device (Memory only knows shared ones): a hide filter
   // leaves the post out, and a person with none left; any other puts its words behind the filter's name.
   useKeywordFiltersVersion();
   const shown = mates?.map((mate) => ({
     ...mate,
     frames: mate.frames.flatMap((frame) => {
-      const filter = notificationFilterOf(frame.story ? `${frame.text}\n${frame.story.alt}` : frame.text);
       // The words are on the picture itself, so a filtered story leaves nothing to show.
-      if (frame.story) return filter ? [] : [frame];
+      if (frame.story) return matchedKeywordFilter({ text: `${frame.text}\n${frame.story.alt}` }, "Home feed") ? [] : [frame];
+      const filter = notificationFilterOf(frame.text);
       return !filter ? [{ ...frame, text: frame.shown ?? frame.text }] : filter.hide ? [] : [{ ...frame, replyTo: undefined, text: t`Filtered: ${filter.title}` }];
     }),
   })).filter((mate) => mate.frames.length > 0) ?? null;

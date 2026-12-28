@@ -95,6 +95,22 @@ describe("a profile's picture", () => {
     expect(button("Ada's story").style.boxShadow).toContain("--rule");
   });
 
+  it("waits while a video loads, so nobody misses the end of it", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue();
+    api.answer = (path) => (path.startsWith("stories/account") ? { data: { uri: ada.who.uri, unseen: true, items: [{ ...story, type: "video", seconds: 0.3 }] } } : {});
+    await show(<ProfilePicture {...ada} />);
+    await press("Ada's story");
+    const during = (event: string) => act(async () => {
+      document.querySelector("video")!.dispatchEvent(new Event(event));
+      await new Promise((done) => setTimeout(done, 500));
+    });
+    await during("waiting");
+    expect(document.querySelector("video")).not.toBeNull();
+    await during("playing");
+    expect(document.querySelector("video")).toBeNull();
+  });
+
   it("is only a picture without stories, and asks for nothing about someone blocked", async () => {
     api.answer = () => ({ data: { uri: null, unseen: false, items: [] } });
     await show(<><ProfilePicture {...ada} /><ProfilePicture {...ada} who={null} /></>);
