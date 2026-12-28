@@ -2540,6 +2540,7 @@ msgstr "フィードのタイルに、トレンドのタグと最近の投稿が
 
 #: src/components/Drawer.tsx
 #: src/components/TabBar.tsx
+#: src/features/more/MorePages.tsx
 #: src/lib/i18n/named.ts
 msgid "Feeds"
 msgstr "フィード"
@@ -2559,6 +2560,10 @@ msgstr "フォローしたフィードはここ、ホーム、このアカウン
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds you follow will appear here."
 msgstr "フォローしたフィードがここに表示されます。"
+
+#: src/features/more/MorePages.tsx
+msgid "Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty."
+msgstr "開いたフィードがあなた向けの投稿を選べるようになり、フィードの運営者はあなたのアカウントがいつ開いたかを確認できます。オフにすると、読む人ごとに投稿を選ぶフィードは空のままになります。"
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3222,10 +3227,6 @@ msgstr "画面の書体"
 msgid "Invite code"
 msgstr "招待コード"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "It also takes “More like this” and “Less like this” from readers it knows."
-msgstr "認識している読者からの「こういう投稿を増やす」「こういう投稿を減らす」も受け付けます。"
-
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
 msgstr "アカウントを保管し、ルールを決めるサーバーです。どのサーバーの人でもフォローでき、後から引っ越すこともできます。"
@@ -3237,10 +3238,6 @@ msgstr "削除されたか、フィルターで非表示になっている可能
 #: src/features/messages/BlueskyGroup.tsx
 msgid "It starts with only people you follow, and you approve each one. You can change both after."
 msgstr "最初はフォロー中の人だけが対象で、一人ずつ承認します。どちらも後から変更できます。"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Its operator"
-msgstr "運営者"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Join"
@@ -3429,6 +3426,10 @@ msgstr "レジャー・旅行"
 msgid "Less like this"
 msgstr "こういう投稿を減らす"
 
+#: src/features/more/MorePages.tsx
+msgid "Let feeds know it’s you"
+msgstr "フィードに自分だと知らせる"
+
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
 msgid "Let others get alerts about me"
@@ -3437,10 +3438,6 @@ msgstr "ほかの人が自分のアラートを受け取れるようにする"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Let people quote your posts"
 msgstr "投稿の引用を許可"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Let this feed know it’s me"
-msgstr "このフィードに自分だと知らせる"
 
 #: src/lib/api/explore.ts
 msgid "Life"
@@ -4815,6 +4812,7 @@ msgstr "{0}さんの投稿を開く"
 msgid "Open profile"
 msgstr "プロフィールを開く"
 
+#: src/features/feeds/FeedPage.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Open Settings"
 msgstr "「設定」を開く"
@@ -6628,10 +6626,6 @@ msgstr "投稿は残りますが、あなたには表示されません。相手
 msgid "Stop"
 msgstr "停止"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "Stop sharing who I am"
-msgstr "自分の情報の共有をやめる"
-
 #: src/features/more/MorePages.tsx
 msgid "Stories"
 msgstr "ストーリー"
@@ -6774,10 +6768,6 @@ msgstr "テクノロジー"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Tell by itself"
 msgstr "自動検出"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu."
-msgstr "投稿の⋯メニューの「こういう投稿を増やす」「こういう投稿を減らす」で好みを伝えられます。"
 
 #: src/lib/i18n/named.ts
 msgid "Text and tags"
@@ -7219,11 +7209,6 @@ msgstr "読み込めませんでした。しばらくしてからもう一度お
 msgid "This episode can’t be played here. Open its page instead."
 msgstr "このエピソードはここでは再生できません。配信ページを開いてください。"
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed can pick posts for you if it knows who you are. {0} would then see when your account opens it. Until you allow that, Paper reads it without naming you."
-msgstr "このフィードは、あなたが誰か分かれば投稿を選んで表示できます。その場合、アカウントで開いたことが{0}に伝わります。許可するまで、Paperはあなたを明かさずに読み込みます。"
-
 #: src/lib/api/savedFeeds.ts
 msgid "This feed can't be pinned."
 msgstr "このフィードはピン留めできません。"
@@ -7244,18 +7229,13 @@ msgstr "このフィードは利用できません"
 msgid "This feed isn't connected yet."
 msgstr "このフィードはまだ接続されていません。"
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed knows it’s you, so it can pick posts for you. {0} sees when your account opens it."
-msgstr "このフィードはあなたを認識しているため、投稿を選んで表示できます。アカウントで開いたことは{0}に伝わります。"
-
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed no longer exists."
 msgstr "このフィードはなくなりました。"
 
 #: src/features/feeds/FeedPage.tsx
-msgid "This feed picks posts for each reader, so it shows nothing until it knows who you are."
-msgstr "このフィードは読む人ごとに投稿を選ぶため、あなたが誰か分かるまで何も表示しません。"
+msgid "This feed picks posts for each reader, and you chose not to let feeds know it’s you."
+msgstr "このフィードは読む人ごとに投稿を選びますが、フィードに自分だと知らせない設定になっています。"
 
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed’s server didn’t answer."

@@ -38,7 +38,7 @@ import { useHeroSlides } from "./useHeroSlides";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
 import { useLiveStories } from "./useLiveStories";
 import { Posts as FeedPosts, type FeedPostsHandle } from "../feeds/FeedPage";
-import { usePersonalFeed } from "../../lib/personalFeeds";
+import { useKnownToFeeds } from "../../lib/knownToFeeds";
 import { useFeedsNamed } from "../../lib/useFeedsNamed";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { FeedTakingFeedback } from "../../lib/feedFeedback";
@@ -83,8 +83,8 @@ function LiveFeedStatus({ tabId, comingSoon, state, onRetry }: { tabId: string; 
 const TABS_BEFORE_FEEDS = 2;
 
 /** A feed put on Home: only its posts. What it is and who made it are on its own page, in Feeds. */
-function PinnedFeed({ feed, accountId, ref }: { feed: CustomFeed; accountId: number; ref: Ref<FeedPostsHandle> }) {
-  const [known] = usePersonalFeed(accountId, feed.uri);
+function PinnedFeed({ feed, ref }: { feed: CustomFeed; ref: Ref<FeedPostsHandle> }) {
+  const known = useKnownToFeeds();
   return <div className="pt-3.5"><FeedTakingFeedback value={known && feed.takesFeedback ? feed.uri : null}><FeedPosts key={String(known)} uri={feed.uri} personal={known} ref={ref}/></FeedTakingFeedback></div>;
 }
 
@@ -231,7 +231,7 @@ export default function HomePage() {
         </div>
       )}
 
-      {pinnedFeed && accountId !== null ? <PinnedFeed key={`${accountId} ${pinnedFeed.uri}`} feed={pinnedFeed} accountId={accountId} ref={feedPosts}/> : <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-[15px]">
+      {pinnedFeed && accountId !== null ? <PinnedFeed key={`${accountId} ${pinnedFeed.uri}`} feed={pinnedFeed} ref={feedPosts}/> : <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-[15px]">
         <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
           {liveTab ? `${liveTab.label} · ${liveTab.description}` : feedLabel(tab)}
         </span>

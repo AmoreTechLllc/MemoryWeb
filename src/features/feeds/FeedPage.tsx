@@ -19,7 +19,7 @@ import { feedMaker, feedReach } from "../../lib/feedText";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
-import { usePersonalFeed } from "../../lib/personalFeeds";
+import { useKnownToFeeds } from "../../lib/knownToFeeds";
 import { takeOver } from "../../lib/quietInsert";
 import { FILTERED_AS } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
@@ -40,7 +40,7 @@ const drops = (post: Post) => matchedKeywordFilter(post, FILTERED_AS)?.action ==
 export type FeedPostsHandle = { loadMore: () => void; refresh: (done?: () => void) => void };
 
 /** A feed's posts in its own order, on its page and on Home. */
-export function Posts({ uri, personal, onStatus, ref }: { uri: string; personal: boolean; onStatus?: (status: FeedStatus) => void; ref?: Ref<FeedPostsHandle> }) {
+export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; ref?: Ref<FeedPostsHandle> }) {
   const loads = feedLoads.posts(uri, personal);
   const first = useKept(loads);
   // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
@@ -54,8 +54,6 @@ export function Posts({ uri, personal, onStatus, ref }: { uri: string; personal:
     window.addEventListener(KEYWORD_FILTERS_CHANGE, refresh);
     return () => window.removeEventListener(KEYWORD_FILTERS_CHANGE, refresh);
   }, []);
-  const status = first.value?.status;
-  useEffect(() => { if (status) onStatus?.(status); }, [status, onStatus]);
   const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.value.nextCursor });
 
   const loading = useRef(false);
@@ -162,19 +160,8 @@ function StatusNote({ status, personal, onRetry }: { status: FeedStatus; persona
   if (status === "unavailable") return <Note onRetry={onRetry}><Trans>This feed’s server didn’t answer.</Trans></Note>;
   if (status === "sign-in") return personal
     ? <Note onRetry={onRetry}><Trans>This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up.</Trans></Note>
-    : <Note><Trans>This feed picks posts for each reader, so it shows nothing until it knows who you are.</Trans></Note>;
+    : <Note><Trans>This feed picks posts for each reader, and you chose not to let feeds know it’s you.</Trans> <button type="button" onClick={() => go("/settings/")} className="font-semibold text-accent"><Trans>Open Settings</Trans></button></Note>;
   return <Note onRetry={onRetry}><Trans>Nothing in this feed right now.</Trans></Note>;
-}
-
-function KnownReader({ service, takesFeedback, known, onChange }: { service: string | null; takesFeedback: boolean; known: boolean; onChange: (known: boolean) => void }) {
-  return (
-    <div className="mt-4 rounded-[14px] border border-rule bg-chip px-3.5 py-3">
-      <p className="text-[13px] leading-relaxed text-ink2">{known
-        ? <><Trans>This feed knows it’s you, so it can pick posts for you. {service ?? t`Its operator`} sees when your account opens it.</Trans>{takesFeedback && <> <Trans>Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu.</Trans></>}</>
-        : <><Trans>This feed can pick posts for you if it knows who you are. {service ?? t`Its operator`} would then see when your account opens it. Until you allow that, Paper reads it without naming you.</Trans>{takesFeedback && <> <Trans>It also takes “More like this” and “Less like this” from readers it knows.</Trans></>}</>}</p>
-      <button type="button" onClick={() => onChange(!known)} className="mt-2 min-h-[36px] text-[13px] font-semibold text-accent">{known ? t`Stop sharing who I am` : t`Let this feed know it’s me`}</button>
-    </div>
-  );
 }
 
 /** One custom feed: what it is, who made it, following it, and its posts in the feed's own order. */
@@ -185,7 +172,7 @@ export default function FeedPage({ f7route }: { f7route?: Router.Route }) {
     <Screen ownHeader contentClassName="pb-[calc(68px+env(safe-area-inset-bottom))]">
       {!isFeedUri(uri) ? <><Header title={t`Feed`}/><Note><Trans>This isn’t the address of a feed.</Trans></Note></>
         : accountId === null ? <><Header title={t`Feed`}/><Note><Trans>Sign in to open feeds.</Trans></Note></>
-        : <OpenFeed key={`${accountId} ${uri}`} uri={uri} accountId={accountId}/>}
+        : <OpenFeed key={`${accountId} ${uri}`} uri={uri}/>}
     </Screen>
   );
 }
@@ -194,17 +181,14 @@ function Header({ title }: { title: string }) {
   return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/feeds/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span></header>;
 }
 
-function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
+function OpenFeed({ uri }: { uri: string }) {
   const info = useKept(feedLoads.info([uri]));
   const feed = info.value?.[0] ?? null;
   const { followed: feeds, pinned, pending, error, follow, pin } = usePinnedFeeds();
   const followed = feeds.includes(uri);
   const onHome = pinned.includes(uri);
   const saving = pending.includes(uri);
-  const [known, setKnown] = usePersonalFeed(accountId, uri);
-  // The feed's own answer says it too, for one that isn't marked as personal.
-  const [status, setStatus] = useState<FeedStatus | null>(null);
-  const asksWho = known || feed?.personal || feed?.takesFeedback || status === "sign-in" || status === "unavailable";
+  const known = useKnownToFeeds();
   return (
     <>
       <Header title={feed?.name ?? t`Feed`}/>
@@ -229,9 +213,8 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
             </span>
           </button>
         </>}
-        {asksWho && <KnownReader service={feed?.service ?? null} takesFeedback={feed?.takesFeedback ?? false} known={known} onChange={setKnown}/>}
       </section>
-      <FeedTakingFeedback value={known && feed?.takesFeedback ? uri : null}><Posts key={String(known)} uri={uri} personal={known} onStatus={setStatus}/></FeedTakingFeedback>
+      <FeedTakingFeedback value={known && feed?.takesFeedback ? uri : null}><Posts key={String(known)} uri={uri} personal={known}/></FeedTakingFeedback>
     </>
   );
 }

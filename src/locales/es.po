@@ -2540,6 +2540,7 @@ msgstr "Los recuadros de los feeds muestran hashtags en tendencia y publicacione
 
 #: src/components/Drawer.tsx
 #: src/components/TabBar.tsx
+#: src/features/more/MorePages.tsx
 #: src/lib/i18n/named.ts
 msgid "Feeds"
 msgstr "Feeds"
@@ -2559,6 +2560,10 @@ msgstr "Los feeds que sigues aparecen aquí y en Inicio, y en cualquier aplicaci
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds you follow will appear here."
 msgstr "Los feeds que sigas aparecerán aquí."
+
+#: src/features/more/MorePages.tsx
+msgid "Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty."
+msgstr "Los feeds que abres pueden elegir publicaciones para ti, y quien gestiona un feed puede ver cuándo lo abre tu cuenta. Si lo desactivas, los feeds que eligen publicaciones para cada lector quedan vacíos."
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3222,10 +3227,6 @@ msgstr "Tipografía de la interfaz"
 msgid "Invite code"
 msgstr "Código de invitación"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "It also takes “More like this” and “Less like this” from readers it knows."
-msgstr "También acepta «Más como esto» y «Menos como esto» de los lectores que conoce."
-
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
 msgstr "Guarda tu cuenta y pone las normas. Puedes seguir a cualquiera en cualquier servidor y mudarte más adelante."
@@ -3237,10 +3238,6 @@ msgstr "Puede que se haya eliminado o que tus filtros la oculten."
 #: src/features/messages/BlueskyGroup.tsx
 msgid "It starts with only people you follow, and you approve each one. You can change both after."
 msgstr "Al principio solo admite a personas que sigues, y tú apruebas a cada una. Después puedes cambiar ambas cosas."
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Its operator"
-msgstr "Quien lo gestiona"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Join"
@@ -3429,6 +3426,10 @@ msgstr "Ocio y viajes"
 msgid "Less like this"
 msgstr "Menos como esto"
 
+#: src/features/more/MorePages.tsx
+msgid "Let feeds know it’s you"
+msgstr "Permitir que los feeds sepan que eres tú"
+
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
 msgid "Let others get alerts about me"
@@ -3437,10 +3438,6 @@ msgstr "Dejar que otros reciban avisos sobre mí"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Let people quote your posts"
 msgstr "Dejar que citen tus publicaciones"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Let this feed know it’s me"
-msgstr "Decirle a este feed quién soy"
 
 #: src/lib/api/explore.ts
 msgid "Life"
@@ -4815,6 +4812,7 @@ msgstr "Abrir la publicación de {0}"
 msgid "Open profile"
 msgstr "Abrir perfil"
 
+#: src/features/feeds/FeedPage.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Open Settings"
 msgstr "Abrir Ajustes"
@@ -6628,10 +6626,6 @@ msgstr "Siguen ahí, pero nunca delante de ti. No se les avisa."
 msgid "Stop"
 msgstr "Detener"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "Stop sharing who I am"
-msgstr "Dejar de decir quién soy"
-
 #: src/features/more/MorePages.tsx
 msgid "Stories"
 msgstr "Historias"
@@ -6774,10 +6768,6 @@ msgstr "Tecnología"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Tell by itself"
 msgstr "Detectar automáticamente"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu."
-msgstr "Dile lo que te gusta con «Más como esto» y «Menos como esto» en el menú ⋯ de una publicación."
 
 #: src/lib/i18n/named.ts
 msgid "Text and tags"
@@ -7219,11 +7209,6 @@ msgstr "No se cargó. Inténtalo de nuevo en un momento."
 msgid "This episode can’t be played here. Open its page instead."
 msgstr "Este episodio no se puede reproducir aquí. Abre su página."
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed can pick posts for you if it knows who you are. {0} would then see when your account opens it. Until you allow that, Paper reads it without naming you."
-msgstr "Este feed puede elegir publicaciones para ti si sabe quién eres. {0} vería entonces cuándo lo abre tu cuenta. Hasta que lo permitas, Paper lo lee sin decir quién eres."
-
 #: src/lib/api/savedFeeds.ts
 msgid "This feed can't be pinned."
 msgstr "Este feed no se puede fijar."
@@ -7244,18 +7229,13 @@ msgstr "Este feed no está disponible"
 msgid "This feed isn't connected yet."
 msgstr "Este feed aún no está conectado."
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed knows it’s you, so it can pick posts for you. {0} sees when your account opens it."
-msgstr "Este feed sabe quién eres, así que puede elegir publicaciones para ti. {0} ve cuándo lo abre tu cuenta."
-
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed no longer exists."
 msgstr "Este feed ya no existe."
 
 #: src/features/feeds/FeedPage.tsx
-msgid "This feed picks posts for each reader, so it shows nothing until it knows who you are."
-msgstr "Este feed elige publicaciones para cada persona, así que no muestra nada hasta saber quién eres."
+msgid "This feed picks posts for each reader, and you chose not to let feeds know it’s you."
+msgstr "Este feed elige publicaciones para cada lector, y has elegido que los feeds no sepan que eres tú."
 
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed’s server didn’t answer."

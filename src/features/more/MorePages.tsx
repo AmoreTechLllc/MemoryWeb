@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
+import { setKnownToFeeds, useKnownToFeeds } from "../../lib/knownToFeeds";
 import Icon from "../../components/ui/Icon";
 import PageHeader from "../../components/Pageheader";
 import PostCard from "../../components/PostCard";
@@ -462,6 +463,7 @@ export function ListsPage() {
 
 export function SettingsPage() {
   const settingsSignedIn = useSignedInUserId() !== null;
+  const knownToFeeds = useKnownToFeeds();
   const { pick, setPick } = useTheme();
   const { values: enabled, toggle } = useStoredSet("paper-settings-toggles", ["hide-tab-bar", "show-notes", "story-home", "story-feeds", "autoplay-video", "clip-pip", "alerts-opt-in", "alt-nag", "thread-summaries", "reader-mark-read", "reader-images", "approve-followers", "live-event-banners"]);
   const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation" | "chat" | "credit" | "translation">("settings");
@@ -539,9 +541,8 @@ export function SettingsPage() {
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Keep this session usable. */ }
     notifySettingsChanged();
   };
-  const switchRow = (id: string, title: string, hint: string) => {
-    const on = enabled.includes(id);
-    return <div key={id} className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{title}</div><div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2">{hint}</div></div><button type="button" role="switch" aria-checked={on} aria-label={title} onClick={() => toggle(id)} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${on ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm"/></button></div>;
+  const switchRow = (id: string, title: string, hint: string, on = enabled.includes(id), change = () => toggle(id)) => {
+    return <div key={id} className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{title}</div><div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2">{hint}</div></div><button type="button" role="switch" aria-checked={on} aria-label={title} onClick={change} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${on ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm"/></button></div>;
   };
   const segmentedRow = (title: string, hint: string, options: { id: string; label: string }[], selected: string, onSelect: (value: string) => void, disabled = false) => <div className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{title}</div>{hint && <div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2">{hint}</div>}</div><div role="radiogroup" aria-label={title} className={`flex shrink-0 rounded-[10px] bg-chip p-[3px] ${disabled ? "opacity-40" : ""}`}>{options.map((option) => <button key={option.id} type="button" role="radio" aria-checked={selected === option.id} disabled={disabled} onClick={() => onSelect(option.id)} className={`rounded-lg px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.036em] ${selected === option.id ? "bg-surface text-ink shadow-sm" : "text-ink2"}`}>{option.label}</button>)}</div></div>;
   const section = (title: string, rows: ReactNode[]) => <section key={title} className="mt-[18px]"><h2 className="px-5 pb-[9px] font-mono text-[11px] uppercase tracking-[0.054em] text-ink2">{title}</h2><div className="border-y border-rule bg-surface">{rows}</div></section>;
@@ -586,6 +587,7 @@ export function SettingsPage() {
       {settingsSignedIn && section(t`Chat`, [openRow(t`Chat encryption`, t`Encrypted messages on this device, your recovery passkey and recovery phrase`, () => setPage("chat"))])}
       {section(t`Stories`, [switchRow("story-home", t`Story previews on Home`, t`A row of the five people you read most, with a ring when they post`), switchRow("story-feeds", t`Feed previews`, t`Feed tiles cycle through trending tags and recent posts. Tap a tile to preview the feed.`)])}
       {section(t`Posts`, [switchRow("autoplay-video", t`Autoplay video`, t`Plays muted inline as you scroll. Off shows a play button and waits for you.`), switchRow("clip-pip", t`Keep videos playing`, t`Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere.`)])}
+      {settingsSignedIn && section(t`Feeds`, [switchRow("known-to-feeds", t`Let feeds know it’s you`, t`Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty.`, knownToFeeds, () => setKnownToFeeds(!knownToFeeds))])}
       {section(t`Requests`, [switchRow("approve-followers", t`Approve new followers`, t`Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open.`)])}
       {section(t`Notifications`, [<NotificationRows key="notification-rows" />])}
       {settingsSignedIn ? <AlertsSettings key="alerts-settings" /> : <>
