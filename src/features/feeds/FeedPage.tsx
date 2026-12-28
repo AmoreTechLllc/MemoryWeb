@@ -36,6 +36,8 @@ const EMPTY_PAGES = 4;
 
 const drops = (post: Post) => matchedKeywordFilter(post, FILTERED_AS)?.action === "drop";
 
+type Grown = { posts: Post[]; cursor: string | null };
+
 /** What the page around a feed's posts can ask of them: scrolling to its end, or pulling it down. */
 export type FeedPostsHandle = { loadMore: () => void; refresh: (done?: () => void) => void };
 
@@ -44,7 +46,7 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
   const loads = feedLoads.posts(uri, personal);
   const first = useKept(loads);
   // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
-  const [grown, setGrown] = useState<{ posts: Post[]; cursor: string | null } | null>(null);
+  const [grown, setGrown] = useState<Grown | null>(null);
   const [more, setMore] = useState<"idle" | "busy" | "failed">("idle");
   const [looks, setLooks] = useState(0);
   const [arriving, setArriving] = useState<number | null>(null);
@@ -61,8 +63,11 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
     if (!page?.cursor || loading.current) return;
     loading.current = true;
     setMore("busy");
+    const from = page.cursor;
+    // The list may be read anew meanwhile: what follows the old one then says nothing about it.
+    const unlessNew = (now: Grown | null, next: Grown) => ((now ?? page).cursor === from ? next : now);
     try {
-      let cursor: string | null = page.cursor;
+      let cursor: string | null = from;
       const found: Post[] = [];
       for (let pages = 0; pages < EMPTY_PAGES && cursor && !found.some((post) => !drops(post)); pages++) {
         const next = await fetchFeedPosts(uri, personal, cursor);
@@ -73,22 +78,28 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
       setGrown((now) => {
         const posts = now?.posts ?? page.posts;
         const known = new Set(posts.map((post) => post.id));
-        return { posts: [...posts, ...found.filter((post) => !known.has(post.id))], cursor };
+        return unlessNew(now, { posts: [...posts, ...found.filter((post) => !known.has(post.id))], cursor });
       });
       setMore("idle");
     } catch (error) {
       // The place in the feed is no longer known: the list ends here until the feed is opened again.
-      if (error instanceof MemoryApiRequestError && error.status === 400) setGrown((now) => ({ posts: now?.posts ?? page.posts, cursor: null }));
+      if (error instanceof MemoryApiRequestError && error.status === 400) setGrown((now) => unlessNew(now, { posts: now?.posts ?? page.posts, cursor: null }));
       setMore("failed");
     } finally {
       loading.current = false;
     }
   };
 
+  /** Starts over: what an earlier refresh found, such as nothing, would hide the new answer. */
+  const retry = () => {
+    setGrown(null);
+    first.retry();
+  };
+
   const [stale, setStale] = useState(false);
   const refresh = async (done?: () => void) => {
     if (!first.value) {
-      first.retry();
+      retry();
       done?.();
       return;
     }
@@ -147,11 +158,11 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
       {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : more === "failed" ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </>
   );
-  if (first.error) return <Note onRetry={first.retry}>{first.error}</Note>;
+  if (first.error) return <Note onRetry={retry}>{first.error}</Note>;
   if (!first.value) return <Note><Trans>Opening the feed…</Trans></Note>;
   if (onTheirWay > 0 && looks < LOOKS_AGAIN) return <Note><Trans>Bringing in this feed’s posts…</Trans></Note>;
   if (page?.cursor) return <div className="py-6 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : t`Look further back`}</button></div>;
-  return <StatusNote status={first.value.status} personal={personal} onRetry={first.retry}/>;
+  return <StatusNote status={first.value.status} personal={personal} onRetry={retry}/>;
 }
 
 /** Why a feed shows nothing. */
