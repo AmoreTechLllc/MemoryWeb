@@ -47,6 +47,8 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
   const first = useKept(loads);
   // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
   const [grown, setGrown] = useState<Grown | null>(null);
+  /** What the feed's server said last, once it was asked again: why an empty feed is empty. */
+  const [latest, setLatest] = useState<FeedStatus | null>(null);
   const [more, setMore] = useState<"idle" | "busy" | "failed">("idle");
   const [looks, setLooks] = useState(0);
   const [arriving, setArriving] = useState<number | null>(null);
@@ -90,13 +92,15 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
     }
   };
 
+  const [stale, setStale] = useState(false);
   /** Starts over: what an earlier refresh found, such as nothing, would hide the new answer. */
   const retry = () => {
     setGrown(null);
+    setLatest(null);
+    setStale(false);
     first.retry();
   };
 
-  const [stale, setStale] = useState(false);
   const refresh = async (done?: () => void) => {
     if (!first.value) {
       retry();
@@ -108,6 +112,7 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
       // A server that doesn't answer takes nothing off the page.
       const failed = newest.status !== "ok" && Boolean(page?.posts.length);
       setStale(failed);
+      setLatest(newest.status);
       if (!failed) {
         setGrown({ posts: newest.posts, cursor: newest.nextCursor });
         setArriving(newest.arriving);
@@ -138,6 +143,7 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
       if (cursor) return fetchFeedPosts(uri, personal, cursor);
       const newest = await loadKept(loads.key, loads.load);
       setLooks((count) => count + 1);
+      setLatest(newest.status);
       setArriving(newest.arriving);
       return newest;
     },
@@ -162,7 +168,8 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
   if (!first.value) return <Note><Trans>Opening the feed…</Trans></Note>;
   if (onTheirWay > 0 && looks < LOOKS_AGAIN) return <Note><Trans>Bringing in this feed’s posts…</Trans></Note>;
   if (page?.cursor) return <div className="py-6 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : t`Look further back`}</button></div>;
-  return <StatusNote status={first.value.status} personal={personal} onRetry={retry}/>;
+  if (stale) return <Note onRetry={() => void refresh()}><Trans>Newer posts didn’t load.</Trans></Note>;
+  return <StatusNote status={latest ?? first.value.status} personal={personal} onRetry={retry}/>;
 }
 
 /** Why a feed shows nothing. */
