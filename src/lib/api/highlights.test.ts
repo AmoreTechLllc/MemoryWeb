@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { showableSlides } from "../../features/feed/useHeroSlides";
 import { toPost } from "./feed";
+import { wrotePage } from "./pageAuthors";
 import { lengthOf, titleOf, toHeroSlide } from "./highlights";
 
 const filters = vi.hoisted(() => ({ list: [] as unknown[] }));
@@ -65,4 +66,14 @@ test("an episode from a podcast platform is shown with its show, without a post"
   filters.list = [{ word: "the show", action: "drop", contexts: ["Home feed"], group: "", paused: false }];
   expect(showableSlides([slide])).toEqual([]);
   filters.list = [];
+});
+
+test("an article keeps who made it apart from who shares it", () => {
+  const author = { id: "did:plc:b", ids: ["did:plc:b", "https://b.example/users/bob"], name: "Bob", handle: "@bob.example", avatarUrl: "https://b.example/bob.jpg" };
+  const slide = toHeroSlide(entry({ kind: "link", article: true, authors: [author], authorName: "Bob B." }), post())!;
+  expect(slide).toMatchObject({ who: "a.example", link: { authorName: "Bob B.", authors: [{ id: "did:plc:b", name: "Bob", avatar: "https://b.example/bob.jpg" }] } });
+  expect(wrotePage({ linkCard: slide.link, author: slide.post!.author }, slide.post!.author.id)).toBe(false);
+  const his = toHeroSlide(entry({ kind: "link", article: true, authors: [{ ...author, ids: ["did:plc:a"] }] }), post())!;
+  expect(wrotePage({ linkCard: his.link, author: his.post!.author }, his.post!.author.id)).toBe(true);
+  expect(toHeroSlide(entry({ kind: "link" }), post())!.link).toMatchObject({ authors: undefined, authorName: undefined });
 });

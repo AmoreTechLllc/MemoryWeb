@@ -1,13 +1,18 @@
 import { t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
+import { AuthorTag } from "../../components/LinkAuthors";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
 import Icon from "../../components/ui/Icon";
 import Avatar from "../../components/ui/Avatar";
-import type { HeroKind, HeroSlide, LinkCard } from "../../lib/api/types";
+import type { HeroKind, HeroSlide, LinkCard, PageAuthor } from "../../lib/api/types";
+import { personPath } from "../../lib/api/accounts";
+import { isPageAuthor, wrotePage } from "../../lib/api/pageAuthors";
+import { go } from "../../lib/nav";
+import { lookData } from "../../lib/quickLook";
 import { designAvatar } from "../../lib/designAssets";
 import { useActivityBadge } from "../../lib/api/activity";
 import { useSettingEnabled } from "../../lib/settings";
-import { hasBars, pictureFit, titleLines, wholeShape } from "./slidePicture";
+import { BYLINE, hasBars, pictureFit, titleLines, wholeShape } from "./slidePicture";
 import { mediaOf, useSlideMedia } from "./useSlideMedia";
 
 type GlassButtonProps = {
@@ -63,6 +68,8 @@ function SlideImage({ src, className, style, onSize, onFail }: { src: string; cl
 
 /** Who posted it, which opens the post. An episode without one has its show here, and a tap opens its page as elsewhere on the slide. */
 function Sharer({ slide, onOpen }: { slide: HeroSlide; onOpen: (event: React.MouseEvent) => void }) {
+  const wrote = slide.post !== undefined && wrotePage({ linkCard: slide.link, author: slide.post.author }, slide.post.author.id);
+  const handle = slide.handle && slide.handle !== slide.who ? slide.handle : "";
   const row = "flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left";
   const content = (
     <>
@@ -72,12 +79,14 @@ function Sharer({ slide, onOpen }: { slide: HeroSlide; onOpen: (event: React.Mou
         size={28}
         className="border-[1.5px] border-white/[.85]"
       />
-      <span className="flex min-w-0 flex-col gap-px [text-shadow:0_1px_10px_rgba(0,0,0,.6)]">
+      <span className="flex min-w-0 flex-1 flex-col gap-px [text-shadow:0_1px_10px_rgba(0,0,0,.6)]">
         <span className="flex min-w-0 items-baseline gap-2">
           <span className="truncate text-xs font-semibold text-white/95">{slide.who}</span>
-          <span className="flex-none font-mono text-[11px] uppercase tracking-[0.032em] text-white/75">{slide.meta}</span>
+          {wrote ? <AuthorTag /> : <span className="max-w-[62%] flex-none truncate font-mono text-[11px] uppercase tracking-[0.032em] text-white/75">{slide.meta}</span>}
         </span>
-        {slide.handle && slide.handle !== slide.who && <span className="truncate font-mono text-[11px] font-medium text-white/75">{slide.handle}</span>}
+        {wrote
+          ? <span className="truncate font-mono text-[11px] font-medium text-white/75"><span className="uppercase tracking-[0.032em]">{slide.meta}</span>{handle && ` · ${handle}`}</span>
+          : handle && <span className="truncate font-mono text-[11px] font-medium text-white/75">{handle}</span>}
       </span>
     </>
   );
@@ -85,6 +94,20 @@ function Sharer({ slide, onOpen }: { slide: HeroSlide; onOpen: (event: React.Mou
   return (
     <button type="button" aria-label={t`Open the post by ${slide.who}`} onClick={onOpen} className={`pointer-events-auto ${row}`}>
       {content}
+    </button>
+  );
+}
+
+/** Who made the page, when someone else shares it: the first of its confirmed authors, whose profile it opens. The reader names them all. */
+function Byline({ authors, onOpen }: { authors: PageAuthor[]; onOpen: (event: React.MouseEvent, author: PageAuthor) => void }) {
+  const author = authors[0];
+  return (
+    <button type="button" aria-label={t`Open ${author.name}'s profile`} onClick={(event) => onOpen(event, author)} data-look={lookData({ kind: "person", id: author.id })}
+      className="pointer-events-auto relative flex min-w-0 max-w-full items-center gap-2 self-start text-left before:absolute before:-inset-x-2 before:-inset-y-[9px]">
+      <Avatar name={author.name} src={author.avatar} size={22} className="flex-none border border-white/[.85]" />
+      <span className="min-w-0 truncate text-[13px] font-semibold text-white [text-shadow:0_1px_10px_rgba(0,0,0,.6)]">{author.name}</span>
+      <AuthorTag />
+      {authors.length > 1 && <span className="flex-none font-mono text-[11px] text-white/80">+{authors.length - 1}</span>}
     </button>
   );
 }
@@ -201,7 +224,9 @@ export default function HeroCarousel({
           const above = artwork || symbol !== undefined || h.kind === "video";
           // On a phone on its side the picture stands beside the words.
           const beside = (artwork || symbol !== undefined) && frame !== null && frame.width > 600 && frame.height < 420;
-          const lines = beside ? 3 : above && frame ? titleLines(frame.height - frame.header) : 4;
+          // Whoever only shares a page is never named as its author. Its author sharing it has the tag in their own row.
+          const byline = h.link?.authors && !isPageAuthor(h.link.authors, h.post?.author.id) ? h.link.authors : null;
+          const lines = beside ? (byline ? 2 : 3) : above && frame ? titleLines(frame.height - frame.header - (byline ? BYLINE : 0)) : byline ? 3 : 4;
           const across = "absolute -inset-x-[30px] w-[calc(100%+60px)] max-w-none";
           const motion = {
             transform: `translateX(${peek * 0.5}px) scale(${1 + Math.abs(peek) / 900})`,
@@ -284,6 +309,7 @@ export default function HeroCarousel({
                 <h2 style={{ WebkitLineClamp: lines }} className="line-clamp-4 font-serif text-[26px] font-semibold leading-[1.17] tracking-[-0.022em] text-white [overflow-wrap:anywhere] [text-shadow:0_1px_16px_rgba(0,0,0,.5)] [text-wrap:pretty]">
                   {h.title}
                 </h2>
+                {byline && <Byline authors={byline} onOpen={(event, author) => { if (event.detail === 0 || moved.current < 7) go(personPath(author.id)); }} />}
                 <div className="flex items-center gap-3">
                   <Sharer slide={h} onOpen={(event) => { if (event.detail === 0 || moved.current < 7) onOpen(h); }} />
                   {h.audio && (

@@ -37,5 +37,8 @@ const TITLE_LINE = 30.5;
 /** Room for a picture shown whole, with the gap under it. */
 const PICTURE_ROOM = 126;
 
+/** A line naming the author, with the gap over it. */
+export const BYLINE = 32;
+
 /** How many lines a title gets above which something has to stay in sight, on a slide with `height` left below the header. */
 export const titleLines = (height: number) => Math.min(4, Math.max(2, Math.floor((height - PICTURE_ROOM - AROUND_TITLE) / TITLE_LINE)));
