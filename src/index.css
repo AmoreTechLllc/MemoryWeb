@@ -454,6 +454,13 @@ body {
   }
 }
 
+/* A phone on its side: the whole slide, title and dots included, fits on the screen. */
+@media (min-width: 601px) and (max-height: 600px) {
+  .home-hero {
+    height: min(500px, max(320px, calc(100dvh - 64px)));
+  }
+}
+
 /* iOS installed app: always fill the full screen */
 @media (display-mode: standalone) {
   html,
