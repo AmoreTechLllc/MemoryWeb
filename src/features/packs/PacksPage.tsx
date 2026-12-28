@@ -36,6 +36,8 @@ import { named } from "../../lib/i18n/named";
 import { toast } from "../../lib/toast";
 import PackEditor from "./PackEditor";
 import PackPosts from "./PackPosts";
+import { packPostsKey } from "../../lib/api/feed";
+import { dropKept } from "../../lib/api/kept";
 import PacksWithMe from "./PacksWithMe";
 
 type Tab = "Posts" | "People" | "Feeds";
@@ -398,6 +400,8 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
         pack={editing === "new" ? null : editing}
         onClose={() => setEditing(null)}
         onSaved={(saved) => {
+          // Its people may be others now.
+          if (saved.uri) dropKept(packPostsKey(saved.uri));
           setOwn((now) => [saved, ...(now ?? []).filter(({ uri }) => uri !== saved.uri)]);
           setSaves((count) => count + 1);
           setEditing(null);

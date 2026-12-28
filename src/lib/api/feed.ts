@@ -555,6 +555,9 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
   return { posts, nextCursor, unread: result?.originUnread === true, arriving: result?.arriving === true };
 }
 
+/** What a pack's first posts are kept under (api/kept). */
+export const packPostsKey = (uri: string) => `pack-posts:${uri}`;
+
 /** Posts by the people in a starter pack, newest first, from both networks. */
 export async function fetchPackPosts(pack: string, cursor = "start"): Promise<FeedPage> {
   const askedIn = rememberedGeneration;
