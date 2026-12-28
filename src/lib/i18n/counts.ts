@@ -6,6 +6,7 @@ import { number } from "./format";
 export const peopleCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} person`, other: `${shown} people` });
 export const postCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} post`, other: `${shown} posts` });
 export const replyCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} reply`, other: `${shown} replies` });
+export const commentCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} comment`, other: `${shown} comments` });
 export const repostCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} repost`, other: `${shown} reposts` });
 export const likeCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} like`, other: `${shown} likes` });
 export const memberCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} member`, other: `${shown} members` });
