@@ -3,10 +3,11 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Icon from "../../components/ui/Icon";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { fetchTranslationLanguages, readTranslationStatus, removeOwnService, saveOwnService, useTranslationStatus } from "../../lib/api/translation";
+import { fetchTranslationLanguages, readTranslationStatus, removeFromPod, removeOwnService, saveOwnService, useTranslationStatus, type TranslationStatus } from "../../lib/api/translation";
 import { languageName, postLanguages } from "../../lib/i18n/postLanguage";
 import { deviceTranslates } from "../../lib/translation/device";
 import { sameLanguage } from "../../lib/translation/languages";
+import { TRANSLATION_SERVICES, type TranslationServiceId } from "../../lib/translation/ownService";
 import { useTranslationChoice } from "../../lib/translation/settings";
 import { forgetTranslations, waysOf } from "../../lib/translation/translate";
 
@@ -30,7 +31,7 @@ export default function TranslationSettings({ section, signedIn }: { section: (t
   const [offered, setOffered] = useState<{ by: string; tags: string[] } | null>(null);
   const device = deviceTranslates();
   const service = status?.available ? status.service : null;
-  const by = service ? `${service.id}:${status?.own?.url ?? ""}` : null;
+  const by = service ? `${service.id}:${status?.own?.kept === "pod"}:${status?.own?.url ?? ""}` : null;
 
   useEffect(() => {
     if (!signedIn) return;
@@ -86,26 +87,26 @@ export default function TranslationSettings({ section, signedIn }: { section: (t
         })}
       </div> : <div key="only" className={ROW}><Words title={service?.name ?? t`This device`} hint={service ? status?.own ? t`Through your own key` : t`Through your Pod. This browser has no translator of its own.` : t`Nothing you read leaves it. Each language downloads once.`}/></div>,
     ])}
-    {signedIn && status && (status.ownServices.length > 0 || status.own) && <OwnKey section={section}/>}
+    {signedIn && <OwnKey status={status} section={section}/>}
     <div className="h-10"/>
   </>;
 }
 
-const KEY_PAGES: Record<string, string> = {
+const KEY_PAGES: Partial<Record<TranslationServiceId, string>> = {
   deepl: "https://www.deepl.com/your-account/keys",
   proton: "https://developer.proton.me/translate-api/guides/get-started",
 };
 
-function OwnKey({ section }: { section: (title: string, rows: ReactNode[]) => ReactNode }) {
-  const status = useTranslationStatus()!;
-  const [service, setService] = useState(status.ownServices[0]?.id ?? "");
+function OwnKey({ status, section }: { status: TranslationStatus | null; section: (title: string, rows: ReactNode[]) => ReactNode }) {
+  const [service, setService] = useState<TranslationServiceId>("deepl");
   const [key, setKey] = useState("");
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { own, providerService } = status;
+  const own = status?.own?.kept === "pod" ? null : (status?.own ?? null);
+  const onPod = status?.onPod ?? null;
   const libre = service === "libretranslate";
-  const name = status.ownServices.find(({ id }) => id === service)?.name ?? "";
+  const { name } = TRANSLATION_SERVICES[service];
 
   const attempt = async (work: () => Promise<unknown>) => {
     setBusy(true);
@@ -116,26 +117,35 @@ function OwnKey({ section }: { section: (title: string, rows: ReactNode[]) => Re
       setKey("");
       setUrl("");
     } catch (failure) {
-      setError(failure instanceof MemoryApiRequestError && failure.status > 0 ? failure.message : t`That wasn't saved. Try again.`);
+      setError(failure instanceof MemoryApiRequestError && failure.code === "OWN_TRANSLATION_UNREACHABLE" && libre ? t`This device couldn’t reach your server. It has to be on, and allow requests from ${window.location.origin}.` : failure instanceof MemoryApiRequestError && failure.status > 0 ? failure.message : t`That wasn't saved. Try again.`);
     } finally {
       setBusy(false);
     }
   };
   const save = (event: FormEvent) => {
     event.preventDefault();
-    const typed = url.trim();
-    void attempt(() => saveOwnService({ service, ...(key.trim() ? { key: key.trim() } : {}), ...(libre ? { url: /^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}` } : {}) }));
+    void attempt(() => saveOwnService({ service, key, ...(libre ? { url } : {}) }));
   };
+  const place = own && {
+    everywhere: t`Locked on your devices, with a sealed copy on your Pod for your other ones`,
+    device: t`Only on this device. Turn on Chat encryption to have it on your others too.`,
+    later: t`On this device. Your Pod couldn’t be reached, so your other devices get it later.`,
+    asking: t`On this device. Checking your Pod…`,
+    pod: null,
+  }[own.kept];
+  const row = (id: string, title: string, lines: (string | null)[], remove: () => Promise<unknown>) => <div key={id} className="flex items-center gap-3 border-t border-hair py-2.5 pl-5 pr-3 first:border-t-0">
+    <Icon name="lock-key" size={15} className="flex-none text-ink2"/>
+    <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium">{title}</span>{lines.map((line) => line && <span key={line} className="mt-0.75 block break-words text-[11.5px] leading-[1.45] text-ink2">{line}</span>)}</span>
+    <button type="button" aria-label={t`Remove your ${title} key`} disabled={busy} onClick={() => void attempt(remove)} className="grid h-9 w-9 flex-none place-items-center rounded-full text-ink2 disabled:opacity-50"><Icon name="trash" size={16}/></button>
+  </div>;
 
   return <>
     {section(t`Your own translation key`, [
-      own ? <div key="own" className="flex items-center gap-3 border-t border-hair py-2.5 pl-5 pr-3 first:border-t-0">
-        <Icon name="lock-key" size={15} className="flex-none text-ink2"/>
-        <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium">{own.service.name}</span><span className="mt-0.75 block break-words text-[11.5px] leading-[1.45] text-ink2">{!own.readable ? t`Your Pod can’t read this key any more. Remove it and enter it again.` : own.free ? t`In use. This is a key for DeepL’s free plan: DeepL may keep what you translate.` : own.url ?? t`In use, and kept encrypted on your Pod`}</span></span>
-        <button type="button" aria-label={t`Remove your ${own.service.name} key`} disabled={busy} onClick={() => void attempt(removeOwnService)} className="grid h-9 w-9 flex-none place-items-center rounded-full text-ink2 disabled:opacity-50"><Icon name="trash" size={16}/></button>
-      </div> : <form key="add" onSubmit={save} className="flex flex-col gap-2.5 px-5 py-3.5">
+      own && row("own", own.service.name, [own.url, own.free ? t`This is a key for DeepL’s free plan: DeepL may keep what you translate.` : null, place], removeOwnService),
+      onPod && row("pod", onPod.name, [own ? t`An old copy of a key is still on your Pod, where whoever runs it could open it. Remove it.` : t`This key is on your Pod, where whoever runs it could open it. Enter it again below to lock it on your devices instead.`], removeFromPod),
+      !own && <form key="add" onSubmit={save} autoComplete="off" className="flex flex-col gap-2.5 border-t border-hair px-5 py-3.5 first:border-t-0">
         <label className="flex items-center gap-4"><span className="min-w-0 flex-1 text-[14.5px] font-medium"><Trans>Service</Trans></span>
-          <select value={service} onChange={(event) => { setService(event.target.value); setKey(""); setError(null); }} className={SELECT}>{status.ownServices.map((each) => <option key={each.id} value={each.id}>{each.name}</option>)}</select>
+          <select value={service} disabled={busy} onChange={(event) => { setService(event.target.value as TranslationServiceId); setKey(""); setError(null); }} className={SELECT}>{Object.values(TRANSLATION_SERVICES).map((each) => <option key={each.id} value={each.id}>{each.name}</option>)}</select>
         </label>
         {libre && <input value={url} onChange={(event) => setUrl(event.target.value)} aria-label={t`Address of the LibreTranslate server`} placeholder="https://translate.example.com" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={INPUT}/>}
         <input type="password" value={key} onChange={(event) => setKey(event.target.value)} aria-label={t`Key for ${name}`} placeholder={libre ? t`Key, if the server asks for one` : t`Key`} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={INPUT}/>
@@ -144,11 +154,12 @@ function OwnKey({ section }: { section: (title: string, rows: ReactNode[]) => Re
           {KEY_PAGES[service] && <a href={KEY_PAGES[service]} target="_blank" rel="noopener noreferrer" className="text-[12.5px] font-semibold text-accent-ico"><Trans>Get a {name} key</Trans></a>}
         </div>
       </form>,
-    ])}
+    ].filter(Boolean))}
     {error && <p role="alert" className="px-5 pt-2.5 text-[12.5px] text-[#a2571f] dark:text-[#d9a468]">{error}</p>}
     <p className="px-5 pt-3 text-[12px] leading-[1.5] text-ink2">
-      {providerService && !own ? t`Optional: your Pod already translates with ${providerService.name}.` : null}{" "}
-      <Trans>With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back.</Trans>
+      {status?.providerService && !own ? t`Optional: your Pod already translates with ${status.providerService.name}.` : null}{" "}
+      <Trans>With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server.</Trans>{" "}
+      <Trans>Signing out removes the key from this device.</Trans>
     </p>
   </>;
 }

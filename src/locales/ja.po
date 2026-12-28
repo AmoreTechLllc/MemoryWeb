@@ -1252,6 +1252,10 @@ msgstr "代替テキストを常に表示"
 msgid "An invite link was made"
 msgstr "招待リンクが作成されました"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "An old copy of a key is still on your Pod, where whoever runs it could open it. Remove it."
+msgstr "古いキーの控えがまだPodにあり、運営者が開くことができます。削除してください。"
+
 #: src/features/more/NotificationSettings.tsx
 msgid "And when a follow request you sent is accepted"
 msgstr "送ったフォローリクエストが承認されたときも"
@@ -2758,6 +2762,7 @@ msgid "Enter the 6-digit code we sent to {0}."
 msgstr "{0}に送った6桁のコードを入力してください。"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/lib/translation/ownService.ts
 msgid "Enter the https address of your server."
 msgstr "サーバーのhttpsアドレスを入力してください。"
 
@@ -3612,14 +3617,6 @@ msgstr "このニュースに登場"
 msgid "In timeline"
 msgstr "タイムライン内"
 
-#: src/features/more/TranslationSettings.tsx
-msgid "In use, and kept encrypted on your Pod"
-msgstr "使用中。Podに暗号化して保管されています"
-
-#: src/features/more/TranslationSettings.tsx
-msgid "In use. This is a key for DeepL’s free plan: DeepL may keep what you translate."
-msgstr "使用中。DeepLの無料プランのキーです。翻訳した内容をDeepLが保存することがあります。"
-
 #: src/features/more/MorePages.tsx
 msgid "Included in LivePulse"
 msgstr "LivePulseに含める"
@@ -4285,6 +4282,7 @@ msgid "Locked account"
 msgstr "鍵アカウント"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "Locked on your devices, with a sealed copy on your Pod for your other ones"
 msgstr "あなたの端末の中でロックされ、ほかの端末用に封をした控えがPodにあります"
 
@@ -5309,10 +5307,12 @@ msgid "On this device"
 msgstr "このデバイスで翻訳"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "On this device. Checking your Pod…"
 msgstr "この端末にあります。Podを確認しています…"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "On this device. Your Pod couldn’t be reached, so your other devices get it later."
 msgstr "この端末にあります。Podに接続できなかったため、ほかの端末には後で届きます。"
 
@@ -5350,6 +5350,7 @@ msgid "Only approved followers see their posts."
 msgstr "投稿を見られるのは、承認されたフォロワーだけです。"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "Only on this device. Turn on Chat encryption to have it on your others too."
 msgstr "この端末だけにあります。ほかの端末でも使うには、チャットの暗号化をオンにしてください。"
 
@@ -5619,7 +5620,7 @@ msgstr "選択肢{0}"
 msgid "Optional group name"
 msgstr "グループ名（任意）"
 
-#. placeholder {0}: providerService.name
+#. placeholder {0}: status.providerService.name
 #: src/features/more/TranslationSettings.tsx
 msgid "Optional: your Pod already translates with {0}."
 msgstr "任意：Podではすでに{0}で翻訳できます。"
@@ -6556,10 +6557,9 @@ msgstr "{0}の行を削除"
 msgid "Remove voice note"
 msgstr "ボイスメモを削除"
 
-#. placeholder {0}: own.service.name
 #: src/features/more/TranslationSettings.tsx
-msgid "Remove your {0} key"
-msgstr "{0}のキーを削除"
+msgid "Remove your {title} key"
+msgstr "{title}のキーを削除"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Replies"
@@ -7231,6 +7231,7 @@ msgid "Signing in…"
 msgstr "サインイン中…"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "Signing out removes the key from this device."
 msgstr "サインアウトすると、この端末からキーが消えます。"
 
@@ -7754,8 +7755,13 @@ msgid "That didn't work. Try again."
 msgstr "うまくいきませんでした。もう一度お試しください。"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/lib/translation/ownService.ts
 msgid "That doesn’t look like a key. It’s one word, without spaces."
 msgstr "キーではないようです。キーは空白のない一続きの文字列です。"
+
+#: src/lib/translation/ownService.ts
+msgid "That doesn’t look right. Check it and try again."
+msgstr "正しくないようです。確認してもう一度お試しください。"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "That isn't a recovery phrase. Check that all 24 words are there, in order."
@@ -7854,6 +7860,10 @@ msgstr "接続が切れました。「再生」をタップすると続きから
 #: src/features/more/IntelligenceSettings.tsx
 msgid "The credit of this key is used up."
 msgstr "このキーの利用枠を使い切りました。"
+
+#: src/lib/translation/ownService.ts
+msgid "The credit of your translation key is used up."
+msgstr "翻訳キーのクレジットを使い切りました。"
 
 #: src/components/PostMenu.tsx
 msgid "The feed could not be told. Try again."
@@ -8160,6 +8170,10 @@ msgstr "表示できませんでした。"
 msgid "This device"
 msgstr "このデバイス"
 
+#: src/lib/api/translation.ts
+msgid "This device can’t open your translation key any more. Remove it and enter it again."
+msgstr "この端末では翻訳キーを開けなくなりました。削除して、もう一度入力してください。"
+
 #: src/features/stories/NewStoryPage.tsx
 msgid "This device can’t read that photo. Try a JPEG or PNG"
 msgstr "この端末ではその写真を読み込めません。JPEGかPNGをお試しください"
@@ -8178,8 +8192,13 @@ msgstr "この端末からOpenAIに接続できませんでした。接続を確
 
 #. placeholder {0}: window.location.origin
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "This device couldn’t reach your server. It has to be on, and allow requests from {0}."
 msgstr "この端末からサーバーに接続できませんでした。サーバーが動いていて、{0}からのリクエストを許可している必要があります。"
+
+#: src/lib/translation/ownService.ts
+msgid "This device couldn’t reach your translation service."
+msgstr "この端末から翻訳サービスに接続できませんでした。"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
@@ -8280,6 +8299,10 @@ msgstr "これはBlueskyのチャットのため、エンドツーエンドで�
 msgid "This is a Bluesky group chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages."
 msgstr "これはBlueskyのグループチャットのため、エンドツーエンドで暗号化されていません。Blueskyのチャットサービスはメッセージを読むことができ、保存します。"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This is a key for DeepL’s free plan: DeepL may keep what you translate."
+msgstr "これはDeepLの無料プランのキーです。翻訳した内容をDeepLが保存することがあります。"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "This is a message request. They won't know you've seen it until you accept."
 msgstr "これはメッセージリクエストです。承認するまで、見たことは相手に知られません。"
@@ -8287,6 +8310,10 @@ msgstr "これはメッセージリクエストです。承認するまで、見
 #: src/features/composer/ComposePage.tsx
 msgid "This is a sample post, so it can’t be answered"
 msgstr "これはサンプル投稿のため、返信できません"
+
+#: src/lib/translation/ownService.ts
+msgid "This is too long to translate."
+msgstr "長すぎて翻訳できません。"
 
 #: src/features/tags/TagPage.tsx
 msgid "This isn’t a hashtag."
@@ -8303,6 +8330,10 @@ msgstr "これはフィードのアドレスではありません。"
 #: src/features/link/LinkPage.tsx
 msgid "This isn’t the address of a web page."
 msgstr "これはウェブページのアドレスではありません。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "This key is on your Pod, where whoever runs it could open it. Enter it again below to lock it on your devices instead."
+msgstr "このキーはPodにあり、運営者が開くことができます。下でもう一度入力すると、代わりにあなたの端末の中でロックされます。"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "This labeler hasn’t published any labels."
@@ -9127,8 +9158,8 @@ msgid "With a warning, it also goes to Spark only."
 msgstr "警告を付けると、ほかに届くのはSparkだけです。"
 
 #: src/features/more/TranslationSettings.tsx
-msgid "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
-msgstr "ご自身のキーを使うと、翻訳する投稿はそのサービスのご自身のアカウントに送られます。キーは暗号化されてPodに保管され、アプリから読み出すことはできません。"
+msgid "With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "自分のキーを使うと、翻訳する投稿はこの端末からそのサービスへ、あなたのアカウントで送られます。Podの運営者もPaperのサーバーも、キーを開くことはできません。"
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -9524,10 +9555,6 @@ msgstr "写真、ヘッダー、名前、自己紹介がプロフィールにな
 msgid "Your Pod can’t keep a block private yet. Nothing was blocked."
 msgstr "Podはまだ非公開のブロックに対応していません。ブロックは行われませんでした。"
 
-#: src/features/more/TranslationSettings.tsx
-msgid "Your Pod can’t read this key any more. Remove it and enter it again."
-msgstr "Podがこのキーを読み取れなくなりました。削除してもう一度入力してください。"
-
 #: src/lib/api/moderationLists.ts
 msgid "Your Pod could not use that list."
 msgstr "Podがこのリストを使用できませんでした。"
@@ -9771,6 +9798,22 @@ msgstr "{0}件のフォローでタイムラインが始まります。"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next."
 msgstr "トピックのハッシュタグはまだフォローされていません。次に設定を保存するときに再試行します。"
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service can’t translate this language."
+msgstr "お使いの翻訳サービスはこの言語を翻訳できません。"
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service didn’t accept your key."
+msgstr "翻訳サービスがキーを受け付けませんでした。"
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service didn’t answer as expected."
+msgstr "翻訳サービスから予期しない応答がありました。"
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service is busy. Try again in a moment."
+msgstr "翻訳サービスが混み合っています。少し待ってからお試しください。"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "Your video"
