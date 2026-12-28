@@ -81,7 +81,7 @@ const composeReply = (id: string) => go(`/compose/?replyTo=${encodeURIComponent(
 
 /**
  * `onDeleted`: what happens once the person deletes the post; without it, the page goes back.
- * `onPage`: the thread has the screen to itself, so the field to answer stays at its bottom.
+ * `onPage`: the thread has the screen to itself, so the field to answer closes it, after every comment.
  */
 function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), onPage = false, continuation }: { post: Post; moreReplies?: MoreReplies; onDeleted?: () => void; onPage?: boolean; continuation?: string[] | null }) {
   const article = useRef<HTMLElement>(null);
@@ -118,10 +118,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
   const me = readApiSession()?.user;
   const isNew = ({ post: reply }: Reply) => Boolean(reply?.live) && reply!.author.id !== me?.webId && reply!.author.id !== me?.atprotoDid && (Date.parse(reply!.live!.createdAt ?? "") || 0) > newSince;
   const newReplies = rows.filter(({ reply }) => isNew(reply)).length;
-  // The branch the field at the bottom answers in, for as long as it is on the page.
-  const [joined, setJoined] = useState<string | null>(null);
-  const joinedReply = joined === null ? undefined : rows.find(({ reply }) => reply.id === joined)?.reply;
-  const answer = () => composeReply(joinedReply?.id ?? post.id);
+  const answer = () => composeReply(post.id);
   const above = useAnswered(post.live);
   const [mine, setMine] = useState<string | null>(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
@@ -355,7 +352,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
               if (item.kind === "fold") return <BranchFold key={`fold:${item.branch}`} {...item} news={item.answers.filter(isNew).length} onToggle={() => setOpened((now) => ({ ...now, [item.branch]: !item.open }))} />;
               if (item.kind === "join") return (
                 <div key={`join:${item.to}`} className="pb-2.5 pl-[55px] pr-3 pt-1">
-                  <button type="button" onClick={() => (onPage ? setJoined(item.to) : composeReply(item.to))} className={`${PILL} h-[30px] max-w-full gap-1.5 px-[11px] text-[12.5px]`}>
+                  <button type="button" onClick={() => composeReply(item.to)} className={`${PILL} h-[30px] max-w-full gap-1.5 px-[11px] text-[12.5px]`}>
                     <Icon name="chat-teardrop-text" size={13} className="shrink-0" />
                     <span className="truncate"><Trans>Reply in {item.who}’s branch</Trans></span>
                   </button>
@@ -419,16 +416,8 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
         </p>
       </section>
       {onPage && (
-        <div className="sticky bottom-0 z-20 mt-auto border-t border-hair bg-bg">
-          {joinedReply && (
-            <div className="flex items-center gap-2 border-b border-hair py-1 pl-5 pr-2.5 text-[13px] text-ink2">
-              <Icon name="chat-teardrop-text" size={13} className="shrink-0" />
-              <span className="min-w-0 flex-1 truncate"><Trans>In <span className="font-semibold text-ink">{joinedReply.who}</span>’s branch</Trans></span>
-              <button type="button" aria-label={t`Reply to the whole thread instead`} onClick={() => setJoined(null)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full"><Icon name="x" size={13} /></button>
-            </div>
-          )}
-          <div className="px-3.5 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2.5"><CommentField to={joinedReply?.who} onClick={answer} /></div>
-        </div>
+        // In the page's flow, so it never lies over the post or the comments. The page itself leaves room for the home bar.
+        <div className="mt-auto border-t border-hair px-3.5 py-2.5"><CommentField onClick={answer} /></div>
       )}
       {readerOpen && post.linkCard && <LinkReaderSheet link={post.linkCard} onClose={() => setReaderOpen(false)} />}
       {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={post.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
@@ -436,14 +425,14 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
   );
 }
 
-/** Opens the composer to answer: the post, or `to` when a branch was picked. */
-function CommentField({ to, onClick }: { to?: string; onClick: () => void }) {
+/** Opens the composer to answer the post. */
+function CommentField({ onClick }: { onClick: () => void }) {
   const { session, profile } = useCurrentProfile();
   return (
     <div className="flex items-center gap-2.5">
       <Avatar name={session ? currentProfileName(profile, session) : "You"} src={session ? actorImageUrl(profile?.icon) : undefined} size={32} />
       <button type="button" onClick={onClick} className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-chip px-4 text-left text-[15px] text-ink2">
-        <span className="min-w-0 flex-1 truncate">{to ? <Trans>Reply to {to}…</Trans> : <Trans>Write a comment…</Trans>}</span>
+        <span className="min-w-0 flex-1 truncate"><Trans>Write a comment…</Trans></span>
         <Icon name="image" size={19} className="shrink-0" />
       </button>
     </div>
