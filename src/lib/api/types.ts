@@ -98,6 +98,12 @@ export type MediaSlide = { image: PostImage; video?: undefined } | { video: Post
 /** The post another one quotes; `post` is null when it can't be shown to the reader. */
 export type QuotedPostRef = { uri: string; post: Post | null }
 
+/** Why the post a reply answers isn't shown; a block is only ever `unavailable`. `title` names the keyword filter. */
+export type HiddenReason = { reason: 'muted' | 'filter' | 'settings' | 'unavailable'; title?: string }
+
+/** The post a reply answers, or null with the reason when the reader can't be shown it. */
+export type AnsweredPostRef = { uri: string; post: Post | null; hidden?: HiddenReason }
+
 /** A label a labeler (or the author) put on a post or an account, as the Memory API gives it. */
 export type PostLabel = { src: string; val: string; labelerName?: string; name?: string }
 
@@ -245,6 +251,8 @@ export type Post = ContentSafetyFields & {
     parentUri?: string
     /** On a reply: whom it answers, when Memory has that post and may show it. */
     replyTo?: { name: string; id?: string }
+    /** On a reply shown without its thread: the post it answers, one level deep. Not from an older Memory. */
+    answered?: AnsweredPostRef
     /** The words without the names a conversation carries along, when that leaves any out (see wordsOf). */
     shown?: ShownWords
     /** What the feed it was read in wants back with feedback on it. */

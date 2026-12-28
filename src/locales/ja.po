@@ -122,6 +122,11 @@ msgstr "{0} · いいね{1}件"
 msgid "{0} · {1} of 4"
 msgstr "{0} · {1}/4"
 
+#. placeholder {0}: replyCount(answers.length)
+#: src/features/feed/ThreadPage.tsx
+msgid "{0} · {news} new"
+msgstr "{0} · 新着{news}件"
+
 #. placeholder {0}: from?.handle
 #: src/features/messages/MessagesPage.tsx
 msgid "{0} · Bluesky, not encrypted"
@@ -434,6 +439,10 @@ msgid "{n, plural, one {{shown} account} other {{shown} accounts}}"
 msgstr "{n, plural, other {アカウント{shown}件}}"
 
 #: src/lib/i18n/counts.ts
+msgid "{n, plural, one {{shown} comment} other {{shown} comments}}"
+msgstr "{n, plural, other {コメント{shown}件}}"
+
+#: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} feed} other {{shown} feeds}}"
 msgstr "{n, plural, other {フィード{shown}件}}"
 
@@ -512,6 +521,10 @@ msgstr "{name}さんのアラート"
 #: src/features/more/ContentLabelSettings.tsx
 msgid "{name} details"
 msgstr "{name}の詳細"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "{newReplies} new"
+msgstr "新着{newReplies}件"
 
 #: src/features/activity/ActivityPage.tsx
 msgid "{others, plural, one {and # other} other {and # others}}"
@@ -1854,10 +1867,6 @@ msgstr "パネルを閉じる"
 msgid "Close player"
 msgstr "プレーヤーを閉じる"
 
-#: src/features/feed/ThreadPage.tsx
-msgid "Close post"
-msgstr "投稿を閉じる"
-
 #: src/features/composer/ComposePage.tsx
 msgid "Close post settings"
 msgstr "投稿の設定を閉じる"
@@ -1881,6 +1890,10 @@ msgstr "Fakt Proに近い書体"
 #: src/features/more/MorePages.tsx
 msgid "closest to Graphik"
 msgstr "Graphikに近い書体"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Collapse all"
+msgstr "すべて閉じる"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Collapsed"
@@ -1961,6 +1974,14 @@ msgstr "続ける"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue to your Pod"
 msgstr "Podに進む"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Continues the post"
+msgstr "投稿の続き"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Conversation"
+msgstr "会話"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/AuthorCreditSettings.tsx
@@ -2445,6 +2466,10 @@ msgstr "すべての場所"
 #: src/lib/i18n/named.ts
 msgid "Exact wording"
 msgstr "完全一致"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Expand all"
+msgstr "すべて開く"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Expand content warnings by default"
@@ -3025,6 +3050,7 @@ msgid "Hidden by your content settings"
 msgstr "コンテンツ設定により非表示"
 
 #: src/components/KeywordFilterCover.tsx
+#: src/components/PostAbove.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/lib/warningCover.ts
@@ -3078,6 +3104,10 @@ msgstr "投稿をもう一度隠す"
 #: src/components/QuotedPost.tsx
 msgid "Hide quoted post again"
 msgstr "引用投稿をもう一度隠す"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Hide replies"
+msgstr "返信を隠す"
 
 #: src/features/feed/ThreadPage.tsx
 msgid "Hide reply again"
@@ -3166,6 +3196,11 @@ msgstr "読み込みと書き出し"
 #: src/features/more/MorePages.tsx
 msgid "Import OPML…"
 msgstr "OPMLを読み込む…"
+
+#. placeholder {0}: joinedReply.who
+#: src/features/feed/ThreadPage.tsx
+msgid "In <0>{0}</0>’s branch"
+msgstr "<0>{0}</0>さんの枝"
 
 #: src/features/feeds/FeedParts.tsx
 msgid "In this feed"
@@ -4155,6 +4190,7 @@ msgstr "このブラウザーもPodもまだ翻訳できません。下でご自
 msgid "Never"
 msgstr "なし"
 
+#: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "New"
@@ -4239,6 +4275,10 @@ msgstr "チャンネルはまだありません。名前で探すか、チャン
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "No code after a minute? Check your spam folder, or send a new one."
 msgstr "1分待ってもコードが届きませんか？迷惑メールフォルダを確認するか、新しいコードを送ってください。"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "No comments yet."
+msgstr "コメントはまだありません。"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "No conversations yet. Start one with the pencil above."
@@ -4396,10 +4436,6 @@ msgstr "rel=\"me\" の相互リンクはまだありません"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "No related wording selected."
 msgstr "関連表現は選択されていません。"
-
-#: src/features/feed/ThreadPage.tsx
-msgid "No replies yet."
-msgstr "返信はまだありません。"
 
 #: src/features/more/MorePages.tsx
 msgid "No replies, no mentions, no reading each other"
@@ -4711,6 +4747,11 @@ msgstr "このメモは自分にしか見えません。"
 msgid "Only you see this"
 msgstr "自分だけに表示"
 
+#. Original poster: this person wrote the post
+#: src/features/feed/ThreadPage.tsx
+msgid "OP"
+msgstr "投稿者"
+
 #: src/features/more/MorePages.tsx
 msgid "Open"
 msgstr "開く"
@@ -4845,6 +4886,15 @@ msgstr "投稿を開き直してから返信してください"
 #: src/features/feed/HeroCarousel.tsx
 msgid "Open the post by {0}"
 msgstr "{0}さんの投稿を開く"
+
+#. placeholder {0}: post.author.name
+#: src/components/PostAbove.tsx
+msgid "Open the post by {0} that this answers"
+msgstr "返信先の{0}さんの投稿を開く"
+
+#: src/components/PostAbove.tsx
+msgid "Open the post this answers"
+msgstr "返信先の投稿を開く"
 
 #. placeholder {0}: post.author.name
 #: src/components/QuotedPost.tsx
@@ -5560,6 +5610,7 @@ msgstr "クイックルック"
 msgid "Quiet"
 msgstr "控えめ"
 
+#: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
 msgid "Quote"
 msgstr "引用"
@@ -5779,11 +5830,6 @@ msgstr "{0}のキーを削除"
 msgid "Replies"
 msgstr "返信"
 
-#. placeholder {0}: post.replies
-#: src/features/feed/ThreadPage.tsx
-msgid "Replies · {0}"
-msgstr "返信 · {0}"
-
 #: src/features/more/NotificationSettings.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Replies and mentions"
@@ -5804,9 +5850,10 @@ msgstr "返信"
 msgid "Reply and quote defaults"
 msgstr "返信と引用のデフォルト"
 
+#. placeholder {0}: item.who
 #: src/features/feed/ThreadPage.tsx
-msgid "Reply in this thread"
-msgstr "このスレッドに返信"
+msgid "Reply in {0}’s branch"
+msgstr "{0}さんの枝に返信"
 
 #: src/components/ReplyTo.tsx
 msgid "Reply to {name}"
@@ -5815,6 +5862,10 @@ msgstr "{name}への返信"
 #: src/lib/replyContext.ts
 msgid "Reply to {name}: {text}"
 msgstr "{name}への返信: {text}"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Reply to {to}…"
+msgstr "{to}さんに返信…"
 
 #: src/components/ReplyTo.tsx
 msgid "Reply to <0>{name}</0>"
@@ -5828,6 +5879,10 @@ msgstr "ここに表示されていない投稿への返信"
 msgid "Reply to another post"
 msgstr "別の投稿への返信"
 
+#: src/features/feed/ThreadPage.tsx
+msgid "Reply to the whole thread instead"
+msgstr "スレッド全体に返信する"
+
 #: src/features/composer/ComposePage.tsx
 msgid "reply."
 msgstr "返信"
@@ -5836,6 +5891,7 @@ msgstr "返信"
 msgid "Replying to"
 msgstr "返信先:"
 
+#: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
 #: src/features/clips/LiveClips.tsx
 #: src/features/feed/TodayDeck.tsx
@@ -6204,6 +6260,7 @@ msgid "Shift"
 msgstr "Shift"
 
 #: src/components/LinkEmbed.tsx
+#: src/components/PostAbove.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
 msgstr "表示"
@@ -7091,6 +7148,22 @@ msgstr "投稿は目立たない形で表示されます。"
 msgid "The post stays behind a warning you can open."
 msgstr "投稿は警告で隠され、開くと見られます。"
 
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your content settings"
+msgstr "返信先の投稿はコンテンツ設定により非表示です"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter"
+msgstr "返信先の投稿はキーワードフィルターにより非表示です"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter “{title}”"
+msgstr "返信先の投稿はキーワードフィルター「{title}」により非表示です"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers isn’t available"
+msgstr "返信先の投稿は利用できません"
+
 #: src/components/QuotedPost.tsx
 msgid "The quoted post isn’t available"
 msgstr "引用元の投稿は表示できません"
@@ -7171,6 +7244,10 @@ msgstr "この人はBlueskyでメッセージを受け付けていません。"
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "このアカウントには暗号化チャットがありますが、復元用のパスキーやフレーズがありません。オンにしたデバイスで「チャットの暗号化」を開いて保存してください。"
+
+#: src/components/PostAbove.tsx
+msgid "This answers a post by someone you muted"
+msgstr "ミュートした人の投稿への返信です"
 
 #: src/lib/miniPlayer.ts
 msgid "This audio can’t be played here."
@@ -7408,6 +7485,10 @@ msgstr "この動画に含まれる可能性があるもの:"
 #: src/lib/i18n/named.ts
 msgid "This week"
 msgstr "今週"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Thread {part}/{of}"
+msgstr "スレッド {part}/{of}"
 
 #: src/features/more/MorePages.tsx
 msgid "Thread summaries"
@@ -7647,6 +7728,7 @@ msgstr "{first}さんのブロックを解除しました"
 msgid "Undo"
 msgstr "元に戻す"
 
+#: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
 #: src/features/clips/LiveClips.tsx
 #: src/features/feed/TodayDeck.tsx
@@ -8112,6 +8194,10 @@ msgstr "世界のニュース"
 msgid "Worth filtering too"
 msgstr "ほかのフィルター候補"
 
+#: src/features/feed/ThreadPage.tsx
+msgid "Write a comment…"
+msgstr "コメントを書く…"
+
 #: src/lib/api/blueskyChat.ts
 msgid "Write something first."
 msgstr "先に何か書いてください。"
@@ -8127,6 +8213,10 @@ msgstr "引用コメントを書く"
 #: src/features/composer/ComposePage.tsx
 msgid "Write your reply"
 msgstr "返信を書く"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Wrote the post"
+msgstr "この投稿を書いた人"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Yes. You can move your account to another home in Settings and bring your followers with you."

@@ -16,6 +16,7 @@ import { postPage } from '../../lib/nav'
 import { useEngagement } from '../../lib/engagement'
 import { lookData, postLook } from '../../lib/quickLook'
 import { wordsOf } from '../../lib/replyContext'
+import PostAbove from '../../components/PostAbove'
 import ReplyTo from '../../components/ReplyTo'
 import { useSavedPost } from '../../lib/savedPosts'
 import { compact } from "../../lib/i18n/format";
@@ -58,6 +59,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
   const page = picture || video ? undefined : post.linkCard
   const audio = picture || video || page ? undefined : post.audio
   const words = wordsOf(post)
+  const answered = post.live?.answered
   const large = !picture && !video && !page && !audio && words.text.length <= SHORT
 
   const action = (event: MouseEvent, run: () => void) => {
@@ -72,6 +74,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
       data-look={lookData(postLook(post))}
       className="flex h-[400px] w-[min(300px,calc(100%-28px))] cursor-pointer flex-none snap-start flex-col gap-[11px] rounded-[26px] border border-rule bg-bg p-4 pb-3"
     >
+      {answered && <PostAbove answered={answered} context="Home feed" place="small" />}
       <div className="flex items-center gap-2.5">
         <Avatar name={post.author.name} src={post.author.avatar} size={34} />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-px">
@@ -83,21 +86,21 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
           </span>
         </div>
       </div>
-      {post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="-mt-1" />}
+      {post.live?.parentUri && !answered && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="-mt-1" />}
       {/* The clamp sits inside the stretching box: on the box itself, lines past the clamp still paint and get cut. */}
       <div className="min-h-0 flex-1 overflow-hidden">
         <p
           className={`whitespace-pre-line font-serif [overflow-wrap:anywhere] [text-wrap:pretty] ${
             large
-              ? "line-clamp-9 text-[21px] leading-[1.32] tracking-[-0.012em]"
-              : `text-[16.5px] leading-[1.42] tracking-[-0.005em] ${picture || video || page || audio ? "line-clamp-3" : "line-clamp-11"}`
+              ? `${answered ? "line-clamp-6" : "line-clamp-9"} text-[21px] leading-[1.32] tracking-[-0.012em]`
+              : `text-[16.5px] leading-[1.42] tracking-[-0.005em] ${picture || video || page || audio ? (answered ? "line-clamp-2" : "line-clamp-3") : answered ? "line-clamp-8" : "line-clamp-11"}`
           }`}
         >
           <PostText text={words.text} links={words.textLinks}/>
         </p>
       </div>
       {(picture || video) && (
-        <div className="relative h-48 w-full flex-none overflow-hidden rounded-2xl bg-chip">
+        <div className={`relative w-full flex-none ${answered ? "h-36" : "h-48"} overflow-hidden rounded-2xl bg-chip`}>
           {picture && <Picture src={picture} alt={own?.alt ?? ""} onGiveUp={() => setFailed(picture)} className="h-full w-full object-cover" />}
           {video && (
             <button
@@ -114,7 +117,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
       {audio && <AudioAttachment audio={{ ...audio, captions: undefined }} from={{ name: post.author.name, avatar: post.author.avatar, page: postPage(post), author: post.author.id }} className="flex-none" />}
       {page && (
         <div className="relative flex-none">
-          <LinkPlayButton link={page} by={post.author.name} page={postPage(post)} author={post.author.id} className="h-[116px] w-full" />
+          <LinkPlayButton link={page} by={post.author.name} page={postPage(post)} author={post.author.id} className={`w-full ${answered ? "h-[72px]" : "h-[116px]"}`} />
           <a
             href={page.url}
             target="_blank"
@@ -123,7 +126,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
             data-look={lookData({ kind: "link", url: page.url, card: page })}
             className="block overflow-hidden rounded-xl border border-rule bg-chip/50"
           >
-            {page.image && <LinkPreviewImage wide src={page.image} className="h-[116px] w-full" />}
+            {page.image && <LinkPreviewImage wide src={page.image} className={`w-full ${answered ? "h-[72px]" : "h-[116px]"}`} />}
             <span className="block px-3 pb-2.5 pt-2">
               <span className="block truncate font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{page.domain}</span>
               <span className="mt-0.5 line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{page.title}</span>
