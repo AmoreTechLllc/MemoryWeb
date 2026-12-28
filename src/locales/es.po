@@ -122,6 +122,11 @@ msgstr "{0} · {1} me gusta"
 msgid "{0} · {1} of 4"
 msgstr "{0} · {1} de 4"
 
+#. placeholder {0}: replyCount(answers.length)
+#: src/features/feed/ThreadPage.tsx
+msgid "{0} · {news} new"
+msgstr "{0} · {news} nuevas"
+
 #. placeholder {0}: from?.handle
 #: src/features/messages/MessagesPage.tsx
 msgid "{0} · Bluesky, not encrypted"
@@ -434,6 +439,10 @@ msgid "{n, plural, one {{shown} account} other {{shown} accounts}}"
 msgstr "{n, plural, one {{shown} cuenta} other {{shown} cuentas}}"
 
 #: src/lib/i18n/counts.ts
+msgid "{n, plural, one {{shown} comment} other {{shown} comments}}"
+msgstr "{n, plural, one {{shown} comentario} other {{shown} comentarios}}"
+
+#: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} feed} other {{shown} feeds}}"
 msgstr "{n, plural, one {{shown} feed} other {{shown} feeds}}"
 
@@ -512,6 +521,10 @@ msgstr "Avisos de {name}"
 #: src/features/more/ContentLabelSettings.tsx
 msgid "{name} details"
 msgstr "Detalles de {name}"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "{newReplies} new"
+msgstr "{newReplies, plural, one {# nuevo} other {# nuevos}}"
 
 #: src/features/activity/ActivityPage.tsx
 msgid "{others, plural, one {and # other} other {and # others}}"
@@ -1853,10 +1866,6 @@ msgstr "Cerrar panel"
 msgid "Close player"
 msgstr "Cerrar el reproductor"
 
-#: src/features/feed/ThreadPage.tsx
-msgid "Close post"
-msgstr "Cerrar publicación"
-
 #: src/features/composer/ComposePage.tsx
 msgid "Close post settings"
 msgstr "Cerrar los ajustes de la publicación"
@@ -1880,6 +1889,10 @@ msgstr "parecida a Fakt Pro"
 #: src/features/more/MorePages.tsx
 msgid "closest to Graphik"
 msgstr "parecida a Graphik"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Collapse all"
+msgstr "Contraer todo"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Collapsed"
@@ -1960,6 +1973,14 @@ msgstr "Continuar"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue to your Pod"
 msgstr "Ir a tu Pod"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Continues the post"
+msgstr "Continúa la publicación"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Conversation"
+msgstr "Conversación"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/AuthorCreditSettings.tsx
@@ -2444,6 +2465,10 @@ msgstr "En todas partes"
 #: src/lib/i18n/named.ts
 msgid "Exact wording"
 msgstr "Palabras exactas"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Expand all"
+msgstr "Desplegar todo"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Expand content warnings by default"
@@ -3020,6 +3045,7 @@ msgid "Hidden by your content settings"
 msgstr "Oculto por tus ajustes de contenido"
 
 #: src/components/KeywordFilterCover.tsx
+#: src/components/PostAbove.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/lib/warningCover.ts
@@ -3073,6 +3099,10 @@ msgstr "Ocultar la publicación de nuevo"
 #: src/components/QuotedPost.tsx
 msgid "Hide quoted post again"
 msgstr "Ocultar de nuevo la publicación citada"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Hide replies"
+msgstr "Ocultar respuestas"
 
 #: src/features/feed/ThreadPage.tsx
 msgid "Hide reply again"
@@ -3161,6 +3191,11 @@ msgstr "Importar y exportar"
 #: src/features/more/MorePages.tsx
 msgid "Import OPML…"
 msgstr "Importar OPML…"
+
+#. placeholder {0}: joinedReply.who
+#: src/features/feed/ThreadPage.tsx
+msgid "In <0>{0}</0>’s branch"
+msgstr "En la rama de <0>{0}</0>"
 
 #: src/features/feeds/FeedParts.tsx
 msgid "In this feed"
@@ -4142,6 +4177,7 @@ msgstr "Ni este navegador ni tu Pod pueden traducir todavía. Tu propia clave, m
 msgid "Never"
 msgstr "Nunca"
 
+#: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "New"
@@ -4226,6 +4262,10 @@ msgstr "Aún no hay canales. Busca uno por nombre o pega la dirección de un can
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "No code after a minute? Check your spam folder, or send a new one."
 msgstr "¿No llega el código tras un minuto? Mira en la carpeta de spam o pide uno nuevo."
+
+#: src/features/feed/ThreadPage.tsx
+msgid "No comments yet."
+msgstr "Aún no hay comentarios."
 
 #: src/features/messages/MessagesPage.tsx
 msgid "No conversations yet. Start one with the pencil above."
@@ -4383,10 +4423,6 @@ msgstr "Aún no hay un enlace de vuelta con rel=\"me\""
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "No related wording selected."
 msgstr "No hay palabras relacionadas seleccionadas."
-
-#: src/features/feed/ThreadPage.tsx
-msgid "No replies yet."
-msgstr "Aún no hay respuestas."
 
 #: src/features/more/MorePages.tsx
 msgid "No replies, no mentions, no reading each other"
@@ -4698,6 +4734,11 @@ msgstr "Solo tú puedes ver esta nota."
 msgid "Only you see this"
 msgstr "Solo tú ves esto"
 
+#. Original poster: this person wrote the post
+#: src/features/feed/ThreadPage.tsx
+msgid "OP"
+msgstr "OP"
+
 #: src/features/more/MorePages.tsx
 msgid "Open"
 msgstr "Abrir"
@@ -4833,6 +4874,15 @@ msgstr "Abre la publicación de nuevo y luego responde"
 #: src/features/feed/HeroCarousel.tsx
 msgid "Open the post by {0}"
 msgstr "Abrir la publicación de {0}"
+
+#. placeholder {0}: post.author.name
+#: src/components/PostAbove.tsx
+msgid "Open the post by {0} that this answers"
+msgstr "Abrir la publicación de {0} a la que responde"
+
+#: src/components/PostAbove.tsx
+msgid "Open the post this answers"
+msgstr "Abrir la publicación a la que responde"
 
 #. placeholder {0}: post.author.name
 #: src/components/QuotedPost.tsx
@@ -5535,6 +5585,7 @@ msgstr "Vista rápida"
 msgid "Quiet"
 msgstr "Tranquila"
 
+#: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
 msgid "Quote"
 msgstr "Citar"
@@ -5754,11 +5805,6 @@ msgstr "Quitar tu clave de {0}"
 msgid "Replies"
 msgstr "Respuestas"
 
-#. placeholder {0}: post.replies
-#: src/features/feed/ThreadPage.tsx
-msgid "Replies · {0}"
-msgstr "Respuestas · {0}"
-
 #: src/features/more/NotificationSettings.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Replies and mentions"
@@ -5779,9 +5825,10 @@ msgstr "Responder"
 msgid "Reply and quote defaults"
 msgstr "Respuestas y citas predeterminadas"
 
+#. placeholder {0}: item.who
 #: src/features/feed/ThreadPage.tsx
-msgid "Reply in this thread"
-msgstr "Responder en este hilo"
+msgid "Reply in {0}’s branch"
+msgstr "Responder en la rama de {0}"
 
 #: src/components/ReplyTo.tsx
 msgid "Reply to {name}"
@@ -5790,6 +5837,10 @@ msgstr "Respuesta a {name}"
 #: src/lib/replyContext.ts
 msgid "Reply to {name}: {text}"
 msgstr "Respuesta a {name}: {text}"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Reply to {to}…"
+msgstr "Responder a {to}…"
 
 #: src/components/ReplyTo.tsx
 msgid "Reply to <0>{name}</0>"
@@ -5803,6 +5854,10 @@ msgstr "Respuesta a una publicación que no se muestra aquí"
 msgid "Reply to another post"
 msgstr "Respuesta a otra publicación"
 
+#: src/features/feed/ThreadPage.tsx
+msgid "Reply to the whole thread instead"
+msgstr "Responder a todo el hilo"
+
 #: src/features/composer/ComposePage.tsx
 msgid "reply."
 msgstr "respuesta."
@@ -5811,6 +5866,7 @@ msgstr "respuesta."
 msgid "Replying to"
 msgstr "Respondiendo a"
 
+#: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
 #: src/features/clips/LiveClips.tsx
 #: src/features/feed/TodayDeck.tsx
@@ -6178,6 +6234,7 @@ msgstr "Compartir…"
 msgid "Shift"
 msgstr "Mayúsculas"
 
+#: src/components/PostAbove.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
 msgstr "Mostrar"
@@ -7057,6 +7114,22 @@ msgstr "La publicación sigue visible, con menos énfasis."
 msgid "The post stays behind a warning you can open."
 msgstr "La publicación queda tras una advertencia que puedes abrir."
 
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your content settings"
+msgstr "La publicación a la que responde está oculta por tus ajustes de contenido"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter"
+msgstr "La publicación a la que responde está oculta por tu filtro de palabras"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter “{title}”"
+msgstr "La publicación a la que responde está oculta por tu filtro de palabras «{title}»"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers isn’t available"
+msgstr "La publicación a la que responde no está disponible"
+
 #: src/components/QuotedPost.tsx
 msgid "The quoted post isn’t available"
 msgstr "La publicación citada no está disponible"
@@ -7137,6 +7210,10 @@ msgstr "No acepta mensajes en Bluesky."
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "Esta cuenta tiene Chat cifrado, pero no una clave de acceso ni una frase de recuperación. Abre Cifrado del chat en el dispositivo donde lo activaste y guarda una allí."
+
+#: src/components/PostAbove.tsx
+msgid "This answers a post by someone you muted"
+msgstr "Responde a una publicación de alguien a quien silenciaste"
 
 #: src/lib/miniPlayer.ts
 msgid "This audio can’t be played here."
@@ -7374,6 +7451,10 @@ msgstr "Este vídeo puede mostrar"
 #: src/lib/i18n/named.ts
 msgid "This week"
 msgstr "Esta semana"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Thread {part}/{of}"
+msgstr "Hilo {part}/{of}"
 
 #: src/features/more/MorePages.tsx
 msgid "Thread summaries"
@@ -7613,6 +7694,7 @@ msgstr "Has desbloqueado a {first}"
 msgid "Undo"
 msgstr "Deshacer"
 
+#: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
 #: src/features/clips/LiveClips.tsx
 #: src/features/feed/TodayDeck.tsx
@@ -8074,6 +8156,10 @@ msgstr "Noticias del mundo"
 msgid "Worth filtering too"
 msgstr "También vale la pena filtrar"
 
+#: src/features/feed/ThreadPage.tsx
+msgid "Write a comment…"
+msgstr "Escribe un comentario…"
+
 #: src/lib/api/blueskyChat.ts
 msgid "Write something first."
 msgstr "Escribe algo primero."
@@ -8089,6 +8175,10 @@ msgstr "Escribe tu cita"
 #: src/features/composer/ComposePage.tsx
 msgid "Write your reply"
 msgstr "Escribe tu respuesta"
+
+#: src/features/feed/ThreadPage.tsx
+msgid "Wrote the post"
+msgstr "Escribió la publicación"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Yes. You can move your account to another home in Settings and bring your followers with you."
