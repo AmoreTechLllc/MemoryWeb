@@ -27,6 +27,7 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   at: ["at", null, "alternate_email"],
   hourglass: ["hourglass", null, "hourglass_top"],
   plus: ["plus", null, "add"],
+  minus: ["minus", null, "remove"],
   trash: ["trash", "trash_fill", "delete"],
   check: ["checkmark", null, "check"],
   "check-circle": ["checkmark_circle", "checkmark_circle_fill", "check_circle"],
