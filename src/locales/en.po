@@ -4775,6 +4775,7 @@ msgstr "Open {0} live event"
 #: src/components/LinkAuthors.tsx
 #: src/components/PostCard.tsx
 #: src/features/activity/RequestsPage.tsx
+#: src/features/feed/HeroCarousel.tsx
 #: src/features/feed/ThreadPage.tsx
 msgid "Open {0}'s profile"
 msgstr "Open {0}'s profile"

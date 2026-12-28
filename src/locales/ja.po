@@ -4775,6 +4775,7 @@ msgstr "ライブイベント「{0}」を開く"
 #: src/components/LinkAuthors.tsx
 #: src/components/PostCard.tsx
 #: src/features/activity/RequestsPage.tsx
+#: src/features/feed/HeroCarousel.tsx
 #: src/features/feed/ThreadPage.tsx
 msgid "Open {0}'s profile"
 msgstr "{0}さんのプロフィールを開く"
