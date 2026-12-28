@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { fetchStoriesOf, markStoriesSeen, STORIES_CHANGED_EVENT, type StoriesOf } from "../../lib/api/stories";
+import type { Mate } from "../../lib/api/types";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import StoryViewer from "../feed/StoryViewer";
 
@@ -22,7 +23,8 @@ export default function ProfilePicture({ who, own = false, name, handle, src }: 
   const key = `${uri ?? ""} ${did ?? ""}`;
   // Kept with whom they were read for, so a late answer never shows on another profile.
   const [found, setFound] = useState<{ key: string; stories: StoriesOf } | null>(null);
-  const [open, setOpen] = useState(false);
+  // What was opened, as it was then: a filter that changes meanwhile doesn't move the story on screen.
+  const [open, setOpen] = useState<Mate | null>(null);
 
   useEffect(() => {
     if (!uri && !did) return;
@@ -52,17 +54,16 @@ export default function ProfilePicture({ who, own = false, name, handle, src }: 
     setFound((now) => now && { ...now, stories: { ...now.stories, fresh: false } });
     void markStoriesSeen(author, newest).catch(() => undefined);
   }, [own, author, newest]);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => setOpen(null), []);
 
   const picture = <Avatar name={name} src={src} size={88} />;
-  if (frames.length === 0) return picture;
   const ring = own || stories?.fresh ? "var(--accent)" : "var(--rule)";
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={own ? t`Your story` : t`${name}'s story`} className="block rounded-full" style={{ boxShadow: `0 0 0 3px var(--surface), 0 0 0 5.5px ${ring}` }}>
+      {frames.length === 0 ? picture : <button type="button" onClick={() => setOpen({ id: author ?? key, own, name, handle, avatar: src, fresh: false, frames })} aria-haspopup="dialog" aria-label={own ? t`Your story` : t`${name}'s story`} className="block rounded-full" style={{ boxShadow: `0 0 0 3px var(--surface), 0 0 0 5.5px ${ring}` }}>
         {picture}
-      </button>
-      {open && <StoryViewer mates={[{ id: author ?? key, own, name, handle, avatar: src, fresh: false, frames }]} startIndex={0} onSeen={seen} onClose={close} />}
+      </button>}
+      {open && <StoryViewer mates={[open]} startIndex={0} onSeen={seen} onClose={close} />}
     </>
   );
 }

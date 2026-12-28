@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { go, openTag } from '../../lib/nav'
 import { useStoryControls } from './useStoryControls'
 const FRAME_MS = 5000
+const stay = () => undefined
 
 /** A posted story's video. It starts with sound; a browser that only lets a silent one start gets that. */
 function StoryVideo({ src, label, paused, onReady, onWaiting, onFailed }: { src: string; label: string; paused: boolean; onReady: () => void; onWaiting: () => void; onFailed: () => void }) {
@@ -123,8 +124,9 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
     frame: `${m}:${f}`,
     frameMs: story && frame.video ? story.seconds * 1000 : FRAME_MS,
     waiting: asking || covered || !state || state === "waiting",
-    onNext: goNext,
-    onPrev: goPrev,
+    // The story asked about stays the one on screen until there is an answer.
+    onNext: asking ? stay : goNext,
+    onPrev: asking ? stay : goPrev,
     onClose: asking ? () => setAsking(false) : close,
   })
   const settle = (one: NonNullable<StoryFrame["story"]>, how: "ready" | "waiting" | "failed") => setLoaded((now) => (now[one.id] === how ? now : { ...now, [one.id]: how }))

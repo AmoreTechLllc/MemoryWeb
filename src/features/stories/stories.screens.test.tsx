@@ -112,6 +112,34 @@ describe("a profile's picture", () => {
     expect(document.querySelector("video")).toBeNull();
   });
 
+  it("deletes the story it asked about, and stays open when the list changes", async () => {
+    const second = { ...story, id: "3mbf2vtakc22b", url: "https://media.example/b.jpg" };
+    let items = [story, second];
+    api.answer = (path) => (path.startsWith("stories/account") ? { data: { uri: ada.who.uri, unseen: false, items } } : {});
+    await show(<ProfilePicture {...ada} own />);
+    await press("Your story");
+    const arrow = () => act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" })); });
+    const shown = () => document.querySelector<HTMLImageElement>("[role=dialog] img")?.src;
+    await arrow();
+    expect(shown()).toBe(second.url);
+    items = [second];
+    await act(async () => {
+      window.dispatchEvent(new Event("paper:stories-changed"));
+      await new Promise((done) => setTimeout(done));
+    });
+    expect(shown()).toBe(second.url);
+    await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" })); });
+    await press("Delete story");
+    await arrow();
+    const ask = document.querySelector("[role=alertdialog]")!;
+    await act(async () => {
+      [...ask.querySelectorAll("button")].find((one) => one.textContent === "Delete story")!.click();
+      await new Promise((done) => setTimeout(done));
+    });
+    expect(api.requests.map(({ path }) => path)).toContain(`stories/${story.id}`);
+    expect(document.querySelector("[role=dialog]")).toBeNull();
+  });
+
   it("is only a picture without stories, and asks for nothing about someone blocked", async () => {
     api.answer = () => ({ data: { uri: null, unseen: false, items: [] } });
     await show(<><ProfilePicture {...ada} /><ProfilePicture {...ada} who={null} /></>);
