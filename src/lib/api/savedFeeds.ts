@@ -19,13 +19,13 @@ export async function fetchSavedFeeds() {
   return Array.isArray(result.data?.items) ? result.data.items : [];
 }
 
-/** Pins or unpins one feed (saving it if needed); answers the whole list. */
-export async function setFeedPinned(uri: string, pinned: boolean) {
+/** Saves one feed, on Home (pinned) or only followed, or forgets it; answers the whole list. */
+export async function setFeedPlace(uri: string, place: "home" | "saved" | "none") {
   const type = savedFeedType(uri);
   if (!type) throw new Error(t`This feed can't be pinned.`);
   const result = await apiRequest<{ data: { items: SavedFeed[] } }>("feeds/saved", {
     method: "POST",
-    body: JSON.stringify({ type, value: uri, pinned }),
+    body: JSON.stringify({ type, value: uri, ...(place === "none" ? { remove: true } : { pinned: place === "home" }) }),
   });
   return Array.isArray(result.data?.items) ? result.data.items : [];
 }

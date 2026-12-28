@@ -91,7 +91,7 @@ function PackDetail({ uri, onBack }: { uri: string; onBack: () => void }) {
   const [followAllDone, setFollowAllDone] = useState(false);
   const [followAllBusy, setFollowAllBusy] = useState(false);
   const [followError, setFollowError] = useState<string | null>(null);
-  const { pinned, pending: pinPending, error: pinError, toggle: togglePin } = usePinnedFeeds();
+  const { pinned, pending: pinPending, error: pinError, pin: togglePin } = usePinnedFeeds();
 
   useEffect(() => {
     // One pack per mount (the list keys this view by its address), so nothing needs resetting here.

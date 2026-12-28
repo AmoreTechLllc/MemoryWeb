@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { Router } from "framework7/types";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
@@ -36,7 +36,11 @@ const EMPTY_PAGES = 4;
 
 const drops = (post: Post) => matchedKeywordFilter(post, FILTERED_AS)?.action === "drop";
 
-function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; onStatus: (status: FeedStatus) => void }) {
+/** What the page around a feed's posts can ask of them: scrolling to its end, or pulling it down. */
+export type FeedPostsHandle = { loadMore: () => void; refresh: (done?: () => void) => void };
+
+/** A feed's posts in its own order, on its page and on Home. */
+export function Posts({ uri, personal, onStatus, ref }: { uri: string; personal: boolean; onStatus?: (status: FeedStatus) => void; ref?: Ref<FeedPostsHandle> }) {
   const loads = feedLoads.posts(uri, personal);
   const first = useKept(loads);
   // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
@@ -51,7 +55,7 @@ function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; on
     return () => window.removeEventListener(KEYWORD_FILTERS_CHANGE, refresh);
   }, []);
   const status = first.value?.status;
-  useEffect(() => { if (status) onStatus(status); }, [status, onStatus]);
+  useEffect(() => { if (status) onStatus?.(status); }, [status, onStatus]);
   const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.value.nextCursor });
 
   const loading = useRef(false);
@@ -83,6 +87,35 @@ function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; on
     }
   };
 
+  const [stale, setStale] = useState(false);
+  const refresh = async (done?: () => void) => {
+    if (!first.value) {
+      first.retry();
+      done?.();
+      return;
+    }
+    try {
+      const newest = await loadKept(loads.key, loads.load);
+      // A server that doesn't answer takes nothing off the page.
+      const failed = newest.status !== "ok" && Boolean(page?.posts.length);
+      setStale(failed);
+      if (!failed) {
+        setGrown({ posts: newest.posts, cursor: newest.nextCursor });
+        setArriving(newest.arriving);
+        setMore("idle");
+      }
+    } catch {
+      setStale(true);
+    } finally {
+      done?.();
+    }
+  };
+  useImperativeHandle(ref, () => ({
+    // After a page that didn't load, the button asks again, not every touch of the scroll.
+    loadMore: () => { if (more === "idle") void loadMore(); },
+    refresh: (done) => void refresh(done),
+  }));
+
   const seen = new Set<string>();
   const posts = (page?.posts ?? [])
     .filter((post) => !seen.has(post.id) && Boolean(seen.add(post.id)))
@@ -111,6 +144,7 @@ function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; on
 
   if (posts.length) return (
     <>
+      {stale && <Note onRetry={() => void refresh()}><Trans>Newer posts didn’t load.</Trans></Note>}
       <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} filterContext={FILTERED_AS} onOpen={() => openPost(post)}/></div>)}</PostList></div>
       {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : more === "failed" ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </>
@@ -163,8 +197,10 @@ function Header({ title }: { title: string }) {
 function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
   const info = useKept(feedLoads.info([uri]));
   const feed = info.value?.[0] ?? null;
-  const { pinned, pending, error, toggle } = usePinnedFeeds();
-  const followed = pinned.includes(uri);
+  const { followed: feeds, pinned, pending, error, follow, pin } = usePinnedFeeds();
+  const followed = feeds.includes(uri);
+  const onHome = pinned.includes(uri);
+  const saving = pending.includes(uri);
   const [known, setKnown] = usePersonalFeed(accountId, uri);
   // The feed's own answer says it too, for one that isn't marked as personal.
   const [status, setStatus] = useState<FeedStatus | null>(null);
@@ -175,7 +211,10 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
       <section className="border-b border-rule px-5 pb-4 pt-5">
         <div className="flex items-end justify-between gap-3">
           <FeedPicture feed={feed} iconSize={26} className="h-17 w-17 shrink-0 rounded-2xl"/>
-          <button type="button" aria-pressed={followed} disabled={pending.includes(uri)} onClick={() => void toggle(uri, !followed)} className={`mb-1 rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60 ${followed ? "border-rule bg-chip text-ink2" : "border-accent bg-accent text-white"}`}>{followed ? t`Following` : t`Follow feed`}</button>
+          <div className="mb-1 flex flex-wrap justify-end gap-2">
+          {followed && <button type="button" aria-pressed={onHome} disabled={saving} onClick={() => void pin(uri, !onHome)} className={`flex items-center gap-1.5 rounded-full border border-rule px-3.5 py-2 text-xs font-semibold disabled:opacity-60 ${onHome ? "bg-chip text-ink2" : "bg-surface text-ink"}`}><Icon name={onHome ? "check" : "plus"} size={14}/>{onHome ? t`On Home` : t`Add to Home`}</button>}
+          <button type="button" aria-pressed={followed} disabled={saving} onClick={() => void follow(uri, !followed)} className={`rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60 ${followed ? "border-rule bg-chip text-ink2" : "border-accent bg-accent text-white"}`}>{followed ? t`Following` : t`Follow feed`}</button>
+          </div>
         </div>
         {error && <p role="alert" className="mt-2 text-[13px] text-danger">{error}</p>}
         <h1 className="mt-3 font-serif text-[27px] font-semibold tracking-tight">{feed?.name ?? (info.value ? t`Unknown feed` : info.error ? t`Feed` : t`Loading…`)}</h1>

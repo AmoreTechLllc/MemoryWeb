@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /**
  * The feeds an account chose to be known to. A feed is read without saying who reads; one that picks its posts for
@@ -7,6 +7,9 @@ import { useCallback, useState } from "react";
  */
 const keyOf = (accountId: number) => `paper-personal-feeds:${accountId}`;
 const MOST = 200;
+/** Tells the other places that show the feed, such as Home, of a choice made on one of them. */
+const PERSONAL_FEED_EVENT = "paper:personal-feed";
+type PersonalFeedChange = { accountId: number; uri: string; known: boolean };
 
 export function readPersonalFeeds(accountId: number): string[] {
   try {
@@ -33,6 +36,15 @@ export function usePersonalFeed(accountId: number | null, uri: string): [boolean
     if (accountId === null) return;
     writePersonalFeed(accountId, uri, next);
     setKnown(next);
+    window.dispatchEvent(new CustomEvent<PersonalFeedChange>(PERSONAL_FEED_EVENT, { detail: { accountId, uri, known: next } }));
+  }, [accountId, uri]);
+  useEffect(() => {
+    const onChanged = (event: Event) => {
+      const { detail } = event as CustomEvent<PersonalFeedChange>;
+      if (detail.accountId === accountId && detail.uri === uri) setKnown(detail.known);
+    };
+    window.addEventListener(PERSONAL_FEED_EVENT, onChanged);
+    return () => window.removeEventListener(PERSONAL_FEED_EVENT, onChanged);
   }, [accountId, uri]);
   return [known, change];
 }

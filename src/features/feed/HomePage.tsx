@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { go, openPost } from "../../lib/nav";
 import PostCard from "../../components/PostCard";
@@ -37,6 +37,12 @@ import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { useHeroSlides } from "./useHeroSlides";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
 import { useLiveStories } from "./useLiveStories";
+import { Posts as FeedPosts, type FeedPostsHandle } from "../feeds/FeedPage";
+import { usePersonalFeed } from "../../lib/personalFeeds";
+import { useFeedsNamed } from "../../lib/useFeedsNamed";
+import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
+import { FeedTakingFeedback } from "../../lib/feedFeedback";
+import { isFeedUri, type CustomFeed } from "../../lib/api/feeds";
 
 const TODAY_FEED = LIVE_FEED_TABS.find((tab) => tab.id === "everything") ?? null;
 /** Whole networks always have something new: Today is read again this often at most. */
@@ -73,13 +79,26 @@ function LiveFeedStatus({ tabId, comingSoon, state, onRetry }: { tabId: string; 
   return null;
 }
 
+/** The tabs before the feeds an account put on Home; whole networks come after them. */
+const TABS_BEFORE_FEEDS = 2;
+
+/** A feed put on Home: only its posts. What it is and who made it are on its own page, in Feeds. */
+function PinnedFeed({ feed, accountId, ref }: { feed: CustomFeed; accountId: number; ref: Ref<FeedPostsHandle> }) {
+  const [known] = usePersonalFeed(accountId, feed.uri);
+  return <div className="pt-3.5"><FeedTakingFeedback value={known && feed.takesFeedback ? feed.uri : null}><FeedPosts key={String(known)} uri={feed.uri} personal={known} ref={ref}/></FeedTakingFeedback></div>;
+}
+
 export default function HomePage() {
   const showStoryPreviews = useSettingEnabled("story-home", true);
   const { platform, openDrawer } = useShell();
   // Signed in, Home shows the account's live feed; signed out, it shows Paper's sample posts (as Profile does).
   const accountId = useSignedInUserId();
   const liveAccount = accountId !== null;
-  const tabs = liveAccount ? LIVE_FEED_TABS : feedTabs;
+  const { pinned } = usePinnedFeeds();
+  const { feeds: pinnedFeeds } = useFeedsNamed(pinned.filter(isFeedUri));
+  const tabs = liveAccount
+    ? [...LIVE_FEED_TABS.slice(0, TABS_BEFORE_FEEDS), ...pinnedFeeds.map(({ uri, name }) => ({ id: uri, label: name, topic: false })), ...LIVE_FEED_TABS.slice(TABS_BEFORE_FEEDS)]
+    : feedTabs;
   const [feed, setFeed] = useState(liveAccount ? "following" : "friends");
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
   const [viewer, setViewer] = useState<number | null>(null);
@@ -89,7 +108,9 @@ export default function HomePage() {
   const radius = platform === "ios" ? 34 : 32;
   // After signing in or out, a tab of the other set of tabs falls back to the first tab.
   const tab = tabs.find((t) => t.id === feed) ?? tabs[0];
-  const liveTab = liveAccount ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
+  const pinnedFeed = liveAccount ? pinnedFeeds.find(({ uri }) => uri === tab.id) ?? null : null;
+  const feedPosts = useRef<FeedPostsHandle>(null);
+  const liveTab = liveAccount && !pinnedFeed ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
   const { state: liveState, loadMore, refresh, insert } = useLiveFeed(liveTab, accountId);
   // Once Home has its posts, Explore's first lists are loaded too, so it opens with them.
   const homeReady = liveAccount && liveState?.status === "ready";
@@ -140,7 +161,8 @@ export default function HomePage() {
   const refreshAll = useCallback((done?: () => void) => {
     refreshToday();
     refreshSlides();
-    refresh(done);
+    if (feedPosts.current) feedPosts.current.refresh(done);
+    else refresh(done);
   }, [refresh, refreshToday, refreshSlides]);
   const filterContext = tab.id === "friends" || tab.id === "following" || tab.id === "foryou" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
@@ -173,7 +195,7 @@ export default function HomePage() {
       // Always on: Framework7 sets these up once when the page opens, and signing in can come later.
       // Both do nothing while signed out.
       onPullRefresh={refreshAll}
-      onReachEnd={loadMore}
+      onReachEnd={() => (feedPosts.current ? feedPosts.current.loadMore() : loadMore())}
     >
       <div ref={hero} className="relative z-[2]">
         <HeroCarousel
@@ -209,7 +231,7 @@ export default function HomePage() {
         </div>
       )}
 
-      <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-[15px]">
+      {pinnedFeed && accountId !== null ? <PinnedFeed key={`${accountId} ${pinnedFeed.uri}`} feed={pinnedFeed} accountId={accountId} ref={feedPosts}/> : <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-[15px]">
         <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
           {liveTab ? `${liveTab.label} · ${liveTab.description}` : feedLabel(tab)}
         </span>
@@ -218,7 +240,7 @@ export default function HomePage() {
             <Trans>{list.length} posts</Trans>
           </span>
         )}
-      </div>
+      </div>}
 
       {liveTab && <LiveFeedStatus tabId={liveTab.id} comingSoon={liveTab.comingSoon} state={liveState} onRetry={() => refresh()} />}
 

@@ -905,6 +905,10 @@ msgstr "Ajoutez du texte avant d’enregistrer la modification"
 msgid "Add to group"
 msgstr "Ajouter au groupe"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Add to Home"
+msgstr "Ajouter à l’accueil"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Add to post"
 msgstr "Ajouter à la publication"
@@ -2549,8 +2553,8 @@ msgid "Feeds that posted lately, most liked first."
 msgstr "Les fils actifs récemment, les plus aimés d’abord."
 
 #: src/features/feeds/LiveFeeds.tsx
-msgid "Feeds you follow show here, and in any Bluesky app you sign in to with this account."
-msgstr "Les fils que vous suivez s’affichent ici et dans toute application Bluesky où vous utilisez ce compte."
+msgid "Feeds you follow show here and on Home, and in any Bluesky app you sign in to with this account."
+msgstr "Les fils que vous suivez s’affichent ici et sur l’accueil, ainsi que dans toute application Bluesky où vous utilisez ce compte."
 
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds you follow will appear here."
@@ -4198,6 +4202,10 @@ msgstr "Nouvelles publications"
 msgid "New posts from {first} appear in your Stories. Only you can see that you set alerts."
 msgstr "Les nouvelles publications de {first} apparaissent dans vos Stories. Vous seul pouvez voir que vous avez activé les alertes."
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Newer posts didn’t load."
+msgstr "Les publications plus récentes ne se sont pas chargées."
+
 #: src/features/search/SearchPage.tsx
 #: src/lib/api/explore.ts
 msgid "News"
@@ -4628,6 +4636,10 @@ msgstr "Activé"
 #: src/lib/blockReach.ts
 msgid "On Bluesky, anyone can see the block."
 msgstr "Sur Bluesky, tout le monde peut voir le blocage."
+
+#: src/features/feeds/FeedPage.tsx
+msgid "On Home"
+msgstr "Sur l’accueil"
 
 #: src/features/more/NotificationSettings.tsx
 msgid "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
@@ -6811,6 +6823,10 @@ msgstr "Impossible de l’ajouter à vos fils. Réessayez dans un instant."
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be removed from your feeds. Try again in a moment."
 msgstr "Impossible de le retirer de vos fils. Réessayez dans un instant."
+
+#: src/lib/usePinnedFeeds.ts
+msgid "That couldn't be saved. Try again in a moment."
+msgstr "Impossible d’enregistrer. Réessayez dans un instant."
 
 #: src/components/LinkAuthors.tsx
 msgid "That didn't go through. Try again."
