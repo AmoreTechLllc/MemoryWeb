@@ -120,7 +120,7 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
   const { story } = frame
   const covered = Boolean(story?.warning) && !story?.own && revealed !== story?.id
   const state = story ? loaded[story.id] : "ready"
-  const { progress, paused, touch } = useStoryControls({
+  const { progress, paused, touch, dialog } = useStoryControls({
     frame: `${m}:${f}`,
     frameMs: story && frame.video ? story.seconds * 1000 : FRAME_MS,
     waiting: asking || covered || !state || state === "waiting",
@@ -154,8 +154,8 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
 
   return createPortal(
     <div
-      className="app-story-overlay fixed inset-0 z-[6000] bg-black"
-      role="dialog"
+      {...dialog}
+      className="app-story-overlay fixed inset-0 z-[6000] bg-black outline-none"
       aria-label={t`${mate.name}'s story`}
     >
       <div className="app-story-frame relative mx-auto h-full max-w-[480px] overflow-hidden bg-[#1c1a22] text-white">
@@ -315,7 +315,7 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
               </div>
               <div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2">
                 <button type="button" onClick={() => void remove()} disabled={deleting} aria-busy={deleting} className="h-[38px] w-full max-w-[190px] rounded-full bg-[#c8412a] text-[13px] font-bold text-white disabled:opacity-60"><Trans>Delete story</Trans></button>
-                <button type="button" onClick={() => setAsking(false)} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold"><Trans>Keep it</Trans></button>
+                <button type="button" autoFocus onClick={() => setAsking(false)} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold"><Trans>Keep it</Trans></button>
               </div>
             </section>
           </div>
