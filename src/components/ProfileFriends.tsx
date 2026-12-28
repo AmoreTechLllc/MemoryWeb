@@ -12,8 +12,6 @@ import Avatar from "./ui/Avatar";
 import Icon from "./ui/Icon";
 
 const SMALL = "relative min-h-9 flex-none rounded-full border border-rule px-[11px] text-[11px] font-semibold text-ink2 after:absolute after:-inset-y-1 after:inset-x-0";
-/** Friends shown before "Show all", so the posts stay near. */
-const SHORT = 8;
 
 /** The blue mark of a friend, as the person set relationship highlights. */
 function useFriendMark(): CSSProperties {
@@ -29,11 +27,10 @@ export function FriendPicture({ friend, size, style }: { friend: Friend; size: n
 }
 
 /**
- * An account's friends, people who follow each other, above its tabs: its top friends in its order, or until it has
+ * An account's friends, people who follow each other, above its tabs: all its top friends in its order, or until it has
  * picked any a row of friends (design: Paper v3). Nothing shows for someone without friends.
  */
 export default function ProfileFriends({ page, account, own = false, first }: { page: FriendsPage | null; account: string | null; own?: boolean; first: string }) {
-  const [all, setAll] = useState(false);
   const [sheet, setSheet] = useState<"all" | "edit" | null>(null);
   const section = useRef<HTMLElement>(null);
   const shown = Boolean(page && (page.top.length || page.items.length));
@@ -63,7 +60,7 @@ export default function ProfileFriends({ page, account, own = false, first }: { 
       </div>
       <div className="border-t border-rule bg-surface px-3 pb-3.5 pt-4">
         <ul className="mx-auto grid max-w-[560px] grid-cols-4 gap-x-1 gap-y-4">
-          {people.slice(0, all ? undefined : SHORT).map((friend) => (
+          {people.map((friend) => (
             <li key={friend.id} className="min-w-0">
               <button type="button" aria-label={friend.yours ? t`${friend.name}, your friend too` : friend.name} onClick={() => go(personPath(friend.id))} className="flex w-full flex-col items-center gap-2">
                 <FriendPicture friend={friend} size={64} />
@@ -72,11 +69,6 @@ export default function ProfileFriends({ page, account, own = false, first }: { 
             </li>
           ))}
         </ul>
-        {people.length > SHORT && (
-          <div className="flex justify-center pt-3.5">
-            <button type="button" aria-expanded={all} onClick={() => setAll((open) => !open)} className={SMALL}>{all ? t`Show fewer` : t`Show all ${number(people.length)}`}</button>
-          </div>
-        )}
       </div>
       {sheet && <FriendsSheet account={account} own={own} first={first} page={page} editing={sheet === "edit"} onClose={() => setSheet(null)} />}
     </section>

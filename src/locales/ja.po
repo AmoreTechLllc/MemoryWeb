@@ -6531,11 +6531,6 @@ msgstr "表示"
 msgid "Show a warning"
 msgstr "警告を表示"
 
-#. placeholder {0}: number(people.length)
-#: src/components/ProfileFriends.tsx
-msgid "Show all {0}"
-msgstr "{0}人すべて表示"
-
 #: src/features/activity/ActivityPage.tsx
 msgid "Show all {total} people"
 msgstr "{total}人全員を表示"
@@ -6551,10 +6546,6 @@ msgstr "音声を表示"
 #: src/features/more/MorePages.tsx
 msgid "Show beside my posts"
 msgstr "投稿の横に表示"
-
-#: src/components/ProfileFriends.tsx
-msgid "Show fewer"
-msgstr "表示を減らす"
 
 #: src/lib/warningCover.ts
 msgid "Show files"

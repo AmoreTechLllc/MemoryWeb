@@ -1413,9 +1413,6 @@ a{color:var(--accentIco,#9a4a2c);text-decoration:none}a:hover{color:var(--accent
                         </button>
                       </sc-for>
                     </div>
-                    <sc-if value="{{ f.friendsMore }}" hint-placeholder-val="{{ false }}">
-                      <div style="display:flex;justify-content:center;padding-top:14px"><button onClick="{{ f.toggleFriends }}" style="{{ f.pinnedCycleStyle }}">{{ f.friendsMoreLabel }}</button></div>
-                    </sc-if>
                   </div>
                 </section>
                 </sc-if>
@@ -9659,8 +9656,8 @@ class Component extends DCLogic {
         const topNow = self ? (this.state.topFriends || people.slice(0, 12).map(x => x.h)) : people.slice(0, [4, 8, 12, 16][prof.seed % 4]).map(x => x.h);
         const byH = (x) => people.find(o => o.h === x), first = name.split(' ')[0];
         const topList = topNow.map(byH).filter(Boolean), rowList = topList.length ? topList : people.slice(0, 4);
-        const openAll = !!this.state.friendsAll, faceOf = (x, d) => ({ display: 'block', width: d + 'px', height: d + 'px', flex: 'none', borderRadius: '50%', background: this.face(x.h), ...(self ? {} : this.ring(x.n, dark, pal['--surface'])) });
-        const go = (x) => () => { this.setState({ friendSheet: null, friendsAll: false }); this.openUser(x.h, x.n); };
+        const faceOf = (x, d) => ({ display: 'block', width: d + 'px', height: d + 'px', flex: 'none', borderRadius: '50%', background: this.face(x.h), ...(self ? {} : this.ring(x.n, dark, pal['--surface'])) });
+        const go = (x) => () => { this.setState({ friendSheet: null }); this.openUser(x.h, x.n); };
         const q = (this.state.friendsQ || '').trim().toLowerCase(), editing = !!fsh && fsh.mode === 'edit';
         const draft = this.state.topDraft || [], sel = this.state.topSel, si = draft.indexOf(sel);
         const move = (d) => () => { const n2 = draft.slice(), j = si + d; if (si < 0 || j < 0 || j >= n2.length) return; n2.splice(si, 1); n2.splice(j, 0, sel); this.setState({ topDraft: n2 }); };
@@ -9670,9 +9667,7 @@ class Component extends DCLogic {
           showFriends: people.length > 0 && !this.state.tagPick,
           friendsLabel: (topList.length ? 'Top friends' : 'Friends') + ' \u00b7 ' + (topList.length || people.length),
           friendsEditLabel: topList.length ? 'Edit' : 'Pick top friends',
-          friends: rowList.slice(0, openAll ? TOP : 8).map(x => ({ name: x.n, aria: x.n + (!self && this.relOf(x.n) === 'mutual' ? ', your friend too' : ''), face: faceOf(x, 64), open: go(x) })),
-          friendsMore: rowList.length > 8, friendsMoreLabel: openAll ? 'Show fewer' : 'Show all ' + rowList.length,
-          toggleFriends: () => this.setState({ friendsAll: !openAll }),
+          friends: rowList.map(x => ({ name: x.n, aria: x.n + (!self && this.relOf(x.n) === 'mutual' ? ', your friend too' : ''), face: faceOf(x, 64), open: go(x) })),
           allFriends: () => this.setState({ friendSheet: { os, mode: 'all' }, friendsQ: '' }),
           editFriends: () => this.setState({ friendSheet: { os, mode: 'edit' }, friendsQ: '', topDraft: topList.map(x => x.h), topSel: null, friendsWhoDraft: this.state.friendsWho || 'everyone' }),
           friendsOpen: !!fsh, friendsEditing: editing, closeFriends: () => this.setState({ friendSheet: null }),

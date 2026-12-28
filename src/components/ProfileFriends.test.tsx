@@ -45,14 +45,12 @@ it("shows nothing for someone without friends, or while they aren't known", asyn
   expect(section()).toBeNull();
 });
 
-it("shows a row of friends until top ones are picked, then those in their order, eight at first", async () => {
+it("shows a row of friends until top ones are picked, then all of those in their order", async () => {
   await show(page());
   expect(section()!.querySelectorAll("li")).toHaveLength(4);
   await show(page({ top: [...friends.slice(4)].reverse() }));
-  expect(section()!.querySelectorAll("li")).toHaveLength(8);
-  expect(section()!.querySelector("li")!.textContent).toContain("Person 19");
-  await press(button(section()!, (found) => found.hasAttribute("aria-expanded")));
   expect(section()!.querySelectorAll("li")).toHaveLength(16);
+  expect(section()!.querySelector("li")!.textContent).toContain("Person 19");
 });
 
 it("offers changing them only on your own profile", async () => {

@@ -6531,11 +6531,6 @@ msgstr "Show"
 msgid "Show a warning"
 msgstr "Show a warning"
 
-#. placeholder {0}: number(people.length)
-#: src/components/ProfileFriends.tsx
-msgid "Show all {0}"
-msgstr "Show all {0}"
-
 #: src/features/activity/ActivityPage.tsx
 msgid "Show all {total} people"
 msgstr "Show all {total} people"
@@ -6551,10 +6546,6 @@ msgstr "Show audio"
 #: src/features/more/MorePages.tsx
 msgid "Show beside my posts"
 msgstr "Show beside my posts"
-
-#: src/components/ProfileFriends.tsx
-msgid "Show fewer"
-msgstr "Show fewer"
 
 #: src/lib/warningCover.ts
 msgid "Show files"
