@@ -78,11 +78,11 @@ export default function FeedPreviewViewer({ entries, start, onClose }: { entries
 
   const next = useCallback(() => (at + 1 < slides.length ? setAt(at + 1) : onClose()), [at, slides.length, onClose]);
   const previous = useCallback(() => setAt(Math.max(0, at - 1)), [at]);
-  const { progress, touch } = useStoryControls({ frame: String(at), frameMs: FRAME_MS, onNext: next, onPrev: previous, onClose });
+  const { progress, touch, dialog } = useStoryControls({ frame: String(at), frameMs: FRAME_MS, onNext: next, onPrev: previous, onClose });
   const leave: Leave = (open) => { onClose(); open(); };
 
   return createPortal(
-    <div className="app-story-overlay fixed inset-0 z-[6000] bg-black" role="dialog" aria-modal="true" aria-label={t`Preview of ${feed.name}`}>
+    <div {...dialog} className="app-story-overlay fixed inset-0 z-[6000] bg-black outline-none" aria-label={t`Preview of ${feed.name}`}>
       <div className="app-story-frame relative mx-auto h-full max-w-[480px] overflow-hidden bg-[#100f0d] text-white">
         <div className="absolute inset-0 touch-none select-none" {...touch}/>
         <Slides at={at}>{(index) => slides[index] && <Frame entry={slides[index].entry} shown={slides[index].shown} leave={leave}/>}</Slides>
