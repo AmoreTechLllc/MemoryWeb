@@ -210,6 +210,8 @@ export type Post = ContentSafetyFields & {
   repostBy?: Author & { you?: boolean }
   /** In For You only for this followed hashtag (without the #): nobody the account follows posted it. */
   viaTag?: string
+  /** In Clips: popular, so shown whatever its length. */
+  popularVideo?: boolean
   when: string
   text: string
   cw?: string
@@ -303,6 +305,12 @@ export type HeroSlide = {
   link?: LinkCard;
   /** An episode's sound file. */
   audio?: string;
+  /** A video its poster put in the post, rather than a link to one elsewhere. */
+  ownVideo?: boolean;
+  /** Someone the reader follows who reposted the post, and how many more of them did. */
+  repostedBy?: { name: string; others: number };
+  /** The video is known to have captions. */
+  captioned?: boolean;
 };
 
 export type StoryKind = 'text' | 'image' | 'gif' | 'video'
@@ -321,12 +329,21 @@ export type StoryFrame = {
   uri?: string
   /** The Pod's id for this post in Stories, to mark it seen. */
   liveId?: string
+  /** When it was posted, for a live one. */
+  at?: string
+  video?: string
+  /** A story someone posted, rather than a post shown as one. */
+  story?: { id: string; own: boolean; alt: string; warning: 'nudity' | 'sexual' | 'graphic-media' | null; seconds: number }
 }
 
 export type Mate = {
   id: string
   /** A live person's address in Stories (their fediverse address or Bluesky DID). */
   subject?: string
+  /** Whose posted stories these are, by address, to mark them seen. */
+  author?: string
+  /** The signed-in account's own. */
+  own?: boolean
   name: string
   handle: string
   avatar?: string

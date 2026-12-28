@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { FEEDS_STALE_EVENT, fetchFeedPage, type FeedPage, type LiveFeedTab } from "../../lib/api/feed";
+import { FEEDS_STALE_EVENT, fetchClipsPage, type FeedPage, type ClipSource } from "../../lib/api/feed";
 import type { Post } from "../../lib/api/types";
 import type { NewPostsIn } from "../../lib/api/newPosts";
 import { useNews } from "../../lib/useNews";
 import { feedErrorText } from "../feed/useLiveFeed";
 
-/** Feed pages read for one ask, at most: videos are a small part of most feeds. */
+/** Pages read for one ask, at most: every post on them has a video, but GIFs from other servers are only told apart later. */
 const PAGES_PER_ASK = 5;
 /** An ask is over once it has found this many. */
 const ENOUGH = 6;
@@ -21,7 +21,7 @@ export const isClip = (post: Post) => post.video !== undefined && !post.video.lo
 type Found = { found: Post[]; cursor: string | null; error?: string };
 
 /** Reads feed pages until there are enough videos; what was found before a page failed is kept, to go on from there. */
-export async function readClips(tab: LiveFeedTab, from: string, signal: AbortSignal, load: typeof fetchFeedPage = fetchFeedPage): Promise<Found> {
+export async function readClips(tab: ClipSource, from: string, signal: AbortSignal, load: typeof fetchClipsPage = fetchClipsPage): Promise<Found> {
   const found: Post[] = [];
   let cursor: string | null = from;
   try {
@@ -37,7 +37,7 @@ export async function readClips(tab: LiveFeedTab, from: string, signal: AbortSig
 }
 
 /** The videos that came in since `known`, the posts of the first page as it was last read, and that page's posts now. */
-export async function readNewClips(tab: LiveFeedTab, known: ReadonlySet<string>, load: typeof fetchFeedPage = fetchFeedPage): Promise<{ found: Post[]; top: Set<string> }> {
+export async function readNewClips(tab: ClipSource, known: ReadonlySet<string>, load: typeof fetchClipsPage = fetchClipsPage): Promise<{ found: Post[]; top: Set<string> }> {
   const first: FeedPage = await load(tab);
   const top = new Set(first.posts.map((post) => post.id));
   const fresh = [...first.posts];
@@ -62,7 +62,7 @@ type Live = {
  * The videos of one of the account's feeds, newest page first; `more` reads further back, and new ones go in front as they
  * come in. Nothing is read while not `shown`.
  */
-export function useClipFeed(tab: LiveFeedTab, accountId: number, shown: boolean, { page, onScreen, onNewer }: Live) {
+export function useClipFeed(tab: ClipSource, accountId: number, shown: boolean, { page, onScreen, onNewer }: Live) {
   const [generation, setGeneration] = useState(0);
   const key = !shown ? null : `${accountId}:${tab.id}:${generation}`;
   const [state, setState] = useState<State | null>(null);
@@ -90,8 +90,8 @@ export function useClipFeed(tab: LiveFeedTab, accountId: number, shown: boolean,
     const mine = new AbortController();
     controller.current = mine;
     busy.current = key;
-    const load: typeof fetchFeedPage = async (from, cursor, signal) => {
-      const read = await fetchFeedPage(from, cursor, signal);
+    const load: typeof fetchClipsPage = async (from, cursor, signal) => {
+      const read = await fetchClipsPage(from, cursor, signal);
       if (cursor === "start") top.current = { key, ids: new Set(read.posts.map((post) => post.id)) };
       return read;
     };
@@ -104,7 +104,7 @@ export function useClipFeed(tab: LiveFeedTab, accountId: number, shown: boolean,
   }, [key, tab, apply]);
 
   const current = state?.key === key ? state : null;
-  const news: NewPostsIn | null = current && onScreen && !tab.comingSoon ? { feed: tab.id as "following" | "foryou" | "everything" | "fediverse" | "bluesky" } : null;
+  const news: NewPostsIn | null = current && onScreen && !tab.comingSoon && !tab.tag ? { feed: tab.id as "following" | "foryou" | "everything" | "fediverse" | "bluesky" } : null;
   useNews(news, NEWS_MS, page, async (still) => {
     const signal = controller.current?.signal;
     if (!key || !signal) return;
