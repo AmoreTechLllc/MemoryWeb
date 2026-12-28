@@ -2,6 +2,7 @@
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { AiError } from "./service";
 
 /**
  * A person's own AI key: asked straight from the device, sealed on the device and in the account's vault, and never in
@@ -43,10 +44,12 @@ vi.mock("../api/session", () => ({
   readApiSession: () => (session.actor ? { user: { webId: session.actor } } : null),
   subscribeToSession: () => () => undefined,
 }));
+/** The tunnel is tried on its own; here it is one more way out of the device. */
+vi.mock("../tunnel", () => ({ tunnelFetch: (url: string, init: RequestInit) => (globalThis.fetch as unknown as (to: string, init: RequestInit) => Promise<Response>)(`tunnel:${url}`, init) }));
 vi.mock("../e2ee/client", () => ({ deviceRecoveryKey: async () => device.recoveryKey && new Uint8Array(device.recoveryKey) }));
 
 const { forgetOwnAi, readBeforePosting, readOwnAiState, removeOwnAi, saveOwnAi } = await import("./ownAi");
-const { AiError, harmIn, readOwnAi, tryOwnAi, wordsAlone } = await import("./service");
+const { harmIn, readOwnAi, tryOwnAi, wordsAlone } = await import("./service");
 
 const CATEGORIES = ["hate", "hate/threatening", "harassment", "harassment/threatening", "violence", "self-harm", "self-harm/intent", "self-harm/instructions"];
 const scores = (given: Record<string, number> = {}) => ({ results: [{ category_scores: { ...Object.fromEntries(CATEGORIES.map((name) => [name, 0.001])), ...given } }] });
@@ -77,7 +80,7 @@ const problem = (work: () => unknown) => {
   try {
     work();
   } catch (error) {
-    return (error as InstanceType<typeof AiError>).code;
+    return (error as AiError).code;
   }
 };
 
@@ -109,7 +112,7 @@ describe("asking a service", () => {
     replies = [{ body: scores() }, { body: scores({ "hate/threatening": 0.4 }) }, { body: scores({ violence: 0.55, harassment: 0.9 }) }, { body: scores({ "self-harm": 0.12 }) }, { body: scores({ harassment: 0.84, hate: 0.39, violence: 0.54, "self-harm/intent": 0.11 }) }];
     const read = () => harmIn(OPENAI, "hello", 1000);
     expect([await read(), await read(), await read(), await read(), await read()]).toEqual([[], ["hate"], ["threat", "rude"], ["self-harm"], []]);
-    expect(asked[0]).toMatchObject({ url: "https://api.openai.com/v1/moderations", body: { model: "omni-moderation-latest", input: "hello" }, init: { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", headers: { Authorization: `Bearer ${KEY}` } } });
+    expect(asked[0]).toMatchObject({ url: "tunnel:https://api.openai.com/v1/moderations", body: { model: "omni-moderation-latest", input: "hello" }, init: { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", headers: { Authorization: `Bearer ${KEY}` } } });
   });
 
   test("a server's verdict, however it is wrapped", async () => {

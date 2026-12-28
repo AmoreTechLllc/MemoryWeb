@@ -4,10 +4,13 @@
  * as hateful, threatening, rude or about self-harm.
  *
  * This device asks the service itself: neither the Pod nor Memory sees the key or the question (ownAi.ts keeps the
- * key). Only services that keep nothing of what they read are taken. OpenAI says so of its moderation tool alone
+ * key). OpenAI's tool refuses web pages, so it is asked through a tunnel that only this device and OpenAI can read
+ * (../tunnel.ts); a server of one's own is asked directly, and has to allow Paper's address. Only services that keep nothing of what they read are taken. OpenAI says so of its moderation tool alone
  * (https://developers.openai.com/api/docs/guides/your-data, /v1/moderations: no retention, no training), so the key is
  * used for that tool and nothing else, and AI companies' addresses are refused as a "server of your own".
  */
+
+import { tunnelFetch } from "../tunnel";
 
 export type AiServiceId = "openai" | "server";
 export type OwnAi = {
@@ -116,7 +119,7 @@ async function ask(own: OwnAi, url: string, timeoutMs: number, body?: object): P
   let status: number;
   let said: unknown = null;
   try {
-    const response = await fetch(url, {
+    const response = await (own.service === "openai" ? tunnelFetch : fetch)(url, {
       method: body ? "POST" : "GET",
       headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(own.key ? { Authorization: `Bearer ${own.key}` } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
