@@ -17,7 +17,7 @@ import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/Pr
 import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { closeMediaOf } from "../../lib/miniPlayer";
-import { go, goBack, openPost } from "../../lib/nav";
+import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { bioText } from "../../lib/textLinks";
 import { useSettingEnabled } from "../../lib/settings";
@@ -452,7 +452,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       <div className={`relative h-[186px] bg-cover bg-center ${profile.bannerUrl ? "" : "bg-chip"}`} style={{ backgroundImage: cssImage(profile.bannerUrl) }}>
         {profile.bannerUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />}
         {showProfileAlt && profile.bannerUrl && <ProfileAlt of="banner" alt={profile.bannerAlt} />}
-        <button type="button" aria-label={t`Back`} onClick={() => goBack("/")} className="absolute left-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
+        <button type="button" aria-label={t`Back`} onClick={() => goBackToOpener()} className="absolute left-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
           <Icon name="caret-left" size={18} />
         </button>
         <button type="button" aria-label={t`More`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="absolute right-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
