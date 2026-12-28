@@ -17,7 +17,8 @@ import {
 import { posts } from "../../mocks/posts";
 import FeedTabs from "./FeedTabs";
 import HeroCarousel from "./HeroCarousel";
-import StoryRings, { seenKey } from "./StoryRings";
+import StoryRings from "./StoryRings";
+import { seenKey } from "./seenKey";
 import StoryViewer from "./StoryViewer";
 import TodayDeck from "./TodayDeck";
 import { todayPosts } from "./todayPosts";
@@ -139,8 +140,8 @@ export default function HomePage() {
   const heroOnScreen = useOnScreen(hero);
   const [heroPlaying, setHeroPlaying] = useState(false);
   const { slides, revision: slidesRevision, refresh: refreshSlides } = useHeroSlides(accountId, hero, heroOnScreen || topOnScreen || belowOnScreen, heroOnScreen, heroPlaying);
-  // Signed in, the row is what people the account follows posted as stories, and posts from those whose bell is on;
-  // signed out, Paper's sample row.
+  // Signed in, the row is what useLiveStories reads (anyone else's stories are on their profile); signed out, it is
+  // Paper's sample row.
   const { mates: liveMates, own: ownStories, seen: markLiveSeen, refresh: refreshStories } = useLiveStories(accountId, showStoryPreviews);
   const { session, profile } = useCurrentProfile();
   const me = session && ownStories ? { name: currentProfileName(profile, session), avatar: actorImageUrl(profile?.icon), handle: currentProfileHandle(profile, session) } : undefined;

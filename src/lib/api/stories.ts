@@ -3,6 +3,7 @@ import type { ActivityPerson } from "./activity";
 import { API_BASE_URL, apiRequest } from "./client";
 import type { Mate, StoryFrame } from "./types";
 import { whenOf } from "./alerts";
+import { useStoredSetting } from "../settings";
 
 /**
  * Stories people post: a picture or a short video, up for 24 hours. The account's Pod keeps them and sends them to both
@@ -43,9 +44,14 @@ export function storyFrame(story: PostedStory, own = false): StoryFrame {
   };
 }
 
-/** Their live stories, oldest first within each person, and the account's own. */
-export async function fetchPostedStories(): Promise<{ own: StoryFrame[]; people: Mate[] }> {
-  const { data } = await apiRequest<{ data: { own: PostedStory[]; people: { uri: string; person: ActivityPerson; unseen: boolean; items: PostedStory[] }[] } }>("stories");
+/** Whose stories are on Home: the people the account is close to (their bell is on, or it interacts with them most), or all it follows. */
+export type StoryPeople = "close" | "following";
+export const STORY_PEOPLE_SETTING = "paper-story-people";
+export const useStoryPeople = (): StoryPeople => (useStoredSetting(STORY_PEOPLE_SETTING, "close") === "following" ? "following" : "close");
+
+/** Those people's live stories, oldest first within each person, and the account's own. */
+export async function fetchPostedStories(whose: StoryPeople): Promise<{ own: StoryFrame[]; people: Mate[] }> {
+  const { data } = await apiRequest<{ data: { own: PostedStory[]; people: { uri: string; person: ActivityPerson; unseen: boolean; items: PostedStory[] }[] } }>(`stories?people=${whose}`);
   return {
     own: data.own.map((story) => storyFrame(story, true)),
     people: data.people.map(({ uri, person, unseen, items }) => ({
@@ -58,6 +64,15 @@ export async function fetchPostedStories(): Promise<{ own: StoryFrame[]; people:
       frames: items.map((story) => storyFrame(story)),
     })),
   };
+}
+
+export type StoriesOf = { author: string | null; fresh: boolean; frames: StoryFrame[] };
+
+/** One person's live stories, for their profile: oldest first, none for someone who has none that can be seen here. */
+export async function fetchStoriesOf(who: { uri: string | null; did: string | null }, own = false): Promise<StoriesOf> {
+  const query = new URLSearchParams([...(who.uri ? [["uri", who.uri]] : []), ...(who.did ? [["did", who.did]] : [])]);
+  const { data } = await apiRequest<{ data: { uri: string | null; unseen: boolean; items: PostedStory[] } }>(`stories/account?${query}`);
+  return { author: data.uri, fresh: data.unseen, frames: data.items.map((story) => storyFrame(story, own)) };
 }
 
 const newest = (mate: Mate) => mate.frames.at(-1)?.at ?? "";

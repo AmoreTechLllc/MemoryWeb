@@ -84,6 +84,7 @@ export default function NewStoryPage() {
     const refused = kind === "audio" || !kind ? t`A story is a photo or a video` : attachmentProblem(file);
     if (refused) return setProblem(refused);
     setProblem("");
+    sent.current = null;
     try {
       if (kind === "video") {
         const next = await readVideo(file);
@@ -223,9 +224,10 @@ export default function NewStoryPage() {
         <section className="rounded-2xl border border-rule bg-surface px-4 py-3.5 text-[12.5px] leading-[1.5] text-ink2">
           <h2 className="font-semibold text-ink"><Trans>Who can see it</Trans></h2>
           <p className="mt-1">
-            {warning ? t`Stories are public for 24 hours. With a warning, this one shows here and in Spark.`
-              : video ? t`Stories are public for 24 hours. This one shows here, in Spark, and to followers on Pixelfed servers with Stories on.`
-              : t`Stories are public for 24 hours. This one shows here, in Spark and Flashes, and to followers on Pixelfed servers with Stories on.`}
+            <Trans>Stories are public for 24 hours. Yours is on your profile, and on Home for people close to you.</Trans>{" "}
+            {warning ? t`With a warning, it also goes to Spark only.`
+              : video ? t`It also goes to Spark, and to followers on Pixelfed servers with Stories on.`
+              : t`It also goes to Spark and Flashes, and to followers on Pixelfed servers with Stories on.`}
           </p>
           <p className="mt-1"><Trans>Mastodon and the Bluesky app don’t show stories.</Trans>{" "}
             <button type="button" onClick={() => go("/compose/")} className="font-semibold text-accent"><Trans>Write a post for them</Trans></button>

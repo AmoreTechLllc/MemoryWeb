@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import Icon from '../../components/ui/Icon'
 import Avatar from '../../components/ui/Avatar'
 import type { Mate, StoryKind } from '../../lib/api/types'
+import { seenKey } from './seenKey'
 
 const kindIcon: Record<StoryKind, string> = {
   text: 'text_fields',
@@ -19,9 +20,6 @@ type StoryRingsProps = {
   me?: { name: string; avatar?: string }
   onNew?: () => void
 }
-
-/** What was seen: a person's stories up to the newest one, so a newer one is new again. */
-export const seenKey = (mate: Mate) => `${mate.id} ${mate.frames.at(-1)?.at ?? ''}`
 
 function OwnRing({ me, when, onOpen, onNew }: { me: { name: string; avatar?: string }; when?: string; onOpen?: () => void; onNew: () => void }) {
   return (

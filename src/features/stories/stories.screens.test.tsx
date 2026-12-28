@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { act, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryApiRequestError } from "../../lib/api/client";
+import type { PostedStory } from "../../lib/api/stories";
+import NewStoryPage from "./NewStoryPage";
+import ProfilePicture from "./ProfilePicture";
+
+const api = vi.hoisted(() => ({ requests: [] as { path: string; body?: unknown }[], answer: (() => ({})) as (path: string, body?: unknown) => unknown, uploads: 0 }));
+vi.mock("../../lib/api/client", async (original) => ({
+  ...(await original<object>()),
+  apiRequest: async (path: string, init?: RequestInit) => {
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    api.requests.push({ path, body });
+    return api.answer(path, body);
+  },
+}));
+vi.mock("../../lib/api/publish", () => ({ uploadMedia: async () => `upload-${++api.uploads}` }));
+vi.mock("./storyPicture", async (original) => ({
+  ...(await original<object>()),
+  loadStoryFont: async () => undefined,
+  drawStory: () => ({ fits: true }),
+  storyFile: async () => new File(["x"], "story.jpg", { type: "image/jpeg" }),
+}));
+vi.mock("../../components/Screen", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
+vi.mock("../../lib/toast", () => ({ toast: vi.fn() }));
+const left = vi.hoisted(() => ({ times: 0 }));
+vi.mock("../../lib/nav", () => ({ go: vi.fn(), openTag: vi.fn(), goBackToOpener: () => { left.times += 1; } }));
+
+let root: Root | undefined;
+let place: HTMLElement;
+const show = async (page: ReactNode) => {
+  place = document.body.appendChild(document.createElement("div"));
+  root = createRoot(place);
+  await act(async () => root!.render(<I18nProvider i18n={i18n}>{page}</I18nProvider>));
+};
+const button = (name: string) => [...document.querySelectorAll("button")].find((one) => (one.getAttribute("aria-label") ?? one.textContent) === name)!;
+const press = (name: string) => act(async () => {
+  button(name).click();
+  await new Promise((done) => setTimeout(done));
+});
+
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  api.requests = [];
+  api.uploads = 0;
+  left.times = 0;
+});
+afterEach(async () => {
+  await act(async () => root?.unmount());
+  document.body.innerHTML = "";
+});
+
+describe("making a story", () => {
+  it("asks for something to post, then posts words on a color, and sends the picture once when posting fails", async () => {
+    await show(<NewStoryPage />);
+    await press("Post story");
+    expect(document.querySelector("[role=alert]")?.textContent).toBe("Add a photo, a video or some words first");
+    const words = document.querySelector("textarea")!;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(words, "Low tide #Beach");
+      words.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    api.answer = () => { throw new MemoryApiRequestError("Try later", 503, "STORIES_UNAVAILABLE"); };
+    await press("Post story");
+    expect(document.querySelector("[role=alert]")?.textContent).toBe("Try later");
+    expect(left.times).toBe(0);
+    api.answer = () => ({});
+    await press("Post story");
+    expect(api.requests.at(-1)).toEqual({ path: "stories", body: { mediaAttachmentId: "upload-1", alt: "Low tide #Beach", text: "Low tide #Beach" } });
+    expect([api.uploads, left.times]).toEqual([1, 1]);
+  });
+});
+
+describe("a profile's picture", () => {
+  const story: PostedStory = {
+    id: "3mbf2vtakc22a", type: "image", url: "https://media.example/a.jpg", alt: "Waves", text: "", warning: null, seconds: 5, width: 1080, height: 1920,
+    createdAt: "2026-12-28T01:00:00Z", expiresAt: "2026-12-29T01:00:00Z", unseen: true,
+  };
+  const ada = { who: { uri: "https://pod.example/ada", did: "did:web:ada" }, name: "Ada", handle: "@ada" };
+
+  it("plays the stories that are up, and marks them seen", async () => {
+    api.answer = (path) => (path.startsWith("stories/account") ? { data: { uri: ada.who.uri, unseen: true, items: [story] } } : {});
+    await show(<ProfilePicture {...ada} />);
+    expect(api.requests[0].path).toBe("stories/account?uri=https%3A%2F%2Fpod.example%2Fada&did=did%3Aweb%3Aada");
+    expect(button("Ada's story").style.boxShadow).toContain("--accent");
+    await press("Ada's story");
+    expect(document.querySelector<HTMLImageElement>("[role=dialog] img")?.src).toBe(story.url);
+    await press("Close story");
+    expect(document.querySelector("[role=dialog]")).toBeNull();
+    expect(api.requests.at(-1)).toEqual({ path: "stories/seen", body: { author: ada.who.uri, to: story.createdAt } });
+    expect(button("Ada's story").style.boxShadow).toContain("--rule");
+  });
+
+  it("is only a picture without stories, and asks for nothing about someone blocked", async () => {
+    api.answer = () => ({ data: { uri: null, unseen: false, items: [] } });
+    await show(<><ProfilePicture {...ada} /><ProfilePicture {...ada} who={null} /></>);
+    expect(document.querySelector("button")).toBeNull();
+    expect(api.requests).toHaveLength(1);
+  });
+});

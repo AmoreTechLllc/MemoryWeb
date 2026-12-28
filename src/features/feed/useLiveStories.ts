@@ -4,13 +4,13 @@ import { fetchAlertSettings, fetchStories, markStorySeen, saveAlertSettings } fr
 import { ACTIVITY_CHANGED_EVENT } from "../../lib/api/activity";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import { notificationFilterOf } from "../../lib/keywordFilters";
-import { fetchPostedStories, markStoriesSeen, mergeStories, STORIES_CHANGED_EVENT } from "../../lib/api/stories";
+import { fetchPostedStories, markStoriesSeen, mergeStories, STORIES_CHANGED_EVENT, useStoryPeople } from "../../lib/api/stories";
 import type { Mate, StoryFrame } from "../../lib/api/types";
 
 /**
- * Stories for a signed-in account: those posted by the people it follows, and new posts from the people it turned the
- * bell on for. They are read again when the Pod says the account's activity changed, and on coming back to Paper. With Stories on, the Pod keeps those posts in Stories only; with Stories off,
- * they come as notifications instead. Signed out (accountId null), nothing is read and the samples stay.
+ * Stories for a signed-in account: stories of the people it is close to, or of all it follows if Settings says so, and
+ * new posts of those it turned the bell on for. They are read again when the Pod says the account's activity changed, and on coming back to Paper. With Stories on, the Pod keeps
+ * those posts in Stories only; with Stories off, they come as notifications instead. Signed out (accountId null), nothing is read and the samples stay.
  */
 export function useLiveStories(accountId: number | null, storiesOn: boolean) {
   // Kept with the account it was read for, so another account never sees the last one's row.
@@ -27,11 +27,12 @@ export function useLiveStories(accountId: number | null, storiesOn: boolean) {
     [accountId],
   );
   const reading = useRef(0);
+  const whose = useStoryPeople();
 
   const read = useCallback(() => {
     if (accountId === null || !storiesOn) return;
     const turn = ++reading.current;
-    void Promise.allSettled([fetchPostedStories(), fetchStories()]).then(([posted, fromBell]) => {
+    void Promise.allSettled([fetchPostedStories(whose), fetchStories()]).then(([posted, fromBell]) => {
       if (turn !== reading.current) return;
       setState((current) => {
         const before = current.account === accountId ? current : { mates: null, own: null };
@@ -47,7 +48,7 @@ export function useLiveStories(accountId: number | null, storiesOn: boolean) {
         };
       });
     });
-  }, [accountId, storiesOn]);
+  }, [accountId, storiesOn, whose]);
 
   useEffect(() => {
     read();
