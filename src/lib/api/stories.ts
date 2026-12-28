@@ -8,7 +8,8 @@ import { shownName } from "../shownName";
 
 /**
  * Stories people post: a picture or a short video, up for 24 hours. The account's Pod keeps them and sends them to both
- * networks; Paper gets them through Memory. Posts from people with the bell on are in Stories too: lib/api/alerts.ts.
+ * networks; Paper gets them through Memory, with those of people on other apps and servers (Spark, Flashes, Pixelfed),
+ * who are known by their address or, on ATProto only, their DID. Posts from people with the bell on are in Stories too: lib/api/alerts.ts.
  */
 export type StoryWarning = "nudity" | "sexual" | "graphic-media";
 export type PostedStory = {
