@@ -126,7 +126,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
             data-look={lookData({ kind: "link", url: page.url, card: page })}
             className="block overflow-hidden rounded-xl border border-rule bg-chip/50"
           >
-            {page.image && <LinkPreviewImage src={page.image} className={`w-full object-cover ${answered ? "h-[72px]" : "h-[116px]"}`} />}
+            {page.image && <LinkPreviewImage wide src={page.image} className={`w-full ${answered ? "h-[72px]" : "h-[116px]"}`} />}
             <span className="block px-3 pb-2.5 pt-2">
               <span className="block truncate font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{page.domain}</span>
               <span className="mt-0.5 line-clamp-2 font-serif text-[15px] font-semibold leading-[1.25]">{page.title}</span>

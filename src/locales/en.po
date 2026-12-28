@@ -1830,6 +1830,7 @@ msgstr "Clips"
 msgid "Clips feed"
 msgstr "Clips feed"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
 #: src/features/profile/PersonPage.tsx
@@ -2882,6 +2883,10 @@ msgstr "From"
 msgid "From {0} · {1}"
 msgstr "From {0} · {1}"
 
+#: src/components/LinkEmbed.tsx
+msgid "From {site}"
+msgstr "From {site}"
+
 #: src/features/composer/GifPanel.tsx
 msgid "From device"
 msgstr "From device"
@@ -3582,6 +3587,10 @@ msgstr "List link"
 msgid "List name"
 msgstr "List name"
 
+#: src/lib/api/linkPreview.ts
+msgid "Listen on {site}"
+msgstr "Listen on {site}"
+
 #: src/features/more/MorePages.tsx
 msgid "Listening to"
 msgstr "Listening to"
@@ -3661,6 +3670,10 @@ msgstr "Load older replies"
 #: src/components/MiniPlayer.tsx
 msgid "Loading"
 msgstr "Loading"
+
+#: src/components/LinkEmbed.tsx
+msgid "Loading {site}…"
+msgstr "Loading {site}…"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading account profile…"
@@ -5211,6 +5224,7 @@ msgstr "Pinned posts"
 msgid "Pinned to your profile"
 msgstr "Pinned to your profile"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/MiniPlayer.tsx
 msgid "Play"
 msgstr "Play"
@@ -5234,9 +5248,17 @@ msgstr "Play audio preview"
 msgid "Play from {0}"
 msgstr "Play from {0}"
 
+#: src/components/LinkEmbed.tsx
+msgid "Play from {site}: {title}"
+msgstr "Play from {site}: {title}"
+
 #: src/components/VideoPlayer.tsx
 msgid "Play GIF"
 msgstr "Play GIF"
+
+#: src/components/LinkEmbed.tsx
+msgid "Play here"
+msgstr "Play here"
 
 #: src/features/feed/HeroCarousel.tsx
 msgid "Play the episode"
@@ -5391,6 +5413,10 @@ msgstr "Post deleted"
 #: src/features/profile/ProfilePage.tsx
 msgid "Post media"
 msgstr "Post media"
+
+#: src/lib/api/linkPreview.ts
+msgid "Post on {site}"
+msgstr "Post on {site}"
 
 #: src/components/PostMenu.tsx
 msgid "Post options"
@@ -6234,6 +6260,7 @@ msgstr "Share…"
 msgid "Shift"
 msgstr "Shift"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/PostAbove.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
@@ -6259,9 +6286,17 @@ msgstr "Show beside my posts"
 msgid "Show files"
 msgstr "Show files"
 
+#: src/components/LinkEmbed.tsx
+msgid "Show from {site}: {title}"
+msgstr "Show from {site}: {title}"
+
 #: src/lib/warningCover.ts
 msgid "Show GIF"
 msgstr "Show GIF"
+
+#: src/components/LinkEmbed.tsx
+msgid "Show here"
+msgstr "Show here"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Show how the post lands as you write it"
@@ -7868,6 +7903,10 @@ msgstr "Video · {0}"
 #: src/lib/api/highlights.ts
 msgid "Video by {0}"
 msgstr "Video by {0}"
+
+#: src/lib/api/linkPreview.ts
+msgid "Video on {site}"
+msgstr "Video on {site}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "video only"

@@ -1830,6 +1830,7 @@ msgstr "Clips"
 msgid "Clips feed"
 msgstr "Feed de clips"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
 #: src/features/profile/PersonPage.tsx
@@ -2882,6 +2883,10 @@ msgstr "Del"
 msgid "From {0} · {1}"
 msgstr "De {0} · {1}"
 
+#: src/components/LinkEmbed.tsx
+msgid "From {site}"
+msgstr "De {site}"
+
 #: src/features/composer/GifPanel.tsx
 msgid "From device"
 msgstr "Del dispositivo"
@@ -3582,6 +3587,10 @@ msgstr "Enlace de la lista"
 msgid "List name"
 msgstr "Nombre de la lista"
 
+#: src/lib/api/linkPreview.ts
+msgid "Listen on {site}"
+msgstr "Escuchar en {site}"
+
 #: src/features/more/MorePages.tsx
 msgid "Listening to"
 msgstr "Escuchando"
@@ -3661,6 +3670,10 @@ msgstr "Cargar respuestas anteriores"
 #: src/components/MiniPlayer.tsx
 msgid "Loading"
 msgstr "Cargando"
+
+#: src/components/LinkEmbed.tsx
+msgid "Loading {site}…"
+msgstr "Cargando {site}…"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading account profile…"
@@ -5211,6 +5224,7 @@ msgstr "Publicaciones fijadas"
 msgid "Pinned to your profile"
 msgstr "Fijada en tu perfil"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/MiniPlayer.tsx
 msgid "Play"
 msgstr "Reproducir"
@@ -5234,9 +5248,17 @@ msgstr "Reproducir la muestra de audio"
 msgid "Play from {0}"
 msgstr "Reproducir desde {0}"
 
+#: src/components/LinkEmbed.tsx
+msgid "Play from {site}: {title}"
+msgstr "Reproducir desde {site}: {title}"
+
 #: src/components/VideoPlayer.tsx
 msgid "Play GIF"
 msgstr "Reproducir GIF"
+
+#: src/components/LinkEmbed.tsx
+msgid "Play here"
+msgstr "Reproducir aquí"
 
 #: src/features/feed/HeroCarousel.tsx
 msgid "Play the episode"
@@ -5391,6 +5413,10 @@ msgstr "Publicación eliminada"
 #: src/features/profile/ProfilePage.tsx
 msgid "Post media"
 msgstr "Contenido de la publicación"
+
+#: src/lib/api/linkPreview.ts
+msgid "Post on {site}"
+msgstr "Publicación en {site}"
 
 #: src/components/PostMenu.tsx
 msgid "Post options"
@@ -6234,6 +6260,7 @@ msgstr "Compartir…"
 msgid "Shift"
 msgstr "Mayúsculas"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/PostAbove.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
@@ -6259,9 +6286,17 @@ msgstr "Mostrar junto a mis publicaciones"
 msgid "Show files"
 msgstr "Mostrar archivos"
 
+#: src/components/LinkEmbed.tsx
+msgid "Show from {site}: {title}"
+msgstr "Mostrar desde {site}: {title}"
+
 #: src/lib/warningCover.ts
 msgid "Show GIF"
 msgstr "Mostrar GIF"
+
+#: src/components/LinkEmbed.tsx
+msgid "Show here"
+msgstr "Mostrar aquí"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Show how the post lands as you write it"
@@ -7868,6 +7903,10 @@ msgstr "Vídeo · {0}"
 #: src/lib/api/highlights.ts
 msgid "Video by {0}"
 msgstr "Vídeo de {0}"
+
+#: src/lib/api/linkPreview.ts
+msgid "Video on {site}"
+msgstr "Vídeo en {site}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "video only"

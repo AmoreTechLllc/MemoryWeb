@@ -1830,6 +1830,7 @@ msgstr "クリップ"
 msgid "Clips feed"
 msgstr "クリップのフィード"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
 #: src/features/profile/PersonPage.tsx
@@ -2882,6 +2883,10 @@ msgstr "原文"
 msgid "From {0} · {1}"
 msgstr "{0}より · {1}"
 
+#: src/components/LinkEmbed.tsx
+msgid "From {site}"
+msgstr "{site}より"
+
 #: src/features/composer/GifPanel.tsx
 msgid "From device"
 msgstr "デバイスから"
@@ -3582,6 +3587,10 @@ msgstr "リストのリンク"
 msgid "List name"
 msgstr "リスト名"
 
+#: src/lib/api/linkPreview.ts
+msgid "Listen on {site}"
+msgstr "{site}で聴く"
+
 #: src/features/more/MorePages.tsx
 msgid "Listening to"
 msgstr "再生中"
@@ -3661,6 +3670,10 @@ msgstr "以前の返信を読み込む"
 #: src/components/MiniPlayer.tsx
 msgid "Loading"
 msgstr "読み込み中"
+
+#: src/components/LinkEmbed.tsx
+msgid "Loading {site}…"
+msgstr "{site}を読み込み中…"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading account profile…"
@@ -5211,6 +5224,7 @@ msgstr "ピン留めした投稿"
 msgid "Pinned to your profile"
 msgstr "プロフィールにピン留めしました"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/MiniPlayer.tsx
 msgid "Play"
 msgstr "再生"
@@ -5234,9 +5248,17 @@ msgstr "音声プレビューを再生"
 msgid "Play from {0}"
 msgstr "{0}から再生"
 
+#: src/components/LinkEmbed.tsx
+msgid "Play from {site}: {title}"
+msgstr "{site}から再生：{title}"
+
 #: src/components/VideoPlayer.tsx
 msgid "Play GIF"
 msgstr "GIFを再生"
+
+#: src/components/LinkEmbed.tsx
+msgid "Play here"
+msgstr "ここで再生"
 
 #: src/features/feed/HeroCarousel.tsx
 msgid "Play the episode"
@@ -5391,6 +5413,10 @@ msgstr "投稿を削除しました"
 #: src/features/profile/ProfilePage.tsx
 msgid "Post media"
 msgstr "投稿のメディア"
+
+#: src/lib/api/linkPreview.ts
+msgid "Post on {site}"
+msgstr "{site}の投稿"
 
 #: src/components/PostMenu.tsx
 msgid "Post options"
@@ -6234,6 +6260,7 @@ msgstr "共有…"
 msgid "Shift"
 msgstr "Shift"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/PostAbove.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
@@ -6259,9 +6286,17 @@ msgstr "投稿の横に表示"
 msgid "Show files"
 msgstr "ファイルを表示"
 
+#: src/components/LinkEmbed.tsx
+msgid "Show from {site}: {title}"
+msgstr "{site}から表示：{title}"
+
 #: src/lib/warningCover.ts
 msgid "Show GIF"
 msgstr "GIFを表示"
+
+#: src/components/LinkEmbed.tsx
+msgid "Show here"
+msgstr "ここに表示"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Show how the post lands as you write it"
@@ -7868,6 +7903,10 @@ msgstr "動画 · {0}"
 #: src/lib/api/highlights.ts
 msgid "Video by {0}"
 msgstr "{0}さんの動画"
+
+#: src/lib/api/linkPreview.ts
+msgid "Video on {site}"
+msgstr "{site}の動画"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "video only"

@@ -3,6 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { useMemo } from "react";
 import type { LinkCard } from "../lib/api/types";
 import { linkPath } from "../lib/api/linkConversation";
+import LinkEmbed from "./LinkEmbed";
 import LinkPlayButton from "./LinkPlayButton";
 import LinkPreviewImage from "./LinkPreviewImage";
 import QuickSheet from "./QuickSheet";
@@ -35,9 +36,10 @@ export default function LinkReaderSheet({ link, refused = false, onClose }: { li
       open={<a href={link.url} target="_blank" rel="noopener noreferrer" onClick={onClose} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-semibold text-bg"><Trans>Open original</Trans> <Icon name="arrow-up-right" size={14}/></a>}
     >
       <div className="px-5 pb-6 pt-1">
-        <div className="relative mt-3 empty:hidden">
+        <div className="relative mt-3 overflow-hidden rounded-xl empty:hidden">
           {!refused && <LinkPlayButton link={link} by={link.domain} page={linkPath(link.url)} className="h-full w-full"/>}
-          {link.image && <LinkPreviewImage src={link.image} className="max-h-48 w-full rounded-xl object-cover"/>}
+          {!refused && <LinkEmbed link={link} className="h-48 w-full"/>}
+          {link.image && <LinkPreviewImage wide src={link.image} className="h-48 w-full peer-data-[open]:hidden"/>}
         </div>
         <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-ink2">{link.domain}</p>
         <h2 className="mt-1 font-serif text-[24px] font-semibold leading-[1.2] [overflow-wrap:anywhere]">{link.title}</h2>
