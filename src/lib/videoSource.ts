@@ -8,6 +8,17 @@ export const isVideoFile = (src: string) => /\.(?:mp4|m4v|mov|webm|m3u8)(?:[?#]|
 const playsHlsWell = () => navigator.vendor.startsWith("Apple");
 
 /**
+ * What hls.js takes the connection for until it has measured it, in bits a second. Its own guess, half a megabit, starts
+ * every video blurred: Bluesky's sharp version asks for about four. A slow connection is found out within seconds.
+ */
+const EXPECTED_SPEED = 5_000_000;
+type Connection = { saveData?: boolean; effectiveType?: string };
+/** Whether to start with the sharp version: not where the device saves data or says that its connection is slow. */
+export function startsSharp(connection = (navigator as { connection?: Connection }).connection): boolean {
+  return !connection?.saveData && !["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
+}
+
+/**
  * Gives the element its video. HLS goes through hls.js, fetched only then, except on Apple's browsers and where
  * hls.js can't run. Returns what lets go of it again.
  */
@@ -32,7 +43,7 @@ export function attachVideo(element: HTMLVideoElement, src: string, on: { ready:
     .then(({ default: Hls }) => {
       if (left) return;
       if (!Hls.isSupported()) return native ? playItself() : on.failed();
-      const hls = new Hls({ capLevelToPlayerSize: true });
+      const hls = new Hls({ capLevelToPlayerSize: true, ...(startsSharp() ? { abrEwmaDefaultEstimate: EXPECTED_SPEED } : {}) });
       stop = () => hls.destroy();
       let recovered = false;
       hls.on(Hls.Events.ERROR, (_event, data) => {

@@ -38,8 +38,9 @@ export function youtubeVideo(page: string): YouTubeVideo | null {
   return { id, start: secondsOf(url.searchParams.get("t") ?? url.searchParams.get("start")), tall: first === "shorts" };
 }
 
-export function youtubePlayerUrl({ id, start }: YouTubeVideo, origin: string): string {
-  const query = new URLSearchParams({ autoplay: "1", playsinline: "1", rel: "0", enablejsapi: "1", origin, ...(start ? { start: String(start) } : {}) });
+/** `captions`: the language to show them in from the start, for a reader who turned captions on. The player has its own button. */
+export function youtubePlayerUrl({ id, start }: YouTubeVideo, origin: string, captions?: string): string {
+  const query = new URLSearchParams({ autoplay: "1", playsinline: "1", rel: "0", enablejsapi: "1", origin, ...(start ? { start: String(start) } : {}), ...(captions ? { cc_load_policy: "1", cc_lang_pref: captions.split("-")[0] } : {}) });
   return `${HOST}/embed/${id}?${query}`;
 }
 
