@@ -1,3 +1,4 @@
+import { cssImage } from "../../lib/cssImage";
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
@@ -237,7 +238,7 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
         <div className={INSET_LIST}>
           {packs.value.slice(0, 4).map((pack) => (
             <button key={pack.uri} type="button" onClick={() => go(packPath(pack.uri))} className="flex min-h-[58px] w-full items-center gap-3 border-b border-hair px-3.5 text-left last:border-0">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-chip text-ink2"><Icon name="users-three" size={18}/></span>
+              {pack.avatar ? <span className="h-10 w-10 shrink-0 rounded-[11px] bg-cover bg-center" style={{ backgroundImage: cssImage(pack.avatar) }}/> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-chip text-ink2"><Icon name="users-three" size={18}/></span>}
               <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{pack.name}</span><span className="block truncate text-[12px] text-ink2">{[pack.members === null ? null : peopleCount(pack.members), pack.curatorHandle && t`by ${pack.curatorHandle}`].filter(Boolean).join(" · ")}</span></span>
             </button>
           ))}
