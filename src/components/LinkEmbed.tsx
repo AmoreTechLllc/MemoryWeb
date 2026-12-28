@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import type { LinkCard } from "../lib/api/types";
-import { EMBED_ALLOW, EMBED_SANDBOX, embedOf, heightSaid, type Embed } from "../lib/embeds";
+import { EMBED_ALLOW, EMBED_SANDBOX, embedOf, heightSaid, tiktokSound, type Embed } from "../lib/embeds";
 import { claimPlayback, releasePlayback } from "../lib/videoSource";
 import Icon from "./ui/Icon";
 
@@ -22,8 +22,10 @@ function Frame({ embed, title, onClose }: { embed: Embed; title: string; onClose
   }, []);
 
   useEffect(() => {
+    const sound = tiktokSound((message, origin) => frame.current?.contentWindow?.postMessage(message, origin));
     const hear = (event: MessageEvent) => {
       if (!frame.current || event.source !== frame.current.contentWindow) return;
+      sound(event.origin, event.data);
       const said = heightSaid(event.data);
       if (said) setHeight(said);
     };

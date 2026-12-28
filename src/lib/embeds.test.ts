@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { embedOf, heightSaid } from "./embeds";
+import { embedOf, heightSaid, tiktokSound } from "./embeds";
 
 const src = (url: string) => embedOf({ url })?.src ?? null;
 
@@ -15,7 +15,6 @@ describe("embedOf", () => {
     ["https://vimeo.com/channels/staffpicks/76979871", "https://player.vimeo.com/video/76979871?autoplay=1&dnt=1"],
     ["https://www.tiktok.com/@scout2015/video/6718335390845095173?lang=en", "https://www.tiktok.com/player/v1/6718335390845095173?autoplay=1&rel=0&music_info=1&description=1"],
     ["https://soundcloud.com/forss/flickermood?in=x", "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fforss%2Fflickermood&auto_play=true&visual=false&hide_related=true"],
-    ["https://dai.ly/x2jvvep", "https://geo.dailymotion.com/player.html?video=x2jvvep"],
     ["https://www.deezer.com/us/track/3135556", "https://widget.deezer.com/widget/auto/track/3135556"],
     ["https://tidal.com/browse/track/77646168", "https://embed.tidal.com/tracks/77646168"],
     ["https://www.mixcloud.com/spartacus/party-time/", "https://player-widget.mixcloud.com/widget/iframe/?hide_cover=1&feed=%2Fspartacus%2Fparty-time%2F"],
@@ -49,6 +48,10 @@ describe("embedOf", () => {
   });
 });
 
+it("offers no player for Dailymotion, whose own refuses an address without a player id", () => {
+  expect(src("https://www.dailymotion.com/video/x2jvvep")).toBeNull();
+});
+
 describe("heightSaid", () => {
   it("reads each site's own message", () => {
     expect(heightSaid({ type: "pixelfed:embed", height: 249 })).toBe(249);
@@ -58,5 +61,41 @@ describe("heightSaid", () => {
   });
   it("ignores anything else", () => {
     for (const data of [null, 5, "x", "{bad", { height: 500 }, { type: "pixelfed:embed", height: 99_999 }, { type: "pixelfed:embed", height: "500" }, { context: "loops-embed", event: "play" }]) expect(heightSaid(data)).toBeNull();
+  });
+});
+
+describe("tiktokSound", () => {
+  const TIKTOK = "https://www.tiktok.com";
+  const setUp = () => {
+    const told: string[] = [];
+    const clock = { now: 0 };
+    const hear = tiktokSound((message) => told.push((message as { type: string }).type), () => clock.now);
+    return { told, clock, state: (value: number, origin = TIKTOK) => hear(origin, { type: "onStateChange", value }) };
+  };
+  it("turns the sound on once the video runs", () => {
+    const { told, state } = setUp();
+    state(3);
+    expect(told).toEqual([]);
+    state(1);
+    state(3);
+    state(1);
+    expect(told).toEqual(["unMute"]);
+  });
+  it("goes on without sound when the browser stops it", () => {
+    const { told, state } = setUp();
+    state(1);
+    state(2);
+    state(1);
+    state(2);
+    expect(told).toEqual(["unMute", "mute", "play"]);
+  });
+  it("leaves a reader's own pause alone, and other sites' messages", () => {
+    const { told, clock, state } = setUp();
+    state(1, "https://evil.example");
+    expect(told).toEqual([]);
+    state(1);
+    clock.now = 5000;
+    state(2);
+    expect(told).toEqual(["unMute"]);
   });
 });

@@ -3,6 +3,7 @@ import type { LinkCard } from "./api/types";
 // The players other sites offer for their own pages, shown in a frame inside a post. The page's address says which
 // player, so nothing is asked of the site before the reader taps. YouTube and PeerTube aren't here: they play in the
 // mini player (videoLinks.ts). Netflix, Hulu, Disney+, Max and Prime Video offer no player to other sites, and
+// Dailymotion's refuses any address without a player id from a Dailymotion account (seen 2026-12-28).
 // Twitch's must be at least 400 by 300 (dev.twitch.tv/docs/embed), wider than a post on a phone.
 
 export type Embed = {
@@ -81,13 +82,6 @@ const SITES: Site[] = [
       const set = second === "sets";
       if (set ? !third : SOUNDCLOUD_LISTS.test(second)) return null;
       return audio(`https://w.soundcloud.com/player/?url=${encodeURIComponent(`https://soundcloud.com${path}`)}&auto_play=true&visual=false&hide_related=true`, set ? 352 : 166);
-    },
-  },
-  {
-    hosts: ["dailymotion.com", "dai.ly"], site: "Dailymotion",
-    find: (path, url) => {
-      const id = (url.hostname === "dai.ly" ? /^\/(\w{5,12})\/?$/ : /^\/(?:embed\/)?video\/(\w{5,12})(?:_[^/]*)?\/?$/).exec(path)?.[1];
-      return id ? video(`https://geo.dailymotion.com/player.html?video=${id}`) : null;
     },
   },
   {
@@ -200,4 +194,34 @@ export function heightSaid(data: unknown): number | null {
     : field(said, "type") === "MEASURE" ? field(field(said, "details"), "height")
       : field(x, "method") === "twttr.private.resize" ? field([field(x, "params")].flat()[0], "height") : undefined;
   return typeof height === "number" && height >= 80 && height <= 3000 ? Math.ceil(height) : null;
+}
+
+const TIKTOK = "https://www.tiktok.com";
+/** A browser that won't let a page turn sound on stops the video within this time. */
+const REFUSAL_MS = 1000;
+
+/**
+ * TikTok's player starts without sound, though the reader tapped Play. This turns the sound on once the video runs; if
+ * the browser then stops the video, it goes on without. Give it each of the frame's messages; `tell` answers the frame.
+ */
+export function tiktokSound(tell: (message: object, origin: string) => void, now: () => number = Date.now) {
+  let asked: number | null = null;
+  let settled = false;
+  const say = (type: string) => tell({ type, "x-tiktok-player": true }, TIKTOK);
+  return (origin: string, data: unknown) => {
+    if (settled || origin !== TIKTOK || !data || typeof data !== "object") return;
+    const { type, value } = data as Record<string, unknown>;
+    if (type !== "onStateChange") return;
+    if (asked === null) {
+      if (value !== 1) return;
+      asked = now();
+      say("unMute");
+    } else if (now() - asked > REFUSAL_MS) {
+      settled = true;
+    } else if (value === 2) {
+      settled = true;
+      say("mute");
+      say("play");
+    }
+  };
 }
