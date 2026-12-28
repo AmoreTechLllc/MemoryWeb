@@ -216,10 +216,11 @@ export default function PackEditor({ pack, onClose, onSaved, onDeleted }: {
       fail(error instanceof Error ? error.message : t`Something went wrong.`);
     }
   };
+  // What was saved here, if only in part, is what the pack's screen goes on with.
+  const exit = () => (saved && saved !== pack ? onSaved(saved) : onClose());
   const leave = () => {
-    if (refused && saved) onSaved(saved);
-    else if (changed) setAsking("leave");
-    else onClose();
+    if (changed) setAsking("leave");
+    else exit();
   };
 
   const banner = pictures.banner?.url ?? draft.banner;
@@ -227,7 +228,7 @@ export default function PackEditor({ pack, onClose, onSaved, onDeleted }: {
   return (
     <Screen>
       <div ref={top} className="flex items-center gap-2 pb-3">
-        <button type="button" onClick={leave} disabled={busy} className="min-h-11 text-[15px] text-accent disabled:opacity-50">{refused ? t`Done` : t`Cancel`}</button>
+        <button type="button" onClick={leave} disabled={busy} className="min-h-11 text-[15px] text-accent disabled:opacity-50">{refused && !changed ? t`Done` : t`Cancel`}</button>
         <h1 className="min-w-0 flex-1 text-center font-serif text-[20px] font-semibold">{saved ? t`Edit starter pack` : t`New starter pack`}</h1>
         <button type="button" onClick={() => void save()} disabled={busy || !ready || !changed} className="min-h-11 text-[15px] font-semibold text-accent disabled:opacity-50">{busy ? t`Saving…` : saved ? t`Save` : t`Create`}</button>
       </div>
@@ -244,11 +245,13 @@ export default function PackEditor({ pack, onClose, onSaved, onDeleted }: {
           {asking === "delete" && <p className="mt-1 text-[13px] text-ink2"><Trans>It goes away here, on the fediverse and on Bluesky. This can’t be undone.</Trans></p>}
           <div className="mt-3 flex gap-2">
             <button type="button" disabled={busy} onClick={() => setAsking(null)} className="min-h-10 flex-1 rounded-full border border-rule text-[13px] font-semibold">{asking === "delete" ? t`Keep it` : t`Keep editing`}</button>
-            <button type="button" disabled={busy} onClick={() => (asking === "delete" ? void remove() : onClose())} className="min-h-10 flex-1 rounded-full bg-danger text-[13px] font-semibold text-white disabled:opacity-60">{asking === "delete" ? (busy ? t`Deleting…` : t`Delete`) : t`Leave`}</button>
+            <button type="button" disabled={busy} onClick={() => (asking === "delete" ? void remove() : exit())} className="min-h-10 flex-1 rounded-full bg-danger text-[13px] font-semibold text-white disabled:opacity-60">{asking === "delete" ? (busy ? t`Deleting…` : t`Delete`) : t`Leave`}</button>
           </div>
         </div>
       )}
 
+      {/* Nothing changes while a save is on its way: what is typed meanwhile would be lost. */}
+      <fieldset disabled={busy} className="contents">
       <div className="relative mb-10">
         <label className="relative block aspect-[3/1] w-full cursor-pointer overflow-hidden rounded-[14px] border border-rule bg-chip">
           {banner && <img src={banner} alt="" className="absolute inset-0 h-full w-full object-cover" />}
@@ -342,6 +345,7 @@ export default function PackEditor({ pack, onClose, onSaved, onDeleted }: {
         <Switch title={t`Sensitive`} hint={t`The people in it often post things some don’t want to see.`} on={draft.sensitive} onChange={(sensitive) => set({ sensitive })} />
       </div>
       {saved?.id && <button type="button" disabled={busy} onClick={() => { setAsking("delete"); top.current?.scrollIntoView({ block: "center" }); }} className="mt-6 min-h-11 w-full rounded-full border border-rule text-[14px] font-semibold text-danger disabled:opacity-60"><Trans>Delete starter pack</Trans></button>}
+      </fieldset>
     </Screen>
   );
 }

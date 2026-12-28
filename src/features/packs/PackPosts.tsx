@@ -38,7 +38,7 @@ export default function PackPosts({ uri }: { uri: string }) {
   return (
     <>
       {posts.length > 0
-        ? <PostList>{posts.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} onOpen={() => openPost(post)} />)}</PostList>
+        ? <PostList>{posts.map(({ post, filter }) => <PostCard key={post.id} post={post} keywordFilter={filter} filterContext={CONTEXT} onOpen={() => openPost(post)} />)}</PostList>
         : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? t`No recent posts from these people have reached Paper.` : t`Finding their posts…`}</Note>}</div>}
       {cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? t`Loading…` : more.failed ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </>
