@@ -24,13 +24,14 @@
 		# What a page of Paper may load. Its use is in script-src: code that got into the page through a post, a profile or a
 		# link doesn't run, because only Paper's own files do.
 		# - Pictures, video, sound and answers come from any server, as people's posts do, so those take every https address.
-		# - 'wasm-unsafe-eval' lets Chat's encryption (WebAssembly) start; it doesn't allow eval.
+		# - wss: is the tunnel to services that people bring a key for (src/lib/tunnel.ts).
+		# - 'wasm-unsafe-eval' lets Chat's encryption and that tunnel (WebAssembly) start; it doesn't allow eval.
 		# - blob: workers are hls.js's; data: fonts are Framework7's icons; React and Framework7 set inline styles.
 		# - Players of other sites are frames, never scripts here. frame-src is open because PeerTube, Pixelfed and Loops
 		#   servers can be anywhere.
 		# - Pictures some servers still give as http: are asked for over https:.
 		# A new need goes in its own line here. script-src gets no other site, no 'unsafe-inline' and no 'unsafe-eval'.
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-attr 'none'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-attr 'none'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 		# Other sites learn that someone came from Paper, not from which page. YouTube's player needs that much.
 		Referrer-Policy "strict-origin-when-cross-origin"
 		X-Content-Type-Options "nosniff"
