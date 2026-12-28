@@ -1,4 +1,4 @@
-import { isHttpUrl } from "./sanitizeHtml";
+import { isHttpUrl, sanitizePostHtml } from "./sanitizeHtml";
 
 /** Where a part of a post's text leads. `start` and `end` are places in the text. */
 export type TextLink = { start: number; end: number; type: "link" | "tag" | "mention"; value: string };
@@ -143,6 +143,11 @@ export function htmlToLinkedText(html: string): { text: string; links: TextLink[
   };
   walk(new DOMParser().parseFromString(html, "text/html").body, false);
   return { text: text.trimEnd(), links };
+}
+
+/** A profile's bio with its links; one without HTML is its plain text. */
+export function bioText(profile: { bio: string; bioHtml?: string }): { text: string; links?: TextLink[] } {
+  return profile.bioHtml ? htmlToLinkedText(sanitizePostHtml(profile.bioHtml)) : { text: profile.bio };
 }
 
 /**

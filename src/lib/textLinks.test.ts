@@ -52,3 +52,9 @@ describe("mentionOf", () => {
 it("finds a full address in plain text, but not an email", () => {
   expect(links("Hi @ada@s.example, mail ada@s.example")).toEqual([["@ada@s.example", "mention", "@ada@s.example"]]);
 });
+
+it("links a bio's hashtags, one to a line or in a row", () => {
+  expect(links("I write #snac.\n#Linux #C, #OpenBSD\nhttps://a.example/me")).toEqual([
+    ["#snac", "tag", "snac"], ["#Linux", "tag", "Linux"], ["#C", "tag", "C"], ["#OpenBSD", "tag", "OpenBSD"], ["https://a.example/me", "link", "https://a.example/me"],
+  ]);
+});

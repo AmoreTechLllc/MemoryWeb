@@ -2,7 +2,8 @@ import { t } from "@lingui/core/macro";
 import { isHttpUrl } from "../sanitizeHtml";
 import { formatWhen, requestPosts, sessionGeneration, toPosts } from "./feed";
 import { lineOf } from "../replyContext";
-import type { HeroSlide, Post } from "./types";
+import { pageAuthorsOf } from "./pageAuthors";
+import type { HeroSlide, LinkCard, Post } from "./types";
 import { likeCount, replyCount } from "../i18n/counts";
 import { compact } from "../i18n/format";
 
@@ -45,7 +46,16 @@ export function toHeroSlide(input: unknown, post: Post | null): HeroSlide | null
   const site = words(raw.site, 120);
   const show = words(raw.show, 80);
   const length = lengthOf(raw.durationSeconds);
-  const link = (title: string) => (url ? { url, domain: site || new URL(url).hostname, title, description: words(raw.description, 300) || undefined, image } : undefined);
+  const link = (title: string): LinkCard | undefined => (url ? {
+    url,
+    domain: site || new URL(url).hostname,
+    title,
+    description: words(raw.description, 300) || undefined,
+    image,
+    authorName: words(raw.authorName, 120) || undefined,
+    authors: pageAuthorsOf(raw.authors),
+    own: post?.linkCard?.url === url ? post.linkCard.own : undefined,
+  } : undefined);
   const audio = kind === "podcast" ? secure(raw.audio) : undefined;
   if (!post) {
     const title = words(raw.title, 300);

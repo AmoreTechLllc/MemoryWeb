@@ -6,6 +6,7 @@ import type { Router } from "framework7/types";
 import ArticleList from "../../components/ArticleList";
 import { CoverageRows } from "../../components/Coverage";
 import LinkAuthors, { AuthorRow } from "../../components/LinkAuthors";
+import LinkEmbed from "../../components/LinkEmbed";
 import LinkPlayButton from "../../components/LinkPlayButton";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import PostCard from "../../components/PostCard";
@@ -129,8 +130,9 @@ function OpenLink({ url }: { url: string }) {
       <section ref={top} className="px-4 pt-4">
         <div className="relative overflow-hidden rounded-[16px] border border-rule bg-surface">
           <LinkPlayButton link={card} by={card.domain} className="aspect-[1.91/1] max-h-[260px] w-full"/>
-          <a href={url} target="_blank" rel="noopener noreferrer" className="block text-ink">
-            {card.image && <LinkPreviewImage src={card.image} className="aspect-[1.91/1] max-h-[260px] w-full object-cover"/>}
+          <LinkEmbed link={card} className="aspect-[1.91/1] max-h-[260px] w-full"/>
+          <a href={url} target="_blank" rel="noopener noreferrer" className="block text-ink peer-data-[open]:[&_[data-preview]]:hidden">
+            {card.image && <LinkPreviewImage wide src={card.image} className="aspect-[1.91/1] max-h-[260px] w-full"/>}
             <span className="block px-4 pt-3.5">
               <span className="block truncate font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">{card.domain}</span>
               <span role="heading" aria-level={1} className="mt-1 block break-words font-serif text-[23px] font-semibold leading-[1.2] text-pretty">{card.title}</span>
