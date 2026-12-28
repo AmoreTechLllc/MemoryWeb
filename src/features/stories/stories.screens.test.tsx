@@ -158,6 +158,22 @@ describe("a profile's picture", () => {
     expect(document.querySelector("video")).toBeNull();
   });
 
+  it("plays a video from another app to its end, however long that app said it was", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue();
+    const dan = "did:plc:abcdefghijklmnopqrstuvwx";
+    api.answer = (path) => (path.startsWith("stories/account") ? { data: { uri: dan, unseen: true, items: [{ ...story, type: "video", seconds: 0.1 }] } } : {});
+    await show(<ProfilePicture who={{ uri: null, did: dan }} name="Dan" handle="@dan.example" />);
+    await press("Dan's story");
+    const video = document.querySelector("video")!;
+    Object.defineProperty(video, "duration", { value: 30 });
+    await act(async () => { video.dispatchEvent(new Event("durationchange")); video.dispatchEvent(new Event("playing")); });
+    for (let step = 0; step < 6; step += 1) await act(() => new Promise<void>((done) => setTimeout(done, 60)));
+    expect(document.querySelector("video")).not.toBeNull();
+    await press("Close story");
+    expect(api.requests.at(-1)).toEqual({ path: "stories/seen", body: { author: dan, to: story.createdAt } });
+  });
+
   it("deletes the story it asked about, and stays open when the list changes", async () => {
     const second = { ...story, id: "3mbf2vtakc22b", url: "https://media.example/b.jpg" };
     let items = [story, second];
