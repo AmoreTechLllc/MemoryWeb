@@ -7,7 +7,6 @@ const OBSERVED_KEYS = [
   "paper-relationship-highlight",
   "paper-live-events-restarted-at",
   "paper-profile-private-note",
-  "paper-presence-hint",
   "paper-alert-accounts",
   "paper-alert-audience",
   "paper-story-people",

@@ -40,6 +40,7 @@ import TagFields from "./TagFields";
 import LinkFields, { type LinkDraft } from "./LinkFields";
 import { lineOf } from "../../lib/replyContext";
 import { profilePermissionPage } from "../../lib/api/memoryApp";
+import { usePrompt } from "../../lib/closedPrompts";
 import { actorCount, actorImageAlt, actorImageUrl, actorText, currentProfileName, fullProfileHandle, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile, withImageAlt } from "../../lib/api/profile";
 import { memberCount, peopleCount, postCount } from "../../lib/i18n/counts";
 import { number } from "../../lib/i18n/format";
@@ -56,8 +57,6 @@ const COLLECTIONS: Partial<Record<ProfileTab, { kind: ProfileCollectionKind; ico
   "Starter Packs": { kind: "starter-packs", icon: "users-three", empty: t`No starter packs yet.` },
   Lists: { kind: "lists", icon: "list-dashes", empty: t`No lists yet.` },
 };
-/** "off" once the card about rich presence was closed. */
-const PRESENCE_HINT_KEY = "paper-presence-hint";
 
 const demoProfileHandle = "@dame.papersns.social";
 const demoProfileAvatar = designAvatar("Damon Outlaw", 180);
@@ -209,7 +208,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const showProfileAlt = useSettingEnabled("alt-profile", false);
   const profileNote = useStoredSetting("paper-profile-private-note", "");
   const [connectedSources, setConnectedSources] = useState<string[]>(getLivePulseSources);
-  const presenceHint = useStoredSetting(PRESENCE_HINT_KEY, "on") !== "off";
+  const presencePrompt = usePrompt("presence");
   const [altOpen, setAltOpen] = useState<AltOf | null>(null);
   const toggleAlt = (of: AltOf) => setAltOpen((open) => (open === of ? null : of));
   const bannerAlt = liveAccount ? actorImageAlt(apiProfile?.image) : t`Paper studio artwork.`;
@@ -337,9 +336,9 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
 
       </section>
 
-      {connectedSources.length === 0 && presenceHint && (
+      {connectedSources.length === 0 && presencePrompt.shown && (
         <section aria-label={t`Show what you’re up to`} className="relative mx-5 mt-[18px] flex flex-col items-start gap-[7px] rounded-[20px] border border-dashed border-rule px-4 pb-4 pt-[15px]">
-          <button type="button" aria-label={t`Dismiss`} onClick={() => { localStorage.setItem(PRESENCE_HINT_KEY, "off"); notifySettingsChanged(); }} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-ink2 after:absolute after:-inset-1.5"><Icon name="x" size={16} /></button>
+          <button type="button" aria-label={t`Dismiss`} onClick={presencePrompt.close} className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full text-ink2 after:absolute after:-inset-1.5"><Icon name="x" size={16} /></button>
           <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2"><Icon name="eye-slash" size={11} /><Trans>Only you see this</Trans></span>
           <h2 className="text-[15px] font-semibold tracking-[-0.01em]"><Trans>Show what you’re up to</Trans></h2>
           <p className="text-[13px] leading-[1.45] text-ink2"><Trans>Rich presence shares what you’re listening to, playing or watching, and lets friends join in. It stays hidden until you connect a source.</Trans></p>
