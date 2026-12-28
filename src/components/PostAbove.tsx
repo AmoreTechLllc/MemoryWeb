@@ -87,7 +87,11 @@ function Above({ post, context, place, onOpen = openPost }: Omit<Props, "answere
       </span>
       <span className="min-w-0 flex-1">
         <button type="button" aria-label={t`Open the post by ${post.author.name} that this answers`} onClick={() => onOpen(post)} className="flex w-full min-w-0 items-baseline gap-1.5 text-left">
-          <span className="truncate text-[13px] font-bold">{post.author.name}</span>
+          {/* The handle under the name, as on the reply itself (design: handleLayout "stacked"). */}
+          <span className="flex min-w-0 flex-col gap-px">
+            <span className="truncate text-[13px] font-bold">{post.author.name}</span>
+            <span className={`truncate font-mono text-[11px] tracking-[0.005em] ${place === "dark" ? look.soft : "text-accent-ico"}`}>{post.author.handle}</span>
+          </span>
           <span className={`ml-auto shrink-0 font-mono text-[11px] ${look.soft}`}>{post.when}</span>
         </button>
         {held ? (

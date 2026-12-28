@@ -11,7 +11,7 @@ vi.mock("../lib/api/keywordFilterSync", async (original) => ({ ...await original
 const { toPost } = await import("../lib/api/feed");
 const { default: PostCard } = await import("./PostCard");
 
-const above = { source: "activitypods", objectUri: "https://a.example/1", content: "<p>look at my spiders</p>", authorName: "Alice", authorWebId: "https://a.example/alice" };
+const above = { source: "activitypods", objectUri: "https://a.example/1", content: "<p>look at my spiders</p>", authorName: "Alice", authorHandle: "@alice@a.example", authorWebId: "https://a.example/alice" };
 const reply = (answered?: object) => ({ source: "activitypods", objectUri: "https://b.example/2", content: "<p>Same here</p>", authorName: "Bo", authorWebId: "https://b.example/bo", replyParentUri: above.objectUri, answered: answered && { uri: above.objectUri, ...answered } });
 const filter = (action: KeywordFilter["action"]) => ({ id: "1", word: "spiders", group: "", action, reach: 0, scope: "Text and tags" as const, expires: "Never", paused: false, whole: true, contexts: ["Home feed"] });
 
@@ -37,6 +37,7 @@ const tapShow = () => act(async () => { [...place.querySelectorAll("button")].fi
 describe("the post a reply answers", () => {
   it("shows above the reply", async () => {
     const text = await draw({ post: above });
+    expect(text).toContain("Alice@alice@a.example");
     expect(text.indexOf("look at my spiders")).toBeGreaterThan(-1);
     expect(text.indexOf("look at my spiders")).toBeLessThan(text.indexOf("Same here"));
   });
