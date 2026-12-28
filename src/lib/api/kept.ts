@@ -12,7 +12,7 @@ import { subscribeToSession } from "./session";
 export const FRESH_MS = 60_000;
 /** Older than this it isn't shown. */
 export const KEEP_MS = 15 * 60_000;
-const MOST_KEPT = 60;
+const MOST_KEPT = 120;
 const PREFETCHES_AT_ONCE = 2;
 
 type Kept = { value: unknown; at: number };
@@ -79,6 +79,6 @@ export function prefetchKept(loads: { key: string; load: () => Promise<unknown> 
   // People who asked their browser to save data load only what they open.
   if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
   const keys = new Set(loads.map(({ key }) => key));
-  waiting = [...loads, ...waiting.filter(({ key }) => !keys.has(key))].slice(0, MOST_KEPT / 2);
+  waiting = [...loads, ...waiting.filter(({ key }) => !keys.has(key))].slice(0, 60);
   prefetchNext();
 }

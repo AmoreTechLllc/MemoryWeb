@@ -1,6 +1,7 @@
 import { Plural } from "@lingui/react/macro";
 import { useRef } from "react";
 import Coverage from "../../components/Coverage";
+import { EntityChips } from "../../components/Entities";
 import LinkAuthors from "../../components/LinkAuthors";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import LinkPlayButton from "../../components/LinkPlayButton";
@@ -27,9 +28,10 @@ export default function TrendingLinkRow({ link }: { link: TrendingLink }) {
         {card.image && <LinkPreviewImage src={card.image} className="h-[88px] w-[88px] shrink-0 rounded-[10px] object-cover"/>}
       </a>
       <LinkPlayButton link={card} by={card.domain} page={linkPath(link.url)} className="!left-auto right-3.5 top-3.5 h-[88px] w-[88px]"/>
-      <button type="button" onPointerDown={() => prefetchKept([linkLoads.conversation(link.url)])} onClick={() => go(linkPath(link.url))} className="ml-3.5 mt-2 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-chip px-3 text-[12.5px] font-semibold leading-none text-ink">
+      <button type="button" onPointerDown={() => prefetchKept([linkLoads.conversation(link.url)])} onClick={() => go(linkPath(link.url))} className="mx-3.5 mt-2 inline-flex max-w-[calc(100%-28px)] text-left min-h-[36px] items-center gap-1.5 rounded-full bg-chip px-3 text-[12.5px] font-semibold leading-none text-ink">
         <Plural value={link.people} one={`Shared by ${compact.format(link.people)} person today`} other={`Shared by ${compact.format(link.people)} people today`}/><Icon name="caret-right" size={12}/>
       </button>
+      <EntityChips names={link.names} inset="px-3.5"/>
       <LinkAuthors link={card} inset="px-3.5"/>
       <Coverage pages={link.coverage}/>
     </article>
