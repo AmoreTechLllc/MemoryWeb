@@ -169,7 +169,8 @@ describe("keeping the key", () => {
 
   test("on this device alone without a recovery key; nothing goes to the Pod", async () => {
     expect(await save()).toEqual({ own: { service: "openai", url: null, model: null }, kept: "device" });
-    expect(pod.sent).toEqual([]);
+    // It only asks whether another device has one.
+    expect(pod.sent.filter((each) => !each.startsWith("GET "))).toEqual([]);
     replies = [{ body: scores({ harassment: 0.9 }) }];
     expect(await readBeforePosting("you fool")).toEqual({ service: "openai", kinds: ["rude"] });
   });

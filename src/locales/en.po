@@ -1252,6 +1252,10 @@ msgstr "Always show alt text"
 msgid "An invite link was made"
 msgstr "An invite link was made"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
+msgstr "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
+
 #: src/features/more/NotificationSettings.tsx
 msgid "And when a follow request you sent is accepted"
 msgstr "And when a follow request you sent is accepted"
@@ -2758,6 +2762,7 @@ msgid "Enter the 6-digit code we sent to {0}."
 msgstr "Enter the 6-digit code we sent to {0}."
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/lib/translation/ownService.ts
 msgid "Enter the https address of your server."
 msgstr "Enter the https address of your server."
 
@@ -3612,14 +3617,6 @@ msgstr "In this story"
 msgid "In timeline"
 msgstr "In timeline"
 
-#: src/features/more/TranslationSettings.tsx
-msgid "In use, and kept encrypted on your Pod"
-msgstr "In use, and kept encrypted on your Pod"
-
-#: src/features/more/TranslationSettings.tsx
-msgid "In use. This is a key for DeepL’s free plan: DeepL may keep what you translate."
-msgstr "In use. This is a key for DeepL’s free plan: DeepL may keep what you translate."
-
 #: src/features/more/MorePages.tsx
 msgid "Included in LivePulse"
 msgstr "Included in LivePulse"
@@ -4285,6 +4282,7 @@ msgid "Locked account"
 msgstr "Locked account"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "Locked on your devices, with a sealed copy on your Pod for your other ones"
 msgstr "Locked on your devices, with a sealed copy on your Pod for your other ones"
 
@@ -5309,10 +5307,12 @@ msgid "On this device"
 msgstr "On this device"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "On this device. Checking your Pod…"
 msgstr "On this device. Checking your Pod…"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "On this device. Your Pod couldn’t be reached, so your other devices get it later."
 msgstr "On this device. Your Pod couldn’t be reached, so your other devices get it later."
 
@@ -5350,6 +5350,7 @@ msgid "Only approved followers see their posts."
 msgstr "Only approved followers see their posts."
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "Only on this device. Turn on Chat encryption to have it on your others too."
 msgstr "Only on this device. Turn on Chat encryption to have it on your others too."
 
@@ -5619,7 +5620,7 @@ msgstr "Option {0}"
 msgid "Optional group name"
 msgstr "Optional group name"
 
-#. placeholder {0}: providerService.name
+#. placeholder {0}: status.providerService.name
 #: src/features/more/TranslationSettings.tsx
 msgid "Optional: your Pod already translates with {0}."
 msgstr "Optional: your Pod already translates with {0}."
@@ -6547,6 +6548,10 @@ msgstr "Remove saved clip"
 msgid "Remove song"
 msgstr "Remove song"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove the key from your other device"
+msgstr "Remove the key from your other device"
+
 #. placeholder {0}: clockTime(cue.start)
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Remove the line at {0}"
@@ -6556,10 +6561,9 @@ msgstr "Remove the line at {0}"
 msgid "Remove voice note"
 msgstr "Remove voice note"
 
-#. placeholder {0}: own.service.name
 #: src/features/more/TranslationSettings.tsx
-msgid "Remove your {0} key"
-msgstr "Remove your {0} key"
+msgid "Remove your {title} key"
+msgstr "Remove your {title} key"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Replies"
@@ -6958,6 +6962,10 @@ msgstr "Sent. The author approves replies first"
 msgid "Service"
 msgstr "Service"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Set on another device"
+msgstr "Set on another device"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Set up"
 msgstr "Set up"
@@ -7231,6 +7239,7 @@ msgid "Signing in…"
 msgstr "Signing in…"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "Signing out removes the key from this device."
 msgstr "Signing out removes the key from this device."
 
@@ -7754,8 +7763,13 @@ msgid "That didn't work. Try again."
 msgstr "That didn't work. Try again."
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/lib/translation/ownService.ts
 msgid "That doesn’t look like a key. It’s one word, without spaces."
 msgstr "That doesn’t look like a key. It’s one word, without spaces."
+
+#: src/lib/translation/ownService.ts
+msgid "That doesn’t look right. Check it and try again."
+msgstr "That doesn’t look right. Check it and try again."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "That isn't a recovery phrase. Check that all 24 words are there, in order."
@@ -7854,6 +7868,10 @@ msgstr "The connection was lost. Tap Play to go on."
 #: src/features/more/IntelligenceSettings.tsx
 msgid "The credit of this key is used up."
 msgstr "The credit of this key is used up."
+
+#: src/lib/translation/ownService.ts
+msgid "The credit of your translation key is used up."
+msgstr "The credit of your translation key is used up."
 
 #: src/components/PostMenu.tsx
 msgid "The feed could not be told. Try again."
@@ -8160,6 +8178,10 @@ msgstr "This couldn’t be shown."
 msgid "This device"
 msgstr "This device"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This device can’t open the key you use there. Remove it, or enter it again below."
+msgstr "This device can’t open the key you use there. Remove it, or enter it again below."
+
 #: src/features/stories/NewStoryPage.tsx
 msgid "This device can’t read that photo. Try a JPEG or PNG"
 msgstr "This device can’t read that photo. Try a JPEG or PNG"
@@ -8178,12 +8200,21 @@ msgstr "This device couldn’t reach OpenAI. Check your connection and try again
 
 #. placeholder {0}: window.location.origin
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "This device couldn’t reach your server. It has to be on, and allow requests from {0}."
 msgstr "This device couldn’t reach your server. It has to be on, and allow requests from {0}."
+
+#: src/lib/translation/ownService.ts
+msgid "This device couldn’t reach your translation service."
+msgstr "This device couldn’t reach your translation service."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
+
+#: src/lib/api/translation.ts
+msgid "This device doesn’t have your translation key any more. Enter it again in Settings."
+msgstr "This device doesn’t have your translation key any more. Enter it again in Settings."
 
 #: src/features/more/NotificationSettings.tsx
 msgid "This device gets them for what you pick below."
@@ -8280,6 +8311,10 @@ msgstr "This is a Bluesky chat, so it isn't end-to-end encrypted. Bluesky's chat
 msgid "This is a Bluesky group chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages."
 msgstr "This is a Bluesky group chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This is a key for DeepL’s free plan: DeepL may keep what you translate."
+msgstr "This is a key for DeepL’s free plan: DeepL may keep what you translate."
+
 #: src/features/messages/MessagesPage.tsx
 msgid "This is a message request. They won't know you've seen it until you accept."
 msgstr "This is a message request. They won't know you've seen it until you accept."
@@ -8287,6 +8322,10 @@ msgstr "This is a message request. They won't know you've seen it until you acce
 #: src/features/composer/ComposePage.tsx
 msgid "This is a sample post, so it can’t be answered"
 msgstr "This is a sample post, so it can’t be answered"
+
+#: src/lib/translation/ownService.ts
+msgid "This is too long to translate."
+msgstr "This is too long to translate."
 
 #: src/features/tags/TagPage.tsx
 msgid "This isn’t a hashtag."
@@ -8303,6 +8342,10 @@ msgstr "This isn’t the address of a feed."
 #: src/features/link/LinkPage.tsx
 msgid "This isn’t the address of a web page."
 msgstr "This isn’t the address of a web page."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "This key is on your Pod, where whoever runs it could open it. Enter it again below to lock it on your devices instead."
+msgstr "This key is on your Pod, where whoever runs it could open it. Enter it again below to lock it on your devices instead."
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "This labeler hasn’t published any labels."
@@ -9127,8 +9170,8 @@ msgid "With a warning, it also goes to Spark only."
 msgstr "With a warning, it also goes to Spark only."
 
 #: src/features/more/TranslationSettings.tsx
-msgid "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
-msgstr "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
+msgid "With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -9532,6 +9575,10 @@ msgstr "Your Pod can’t read this key any more. Remove it and enter it again."
 msgid "Your Pod could not use that list."
 msgstr "Your Pod could not use that list."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod couldn’t be reached to see whether you use your own key. Until then, nothing is sent to be translated."
+msgstr "Your Pod couldn’t be reached to see whether you use your own key. Until then, nothing is sent to be translated."
+
 #. placeholder {0}: row.name
 #: src/lib/api/moderationLists.ts
 msgid "Your Pod did not apply {0}."
@@ -9771,6 +9818,22 @@ msgstr "Your timeline starts with {0} follows."
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next."
 msgstr "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next."
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service can’t translate this language."
+msgstr "Your translation service can’t translate this language."
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service didn’t accept your key."
+msgstr "Your translation service didn’t accept your key."
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service didn’t answer as expected."
+msgstr "Your translation service didn’t answer as expected."
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service is busy. Try again in a moment."
+msgstr "Your translation service is busy. Try again in a moment."
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "Your video"
