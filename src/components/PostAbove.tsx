@@ -1,43 +1,110 @@
+import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useEffect, useState } from "react";
-import { fetchThreadPage, rememberedPost } from "../lib/api/feed";
-import type { Post } from "../lib/api/types";
-import { matchedKeywordFilter } from "../lib/keywordFilters";
+import { useState } from "react";
+import type { AnsweredPostRef, ModerationReason, Post, PostLabel } from "../lib/api/types";
+import { useLabelText } from "../lib/contentLabelHooks";
 import { blursAuthor, withoutSpoilers } from "../lib/moderationView";
 import { openPost } from "../lib/nav";
-import { lookData } from "../lib/quickLook";
+import { lookData, postLook } from "../lib/quickLook";
 import { wordsOf } from "../lib/replyContext";
+import { useKeywordFilter } from "../lib/useKeywordFilter";
+import { usePostWarnings } from "../lib/usePostWarnings";
+import Picture from "./Picture";
 import Avatar from "./ui/Avatar";
+import Icon from "./ui/Icon";
 
-/** Whether the post's words may show here, where nothing can cover them. */
-const plain = (post: Post, context: string) =>
-  !post.cw && !post.sensitive && (!post.moderation?.action || post.moderation.action === "none") && !matchedKeywordFilter(post, context);
+/**
+ * Where it stands. On a page or in a card a line leads from it to the reply under it; `small` is for a card of fixed
+ * height, `dark` for over a picture.
+ */
+type Place = "page" | "card" | "small" | "dark";
 
-/** The post that an opened reply answers, in short, so that the conversation can be followed up; a tap opens it. */
-export default function PostAbove({ uri, context }: { uri: string; context: string }) {
-  const [post, setPost] = useState<Post | null>(() => rememberedPost(uri) ?? null);
-  const known = post !== null;
-  useEffect(() => {
-    if (known) return;
-    const stop = new AbortController();
-    // Without it the reply still says whom it answers.
-    fetchThreadPage(uri, undefined, stop.signal).then(({ root }) => { if (!stop.signal.aborted && root) setPost(root); }, () => undefined);
-    return () => stop.abort();
-  }, [uri, known]);
-  if (!post || matchedKeywordFilter(post, context)?.action === "drop") return null;
-  const words = plain(post, context) ? withoutSpoilers(wordsOf(post).text) : "";
+const LOOKS: Record<Place, { box: string; rail: string; avatar: number; lines: string; soft: string; line: string }> = {
+  page: { box: "bg-surface px-5 pb-1 pt-4", rail: "w-10", avatar: 28, lines: "line-clamp-3", soft: "text-ink2", line: "bg-rule" },
+  card: { box: "px-5 pt-[14px]", rail: "w-[34px]", avatar: 26, lines: "line-clamp-3", soft: "text-ink2", line: "bg-rule" },
+  small: { box: "", rail: "w-[34px]", avatar: 22, lines: "line-clamp-2", soft: "text-ink2", line: "bg-rule" },
+  dark: { box: "pointer-events-auto text-white", rail: "w-8", avatar: 22, lines: "line-clamp-2", soft: "text-white/80", line: "bg-white/30" },
+};
+
+type Props = { answered: AnsweredPostRef; context: string; place: Place; onOpen?: (post: Post) => void };
+
+/** The post that a reply answers, in short, above the reply; or why it isn't shown. A tap opens it. */
+export default function PostAbove({ answered, ...rest }: Props) {
+  return answered.post
+    ? <Above key={answered.uri} post={answered.post} {...rest} />
+    : <Missing hidden={answered.hidden} place={rest.place} />;
+}
+
+function Missing({ hidden, place }: { hidden: AnsweredPostRef["hidden"]; place: Place }) {
+  const { box, soft } = LOOKS[place];
+  const title = hidden?.title;
   return (
-    <button type="button" onClick={() => openPost(post)} data-look={lookData({ kind: "post", uri })} className="relative flex w-full items-start gap-2.5 bg-surface px-5 pb-1 pt-4 text-left transition-opacity active:opacity-60">
-      <span className="flex w-10 shrink-0 justify-center self-stretch">
-        <span className="flex flex-col items-center">
-          <span className={`overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[5px]" : ""}`}><Avatar name={post.author.name} src={post.author.avatar} size={28} /></span>
-          <span className="mt-1 min-h-2 w-0.5 flex-1 rounded-full bg-rule" />
-        </span>
+    <div className={`flex min-w-0 items-start gap-2 text-[12.5px] leading-[1.4] ${box} ${soft}`}>
+      <Icon name="eye-slash" size={14} className="mt-0.5 shrink-0" />
+      <span className="line-clamp-3 min-w-0 [overflow-wrap:anywhere]">
+        {hidden?.reason === "muted" ? <Trans>This answers a post by someone you muted</Trans>
+          : hidden?.reason === "filter" ? (title ? <Trans>The post this answers is hidden by your keyword filter “{title}”</Trans> : <Trans>The post this answers is hidden by your keyword filter</Trans>)
+          : hidden?.reason === "settings" ? <Trans>The post this answers is hidden by your content settings</Trans>
+          : <Trans>The post this answers isn’t available</Trans>}
+      </span>
+    </div>
+  );
+}
+
+function LabelName({ reason, labels }: { reason: ModerationReason; labels?: PostLabel[] }) {
+  return <>{useLabelText(reason, labels).name}</>;
+}
+
+function Above({ post, context, place, onOpen = openPost }: Omit<Props, "answered"> & { post: Post }) {
+  const filter = useKeywordFilter(post, context);
+  const warnings = usePostWarnings(post, filter?.action === "blur");
+  const { view, covered, cwHidden } = warnings;
+  const [filterOpened, setFilterOpened] = useState(false);
+  if (filter?.action === "drop") return <Missing hidden={{ reason: "filter", title: filter.word }} place={place} />;
+
+  const look = LOOKS[place];
+  const filterCovers = filter?.action === "warn" && (!filterOpened || view.locked);
+  const held = covered || filterCovers || cwHidden;
+  const locked = covered ? view.cover?.noOverride : view.locked;
+  // One warning at a time, as the post itself has them.
+  const show = covered ? warnings.openLabel : filterCovers ? () => setFilterOpened(true) : warnings.reveal;
+  const words = held ? "" : withoutSpoilers(wordsOf(post).text) || post.linkCard?.title;
+  const picture = held || warnings.coverOn ? undefined : post.images?.[0]?.src ?? post.video?.poster;
+
+  return (
+    <div
+      onClick={(event) => {
+        // The reply under it opens itself on a tap; this opens the post above. Buttons do their own thing.
+        event.stopPropagation();
+        if (!(event.target as HTMLElement).closest("button, a")) onOpen(post);
+      }}
+      data-look={lookData(postLook(post))}
+      className={`flex w-full min-w-0 cursor-pointer items-start gap-2.5 text-left ${filter?.action === "dim" ? "opacity-50" : ""} ${look.box}`}
+    >
+      <span className={`flex shrink-0 flex-col items-center self-stretch ${look.rail}`}>
+        <span className={`overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[5px]" : ""}`}><Avatar name={post.author.name} src={post.author.avatar} size={look.avatar} /></span>
+        <span className={`mt-1 min-h-2 w-0.5 flex-1 rounded-full ${look.line}`} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="flex min-w-0 items-baseline gap-1.5"><span className="truncate text-[13px] font-bold">{post.author.name}</span><span className="ml-auto shrink-0 font-mono text-[11px] text-ink2">{post.when}</span></span>
-        <span className="line-clamp-2 text-[14px] leading-[1.4] text-ink2">{words || <Trans>Open the post this answers</Trans>}</span>
+        <button type="button" aria-label={t`Open the post by ${post.author.name} that this answers`} onClick={() => onOpen(post)} className="flex w-full min-w-0 items-baseline gap-1.5 text-left">
+          <span className="truncate text-[13px] font-bold">{post.author.name}</span>
+          <span className={`ml-auto shrink-0 font-mono text-[11px] ${look.soft}`}>{post.when}</span>
+        </button>
+        {held ? (
+          <span className={`mt-0.5 flex min-w-0 items-center gap-2 text-[13px] leading-[1.4] ${look.soft}`}>
+            <Icon name={filterCovers && !covered ? "eye-slash" : "warning"} size={13} className="shrink-0" />
+            <span className="line-clamp-2 min-w-0 flex-1 [overflow-wrap:anywhere]">
+              {covered && view.cover ? <LabelName reason={view.cover.reason} labels={post.labels} />
+                : filterCovers ? <><Trans>Hidden by your keyword filter</Trans> · {filter.word}</>
+                : post.cw}
+            </span>
+            {!locked && <button type="button" onClick={show} className="-my-1.5 min-h-9 shrink-0 px-1 text-[12.5px] font-semibold underline underline-offset-2"><Trans>Show</Trans></button>}
+          </span>
+        ) : (
+          <span className={`whitespace-pre-line text-[14px] leading-[1.4] [overflow-wrap:anywhere] ${look.lines} ${look.soft}`}>{words || <Trans>Open the post this answers</Trans>}</span>
+        )}
       </span>
-    </button>
+      {picture && <span className={`shrink-0 overflow-hidden rounded-lg bg-chip ${place === "small" ? "h-11 w-11" : "h-14 w-14"}`}><Picture src={picture} alt={post.images?.[0]?.alt ?? post.alt ?? ""} loading="lazy" className="h-full w-full object-cover" /></span>}
+    </div>
   );
 }

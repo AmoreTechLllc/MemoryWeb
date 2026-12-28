@@ -1976,7 +1976,7 @@ msgstr "Continuar no seu Pod"
 
 #: src/features/feed/ThreadPage.tsx
 msgid "Continues the post"
-msgstr "Continua a publicação"
+msgstr "Continua o post"
 
 #: src/features/feed/ThreadPage.tsx
 msgid "Conversation"
@@ -3045,6 +3045,7 @@ msgid "Hidden by your content settings"
 msgstr "Oculto pelas suas configurações de conteúdo"
 
 #: src/components/KeywordFilterCover.tsx
+#: src/components/PostAbove.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/lib/warningCover.ts
@@ -4873,9 +4874,14 @@ msgstr "Abra o post de novo e responda"
 msgid "Open the post by {0}"
 msgstr "Abrir o post de {0}"
 
+#. placeholder {0}: post.author.name
+#: src/components/PostAbove.tsx
+msgid "Open the post by {0} that this answers"
+msgstr "Abrir o post de {0} a que este responde"
+
 #: src/components/PostAbove.tsx
 msgid "Open the post this answers"
-msgstr "Abrir a publicação a que esta responde"
+msgstr "Abrir o post a que este responde"
 
 #. placeholder {0}: post.author.name
 #: src/components/QuotedPost.tsx
@@ -6227,6 +6233,7 @@ msgstr "Compartilhar…"
 msgid "Shift"
 msgstr "Shift"
 
+#: src/components/PostAbove.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
 msgstr "Mostrar"
@@ -7106,6 +7113,22 @@ msgstr "O post continua visível, com menos destaque."
 msgid "The post stays behind a warning you can open."
 msgstr "O post fica atrás de um aviso que você pode abrir."
 
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your content settings"
+msgstr "O post a que este responde está oculto pelas suas configurações de conteúdo"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter"
+msgstr "O post a que este responde está oculto pelo seu filtro de palavras-chave"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter “{title}”"
+msgstr "O post a que este responde está oculto pelo seu filtro de palavras-chave “{title}”"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers isn’t available"
+msgstr "O post a que este responde não está disponível"
+
 #: src/components/QuotedPost.tsx
 msgid "The quoted post isn’t available"
 msgstr "O post citado não está disponível"
@@ -7186,6 +7209,10 @@ msgstr "Essa pessoa não recebe mensagens no Bluesky."
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "Esta conta tem o Chat criptografado, mas nenhuma chave de acesso ou frase de recuperação. Abra Criptografia do chat no dispositivo em que você o ativou e salve uma lá."
+
+#: src/components/PostAbove.tsx
+msgid "This answers a post by someone you muted"
+msgstr "Responde a um post de alguém que você silenciou"
 
 #: src/lib/miniPlayer.ts
 msgid "This audio can’t be played here."
@@ -8150,7 +8177,7 @@ msgstr "Escreva sua resposta"
 
 #: src/features/feed/ThreadPage.tsx
 msgid "Wrote the post"
-msgstr "Escreveu a publicação"
+msgstr "Escreveu o post"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Yes. You can move your account to another home in Settings and bring your followers with you."

@@ -3045,6 +3045,7 @@ msgid "Hidden by your content settings"
 msgstr "Hidden by your content settings"
 
 #: src/components/KeywordFilterCover.tsx
+#: src/components/PostAbove.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/lib/warningCover.ts
@@ -4873,6 +4874,11 @@ msgstr "Open the post again, then reply"
 msgid "Open the post by {0}"
 msgstr "Open the post by {0}"
 
+#. placeholder {0}: post.author.name
+#: src/components/PostAbove.tsx
+msgid "Open the post by {0} that this answers"
+msgstr "Open the post by {0} that this answers"
+
 #: src/components/PostAbove.tsx
 msgid "Open the post this answers"
 msgstr "Open the post this answers"
@@ -6227,6 +6233,7 @@ msgstr "Share…"
 msgid "Shift"
 msgstr "Shift"
 
+#: src/components/PostAbove.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
 msgstr "Show"
@@ -7106,6 +7113,22 @@ msgstr "The post remains visible with less emphasis."
 msgid "The post stays behind a warning you can open."
 msgstr "The post stays behind a warning you can open."
 
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your content settings"
+msgstr "The post this answers is hidden by your content settings"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter"
+msgstr "The post this answers is hidden by your keyword filter"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter “{title}”"
+msgstr "The post this answers is hidden by your keyword filter “{title}”"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers isn’t available"
+msgstr "The post this answers isn’t available"
+
 #: src/components/QuotedPost.tsx
 msgid "The quoted post isn’t available"
 msgstr "The quoted post isn’t available"
@@ -7186,6 +7209,10 @@ msgstr "They don't take messages on Bluesky."
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
+
+#: src/components/PostAbove.tsx
+msgid "This answers a post by someone you muted"
+msgstr "This answers a post by someone you muted"
 
 #: src/lib/miniPlayer.ts
 msgid "This audio can’t be played here."

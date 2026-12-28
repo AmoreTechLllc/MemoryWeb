@@ -3045,6 +3045,7 @@ msgid "Hidden by your content settings"
 msgstr "Oculto por tus ajustes de contenido"
 
 #: src/components/KeywordFilterCover.tsx
+#: src/components/PostAbove.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/lib/warningCover.ts
@@ -4873,6 +4874,11 @@ msgstr "Abre la publicación de nuevo y luego responde"
 msgid "Open the post by {0}"
 msgstr "Abrir la publicación de {0}"
 
+#. placeholder {0}: post.author.name
+#: src/components/PostAbove.tsx
+msgid "Open the post by {0} that this answers"
+msgstr "Abrir la publicación de {0} a la que responde"
+
 #: src/components/PostAbove.tsx
 msgid "Open the post this answers"
 msgstr "Abrir la publicación a la que responde"
@@ -6227,6 +6233,7 @@ msgstr "Compartir…"
 msgid "Shift"
 msgstr "Mayúsculas"
 
+#: src/components/PostAbove.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
 msgstr "Mostrar"
@@ -7106,6 +7113,22 @@ msgstr "La publicación sigue visible, con menos énfasis."
 msgid "The post stays behind a warning you can open."
 msgstr "La publicación queda tras una advertencia que puedes abrir."
 
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your content settings"
+msgstr "La publicación a la que responde está oculta por tus ajustes de contenido"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter"
+msgstr "La publicación a la que responde está oculta por tu filtro de palabras"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers is hidden by your keyword filter “{title}”"
+msgstr "La publicación a la que responde está oculta por tu filtro de palabras «{title}»"
+
+#: src/components/PostAbove.tsx
+msgid "The post this answers isn’t available"
+msgstr "La publicación a la que responde no está disponible"
+
 #: src/components/QuotedPost.tsx
 msgid "The quoted post isn’t available"
 msgstr "La publicación citada no está disponible"
@@ -7186,6 +7209,10 @@ msgstr "No acepta mensajes en Bluesky."
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "Esta cuenta tiene Chat cifrado, pero no una clave de acceso ni una frase de recuperación. Abre Cifrado del chat en el dispositivo donde lo activaste y guarda una allí."
+
+#: src/components/PostAbove.tsx
+msgid "This answers a post by someone you muted"
+msgstr "Responde a una publicación de alguien a quien silenciaste"
 
 #: src/lib/miniPlayer.ts
 msgid "This audio can’t be played here."

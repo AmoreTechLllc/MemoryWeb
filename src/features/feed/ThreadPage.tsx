@@ -6,6 +6,7 @@ import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import PostAbove from "../../components/PostAbove";
+import { useAnswered } from "../../lib/useAnswered";
 import RepostButton from "../../components/ui/RepostButton";
 import PostMenu from "../../components/PostMenu";
 import { useEngagement } from "../../lib/engagement";
@@ -120,6 +121,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
   const [joined, setJoined] = useState<string | null>(null);
   const joinedReply = joined === null ? undefined : rows.find(({ reply }) => reply.id === joined)?.reply;
   const answer = () => composeReply(joinedReply?.id ?? post.id);
+  const above = useAnswered(post.live);
   const [mine, setMine] = useState<string | null>(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [replyRelationships, setReplyRelationships] = useState<Record<string, "mutual" | "following" | "none">>(() => Object.fromEntries(Object.entries(REPLY_RELATIONSHIPS)));
@@ -128,7 +130,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
 
   return (
     <>
-      {post.live?.parentUri && <PostAbove key={post.live.parentUri} uri={post.live.parentUri} context={THREAD_CONTEXT} />}
+      {above && <PostAbove answered={above} context={THREAD_CONTEXT} place="page" />}
       <article ref={article} className="bg-surface px-5 pb-4 pt-4">
         {/* Author */}
         <div className="flex items-center gap-2.5">
@@ -156,7 +158,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
           {parts > 0 && <ThreadPart part={1} of={parts} source={post.live?.source} />}
           <span className="font-mono text-[11px] text-ink2">{post.when}</span>
         </div>
-        {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="mt-2" />}
+        {!covered && post.live?.parentUri && !above && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="mt-2" />}
 
         {covered && labelView.cover && <LabelCover view={labelView.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />}
         {!covered && (labelView.cover ? [labelView.cover.reason, ...labelView.chips] : labelView.chips).map((reason) => (
