@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { claimPlayback, hushPlayback, releasePlayback } from "./videoSource";
+import { claimPlayback, hushPlayback, releasePlayback, startsSharp } from "./videoSource";
 
 const element = (muted: boolean) => ({ muted, pause: vi.fn() }) as unknown as HTMLMediaElement & { pause: ReturnType<typeof vi.fn> };
 
@@ -30,4 +30,9 @@ it("lets a silent mini player go on beside a silent video, and hushes what is he
   expect(inline.pause).not.toHaveBeenCalled();
   hushPlayback();
   expect(mini.pause).toHaveBeenCalledOnce();
+});
+
+it("starts sharp, except where data is saved or the connection is slow", () => {
+  expect([undefined, {}, { effectiveType: "4g" }].map((connection) => startsSharp(connection))).toEqual([true, true, true]);
+  expect([{ saveData: true }, { effectiveType: "3g" }, { effectiveType: "4g", saveData: true }].map((connection) => startsSharp(connection))).toEqual([false, false, false]);
 });

@@ -579,6 +579,10 @@ msgstr "{newReplies} new"
 msgid "{others, plural, one {and # other} other {and # others}}"
 msgstr "{others, plural, one {and # other} other {and # others}}"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "{others, plural, one {Reposted by {by} and # other} other {Reposted by {by} and # others}}"
+msgstr "{others, plural, one {Reposted by {by} and # other} other {Reposted by {by} and # others}}"
+
 #: src/features/activity/ActivityPage.tsx
 msgid "{pendingRequests, plural, one {# person wants to follow you} other {# people want to follow you}}"
 msgstr "{pendingRequests, plural, one {# person wants to follow you} other {# people want to follow you}}"
@@ -1691,6 +1695,7 @@ msgstr "Cancel follow request to"
 msgid "Cancel request to join {name}"
 msgstr "Cancel request to join {name}"
 
+#: src/components/MiniCaptions.tsx
 #: src/components/VideoPlayer.tsx
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Captions"
@@ -3138,6 +3143,10 @@ msgstr "Harbour spam"
 #: src/features/more/MorePages.tsx
 msgid "harbourreview.org · vouches for 4 accounts"
 msgstr "harbourreview.org · vouches for 4 accounts"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Has captions"
+msgstr "Has captions"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Hashtag insights"
@@ -5673,6 +5682,10 @@ msgstr "Post you are replying to"
 msgid "Posted"
 msgstr "Posted"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Posted this video"
+msgstr "Posted this video"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Posted without alt text"
 msgstr "Posted without alt text"
@@ -6138,6 +6151,10 @@ msgstr "Repost"
 msgid "Repost options"
 msgstr "Repost options"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Reposted by {by}"
+msgstr "Reposted by {by}"
+
 #: src/components/ui/RepostButton.tsx
 msgid "reposted by you"
 msgstr "reposted by you"
@@ -6504,6 +6521,10 @@ msgstr "Share: {0}"
 #: src/components/PostMenu.tsx
 msgid "Share…"
 msgstr "Share…"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Shared this video"
+msgstr "Shared this video"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Shift"

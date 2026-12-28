@@ -579,6 +579,10 @@ msgstr "{newReplies, plural, one {# nouveau} other {# nouveaux}}"
 msgid "{others, plural, one {and # other} other {and # others}}"
 msgstr "{others, plural, one {et # autre} other {et # autres}}"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "{others, plural, one {Reposted by {by} and # other} other {Reposted by {by} and # others}}"
+msgstr "{others, plural, one {Republié par {by} et # autre} other {Republié par {by} et # autres}}"
+
 #: src/features/activity/ActivityPage.tsx
 msgid "{pendingRequests, plural, one {# person wants to follow you} other {# people want to follow you}}"
 msgstr "{pendingRequests, plural, one {# personne veut vous suivre} other {# personnes veulent vous suivre}}"
@@ -1691,6 +1695,7 @@ msgstr "Annuler la demande d’abonnement à"
 msgid "Cancel request to join {name}"
 msgstr "Annuler la demande pour rejoindre {name}"
 
+#: src/components/MiniCaptions.tsx
 #: src/components/VideoPlayer.tsx
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Captions"
@@ -3138,6 +3143,10 @@ msgstr "Spam du port"
 #: src/features/more/MorePages.tsx
 msgid "harbourreview.org · vouches for 4 accounts"
 msgstr "harbourreview.org · répond de 4 comptes"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Has captions"
+msgstr "Avec sous-titres"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Hashtag insights"
@@ -5673,6 +5682,10 @@ msgstr "Publication à laquelle vous répondez"
 msgid "Posted"
 msgstr "Publié"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Posted this video"
+msgstr "A publié cette vidéo"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Posted without alt text"
 msgstr "Publié sans texte alternatif"
@@ -6138,6 +6151,10 @@ msgstr "Republier"
 msgid "Repost options"
 msgstr "Options de republication"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Reposted by {by}"
+msgstr "Republié par {by}"
+
 #: src/components/ui/RepostButton.tsx
 msgid "reposted by you"
 msgstr "republiée par vous"
@@ -6504,6 +6521,10 @@ msgstr "Partager : {0}"
 #: src/components/PostMenu.tsx
 msgid "Share…"
 msgstr "Partager…"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Shared this video"
+msgstr "A partagé cette vidéo"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Shift"

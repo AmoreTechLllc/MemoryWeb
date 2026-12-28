@@ -7,6 +7,9 @@ import Icon from "./ui/Icon";
 import { useArea, useFloating, useGrip, useSize } from "./useFloating";
 import { BACK, clock, closeMiniPlayer, forwardFor, miniPlayerVideo, muteMiniPlayer, nextRate, openFromMiniPlayer, skipMiniPlayer, toggleMiniPlayer, useMiniPlayer, youtubeOnPage, type MediaItem } from "../lib/miniPlayer";
 import { boxFor, usualSize, type Corner } from "../lib/miniPlayerPlace";
+import { CAPTIONS_KEY } from "../lib/captions";
+import { formatLocale } from "../lib/i18n/format";
+import { useStoredSetting } from "../lib/settings";
 import { youtubePlayerUrl, youtubeVideo } from "../lib/youtube";
 
 const GLASS = "border border-white/25 bg-[rgba(12,11,9,.58)] text-[#fffefb] backdrop-blur-[6px] active:opacity-70";
@@ -142,14 +145,14 @@ function VideoWindow({ item }: { item: MediaItem }) {
           {goesBack(item) && <button type="button" aria-label={backLabelOf(item)} onClick={openFromMiniPlayer} className={ROUND}><Icon name="arrows-out-simple" size={14}/></button>}
           <button type="button" aria-label={t`Close video`} onClick={closeMiniPlayer} className={ROUND}><Icon name="x" size={13}/></button>
         </div>
-        {skips && <div className="absolute inset-x-1.5 bottom-[18px] flex items-center justify-center gap-2.5">
+        {skips && <div className="absolute inset-x-1.5 bottom-[18px] flex items-center justify-center gap-1.5">
           <Skip seconds={BACK} size={20} className={ROUND}/>
           <button type="button" aria-label={t`Speed: ${player.rate}`} onClick={nextRate} className={`relative h-[30px] min-w-[44px] rounded-full px-2 text-[12px] font-semibold tabular-nums ${GLASS}`}>{player.rate}×</button>
           <Skip seconds={forwardFor(item.kind)} size={20} className={ROUND}/>
         </div>}
         {skips && <MediaScrubber className="absolute inset-x-0 bottom-0"/>}
       </div>
-      <MiniCaptions key={item.src} item={item} muted={player.muted} className={skips && visible ? "bottom-[54px]" : "bottom-2"}/>
+      <MiniCaptions key={item.src} item={item} muted={player.muted} controls={visible} raised={skips}/>
       {player.loading && <span role="status" aria-label={t`Loading`} className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white motion-reduce:animate-none"/>}
       {!(skips && visible) && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-white/20"><div className="h-full bg-accent" style={{ width: `${done}%` }}/></div>}
     </div>
@@ -167,8 +170,11 @@ function YouTubePlayer({ item }: { item: MediaItem }) {
   const video = youtubeVideo(item.src);
   const [size, setSize] = useSize("paper-mini-size-youtube", usualSize(true, window.innerWidth));
   const { box, corner, dragging } = useFloating("br");
+  const captioned = useStoredSetting(CAPTIONS_KEY, "") === "on";
+  // Turning captions on or off elsewhere must not start it again.
+  const [src] = useState(() => video && youtubePlayerUrl(video, window.location.origin, captioned ? formatLocale() : undefined));
   const connect = useCallback((frame: HTMLIFrameElement | null) => (frame ? youtubeOnPage(frame) : undefined), []);
-  if (!video) return null;
+  if (!video || !src) return null;
   const ratio = video.tall ? 9 / 16 : 16 / 9;
   const { width, height } = boxFor(size, ratio, area, true, BAR);
   const grip = <Grip size={size} setSize={setSize} corner={corner} ratio={ratio} className="h-11 w-8 flex-none text-ink2"/>;
@@ -189,7 +195,7 @@ function YouTubePlayer({ item }: { item: MediaItem }) {
       </div>
       <iframe
         ref={connect}
-        src={youtubePlayerUrl(video, window.location.origin)}
+        src={src}
         title={item.title}
         allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
         referrerPolicy="strict-origin-when-cross-origin"
