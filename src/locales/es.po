@@ -1290,6 +1290,7 @@ msgstr "Avatar"
 
 #: src/components/Pageheader.tsx
 #: src/features/activity/RequestsPage.tsx
+#: src/features/clips/LiveClips.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/link/LinkPage.tsx
@@ -8232,6 +8233,10 @@ msgstr "Texto de la advertencia"
 #: src/features/more/MorePages.tsx
 msgid "Warnings & media"
 msgstr "Advertencias y contenido"
+
+#: src/features/tags/TagPage.tsx
+msgid "Watch in Clips"
+msgstr "Ver en Clips"
 
 #: src/features/more/MorePages.tsx
 msgid "Watching"
