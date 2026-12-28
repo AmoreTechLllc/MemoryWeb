@@ -18,6 +18,7 @@ import { useLiveSavedPosts } from "../../lib/api/bookmarks";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import AlertsSettings from "./AlertsSettings";
 import AuthorCreditSettings from "./AuthorCreditSettings";
+import IntelligenceSettings from "./IntelligenceSettings";
 import TranslationSettings from "./TranslationSettings";
 import ChatEncryptionSettings from "./ChatEncryptionSettings";
 import { readKeywordFilters } from "../../lib/api/keywordFilterSync";
@@ -467,7 +468,7 @@ export function SettingsPage() {
   const knownToFeeds = useKnownToFeeds();
   const { pick, setPick } = useTheme();
   const { values: enabled, toggle } = useStoredSet("paper-settings-toggles", ["hide-tab-bar", "show-notes", "story-home", "story-feeds", "autoplay-video", "clip-pip", "alerts-opt-in", "alt-nag", "thread-summaries", "reader-mark-read", "reader-images", "approve-followers", "live-event-banners"]);
-  const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation" | "chat" | "credit" | "translation">("settings");
+  const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation" | "chat" | "credit" | "translation" | "intelligence">("settings");
   const [moderationDetail, setModerationDetail] = useState<"interaction" | "lists" | "mutes" | "blocks" | "verification" | null>(null);
   const [keywordFilterCount, setKeywordFilterCount] = useState(countKeywordFilters);
   const [alertAudience, setAlertAudience] = useState(() => localStorage.getItem("paper-alert-audience") ?? "anyone");
@@ -580,10 +581,11 @@ export function SettingsPage() {
 
   if (page === "reader") return <ReaderSettingsPage onBack={() => setPage("settings")} settings={enabled} toggleSetting={toggle} />;
 
-  return <SettingsOverlay title={page === "chat" ? t`Chat encryption.` : page === "credit" ? t`Author credit.` : page === "translation" ? t`Translation.` : page === "appearance" ? t`Appearance.` : page === "moderation" ? `${selectedModerationList ? podLists.signedIn ? selectedModerationList === "new" ? t`New list` : t`Edit list` : MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : t`Settings.`} onBack={backSettingsPage}>
+  return <SettingsOverlay title={page === "chat" ? t`Chat encryption.` : page === "credit" ? t`Author credit.` : page === "translation" ? t`Translation.` : page === "intelligence" ? t`Intelligence.` : page === "appearance" ? t`Appearance.` : page === "moderation" ? `${selectedModerationList ? podLists.signedIn ? selectedModerationList === "new" ? t`New list` : t`Edit list` : MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : t`Settings.`} onBack={backSettingsPage}>
     <div className="min-h-0 flex-1 overflow-y-auto">
       {page === "settings" && <>
       {section(t`Language`, [<LanguageRow key="language"/>, openRow(t`Translation`, t`Translate posts, the languages you read, and your own translation key`, () => setPage("translation"))])}
+      {settingsSignedIn && section(t`Intelligence`, [openRow(t`Intelligence`, t`A second look at your posts before they go out, and your own AI key`, () => setPage("intelligence"))])}
       {section(t`Appearance`, [openRow(t`Appearance`, t`Theme, accent, relationship highlight, typeface and display options`, () => setPage("appearance"))])}
       {section(t`Moderation`, [openRow(t`Moderation`, t`Keyword filters, muted and blocked accounts, warnings and media, content filters and labelers`, () => setPage("moderation"))])}
       {settingsSignedIn && section(t`Chat`, [openRow(t`Chat encryption`, t`Encrypted messages on this device, your recovery passkey and recovery phrase`, () => setPage("chat"))])}
@@ -603,6 +605,7 @@ export function SettingsPage() {
       </>}
       {page === "credit" && <AuthorCreditSettings section={section} />}
       {page === "translation" && <TranslationSettings section={section} signedIn={settingsSignedIn} />}
+      {page === "intelligence" && settingsSignedIn && <IntelligenceSettings section={section} />}
       {page === "chat" && <ChatEncryptionSettings section={section} />}
       {page === "appearance" && <>
       {section(t`Theme and type`, [

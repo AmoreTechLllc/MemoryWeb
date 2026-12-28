@@ -606,6 +606,18 @@ msgstr "{posts, plural, one {これについての投稿{0}件} other {これに
 msgid "{readableLeft, plural, one {One filter is still readable on your Pod. Paper makes it private once Chat encryption is on here.} other {# filters are still readable on your Pod. Paper makes them private once Chat encryption is on here.}}"
 msgstr "{readableLeft, plural, other {#件のフィルターはまだPod上で読める状態です。ここで「チャットの暗号化」をオンにすると、Paperが非公開にします。}}"
 
+#: src/features/composer/SecondLook.tsx
+msgid "{reader} thinks this may come across as rude. It can be wrong, and only you see this."
+msgstr "{reader}は、失礼に受け取られるかもしれないと判断しました。間違うこともあります。これはあなたにしか見えません。"
+
+#: src/features/composer/SecondLook.tsx
+msgid "{reader} thinks this may read as a threat. It can be wrong, and only you see this."
+msgstr "{reader}は、脅しと受け取られるかもしれないと判断しました。間違うこともあります。これはあなたにしか見えません。"
+
+#: src/features/composer/SecondLook.tsx
+msgid "{reader} thinks this may read as hateful. It can be wrong, and only you see this."
+msgstr "{reader}は、憎悪表現と受け取られるかもしれないと判断しました。間違うこともあります。これはあなたにしか見えません。"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "{room, plural, one {# place is left.} other {# places are left.}}"
 msgstr "{room, plural, other {残り#人です。}}"
@@ -785,6 +797,18 @@ msgstr "Blueskyの投稿の引用は常に公開されます"
 #: src/features/composer/ComposePage.tsx
 msgid "A reply to a Bluesky post is always public"
 msgstr "Blueskyの投稿への返信は常に公開されます"
+
+#: src/features/more/MorePages.tsx
+msgid "A second look at your posts before they go out, and your own AI key"
+msgstr "投稿前のもう一度の確認と、自分のAIキー"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "A second look before you post"
+msgstr "投稿前にもう一度確認"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "A server you run"
+msgstr "自分で運用するサーバー"
 
 #: src/features/more/MorePages.tsx
 msgid "A short, hand-kept list of channels that suit the people on Paper. Nobody pays to be here."
@@ -1057,6 +1081,10 @@ msgstr "スターターパックに追加"
 msgid "Add words, separated by commas"
 msgstr "単語をカンマ区切りで追加"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Add your own AI below, and it can tell you when a public post may come across as hateful, threatening or rude."
+msgstr "下で自分のAIを追加すると、公開投稿が憎悪、脅し、失礼に受け取られそうなときに知らせます。"
+
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
@@ -1077,6 +1105,10 @@ msgstr "リンク{0}のアドレス"
 #: src/features/more/TranslationSettings.tsx
 msgid "Address of the LibreTranslate server"
 msgstr "LibreTranslateサーバーのアドレス"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Address of your AI server"
+msgstr "AIサーバーのアドレス"
 
 #: src/features/more/MorePages.tsx
 msgid "Adds an Activity tab to your profile"
@@ -1485,6 +1517,10 @@ msgstr "興味に基づくおすすめ"
 msgid "Beauty"
 msgstr "美容"
 
+#: src/features/composer/SecondLook.tsx
+msgid "Before you post"
+msgstr "投稿する前に"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "Best reply"
 msgstr "ベスト返信"
@@ -1837,6 +1873,10 @@ msgstr "アラートを変更"
 msgid "Change banner"
 msgstr "バナーを変更"
 
+#: src/features/composer/SecondLook.tsx
+msgid "Change it"
+msgstr "直す"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Change profile photo"
 msgstr "プロフィール写真を変更"
@@ -1918,11 +1958,13 @@ msgstr "受信トレイを確認してください"
 msgid "Checking this device"
 msgstr "このデバイスを確認しています"
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Checking…"
 msgstr "確認中…"
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Choose"
 msgstr "選ぶ"
@@ -1980,6 +2022,10 @@ msgstr "Paperから受け取る通知を選んでください。次に端末が�
 #: src/features/more/MorePages.tsx
 msgid "Choose which labelers apply to your feed and what their labels do"
 msgstr "フィードに適用するラベラーと、ラベルの働きを選びます"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Choose which model to use."
+msgstr "使うモデルを選んでください。"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
@@ -2715,6 +2761,10 @@ msgstr "example.comのようなサイトのアドレスを入力してくださ�
 msgid "Enter the 6-digit code we sent to {0}."
 msgstr "{0}に送った6桁のコードを入力してください。"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Enter the https address of your server."
+msgstr "サーバーのhttpsアドレスを入力してください。"
+
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Enter the labeler’s DID, such as did:plc:ar7c4by46qjdydhdevvrndac."
 msgstr "did:plc:ar7c4by46qjdydhdevvrndacのようなラベラーのDIDを入力してください。"
@@ -2950,6 +3000,10 @@ msgstr "フィルターはこのデバイスにのみ保存され、どこにも
 #: src/features/more/MorePages.tsx
 msgid "Find"
 msgstr "探す"
+
+#: src/features/composer/SecondLook.tsx
+msgid "Find someone to talk to"
+msgstr "話せる相手を見つける"
 
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/packs/PackEditor.tsx
@@ -3236,6 +3290,10 @@ msgstr "ゲーム"
 msgid "Get a {name} key"
 msgstr "{name}のキーを取得"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Get an OpenAI key"
+msgstr "OpenAIのキーを取得"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Get started"
 msgstr "はじめる"
@@ -3517,6 +3575,10 @@ msgstr "ストーリーの見え方"
 msgid "I already have an account"
 msgstr "アカウントを持っています"
 
+#: src/features/composer/SecondLook.tsx
+msgid "If this is about you and things are heavy right now, you don’t have to carry it alone. There are people you can talk to, at any hour. Only you see this."
+msgstr "これがあなた自身のことで、今つらい思いをしているなら、ひとりで抱えなくて大丈夫です。いつでも話せる人がいます。これはあなたにしか見えません。"
+
 #: src/lib/api/profile.ts
 msgid "Image"
 msgstr "画像"
@@ -3591,6 +3653,14 @@ msgstr "文中のネタバレ書式は、投稿の中の指定した言葉だけ
 msgid "Inline spoilers arrive open. Whole-post warnings are unaffected."
 msgstr "文中のネタバレを最初から表示します。投稿全体の警告には影響しません。"
 
+#: src/features/more/MorePages.tsx
+msgid "Intelligence"
+msgstr "インテリジェンス"
+
+#: src/features/more/MorePages.tsx
+msgid "Intelligence."
+msgstr "インテリジェンス。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Interests"
 msgstr "興味"
@@ -3619,6 +3689,10 @@ msgstr "Sparkと、ストーリーがオンのPixelfedサーバーのフォロ�
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "すべての場所から削除され、自分用のコピーも完全に削除されます。"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "It didn’t answer as expected. Try again."
+msgstr "想定どおりの応答がありませんでした。もう一度お試しください。"
+
 #: src/features/packs/PackEditor.tsx
 msgid "It goes away here, on the fediverse and on Bluesky. This can’t be undone."
 msgstr "ここだけでなく、FediverseとBlueskyからも消えます。元に戻せません。"
@@ -3634,6 +3708,10 @@ msgstr "削除されたか、フィルターで非表示になっている可能
 #: src/features/messages/BlueskyGroup.tsx
 msgid "It starts with only people you follow, and you approve each one. You can change both after."
 msgstr "最初はフォロー中の人だけが対象で、一人ずつ承認します。どちらも後から変更できます。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "It’s busy right now. Try again in a moment."
+msgstr "今は混み合っています。少し待ってからもう一度お試しください。"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/packs/PacksWithMe.tsx
@@ -3691,6 +3769,7 @@ msgid "Keep videos playing"
 msgstr "動画の再生を続ける"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/composer/SecondLook.tsx
 msgid "Keep writing"
 msgstr "書き続ける"
 
@@ -3707,14 +3786,21 @@ msgstr "Podに保存され、Paperでのみ有効です。ほかのアプリで�
 msgid "Kept in your Pod and works in Paper only. In other apps, people on it can still see and reply to your public posts."
 msgstr "Podに保存され、Paperでのみ有効です。ほかのアプリでは、リストの人が公開投稿を見て返信できます。"
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Key"
 msgstr "キー"
+
+#. placeholder {0}: names[service]
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Key for {0}"
+msgstr "{0}のキー"
 
 #: src/features/more/TranslationSettings.tsx
 msgid "Key for {name}"
 msgstr "{name}のキー"
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Key, if the server asks for one"
 msgstr "キー（サーバーが求める場合）"
@@ -4199,6 +4285,10 @@ msgstr "ロック中"
 msgid "Locked account"
 msgstr "鍵アカウント"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Locked on your devices, with a sealed copy on your Pod for your other ones"
+msgstr "あなたの端末の中でロックされ、ほかの端末用に封をした控えがPodにあります"
+
 #: src/features/more/MorePages.tsx
 msgid "Long-form from Standard.site publications, RSS feeds and YouTube channels, read in one place with the same text settings."
 msgstr "Standard.siteの発行元、RSSフィード、YouTubeチャンネルの長文を、同じ文字設定でまとめて読めます。"
@@ -4455,6 +4545,10 @@ msgstr "ミニプレーヤー: {0}"
 #: src/features/composer/ComposePage.tsx
 msgid "Missing alt text"
 msgstr "代替テキストなし"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Model"
+msgstr "モデル"
 
 #: src/features/more/MorePages.tsx
 msgid "Moderation"
@@ -5223,6 +5317,14 @@ msgstr "Fediverseでは、相手のサーバーに通知されます。"
 msgid "On this device"
 msgstr "このデバイスで翻訳"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "On this device. Checking your Pod…"
+msgstr "この端末にあります。Podを確認しています…"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "On this device. Your Pod couldn’t be reached, so your other devices get it later."
+msgstr "この端末にあります。Podに接続できなかったため、ほかの端末には後で届きます。"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "On, “cat” won’t catch “category”. Matching ignores case and accents."
 msgstr "オンにすると、「cat」は「category」に一致しません。大文字と小文字、アクセント記号は区別しません。"
@@ -5244,6 +5346,10 @@ msgstr "少々お待ちください。"
 msgid "One moment…"
 msgstr "お待ちください…"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Only a server you run yourself works here. Other companies may keep what they read."
+msgstr "ここで使えるのは自分で運用するサーバーだけです。他社は読んだ内容を保存することがあります。"
+
 #: src/features/profile/PersonPage.tsx
 msgid "Only approved followers see {first}’s posts"
 msgstr "{first}さんの投稿は、承認されたフォロワーだけが見られます"
@@ -5251,6 +5357,10 @@ msgstr "{first}さんの投稿は、承認されたフォロワーだけが見�
 #: src/features/profile/ProfileLook.tsx
 msgid "Only approved followers see their posts."
 msgstr "投稿を見られるのは、承認されたフォロワーだけです。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Only on this device. Turn on Chat encryption to have it on your others too."
+msgstr "この端末だけにあります。ほかの端末でも使うには、チャットの暗号化をオンにしてください。"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Only people on Bluesky can be in a Bluesky group. People on the fediverse get encrypted Chat instead."
@@ -5287,6 +5397,10 @@ msgstr "このメモは自分にしか見えません。"
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you see this"
 msgstr "自分だけに表示"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Only your devices and your AI can read this. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "これを読めるのは、あなたの端末とあなたのAIだけです。Podの運営者もPaperのサーバーも、キーを開くことはできません。"
 
 #. Original poster: this person wrote the post
 #: src/features/feed/ThreadPage.tsx
@@ -5461,6 +5575,14 @@ msgstr "このパックを開く"
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Open your Pod's Settings, go to Apps, and turn on Chat for Memory. Memory only passes encrypted messages along and never sees what they say."
 msgstr "Podの「設定」で「アプリ」を開き、Memoryのチャットをオンにしてください。Memoryは暗号化されたメッセージを中継するだけで、内容を見ることはありません。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "OpenAI didn’t accept this key."
+msgstr "OpenAIがこのキーを受け付けませんでした。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "OpenAI gets the words of a new public post, without links or names, for its moderation tool only. It says that tool keeps nothing and trains on nothing."
+msgstr "OpenAIには新しい公開投稿の文章だけが、リンクや名前を除いて、モデレーションツールのためだけに届きます。OpenAIによると、このツールは何も保存せず、学習にも使いません。"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Opened"
@@ -5975,6 +6097,7 @@ msgstr "再生位置"
 
 #: src/components/ProfileFeatured.tsx
 #: src/features/composer/ComposePage.tsx
+#: src/features/composer/SecondLook.tsx
 msgid "Post"
 msgstr "投稿"
 
@@ -5984,6 +6107,7 @@ msgid "Post"
 msgstr "投稿"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/composer/SecondLook.tsx
 msgid "Post anyway"
 msgstr "このまま投稿"
 
@@ -5998,6 +6122,10 @@ msgstr "クリップを投稿"
 #: src/components/PostMenu.tsx
 msgid "Post deleted"
 msgstr "投稿を削除しました"
+
+#: src/features/composer/SecondLook.tsx
+msgid "Post it as it is?"
+msgstr "このまま投稿しますか？"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Post media"
@@ -6363,8 +6491,9 @@ msgstr "削除"
 
 #. placeholder {0}: feedNames.get(uri) ?? feedLabel(uri)
 #. placeholder {0}: item.name
-#. placeholder {0}: person.name
+#. placeholder {0}: names[own.service]
 #: src/features/composer/ComposePage.tsx
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Remove {0}"
 msgstr "{0}を削除"
@@ -6633,6 +6762,7 @@ msgstr "{0}の同じ話題"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feed/TodayDeck.tsx
 #: src/features/messages/BlueskyGroup.tsx
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/TranslationSettings.tsx
 #: src/features/packs/PackEditor.tsx
@@ -6833,6 +6963,7 @@ msgstr "センシティブなメディア"
 msgid "Sent. The author approves replies first"
 msgstr "送信しました。返信は作者の承認後に表示されます"
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Service"
 msgstr "サービス"
@@ -7108,6 +7239,10 @@ msgstr "{handle}としてサインインしました。タイムラインの準�
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signing in…"
 msgstr "サインイン中…"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Signing out removes the key from this device."
+msgstr "サインアウトすると、この端末からキーが消えます。"
 
 #: src/features/link/LinkPage.tsx
 msgid "Site"
@@ -7547,6 +7682,10 @@ msgstr "テクノロジー"
 msgid "Tell by itself"
 msgstr "自動検出"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Tells you when a new public post may come across as hateful, threatening or rude. Only you see it, and you can always post anyway."
+msgstr "新しい公開投稿が憎悪、脅し、失礼に受け取られそうなときに知らせます。見えるのはあなただけで、いつでもそのまま投稿できます。"
+
 #: src/lib/i18n/named.ts
 msgid "Text and tags"
 msgstr "テキストとタグ"
@@ -7620,6 +7759,10 @@ msgstr "うまくいきませんでした。しばらくしてからもう一度
 msgid "That didn't work. Try again."
 msgstr "うまくいきませんでした。もう一度お試しください。"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "That doesn’t look like a key. It’s one word, without spaces."
+msgstr "キーではないようです。キーは空白のない一続きの文字列です。"
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "That isn't a recovery phrase. Check that all 24 words are there, in order."
 msgstr "リカバリーフレーズではありません。24個の単語がすべて順番どおりにあるか確認してください。"
@@ -7648,6 +7791,10 @@ msgstr "投稿が見つかりませんでした。"
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "That wasn't saved. Try again."
+msgstr "保存できませんでした。もう一度お試しください。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "That wasn’t saved. Try again."
 msgstr "保存できませんでした。もう一度お試しください。"
 
 #: src/features/more/ChatEncryptionSettings.tsx
@@ -7709,6 +7856,10 @@ msgstr "説明のない画像を投稿する前に、作成画面で一度確認
 #: src/lib/miniPlayer.ts
 msgid "The connection was lost. Tap Play to go on."
 msgstr "接続が切れました。「再生」をタップすると続きから再生します。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "The credit of this key is used up."
+msgstr "このキーの利用枠を使い切りました。"
 
 #: src/components/PostMenu.tsx
 msgid "The feed could not be told. Try again."
@@ -8027,6 +8178,15 @@ msgstr "この端末ではその動画を読み込めません。別の動画を
 msgid "This device can’t translate this language."
 msgstr "このデバイスではこの言語を翻訳できません。"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "This device couldn’t reach OpenAI. Check your connection and try again."
+msgstr "この端末からOpenAIに接続できませんでした。接続を確認して、もう一度お試しください。"
+
+#. placeholder {0}: window.location.origin
+#: src/features/more/IntelligenceSettings.tsx
+msgid "This device couldn’t reach your server. It has to be on, and allow requests from {0}."
+msgstr "この端末からサーバーに接続できませんでした。サーバーが動いていて、{0}からのリクエストを許可している必要があります。"
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "このデバイスにはまだチャットキーがありません。復元用パスキーかリカバリーフレーズでロックを解除してください。"
@@ -8151,6 +8311,10 @@ msgstr "このラベラーのラベルを読み込めませんでした。"
 #: src/lib/warningCover.ts
 msgid "This link may contain"
 msgstr "このリンクに含まれる可能性があるもの:"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "This model didn’t answer as asked. Try another one."
+msgstr "このモデルは求めた形で答えませんでした。別のモデルをお試しください。"
 
 #: src/features/packs/PacksPage.tsx
 msgid "This pack isn't available."
@@ -9206,6 +9370,10 @@ msgstr "アカウントの準備ができました。投稿はATmosphereとFediv
 msgid "Your activity"
 msgstr "自分のアクティビティ"
 
+#: src/features/composer/SecondLook.tsx
+msgid "Your AI server"
+msgstr "あなたのAIサーバー"
+
 #: src/features/packs/PacksWithMe.tsx
 msgid "Your answer didn’t go through. Try again."
 msgstr "返事を送れませんでした。もう一度お試しください。"
@@ -9311,6 +9479,10 @@ msgstr "名前"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your notification choices didn’t save. You can set them again in Settings."
 msgstr "通知の設定を保存できませんでした。「設定」でもう一度設定できます。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your own AI"
+msgstr "自分のAI"
 
 #: src/features/more/MorePages.tsx
 msgid "Your own filters"
@@ -9491,12 +9663,20 @@ msgid "Your post"
 msgstr "あなたの投稿"
 
 #: src/features/composer/ComposePage.tsx
+msgid "Your post changed. Tap Post again when it’s ready"
+msgstr "投稿が変わりました。準備ができたら、もう一度「投稿」をタップしてください"
+
+#: src/features/composer/ComposePage.tsx
 msgid "Your post didn’t go out. Try again."
 msgstr "投稿できませんでした。もう一度お試しください。"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Your post stays as it was before this edit."
 msgstr "投稿は編集前のままです。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your posts"
+msgstr "あなたの投稿"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Your posts couldn’t be loaded. Try again in a moment."
@@ -9533,6 +9713,18 @@ msgstr "リクエストは承認待ちです。{first}さんが承認すると�
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your server"
 msgstr "あなたのサーバー"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your server didn’t accept this key, or it needs one."
+msgstr "サーバーがこのキーを受け付けなかったか、キーが必要です。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your server gets the words of a new public post, without links or names."
+msgstr "サーバーには新しい公開投稿の文章だけが、リンクや名前を除いて届きます。"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your server lists no models. Add one there first."
+msgstr "サーバーにモデルがありません。先に追加してください。"
 
 #: src/features/activity/ActivityPage.tsx
 msgid "Your session ended. Sign in again to see your activity."

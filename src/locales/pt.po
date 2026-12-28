@@ -606,6 +606,18 @@ msgstr "{posts, plural, one {{0} post sobre isso} other {{1} posts sobre isso}}"
 msgid "{readableLeft, plural, one {One filter is still readable on your Pod. Paper makes it private once Chat encryption is on here.} other {# filters are still readable on your Pod. Paper makes them private once Chat encryption is on here.}}"
 msgstr "{readableLeft, plural, one {Um filtro ainda pode ser lido no seu Pod. O Paper o torna privado assim que a Criptografia do chat for ativada aqui.} other {# filtros ainda podem ser lidos no seu Pod. O Paper os torna privados assim que a Criptografia do chat for ativada aqui.}}"
 
+#: src/features/composer/SecondLook.tsx
+msgid "{reader} thinks this may come across as rude. It can be wrong, and only you see this."
+msgstr "{reader} acha que isto pode soar grosseiro. Pode estar errado, e só você vê isto."
+
+#: src/features/composer/SecondLook.tsx
+msgid "{reader} thinks this may read as a threat. It can be wrong, and only you see this."
+msgstr "{reader} acha que isto pode ser lido como ameaça. Pode estar errado, e só você vê isto."
+
+#: src/features/composer/SecondLook.tsx
+msgid "{reader} thinks this may read as hateful. It can be wrong, and only you see this."
+msgstr "{reader} acha que isto pode ser lido como ódio. Pode estar errado, e só você vê isto."
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "{room, plural, one {# place is left.} other {# places are left.}}"
 msgstr "{room, plural, one {Resta # vaga.} other {Restam # vagas.}}"
@@ -785,6 +797,18 @@ msgstr "A citação de um post do Bluesky é sempre pública"
 #: src/features/composer/ComposePage.tsx
 msgid "A reply to a Bluesky post is always public"
 msgstr "A resposta a um post do Bluesky é sempre pública"
+
+#: src/features/more/MorePages.tsx
+msgid "A second look at your posts before they go out, and your own AI key"
+msgstr "Um segundo olhar nas suas publicações antes de saírem, e a sua própria chave de IA"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "A second look before you post"
+msgstr "Um segundo olhar antes de publicar"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "A server you run"
+msgstr "Um servidor seu"
 
 #: src/features/more/MorePages.tsx
 msgid "A short, hand-kept list of channels that suit the people on Paper. Nobody pays to be here."
@@ -1057,6 +1081,10 @@ msgstr "Adicionar a pacotes iniciais"
 msgid "Add words, separated by commas"
 msgstr "Adicione palavras, separadas por vírgulas"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Add your own AI below, and it can tell you when a public post may come across as hateful, threatening or rude."
+msgstr "Adicione a sua própria IA abaixo e ela avisa quando uma publicação pública pode soar odiosa, ameaçadora ou grosseira."
+
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
@@ -1077,6 +1105,10 @@ msgstr "Endereço do link {0}"
 #: src/features/more/TranslationSettings.tsx
 msgid "Address of the LibreTranslate server"
 msgstr "Endereço do servidor LibreTranslate"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Address of your AI server"
+msgstr "Endereço do seu servidor de IA"
 
 #: src/features/more/MorePages.tsx
 msgid "Adds an Activity tab to your profile"
@@ -1485,6 +1517,10 @@ msgstr "Com base nos seus interesses"
 msgid "Beauty"
 msgstr "Beleza"
 
+#: src/features/composer/SecondLook.tsx
+msgid "Before you post"
+msgstr "Antes de publicar"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "Best reply"
 msgstr "Melhor resposta"
@@ -1837,6 +1873,10 @@ msgstr "Mudar alertas"
 msgid "Change banner"
 msgstr "Mudar capa"
 
+#: src/features/composer/SecondLook.tsx
+msgid "Change it"
+msgstr "Mudar"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Change profile photo"
 msgstr "Mudar foto do perfil"
@@ -1918,11 +1958,13 @@ msgstr "Confira sua caixa de entrada"
 msgid "Checking this device"
 msgstr "Verificando este dispositivo"
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Checking…"
 msgstr "Verificando…"
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Choose"
 msgstr "Escolher"
@@ -1980,6 +2022,10 @@ msgstr "Escolha sobre o que o Paper pode avisar você. Seu telefone pede permiss
 #: src/features/more/MorePages.tsx
 msgid "Choose which labelers apply to your feed and what their labels do"
 msgstr "Escolha quais rotuladores valem para seu feed e o que os rótulos deles fazem"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Choose which model to use."
+msgstr "Escolha qual modelo usar."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
@@ -2715,6 +2761,10 @@ msgstr "Digite o endereço de um site, como example.com."
 msgid "Enter the 6-digit code we sent to {0}."
 msgstr "Digite o código de 6 dígitos que enviamos para {0}."
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Enter the https address of your server."
+msgstr "Digite o endereço https do seu servidor."
+
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Enter the labeler’s DID, such as did:plc:ar7c4by46qjdydhdevvrndac."
 msgstr "Digite o DID do rotulador, como did:plc:ar7c4by46qjdydhdevvrndac."
@@ -2950,6 +3000,10 @@ msgstr "Os filtros ficam neste dispositivo e nunca são enviados a lugar nenhum.
 #: src/features/more/MorePages.tsx
 msgid "Find"
 msgstr "Buscar"
+
+#: src/features/composer/SecondLook.tsx
+msgid "Find someone to talk to"
+msgstr "Encontre alguém para conversar"
 
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/packs/PackEditor.tsx
@@ -3236,6 +3290,10 @@ msgstr "Games"
 msgid "Get a {name} key"
 msgstr "Obter uma chave do {name}"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Get an OpenAI key"
+msgstr "Obter uma chave da OpenAI"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Get started"
 msgstr "Começar"
@@ -3517,6 +3575,10 @@ msgstr "Como seu story aparece"
 msgid "I already have an account"
 msgstr "Já tenho uma conta"
 
+#: src/features/composer/SecondLook.tsx
+msgid "If this is about you and things are heavy right now, you don’t have to carry it alone. There are people you can talk to, at any hour. Only you see this."
+msgstr "Se isto é sobre você e as coisas estão pesadas agora, você não precisa carregar isso só. Há pessoas com quem conversar, a qualquer hora. Só você vê isto."
+
 #: src/lib/api/profile.ts
 msgid "Image"
 msgstr "Imagem"
@@ -3591,6 +3653,14 @@ msgstr "O spoiler no texto oculta só as palavras marcadas do post."
 msgid "Inline spoilers arrive open. Whole-post warnings are unaffected."
 msgstr "Os spoilers no texto já chegam abertos. Avisos do post inteiro não mudam."
 
+#: src/features/more/MorePages.tsx
+msgid "Intelligence"
+msgstr "Inteligência"
+
+#: src/features/more/MorePages.tsx
+msgid "Intelligence."
+msgstr "Inteligência."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Interests"
 msgstr "Interesses"
@@ -3619,6 +3689,10 @@ msgstr "Ele também vai para o Spark, e para seguidores em servidores Pixelfed c
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "Ele sai do ar em todos os lugares, e sua própria cópia é excluída para sempre."
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "It didn’t answer as expected. Try again."
+msgstr "Não respondeu como esperado. Tente de novo."
+
 #: src/features/packs/PackEditor.tsx
 msgid "It goes away here, on the fediverse and on Bluesky. This can’t be undone."
 msgstr "Ele some daqui, do fediverso e do Bluesky. Isso não pode ser desfeito."
@@ -3634,6 +3708,10 @@ msgstr "Pode ter sido excluído ou está oculto pelos seus filtros."
 #: src/features/messages/BlueskyGroup.tsx
 msgid "It starts with only people you follow, and you approve each one. You can change both after."
 msgstr "Começa só com pessoas que você segue, e você aprova cada uma. Dá para mudar as duas coisas depois."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "It’s busy right now. Try again in a moment."
+msgstr "Está ocupado agora. Tente de novo em instantes."
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/packs/PacksWithMe.tsx
@@ -3691,6 +3769,7 @@ msgid "Keep videos playing"
 msgstr "Continuar reproduzindo vídeos"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/composer/SecondLook.tsx
 msgid "Keep writing"
 msgstr "Continuar escrevendo"
 
@@ -3707,14 +3786,21 @@ msgstr "Fica no seu Pod e só funciona no Paper. Em outros apps, essa pessoa ain
 msgid "Kept in your Pod and works in Paper only. In other apps, people on it can still see and reply to your public posts."
 msgstr "Fica no seu Pod e só funciona no Paper. Em outros apps, quem está nela ainda pode ver seus posts públicos e responder."
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Key"
 msgstr "Chave"
+
+#. placeholder {0}: names[service]
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Key for {0}"
+msgstr "Chave de {0}"
 
 #: src/features/more/TranslationSettings.tsx
 msgid "Key for {name}"
 msgstr "Chave do {name}"
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Key, if the server asks for one"
 msgstr "Chave, se o servidor pedir"
@@ -4199,6 +4285,10 @@ msgstr "trancado"
 msgid "Locked account"
 msgstr "Conta trancada"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Locked on your devices, with a sealed copy on your Pod for your other ones"
+msgstr "Trancada nos seus aparelhos, com uma cópia lacrada no seu Pod para os outros"
+
 #: src/features/more/MorePages.tsx
 msgid "Long-form from Standard.site publications, RSS feeds and YouTube channels, read in one place with the same text settings."
 msgstr "Textos longos de publicações do Standard.site, feeds RSS e canais do YouTube, lidos em um só lugar com as mesmas configurações de texto."
@@ -4455,6 +4545,10 @@ msgstr "Miniplayer: {0}"
 #: src/features/composer/ComposePage.tsx
 msgid "Missing alt text"
 msgstr "Falta texto alternativo"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Model"
+msgstr "Modelo"
 
 #: src/features/more/MorePages.tsx
 msgid "Moderation"
@@ -5223,6 +5317,14 @@ msgstr "No fediverso, o servidor dessa pessoa é avisado."
 msgid "On this device"
 msgstr "Neste dispositivo"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "On this device. Checking your Pod…"
+msgstr "Neste aparelho. Verificando seu Pod…"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "On this device. Your Pod couldn’t be reached, so your other devices get it later."
+msgstr "Neste aparelho. Não foi possível acessar seu Pod, então os outros a recebem mais tarde."
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "On, “cat” won’t catch “category”. Matching ignores case and accents."
 msgstr "Ativado, “sol” não pega “soldado”. Maiúsculas e acentos não fazem diferença."
@@ -5244,6 +5346,10 @@ msgstr "Um momento."
 msgid "One moment…"
 msgstr "Um momento…"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Only a server you run yourself works here. Other companies may keep what they read."
+msgstr "Aqui só funciona um servidor seu. Outras empresas podem guardar o que leem."
+
 #: src/features/profile/PersonPage.tsx
 msgid "Only approved followers see {first}’s posts"
 msgstr "Só seguidores aprovados veem os posts de {first}"
@@ -5251,6 +5357,10 @@ msgstr "Só seguidores aprovados veem os posts de {first}"
 #: src/features/profile/ProfileLook.tsx
 msgid "Only approved followers see their posts."
 msgstr "Só seguidores aprovados veem os posts desta conta."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Only on this device. Turn on Chat encryption to have it on your others too."
+msgstr "Só neste aparelho. Ative a criptografia do chat para tê-la também nos outros."
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Only people on Bluesky can be in a Bluesky group. People on the fediverse get encrypted Chat instead."
@@ -5287,6 +5397,10 @@ msgstr "Só você vê esta nota."
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you see this"
 msgstr "Só você vê isto"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Only your devices and your AI can read this. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "Só os seus aparelhos e a sua IA podem ler isto. Quem administra o seu Pod não consegue abrir a chave, nem o servidor do Paper."
 
 #. Original poster: this person wrote the post
 #: src/features/feed/ThreadPage.tsx
@@ -5461,6 +5575,14 @@ msgstr "Abrir este pacote"
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Open your Pod's Settings, go to Apps, and turn on Chat for Memory. Memory only passes encrypted messages along and never sees what they say."
 msgstr "Abra as Configurações do seu Pod, vá para Apps e ative o Chat para o Memory. O Memory só repassa mensagens criptografadas e nunca vê o que elas dizem."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "OpenAI didn’t accept this key."
+msgstr "A OpenAI não aceitou esta chave."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "OpenAI gets the words of a new public post, without links or names, for its moderation tool only. It says that tool keeps nothing and trains on nothing."
+msgstr "A OpenAI recebe as palavras de uma nova publicação pública, sem links nem nomes, só para a ferramenta de moderação. Ela diz que essa ferramenta não guarda nada nem treina com nada."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Opened"
@@ -5975,6 +6097,7 @@ msgstr "Posição"
 
 #: src/components/ProfileFeatured.tsx
 #: src/features/composer/ComposePage.tsx
+#: src/features/composer/SecondLook.tsx
 msgid "Post"
 msgstr "Publicar"
 
@@ -5984,6 +6107,7 @@ msgid "Post"
 msgstr "Post"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/composer/SecondLook.tsx
 msgid "Post anyway"
 msgstr "Publicar mesmo assim"
 
@@ -5998,6 +6122,10 @@ msgstr "Publicar clip"
 #: src/components/PostMenu.tsx
 msgid "Post deleted"
 msgstr "Post excluído"
+
+#: src/features/composer/SecondLook.tsx
+msgid "Post it as it is?"
+msgstr "Publicar assim mesmo?"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Post media"
@@ -6363,8 +6491,9 @@ msgstr "Remover"
 
 #. placeholder {0}: feedNames.get(uri) ?? feedLabel(uri)
 #. placeholder {0}: item.name
-#. placeholder {0}: person.name
+#. placeholder {0}: names[own.service]
 #: src/features/composer/ComposePage.tsx
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Remove {0}"
 msgstr "Remover {0}"
@@ -6633,6 +6762,7 @@ msgstr "A mesma notícia em {0}"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feed/TodayDeck.tsx
 #: src/features/messages/BlueskyGroup.tsx
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/TranslationSettings.tsx
 #: src/features/packs/PackEditor.tsx
@@ -6833,6 +6963,7 @@ msgstr "Mídia sensível"
 msgid "Sent. The author approves replies first"
 msgstr "Enviada. O autor aprova as respostas primeiro"
 
+#: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Service"
 msgstr "Serviço"
@@ -7108,6 +7239,10 @@ msgstr "Você entrou como {handle}. Sua linha do tempo está pronta."
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signing in…"
 msgstr "Entrando…"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Signing out removes the key from this device."
+msgstr "Ao sair, a chave é removida deste aparelho."
 
 #: src/features/link/LinkPage.tsx
 msgid "Site"
@@ -7547,6 +7682,10 @@ msgstr "Tecnologia"
 msgid "Tell by itself"
 msgstr "Detectar automaticamente"
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Tells you when a new public post may come across as hateful, threatening or rude. Only you see it, and you can always post anyway."
+msgstr "Avisa quando uma nova publicação pública pode soar odiosa, ameaçadora ou grosseira. Só você vê, e sempre pode publicar mesmo assim."
+
 #: src/lib/i18n/named.ts
 msgid "Text and tags"
 msgstr "Texto e tags"
@@ -7620,6 +7759,10 @@ msgstr "Não funcionou. Tente de novo daqui a pouco."
 msgid "That didn't work. Try again."
 msgstr "Não funcionou. Tente de novo."
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "That doesn’t look like a key. It’s one word, without spaces."
+msgstr "Isso não parece uma chave. É uma palavra só, sem espaços."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "That isn't a recovery phrase. Check that all 24 words are there, in order."
 msgstr "Isso não é uma frase de recuperação. Confira se as 24 palavras estão todas lá, em ordem."
@@ -7648,6 +7791,10 @@ msgstr "Não foi possível encontrar esse post."
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "That wasn't saved. Try again."
+msgstr "Não foi salvo. Tente de novo."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "That wasn’t saved. Try again."
 msgstr "Não foi salvo. Tente de novo."
 
 #: src/features/more/ChatEncryptionSettings.tsx
@@ -7709,6 +7856,10 @@ msgstr "O editor pergunta uma vez antes de publicar uma imagem sem descrição."
 #: src/lib/miniPlayer.ts
 msgid "The connection was lost. Tap Play to go on."
 msgstr "A conexão caiu. Toque em Reproduzir para continuar."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "The credit of this key is used up."
+msgstr "O crédito desta chave acabou."
 
 #: src/components/PostMenu.tsx
 msgid "The feed could not be told. Try again."
@@ -8027,6 +8178,15 @@ msgstr "Este dispositivo não consegue ler esse vídeo. Tente outro"
 msgid "This device can’t translate this language."
 msgstr "Este dispositivo não consegue traduzir este idioma."
 
+#: src/features/more/IntelligenceSettings.tsx
+msgid "This device couldn’t reach OpenAI. Check your connection and try again."
+msgstr "Este aparelho não conseguiu acessar a OpenAI. Verifique sua conexão e tente de novo."
+
+#. placeholder {0}: window.location.origin
+#: src/features/more/IntelligenceSettings.tsx
+msgid "This device couldn’t reach your server. It has to be on, and allow requests from {0}."
+msgstr "Este aparelho não conseguiu acessar seu servidor. Ele precisa estar ligado e permitir pedidos de {0}."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "Este dispositivo ainda não tem sua chave de chat. Desbloqueie-o com sua chave de acesso ou frase de recuperação."
@@ -8151,6 +8311,10 @@ msgstr "Não foi possível ler os rótulos deste rotulador agora."
 #: src/lib/warningCover.ts
 msgid "This link may contain"
 msgstr "Este link pode conter"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "This model didn’t answer as asked. Try another one."
+msgstr "Este modelo não respondeu como pedido. Tente outro."
 
 #: src/features/packs/PacksPage.tsx
 msgid "This pack isn't available."
@@ -9206,6 +9370,10 @@ msgstr "Sua conta está pronta. Seus posts chegam à ATmosphere e ao fediverso."
 msgid "Your activity"
 msgstr "Sua atividade"
 
+#: src/features/composer/SecondLook.tsx
+msgid "Your AI server"
+msgstr "Seu servidor de IA"
+
 #: src/features/packs/PacksWithMe.tsx
 msgid "Your answer didn’t go through. Try again."
 msgstr "Sua resposta não foi enviada. Tente de novo."
@@ -9311,6 +9479,10 @@ msgstr "Seu nome"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your notification choices didn’t save. You can set them again in Settings."
 msgstr "Suas escolhas de notificação não foram salvas. Você pode defini-las de novo em Configurações."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your own AI"
+msgstr "Sua própria IA"
 
 #: src/features/more/MorePages.tsx
 msgid "Your own filters"
@@ -9491,12 +9663,20 @@ msgid "Your post"
 msgstr "Seu post"
 
 #: src/features/composer/ComposePage.tsx
+msgid "Your post changed. Tap Post again when it’s ready"
+msgstr "Sua publicação mudou. Toque em Publicar de novo quando estiver pronta"
+
+#: src/features/composer/ComposePage.tsx
 msgid "Your post didn’t go out. Try again."
 msgstr "Seu post não foi publicado. Tente de novo."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Your post stays as it was before this edit."
 msgstr "Seu post continua como estava antes desta edição."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your posts"
+msgstr "Suas publicações"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Your posts couldn’t be loaded. Try again in a moment."
@@ -9533,6 +9713,18 @@ msgstr "Seu pedido está pendente. Os posts aparecem aqui quando {first} aceitar
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your server"
 msgstr "Seu servidor"
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your server didn’t accept this key, or it needs one."
+msgstr "Seu servidor não aceitou esta chave, ou precisa de uma."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your server gets the words of a new public post, without links or names."
+msgstr "Seu servidor recebe as palavras de uma nova publicação pública, sem links nem nomes."
+
+#: src/features/more/IntelligenceSettings.tsx
+msgid "Your server lists no models. Add one there first."
+msgstr "Seu servidor não lista modelos. Adicione um lá primeiro."
 
 #: src/features/activity/ActivityPage.tsx
 msgid "Your session ended. Sign in again to see your activity."
