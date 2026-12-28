@@ -26,13 +26,13 @@ vi.mock("../api/client", () => ({
   MemoryApiRequestError: ApiError,
   apiRequest: async (path: string, init: RequestInit = {}) => {
     pod.sent.push(`${init.method ?? "GET"} ${path} ${String(init.body ?? "")}`);
+    // Answers with what there was when it was asked, however late.
+    const asked = pod.vault.get(new URL(path, "https://memory.test/").searchParams.get("itemKey")!);
     await pod.wait;
     if (!pod.up) throw new ApiError("down", 0, "API_UNREACHABLE");
-    const itemKey = new URL(path, "https://memory.test/").searchParams.get("itemKey");
     if (init.method !== "PUT") {
-      const item = pod.vault.get(itemKey!);
-      if (!item) throw new ApiError("not found", 404, "NOT_FOUND");
-      return item;
+      if (!asked) throw new ApiError("not found", 404, "NOT_FOUND");
+      return asked;
     }
     const item = (JSON.parse(String(init.body)) as { item: Json }).item;
     const version = pod.vault.get(String(item.itemKey))?.version ?? 0;
@@ -263,6 +263,29 @@ describe("keeping the key", () => {
     session.actor = "https://pod.test/bob";
     await expect(saving).rejects.toThrow("SIGNED_OUT");
     expect(pod.vault.size).toBe(0);
+    expect((await readOwnAiState())?.own).toBeNull();
+  });
+
+  test("a vault that answers after it was given up on undoes nothing", async () => {
+    recovery();
+    await save("sk-phone");
+    otherDevice();
+    let answer = () => {};
+    pod.wait = new Promise<void>((done) => { answer = done; });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const state = readOwnAiState();
+    let given: unknown;
+    void state.then((said) => { given = said; });
+    await vi.waitFor(() => { vi.advanceTimersByTime(21_000); expect(given).toMatchObject({ own: null, kept: "later" }); });
+    vi.useRealTimers();
+    // The late answer holds the phone's key; meanwhile this device wants none.
+    const late = pod.wait;
+    pod.wait = null;
+    await removeOwnAi();
+    answer();
+    await late;
+    await new Promise((done) => setTimeout(done, 30));
+    expect(await readBeforePosting("hello")).toBeNull();
     expect((await readOwnAiState())?.own).toBeNull();
   });
 

@@ -66,10 +66,10 @@ async function readLocal(actor: string): Promise<Doc | null> {
   }
 }
 
-async function writeLocal(actor: string, doc: Doc): Promise<void> {
+async function writeLocal(actor: string, doc: Doc, check = () => still(actor)): Promise<void> {
   const key = await makeDeviceKey();
   const sealed = await sealJson(key, doc, LOCAL_AAD(actor));
-  still(actor);
+  check();
   await run("readwrite", (store) => store.put({ actor, key, sealed } satisfies Kept));
 }
 
@@ -113,18 +113,25 @@ async function readVault({ key, keyId }: Vault): Promise<{ doc: Doc | null; vers
 }
 
 /** The newer of this device's copy and the vault's, in both places afterwards. */
-async function sync(actor: string, vault: Vault, local: Doc | null): Promise<Doc | null> {
+async function sync(actor: string, vault: Vault, local: Doc | null, turn: { over: boolean }): Promise<Doc | null> {
+  // Given up on: what came after it has been changed since, and stays as it is.
+  const mine = () => {
+    if (turn.over) throw new Error("TIMEOUT");
+    still(actor);
+  };
   for (let attempt = 0; attempt < 4; attempt++) {
-    still(actor);
+    mine();
     const { doc: remote, version } = await readVault(vault);
-    still(actor);
+    mine();
     if (remote && (!local || remote.changedAt >= local.changedAt)) {
-      if (remote.changedAt !== local?.changedAt) await writeLocal(actor, remote);
+      if (remote.changedAt !== local?.changedAt) await writeLocal(actor, remote, mine);
       return remote;
     }
     if (!local) return null;
+    const ciphertext = await sealJson(vault.key, local, VAULT_AAD(vault.keyId));
+    mine();
     try {
-      await chatApi.vaultPut({ itemKey: ITEM, kind: "settings", ciphertext: await sealJson(vault.key, local, VAULT_AAD(vault.keyId)), keyId: vault.keyId, ifVersion: version });
+      await chatApi.vaultPut({ itemKey: ITEM, kind: "settings", ciphertext, keyId: vault.keyId, ifVersion: version });
       return local;
     } catch (error) {
       if (!(error instanceof MemoryApiRequestError) || error.code !== "VAULT_VERSION_CONFLICT") throw error;
@@ -180,15 +187,17 @@ async function settle(actor: string): Promise<AiState> {
     if (account() === actor) show({ actor, state, at: Date.now() });
     return state;
   };
+  const turn = { over: false };
   // What is on this device counts at once.
   if (seen?.actor !== actor) tell("asking");
   try {
     const vault = await openVault(actor);
     if (!vault) return tell("device");
-    doc = await within(VAULT_MS, sync(actor, vault, doc));
+    doc = await within(VAULT_MS, sync(actor, vault, doc, turn));
     return tell("everywhere");
   } catch {
     // This device's copy is what counts until the vault answers.
+    turn.over = true;
     return tell("later");
   }
 }
