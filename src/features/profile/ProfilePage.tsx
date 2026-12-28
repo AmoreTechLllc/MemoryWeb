@@ -479,7 +479,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           ))}
           <label className="mb-3 block text-xs font-semibold"><Trans>Name</Trans><input value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1.5 h-11 w-full rounded-xl border border-rule bg-bg px-3 text-sm outline-none" /></label>
           <label className="block text-xs font-semibold"><Trans>Bio</Trans><textarea value={bio} onChange={(event) => setBio(event.target.value)} rows={4} className="mt-1.5 w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-sm leading-relaxed outline-none" /></label>
-          {editedLinks && <LinkFields links={editedLinks} onChange={setLinkDrafts} disabled={profileSaving} />}
+          {editedLinks && <LinkFields links={editedLinks} onChange={setLinkDrafts} disabled={profileSaving} address={session?.user.webId ?? null} />}
           {tagDrafts && <TagFields tags={tagDrafts.now} suggested={featuredTags.map(([tag]) => tag.slice(1))} onChange={(now) => setTagDrafts({ ...tagDrafts, now })} disabled={profileSaving} />}
         </form>
       </div>, document.body)}

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import Icon from "../../components/ui/Icon";
@@ -6,7 +7,9 @@ import { MAX_PROFILE_LINKS } from "../../lib/api/profileLinks";
 export type LinkDraft = { key: number; title: string; url: string };
 
 /** The links of your profile while you edit it: their titles, addresses and order. */
-export default function LinkFields({ links, onChange, disabled }: { links: LinkDraft[]; onChange: (links: LinkDraft[]) => void; disabled: boolean }) {
+export default function LinkFields({ links, onChange, disabled, address }: { links: LinkDraft[]; onChange: (links: LinkDraft[]) => void; disabled: boolean; /** Your profile's own address, for others to link back to. */ address: string | null }) {
+  const [copied, setCopied] = useState<"no" | "yes" | "refused">("no");
+  const copy = async () => navigator.clipboard.writeText(address!).then(() => setCopied("yes")).catch(() => setCopied("refused"));
   const set = (index: number, change: Partial<LinkDraft>) => onChange(links.map((link, at) => (at === index ? { ...link, ...change } : link)));
   const moveUp = (index: number) => {
     const next = [...links];
@@ -30,7 +33,9 @@ export default function LinkFields({ links, onChange, disabled }: { links: LinkD
         </div>
       ))}
       {links.length < MAX_PROFILE_LINKS && <button type="button" onClick={() => onChange([...links, { key: Math.max(0, ...links.map(({ key }) => key)) + 1, title: "", url: "" }])} className="mt-2.5 inline-flex h-10 items-center gap-1.5 rounded-full border border-rule px-4 text-[13px] font-semibold text-ink"><Icon name="plus" size={13} /><Trans>Add link</Trans></button>}
-      <p className="mt-2 text-[12px] leading-[1.45] text-ink2"><Trans>To get a check on a link, have that page link to your profile with rel=&quot;me&quot;.</Trans></p>
+      <p className="mt-2 text-[12px] leading-[1.45] text-ink2"><Trans>To get a check on a link, link back to your profile from there. On Mastodon, paste your profile address into your profile. On your own website, add a link to it with rel=&quot;me&quot;.</Trans></p>
+      {address && <button type="button" onClick={() => void copy()} className="mt-2 inline-flex h-10 items-center gap-1.5 rounded-full border border-rule px-4 text-[13px] font-semibold text-ink"><Icon name={copied === "yes" ? "check" : "link"} size={13} /><span aria-live="polite">{copied === "yes" ? <Trans>Copied</Trans> : <Trans>Copy profile address</Trans>}</span></button>}
+      {address && copied === "refused" && <p className="mt-2 select-all break-all text-[12px] text-ink">{address}</p>}
     </fieldset>
   );
 }
