@@ -3,6 +3,7 @@ import { onAccountChange } from "./accountStream";
 import { apiRequest } from "./client";
 import { readApiSession, subscribeToSession, useSignedInUserId } from "./session";
 import { hasNotificationHideFilters, notificationFilterOf } from "../keywordFilters";
+import { shownName } from "../shownName";
 
 /** What Activity shows, from the notification list the account's Pod keeps for both protocols. */
 export type ActivityKind = "react" | "reply" | "follow" | "accepted" | "quote" | "repost" | "mention" | "post";
@@ -42,7 +43,8 @@ export const ACTIVITY_CHANGED_EVENT = "paper-activity-changed";
 
 export async function fetchActivity(maxId?: string | null): Promise<ActivityPage> {
   const result = await apiRequest<{ data: ActivityPage }>(maxId ? `activity?maxId=${encodeURIComponent(maxId)}` : "activity");
-  return { items: Array.isArray(result.data?.items) ? result.data.items : [], nextMaxId: result.data?.nextMaxId ?? null };
+  const items = Array.isArray(result.data?.items) ? result.data.items : [];
+  return { items: items.map((item) => ({ ...item, people: item.people.map((person) => ({ ...person, name: shownName(person.name) })) })), nextMaxId: result.data?.nextMaxId ?? null };
 }
 
 export async function fetchUnreadActivity(): Promise<{ count: number; more: boolean }> {

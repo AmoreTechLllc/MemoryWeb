@@ -70,13 +70,6 @@ msgstr "« Paper » souhaite vous envoyer des notifications"
 msgid "(you)"
 msgstr "(vous)"
 
-#. placeholder {0}: trend.people
-#. placeholder {1}: compact.format(trend.people)
-#. placeholder {2}: compact.format(trend.people)
-#: src/features/search/LiveExplore.tsx
-msgid "{0, plural, one {{1} person today} other {{2} people today}}"
-msgstr "{0, plural, one {{1} personne aujourd’hui} other {{2} personnes aujourd’hui}}"
-
 #. placeholder {0}: names.length - 2
 #. placeholder {1}: names[0]
 #. placeholder {2}: names[1]
@@ -90,6 +83,13 @@ msgstr "{0, plural, one {{1}, {2} et # autre personne que vous suivez ont partag
 #: src/features/packs/PacksPage.tsx
 msgid "{0, plural, one {# person couldn't be loaded.} other {# people couldn't be loaded.}}"
 msgstr "{0, plural, one {Impossible de charger # personne.} other {Impossible de charger # personnes.}}"
+
+#. placeholder {0}: person.followedByCount
+#. placeholder {1}: compact.format(person.followedByCount)
+#. placeholder {2}: compact.format(person.followedByCount)
+#: src/features/search/found.ts
+msgid "{0, plural, one {Followed by {1} person you follow} other {Followed by {2} people you follow}}"
+msgstr "{0, plural, one {Suivi par {1} personne que vous suivez} other {Suivi par {2} personnes que vous suivez}}"
 
 #. placeholder {0}: feed.likesToday
 #. placeholder {1}: compact.format(feed.likesToday)
@@ -114,6 +114,13 @@ msgstr "{0, plural, one {Enregistré, mais # personne n’a pas été ajoutée} 
 #: src/features/search/TrendingLinks.tsx
 msgid "{0, plural, one {Shared by {1} person today} other {Shared by {2} people today}}"
 msgstr "{0, plural, one {Partagé par {1} personne aujourd’hui} other {Partagé par {2} personnes aujourd’hui}}"
+
+#. placeholder {0}: story.people
+#. placeholder {1}: compact.format(story.people)
+#. placeholder {2}: compact.format(story.people)
+#: src/components/Entities.tsx
+msgid "{0, plural, one {Shared by {1} person} other {Shared by {2} people}}"
+msgstr "{0, plural, one {Partagé par {1} personne} other {Partagé par {2} personnes}}"
 
 #. placeholder {0}: feed.by
 #. placeholder {1}: feed.likes
@@ -320,6 +327,11 @@ msgstr "{0} s"
 msgid "{0} shared this"
 msgstr "{0} l’ont partagé"
 
+#. placeholder {0}: compact.format(today)
+#: src/features/search/LiveExplore.tsx
+msgid "{0} today"
+msgstr "{0} aujourd’hui"
+
 #. placeholder {0}: trustedSources.length
 #: src/features/more/MorePages.tsx
 msgid "{0} trusted"
@@ -407,6 +419,10 @@ msgstr "{failed, plural, one {# abonnement n’a pas abouti. Touchez Tout suivre
 msgid "{failed, plural, one {# follow didn’t go through. You can follow them from their profile.} other {# follows didn’t go through. You can follow them from their profiles.}}"
 msgstr "{failed, plural, one {# abonnement n’a pas abouti. Vous pouvez suivre cette personne depuis son profil.} other {# abonnements n’ont pas abouti. Vous pouvez suivre ces personnes depuis leurs profils.}}"
 
+#: src/features/search/TrendPage.tsx
+msgid "{first} and {second}"
+msgstr "{first} et {second}"
+
 #: src/features/profile/PersonPage.tsx
 msgid "{first} hasn’t made any feeds."
 msgstr "{first} n’a créé aucun fil."
@@ -423,9 +439,30 @@ msgstr "{first} n’a créé aucun kit de démarrage."
 msgid "{first} only allows alerts from people they follow back."
 msgstr "{first} n’autorise les alertes qu’aux abonnés suivis en retour."
 
+#. placeholder {0}: names.length - 2
+#: src/features/search/TrendPage.tsx
+msgid "{first}, {second} and {0} more"
+msgstr "{first}, {second} et {0} de plus"
+
+#: src/features/search/TrendPage.tsx
+msgid "{first}, {second} and {third}"
+msgstr "{first}, {second} et {third}"
+
 #: src/features/profile/PersonPage.tsx
 msgid "{first}’s posts couldn’t be loaded. Try again in a moment."
 msgstr "Impossible de charger les publications de {first}. Réessayez dans un instant."
+
+#. placeholder {0}: number(makers)
+#. placeholder {1}: number(makers)
+#: src/features/search/TrendPage.tsx
+msgid "{makers, plural, one {From {0} person} other {From {1} people}}"
+msgstr "{makers, plural, one {De {0} personne} other {De {1} personnes}}"
+
+#. placeholder {0}: compact.format(many)
+#. placeholder {1}: compact.format(many)
+#: src/features/search/LiveExplore.tsx
+msgid "{many, plural, one {{0} person today} other {{1} people today}}"
+msgstr "{many, plural, one {{0} personne aujourd’hui} other {{1} personnes aujourd’hui}}"
 
 #: src/lib/api/highlights.ts
 msgid "{minutes} min"
@@ -468,12 +505,20 @@ msgid "{n, plural, one {{shown} like} other {{shown} likes}}"
 msgstr "{n, plural, one {{shown} J’aime} other {{shown} J’aime}}"
 
 #: src/lib/i18n/counts.ts
+msgid "{n, plural, one {{shown} link} other {{shown} links}}"
+msgstr "{n, plural, one {{shown} lien} other {{shown} liens}}"
+
+#: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} member} other {{shown} members}}"
 msgstr "{n, plural, one {{shown} membre} other {{shown} membres}}"
 
 #: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} person} other {{shown} people}}"
 msgstr "{n, plural, one {{shown} personne} other {{shown} personnes}}"
+
+#: src/lib/i18n/counts.ts
+msgid "{n, plural, one {{shown} photo} other {{shown} photos}}"
+msgstr "{n, plural, one {{shown} photo} other {{shown} photos}}"
 
 #: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} post} other {{shown} posts}}"
@@ -486,6 +531,10 @@ msgstr "{n, plural, one {{shown} réponse} other {{shown} réponses}}"
 #: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} repost} other {{shown} reposts}}"
 msgstr "{n, plural, one {{shown} republication} other {{shown} republications}}"
+
+#: src/lib/i18n/counts.ts
+msgid "{n, plural, one {{shown} video} other {{shown} videos}}"
+msgstr "{n, plural, one {{shown} vidéo} other {{shown} vidéos}}"
 
 #: src/features/activity/ActivityPage.tsx
 msgid "{n, plural, one {accepted your follow request} other {accepted your follow request}}"
@@ -547,6 +596,12 @@ msgstr "{others, plural, one {Republié par {by} et # autre} other {Republié pa
 msgid "{pendingRequests, plural, one {# person wants to follow you} other {# people want to follow you}}"
 msgstr "{pendingRequests, plural, one {# personne veut vous suivre} other {# personnes veulent vous suivre}}"
 
+#. placeholder {0}: compact.format(posts)
+#. placeholder {1}: compact.format(posts)
+#: src/features/search/TrendPage.tsx
+msgid "{posts, plural, one {{0} post about this} other {{1} posts about this}}"
+msgstr "{posts, plural, one {{0} publication à ce sujet} other {{1} publications à ce sujet}}"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "{readableLeft, plural, one {One filter is still readable on your Pod. Paper makes it private once Chat encryption is on here.} other {# filters are still readable on your Pod. Paper makes them private once Chat encryption is on here.}}"
 msgstr "{readableLeft, plural, one {Un filtre est encore lisible sur votre Pod. Paper le rendra privé quand le Chiffrement du chat sera activé ici.} other {# filtres sont encore lisibles sur votre Pod. Paper les rendra privés quand le Chiffrement du chat sera activé ici.}}"
@@ -563,6 +618,10 @@ msgstr "{saidNo, plural, one {# personne a quitté ce kit ou a refusé d’y êt
 msgid "{site} is already on the list."
 msgstr "{site} est déjà dans la liste."
 
+#: src/components/Entities.tsx
+msgid "{stories, plural, one {# recent story} other {# recent stories}}"
+msgstr "{stories, plural, one {# article récent} other {# articles récents}}"
+
 #: src/lib/api/blueskyChat.ts
 msgid "{who} joined"
 msgstr "{who} a rejoint le groupe"
@@ -574,6 +633,12 @@ msgstr "{who} est parti"
 #: src/features/more/MorePages.tsx
 msgid "@blog@example.com or a website"
 msgstr "@blog@example.com ou un site web"
+
+#. placeholder {0}: tags[0]
+#. placeholder {1}: tags.length - 1
+#: src/features/search/TrendPage.tsx
+msgid "#{0} and {1} more"
+msgstr "#{0} et {1} de plus"
 
 #: src/lib/api/followedHashtags.ts
 msgid "#{tag} couldn’t be followed. Try again in a moment."
@@ -745,6 +810,17 @@ msgstr "La vidéo d’une story peut durer jusqu’à {VIDEO_SECONDS} secondes"
 msgid "A written synopsis of the argument above long threads"
 msgstr "Un résumé écrit de la discussion au-dessus des longs fils"
 
+#. Card: who or what this is
+#: src/features/entity/EntityPage.tsx
+#: src/features/search/TrendPage.tsx
+msgid "About"
+msgstr "À propos"
+
+#. placeholder {0}: about.name
+#: src/components/Entities.tsx
+msgid "About {0}"
+msgstr "À propos de {0}"
+
 #. placeholder {0}: feedFollowCount * 4
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "About {0} posts a day in your timeline."
@@ -800,6 +876,10 @@ msgstr "Comptes de cette liste"
 #: src/features/more/MorePages.tsx
 msgid "Accounts you get alerts from"
 msgstr "Comptes dont vous recevez les alertes"
+
+#: src/features/search/LiveExplore.tsx
+msgid "Across your networks"
+msgstr "Sur vos réseaux"
 
 #: src/components/Drawer.tsx
 msgid "Activity"
@@ -1073,6 +1153,14 @@ msgstr "Toutes les listes"
 msgid "All media described"
 msgstr "Tous les médias sont décrits"
 
+#: src/features/search/Results.tsx
+msgid "All people"
+msgstr "Toutes les personnes"
+
+#: src/features/search/TrendPage.tsx
+msgid "All results"
+msgstr "Tous les résultats"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Allow"
 msgstr "Autoriser"
@@ -1139,6 +1227,11 @@ msgstr "Et quand une demande d’abonnement envoyée est acceptée"
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Another device already turned on encrypted Chat for this account. Unlock this one instead."
 msgstr "Un autre appareil a déjà activé le Chat chiffré pour ce compte. Déverrouillez plutôt celui-ci."
+
+#. A filter with nothing picked
+#: src/features/search/Results.tsx
+msgid "Any"
+msgstr "Tout"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/lib/i18n/named.ts
@@ -1321,7 +1414,9 @@ msgstr "Lecture automatique des vidéos"
 
 #: src/components/Pageheader.tsx
 #: src/features/activity/RequestsPage.tsx
+#: src/features/clips/LiveClips.tsx
 #: src/features/composer/ComposePage.tsx
+#: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/link/LinkPage.tsx
 #: src/features/more/ContentLabelSettings.tsx
@@ -1329,7 +1424,7 @@ msgstr "Lecture automatique des vidéos"
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PacksPage.tsx
 #: src/features/profile/PersonPage.tsx
-#: src/features/search/SearchPage.tsx
+#: src/features/search/SearchField.tsx
 #: src/features/stories/NewStoryPage.tsx
 #: src/features/tags/TagPage.tsx
 msgid "Back"
@@ -1679,6 +1774,10 @@ msgstr "Annuler"
 msgid "Cancel follow request to"
 msgstr "Annuler la demande d’abonnement à"
 
+#: src/features/search/AccountRow.tsx
+msgid "Cancel request to join {name}"
+msgstr "Annuler la demande pour rejoindre {name}"
+
 #: src/components/MiniCaptions.tsx
 #: src/components/VideoPlayer.tsx
 #: src/features/composer/CaptionsSheet.tsx
@@ -1698,6 +1797,7 @@ msgid "Captions failed for {name}"
 msgstr "Échec des sous-titres de {name}"
 
 #: src/features/more/MorePages.tsx
+#: src/features/search/StoryCards.tsx
 msgid "Cards"
 msgstr "Cartes"
 
@@ -1736,6 +1836,10 @@ msgstr "Changer la bannière"
 #: src/features/profile/ProfilePage.tsx
 msgid "Change profile photo"
 msgstr "Changer la photo de profil"
+
+#: src/features/search/TrendPage.tsx
+msgid "Change the search: {name}"
+msgstr "Modifier la recherche : {name}"
 
 #: src/features/more/MorePages.tsx
 msgid "Channel name or address"
@@ -1884,7 +1988,7 @@ msgstr "Effacer"
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/messages/MessagesPage.tsx
-#: src/features/search/SearchPage.tsx
+#: src/features/search/SearchField.tsx
 msgid "Clear search"
 msgstr "Effacer la recherche"
 
@@ -2093,6 +2197,7 @@ msgstr "Conversation"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/AuthorCreditSettings.tsx
+#: src/features/profile/LinkFields.tsx
 msgid "Copied"
 msgstr "Copié"
 
@@ -2103,6 +2208,10 @@ msgstr "Copier"
 #: src/components/PostMenu.tsx
 msgid "Copy link"
 msgstr "Copier le lien"
+
+#: src/features/profile/LinkFields.tsx
+msgid "Copy profile address"
+msgstr "Copier l’adresse du profil"
 
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Copy tag"
@@ -2256,6 +2365,10 @@ msgstr "Fait défiler les personnes autorisées à répondre à cette publicatio
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Dark"
 msgstr "Noir"
+
+#: src/features/search/Results.tsx
+msgid "Date"
+msgstr "Date"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Decide what reaches you and who can reach you."
@@ -2660,12 +2773,9 @@ msgid "Explicit sexual images."
 msgstr "Images sexuelles explicites."
 
 #: src/features/feed/HeroCarousel.tsx
+#: src/features/search/SearchPage.tsx
 msgid "Explore"
 msgstr "Explorer"
-
-#: src/features/search/SearchPage.tsx
-msgid "Explore."
-msgstr "Explorer."
 
 #: src/features/more/MorePages.tsx
 msgid "Export OPML…"
@@ -2693,6 +2803,7 @@ msgstr "Hashtags mis en avant"
 #: src/components/ProfileFeatured.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/search/LiveExplore.tsx
+#: src/features/search/Results.tsx
 #: src/lib/api/feed.ts
 msgid "Fediverse"
 msgstr "Fédivers"
@@ -2708,6 +2819,7 @@ msgstr "Publications du fédivers"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/onboarding/OnboardingPage.tsx
+#: src/features/search/LiveExplore.tsx
 msgid "Feed"
 msgstr "Fil"
 
@@ -2735,6 +2847,7 @@ msgstr "Les vignettes des fils font défiler les hashtags tendance et les public
 #: src/components/Drawer.tsx
 #: src/components/TabBar.tsx
 #: src/features/packs/PackEditor.tsx
+#: src/features/search/Results.tsx
 #: src/lib/i18n/named.ts
 msgid "Feeds"
 msgstr "Fils"
@@ -2750,6 +2863,10 @@ msgstr "Les fils s’affichent dans Paper et sur Bluesky. Mastodon n’a pas de 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Feeds that posted lately, most liked first."
 msgstr "Les fils actifs récemment, les plus aimés d’abord."
+
+#: src/features/search/LiveExplore.tsx
+msgid "Feeds you follow"
+msgstr "Fils que vous suivez"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Feeds you follow show here, and in any Bluesky app you sign in to with this account."
@@ -2843,6 +2960,10 @@ msgstr "Recherche de personnes selon vos centres d’intérêt…"
 msgid "Finding people…"
 msgstr "Recherche de personnes…"
 
+#: src/features/search/TrendPage.tsx
+msgid "Finding posts on both networks"
+msgstr "Recherche de publications sur les deux réseaux"
+
 #: src/components/TagPosts.tsx
 #: src/features/link/LinkPage.tsx
 msgid "Finding posts on both networks…"
@@ -2884,10 +3005,6 @@ msgstr "Suivre {0}"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Follow {0} hashtags"
 msgstr "Suivre {0} hashtags"
-
-#: src/features/search/LiveExplore.tsx
-msgid "Follow {name}"
-msgstr "Suivre {name}"
 
 #: src/components/FollowTagButton.tsx
 msgid "Follow #{tag}"
@@ -2950,11 +3067,6 @@ msgstr "Suivez pour envoyer une demande. {first} les approuve une à une."
 msgid "Followed"
 msgstr "Suivi"
 
-#. placeholder {0}: compact.format(person.followedByCount)
-#: src/features/search/LiveExplore.tsx
-msgid "Followed by {0} people you follow"
-msgstr "Suivi par {0} personnes que vous suivez"
-
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Follower approval is saved now and switches on in a later update."
 msgstr "L’approbation des abonnés est enregistrée et s’activera dans une prochaine mise à jour."
@@ -2980,7 +3092,6 @@ msgstr "abonnements"
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
-#: src/features/search/LiveExplore.tsx
 #: src/lib/api/feed.ts
 msgid "Following"
 msgstr "Abonnements"
@@ -3197,12 +3308,18 @@ msgstr "Infos du groupe"
 
 #: src/components/TabBar.tsx
 #: src/features/groups/GroupsPage.tsx
+#: src/features/search/Results.tsx
+#: src/features/search/TrendPage.tsx
 msgid "Groups"
 msgstr "Groupes"
 
 #: src/features/groups/GroupsPage.tsx
 msgid "Groups go here."
 msgstr "Les groupes iront ici."
+
+#: src/features/search/TrendPage.tsx
+msgid "Groups you can join"
+msgstr "Groupes que vous pouvez rejoindre"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "handle"
@@ -3297,6 +3414,7 @@ msgid "Hide people"
 msgstr "Masquer les personnes"
 
 #: src/components/PostCard.tsx
+#: src/components/QuotedPost.tsx
 #: src/features/feed/ThreadPage.tsx
 msgid "Hide post again"
 msgstr "Masquer à nouveau la publication"
@@ -3361,6 +3479,11 @@ msgstr "Accueil"
 msgid "Home feed"
 msgstr "Fil d’accueil"
 
+#. A trend that many more people than usual use
+#: src/features/search/LiveExplore.tsx
+msgid "Hot"
+msgstr "Brûlant"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "House rules"
 msgstr "Règles de la maison"
@@ -3406,9 +3529,22 @@ msgstr "Importer un OPML…"
 msgid "In <0>{0}</0>’s branch"
 msgstr "Dans la branche de <0>{0}</0>"
 
+#: src/components/Entities.tsx
+#: src/features/entity/EntityPage.tsx
+msgid "In the news"
+msgstr "Dans l’actualité"
+
+#: src/features/entity/EntityPage.tsx
+msgid "In the same stories"
+msgstr "Dans les mêmes articles"
+
 #: src/features/feeds/FeedParts.tsx
 msgid "In this feed"
 msgstr "Dans ce fil"
+
+#: src/components/Entities.tsx
+msgid "In this story"
+msgstr "Dans cet article"
 
 #: src/features/composer/ComposePage.tsx
 msgid "In timeline"
@@ -3500,8 +3636,13 @@ msgstr "Son gestionnaire"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/packs/PacksWithMe.tsx
+#: src/features/search/AccountRow.tsx
 msgid "Join"
 msgstr "Rejoindre"
+
+#: src/features/search/AccountRow.tsx
+msgid "Join {name}"
+msgstr "Rejoindre {name}"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Join a Bluesky group with an invite code"
@@ -3510,6 +3651,10 @@ msgstr "Rejoindre un groupe Bluesky avec un code d’invitation"
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Join a group"
 msgstr "Rejoindre un groupe"
+
+#: src/features/search/AccountRow.tsx
+msgid "Joined"
+msgstr "Membre"
 
 #. placeholder {0}: new Date(joinedAt).toLocaleDateString(formatLocale(), { month: "long", year: "numeric" })
 #: src/components/ProfileLinks.tsx
@@ -3654,9 +3799,23 @@ msgstr "Langue de cette publication"
 msgid "Languages you read"
 msgstr "Langues que vous lisez"
 
+#: src/features/search/Results.tsx
+msgid "Last 24 hours"
+msgstr "Dernières 24 heures"
+
+#: src/features/search/Results.tsx
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
 #: src/features/more/MorePages.tsx
 msgid "Latest"
 msgstr "Dernières parutions"
+
+#. Newest posts first
+#: src/features/search/Results.tsx
+msgctxt "search tab"
+msgid "Latest"
+msgstr "Récents"
 
 #: src/features/profile/ProfileLook.tsx
 msgid "Latest posts"
@@ -3675,6 +3834,10 @@ msgstr "Amérique latine"
 #: src/features/packs/PacksPage.tsx
 msgid "Leave"
 msgstr "Quitter"
+
+#: src/features/search/AccountRow.tsx
+msgid "Leave {name}"
+msgstr "Quitter {name}"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Leave group"
@@ -3738,6 +3901,11 @@ msgstr "J’aime"
 msgid "Like clip"
 msgstr "Aimer le clip"
 
+#. placeholder {0}: post.author.name
+#: src/features/search/StoryCards.tsx
+msgid "Like the post by {0}"
+msgstr "Aimer la publication de {0}"
+
 #: src/components/PostCard.tsx
 msgid "Like. Hold for reactions"
 msgstr "J’aime. Maintenez pour voir les réactions"
@@ -3771,6 +3939,7 @@ msgstr "Lien"
 #: src/components/PostMenu.tsx
 #: src/features/packs/PacksPage.tsx
 #: src/features/profile/PersonPage.tsx
+#: src/lib/share.ts
 msgid "Link copied"
 msgstr "Lien copié"
 
@@ -3957,6 +4126,7 @@ msgstr "Chargement de la publication…"
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
+#: src/features/search/TrendPage.tsx
 msgid "Loading posts…"
 msgstr "Chargement des publications…"
 
@@ -3999,6 +4169,7 @@ msgstr "Chargement de vos kits…"
 
 #: src/components/MiniPlayer.tsx
 #: src/components/TagPosts.tsx
+#: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/more/AlertsSettings.tsx
@@ -4040,9 +4211,17 @@ msgstr "Remonter plus loin"
 msgid "Look up"
 msgstr "Rechercher"
 
+#: src/components/TagPosts.tsx
+msgid "Looking for posts with pictures…"
+msgstr "Recherche de publications avec images…"
+
 #: src/features/clips/LiveClips.tsx
 msgid "Looking for videos…"
 msgstr "Recherche de vidéos…"
+
+#: src/features/search/Results.tsx
+msgid "Looking through the links people share…"
+msgstr "Recherche dans les liens que les gens partagent…"
 
 #: src/components/PostCard.tsx
 msgid "loops"
@@ -4163,6 +4342,7 @@ msgstr "Violet Mastodon"
 msgid "Match on"
 msgstr "Chercher dans"
 
+#: src/features/search/Results.tsx
 #: src/lib/i18n/named.ts
 msgid "Media"
 msgstr "Médias"
@@ -4323,6 +4503,10 @@ msgstr "Autres articles de {0}"
 msgid "More like this"
 msgstr "Plus de ce genre"
 
+#: src/components/Entities.tsx
+msgid "More on Wikipedia"
+msgstr "En savoir plus sur Wikipédia"
+
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Most liked"
 msgstr "Les plus aimés"
@@ -4427,6 +4611,14 @@ msgstr "Nom"
 msgid "Name the group"
 msgstr "Nommer le groupe"
 
+#: src/features/search/TrendPage.tsx
+msgid "Named in the same news"
+msgstr "Cités dans la même actualité"
+
+#: src/features/search/Results.tsx
+msgid "Narrow the posts"
+msgstr "Filtrer les publications"
+
 #: src/lib/api/explore.ts
 msgid "Nature"
 msgstr "Nature"
@@ -4443,13 +4635,19 @@ msgstr "Aucun de vous ne verra les publications de l’autre dans Paper."
 msgid "Neither this browser nor your Pod can translate yet. Your own key, below, turns it on."
 msgstr "Ni ce navigateur ni votre Pod ne peuvent encore traduire. Votre propre clé, ci-dessous, l’active."
 
+#: src/features/search/Results.tsx
+msgid "Network"
+msgstr "Réseau"
+
 #: src/lib/i18n/named.ts
 msgid "Never"
 msgstr "Jamais"
 
+#. A trend that hardly anyone used before
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/search/LiveExplore.tsx
 msgid "New"
 msgstr "Nouveau"
 
@@ -4520,7 +4718,9 @@ msgstr "Nouvelle story"
 msgid "new story."
 msgstr "nouvelle story."
 
+#: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
+#: src/features/search/TrendPage.tsx
 #: src/lib/api/explore.ts
 msgid "News"
 msgstr "Actualités"
@@ -4565,6 +4765,10 @@ msgstr "sans description"
 msgid "No feed by that name was found."
 msgstr "Aucun fil de ce nom n’a été trouvé."
 
+#: src/features/search/Results.tsx
+msgid "No feeds found."
+msgstr "Aucun fil trouvé."
+
 #: src/features/feeds/FeedsPage.tsx
 msgid "No feeds match that yet. Try a topic, a person or a site."
 msgstr "Aucun fil ne correspond pour l’instant. Essayez un sujet, une personne ou un site."
@@ -4592,6 +4796,10 @@ msgstr "Pas encore de filtres. Ajoutez un mot ou une expression pour commencer."
 #: src/features/composer/GifPanel.tsx
 msgid "No GIFs found"
 msgstr "Aucun GIF trouvé"
+
+#: src/features/search/Results.tsx
+msgid "No groups found. Try a group’s full address, such as @name@server."
+msgstr "Aucun groupe trouvé. Essayez l’adresse complète d’un groupe, comme @nom@serveur."
 
 #: src/features/search/LiveExplore.tsx
 msgid "No links are trending right now."
@@ -4622,11 +4830,12 @@ msgid "No packs match your interests yet. Packs show up here as people publish t
 msgstr "Aucun kit ne correspond encore à vos centres d’intérêt. Ils apparaîtront ici au fil des publications."
 
 #: src/features/messages/MessagesPage.tsx
+#: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
 msgid "No people found."
 msgstr "Personne trouvée."
 
-#: src/features/search/LiveExplore.tsx
+#: src/features/search/Results.tsx
 msgid "No people found. Try their full address, such as @name@server or name.bsky.social."
 msgstr "Personne trouvée. Essayez l’adresse complète, comme @nom@serveur ou nom.bsky.social."
 
@@ -4646,7 +4855,12 @@ msgstr "Pas encore de photos ni de vidéos."
 msgid "No popular posts here yet."
 msgstr "Pas encore de publications populaires ici."
 
+#: src/components/TagPosts.tsx
+msgid "No posts found with these choices."
+msgstr "Aucune publication trouvée avec ces choix."
+
 #: src/features/search/SearchPage.tsx
+#: src/features/search/TrendPage.tsx
 #: src/features/tags/TagPage.tsx
 msgid "No posts found."
 msgstr "Aucune publication trouvée."
@@ -4670,6 +4884,10 @@ msgstr "Aucune publication avec #{selectedTag} n’est encore chargée."
 #: src/features/tags/TagPage.tsx
 msgid "No posts this week"
 msgstr "Aucune publication cette semaine"
+
+#: src/components/TagPosts.tsx
+msgid "No posts with pictures found so far."
+msgstr "Aucune publication avec images trouvée pour l’instant."
 
 #: src/features/feed/HomePage.tsx
 msgid "No posts yet"
@@ -4807,6 +5025,10 @@ msgstr "Nudité non sexuelle"
 #: src/features/stories/NewStoryPage.tsx
 msgid "None"
 msgstr "Aucun"
+
+#: src/features/search/Results.tsx
+msgid "None of the links people share now are about this."
+msgstr "Aucun des liens partagés en ce moment n’en parle."
 
 #: src/features/more/MorePages.tsx
 msgid "Normal"
@@ -5182,6 +5404,7 @@ msgstr "Open source"
 
 #. placeholder {0}: feed.name
 #: src/components/SharedFeed.tsx
+#: src/features/search/LiveExplore.tsx
 msgid "Open the feed {0}"
 msgstr "Ouvrir le fil {0}"
 
@@ -5193,8 +5416,11 @@ msgstr "Ouvrir le groupe"
 msgid "Open the post again, then reply"
 msgstr "Rouvrez la publication, puis répondez"
 
+#. placeholder {0}: post.author.name
 #. placeholder {0}: slide.who
+#: src/components/QuotedPost.tsx
 #: src/features/feed/HeroCarousel.tsx
+#: src/features/search/TrendPage.tsx
 msgid "Open the post by {0}"
 msgstr "Ouvrir la publication de {0}"
 
@@ -5202,6 +5428,11 @@ msgstr "Ouvrir la publication de {0}"
 #: src/components/PostAbove.tsx
 msgid "Open the post by {0} that this answers"
 msgstr "Ouvrir la publication de {0} à laquelle celle-ci répond"
+
+#. placeholder {0}: post.author.name
+#: src/features/search/TrendPage.tsx
+msgid "Open the post by {0}: {alt}"
+msgstr "Ouvrir la publication de {0} : {alt}"
 
 #: src/components/PostAbove.tsx
 msgid "Open the post this answers"
@@ -5343,7 +5574,7 @@ msgstr "Sélection de Paper"
 msgid "Parenting"
 msgstr "Parentalité"
 
-#: src/features/search/LiveExplore.tsx
+#: src/features/search/Results.tsx
 msgid "Part of the search didn’t answer in time."
 msgstr "Une partie de la recherche n’a pas répondu à temps."
 
@@ -5405,8 +5636,9 @@ msgstr "Jeux sur PC"
 
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PackEditor.tsx
-#: src/features/search/LiveExplore.tsx
+#: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
+#: src/features/search/TrendPage.tsx
 #: src/lib/i18n/named.ts
 msgid "People"
 msgstr "Personnes"
@@ -5454,6 +5686,7 @@ msgstr "Les personnes dont la cloche est activée et celles avec qui vous intera
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
+#: src/features/search/Results.tsx
 #: src/lib/i18n/named.ts
 msgid "People you follow"
 msgstr "Personnes que vous suivez"
@@ -5466,10 +5699,6 @@ msgstr "Les abonnés que vous suivez aussi"
 msgid "People you follow, newest first"
 msgstr "Personnes que vous suivez, les plus récentes d’abord"
 
-#: src/features/search/SearchPage.tsx
-msgid "People, posts and #tags"
-msgstr "Personnes, publications et #hashtags"
-
 #: src/lib/i18n/interests.ts
 msgid "Pets & Wildlife"
 msgstr "Animaux et faune"
@@ -5481,6 +5710,10 @@ msgstr "Photo"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Photo and header are optional. They go on your public profile."
 msgstr "La photo et la bannière sont facultatives. Elles figurent sur votre profil public."
+
+#: src/components/Entities.tsx
+msgid "Photo credit"
+msgstr "Crédit photo"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Photo description"
@@ -5497,6 +5730,10 @@ msgstr "photog.social · pas de confiance"
 #: src/lib/i18n/interests.ts
 msgid "Photography"
 msgstr "Photographie"
+
+#: src/features/search/TrendPage.tsx
+msgid "Photos & video"
+msgstr "Photos et vidéos"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Pick a few topics to see people suggested for you."
@@ -5702,8 +5939,8 @@ msgid "Popular · {0} likes"
 msgstr "Populaire · {0} J’aime"
 
 #: src/features/search/LiveExplore.tsx
-msgid "Popular hashtags"
-msgstr "Hashtags populaires"
+msgid "Popular hashtags."
+msgstr "Hashtags populaires."
 
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "Popular here"
@@ -5718,8 +5955,8 @@ msgid "Popular on Loops"
 msgstr "Populaire sur Loops"
 
 #: src/features/search/LiveExplore.tsx
-msgid "Popular posts"
-msgstr "Publications populaires"
+msgid "Popular posts."
+msgstr "Publications populaires."
 
 #. How far a video or episode has played
 #: src/components/MediaScrubber.tsx
@@ -5809,15 +6046,19 @@ msgstr "Publié sans texte alternatif"
 msgid "Posting"
 msgstr "Publication en cours"
 
+#: src/features/search/TrendPage.tsx
+msgid "Posting about this most"
+msgstr "Ceux qui en parlent le plus"
+
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfileLook.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "posts"
 msgstr "publications"
 
+#: src/features/entity/EntityPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/TranslationSettings.tsx
-#: src/features/search/LiveExplore.tsx
 #: src/features/search/SearchPage.tsx
 #: src/lib/i18n/named.ts
 msgid "Posts"
@@ -5992,6 +6233,10 @@ msgstr "Réactions aussi"
 msgid "Read banner description"
 msgstr "Lire la description de la bannière"
 
+#: src/components/Entities.tsx
+msgid "Read more on Wikipedia"
+msgstr "En savoir plus sur Wikipédia"
+
 #: src/components/ProfileAlt.tsx
 msgid "Read profile photo description"
 msgstr "Lire la description de la photo de profil"
@@ -6085,6 +6330,10 @@ msgstr "Phrase de récupération enregistrée"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Region · up to two"
 msgstr "Région · deux au maximum"
+
+#: src/features/search/TrendPage.tsx
+msgid "Related tags"
+msgstr "Hashtags associés"
 
 #: src/lib/i18n/named.ts
 msgid "Related wording"
@@ -6287,9 +6536,9 @@ msgstr "Demande envoyée. Ce compte approuve ses abonnés manuellement."
 msgid "Request to follow"
 msgstr "Demander à suivre"
 
-#: src/features/search/LiveExplore.tsx
-msgid "Requested to follow"
-msgstr "Demande envoyée"
+#: src/features/search/AccountRow.tsx
+msgid "Requested"
+msgstr "Demandé"
 
 #: src/features/messages/MessagesPage.tsx
 #: src/features/more/MorePages.tsx
@@ -6304,6 +6553,10 @@ msgstr "Redémarrer"
 #: src/features/more/MorePages.tsx
 msgid "Restart live events"
 msgstr "Redémarrer les événements en direct"
+
+#: src/features/search/Results.tsx
+msgid "Results"
+msgstr "Résultats"
 
 #. placeholder {0}: filter.word
 #: src/features/more/KeywordFiltersPage.tsx
@@ -6495,8 +6748,12 @@ msgid "Search people you follow"
 msgstr "Rechercher parmi les personnes suivies"
 
 #: src/features/search/SearchPage.tsx
-msgid "Search people, posts and tags"
-msgstr "Rechercher personnes, publications et hashtags"
+msgid "Search people, tags, posts and groups"
+msgstr "Rechercher des personnes, hashtags, publications et groupes"
+
+#: src/features/search/SearchPage.tsx
+msgid "Search people, tags, posts, groups"
+msgstr "Personnes, hashtags, groupes…"
 
 #: src/features/more/MorePages.tsx
 msgid "Search popular publications"
@@ -6511,10 +6768,11 @@ msgid "Search your subscriptions"
 msgstr "Rechercher dans vos abonnements"
 
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/search/Results.tsx
 msgid "Searching feeds…"
 msgstr "Recherche de fils…"
 
-#: src/features/search/LiveExplore.tsx
+#: src/features/search/Results.tsx
 msgid "Searching the fediverse and Bluesky…"
 msgstr "Recherche sur le fédivers et Bluesky…"
 
@@ -6620,6 +6878,11 @@ msgstr "Partager le profil"
 msgid "Share what you are playing, watching or listening to. Anything live stacks on your profile; each row clears a few minutes after you stop."
 msgstr "Partagez ce à quoi vous jouez, ce que vous regardez ou écoutez. Ce qui est en direct s’empile sur votre profil ; chaque ligne disparaît quelques minutes après l’arrêt."
 
+#. placeholder {0}: card.source.title
+#: src/features/search/StoryCards.tsx
+msgid "Share: {0}"
+msgstr "Partager : {0}"
+
 #: src/components/PostMenu.tsx
 msgid "Share…"
 msgstr "Partager…"
@@ -6708,10 +6971,6 @@ msgstr "Afficher le lien"
 #: src/features/search/LiveExplore.tsx
 msgid "Show more"
 msgstr "Afficher plus"
-
-#: src/features/search/LiveExplore.tsx
-msgid "Show more people"
-msgstr "Afficher plus de personnes"
 
 #: src/features/more/MorePages.tsx
 msgid "Show notes on profiles"
@@ -6814,6 +7073,11 @@ msgstr "Connectez-vous pour lire ce fil."
 #: src/features/profile/ProfileLook.tsx
 msgid "Sign in to see this profile."
 msgstr "Connectez-vous pour voir ce profil."
+
+#: src/features/entity/EntityPage.tsx
+#: src/features/search/TrendPage.tsx
+msgid "Sign in to see what people say about this."
+msgstr "Connectez-vous pour voir ce qu’on en dit."
 
 #: src/features/link/LinkPage.tsx
 msgid "Sign in to see who’s talking about this page."
@@ -7063,7 +7327,6 @@ msgstr "Kit de démarrage supprimé"
 
 #: src/components/Drawer.tsx
 #: src/features/packs/PacksPage.tsx
-#: src/features/search/LiveExplore.tsx
 #: src/features/search/SearchPage.tsx
 msgid "Starter packs"
 msgstr "Kits de démarrage"
@@ -7071,6 +7334,10 @@ msgstr "Kits de démarrage"
 #: src/lib/i18n/named.ts
 msgid "Starter Packs"
 msgstr "Kits de démarrage"
+
+#: src/features/search/LiveExplore.tsx
+msgid "Starter packs."
+msgstr "Kits de démarrage."
 
 #: src/features/more/NotificationSettings.tsx
 msgid "Starts once follow requests reach Activity"
@@ -7168,10 +7435,13 @@ msgstr "Suggère des hashtags pendant la saisie, avec leur fréquence d’utilis
 msgid "Suggested"
 msgstr "Suggestions"
 
-#: src/features/search/LiveExplore.tsx
 #: src/features/search/SearchPage.tsx
 msgid "Suggested for you"
 msgstr "Suggestions pour vous"
+
+#: src/features/search/LiveExplore.tsx
+msgid "Suggested for you."
+msgstr "Suggestions pour vous."
 
 #: src/features/feeds/FeedsPage.tsx
 msgid "Suggested from the interests you picked and the hashtags featured on your profile."
@@ -7194,6 +7464,10 @@ msgstr "Les suggestions n’ont pas été chargées. Vous pourrez trouver des pe
 msgid "Suggestions from beyond your follows"
 msgstr "Suggestions au-delà de vos abonnements"
 
+#: src/features/search/StoryCards.tsx
+msgid "Swipe up for all results"
+msgstr "Balayez vers le haut pour tout voir"
+
 #: src/features/more/MorePages.tsx
 msgid "System"
 msgstr "Système"
@@ -7202,9 +7476,21 @@ msgstr "Système"
 msgid "System follows your device. Dim is a softer dark for reading, Dark is near-black"
 msgstr "Système suit votre appareil. Sombre est plus doux pour la lecture, Noir est presque noir"
 
+#: src/features/search/Results.tsx
+msgid "Tags"
+msgstr "Hashtags"
+
+#: src/features/search/LiveExplore.tsx
+msgid "Tags and feeds you follow"
+msgstr "Hashtags et fils que vous suivez"
+
 #: src/lib/i18n/named.ts
 msgid "Tags only"
 msgstr "Hashtags uniquement"
+
+#: src/features/search/TrendPage.tsx
+msgid "Tags people use with this"
+msgstr "Hashtags utilisés avec celui-ci"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Tags you follow"
@@ -7263,6 +7549,10 @@ msgstr "Dites-lui ce que vous aimez avec « Plus de ce genre » et « Moins de c
 msgid "Text and tags"
 msgstr "Texte et hashtags"
 
+#: src/components/Entities.tsx
+msgid "Text from Wikipedia, CC BY-SA"
+msgstr "Texte de Wikipédia, CC BY-SA"
+
 #: src/features/more/MorePages.tsx
 msgid "Text size"
 msgstr "Taille du texte"
@@ -7308,6 +7598,10 @@ msgstr "Impossible de le retirer de vos fils. Réessayez dans un instant."
 msgid "That didn't go through. Try again."
 msgstr "Cela n’a pas abouti. Réessayez."
 
+#: src/features/search/AccountRow.tsx
+msgid "That didn’t go through. Try again."
+msgstr "Cela n’a pas fonctionné. Réessayez."
+
 #: src/features/packs/PacksWithMe.tsx
 msgid "That didn’t save. Try again."
 msgstr "L’enregistrement a échoué. Réessayez."
@@ -7319,10 +7613,6 @@ msgstr "Cela n’a pas fonctionné. Réessayez dans un instant."
 #: src/features/messages/BlueskyGroup.tsx
 msgid "That didn't work. Try again."
 msgstr "Cela n’a pas fonctionné. Réessayez."
-
-#: src/features/search/LiveExplore.tsx
-msgid "That follow didn’t go through. Try again."
-msgstr "L’abonnement n’a pas abouti. Réessayez."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "That isn't a recovery phrase. Check that all 24 words are there, in order."
@@ -7492,6 +7782,7 @@ msgid "The language of the post"
 msgstr "La langue de la publication"
 
 #: src/features/clips/LiveClips.tsx
+#: src/lib/share.ts
 msgid "The link couldn’t be shared"
 msgstr "Impossible de partager le lien"
 
@@ -7599,6 +7890,10 @@ msgstr "Impossible d’ouvrir la transcription. Réessayez."
 #: src/components/PostBody.tsx
 msgid "The translation didn’t arrive. Try again."
 msgstr "La traduction n’est pas arrivée. Réessayez."
+
+#: src/features/entity/EntityPage.tsx
+msgid "Their account"
+msgstr "Son compte"
 
 #: src/features/more/PodModerationLists.tsx
 msgid "Their posts and replies are hidden from you. They aren’t told."
@@ -7837,6 +8132,10 @@ msgstr "C’est une publication d’exemple, on ne peut pas y répondre"
 msgid "This isn’t a hashtag."
 msgstr "Ce n’est pas un hashtag."
 
+#: src/features/search/TrendPage.tsx
+msgid "This isn’t a trend."
+msgstr "Ce n’est pas une tendance."
+
 #: src/features/feeds/FeedPage.tsx
 msgid "This isn’t the address of a feed."
 msgstr "Ce n’est pas l’adresse d’un fil."
@@ -7860,6 +8159,10 @@ msgstr "Ce lien peut contenir"
 #: src/features/packs/PacksPage.tsx
 msgid "This pack isn't available."
 msgstr "Ce kit n’est pas disponible."
+
+#: src/features/entity/EntityPage.tsx
+msgid "This page doesn’t exist."
+msgstr "Cette page n’existe pas."
 
 #: src/lib/warningCover.ts
 msgid "This photo may show"
@@ -7964,8 +8267,8 @@ msgid "Title of link {0}"
 msgstr "Titre du lien {0}"
 
 #: src/features/profile/LinkFields.tsx
-msgid "To get a check on a link, have that page link to your profile with rel=\"me\"."
-msgstr "Pour qu’un lien soit coché, faites pointer cette page vers votre profil avec rel=\"me\"."
+msgid "To get a check on a link, link back to your profile from there. On Mastodon, paste your profile address into your profile. On your own website, add a link to it with rel=\"me\"."
+msgstr "Pour qu’un lien soit coché, créez un lien vers votre profil depuis cette page. Sur Mastodon, collez l’adresse de votre profil dans le vôtre. Sur votre propre site, ajoutez un lien vers elle avec rel=\"me\"."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "To get notifications on iPhone or iPad, add Paper to your Home Screen, open it from there and turn them on in Settings."
@@ -7988,9 +8291,15 @@ msgstr "Trop de requêtes en peu de temps. Réessayez dans une minute."
 msgid "Too many searches in a short time. Try again in a minute."
 msgstr "Trop de recherches en peu de temps. Réessayez dans une minute."
 
+#. Search tab: the posts people responded to most
+#: src/features/search/Results.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Top"
 msgstr "Haut"
+
+#: src/features/search/TrendPage.tsx
+msgid "Top posts"
+msgstr "Meilleures publications"
 
 #: src/features/packs/PackEditor.tsx
 msgid "Topic, as a hashtag"
@@ -8047,7 +8356,6 @@ msgstr "Traitez les gens comme des personnes. Ni harcèlement, ni menaces, ni ha
 
 #: src/features/composer/GifPanel.tsx
 #: src/features/feeds/FeedParts.tsx
-#: src/features/search/LiveExplore.tsx
 #: src/features/search/SearchPage.tsx
 msgid "Trending"
 msgstr "Tendances"
@@ -8066,12 +8374,16 @@ msgid "Trending in this feed"
 msgstr "Tendances dans ce fil"
 
 #: src/features/search/LiveExplore.tsx
-msgid "Trending links"
-msgstr "Liens tendance"
+msgid "Trending links."
+msgstr "Liens tendance."
 
 #: src/features/search/LiveExplore.tsx
 msgid "Trending on Bluesky"
 msgstr "Tendance sur Bluesky"
+
+#: src/features/search/LiveExplore.tsx
+msgid "Trending."
+msgstr "Tendances."
 
 #: src/features/more/MorePages.tsx
 msgid "Trust"
@@ -8455,6 +8767,10 @@ msgstr "Texte de l’avertissement"
 msgid "Warnings & media"
 msgstr "Avertissements et médias"
 
+#: src/features/tags/TagPage.tsx
+msgid "Watch in Clips"
+msgstr "Regarder dans Clips"
+
 #: src/features/more/MorePages.tsx
 msgid "Watching"
 msgstr "Regarde"
@@ -8616,6 +8932,10 @@ msgstr "Qui en parle"
 msgid "Who’s talking about this"
 msgstr "Qui en parle"
 
+#: src/features/search/TrendPage.tsx
+msgid "Who’s who"
+msgstr "Qui est qui"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Whole word only"
 msgstr "Mot entier uniquement"
@@ -8628,6 +8948,10 @@ msgstr "Pourquoi cette publication est étiquetée"
 #: src/components/MediaCover.tsx
 msgid "Why?"
 msgstr "Pourquoi ?"
+
+#: src/features/search/TrendPage.tsx
+msgid "Wikidata and Wikipedia"
+msgstr "Wikidata et Wikipédia"
 
 #. placeholder {0}: site.account.name
 #: src/lib/api/linkConversation.ts

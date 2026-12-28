@@ -39,6 +39,7 @@ import PackPosts from "./PackPosts";
 import { packPostsKey } from "../../lib/api/feed";
 import { dropKept } from "../../lib/api/kept";
 import PacksWithMe from "./PacksWithMe";
+import { shownName } from "../../lib/shownName";
 
 type Tab = "Posts" | "People" | "Feeds";
 type ListedPack = { uri: string; name: string; description: string | null; avatar: string | null; by: string | null; members: number | null; tags: string[] };
@@ -56,7 +57,7 @@ function errorText(error: unknown) {
 
 
 function personName(person: PackPerson | undefined, id: string) {
-  return person?.displayName || person?.handle || id;
+  return shownName(person?.displayName ?? "") || person?.handle || id;
 }
 
 function handleText(handle: string | null) {

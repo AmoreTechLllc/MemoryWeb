@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "./client";
 import { readApiSession, useSignedInUserId } from "./session";
+import { shownName } from "../shownName";
 
 /**
  * Moderation lists on the account's Pod, through the Memory API: the lists the account keeps (public on both
@@ -56,7 +57,7 @@ export function listMemberOf(raw: Raw): ListMember | null {
   return {
     id,
     protocol: text(raw.subjectProtocol) === "atproto" || id.startsWith("did:") ? "atproto" : "activitypub",
-    name: text(raw.name) || handle,
+    name: shownName(text(raw.name)) || handle,
     handle,
     ...(avatar ? { avatar } : {}),
   };
