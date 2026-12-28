@@ -15,7 +15,7 @@ const hostOf = (uri: string) => { try { return new URL(uri).hostname; } catch { 
 export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void }) {
   const [packs, setPacks] = useState<PackOfMine[]>([]);
   const [ask, setAsk] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [savingAsk, setSavingAsk] = useState(false);
   const [problem, setProblem] = useState("");
 
@@ -36,7 +36,8 @@ export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void 
   }, []);
 
   const answer = async (uri: string, choice: "accept" | "decline") => {
-    setBusy(uri);
+    // Each pack on its own: a second answer doesn't free the first one's buttons while it is on its way.
+    setBusy((now) => new Set(now).add(uri));
     setProblem("");
     try {
       await answerPackRequest(uri, choice);
@@ -44,7 +45,7 @@ export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void 
     } catch {
       setProblem(t`Your answer didn’t go through. Try again.`);
     } finally {
-      setBusy(null);
+      setBusy((now) => new Set([...now].filter((other) => other !== uri)));
     }
   };
   const flip = async () => {
@@ -81,8 +82,8 @@ export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void 
           <div key={pack.uri} className="border-b border-rule px-5 py-3">
             <div className="flex">{row(pack)}</div>
             <div className="mt-2.5 flex gap-2">
-              <button type="button" disabled={busy === pack.uri} onClick={() => void answer(pack.uri, "accept")} className="min-h-10 flex-1 rounded-full bg-accent text-[13px] font-semibold text-white disabled:opacity-60"><Trans>Join</Trans></button>
-              <button type="button" disabled={busy === pack.uri} onClick={() => void answer(pack.uri, "decline")} className="min-h-10 flex-1 rounded-full border border-rule text-[13px] font-semibold disabled:opacity-60"><Trans>No thanks</Trans></button>
+              <button type="button" disabled={busy.has(pack.uri)} onClick={() => void answer(pack.uri, "accept")} className="min-h-10 flex-1 rounded-full bg-accent text-[13px] font-semibold text-white disabled:opacity-60"><Trans>Join</Trans></button>
+              <button type="button" disabled={busy.has(pack.uri)} onClick={() => void answer(pack.uri, "decline")} className="min-h-10 flex-1 rounded-full border border-rule text-[13px] font-semibold disabled:opacity-60"><Trans>No thanks</Trans></button>
             </div>
           </div>
         ))}
