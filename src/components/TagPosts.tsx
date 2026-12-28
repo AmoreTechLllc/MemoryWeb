@@ -19,6 +19,8 @@ import Note from "./ui/Note";
 /** Fewer posts than this don't fill a screen: Memory is taking more in, so they are asked for once more after a moment. */
 const FIRST_SCREEN = 5;
 const LOOK_AGAIN_MS = 6000;
+/** How many further pages are looked through for posts with pictures before someone has to ask for more. */
+const PAGES_LOOKED_THROUGH = 5;
 
 const byResponse = (posts: Post[]) => [...posts].sort((a, b) => drew(b) - drew(a));
 
@@ -38,8 +40,10 @@ export default function TagPosts({ tag, words = tag, scope, top = false, media =
   const [more, setMore] = useState({ busy: false, failed: false });
   const page = grown ?? (first.value && { posts: arranged(first.value.posts), cursor: first.value.nextCursor });
 
+  const [looked, setLooked] = useState(0);
   const loadMore = async () => {
     if (!page?.cursor || more.busy) return;
+    setLooked((pages) => pages + 1);
     setMore({ busy: true, failed: false });
     try {
       const next = await fetchTagPage(tag, page.cursor, { words, scope });
@@ -68,6 +72,13 @@ export default function TagPosts({ tag, words = tag, scope, top = false, media =
     .filter((post) => !seen.has(post.id) && Boolean(seen.add(post.id)))
     .map((post) => ({ post, filter: matchedKeywordFilter(post, "Search results") }))
     .filter(({ filter }) => filter?.action !== "drop");
+  // Pages can hold only text, so a screen's worth of pictures is looked for further down.
+  const looking = media && posts.length < FIRST_SCREEN && Boolean(page?.cursor) && looked < PAGES_LOOKED_THROUGH && !more.failed;
+  useEffect(() => {
+    if (!looking || more.busy) return;
+    const next = setTimeout(() => void loadMore());
+    return () => clearTimeout(next);
+  });
   const list = useQuietTimeline({
     key: first.value && !ranked ? loads.key : null,
     rows: posts.map(({ post }) => post),
@@ -88,8 +99,8 @@ export default function TagPosts({ tag, words = tag, scope, top = false, media =
     <>
       {posts.length > 0
         ? <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} onOpen={() => openPost(post)}/></div>)}</PostList></div>
-        : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{first.value ? (media || scope ? t`No posts found with these choices.` : t`No recent public posts about this were found.`) : t`Finding posts on both networks…`}</Note>}</div>}
-      {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => void loadMore()} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? t`Loading…` : more.failed ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
+        : <div className="px-1.5">{first.error ? <Note onRetry={first.retry}>{first.error}</Note> : <Note>{looking || (media && more.busy) ? t`Looking for posts with pictures…` : first.value ? (media && page?.cursor ? t`No posts with pictures found so far.` : media || scope ? t`No posts found with these choices.` : t`No recent public posts about this were found.`) : t`Finding posts on both networks…`}</Note>}</div>}
+      {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more.busy} onClick={() => { setLooked(0); void loadMore(); }} className="text-[13px] font-semibold text-accent disabled:opacity-60">{more.busy ? t`Loading…` : more.failed ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </>
   );
 }

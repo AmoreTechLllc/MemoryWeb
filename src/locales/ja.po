@@ -4074,6 +4074,10 @@ msgstr "さらにさかのぼる"
 msgid "Look up"
 msgstr "調べる"
 
+#: src/components/TagPosts.tsx
+msgid "Looking for posts with pictures…"
+msgstr "画像付きの投稿を探しています…"
+
 #: src/features/clips/LiveClips.tsx
 msgid "Looking for videos…"
 msgstr "動画を探しています…"
@@ -4726,6 +4730,10 @@ msgstr "#{selectedTag}の付いた投稿はまだ読み込まれていません�
 #: src/features/tags/TagPage.tsx
 msgid "No posts this week"
 msgstr "今週の投稿はありません"
+
+#: src/components/TagPosts.tsx
+msgid "No posts with pictures found so far."
+msgstr "画像付きの投稿はまだ見つかっていません。"
 
 #: src/features/feed/HomePage.tsx
 msgid "No posts yet"

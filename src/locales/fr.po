@@ -4074,6 +4074,10 @@ msgstr "Remonter plus loin"
 msgid "Look up"
 msgstr "Rechercher"
 
+#: src/components/TagPosts.tsx
+msgid "Looking for posts with pictures…"
+msgstr "Recherche de publications avec images…"
+
 #: src/features/clips/LiveClips.tsx
 msgid "Looking for videos…"
 msgstr "Recherche de vidéos…"
@@ -4726,6 +4730,10 @@ msgstr "Aucune publication avec #{selectedTag} n’est encore chargée."
 #: src/features/tags/TagPage.tsx
 msgid "No posts this week"
 msgstr "Aucune publication cette semaine"
+
+#: src/components/TagPosts.tsx
+msgid "No posts with pictures found so far."
+msgstr "Aucune publication avec images trouvée pour l’instant."
 
 #: src/features/feed/HomePage.tsx
 msgid "No posts yet"
