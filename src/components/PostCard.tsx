@@ -5,6 +5,7 @@ import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
 import Contained from "./Contained";
 import PostMenu from "./PostMenu";
+import SharedFeed from "./SharedFeed";
 import { useEngagement } from "../lib/engagement";
 import Icon from "./ui/Icon";
 import LinkAuthors, { TalkRow } from "./LinkAuthors";
@@ -18,6 +19,7 @@ import { getPlatform } from "../lib/platform";
 import { usePostListStyle } from "../lib/postStyle";
 import { lookData, postLook } from "../lib/quickLook";
 import { wordsOf } from "../lib/replyContext";
+import PostAbove from "./PostAbove";
 import ReplyTo from "./ReplyTo";
 import { personPath } from "../lib/api/accounts";
 import type { KeywordFilter } from "../lib/keywordFilters";
@@ -186,6 +188,8 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
         </div>
       )}
 
+      {post.live?.answered && <PostAbove answered={post.live.answered} context={filterContext} place="card" />}
+
       <div className="flex items-center gap-[10px] px-5 pt-[14px]">
         {post.author.id ? (
           <button type="button" aria-label={t`Open ${post.author.name}'s profile`} onClick={() => go(personPath(post.author.id!))} data-look={lookData({ kind: "person", id: post.author.id })} className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
@@ -226,7 +230,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
         </span>
       </div>
 
-      {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="pl-16 pr-5 pt-[5px]" />}
+      {!covered && post.live?.parentUri && !post.live.answered && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="pl-16 pr-5 pt-[5px]" />}
 
       {covered && labelView.cover && (
         <LabelCover view={labelView.cover} labels={post.labels} onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />
@@ -453,6 +457,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
           {!coverOn && altAlways && !videoIsMedia && <AltList lang={mediaLanguage(post)} video={post.video} className="px-5 pt-[9px]" />}
 
           {!cwHidden && post.quoted && <QuotedPost quoted={post.quoted} context={filterContext} className="mx-5 mt-[11px]" />}
+          {!cwHidden && post.sharedFeedUri && <SharedFeed uri={post.sharedFeedUri} className="mx-5 mt-[11px] w-[calc(100%-40px)]" />}
         </>
       )}
 

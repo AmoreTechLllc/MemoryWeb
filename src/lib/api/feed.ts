@@ -1,8 +1,9 @@
 import { t } from "@lingui/core/macro";
+import { isFeedUri } from "../feedUri";
 import { apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
-import type { Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
+import type { AnsweredPostRef, HiddenReason, Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
 import { knownFrom, replyToOf, shownWords, type RawReplyTo } from "../replyContext";
@@ -342,6 +343,20 @@ function quotedOf(item: Raw): QuotedPostRef | undefined {
   return { uri, post };
 }
 
+const HIDDEN_REASONS: ReadonlySet<string> = new Set<HiddenReason["reason"]>(["muted", "filter", "settings"]);
+
+/** The post it answers, one level deep, or why that isn't shown. */
+function answeredOf(item: Raw): AnsweredPostRef | undefined {
+  const answered = record(item.answered);
+  const uri = str(answered?.uri);
+  if (!answered || !uri) return undefined;
+  const post = answered.post ? toPost({ ...record(answered.post), quoted: undefined, answered: undefined }) : null;
+  if (post) return { uri, post };
+  const hidden = record(answered.hidden);
+  const reason = str(hidden?.reason);
+  return { uri, post, hidden: { reason: HIDDEN_REASONS.has(reason) ? reason as HiddenReason["reason"] : "unavailable", title: str(hidden?.title) || undefined } };
+}
+
 /** The author of the post above, as shown. */
 export const answeredBy = (above: RawReplyTo): Author =>
   authorOf({ authorName: above.authorName, authorWebId: above.authorId, authorHandle: above.authorHandle }, above.authorId.startsWith("did:") ? "atproto" : "activitypub");
@@ -373,9 +388,11 @@ export function toPost(input: unknown): Post | null {
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
   const plain = !safety.cw && record(item.contentSafety)?.sensitive !== true && !safety.sensitive && !["blur-media", "cover", "hide"].includes(safety.moderation?.action ?? "none");
   const quoted = quotedOf(item);
+  const shared = str(item.sharedFeedUri);
+  const sharedFeedUri = isFeedUri(shared) ? shared : undefined;
   // A quoted post shows itself: the address other apps keep in the words for it gets no preview of its own.
   const link = !plain || linkCard || hasMedia ? undefined : firstLink(text, html, textLinks);
-  const previewUrl = !plain ? undefined : linkCard ? linkCard.url : quoted?.post ? undefined : link;
+  const previewUrl = !plain ? undefined : linkCard ? linkCard.url : quoted?.post || sharedFeedUri ? undefined : link;
 
   const group = record(item.repostGroup);
   const actors = group && Array.isArray(group.actors) ? group.actors.map(record).filter((actor): actor is Raw => actor !== null) : [];
@@ -411,6 +428,7 @@ export function toPost(input: unknown): Post | null {
     video,
     linkCard,
     quoted,
+    sharedFeedUri,
     previewUrl,
     thread: [],
     reactions: likes > 0 ? [["❤️", likes]] : [],
@@ -421,6 +439,7 @@ export function toPost(input: unknown): Post | null {
       source,
       parentUri: str(item.replyParentUri) || undefined,
       replyTo: answered ? { name: answered.name, id: answered.id } : undefined,
+      answered: isReply ? answeredOf(item) : undefined,
       shown: html && above && answered ? shownWords(html, knownFrom(above, answered.handle)) : undefined,
       createdAt: str(item.createdAt) || undefined,
       html,
@@ -430,6 +449,8 @@ export function toPost(input: unknown): Post | null {
       reposts,
       likedByYou: item.viewerHasLiked === true,
       repostedByYou,
+      feedToken: str(item.feedToken) || undefined,
+      byFollowed: item.viewerFollowsAuthor === true || undefined,
       article: str(item.postType) === "article" || undefined,
       remote: source === "activitypub" && item.authorId == null,
     },
@@ -588,6 +609,7 @@ export function toReply(post: Post): Reply {
     slides: post.slides,
     linkCard: post.linkCard,
     quoted: post.quoted,
+    sharedFeedUri: post.sharedFeedUri,
     previewUrl: post.previewUrl,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
@@ -602,11 +624,13 @@ export function toReply(post: Post): Reply {
 
 export type ThreadPage = {
   root: Post | null;
-  /** True when the API asked the origin server for this thread again (a remote post, or one Memory hasn't seen). */
+  /** True when the API may have asked where the posts come from for this thread again: worth another look in a moment. */
   refreshing: boolean;
   replies: Reply[];
   /** Older replies that these answer; they come again with their own page. */
   parents: Reply[];
+  /** The replies in which the post's author goes on, in order; null on later pages and when Memory can't say. */
+  continuation: string[] | null;
   replyCount: number;
   nextCursor: string | null;
 };
@@ -630,6 +654,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         ...cached,
         ...media,
         quoted: fetchedRoot.quoted ?? cached.quoted,
+        sharedFeedUri: fetchedRoot.sharedFeedUri ?? cached.sharedFeedUri,
         author: knownHandle(rawRoot?.authorHandle) ? { ...cached.author, handle: fetchedRoot.author.handle } : cached.author,
         text: fetchedRoot.text,
         linkCard: fetchedRoot.linkCard ?? cached.linkCard,
@@ -646,19 +671,21 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         labels: fetchedRoot.labels ?? cached.labels,
         authorModeration: fetchedRoot.authorModeration ?? cached.authorModeration,
         authorLabels: fetchedRoot.authorLabels ?? cached.authorLabels,
-        live: cached.live && { ...cached.live, html: fetchedRoot.live?.html, textLinks: fetchedRoot.live?.textLinks, parentUri: fetchedRoot.live?.parentUri, replyTo: fetchedRoot.live?.replyTo, shown: fetchedRoot.live?.shown },
+        live: cached.live && { ...cached.live, html: fetchedRoot.live?.html, textLinks: fetchedRoot.live?.textLinks, parentUri: fetchedRoot.live?.parentUri, replyTo: fetchedRoot.live?.replyTo, answered: fetchedRoot.live?.answered ?? cached.live.answered, shown: fetchedRoot.live?.shown },
       }
     : cached ?? fetchedRoot;
   const postsIn = (items: unknown) => (Array.isArray(items) ? items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri) : []);
   const replies = postsIn(result?.items);
   const parents = postsIn(result?.parents);
-  if (askedIn === rememberedGeneration) remember([...parents, ...replies]);
+  if (askedIn === rememberedGeneration) remember([...(root && !cached ? [root] : []), ...parents, ...replies]);
   const replyCount = Math.max(count(result?.replyCount), root?.replies ?? 0);
   return {
     root: root ? { ...root, replies: replyCount } : null,
-    refreshing: !rawRoot || (str(rawRoot.source) !== "atproto" && rawRoot.authorId == null),
+    // Of the threads it knows, only one on a post made here that nobody answered has no other place to ask.
+    refreshing: !rawRoot || str(rawRoot.source) === "atproto" || rawRoot.authorId == null || replyCount > 0,
     replies: replies.map(toReply),
     parents: parents.map(toReply),
+    continuation: Array.isArray(result?.continuation) ? result.continuation.filter((uri): uri is string => typeof uri === "string") : null,
     replyCount,
     nextCursor: result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null,
   };

@@ -7,6 +7,7 @@ import type { HeroKind, HeroSlide, LinkCard } from "../../lib/api/types";
 import { designAvatar } from "../../lib/designAssets";
 import { useActivityBadge } from "../../lib/api/activity";
 import { useSettingEnabled } from "../../lib/settings";
+import { hasBars, pictureFit, titleLines, wholeShape } from "./slidePicture";
 import { mediaOf, useSlideMedia } from "./useSlideMedia";
 
 type GlassButtonProps = {
@@ -42,11 +43,8 @@ const KINDS: Record<Exclude<HeroKind, "post">, { icon: string; label: string }> 
   podcast: { icon: "headphones", label: t`Podcast` },
 };
 
-/** YouTube's stills are 4:3 with black bars above and below the picture: this much larger, the bars are cut off. */
-const zoomOf = (src: string) => (/^https:\/\/i\d?\.ytimg\.com\/.*\/(?:hq|sd)?default\.jpg/.test(src) ? 4 / 3 : 1);
-
 /** A slide's picture; without it the carousel's own colour shows. */
-function SlideImage({ src, className, style, onSize }: { src: string; className: string; style?: React.CSSProperties; onSize?: (width: number, height: number) => void }) {
+function SlideImage({ src, className, style, onSize, onFail }: { src: string; className: string; style?: React.CSSProperties; onSize?: (width: number, height: number) => void; onFail?: () => void }) {
   const [failed, setFailed] = useState<string | null>(null);
   if (failed === src) return null;
   return (
@@ -56,7 +54,7 @@ function SlideImage({ src, className, style, onSize }: { src: string; className:
       draggable={false}
       referrerPolicy="no-referrer"
       onLoad={(event) => onSize?.(event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)}
-      onError={() => setFailed(src)}
+      onError={() => { setFailed(src); onFail?.(); }}
       className={className}
       style={style}
     />
@@ -122,13 +120,24 @@ export default function HeroCarousel({
   const [reading, setReading] = useState<LinkCard | null>(null);
   const [index, setIndex] = useState(0);
   const [peek, setPeek] = useState(0);
-  /** Pictures too small to fill a slide, such as a site's logo: shown at their size, as a show's artwork is. */
-  const [small, setSmall] = useState<ReadonlySet<string>>(() => new Set());
+  /** How large the pictures are, once they loaded, and the slide: a picture is never blown up until it blurs. */
+  const [sizes, setSizes] = useState<ReadonlyMap<string, { width: number; height: number }>>(() => new Map());
+  const [missing, setMissing] = useState<ReadonlySet<string>>(() => new Set());
+  const [frame, setFrame] = useState<{ width: number; height: number; header: number } | null>(null);
   const drag = useRef<{ x: number; dx: number } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const header = useRef<HTMLDivElement>(null);
   const moved = useRef(0);
   const media = useSlideMedia(items);
 
+  // It changes when the phone is turned or unfolded.
+  useEffect(() => {
+    const element = scroller.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => setFrame({ width: element.clientWidth, height: element.clientHeight, header: header.current?.offsetHeight ?? 0 }));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => { onPlaying?.(media.playing !== null); }, [media.playing, onPlaying]);
   useEffect(() => { scroller.current?.scrollTo({ left: 0 }); }, [revision]);
 
@@ -182,23 +191,41 @@ export default function HeroCarousel({
           const kind = h.kind === "post" ? null : KINDS[h.kind];
           const cover = "absolute inset-0 z-[1] cursor-pointer outline-none focus-visible:shadow-[inset_0_0_0_3px_#fff]";
           const label = `${kind ? `${kind.label}: ` : ""}${h.title}`;
-          const artwork = h.kind === "podcast" || small.has(h.image);
+          const size = sizes.get(h.image);
+          const bars = hasBars(h.image);
+          const picture = h.kind === "podcast" ? ({ fit: "small" } as const) : size && frame ? pictureFit(size, frame, window.devicePixelRatio) : null;
+          const lost = missing.has(h.image);
+          const artwork = picture?.fit === "small" && !lost;
+          const symbol = lost && h.kind !== "video" ? kind?.icon : undefined;
+          // Something above the title has to stay in sight, so a long title gives way on a low slide.
+          const above = artwork || symbol !== undefined || h.kind === "video";
+          // On a phone on its side the picture stands beside the words.
+          const beside = (artwork || symbol !== undefined) && frame !== null && frame.width > 600 && frame.height < 420;
+          const lines = beside ? 3 : above && frame ? titleLines(frame.height - frame.header) : 4;
+          const across = "absolute -inset-x-[30px] w-[calc(100%+60px)] max-w-none";
+          const motion = {
+            transform: `translateX(${peek * 0.5}px) scale(${1 + Math.abs(peek) / 900})`,
+            transition: peek ? "none" : "transform .45s cubic-bezier(.32,.72,0,1)",
+          };
           const isPlaying = media.playing === h.id;
           return (
-            <article key={h.id} className="relative flex h-full w-full flex-none snap-start flex-col justify-end overflow-hidden">
+            <article key={h.id} className={`relative flex h-full w-full flex-none snap-start overflow-hidden ${beside ? "flex-row-reverse items-end" : "flex-col justify-end"}`}>
+              {/* Fills the slide, or lies blurred behind a picture that can't without getting soft. Unseen until its size is known. */}
               <SlideImage
                 src={h.image}
-                onSize={(width, height) => {
-                  if (h.kind !== "video" && h.kind !== "podcast" && Math.min(width, height) < 320 && width < 600) setSmall((was) => new Set(was).add(h.image));
-                }}
-                className={`absolute -inset-x-[30px] -inset-y-6 h-[calc(100%+48px)] w-[calc(100%+60px)] max-w-none object-cover ${artwork ? "blur-2xl brightness-75" : ""}`}
-                style={{
-                  transform: `translateX(${peek * 0.5}px) scale(${zoomOf(h.image) * (1 + Math.abs(peek) / 900)})`,
-                  transition: peek
-                    ? "none"
-                    : "transform .45s cubic-bezier(.32,.72,0,1)",
-                }}
+                onSize={(width, height) => setSizes((was) => new Map(was).set(h.image, { width, height: bars ? height * 0.75 : height }))}
+                onFail={() => setMissing((was) => new Set(was).add(h.image))}
+                className={`${across} -inset-y-6 h-[calc(100%+48px)] object-cover ${picture ? "" : "opacity-0"} ${picture && picture.fit !== "fill" ? "blur-2xl brightness-75" : ""}`}
+                style={{ ...motion, transform: `${motion.transform} scale(${bars ? 4 / 3 : 1})` }}
               />
+              {picture?.fit === "band" && (
+                <div
+                  className={`${across} top-0 overflow-hidden [mask-image:linear-gradient(to_bottom,#000_65%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,#000_65%,transparent)]`}
+                  style={{ ...motion, transformOrigin: "top", height: picture.height }}
+                >
+                  <SlideImage src={h.image} className="h-full w-full max-w-none object-cover" style={bars ? { transform: `scale(${4 / 3})` } : undefined} />
+                </div>
+              )}
               <div
                 className="absolute inset-0"
                 style={{
@@ -211,23 +238,29 @@ export default function HeroCarousel({
               ) : (
                 <button type="button" aria-label={label} onClick={(event) => open(event, h)} className={cover} />
               )}
-              {/* A show's artwork, or a small picture, is shown whole with its colours behind it. A video says that it plays. */}
-              {(artwork || h.kind === "video") && (
-                <div className="relative mt-[calc(env(safe-area-inset-top)+64px)] flex min-h-0 flex-1 items-center justify-center pb-4">
+              {/* A show's artwork, or a small picture, is shown whole with its colours behind it. A video says that it plays; without a picture, a symbol stands in. */}
+              {above && (
+                <div className={`relative mt-[calc(env(safe-area-inset-top)+64px)] flex min-h-0 items-center justify-center px-[22px] ${beside ? "w-2/5 flex-none self-stretch pb-[46px]" : "flex-1 pb-4"}`}>
                   {artwork ? (
-                    <SlideImage src={h.image} className="h-full max-h-[190px] min-w-0 max-w-full rounded-[18px] object-contain shadow-[0_14px_34px_rgba(0,0,0,.45)]" />
-                  ) : mediaOf(h) ? (
-                    <button type="button" aria-label={isPlaying ? t`Pause the video` : t`Play the video`} aria-pressed={isPlaying} onClick={(event) => { if (event.detail === 0 || moved.current < 7) media.toggle(h); }} className="relative z-[2] grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 text-white active:opacity-80">
+                    <SlideImage src={h.image} className="h-full max-h-[190px] min-w-0 max-w-full rounded-[18px] shadow-[0_14px_34px_rgba(0,0,0,.45)] object-cover" style={{ aspectRatio: size ? wholeShape(size) : undefined }} />
+                  ) : null}
+                  {symbol && (
+                    <span className="grid aspect-square h-full max-h-[120px] place-items-center rounded-[18px] bg-white/[.14] text-white/85">
+                      <Icon name={symbol} size={44} />
+                    </span>
+                  )}
+                  {h.kind !== "video" ? null : mediaOf(h) ? (
+                    <button type="button" aria-label={isPlaying ? t`Pause the video` : t`Play the video`} aria-pressed={isPlaying} onClick={(event) => { if (event.detail === 0 || moved.current < 7) media.toggle(h); }} className="absolute z-[2] grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 text-white active:opacity-80">
                       <Icon name={isPlaying ? "pause" : "play"} size={27} filled className={isPlaying ? "" : "pl-[3px]"} />
                     </button>
                   ) : (
-                    <span className="grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 pl-[3px] text-white">
+                    <span className="absolute grid h-[58px] w-[58px] place-items-center rounded-full bg-black/45 pl-[3px] text-white">
                       <Icon name="play" size={27} filled />
                     </span>
                   )}
                 </div>
               )}
-              <div className="pointer-events-none relative z-[2] flex flex-col gap-2.5 px-[22px] pb-[46px]">
+              <div className={`pointer-events-none relative z-[2] flex min-w-0 flex-col gap-2.5 px-[22px] pb-[46px] ${beside ? "flex-1" : ""}`}>
                 {(kind || h.badge || h.why) && (
                   <div className="flex min-w-0 items-center gap-2">
                     {kind && (
@@ -248,7 +281,7 @@ export default function HeroCarousel({
                     )}
                   </div>
                 )}
-                <h2 className="line-clamp-4 font-serif text-[26px] font-semibold leading-[1.17] tracking-[-0.022em] text-white [overflow-wrap:anywhere] [text-shadow:0_1px_16px_rgba(0,0,0,.5)] [text-wrap:pretty]">
+                <h2 style={{ WebkitLineClamp: lines }} className="line-clamp-4 font-serif text-[26px] font-semibold leading-[1.17] tracking-[-0.022em] text-white [overflow-wrap:anywhere] [text-shadow:0_1px_16px_rgba(0,0,0,.5)] [text-wrap:pretty]">
                   {h.title}
                 </h2>
                 <div className="flex items-center gap-3">
@@ -272,7 +305,7 @@ export default function HeroCarousel({
       </div>
 
       {/* Header on top of the photo, and of each slide's link (z-[1]), which would take the buttons' taps */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[3] flex items-start justify-between px-[22px] pt-[calc(env(safe-area-inset-top)+14px)]">
+      <div ref={header} className="pointer-events-none absolute inset-x-0 top-0 z-[3] flex items-start justify-between px-[22px] pt-[calc(env(safe-area-inset-top)+14px)]">
         <div className="flex items-start gap-3">
           <GlassButton
             icon="left_panel_open"

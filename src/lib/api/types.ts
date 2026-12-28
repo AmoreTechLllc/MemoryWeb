@@ -94,6 +94,12 @@ export type MediaSlide = { image: PostImage; video?: undefined } | { video: Post
 /** The post another one quotes; `post` is null when it can't be shown to the reader. */
 export type QuotedPostRef = { uri: string; post: Post | null }
 
+/** Why the post a reply answers isn't shown; a block is only ever `unavailable`. `title` names the keyword filter. */
+export type HiddenReason = { reason: 'muted' | 'filter' | 'settings' | 'unavailable'; title?: string }
+
+/** The post a reply answers, or null with the reason when the reader can't be shown it. */
+export type AnsweredPostRef = { uri: string; post: Post | null; hidden?: HiddenReason }
+
 /** A label a labeler (or the author) put on a post or an account, as the Memory API gives it. */
 export type PostLabel = { src: string; val: string; labelerName?: string; name?: string }
 
@@ -182,6 +188,8 @@ export type Reply = ContentSafetyFields & {
   video?: PostVideo
   linkCard?: LinkCard
   quoted?: QuotedPostRef
+  /** Live posts only: the address of the feed it shares. */
+  sharedFeedUri?: string
   /** The page the reply links to, whose preview (or, for a card the post brought, whose authors) is read near the screen. */
   previewUrl?: string
   /** Never set on a reply; here so a reply reads like a post where its media is covered. */
@@ -224,6 +232,8 @@ export type Post = ContentSafetyFields & {
   video?: PostVideo
   /** Live posts only: the post it quotes. */
   quoted?: QuotedPostRef
+  /** Live posts only: the address of the feed it shares. */
+  sharedFeedUri?: string
   summary?: string
   thread: Reply[]
   reactions: [string, number][]
@@ -237,8 +247,12 @@ export type Post = ContentSafetyFields & {
     parentUri?: string
     /** On a reply: whom it answers, when Memory has that post and may show it. */
     replyTo?: { name: string; id?: string }
+    /** On a reply shown without its thread: the post it answers, one level deep. Not from an older Memory. */
+    answered?: AnsweredPostRef
     /** The words without the names a conversation carries along, when that leaves any out (see wordsOf). */
     shown?: ShownWords
+    /** What the feed it was read in wants back with feedback on it. */
+    feedToken?: string
     /** When it was posted (ISO 8601), when the API gives it. */
     createdAt?: string
     /** The language its author gave it, as a tag such as es. */
@@ -251,6 +265,8 @@ export type Post = ContentSafetyFields & {
     reposts: number
     likedByYou: boolean
     repostedByYou: boolean
+    /** By someone the account follows, on either network. Told only of a custom feed's posts. */
+    byFollowed?: true
     /** A long-form article, which is written and edited elsewhere. */
     article?: boolean
     /** True for a post by someone on another server, whose thread the API refreshes from its origin. */
