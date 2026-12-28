@@ -196,6 +196,7 @@ html[data-type-size="xlarge"] { --paper-type-scale: 1.25; }
   --color-bar-ios: var(--bar-ios);
   --color-kbplate: var(--kbplate);
   --color-accent: var(--accent);
+  --color-danger: #c8412a;
   --color-accent-ico: var(--accent-ico);
   --color-glass-bg: var(--glass-bg);
   --color-glass-border: var(--glass-border);

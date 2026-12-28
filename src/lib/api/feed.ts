@@ -555,6 +555,17 @@ export async function fetchAuthorPage(author: { uri: string | null; did: string 
   return { posts, nextCursor, unread: result?.originUnread === true, arriving: result?.arriving === true };
 }
 
+/** Posts by the people in a starter pack, newest first, from both networks. */
+export async function fetchPackPosts(pack: string, cursor = "start"): Promise<FeedPage> {
+  const askedIn = rememberedGeneration;
+  const result = record(await requestPosts(`at/feed?${new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), context: "feeds", pack })}`));
+  const items = Array.isArray(result?.items) ? result.items : [];
+  const posts = items.map(toPost).filter((post): post is Post => post !== null);
+  if (askedIn === rememberedGeneration) remember(posts);
+  const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
+  return { posts, nextCursor };
+}
+
 /** Posts with a hashtag (without #) or with these words that Memory has, newest first, from both networks. */
 export async function fetchTagPage(tag: string, cursor = "start", { words = tag, signal }: { words?: string; signal?: AbortSignal } = {}): Promise<FeedPage> {
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), hashtag: tag, words, mode: "chronological", context: "search" });

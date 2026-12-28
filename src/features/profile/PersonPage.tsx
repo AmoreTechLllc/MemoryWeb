@@ -704,6 +704,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             </div>
             {packsOpen.packs === null && <p role="status" className="py-6 text-center text-[13.5px] text-ink2"><Trans>Loading your packs…</Trans></p>}
             {packsOpen.packs?.length === 0 && <p className="py-6 text-center text-[13.5px] text-ink2"><Trans>You haven’t made any starter packs yet.</Trans></p>}
+            {packsOpen.packs?.length === 0 && <button type="button" onClick={() => { setPacksOpen(null); go("/starter-packs/?new=1"); }} className="mb-3 min-h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white"><Trans>Make one</Trans></button>}
             {packsOpen.packs?.filter((pack) => pack.id).map((pack) => {
               const added = packsOpen.added[pack.id as string];
               const label = added === "accepted" || added === "already_member" ? t`Added` : added === "pending" ? t`Asked` : added === "refused" ? t`Couldn’t add` : t`Add`;
