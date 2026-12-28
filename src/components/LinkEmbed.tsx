@@ -6,7 +6,7 @@ import { EMBED_ALLOW, EMBED_SANDBOX, embedOf, heightSaid, tiktokSound, type Embe
 import { claimPlayback, releasePlayback } from "../lib/videoSource";
 import Icon from "./ui/Icon";
 
-/** The other site's page, from the reader's tap until they close it or something else starts to play. */
+/** The other site's page, from the reader's tap until they close it. A player also closes when something else starts to play. */
 function Frame({ embed, title, onClose }: { embed: Embed; title: string; onClose: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const close = useRef(onClose);
@@ -15,11 +15,14 @@ function Frame({ embed, title, onClose }: { embed: Embed; title: string; onClose
 
   useEffect(() => { close.current = onClose; });
 
+  // A post is mostly read, so it opens beside whatever is playing. A player starts by itself, so it takes over.
+  const plays = embed.kind !== "post";
   useEffect(() => {
+    if (!plays) return;
     const player = { muted: false, pause: () => close.current() };
     claimPlayback(player);
     return () => releasePlayback(player);
-  }, []);
+  }, [plays]);
 
   useEffect(() => {
     const sound = tiktokSound((message, origin) => frame.current?.contentWindow?.postMessage(message, origin));
