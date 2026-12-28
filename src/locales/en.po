@@ -571,6 +571,10 @@ msgstr "{name} alerts"
 msgid "{name} details"
 msgstr "{name} details"
 
+#: src/features/stories/ProfilePicture.tsx
+msgid "{name}'s story"
+msgstr "{name}'s story"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "{newReplies} new"
 msgstr "{newReplies} new"
@@ -770,10 +774,6 @@ msgid "A reply to a Bluesky post is always public"
 msgstr "A reply to a Bluesky post is always public"
 
 #: src/features/more/MorePages.tsx
-msgid "A row of the five people you read most, with a ring when they post"
-msgstr "A row of the five people you read most, with a ring when they post"
-
-#: src/features/more/MorePages.tsx
 msgid "A short, hand-kept list of channels that suit the people on Paper. Nobody pays to be here."
 msgstr "A short, hand-kept list of channels that suit the people on Paper. Nobody pays to be here."
 
@@ -784,6 +784,14 @@ msgstr "A short, hand-kept list of feeds that suit the people on Paper. Nobody p
 #: src/features/more/MorePages.tsx
 msgid "A small pulse line under your name in the timeline"
 msgstr "A small pulse line under your name in the timeline"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "A story is a photo or a video"
+msgstr "A story is a photo or a video"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "A story’s video can be up to {VIDEO_SECONDS} seconds"
+msgstr "A story’s video can be up to {VIDEO_SECONDS} seconds"
 
 #: src/features/more/MorePages.tsx
 msgid "A written synopsis of the argument above long threads"
@@ -878,6 +886,7 @@ msgstr "Activity."
 msgid "ActivityPub posts, newest first"
 msgstr "ActivityPub posts, newest first"
 
+#: src/features/feed/StoryRings.tsx
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
@@ -926,6 +935,10 @@ msgstr "Add a labeler"
 #: src/features/more/TranslationSettings.tsx
 msgid "Add a language"
 msgstr "Add a language"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Add a photo, a video or some words first"
+msgstr "Add a photo, a video or some words first"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Add a private note about this account"
@@ -1067,6 +1080,10 @@ msgstr "Adult labels behave like any other: off, warn or hide, your choice. It w
 msgid "Africa"
 msgstr "Africa"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "After that, only you can see it, in your past stories. You aren’t told who watched."
+msgstr "After that, only you can see it, in your past stories. You aren’t told who watched."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Agree and create account"
 msgstr "Agree and create account"
@@ -1142,6 +1159,10 @@ msgstr "Allow Paper to send you notifications?"
 #: src/components/AltText.tsx
 msgid "Alt {0}"
 msgstr "Alt {0}"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Alt text"
+msgstr "Alt text"
 
 #. placeholder {0}: item.name
 #: src/features/composer/ComposePage.tsx
@@ -1360,6 +1381,7 @@ msgstr "Autoplay video"
 #: src/features/packs/PacksPage.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/search/SearchField.tsx
+#: src/features/stories/NewStoryPage.tsx
 #: src/features/tags/TagPage.tsx
 msgid "Back"
 msgstr "Back"
@@ -1583,6 +1605,10 @@ msgstr "Books & Literature"
 msgid "Border"
 msgstr "Border"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Bottom"
+msgstr "Bottom"
+
 #: src/features/feeds/FeedPage.tsx
 msgid "Bringing in this feed’s posts…"
 msgstr "Bringing in this feed’s posts…"
@@ -1645,6 +1671,10 @@ msgstr "By people and apps that use Paper’s own way of making feeds."
 #: src/features/feeds/FeedParts.tsx
 msgid "By someone you follow"
 msgstr "By someone you follow"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Camera"
+msgstr "Camera"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "camera preview"
@@ -1992,6 +2022,10 @@ msgid "Close video"
 msgstr "Close video"
 
 #: src/features/more/MorePages.tsx
+msgid "Closest"
+msgstr "Closest"
+
+#: src/features/more/MorePages.tsx
 msgid "closest to Fakt Pro"
 msgstr "closest to Fakt Pro"
 
@@ -2010,6 +2044,15 @@ msgstr "Collapsed"
 #: src/lib/i18n/named.ts
 msgid "Collection"
 msgstr "Collection"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Color"
+msgstr "Color"
+
+#. placeholder {0}: index + 1
+#: src/features/stories/NewStoryPage.tsx
+msgid "Color {0}"
+msgstr "Color {0}"
 
 #: src/features/feed/HomePage.tsx
 msgid "Coming soon"
@@ -2144,11 +2187,19 @@ msgstr "Couldn’t block {first}. Try again."
 msgid "Couldn’t change alerts. Try again."
 msgstr "Couldn’t change alerts. Try again."
 
+#: src/features/feed/StoryViewer.tsx
+msgid "Couldn’t delete the story. Try again."
+msgstr "Couldn’t delete the story. Try again."
+
 #: src/features/activity/ActivityPage.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfileLook.tsx
 msgid "Couldn’t follow. Try again."
 msgstr "Couldn’t follow. Try again."
+
+#: src/features/stories/PastStoriesPage.tsx
+msgid "Couldn’t load your stories. Try again"
+msgstr "Couldn’t load your stories. Try again"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Couldn’t mute {first}. Try again."
@@ -2282,9 +2333,17 @@ msgstr "Delete list"
 msgid "Delete post"
 msgstr "Delete post"
 
+#: src/features/feed/StoryViewer.tsx
+msgid "Delete story"
+msgstr "Delete story"
+
 #: src/components/PostMenu.tsx
 msgid "Delete this post everywhere? This can’t be undone."
 msgstr "Delete this post everywhere? This can’t be undone."
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Delete this story?"
+msgstr "Delete this story?"
 
 #: src/components/PostMenu.tsx
 msgid "Deleting…"
@@ -2312,6 +2371,10 @@ msgstr "Describe this picture…"
 #: src/features/composer/PostedMedia.tsx
 msgid "Describe this video…"
 msgstr "Describe this video…"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Describe what it shows first, for people who can’t see it"
+msgstr "Describe what it shows first, for people who can’t see it"
 
 #: src/features/more/PodModerationLists.tsx
 msgid "Description"
@@ -2359,6 +2422,14 @@ msgstr "Discard changes"
 #: src/features/composer/ComposePage.tsx
 msgid "Discard post"
 msgstr "Discard post"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Discard story"
+msgstr "Discard story"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Discard this story?"
+msgstr "Discard this story?"
 
 #: src/features/more/MorePages.tsx
 msgid "Disconnect"
@@ -2563,6 +2634,10 @@ msgstr "Europe"
 msgid "Every post, as it lands"
 msgstr "Every post, as it lands"
 
+#: src/features/more/MorePages.tsx
+msgid "Everyone you follow who has a story up, and new posts from people whose bell is on."
+msgstr "Everyone you follow who has a story up, and new posts from people whose bell is on."
+
 #: src/lib/api/feed.ts
 msgid "Everything"
 msgstr "Everything"
@@ -2714,6 +2789,10 @@ msgstr "Files"
 #: src/features/composer/ComposePage.tsx
 msgid "Files stay, alt text can change"
 msgstr "Files stay, alt text can change"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Fill the screen"
+msgstr "Fill the screen"
 
 #: src/features/more/MorePages.tsx
 #: src/lib/i18n/named.ts
@@ -3097,6 +3176,7 @@ msgid "Grain & Fixer · 9 min read"
 msgstr "Grain & Fixer · 9 min read"
 
 #: src/lib/api/contentLabels.ts
+#: src/lib/api/stories.ts
 msgid "Graphic media"
 msgstr "Graphic media"
 
@@ -3151,6 +3231,10 @@ msgstr "Has captions"
 #: src/features/composer/ComposePage.tsx
 msgid "Hashtag insights"
 msgstr "Hashtag insights"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Hashtags and links in it can be tapped"
+msgstr "Hashtags and links in it can be tapped"
 
 #: src/features/more/MorePages.tsx
 msgid "Headlines stay Newsreader. This sets the chrome and post text."
@@ -3303,6 +3387,10 @@ msgstr "How should people know you?"
 msgid "How you’ll appear"
 msgstr "How you’ll appear"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "How your story looks"
+msgstr "How your story looks"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "I already have an account"
 msgstr "I already have an account"
@@ -3397,9 +3485,21 @@ msgstr "Interface typeface"
 msgid "Invite code"
 msgstr "Invite code"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "It also goes to Spark and Flashes, and to followers on Pixelfed servers with Stories on."
+msgstr "It also goes to Spark and Flashes, and to followers on Pixelfed servers with Stories on."
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "It also goes to Spark, and to followers on Pixelfed servers with Stories on."
+msgstr "It also goes to Spark, and to followers on Pixelfed servers with Stories on."
+
 #: src/features/feeds/FeedPage.tsx
 msgid "It also takes “More like this” and “Less like this” from readers it knows."
 msgstr "It also takes “More like this” and “Less like this” from readers it knows."
+
+#: src/features/feed/StoryViewer.tsx
+msgid "It comes down everywhere, and your own copy is deleted for good."
+msgstr "It comes down everywhere, and your own copy is deleted for good."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
@@ -3448,10 +3548,12 @@ msgid "Keep an Activity tab"
 msgstr "Keep an Activity tab"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/stories/NewStoryPage.tsx
 msgid "Keep editing"
 msgstr "Keep editing"
 
 #: src/components/PostMenu.tsx
+#: src/features/feed/StoryViewer.tsx
 msgid "Keep it"
 msgstr "Keep it"
 
@@ -3832,6 +3934,7 @@ msgid "LivePulse sources"
 msgstr "LivePulse sources"
 
 #: src/features/feed/HomePage.tsx
+#: src/features/stories/PastStoriesPage.tsx
 msgid "Load more"
 msgstr "Load more"
 
@@ -3936,6 +4039,7 @@ msgstr "Loading your packs…"
 #: src/features/more/AlertsSettings.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
+#: src/features/stories/PastStoriesPage.tsx
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -4081,6 +4185,10 @@ msgstr "Marked photos and videos stay blurred until you tap them."
 msgid "Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open."
 msgstr "Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open."
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Mastodon and the Bluesky app don’t show stories."
+msgstr "Mastodon and the Bluesky app don’t show stories."
+
 #: src/features/more/MorePages.tsx
 msgid "Mastodon purple"
 msgstr "Mastodon purple"
@@ -4184,6 +4292,10 @@ msgstr "Messages here are end-to-end encrypted. Say hello."
 #: src/features/composer/ComposePage.tsx
 msgid "Microphone access was blocked. On a phone, live recording may require HTTPS."
 msgstr "Microphone access was blocked. On a phone, live recording may require HTTPS."
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Middle"
+msgstr "Middle"
 
 #: src/features/more/MorePages.tsx
 msgid "Mine"
@@ -4443,6 +4555,14 @@ msgstr "New posts"
 #: src/features/profile/PersonPage.tsx
 msgid "New posts from {first} appear in your Stories. Only you can see that you set alerts."
 msgstr "New posts from {first} appear in your Stories. Only you can see that you set alerts."
+
+#: src/features/feed/StoryRings.tsx
+msgid "New story"
+msgstr "New story"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "new story."
+msgstr "new story."
 
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
@@ -4728,6 +4848,10 @@ msgstr "Nobody, while alerts about you are off"
 msgid "Non-sexual nudity"
 msgstr "Non-sexual nudity"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "None"
+msgstr "None"
+
 #: src/features/search/Results.tsx
 msgid "None of the links people share now are about this."
 msgstr "None of the links people share now are about this."
@@ -4860,6 +4984,10 @@ msgstr "now"
 msgid "Now"
 msgstr "Now"
 
+#: src/lib/api/stories.ts
+msgid "Nudity"
+msgstr "Nudity"
+
 #: src/lib/i18n/named.ts
 msgid "Oceania"
 msgstr "Oceania"
@@ -4955,6 +5083,10 @@ msgstr "Only you can edit this list. Applying it affects your feed alone — the
 #: src/features/more/MorePages.tsx
 msgid "Only you can see the posts you save."
 msgstr "Only you can see the posts you save."
+
+#: src/features/stories/PastStoriesPage.tsx
+msgid "Only you can see these. Deleting one deletes it for good."
+msgstr "Only you can see these. Deleting one deletes it for good."
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you can see this note."
@@ -5255,6 +5387,12 @@ msgstr "Parenting"
 msgid "Part of the search didn’t answer in time."
 msgstr "Part of the search didn’t answer in time."
 
+#: src/features/more/MorePages.tsx
+#: src/features/stories/NewStoryPage.tsx
+#: src/features/stories/PastStoriesPage.tsx
+msgid "Past stories"
+msgstr "Past stories"
+
 #: src/components/MiniPlayer.tsx
 msgid "Pause"
 msgstr "Pause"
@@ -5346,6 +5484,10 @@ msgstr "People suggested for your interests. You can unfollow anyone later."
 msgid "People who follow you can switch on a bell for your posts and replies, on the fediverse and Bluesky. Off hides the bell on your profile."
 msgstr "People who follow you can switch on a bell for your posts and replies, on the fediverse and Bluesky. Off hides the bell on your profile."
 
+#: src/features/more/MorePages.tsx
+msgid "People whose bell is on, and those you interact with most. They aren’t told."
+msgstr "People whose bell is on, and those you interact with most. They aren’t told."
+
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/search/Results.tsx
@@ -5380,6 +5522,10 @@ msgstr "Photo credit"
 #: src/features/profile/ProfilePage.tsx
 msgid "Photo description"
 msgstr "Photo description"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Photo or video"
+msgstr "Photo or video"
 
 #: src/features/more/MorePages.tsx
 msgid "photog.social · not trusted"
@@ -5662,6 +5808,10 @@ msgstr "Post reply"
 msgid "Post settings"
 msgstr "Post settings"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Post story"
+msgstr "Post story"
+
 #: src/features/more/MorePages.tsx
 msgid "Post style"
 msgstr "Post style"
@@ -5691,6 +5841,7 @@ msgid "Posted without alt text"
 msgstr "Posted without alt text"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/stories/NewStoryPage.tsx
 msgid "Posting"
 msgstr "Posting"
 
@@ -6002,6 +6153,7 @@ msgstr "Relationship highlight"
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
+#: src/features/stories/NewStoryPage.tsx
 msgid "Remove"
 msgstr "Remove"
 
@@ -6481,6 +6633,7 @@ msgid "Settings."
 msgstr "Settings."
 
 #: src/lib/api/contentLabels.ts
+#: src/lib/api/stories.ts
 msgid "Sexually suggestive"
 msgstr "Sexually suggestive"
 
@@ -6543,6 +6696,10 @@ msgstr "Show a warning"
 #: src/features/activity/ActivityPage.tsx
 msgid "Show all {total} people"
 msgstr "Show all {total} people"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Show all of it"
+msgstr "Show all of it"
 
 #: src/lib/warningCover.ts
 msgid "Show audio"
@@ -6626,6 +6783,10 @@ msgstr "Show post. {chip}: {cw}"
 #: src/lib/moderationView.ts
 msgid "Show spoiler"
 msgstr "Show spoiler"
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Show story"
+msgstr "Show story"
 
 #: src/lib/warningCover.ts
 msgid "Show video"
@@ -6991,9 +7152,17 @@ msgstr "Stop sharing who I am"
 msgid "Stories"
 msgstr "Stories"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Stories are public for 24 hours. Yours is on your profile, and on Home for people close to you."
+msgstr "Stories are public for 24 hours. Yours is on your profile, and on Home for people close to you."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Stories people are reading today."
 msgstr "Stories people are reading today."
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Story deleted"
+msgstr "Story deleted"
 
 #: src/features/more/MorePages.tsx
 msgid "Story previews on Home"
@@ -7467,6 +7636,10 @@ msgstr "The post this answers isn’t available"
 msgid "The quoted post isn’t available"
 msgstr "The quoted post isn’t available"
 
+#: src/features/more/MorePages.tsx
+msgid "The row at the top of Home. Off, new posts from people whose bell is on come as notifications. A story can still be seen on its author’s profile."
+msgstr "The row at the top of Home. Off, new posts from people whose bell is on come as notifications. A story can still be seen on its author’s profile."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "The server that keeps your account, stores your posts and sets the rules you sign up to. Whichever you pick, you can follow and reply to people on any other server."
 msgstr "The server that keeps your account, stores your posts and sets the rules you sign up to. Whichever you pick, you can follow and reply to people on any other server."
@@ -7536,6 +7709,10 @@ msgstr "These files may show"
 msgid "These photos may show"
 msgstr "These photos may show"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "These words don’t fit. Shorten them a little"
+msgstr "These words don’t fit. Shorten them a little"
+
 #: src/lib/api/blueskyChat.ts
 msgid "They don't take messages from you on Bluesky."
 msgstr "They don't take messages from you on Bluesky."
@@ -7592,6 +7769,14 @@ msgstr "This couldn’t be shown."
 #: src/features/more/TranslationSettings.tsx
 msgid "This device"
 msgstr "This device"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "This device can’t read that photo. Try a JPEG or PNG"
+msgstr "This device can’t read that photo. Try a JPEG or PNG"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "This device can’t read that video. Try another one"
+msgstr "This device can’t read that video. Try another one"
 
 #: src/components/PostBody.tsx
 msgid "This device can’t translate this language."
@@ -7777,6 +7962,10 @@ msgstr "This profile couldn’t be loaded. Try again in a moment."
 msgid "This sign-in wasn't started from this tab. Please sign in again."
 msgstr "This sign-in wasn't started from this tab. Please sign in again."
 
+#: src/features/feed/StoryViewer.tsx
+msgid "This story can’t be shown right now."
+msgstr "This story can’t be shown right now."
+
 #: src/lib/miniPlayer.ts
 msgid "This video can’t be played here."
 msgstr "This video can’t be played here."
@@ -7865,6 +8054,7 @@ msgstr "Too many searches in a short time. Try again in a minute."
 
 #. Search tab: the posts people responded to most
 #: src/features/search/Results.tsx
+#: src/features/stories/NewStoryPage.tsx
 msgid "Top"
 msgstr "Top"
 
@@ -8007,6 +8197,14 @@ msgstr "Turn on alerts"
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Turn on encrypted Chat"
 msgstr "Turn on encrypted Chat"
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Turn sound off"
+msgstr "Turn sound off"
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Turn sound on"
+msgstr "Turn sound on"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Turn the code back on"
@@ -8304,6 +8502,10 @@ msgstr "Warn keeps the post in place behind a cover you can open. Hide takes it 
 msgid "Warn me if I post without alt text"
 msgstr "Warn me if I post without alt text"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Warning"
+msgstr "Warning"
+
 #: src/components/ContentLabels.tsx
 #: src/features/composer/ComposePage.tsx
 msgid "Warning label"
@@ -8362,6 +8564,10 @@ msgstr "What happens to a match?"
 msgid "What is this list for?"
 msgstr "What is this list for?"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "What it shows, for people who can’t see it"
+msgstr "What it shows, for people who can’t see it"
+
 #: src/features/composer/ComposePage.tsx
 msgid "What people are listening to"
 msgstr "What people are listening to"
@@ -8410,6 +8616,10 @@ msgstr "Where does it apply?"
 msgid "Where the block applies"
 msgstr "Where the block applies"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Where the words go"
+msgstr "Where the words go"
+
 #: src/features/more/MorePages.tsx
 msgid "Which sources you trust to vouch for an identity"
 msgstr "Which sources you trust to vouch for an identity"
@@ -8438,6 +8648,14 @@ msgstr "Who can reply to a new post before you change it"
 #: src/features/composer/ComposePage.tsx
 msgid "Who can see a post stays as it was"
 msgstr "Who can see a post stays as it was"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Who can see it"
+msgstr "Who can see it"
+
+#: src/features/more/MorePages.tsx
+msgid "Who is on Home"
+msgstr "Who is on Home"
 
 #. placeholder {0}: article.title
 #. placeholder {0}: page.title
@@ -8488,6 +8706,10 @@ msgstr "Wikidata and Wikipedia"
 msgid "With {who} from {0}"
 msgstr "With {who} from {0}"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "With a warning, it also goes to Spark only."
+msgstr "With a warning, it also goes to Spark only."
+
 #: src/features/more/TranslationSettings.tsx
 msgid "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
 msgstr "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
@@ -8504,6 +8726,10 @@ msgstr "Word or phrase"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Words at {0}"
 msgstr "Words at {0}"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Words on it"
+msgstr "Words on it"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Worked out on this device from filters you keep and the accounts you mute or block. Nothing about this leaves your device."
@@ -8528,6 +8754,10 @@ msgstr "Worth filtering too"
 #: src/features/feed/ThreadPage.tsx
 msgid "Write a comment…"
 msgstr "Write a comment…"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Write a post for them"
+msgstr "Write a post for them"
 
 #: src/lib/api/blueskyChat.ts
 msgid "Write something first."
@@ -8818,6 +9048,10 @@ msgstr "Your own filters"
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "Your own server listens and writes down what is said. You check it before it goes out."
 
+#: src/features/more/MorePages.tsx
+msgid "Your own stories after their 24 hours. Only you can see them."
+msgstr "Your own stories after their 24 hours. Only you can see them."
+
 #: src/features/more/TranslationSettings.tsx
 msgid "Your own translation key"
 msgstr "Your own translation key"
@@ -9040,6 +9274,23 @@ msgstr "Your session ended. Sign in again to see your feed."
 msgid "Your sites couldn't be read."
 msgstr "Your sites couldn't be read."
 
+#: src/features/stories/PastStoriesPage.tsx
+msgid "Your stories are kept here after their 24 hours."
+msgstr "Your stories are kept here after their 24 hours."
+
+#: src/features/feed/StoryRings.tsx
+#: src/features/stories/ProfilePicture.tsx
+msgid "Your story"
+msgstr "Your story"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Your story didn’t go out. Try again."
+msgstr "Your story didn’t go out. Try again."
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Your story is up for 24 hours"
+msgstr "Your story is up for 24 hours"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Your take"
 msgstr "Your take"
@@ -9052,6 +9303,10 @@ msgstr "Your timeline starts with {0} follows."
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next."
 msgstr "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next."
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Your video"
+msgstr "Your video"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Yours."

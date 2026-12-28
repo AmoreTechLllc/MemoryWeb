@@ -45,10 +45,11 @@ export async function saveAlertSettings(change: Partial<AlertSettings>): Promise
   return (await apiRequest<{ data: AlertSettings }>("activity/alerts/settings", { method: "PUT", body: JSON.stringify(change) })).data;
 }
 
-function whenOf(iso: string, now = Date.now()): string {
+/** "12m", "3h"; days for a story that is over. */
+export function whenOf(iso: string, now = Date.now()): string {
   const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
   if (minutes < 60) return `${Math.max(1, minutes)}m`;
-  return `${Math.round(minutes / 60)}h`;
+  return minutes < 48 * 60 ? `${Math.round(minutes / 60)}h` : `${Math.floor(minutes / 1440)}d`;
 }
 
 /** Stories from the people the account gets alerts from, oldest post first within each person, as the viewer plays them. */
@@ -67,6 +68,7 @@ export async function fetchStories(): Promise<Mate[]> {
       return {
         kind: "text" as const,
         when: whenOf(item.createdAt),
+        at: item.createdAt,
         text: item.warning ? t`Filtered: ${item.warning}` : item.text ?? "",
         shown: above && item.text ? foldedNames(item.text, item.place) : undefined,
         replyTo: above ? answeredBy(above).name : undefined,
