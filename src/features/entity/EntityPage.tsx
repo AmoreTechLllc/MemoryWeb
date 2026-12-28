@@ -52,7 +52,7 @@ function OpenEntity({ id }: { id: string }) {
   );
 }
 
-/** Someone or something trending pages name: who it is, the stories, and what people say on both networks. */
+/** Someone or something trending pages name, or whose account here is confirmed: who it is, the stories, and what people say on both networks. */
 export default function EntityPage({ f7route }: { f7route?: Router.Route }) {
   const id = f7route?.query?.id;
   const userId = useSignedInUserId();
@@ -60,7 +60,7 @@ export default function EntityPage({ f7route }: { f7route?: Router.Route }) {
     <Screen ownHeader contentClassName="app-own-insets pb-[calc(84px+env(safe-area-inset-bottom))]">
       <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]">
         <button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/search/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button>
-        <span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2"><Trans>In the news</Trans></span>
+        <span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2"><Trans>About</Trans></span>
       </header>
       {!isEntityId(id) ? <Note><Trans>This page doesn’t exist.</Trans></Note>
         : userId === null ? <Note><Trans>Sign in to see what people say about this.</Trans></Note>

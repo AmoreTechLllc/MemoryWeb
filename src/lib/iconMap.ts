@@ -65,6 +65,7 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   "seal-check": ["checkmark_seal", "checkmark_seal_fill", "verified"],
   "chat-teardrop-text": ["bubble_left", "bubble_left_fill", "chat_bubble"],
   "book-open-text": ["book", "book_fill", "menu_book"],
+  newspaper: ["doc_richtext", null, "newspaper"],
   quotes: ["text_quote", null, "format_quote"],
   repeat: ["arrow_2_circlepath", null, "sync"],
   "hand-heart": ["heart", "heart_fill", "favorite"],

@@ -1,3 +1,4 @@
+import { shownName } from "../shownName";
 import { t } from "@lingui/core/macro";
 import { isFeedUri } from "../feedUri";
 import { apiRequest } from "./client";
@@ -93,7 +94,7 @@ function knownHandle(value: unknown): string | undefined {
 }
 
 function authorOf(item: Raw, source: "activitypub" | "atproto"): Author {
-  const name = str(item.authorName);
+  const name = shownName(str(item.authorName));
   const webId = str(item.authorWebId);
   const avatar = isHttpUrl(item.authorAvatar) ? item.authorAvatar : undefined;
 

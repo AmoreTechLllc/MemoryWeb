@@ -1,3 +1,4 @@
+import { shownName } from "../shownName";
 import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import { namesFrom, type EntityName } from "./entities";
@@ -69,9 +70,11 @@ export type TrendingLink = {
 const list = <T,>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
 /** `partial` is true when one of the networks didn't answer in time. */
+const peopleOf = (value: unknown) => list<ExplorePerson>(value).map((person) => (person.name ? { ...person, name: shownName(person.name) } : person));
+
 export async function searchPeople(q: string, signal?: AbortSignal): Promise<{ people: ExplorePerson[]; partial: boolean }> {
   const result = await apiRequest<{ data?: ExplorePerson[]; partial?: boolean }>(`explore/people?${new URLSearchParams({ q })}`, { signal });
-  return { people: list<ExplorePerson>(result.data), partial: result.partial === true };
+  return { people: peopleOf(result.data), partial: result.partial === true };
 }
 
 /** trending: what clearly rises above its usual level. popular-tags: the hashtags most people use, rising or not. */
@@ -112,5 +115,5 @@ export const coverageFrom = (value: unknown): Coverage[] =>
   list<Coverage>(value).filter((page) => isHttpUrl(page?.url) && typeof page.title === "string" && page.title !== "");
 
 export async function fetchSuggestedPeople(signal?: AbortSignal): Promise<ExplorePerson[]> {
-  return list<ExplorePerson>((await apiRequest<{ data?: ExplorePerson[] }>("explore/suggested", { signal })).data);
+  return peopleOf((await apiRequest<{ data?: ExplorePerson[] }>("explore/suggested", { signal })).data);
 }

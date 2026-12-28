@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { mediaTiles, topPosts } from "../trendStory";
 import * as client from "./client";
-import { entityLoads, fetchEntity, fetchTrendNews, isEntityId, namesFrom, shownNews } from "./entities";
+import { entityLoads, fetchEntity, fetchKnownAs, fetchTrendNews, isEntityId, namesFrom, shownNews } from "./entities";
 import type { Post } from "./types";
 
 afterEach(() => vi.restoreAllMocks());
@@ -13,6 +13,15 @@ test("names are kept once, and only those an app can open", () => {
     .toEqual([["Q42", ana.picture], ["Q44", null]]);
   expect(namesFrom(undefined)).toEqual([]);
   expect(isEntityId("Q0")).toBe(false);
+});
+
+test("a profile's person needs a name and an item, and is nobody for most accounts", async () => {
+  answer({ id: "Q42", name: "Ana", kind: "person", stories: 2, signals: ["verified"] });
+  expect(await fetchKnownAs("did:plc:a")).toMatchObject({ about: { id: "Q42", name: "Ana" }, stories: 2 });
+  answer({ id: "Q42", name: "Ana", kind: "person", stories: "many" });
+  expect((await fetchKnownAs("did:plc:a"))?.stories).toBe(0);
+  answer(null);
+  expect(await fetchKnownAs("did:plc:a")).toBeNull();
 });
 
 test("a page needs its entity, and links only to Wikipedia as such", async () => {

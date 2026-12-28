@@ -601,6 +601,10 @@ msgstr "{room, plural, one {Queda # plaza.} other {Quedan # plazas.}}"
 msgid "{site} is already on the list."
 msgstr "{site} ya está en la lista."
 
+#: src/components/Entities.tsx
+msgid "{stories, plural, one {# recent story} other {# recent stories}}"
+msgstr "{stories, plural, one {# noticia reciente} other {# noticias recientes}}"
+
 #: src/lib/api/blueskyChat.ts
 msgid "{who} joined"
 msgstr "{who} se unió"
@@ -782,9 +786,15 @@ msgid "A written synopsis of the argument above long threads"
 msgstr "Un resumen escrito del debate encima de los hilos largos"
 
 #. Card: who or what this is
+#: src/features/entity/EntityPage.tsx
 #: src/features/search/TrendPage.tsx
 msgid "About"
 msgstr "Acerca de"
+
+#. placeholder {0}: about.name
+#: src/components/Entities.tsx
+msgid "About {0}"
+msgstr "Sobre {0}"
 
 #. placeholder {0}: feedFollowCount * 4
 #: src/features/onboarding/OnboardingPage.tsx
@@ -3309,6 +3319,7 @@ msgstr "Importar OPML…"
 msgid "In <0>{0}</0>’s branch"
 msgstr "En la rama de <0>{0}</0>"
 
+#: src/components/Entities.tsx
 #: src/features/entity/EntityPage.tsx
 msgid "In the news"
 msgstr "En las noticias"
@@ -5859,6 +5870,10 @@ msgstr "También reacciones"
 #: src/components/ProfileAlt.tsx
 msgid "Read banner description"
 msgstr "Leer la descripción de la portada"
+
+#: src/components/Entities.tsx
+msgid "Read more on Wikipedia"
+msgstr "Leer más en Wikipedia"
 
 #: src/components/ProfileAlt.tsx
 msgid "Read profile photo description"

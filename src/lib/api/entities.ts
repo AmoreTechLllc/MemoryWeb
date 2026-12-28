@@ -70,7 +70,16 @@ export async function fetchEntity(id: string): Promise<EntityDetail> {
   return { about, ...newsOf(data ?? {}), account: pageAuthorsOf([data?.account])?.[0] ?? null };
 }
 
+/** Who an account is, where Wikidata or Wikipedia and the account itself agree on it; `stories` lately named them. */
+export type KnownAs = { about: EntityOverview; stories: number };
+export async function fetchKnownAs(account: string): Promise<KnownAs | null> {
+  const { data } = await apiRequest<{ data?: Raw | null }>(`accounts/known-as?${new URLSearchParams({ id: account })}`);
+  const about = overviewOf(data);
+  return about && { about, stories: typeof data?.stories === "number" && data.stories > 0 ? Math.trunc(data.stories) : 0 };
+}
+
 export const entityLoads = {
+  knownAs: (account: string) => ({ key: `known-as:${account}`, load: () => fetchKnownAs(account) }),
   trend: (trend: string) => {
     const name = trend.replace(/^[#＃]/, "");
     return { key: `trend-news:${name.toLocaleLowerCase()}`, load: () => fetchTrendNews(name) };
