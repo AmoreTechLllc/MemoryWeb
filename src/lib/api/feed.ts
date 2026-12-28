@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { isFeedUri } from "../feedUri";
 import { apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
@@ -373,9 +374,11 @@ export function toPost(input: unknown): Post | null {
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
   const plain = !safety.cw && record(item.contentSafety)?.sensitive !== true && !safety.sensitive && !["blur-media", "cover", "hide"].includes(safety.moderation?.action ?? "none");
   const quoted = quotedOf(item);
+  const shared = str(item.sharedFeedUri);
+  const sharedFeedUri = isFeedUri(shared) ? shared : undefined;
   // A quoted post shows itself: the address other apps keep in the words for it gets no preview of its own.
   const link = !plain || linkCard || hasMedia ? undefined : firstLink(text, html, textLinks);
-  const previewUrl = !plain ? undefined : linkCard ? linkCard.url : quoted?.post ? undefined : link;
+  const previewUrl = !plain ? undefined : linkCard ? linkCard.url : quoted?.post || sharedFeedUri ? undefined : link;
 
   const group = record(item.repostGroup);
   const actors = group && Array.isArray(group.actors) ? group.actors.map(record).filter((actor): actor is Raw => actor !== null) : [];
@@ -411,6 +414,7 @@ export function toPost(input: unknown): Post | null {
     video,
     linkCard,
     quoted,
+    sharedFeedUri,
     previewUrl,
     thread: [],
     reactions: likes > 0 ? [["❤️", likes]] : [],
@@ -430,6 +434,8 @@ export function toPost(input: unknown): Post | null {
       reposts,
       likedByYou: item.viewerHasLiked === true,
       repostedByYou,
+      feedToken: str(item.feedToken) || undefined,
+      byFollowed: item.viewerFollowsAuthor === true || undefined,
       article: str(item.postType) === "article" || undefined,
       remote: source === "activitypub" && item.authorId == null,
     },
@@ -588,6 +594,7 @@ export function toReply(post: Post): Reply {
     slides: post.slides,
     linkCard: post.linkCard,
     quoted: post.quoted,
+    sharedFeedUri: post.sharedFeedUri,
     previewUrl: post.previewUrl,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
@@ -630,6 +637,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         ...cached,
         ...media,
         quoted: fetchedRoot.quoted ?? cached.quoted,
+        sharedFeedUri: fetchedRoot.sharedFeedUri ?? cached.sharedFeedUri,
         author: knownHandle(rawRoot?.authorHandle) ? { ...cached.author, handle: fetchedRoot.author.handle } : cached.author,
         text: fetchedRoot.text,
         linkCard: fetchedRoot.linkCard ?? cached.linkCard,

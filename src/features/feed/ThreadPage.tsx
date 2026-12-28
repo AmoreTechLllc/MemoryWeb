@@ -38,6 +38,7 @@ import { wordsOf } from "../../lib/replyContext";
 import ReplyTo from "../../components/ReplyTo";
 import { hasPictures } from "../../lib/shownMedia";
 import QuotedPost from "../../components/QuotedPost";
+import SharedFeed from "../../components/SharedFeed";
 import MediaSlides from "../../components/MediaSlides";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "../../components/MediaCover";
 import { usePostWarnings } from "../../lib/usePostWarnings";
@@ -240,6 +241,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
             {!coverOn && <AltList lang={mediaLanguage(post)} images={videoAlone ? undefined : post.live ? post.images : post.images?.map((image, index) => ({ ...image, alt: image.alt ?? (index === 0 ? post.alt : undefined) }))} video={post.video} slides={post.slides} />}
 
             {!cwHidden && post.quoted && <QuotedPost quoted={post.quoted} context={THREAD_CONTEXT} className="mt-4" />}
+            {!cwHidden && post.sharedFeedUri && <SharedFeed uri={post.sharedFeedUri} className="mt-4 w-full" />}
 
             {!cwHidden && post.reactions.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
@@ -443,6 +445,7 @@ function LiveReply({ reply: given, row: { nested, answers, html }, wrote }: { re
       )}
       {!covered && <CompactMedia item={reply} warnings={warnings} keyword={filter?.word} onWhy={() => setWhyOpen(true)} />}
       {shown && reply.quoted && <QuotedPost quoted={reply.quoted} context={THREAD_CONTEXT} className="mt-2.5" />}
+      {shown && reply.sharedFeedUri && <SharedFeed uri={reply.sharedFeedUri} className="mt-2.5 w-full" />}
       {!covered && ((warnings.canCover && !hasPictures(reply)) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label={t`Hide reply again`} onClick={warnings.cover} />}
       {!covered && reply.post && <ReplyActions post={reply.post} />}
       {labelOpen && <HideAgain inset="mx-0" label={t`Hide reply again`} onClick={warnings.closeLabel} />}
