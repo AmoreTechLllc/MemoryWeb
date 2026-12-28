@@ -1371,6 +1371,7 @@ msgstr "Lecture automatique des vidéos"
 
 #: src/components/Pageheader.tsx
 #: src/features/activity/RequestsPage.tsx
+#: src/features/clips/LiveClips.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
@@ -8526,6 +8527,10 @@ msgstr "Texte de l’avertissement"
 #: src/features/more/MorePages.tsx
 msgid "Warnings & media"
 msgstr "Avertissements et médias"
+
+#: src/features/tags/TagPage.tsx
+msgid "Watch in Clips"
+msgstr "Regarder dans Clips"
 
 #: src/features/more/MorePages.tsx
 msgid "Watching"

@@ -35,7 +35,7 @@ export default function TagPage({ f7route }: { f7route?: Router.Route }) {
   );
 }
 
-function Header({ name, tag, activity }: { name: string; tag?: string; activity?: TagActivity | null }) {
+function Header({ name, tag, words, activity }: { name: string; tag?: string; words?: string; activity?: TagActivity | null }) {
   return (
     <header className="sticky top-0 z-20 flex items-center gap-2.5 bg-bg/90 px-3.5 pb-3 pt-[calc(env(safe-area-inset-top)+8px)] backdrop-blur">
       <button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/search/")} className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={16}/></button>
@@ -43,6 +43,7 @@ function Header({ name, tag, activity }: { name: string; tag?: string; activity?
         <h1 className="flex min-w-0 items-center gap-[7px] text-[21px] font-bold leading-tight tracking-[-0.015em]"><Icon name="hash" size={16} className="shrink-0 text-ink2"/><span className="truncate">{name}</span></h1>
         {tag && <p className="mt-[3px] min-h-[18px] truncate text-[12.5px] leading-[18px] text-ink2">{activity && summary(activity)}</p>}
       </div>
+      {words && <button type="button" aria-label={t`Watch in Clips`} onClick={() => go(`/clips/?${new URLSearchParams({ tag: name, words })}`)} className="grid h-9.5 w-9.5 shrink-0 place-items-center rounded-full bg-chip"><Icon name="play-circle" size={18}/></button>}
       {tag && <FollowTagButton tag={tag}/>}
     </header>
   );
@@ -62,7 +63,7 @@ function OpenTag({ name, tag, words }: { name: string; tag: string; words: strin
   const me = session ? currentProfileName(profile, session) : "";
   return (
     <>
-      <Header name={name} tag={tag} activity={activity.newer ?? activity.value}/>
+      <Header name={name} tag={tag} words={words} activity={activity.newer ?? activity.value}/>
       <button type="button" onClick={() => go(`/compose/?${new URLSearchParams({ tag: name })}`)} className="mb-2 flex min-h-[58px] w-full items-center gap-3 border-y border-rule px-5 py-3 text-left">
         <Avatar name={me} src={actorImageUrl(profile?.icon)} size={34}/>
         <span className="min-w-0 flex-1 truncate text-[15px] text-ink2"><Trans>Post to {name}…</Trans></span>

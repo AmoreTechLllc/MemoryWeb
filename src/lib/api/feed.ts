@@ -417,6 +417,7 @@ export function toPost(input: unknown): Post | null {
     author: authorOf(item, source),
     repostBy,
     viaTag: str(item.viaHashtag) || undefined,
+    ...(item.popularVideo === true ? { popularVideo: true } : {}),
     when: formatWhen(item.createdAt),
     text,
     ...safety,
@@ -533,6 +534,10 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE) });
   if (tab.mode) query.set("mode", tab.mode);
   if (tab.source) query.set("source", tab.source);
+  return readPage(query, signal);
+}
+
+async function readPage(query: URLSearchParams, signal?: AbortSignal): Promise<FeedPage> {
   const askedIn = rememberedGeneration;
   const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));
   const items = Array.isArray(result?.items) ? result.items : [];
@@ -540,6 +545,21 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   if (askedIn === rememberedGeneration) remember(posts);
   const nextCursor = result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null;
   return { posts, nextCursor };
+}
+
+/** Where Clips takes its videos from: one of the feeds, or a hashtag someone opened (without #, `words` as for fetchTagPage). */
+export type ClipSource = LiveFeedTab & { tag?: string; words?: string };
+
+/** One page of the videos of a feed or hashtag. */
+export async function fetchClipsPage({ mode, source, tag, words }: ClipSource, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
+  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), clips: "true", mode: mode ?? "chronological" });
+  if (source) query.set("source", source);
+  if (tag) {
+    query.set("hashtag", tag);
+    query.set("words", words ?? tag);
+    query.set("context", "search");
+  }
+  return readPage(query, signal);
 }
 
 /** One account's posts that Memory has, newest first: its fediverse address and/or its Bluesky DID; with `tag` (without #) only those. */
