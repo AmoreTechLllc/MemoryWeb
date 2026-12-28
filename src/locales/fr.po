@@ -103,6 +103,11 @@ msgstr "{0, plural, one {Aimé ou suivi par {1} personne aujourd’hui} other {A
 msgid "{0, plural, one {Recovery passkey saved} other {Recovery passkeys saved (#)}}"
 msgstr "{0, plural, one {Clé d’accès de récupération enregistrée} other {Clés d’accès de récupération enregistrées (#)}}"
 
+#. placeholder {0}: refused.length
+#: src/features/packs/PackEditor.tsx
+msgid "{0, plural, one {Saved, but # person wasn’t added} other {Saved, but # people weren’t added}}"
+msgstr "{0, plural, one {Enregistré, mais # personne n’a pas été ajoutée} other {Enregistré, mais # personnes n’ont pas été ajoutées}}"
+
 #. placeholder {0}: link.people
 #. placeholder {1}: compact.format(link.people)
 #. placeholder {2}: compact.format(link.people)
@@ -605,6 +610,10 @@ msgstr "{readableLeft, plural, one {Un filtre est encore lisible sur votre Pod. 
 msgid "{room, plural, one {# place is left.} other {# places are left.}}"
 msgstr "{room, plural, one {Il reste # place.} other {Il reste # places.}}"
 
+#: src/features/packs/PackEditor.tsx
+msgid "{saidNo, plural, one {# person left this pack or said no to it.} other {# people left this pack or said no to it.}}"
+msgstr "{saidNo, plural, one {# personne a quitté ce kit ou a refusé d’y être.} other {# personnes ont quitté ce kit ou ont refusé d’y être.}}"
+
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "{site} is already on the list."
 msgstr "{site} est déjà dans la liste."
@@ -748,6 +757,10 @@ msgstr "un étiqueteur"
 msgid "A list you created."
 msgstr "Une liste que vous avez créée."
 
+#: src/features/packs/PackEditor.tsx
+msgid "A pack holds up to {PACK_MEMBERS_MAX} people, you included."
+msgstr "Un kit contient jusqu’à {PACK_MEMBERS_MAX} personnes, vous compris."
+
 #: src/features/packs/PacksPage.tsx
 msgid "A pack is a list someone keeps by hand: the accounts and feeds they would hand a newcomer. Follow the whole thing, or open it and take what you want."
 msgstr "Un kit est une liste tenue à la main : les comptes et les fils que l’on donnerait à un nouveau venu. Suivez-le en entier, ou ouvrez-le et prenez ce que vous voulez."
@@ -812,6 +825,10 @@ msgstr "À propos de {0}"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "About {0} posts a day in your timeline."
 msgstr "Environ {0} publications par jour dans votre fil."
+
+#: src/features/packs/PackEditor.tsx
+msgid "About the pack"
+msgstr "À propos du kit"
 
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "About this feed"
@@ -892,6 +909,7 @@ msgstr "Publications ActivityPub, les plus récentes d’abord"
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/onboarding/OnboardingPage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Add"
 msgstr "Ajouter"
@@ -911,6 +929,10 @@ msgstr "Ajouter un avertissement de contenu"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Add a content warning to sensitive media and spoilers."
 msgstr "Ajoutez un avertissement aux médias sensibles et aux spoilers."
+
+#: src/features/packs/PackEditor.tsx
+msgid "Add a feed"
+msgstr "Ajouter un fil"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Add a filter label without hiding anything."
@@ -1007,6 +1029,10 @@ msgstr "Ajouter des personnes"
 msgid "Add people above and their posts will show up here."
 msgstr "Ajoutez des personnes ci-dessus et leurs publications s’afficheront ici."
 
+#: src/features/packs/PackEditor.tsx
+msgid "Add people by name or handle"
+msgstr "Ajouter des personnes par nom ou identifiant"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Add poll question…"
 msgstr "Ajoutez la question du sondage…"
@@ -1036,6 +1062,7 @@ msgid "Add words, separated by commas"
 msgstr "Ajoutez des mots, séparés par des virgules"
 
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Added"
 msgstr "Ajouté"
@@ -1215,6 +1242,10 @@ msgstr "Tout"
 msgid "Anyone"
 msgstr "Tout le monde"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Anyone can find it on the fediverse and on Bluesky. Off, it stays in Paper and is taken down from both."
+msgstr "Tout le monde peut le trouver sur le fédivers et sur Bluesky. Désactivé, il reste dans Paper et est retiré des deux."
+
 #: src/features/more/MorePages.tsx
 msgid "Anyone can publish a list. Subscribing applies it to your account only, and you can leave at any time."
 msgstr "Tout le monde peut publier une liste. S’y abonner ne l’applique qu’à votre compte, et vous pouvez la quitter à tout moment."
@@ -1285,6 +1316,10 @@ msgstr "Arts"
 msgid "Asia"
 msgstr "Asie"
 
+#: src/features/packs/PacksWithMe.tsx
+msgid "Ask me before adding me to a pack"
+msgstr "Me demander avant de m’ajouter à un kit"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Ask to join"
 msgstr "Demander à rejoindre"
@@ -1292,6 +1327,14 @@ msgstr "Demander à rejoindre"
 #: src/features/profile/PersonPage.tsx
 msgid "Asked"
 msgstr "Demandé"
+
+#: src/features/packs/PackEditor.tsx
+msgid "asked not to be found"
+msgstr "a demandé à ne pas être trouvable"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Asked, no answer yet"
+msgstr "Demande envoyée, pas encore de réponse"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Asking to join"
@@ -1593,6 +1636,10 @@ msgstr "Bluesky affiche les 300 premiers"
 msgid "Bluesky takes shorter captions than these, so there the video goes out without them."
 msgstr "Bluesky accepte des sous-titres plus courts que ceux-ci : la vidéo y sera donc publiée sans eux."
 
+#: src/features/packs/PacksPage.tsx
+msgid "Bluesky will stop showing you in it. That you left is public there, and you can undo it."
+msgstr "Bluesky ne vous y montrera plus. Votre départ y est public, et vous pouvez l’annuler."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Blur"
 msgstr "Flouter"
@@ -1705,6 +1752,10 @@ msgstr "La pellicule n’est pas encore connectée"
 msgid "Can I change it later?"
 msgstr "Puis-je changer plus tard ?"
 
+#: src/features/packs/PackEditor.tsx
+msgid "can’t be added because of a block"
+msgstr "ne peut pas être ajoutée à cause d’un blocage"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "Can't load the replies."
 msgstr "Impossible de charger les réponses."
@@ -1729,6 +1780,7 @@ msgstr "Impossible d’ouvrir ce kit"
 #: src/features/composer/ComposePage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Cancel"
@@ -1887,6 +1939,14 @@ msgstr "Vérification…"
 #: src/features/more/TranslationSettings.tsx
 msgid "Choose"
 msgstr "Choisir"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Choose a banner"
+msgstr "Choisir une bannière"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Choose a picture"
+msgstr "Choisir une image"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Choose a warning type, then describe what the reader should know."
@@ -2187,6 +2247,10 @@ msgstr "Impossible de démarrer l’enregistrement au micro. Utilisez l’enregi
 msgid "Couldn’t add"
 msgstr "Ajout impossible"
 
+#: src/features/packs/PackEditor.tsx
+msgid "couldn’t be checked just now"
+msgstr "n’a pas pu être vérifiée pour le moment"
+
 #: src/features/profile/PersonPage.tsx
 msgid "Couldn’t block {first}. Try again."
 msgstr "Impossible de bloquer {first}. Réessayez."
@@ -2243,6 +2307,10 @@ msgstr "Impossible de ne plus masquer {first}. Réessayez."
 #: src/lib/i18n/interests.ts
 msgid "Crafts & DIY"
 msgstr "Loisirs créatifs et bricolage"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Create"
+msgstr "Créer"
 
 #: src/features/more/MorePages.tsx
 msgid "Create a list to organize the accounts you follow."
@@ -2327,6 +2395,7 @@ msgid "Default replies"
 msgstr "Réponses par défaut"
 
 #: src/components/ProfileNote.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -2345,9 +2414,17 @@ msgstr "Supprimer la liste"
 msgid "Delete post"
 msgstr "Supprimer la publication"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Delete starter pack"
+msgstr "Supprimer le kit de démarrage"
+
 #: src/features/feed/StoryViewer.tsx
 msgid "Delete story"
 msgstr "Supprimer la story"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Delete this pack?"
+msgstr "Supprimer ce kit ?"
 
 #: src/components/PostMenu.tsx
 msgid "Delete this post everywhere? This can’t be undone."
@@ -2358,6 +2435,7 @@ msgid "Delete this story?"
 msgstr "Supprimer cette story ?"
 
 #: src/components/PostMenu.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Deleting…"
 msgstr "Suppression…"
 
@@ -2389,6 +2467,7 @@ msgid "Describe what it shows first, for people who can’t see it"
 msgstr "Décrivez d’abord ce qu’on y voit, pour les personnes qui ne peuvent pas le voir"
 
 #: src/features/more/PodModerationLists.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Description"
 msgstr "Description"
 
@@ -2411,6 +2490,7 @@ msgstr "Dicter"
 #: src/components/TagPosts.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/packs/PackPosts.tsx
 msgid "Didn’t load. Try again"
 msgstr "Échec du chargement. Réessayer"
 
@@ -2487,6 +2567,7 @@ msgstr "Refuser"
 #: src/components/ContentLabels.tsx
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Done"
 msgstr "Terminé"
 
@@ -2521,6 +2602,10 @@ msgstr "Chaque site couvre aussi ses sous-domaines. Jusqu’à 10 sites. Mastodo
 #: src/lib/i18n/named.ts
 msgid "Earlier"
 msgstr "Plus ancien"
+
+#: src/features/packs/PacksPage.tsx
+msgid "Edit"
+msgstr "Modifier"
 
 #. placeholder {0}: filter.word
 #: src/features/more/KeywordFiltersPage.tsx
@@ -2571,6 +2656,10 @@ msgstr "modifier la publication."
 #: src/features/profile/ProfilePage.tsx
 msgid "Edit profile"
 msgstr "Modifier le profil"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Edit starter pack"
+msgstr "Modifier le kit de démarrage"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Edit your post"
@@ -2768,6 +2857,7 @@ msgstr "Les vignettes des fils font défiler les hashtags tendance et les public
 
 #: src/components/Drawer.tsx
 #: src/components/TabBar.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
 #: src/lib/i18n/named.ts
 msgid "Feeds"
@@ -2776,6 +2866,10 @@ msgstr "Fils"
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds gather people, publications, podcasts and channels around one subject."
 msgstr "Les fils réunissent des personnes, des publications, des podcasts et des chaînes autour d’un sujet."
+
+#: src/features/packs/PackEditor.tsx
+msgid "Feeds show in Paper and on Bluesky. Mastodon has no place for them."
+msgstr "Les fils s’affichent dans Paper et sur Bluesky. Mastodon n’a pas de place pour eux."
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Feeds that posted lately, most liked first."
@@ -2860,6 +2954,7 @@ msgid "Find"
 msgstr "Trouver"
 
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Finding feeds…"
 msgstr "Recherche de fils…"
 
@@ -2871,6 +2966,7 @@ msgstr "Recherche d’autres publications…"
 msgid "Finding people for your interests…"
 msgstr "Recherche de personnes selon vos centres d’intérêt…"
 
+#: src/features/packs/PackEditor.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Finding people…"
 msgstr "Recherche de personnes…"
@@ -2883,6 +2979,10 @@ msgstr "Recherche de publications sur les deux réseaux"
 #: src/features/link/LinkPage.tsx
 msgid "Finding posts on both networks…"
 msgstr "Recherche de publications sur les deux réseaux…"
+
+#: src/features/packs/PackPosts.tsx
+msgid "Finding their posts…"
+msgstr "Recherche de leurs publications…"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Finishing touches"
@@ -3252,6 +3352,10 @@ msgstr "harbourreview.org · répond de 4 comptes"
 msgid "Has captions"
 msgstr "Avec sous-titres"
 
+#: src/features/packs/PackEditor.tsx
+msgid "has no account there"
+msgstr "n’a pas de compte à cet endroit"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Hashtag insights"
 msgstr "Infos sur les hashtags"
@@ -3525,6 +3629,10 @@ msgstr "Il accepte aussi « Plus de ce genre » et « Moins de ce genre » des l
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "Elle est retirée partout, et votre propre copie est supprimée définitivement."
 
+#: src/features/packs/PackEditor.tsx
+msgid "It goes away here, on the fediverse and on Bluesky. This can’t be undone."
+msgstr "Il disparaît ici, sur le fédivers et sur Bluesky. C’est irréversible."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
 msgstr "Il garde votre compte et fixe les règles. Vous pouvez suivre n’importe qui sur n’importe quel serveur, et déménager plus tard."
@@ -3542,6 +3650,7 @@ msgid "Its operator"
 msgstr "Son gestionnaire"
 
 #: src/features/messages/BlueskyGroup.tsx
+#: src/features/packs/PacksWithMe.tsx
 #: src/features/search/AccountRow.tsx
 msgid "Join"
 msgstr "Rejoindre"
@@ -3572,12 +3681,14 @@ msgid "Keep an Activity tab"
 msgstr "Garder un onglet Activité"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Keep editing"
 msgstr "Continuer la modification"
 
 #: src/components/PostMenu.tsx
 #: src/features/feed/StoryViewer.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Keep it"
 msgstr "La garder"
 
@@ -3687,6 +3798,7 @@ msgstr "Étiquettes qu’il applique"
 #: src/features/more/LanguageRow.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Language"
 msgstr "Langue"
 
@@ -3733,6 +3845,11 @@ msgstr "Dernière : {0}"
 msgid "Latin America"
 msgstr "Amérique latine"
 
+#: src/features/packs/PackEditor.tsx
+#: src/features/packs/PacksPage.tsx
+msgid "Leave"
+msgstr "Quitter"
+
 #: src/features/search/AccountRow.tsx
 msgid "Leave {name}"
 msgstr "Quitter {name}"
@@ -3741,13 +3858,22 @@ msgstr "Quitter {name}"
 msgid "Leave group"
 msgstr "Quitter le groupe"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Leave pack"
+msgstr "Quitter le kit"
+
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Leave without saving?"
 msgstr "Quitter sans enregistrer ?"
 
 #: src/features/more/MorePages.tsx
 msgid "Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere."
 msgstr "Quitter Clips, ou une vidéo que vous écoutez, la place dans le lecteur flottant au lieu de l’arrêter. Déplacez-le où vous voulez."
+
+#: src/features/packs/PackEditor.tsx
+msgid "left this pack or said no to it"
+msgstr "a quitté ce kit ou a refusé d’y être"
 
 #: src/lib/i18n/interests.ts
 msgid "Leisure & Travel"
@@ -3826,6 +3952,7 @@ msgid "Link"
 msgstr "Lien"
 
 #: src/components/PostMenu.tsx
+#: src/features/packs/PacksPage.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/lib/share.ts
 msgid "Link copied"
@@ -4051,6 +4178,7 @@ msgstr "Chargement de vos kits…"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/more/AlertsSettings.tsx
+#: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
 #: src/features/stories/PastStoriesPage.tsx
@@ -4149,6 +4277,10 @@ msgstr "Créer un code d’invitation"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Make captions"
 msgstr "Créer des sous-titres"
+
+#: src/features/profile/PersonPage.tsx
+msgid "Make one"
+msgstr "En créer un"
 
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Make them again"
@@ -4469,6 +4601,7 @@ msgstr "Mes fils"
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/onboarding/OnboardingPage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Name"
 msgstr "Nom"
@@ -4551,6 +4684,10 @@ msgstr "Nouvelle liste"
 msgid "New message"
 msgstr "Nouveau message"
 
+#: src/features/packs/PacksPage.tsx
+msgid "New pack"
+msgstr "Nouveau kit"
+
 #: src/components/ComposeFab.tsx
 #: src/components/TabBar.tsx
 msgid "New post"
@@ -4567,6 +4704,10 @@ msgstr "Nouvelles publications"
 #: src/features/profile/PersonPage.tsx
 msgid "New posts from {first} appear in your Stories. Only you can see that you set alerts."
 msgstr "Les nouvelles publications de {first} apparaissent dans vos Stories. Vous seul pouvez voir que vous avez activé les alertes."
+
+#: src/features/packs/PackEditor.tsx
+msgid "New starter pack"
+msgstr "Nouveau kit de démarrage"
 
 #: src/features/feed/StoryRings.tsx
 msgid "New story"
@@ -4614,6 +4755,10 @@ msgstr "Pas encore de conversations. Commencez-en une avec le crayon ci-dessus."
 #: src/features/composer/GifPanel.tsx
 msgid "no description"
 msgstr "sans description"
+
+#: src/features/packs/PackEditor.tsx
+msgid "No feed by that name was found."
+msgstr "Aucun fil de ce nom n’a été trouvé."
 
 #: src/features/search/Results.tsx
 msgid "No feeds found."
@@ -4768,6 +4913,10 @@ msgstr "Aucune publication ne correspond à « {query} »."
 msgid "No publications yet. Paste a blog’s Fediverse handle, like @journal@coastwriters.blog."
 msgstr "Pas encore de publications. Collez l’identifiant d’un blog du fédivers, comme @journal@coastwriters.blog."
 
+#: src/features/packs/PackPosts.tsx
+msgid "No recent posts from these people have reached Paper."
+msgstr "Aucune publication récente de ces personnes n’est arrivée dans Paper."
+
 #: src/components/TagPosts.tsx
 msgid "No recent public posts about this were found."
 msgstr "Aucune publication publique récente à ce sujet."
@@ -4824,6 +4973,10 @@ msgstr "Pas encore de suggestions pour ces centres d’intérêt. Vous pouvez tr
 msgid "No suggestions right now."
 msgstr "Aucune suggestion pour l’instant."
 
+#: src/features/packs/PacksWithMe.tsx
+msgid "No thanks"
+msgstr "Non merci"
+
 #. placeholder {0}: tab.label
 #: src/features/clips/LiveClips.tsx
 msgid "No videos in the latest posts of {0}."
@@ -4836,6 +4989,10 @@ msgstr "Aucun moyen de revenir n’a été enregistré"
 #: src/lib/i18n/named.ts
 msgid "Nobody"
 msgstr "Personne"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Nobody by that name was found."
+msgstr "Personne de ce nom n’a été trouvé."
 
 #: src/features/more/MorePages.tsx
 msgid "Nobody else can reply"
@@ -4893,6 +5050,7 @@ msgid "Not now"
 msgstr "Pas maintenant"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Not set"
 msgstr "Non précisée"
 
@@ -5029,6 +5187,10 @@ msgstr "Propose d’enregistrer un brouillon quand vous quittez l’éditeur"
 msgid "On"
 msgstr "Activé"
 
+#: src/features/packs/PacksWithMe.tsx
+msgid "On Bluesky anyone can add you without asking. You can leave a pack there after you open it."
+msgstr "Sur Bluesky, tout le monde peut vous ajouter sans demander. Vous pouvez quitter un kit de là-bas après l’avoir ouvert."
+
 #: src/lib/blockReach.ts
 msgid "On Bluesky, anyone can see the block."
 msgstr "Sur Bluesky, tout le monde peut voir le blocage."
@@ -5061,6 +5223,10 @@ msgstr "Un bon fil par sujet. Ils changent chaque jour."
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "One moment."
 msgstr "Un instant."
+
+#: src/features/packs/PacksPage.tsx
+msgid "One moment…"
+msgstr "Un instant…"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Only approved followers see {first}’s posts"
@@ -5274,6 +5440,10 @@ msgstr "Ouvrir la publication à laquelle celle-ci répond"
 msgid "Open the quoted post by {0}"
 msgstr "Ouvrir la publication citée de {0}"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Open this pack"
+msgstr "Ouvrir ce kit"
+
 #: src/features/messages/MessagesPage.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Open your Pod's Settings, go to Apps, and turn on Chat for Memory. Memory only passes encrypted messages along and never sees what they say."
@@ -5340,6 +5510,10 @@ msgstr "Bannière du kit"
 #: src/features/packs/PacksPage.tsx
 msgid "Pack picture"
 msgstr "Image du kit"
+
+#: src/features/packs/PacksWithMe.tsx
+msgid "Packs you’re in"
+msgstr "Kits dont vous faites partie"
 
 #: src/features/more/MorePages.tsx
 msgid "Paper · built on ATProto"
@@ -5458,6 +5632,7 @@ msgid "PC Gaming"
 msgstr "Jeux sur PC"
 
 #: src/features/onboarding/OnboardingPage.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
 #: src/features/search/TrendPage.tsx
@@ -5481,6 +5656,10 @@ msgstr "On peut activer une cloche pour vos publications et réponses. Si vous d
 #: src/features/messages/MessagesPage.tsx
 msgid "People on Bluesky only and people on the fediverse can't share one chat: Bluesky chats aren't encrypted. Start a separate chat for each."
 msgstr "Les personnes seulement sur Bluesky et celles du fédivers ne peuvent pas partager un chat : les chats Bluesky ne sont pas chiffrés. Commencez un chat distinct pour chacun."
+
+#: src/features/packs/PackEditor.tsx
+msgid "People on the fediverse can be asked first. On Bluesky, only people with a Bluesky account show in the pack; on the fediverse, only people with a fediverse account."
+msgstr "Les personnes du fédivers peuvent d’abord être consultées. Sur Bluesky, le kit ne montre que celles qui ont un compte Bluesky ; sur le fédivers, que celles qui ont un compte du fédivers."
 
 #: src/features/more/PodModerationLists.tsx
 msgid "People on the list can’t see or reply to your posts in Paper."
@@ -5582,6 +5761,7 @@ msgstr "Image"
 msgid "Pictures can be up to {0} MB"
 msgstr "Les images peuvent peser jusqu’à {0} Mo"
 
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Pictures can be up to 10 MB."
 msgstr "Les images peuvent peser jusqu’à 10 Mo."
@@ -5767,6 +5947,10 @@ msgstr "Populaire ici"
 msgid "Popular in this feed"
 msgstr "Populaire dans ce fil"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Popular on Loops"
+msgstr "Populaire sur Loops"
+
 #: src/features/search/LiveExplore.tsx
 msgid "Popular posts."
 msgstr "Publications populaires."
@@ -5876,10 +6060,6 @@ msgstr "publications"
 #: src/lib/i18n/named.ts
 msgid "Posts"
 msgstr "Publications"
-
-#: src/features/packs/PacksPage.tsx
-msgid "Posts are coming"
-msgstr "Les publications arrivent"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Posts can be up to {characterLimit} characters"
@@ -6000,6 +6180,7 @@ msgid "Prototype only. Replays both games from where they were when you opened P
 msgstr "Prototype uniquement. Rejoue les deux matchs depuis leur état à l’ouverture de Paper."
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Public"
 msgstr "Public"
 
@@ -6110,10 +6291,6 @@ msgstr "Lecture de vos sites…"
 msgid "Ready"
 msgstr "Prêt"
 
-#: src/features/packs/PacksPage.tsx
-msgid "Recent posts from this pack's people will show here once Memory can read them."
-msgstr "Les publications récentes des personnes de ce kit s’afficheront ici quand Memory pourra les lire."
-
 #: src/features/clips/ClipsPage.tsx
 msgid "Record a clip"
 msgstr "Enregistrer un clip"
@@ -6170,8 +6347,11 @@ msgstr "Mise en évidence des relations"
 msgid "Remove"
 msgstr "Retirer"
 
+#. placeholder {0}: feedNames.get(uri) ?? feedLabel(uri)
 #. placeholder {0}: item.name
+#. placeholder {0}: person.name
 #: src/features/composer/ComposePage.tsx
+#: src/features/packs/PackEditor.tsx
 msgid "Remove {0}"
 msgstr "Retirer {0}"
 
@@ -6195,6 +6375,10 @@ msgstr "Retirer {term} des formulations proches"
 msgid "Remove #{tag}"
 msgstr "Retirer #{tag}"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Remove banner"
+msgstr "Retirer la bannière"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Remove from saved"
 msgstr "Retirer des enregistrés"
@@ -6212,6 +6396,10 @@ msgstr "Retirer l’aperçu du lien"
 #: src/features/composer/ComposePage.tsx
 msgid "Remove option {0}"
 msgstr "Retirer l’option {0}"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Remove picture"
+msgstr "Retirer l’image"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Remove poll"
@@ -6434,6 +6622,7 @@ msgstr "La même actualité sur {0}"
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/TranslationSettings.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Save"
 msgstr "Enregistrer"
@@ -6492,6 +6681,7 @@ msgstr "Enregistrer des fils nécessite la partie Bluesky de votre compte, qui n
 
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/PodModerationLists.tsx
+#: src/features/packs/PackEditor.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Saving…"
 msgstr "Enregistrement…"
@@ -6535,8 +6725,8 @@ msgid "Search messages"
 msgstr "Rechercher des messages"
 
 #: src/features/packs/PacksPage.tsx
-msgid "Search packs by topic or person"
-msgstr "Rechercher des kits par sujet ou personne"
+msgid "Search packs, or paste a link to one"
+msgstr "Cherchez des kits ou collez un lien"
 
 #: src/features/more/MorePages.tsx
 msgid "Search Paper’s picks"
@@ -6617,6 +6807,7 @@ msgstr "Envoi du fichier à votre Pod…"
 msgid "Sending your code…"
 msgstr "Envoi de votre code…"
 
+#: src/features/packs/PackEditor.tsx
 #: src/lib/warningCover.ts
 msgid "Sensitive"
 msgstr "Sensible"
@@ -6671,6 +6862,10 @@ msgstr "Partagez-le avec les personnes que vous voulez dans le groupe. Dans Pape
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Share keyword filters with other apps"
 msgstr "Partager les filtres de mots avec d’autres applications"
+
+#: src/features/packs/PacksPage.tsx
+msgid "Share pack"
+msgstr "Partager le kit"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Share profile"
@@ -6773,6 +6968,7 @@ msgstr "Afficher le lien"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Show more"
 msgstr "Afficher plus"
@@ -6984,6 +7180,7 @@ msgstr "Une personne choisie n’accepte que les invitations de groupe des perso
 #: src/features/feed/HomePage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feed/useLiveFeed.ts
+#: src/features/packs/PackEditor.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Something went wrong."
 msgstr "Une erreur est survenue."
@@ -7097,6 +7294,7 @@ msgid "Start recording"
 msgstr "Démarrer l’enregistrement"
 
 #: src/features/packs/PacksPage.tsx
+#: src/features/packs/PacksWithMe.tsx
 msgid "Starter pack"
 msgstr "Kit de démarrage"
 
@@ -7124,6 +7322,10 @@ msgstr "Votre kit de démarrage"
 msgid "Starter pack contents"
 msgstr "Contenu du kit de démarrage"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Starter pack deleted"
+msgstr "Kit de démarrage supprimé"
+
 #: src/components/Drawer.tsx
 #: src/features/packs/PacksPage.tsx
 #: src/features/search/SearchPage.tsx
@@ -7141,6 +7343,10 @@ msgstr "Kits de démarrage."
 #: src/features/more/NotificationSettings.tsx
 msgid "Starts once follow requests reach Activity"
 msgstr "Commencera quand les demandes d’abonnement arriveront dans Activité"
+
+#: src/features/packs/PacksPage.tsx
+msgid "Stay"
+msgstr "Rester"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Stay in the loop"
@@ -7397,6 +7603,10 @@ msgstr "Cela n’a pas abouti. Réessayez."
 msgid "That didn’t go through. Try again."
 msgstr "Cela n’a pas fonctionné. Réessayez."
 
+#: src/features/packs/PacksWithMe.tsx
+msgid "That didn’t save. Try again."
+msgstr "L’enregistrement a échoué. Réessayez."
+
 #: src/features/more/NotificationSettings.tsx
 msgid "That didn’t work. Try again in a moment."
 msgstr "Cela n’a pas fonctionné. Réessayez dans un instant."
@@ -7610,6 +7820,14 @@ msgstr "La note n’a pas pu être enregistrée sur cet appareil."
 msgid "The pack came back empty."
 msgstr "Le kit est revenu vide."
 
+#: src/features/packs/PackEditor.tsx
+msgid "The pack is saved, but not everyone could be added or taken out. Save again to finish."
+msgstr "Le kit est enregistré, mais tout le monde n’a pas pu être ajouté ou retiré. Enregistrez à nouveau pour terminer."
+
+#: src/features/packs/PackEditor.tsx
+msgid "The people in it often post things some don’t want to see."
+msgstr "Les personnes qui en font partie publient souvent des choses que certains ne veulent pas voir."
+
 #: src/components/PostMenu.tsx
 msgid "The pin couldn’t be changed. Try again."
 msgstr "Impossible de modifier l’épingle. Réessayez."
@@ -7713,6 +7931,10 @@ msgstr "Thème et police"
 #: src/features/more/MorePages.tsx
 msgid "Theme, accent, relationship highlight, typeface and display options"
 msgstr "Thème, couleur d’accent, mise en évidence des relations, police et options d’affichage"
+
+#: src/features/packs/PackEditor.tsx
+msgid "there is no room left"
+msgstr "il n’y a plus de place"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "There's no short PIN: whoever hosts your Pod could try every PIN until one fits, but can't guess a passkey or 24 random words."
@@ -8084,6 +8306,10 @@ msgstr "Haut"
 msgid "Top posts"
 msgstr "Meilleures publications"
 
+#: src/features/packs/PackEditor.tsx
+msgid "Topic, as a hashtag"
+msgstr "Sujet, sous forme de hashtag"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Topics didn’t load."
 msgstr "Les sujets n’ont pas été chargés."
@@ -8268,6 +8494,7 @@ msgstr "Vous avez débloqué {first}"
 
 #: src/features/activity/RequestsPage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/packs/PacksPage.tsx
 msgid "Undo"
 msgstr "Annuler"
 
@@ -8382,6 +8609,10 @@ msgstr "Utiliser"
 #: src/components/PostBody.tsx
 msgid "Use {0}"
 msgstr "Utiliser {0}"
+
+#: src/features/packs/PackEditor.tsx
+msgid "Use a JPEG, PNG or WebP picture."
+msgstr "Utilisez une image JPEG, PNG ou WebP."
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Use an AVIF, GIF, JPEG, PNG or WebP picture."
@@ -8793,6 +9024,10 @@ msgstr "Écrire une publication pour eux"
 msgid "Write something first."
 msgstr "Écrivez d’abord quelque chose."
 
+#: src/features/packs/PackEditor.tsx
+msgid "Write the topic as one hashtag: letters, digits and _ only."
+msgstr "Écrivez le sujet en un seul hashtag : lettres, chiffres et _ uniquement."
+
 #: src/features/composer/ComposePage.tsx
 msgid "Write your post"
 msgstr "Écrivez votre publication"
@@ -8877,6 +9112,10 @@ msgstr "Vous n’avez masqué personne."
 msgid "You haven’t subscribed to any publications yet. Start with the ones people you follow write."
 msgstr "Vous n’êtes encore abonné à aucune publication. Commencez par celles qu’écrivent les personnes que vous suivez."
 
+#: src/features/packs/PacksPage.tsx
+msgid "You left this pack."
+msgstr "Vous avez quitté ce kit."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."
 msgstr "Vous choisissez ensuite votre nom d’utilisateur et votre mot de passe sur la page d’inscription de votre Pod : Paper ne voit jamais votre mot de passe."
@@ -8909,6 +9148,10 @@ msgstr "Vous ne verrez pas vos publications respectives et ne pourrez pas vous s
 msgid "You: "
 msgstr "Vous : "
 
+#: src/features/packs/PacksPage.tsx
+msgid "You’ll be taken out, and whoever made it is told. They can’t add you again unless you agree."
+msgstr "Vous en serez retiré et la personne qui l’a créé sera prévenue. Elle ne pourra plus vous ajouter sans votre accord."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You’re @{handle}, the name you picked on your Pod’s page."
 msgstr "Vous êtes @{handle}, le nom choisi sur la page de votre Pod."
@@ -8929,6 +9172,14 @@ msgstr "Tout est prêt"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You’re all set{0}."
 msgstr "Tout est prêt{0}."
+
+#: src/features/packs/PacksWithMe.tsx
+msgid "You’re asked to join"
+msgstr "On vous invite à en faire partie"
+
+#: src/features/packs/PacksPage.tsx
+msgid "You’re in this pack."
+msgstr "Vous faites partie de ce kit."
 
 #: src/features/feed/HomePage.tsx
 msgid "You're not signed in, so these are sample posts."
@@ -8967,6 +9218,10 @@ msgstr "Votre compte est prêt. Vos publications atteignent l’ATmosphere et le
 #: src/features/profile/ProfilePage.tsx
 msgid "Your activity"
 msgstr "Votre activité"
+
+#: src/features/packs/PacksWithMe.tsx
+msgid "Your answer didn’t go through. Try again."
+msgstr "Votre réponse n’est pas passée. Réessayez."
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your built-in labeler"
