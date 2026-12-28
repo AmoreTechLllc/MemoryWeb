@@ -10,6 +10,7 @@ import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import PostText from "../../components/PostText";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
 import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
@@ -41,6 +42,7 @@ import { actorCount, actorImageAlt, actorImageUrl, actorText, currentProfileHand
 import { memberCount, peopleCount, postCount } from "../../lib/i18n/counts";
 import { formatLocale, number } from "../../lib/i18n/format";
 import { named } from "../../lib/i18n/named";
+import ProfilePicture from "../stories/ProfilePicture";
 
 type ProfilePicture = "icon" | "image";
 const PICTURE_TYPES = "image/avif,image/gif,image/jpeg,image/png,image/webp";
@@ -307,7 +309,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       <section className="relative px-5">
         <div className="-mt-[42px] flex items-end justify-between">
           <span className="relative block">
-            <Avatar name={displayName} src={profileAvatar} size={88} />
+            <ProfilePicture who={liveAccount ? { uri: session?.user.webId ?? null, did: session?.user.atprotoDid ?? null } : null} own name={displayName} handle={profileHandle} src={profileAvatar} />
             {showProfileAlt && profileAvatar && <ProfileAlt of="avatar" alt={liveAccount ? actorImageAlt(apiProfile?.icon) : t`Profile portrait illustration.`} />}
           </span>
           <button type="button" aria-label={t`Profile menu`} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="mb-1 grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink"><Icon name="dots-three" size={18} /></button>
@@ -341,7 +343,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           </button>)}
         </div>
 
-        {bio && <p className="mt-3 font-serif text-[16.5px] leading-[1.52] text-ink/90">{bio}</p>}
+        {bio && <p className="mt-3 font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText text={bio}/></p>}
         {profileError && <p role="status" className="mt-3 text-[12px] text-ink2"><Trans>Profile details couldn’t be loaded. Showing the signed-in account name.</Trans></p>}
         {profileLoading && !apiProfile && <p className="mt-3 text-[12px] text-ink2"><Trans>Loading account profile…</Trans></p>}
         <ProfileLinks accountId={session?.user.webId ?? null} links={ownDetails?.links ?? []} facts={ownDetails?.facts ?? []} joinedAt={liveAccount ? actorText(apiProfile?.published) || null : "2023-04-15T12:00:00Z"} />

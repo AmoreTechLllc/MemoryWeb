@@ -7,18 +7,19 @@ const SWIPE_PX = 40;
 /**
  * How a full-screen story moves: it fills a bar and goes on when it is full, a tap goes back (left) or on (right),
  * a swipe does the same, holding it pauses, and the arrow and Escape keys do the same. `frame` names what is on screen.
+ * `waiting`: the bar stands still, while a picture loads or something is asked first.
  */
-export function useStoryControls({ frame, frameMs, onNext, onPrev, onClose }: { frame: string; frameMs: number; onNext: () => void; onPrev: () => void; onClose: () => void }) {
+export function useStoryControls({ frame, frameMs, waiting = false, onNext, onPrev, onClose }: { frame: string; frameMs: number; waiting?: boolean; onNext: () => void; onPrev: () => void; onClose: () => void }) {
   const [filled, setFilled] = useState({ frame, progress: 0 });
   const [paused, setPaused] = useState(false);
   const down = useRef({ at: 0, x: 0 });
   const progress = filled.frame === frame ? filled.progress : 0;
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || waiting) return;
     const id = setInterval(() => setFilled((now) => ({ frame, progress: (now.frame === frame ? now.progress : 0) + TICK_MS / frameMs })), TICK_MS);
     return () => clearInterval(id);
-  }, [paused, frame, frameMs]);
+  }, [paused, waiting, frame, frameMs]);
 
   useEffect(() => {
     if (progress < 1) return;
@@ -44,6 +45,7 @@ export function useStoryControls({ frame, frameMs, onNext, onPrev, onClose }: { 
 
   return {
     progress,
+    paused,
     /** For the element behind everything that can be tapped. */
     touch: {
       onPointerDown: (event: PointerEvent<HTMLElement>) => {

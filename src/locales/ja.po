@@ -522,6 +522,10 @@ msgstr "{name}さんのアラート"
 msgid "{name} details"
 msgstr "{name}の詳細"
 
+#: src/features/stories/ProfilePicture.tsx
+msgid "{name}'s story"
+msgstr "{name}さんのストーリー"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "{newReplies} new"
 msgstr "新着{newReplies}件"
@@ -529,6 +533,10 @@ msgstr "新着{newReplies}件"
 #: src/features/activity/ActivityPage.tsx
 msgid "{others, plural, one {and # other} other {and # others}}"
 msgstr "{others, plural, other {ほか#人}}"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "{others, plural, one {Reposted by {by} and # other} other {Reposted by {by} and # others}}"
+msgstr "{others, plural, other {{by}さんと他#人がリポスト}}"
 
 #: src/features/activity/ActivityPage.tsx
 msgid "{pendingRequests, plural, one {# person wants to follow you} other {# people want to follow you}}"
@@ -701,10 +709,6 @@ msgid "A reply to a Bluesky post is always public"
 msgstr "Blueskyの投稿への返信は常に公開されます"
 
 #: src/features/more/MorePages.tsx
-msgid "A row of the five people you read most, with a ring when they post"
-msgstr "よく読む5人を並べて表示し、投稿があるとリングが付きます"
-
-#: src/features/more/MorePages.tsx
 msgid "A short, hand-kept list of channels that suit the people on Paper. Nobody pays to be here."
 msgstr "Paperの利用者に合うチャンネルを手作業で選んだ短いリストです。掲載料は受け取っていません。"
 
@@ -715,6 +719,14 @@ msgstr "Paperの利用者に合うフィードを手作業で選んだ短いリ�
 #: src/features/more/MorePages.tsx
 msgid "A small pulse line under your name in the timeline"
 msgstr "タイムラインの名前の下に表示される小さなパルスライン"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "A story is a photo or a video"
+msgstr "ストーリーにできるのは写真か動画です"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "A story’s video can be up to {VIDEO_SECONDS} seconds"
+msgstr "ストーリーの動画は{VIDEO_SECONDS}秒までです"
 
 #: src/features/more/MorePages.tsx
 msgid "A written synopsis of the argument above long threads"
@@ -794,6 +806,7 @@ msgstr "通知。"
 msgid "ActivityPub posts, newest first"
 msgstr "ActivityPubの投稿、新しい順"
 
+#: src/features/feed/StoryRings.tsx
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
@@ -842,6 +855,10 @@ msgstr "ラベラーを追加"
 #: src/features/more/TranslationSettings.tsx
 msgid "Add a language"
 msgstr "言語を追加"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Add a photo, a video or some words first"
+msgstr "先に写真、動画、または言葉を追加してください"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Add a private note about this account"
@@ -987,6 +1004,10 @@ msgstr "成人向けラベルもほかと同じく、オフ、警告、非表示
 msgid "Africa"
 msgstr "アフリカ"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "After that, only you can see it, in your past stories. You aren’t told who watched."
+msgstr "その後は、過去のストーリーで自分だけが見られます。誰が見たかは知らされません。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Agree and create account"
 msgstr "同意してアカウントを作成"
@@ -1054,6 +1075,10 @@ msgstr "Paperからの通知を許可しますか？"
 #: src/components/AltText.tsx
 msgid "Alt {0}"
 msgstr "ALT {0}"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Alt text"
+msgstr "代替テキスト"
 
 #. placeholder {0}: item.name
 #: src/features/composer/ComposePage.tsx
@@ -1266,6 +1291,7 @@ msgstr "動画を自動再生"
 #: src/features/packs/PacksPage.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/search/SearchPage.tsx
+#: src/features/stories/NewStoryPage.tsx
 #: src/features/tags/TagPage.tsx
 msgid "Back"
 msgstr "戻る"
@@ -1489,6 +1515,10 @@ msgstr "本・文学"
 msgid "Border"
 msgstr "枠線"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Bottom"
+msgstr "下"
+
 #: src/features/feeds/FeedPage.tsx
 msgid "Bringing in this feed’s posts…"
 msgstr "このフィードの投稿を取得中…"
@@ -1552,6 +1582,10 @@ msgstr "Paper独自の方法でフィードを作る人やアプリによるも�
 msgid "By someone you follow"
 msgstr "フォロー中の人の投稿"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Camera"
+msgstr "カメラ"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "camera preview"
 msgstr "カメラのプレビュー"
@@ -1597,6 +1631,7 @@ msgstr "キャンセル"
 msgid "Cancel follow request to"
 msgstr "フォローリクエストを取り消す:"
 
+#: src/components/MiniCaptions.tsx
 #: src/components/VideoPlayer.tsx
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Captions"
@@ -1834,6 +1869,7 @@ msgstr "クリップ"
 msgid "Clips feed"
 msgstr "クリップのフィード"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
 #: src/features/profile/PersonPage.tsx
@@ -1887,6 +1923,10 @@ msgid "Close video"
 msgstr "動画を閉じる"
 
 #: src/features/more/MorePages.tsx
+msgid "Closest"
+msgstr "親しい人"
+
+#: src/features/more/MorePages.tsx
 msgid "closest to Fakt Pro"
 msgstr "Fakt Proに近い書体"
 
@@ -1905,6 +1945,15 @@ msgstr "折りたたむ"
 #: src/lib/i18n/named.ts
 msgid "Collection"
 msgstr "コレクション"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Color"
+msgstr "色"
+
+#. placeholder {0}: index + 1
+#: src/features/stories/NewStoryPage.tsx
+msgid "Color {0}"
+msgstr "色{0}"
 
 #: src/features/feed/HomePage.tsx
 msgid "Coming soon"
@@ -2039,11 +2088,19 @@ msgstr "{first}さんをブロックできませんでした。もう一度お�
 msgid "Couldn’t change alerts. Try again."
 msgstr "アラートを変更できませんでした。もう一度お試しください。"
 
+#: src/features/feed/StoryViewer.tsx
+msgid "Couldn’t delete the story. Try again."
+msgstr "ストーリーを削除できませんでした。もう一度お試しください。"
+
 #: src/features/activity/ActivityPage.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfileLook.tsx
 msgid "Couldn’t follow. Try again."
 msgstr "フォローできませんでした。もう一度お試しください。"
+
+#: src/features/stories/PastStoriesPage.tsx
+msgid "Couldn’t load your stories. Try again"
+msgstr "ストーリーを読み込めませんでした。もう一度試す"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Couldn’t mute {first}. Try again."
@@ -2173,9 +2230,17 @@ msgstr "リストを削除"
 msgid "Delete post"
 msgstr "投稿を削除"
 
+#: src/features/feed/StoryViewer.tsx
+msgid "Delete story"
+msgstr "ストーリーを削除"
+
 #: src/components/PostMenu.tsx
 msgid "Delete this post everywhere? This can’t be undone."
 msgstr "この投稿をすべての場所から削除しますか？この操作は取り消せません。"
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Delete this story?"
+msgstr "このストーリーを削除しますか？"
 
 #: src/components/PostMenu.tsx
 msgid "Deleting…"
@@ -2203,6 +2268,10 @@ msgstr "この画像の説明…"
 #: src/features/composer/PostedMedia.tsx
 msgid "Describe this video…"
 msgstr "この動画の説明…"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Describe what it shows first, for people who can’t see it"
+msgstr "見えない人のために、先に内容を説明してください"
 
 #: src/features/more/PodModerationLists.tsx
 msgid "Description"
@@ -2250,6 +2319,14 @@ msgstr "変更を破棄"
 #: src/features/composer/ComposePage.tsx
 msgid "Discard post"
 msgstr "投稿を破棄"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Discard story"
+msgstr "ストーリーを破棄"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Discard this story?"
+msgstr "このストーリーを破棄しますか？"
 
 #: src/features/more/MorePages.tsx
 msgid "Disconnect"
@@ -2454,6 +2531,10 @@ msgstr "ヨーロッパ"
 msgid "Every post, as it lands"
 msgstr "すべての投稿を届いた順に"
 
+#: src/features/more/MorePages.tsx
+msgid "Everyone you follow who has a story up, and new posts from people whose bell is on."
+msgstr "ストーリーを公開中のフォロー中の人全員と、ベルをオンにした人の新しい投稿。"
+
 #: src/lib/api/feed.ts
 msgid "Everything"
 msgstr "すべて"
@@ -2606,6 +2687,10 @@ msgstr "ファイル"
 #: src/features/composer/ComposePage.tsx
 msgid "Files stay, alt text can change"
 msgstr "ファイルはそのまま、代替テキストは変更できます"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Fill the screen"
+msgstr "画面いっぱいに表示"
 
 #: src/features/more/MorePages.tsx
 #: src/lib/i18n/named.ts
@@ -2891,6 +2976,10 @@ msgstr "原文"
 msgid "From {0} · {1}"
 msgstr "{0}より · {1}"
 
+#: src/components/LinkEmbed.tsx
+msgid "From {site}"
+msgstr "{site}より"
+
 #: src/features/composer/GifPanel.tsx
 msgid "From device"
 msgstr "デバイスから"
@@ -2991,6 +3080,7 @@ msgid "Grain & Fixer · 9 min read"
 msgstr "Grain & Fixer · 9分で読めます"
 
 #: src/lib/api/contentLabels.ts
+#: src/lib/api/stories.ts
 msgid "Graphic media"
 msgstr "刺激の強いメディア"
 
@@ -3032,9 +3122,17 @@ msgstr "港のスパム"
 msgid "harbourreview.org · vouches for 4 accounts"
 msgstr "harbourreview.org · 4件のアカウントを保証"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Has captions"
+msgstr "字幕あり"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Hashtag insights"
 msgstr "ハッシュタグの分析"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Hashtags and links in it can be tapped"
+msgstr "ハッシュタグとリンクはタップできます"
 
 #: src/features/more/MorePages.tsx
 msgid "Headlines stay Newsreader. This sets the chrome and post text."
@@ -3181,6 +3279,10 @@ msgstr "どんなふうに知ってもらいたいですか？"
 msgid "How you’ll appear"
 msgstr "表示イメージ"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "How your story looks"
+msgstr "ストーリーの見え方"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "I already have an account"
 msgstr "アカウントを持っています"
@@ -3262,6 +3364,18 @@ msgstr "画面の書体"
 msgid "Invite code"
 msgstr "招待コード"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "It also goes to Spark and Flashes, and to followers on Pixelfed servers with Stories on."
+msgstr "SparkとFlashes、そしてストーリーがオンのPixelfedサーバーのフォロワーにも届きます。"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "It also goes to Spark, and to followers on Pixelfed servers with Stories on."
+msgstr "Sparkと、ストーリーがオンのPixelfedサーバーのフォロワーにも届きます。"
+
+#: src/features/feed/StoryViewer.tsx
+msgid "It comes down everywhere, and your own copy is deleted for good."
+msgstr "すべての場所から削除され、自分用のコピーも完全に削除されます。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
 msgstr "アカウントを保管し、ルールを決めるサーバーです。どのサーバーの人でもフォローでき、後から引っ越すこともできます。"
@@ -3296,10 +3410,12 @@ msgid "Keep an Activity tab"
 msgstr "「アクティビティ」タブを表示する"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/stories/NewStoryPage.tsx
 msgid "Keep editing"
 msgstr "編集を続ける"
 
 #: src/components/PostMenu.tsx
+#: src/features/feed/StoryViewer.tsx
 msgid "Keep it"
 msgstr "残す"
 
@@ -3583,6 +3699,10 @@ msgstr "リストのリンク"
 msgid "List name"
 msgstr "リスト名"
 
+#: src/lib/api/linkPreview.ts
+msgid "Listen on {site}"
+msgstr "{site}で聴く"
+
 #: src/features/more/MorePages.tsx
 msgid "Listening to"
 msgstr "再生中"
@@ -3652,6 +3772,7 @@ msgid "LivePulse sources"
 msgstr "LivePulseのソース"
 
 #: src/features/feed/HomePage.tsx
+#: src/features/stories/PastStoriesPage.tsx
 msgid "Load more"
 msgstr "さらに読み込む"
 
@@ -3662,6 +3783,10 @@ msgstr "以前の返信を読み込む"
 #: src/components/MiniPlayer.tsx
 msgid "Loading"
 msgstr "読み込み中"
+
+#: src/components/LinkEmbed.tsx
+msgid "Loading {site}…"
+msgstr "{site}を読み込み中…"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Loading account profile…"
@@ -3750,6 +3875,7 @@ msgstr "パックを読み込み中…"
 #: src/features/more/AlertsSettings.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
+#: src/features/stories/PastStoriesPage.tsx
 msgid "Loading…"
 msgstr "読み込み中…"
 
@@ -3891,6 +4017,10 @@ msgstr "印の付いた写真や動画は、タップするまでぼかして表
 msgid "Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open."
 msgstr "Mastodonなどのサーバーからは先にリクエストが届き、名前の横に鍵マークが付きます。Blueskyには承認機能がないため、誰でもフォローできます。"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Mastodon and the Bluesky app don’t show stories."
+msgstr "MastodonとBlueskyアプリはストーリーを表示しません。"
+
 #: src/features/more/MorePages.tsx
 msgid "Mastodon purple"
 msgstr "Mastodonパープル"
@@ -3993,6 +4123,10 @@ msgstr "ここでのメッセージはエンドツーエンドで暗号化され
 #: src/features/composer/ComposePage.tsx
 msgid "Microphone access was blocked. On a phone, live recording may require HTTPS."
 msgstr "マイクへのアクセスがブロックされました。スマートフォンでの録音にはHTTPSが必要な場合があります。"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Middle"
+msgstr "中央"
 
 #: src/features/more/MorePages.tsx
 msgid "Mine"
@@ -4234,6 +4368,14 @@ msgstr "新しい投稿"
 #: src/features/profile/PersonPage.tsx
 msgid "New posts from {first} appear in your Stories. Only you can see that you set alerts."
 msgstr "{first}さんの新しい投稿がストーリーに表示されます。アラートを設定したことは自分にしか見えません。"
+
+#: src/features/feed/StoryRings.tsx
+msgid "New story"
+msgstr "新しいストーリー"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "new story."
+msgstr "新しいストーリー"
 
 #: src/features/feeds/FeedPage.tsx
 msgid "Newer posts didn’t load."
@@ -4507,6 +4649,10 @@ msgstr "自分についてのアラートがオフの間は誰も使えません
 msgid "Non-sexual nudity"
 msgstr "性的でないヌード"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "None"
+msgstr "なし"
+
 #: src/features/more/MorePages.tsx
 msgid "Normal"
 msgstr "標準"
@@ -4635,6 +4781,10 @@ msgstr "今"
 msgid "Now"
 msgstr "今"
 
+#: src/lib/api/stories.ts
+msgid "Nudity"
+msgstr "ヌード"
+
 #: src/lib/i18n/named.ts
 msgid "Oceania"
 msgstr "オセアニア"
@@ -4735,6 +4885,10 @@ msgstr "このリストを編集できるのは自分だけです。適用して
 msgid "Only you can see the posts you save."
 msgstr "ブックマークした投稿は自分にしか見えません。"
 
+#: src/features/stories/PastStoriesPage.tsx
+msgid "Only you can see these. Deleting one deletes it for good."
+msgstr "自分だけが見られます。削除すると元に戻せません。"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you can see this note."
 msgstr "このメモは自分にしか見えません。"
@@ -4771,6 +4925,7 @@ msgstr "ライブイベント「{0}」を開く"
 #: src/components/LinkAuthors.tsx
 #: src/components/PostCard.tsx
 #: src/features/activity/RequestsPage.tsx
+#: src/features/feed/HeroCarousel.tsx
 #: src/features/feed/ThreadPage.tsx
 msgid "Open {0}'s profile"
 msgstr "{0}さんのプロフィールを開く"
@@ -5025,6 +5180,12 @@ msgstr "子育て"
 msgid "Part of the search didn’t answer in time."
 msgstr "検索の一部が時間内に応答しませんでした。"
 
+#: src/features/more/MorePages.tsx
+#: src/features/stories/NewStoryPage.tsx
+#: src/features/stories/PastStoriesPage.tsx
+msgid "Past stories"
+msgstr "過去のストーリー"
+
 #: src/components/MiniPlayer.tsx
 msgid "Pause"
 msgstr "一時停止"
@@ -5115,6 +5276,10 @@ msgstr "興味に合わせたおすすめの人です。フォローは後から
 msgid "People who follow you can switch on a bell for your posts and replies, on the fediverse and Bluesky. Off hides the bell on your profile."
 msgstr "フォロワーは、FediverseとBlueskyであなたの投稿と返信のベルをオンにできます。オフにすると、プロフィールのベルが隠れます。"
 
+#: src/features/more/MorePages.tsx
+msgid "People whose bell is on, and those you interact with most. They aren’t told."
+msgstr "ベルをオンにした人と、よくやり取りする人。相手には知らされません。"
+
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
 #: src/lib/i18n/named.ts
@@ -5148,6 +5313,10 @@ msgstr "写真とヘッダーは任意です。公開プロフィールに表示
 #: src/features/profile/ProfilePage.tsx
 msgid "Photo description"
 msgstr "写真の説明"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Photo or video"
+msgstr "写真または動画"
 
 #: src/features/more/MorePages.tsx
 msgid "photog.social · not trusted"
@@ -5220,6 +5389,7 @@ msgstr "ピン留めした投稿"
 msgid "Pinned to your profile"
 msgstr "プロフィールにピン留めしました"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/MiniPlayer.tsx
 msgid "Play"
 msgstr "再生"
@@ -5243,9 +5413,17 @@ msgstr "音声プレビューを再生"
 msgid "Play from {0}"
 msgstr "{0}から再生"
 
+#: src/components/LinkEmbed.tsx
+msgid "Play from {site}: {title}"
+msgstr "{site}から再生：{title}"
+
 #: src/components/VideoPlayer.tsx
 msgid "Play GIF"
 msgstr "GIFを再生"
+
+#: src/components/LinkEmbed.tsx
+msgid "Play here"
+msgstr "ここで再生"
 
 #: src/features/feed/HeroCarousel.tsx
 msgid "Play the episode"
@@ -5401,6 +5579,10 @@ msgstr "投稿を削除しました"
 msgid "Post media"
 msgstr "投稿のメディア"
 
+#: src/lib/api/linkPreview.ts
+msgid "Post on {site}"
+msgstr "{site}の投稿"
+
 #: src/components/PostMenu.tsx
 msgid "Post options"
 msgstr "投稿のオプション"
@@ -5412,6 +5594,10 @@ msgstr "返信を投稿"
 #: src/features/composer/ComposePage.tsx
 msgid "Post settings"
 msgstr "投稿の設定"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Post story"
+msgstr "ストーリーを投稿"
 
 #: src/features/more/MorePages.tsx
 msgid "Post style"
@@ -5433,11 +5619,16 @@ msgstr "返信先の投稿"
 msgid "Posted"
 msgstr "投稿しました"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Posted this video"
+msgstr "この動画を投稿"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Posted without alt text"
 msgstr "代替テキストなしで投稿しました"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/stories/NewStoryPage.tsx
 msgid "Posting"
 msgstr "投稿中"
 
@@ -5737,6 +5928,7 @@ msgstr "関係のハイライト"
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
+#: src/features/stories/NewStoryPage.tsx
 msgid "Remove"
 msgstr "削除"
 
@@ -5885,6 +6077,10 @@ msgstr "リポスト"
 #: src/components/ui/RepostButton.tsx
 msgid "Repost options"
 msgstr "リポストのオプション"
+
+#: src/features/feed/HeroCarousel.tsx
+msgid "Reposted by {by}"
+msgstr "{by}さんがリポスト"
 
 #: src/components/ui/RepostButton.tsx
 msgid "reposted by you"
@@ -6203,6 +6399,7 @@ msgid "Settings."
 msgstr "設定。"
 
 #: src/lib/api/contentLabels.ts
+#: src/lib/api/stories.ts
 msgid "Sexually suggestive"
 msgstr "性的な示唆を含む"
 
@@ -6239,10 +6436,15 @@ msgstr "プレイ中、視聴中、再生中のものを共有できます。進
 msgid "Share…"
 msgstr "共有…"
 
+#: src/features/feed/HeroCarousel.tsx
+msgid "Shared this video"
+msgstr "この動画を共有"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Shift"
 msgstr "Shift"
 
+#: src/components/LinkEmbed.tsx
 #: src/components/PostAbove.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
@@ -6256,6 +6458,10 @@ msgstr "警告を表示"
 msgid "Show all {total} people"
 msgstr "{total}人全員を表示"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Show all of it"
+msgstr "全体を表示"
+
 #: src/lib/warningCover.ts
 msgid "Show audio"
 msgstr "音声を表示"
@@ -6268,9 +6474,17 @@ msgstr "投稿の横に表示"
 msgid "Show files"
 msgstr "ファイルを表示"
 
+#: src/components/LinkEmbed.tsx
+msgid "Show from {site}: {title}"
+msgstr "{site}から表示：{title}"
+
 #: src/lib/warningCover.ts
 msgid "Show GIF"
 msgstr "GIFを表示"
+
+#: src/components/LinkEmbed.tsx
+msgid "Show here"
+msgstr "ここに表示"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Show how the post lands as you write it"
@@ -6334,6 +6548,10 @@ msgstr "投稿を表示。{chip}: {cw}"
 #: src/lib/moderationView.ts
 msgid "Show spoiler"
 msgstr "ネタバレを表示"
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Show story"
+msgstr "ストーリーを表示"
 
 #: src/lib/warningCover.ts
 msgid "Show video"
@@ -6687,9 +6905,17 @@ msgstr "停止"
 msgid "Stories"
 msgstr "ストーリー"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Stories are public for 24 hours. Yours is on your profile, and on Home for people close to you."
+msgstr "ストーリーは24時間公開されます。あなたのストーリーはプロフィールと、親しい人のホームに表示されます。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Stories people are reading today."
 msgstr "今日みんなが読んでいる話題です。"
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Story deleted"
+msgstr "ストーリーを削除しました"
 
 #: src/features/more/MorePages.tsx
 msgid "Story previews on Home"
@@ -7139,6 +7365,10 @@ msgstr "返信先の投稿は利用できません"
 msgid "The quoted post isn’t available"
 msgstr "引用元の投稿は表示できません"
 
+#: src/features/more/MorePages.tsx
+msgid "The row at the top of Home. Off, new posts from people whose bell is on come as notifications. A story can still be seen on its author’s profile."
+msgstr "ホームの一番上の列です。オフにすると、ベルをオンにした人の新しい投稿は通知で届きます。ストーリーは投稿者のプロフィールで引き続き見られます。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "The server that keeps your account, stores your posts and sets the rules you sign up to. Whichever you pick, you can follow and reply to people on any other server."
 msgstr "アカウントと投稿を保管し、利用規約を定めるサーバーです。どれを選んでも、ほかのサーバーの人をフォローしたり返信したりできます。"
@@ -7204,6 +7434,10 @@ msgstr "これらのファイルに含まれる可能性があるもの:"
 msgid "These photos may show"
 msgstr "これらの写真に含まれる可能性があるもの:"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "These words don’t fit. Shorten them a little"
+msgstr "言葉が収まりません。少し短くしてください"
+
 #: src/lib/api/blueskyChat.ts
 msgid "They don't take messages from you on Bluesky."
 msgstr "この人はBlueskyであなたからのメッセージを受け付けていません。"
@@ -7260,6 +7494,14 @@ msgstr "表示できませんでした。"
 #: src/features/more/TranslationSettings.tsx
 msgid "This device"
 msgstr "このデバイス"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "This device can’t read that photo. Try a JPEG or PNG"
+msgstr "この端末ではその写真を読み込めません。JPEGかPNGをお試しください"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "This device can’t read that video. Try another one"
+msgstr "この端末ではその動画を読み込めません。別の動画をお試しください"
 
 #: src/components/PostBody.tsx
 msgid "This device can’t translate this language."
@@ -7427,6 +7669,10 @@ msgstr "プロフィールを読み込めませんでした。しばらくして
 msgid "This sign-in wasn't started from this tab. Please sign in again."
 msgstr "このサインインはこのタブで開始されたものではありません。もう一度サインインしてください。"
 
+#: src/features/feed/StoryViewer.tsx
+msgid "This story can’t be shown right now."
+msgstr "このストーリーは今表示できません。"
+
 #: src/lib/miniPlayer.ts
 msgid "This video can’t be played here."
 msgstr "この動画はここでは再生できません。"
@@ -7512,6 +7758,10 @@ msgstr "短時間にリクエストが集中しました。1分後にもう一�
 #: src/lib/useKept.ts
 msgid "Too many searches in a short time. Try again in a minute."
 msgstr "短時間に検索が集中しました。1分後にもう一度お試しください。"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Top"
+msgstr "上"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Topics didn’t load."
@@ -7645,6 +7895,14 @@ msgstr "アラートをオンにする"
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Turn on encrypted Chat"
 msgstr "暗号化チャットをオンにする"
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Turn sound off"
+msgstr "音声をオフにする"
+
+#: src/features/feed/StoryViewer.tsx
+msgid "Turn sound on"
+msgstr "音声をオンにする"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Turn the code back on"
@@ -7864,6 +8122,10 @@ msgstr "動画 · {0}"
 msgid "Video by {0}"
 msgstr "{0}さんの動画"
 
+#: src/lib/api/linkPreview.ts
+msgid "Video on {site}"
+msgstr "{site}の動画"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "video only"
 msgstr "動画のみ"
@@ -7938,6 +8200,10 @@ msgstr "「警告」は投稿をその場に残し、開けるカバーで隠し
 msgid "Warn me if I post without alt text"
 msgstr "代替テキストなしで投稿するときに警告"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Warning"
+msgstr "警告"
+
 #: src/components/ContentLabels.tsx
 #: src/features/composer/ComposePage.tsx
 msgid "Warning label"
@@ -7996,6 +8262,10 @@ msgstr "一致したらどうしますか？"
 msgid "What is this list for?"
 msgstr "このリストの目的は？"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "What it shows, for people who can’t see it"
+msgstr "見えない人のための内容の説明"
+
 #: src/features/composer/ComposePage.tsx
 msgid "What people are listening to"
 msgstr "みんなが聴いているもの"
@@ -8044,6 +8314,10 @@ msgstr "どこに適用しますか？"
 msgid "Where the block applies"
 msgstr "ブロックの適用範囲"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "Where the words go"
+msgstr "言葉の位置"
+
 #: src/features/more/MorePages.tsx
 msgid "Which sources you trust to vouch for an identity"
 msgstr "本人であることの保証を任せるソース"
@@ -8072,6 +8346,14 @@ msgstr "新しい投稿に返信できる人の初期設定"
 #: src/features/composer/ComposePage.tsx
 msgid "Who can see a post stays as it was"
 msgstr "投稿を見られる人は変わりません"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Who can see it"
+msgstr "見られる人"
+
+#: src/features/more/MorePages.tsx
+msgid "Who is on Home"
+msgstr "ホームに表示する人"
 
 #. placeholder {0}: article.title
 #. placeholder {0}: page.title
@@ -8114,6 +8396,10 @@ msgstr "理由"
 msgid "With {who} from {0}"
 msgstr "{0}の{who}"
 
+#: src/features/stories/NewStoryPage.tsx
+msgid "With a warning, it also goes to Spark only."
+msgstr "警告を付けると、ほかに届くのはSparkだけです。"
+
 #: src/features/more/TranslationSettings.tsx
 msgid "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
 msgstr "ご自身のキーを使うと、翻訳する投稿はそのサービスのご自身のアカウントに送られます。キーは暗号化されてPodに保管され、アプリから読み出すことはできません。"
@@ -8130,6 +8416,10 @@ msgstr "単語またはフレーズ"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Words at {0}"
 msgstr "{0}の言葉"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Words on it"
+msgstr "画像に載せる言葉"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Worked out on this device from filters you keep and the accounts you mute or block. Nothing about this leaves your device."
@@ -8154,6 +8444,10 @@ msgstr "ほかのフィルター候補"
 #: src/features/feed/ThreadPage.tsx
 msgid "Write a comment…"
 msgstr "コメントを書く…"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Write a post for them"
+msgstr "そちら向けに投稿を書く"
 
 #: src/lib/api/blueskyChat.ts
 msgid "Write something first."
@@ -8444,6 +8738,10 @@ msgstr "自分のフィルター"
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "あなたのサーバーが音声を聞き取って書き起こします。公開前に自分で確認できます。"
 
+#: src/features/more/MorePages.tsx
+msgid "Your own stories after their 24 hours. Only you can see them."
+msgstr "24時間を過ぎた自分のストーリー。自分だけが見られます。"
+
 #: src/features/more/TranslationSettings.tsx
 msgid "Your own translation key"
 msgstr "ご自身の翻訳キー"
@@ -8666,6 +8964,23 @@ msgstr "セッションが終了しました。フィードを見るには、も
 msgid "Your sites couldn't be read."
 msgstr "サイトを読み込めませんでした。"
 
+#: src/features/stories/PastStoriesPage.tsx
+msgid "Your stories are kept here after their 24 hours."
+msgstr "ストーリーは24時間が過ぎるとここに保存されます。"
+
+#: src/features/feed/StoryRings.tsx
+#: src/features/stories/ProfilePicture.tsx
+msgid "Your story"
+msgstr "あなたのストーリー"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Your story didn’t go out. Try again."
+msgstr "ストーリーを投稿できませんでした。もう一度お試しください。"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Your story is up for 24 hours"
+msgstr "ストーリーを24時間公開しました"
+
 #: src/features/clips/ClipsPage.tsx
 msgid "Your take"
 msgstr "あなたのコメント"
@@ -8678,6 +8993,10 @@ msgstr "{0}件のフォローでタイムラインが始まります。"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next."
 msgstr "トピックのハッシュタグはまだフォローされていません。次に設定を保存するときに再試行します。"
+
+#: src/features/stories/NewStoryPage.tsx
+msgid "Your video"
+msgstr "あなたの動画"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Yours."

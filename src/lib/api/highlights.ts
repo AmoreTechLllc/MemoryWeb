@@ -2,7 +2,8 @@ import { t } from "@lingui/core/macro";
 import { isHttpUrl } from "../sanitizeHtml";
 import { formatWhen, requestPosts, sessionGeneration, toPosts } from "./feed";
 import { lineOf } from "../replyContext";
-import type { HeroSlide, Post } from "./types";
+import { pageAuthorsOf } from "./pageAuthors";
+import type { HeroSlide, LinkCard, Post } from "./types";
 import { likeCount, replyCount } from "../i18n/counts";
 import { compact } from "../i18n/format";
 
@@ -45,7 +46,16 @@ export function toHeroSlide(input: unknown, post: Post | null): HeroSlide | null
   const site = words(raw.site, 120);
   const show = words(raw.show, 80);
   const length = lengthOf(raw.durationSeconds);
-  const link = (title: string) => (url ? { url, domain: site || new URL(url).hostname, title, description: words(raw.description, 300) || undefined, image } : undefined);
+  const link = (title: string): LinkCard | undefined => (url ? {
+    url,
+    domain: site || new URL(url).hostname,
+    title,
+    description: words(raw.description, 300) || undefined,
+    image,
+    authorName: words(raw.authorName, 120) || undefined,
+    authors: pageAuthorsOf(raw.authors),
+    own: post?.linkCard?.url === url ? post.linkCard.own : undefined,
+  } : undefined);
   const audio = kind === "podcast" ? secure(raw.audio) : undefined;
   if (!post) {
     const title = words(raw.title, 300);
@@ -66,13 +76,15 @@ export function toHeroSlide(input: unknown, post: Post | null): HeroSlide | null
       audio,
     };
   }
+  const topic = kind === "video" ? words(raw.topic, 100) : "";
+  const reposters = (kind === "video" && Array.isArray(raw.repostedBy) ? raw.repostedBy : []).map((person) => words(person?.name, 80)).filter(Boolean);
   const people = typeof raw.people === "number" ? raw.people : 0;
   const likes = post.live?.likes ?? 0;
   const title = words(raw.title, 300) || titleOf(lineOf(post)) || t`Video by ${post.author.name}`;
   return {
     id: url ?? post.id,
     kind,
-    why: [show || site, length].filter(Boolean).join(" · ") || undefined,
+    why: [show || site, length, topic && `#${topic}`].filter(Boolean).join(" · ") || undefined,
     title,
     image,
     who: post.author.name,
@@ -82,6 +94,9 @@ export function toHeroSlide(input: unknown, post: Post | null): HeroSlide | null
     post,
     link: link(title),
     audio,
+    ...(kind === "video" && !url ? { ownVideo: true } : {}),
+    ...(reposters.length ? { repostedBy: { name: reposters[0], others: reposters.length - 1 } } : {}),
+    ...(kind === "video" && Array.isArray(raw.captions) && raw.captions.length > 0 ? { captioned: true } : {}),
   };
 }
 

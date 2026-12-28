@@ -9,6 +9,7 @@ const OBSERVED_KEYS = [
   "paper-profile-private-note",
   "paper-alert-accounts",
   "paper-alert-audience",
+  "paper-story-people",
   "paper-reply-default",
   "paper-video-captions",
   "paper-translation",

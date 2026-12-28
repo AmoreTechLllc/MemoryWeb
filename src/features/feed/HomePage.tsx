@@ -18,6 +18,7 @@ import { posts } from "../../mocks/posts";
 import FeedTabs from "./FeedTabs";
 import HeroCarousel from "./HeroCarousel";
 import StoryRings from "./StoryRings";
+import { seenKey } from "./seenKey";
 import StoryViewer from "./StoryViewer";
 import TodayDeck from "./TodayDeck";
 import { todayPosts } from "./todayPosts";
@@ -30,7 +31,8 @@ import Icon from "../../components/ui/Icon";
 import { prefetchExplore } from "../../lib/api/exploreLoads";
 import { MODERATION_CHANGED_EVENT } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchFeedPage } from "../../lib/api/feed";
-import type { Post } from "../../lib/api/types";
+import type { Mate, Post } from "../../lib/api/types";
+import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useNews } from "../../lib/useNews";
 import { useOnScreen } from "../../lib/useOnScreen";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
@@ -88,6 +90,8 @@ function PinnedFeed({ feed, ref }: { feed: CustomFeed; ref: Ref<FeedPostsHandle>
   return <div className="pt-3.5"><FeedTakingFeedback value={known && feed.takesFeedback ? feed.uri : null}><FeedPosts key={String(known)} uri={feed.uri} personal={known} ref={ref}/></FeedTakingFeedback></div>;
 }
 
+const NONE_SEEN: ReadonlySet<string> = new Set();
+
 export default function HomePage() {
   const showStoryPreviews = useSettingEnabled("story-home", true);
   const { platform, openDrawer } = useShell();
@@ -100,8 +104,12 @@ export default function HomePage() {
     ? [...LIVE_FEED_TABS.slice(0, TABS_BEFORE_FEEDS), ...pinnedFeeds.map(({ uri, name }) => ({ id: uri, label: name, topic: false })), ...LIVE_FEED_TABS.slice(TABS_BEFORE_FEEDS)]
     : feedTabs;
   const [feed, setFeed] = useState(liveAccount ? "following" : "friends");
-  const [seen, setSeen] = useState<Set<string>>(() => new Set());
-  const [viewer, setViewer] = useState<number | null>(null);
+  // Both are only for the account they were for: another one can sign in while this page is open.
+  const [seenBy, setSeenBy] = useState<{ account: number | null; keys: ReadonlySet<string> }>({ account: accountId, keys: new Set() });
+  const seen = seenBy.account === accountId ? seenBy.keys : NONE_SEEN;
+  // The people as they were when it opened: the row can be read again meanwhile.
+  const [opened, setViewer] = useState<{ account: number | null; index: number; mates: Mate[] } | null>(null);
+  const viewer = opened?.account === accountId ? opened : null;
   const [, setFilterRevision] = useState(0);
   useEffect(() => { const refresh = () => setFilterRevision((value) => value + 1); window.addEventListener("paper-keyword-filters-change", refresh); return () => window.removeEventListener("paper-keyword-filters-change", refresh); }, []);
 
@@ -158,12 +166,18 @@ export default function HomePage() {
   const heroOnScreen = useOnScreen(hero);
   const [heroPlaying, setHeroPlaying] = useState(false);
   const { slides, revision: slidesRevision, refresh: refreshSlides } = useHeroSlides(accountId, hero, heroOnScreen || topOnScreen || belowOnScreen, heroOnScreen, heroPlaying);
+  // Signed in, the row is what useLiveStories reads (anyone else's stories are on their profile); signed out, it is
+  // Paper's sample row.
+  const { mates: liveMates, own: ownStories, seen: markLiveSeen, refresh: refreshStories } = useLiveStories(accountId, showStoryPreviews);
+  const { session, profile } = useCurrentProfile();
+  const me = session && ownStories ? { name: currentProfileName(profile, session), avatar: actorImageUrl(profile?.icon), handle: currentProfileHandle(profile, session) } : undefined;
   const refreshAll = useCallback((done?: () => void) => {
+    refreshStories();
     refreshToday();
     refreshSlides();
     if (feedPosts.current) feedPosts.current.refresh(done);
     else refresh(done);
-  }, [refresh, refreshToday, refreshSlides]);
+  }, [refresh, refreshToday, refreshSlides, refreshStories]);
   const filterContext = tab.id === "friends" || tab.id === "following" || tab.id === "foryou" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
@@ -177,14 +191,19 @@ export default function HomePage() {
     onInsert: insert,
   });
 
-  // Signed in, the row is the people the account turned the bell on for; signed out, Paper's sample row.
-  const { mates: liveMates, seen: markLiveSeen } = useLiveStories(accountId, showStoryPreviews);
-  const storyMates = liveAccount ? liveMates ?? [] : mates;
+  const storyMates = !liveAccount ? mates : [
+    ...(me && ownStories?.length ? [{ ...me, id: "own", own: true, fresh: false, frames: ownStories }] : []),
+    ...(liveMates ?? []),
+  ];
   const markSeen = useCallback((id: string) => {
-    setSeen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
-    const mate = liveMates?.find((m) => m.id === id);
-    if (mate) markLiveSeen(mate);
-  }, [liveMates, markLiveSeen]);
+    const mate = viewer?.mates.find((m) => m.id === id);
+    if (!mate || mate.own) return;
+    setSeenBy((prev) => {
+      const keys = prev.account === accountId ? prev.keys : NONE_SEEN;
+      return keys.has(seenKey(mate)) ? prev : { account: accountId, keys: new Set(keys).add(seenKey(mate)) };
+    });
+    if (liveAccount) markLiveSeen(mate);
+  }, [viewer, accountId, liveAccount, markLiveSeen]);
   const closeViewer = useCallback(() => setViewer(null), []);
 
   return (
@@ -216,7 +235,7 @@ export default function HomePage() {
         className="relative z-[1] bg-surface"
         style={{ marginTop: -radius, paddingTop: radius }}
       >
-        {showStoryPreviews && storyMates.length > 0 && <StoryRings mates={storyMates} seen={seen} onOpen={setViewer} />}
+        {showStoryPreviews && (me || storyMates.length > 0) && <StoryRings mates={storyMates} seen={seen} onOpen={(index) => setViewer({ account: accountId, index, mates: storyMates })} me={me} onNew={() => go("/story/new/")} />}
         {today.length > 0 && <TodayDeck posts={today} onOpen={openPost} />}
       </div>
 
@@ -280,8 +299,8 @@ export default function HomePage() {
       {viewer !== null &&
         createPortal(
           <StoryViewer
-            mates={storyMates}
-            startIndex={viewer}
+            mates={viewer.mates}
+            startIndex={viewer.index}
             onSeen={markSeen}
             onClose={closeViewer}
           />,

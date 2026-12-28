@@ -5,19 +5,20 @@ import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
 import { Translation } from "../../components/PostBody";
 import ProfileAlt from "../../components/ProfileAlt";
-import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import FollowButton from "../../components/FollowButton";
 import Icon from "../../components/ui/Icon";
 import ArticleList from "../../components/ArticleList";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import PostText from "../../components/PostText";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
 import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { closeMediaOf } from "../../lib/miniPlayer";
 import { go, goBack, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
+import { bioText } from "../../lib/textLinks";
 import { useSettingEnabled } from "../../lib/settings";
 import { useSignedInUserId } from "../../lib/api/session";
 import { MemoryApiRequestError, RIGHT_MISSING } from "../../lib/api/client";
@@ -55,6 +56,7 @@ import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedCount, memberCount, peopleCount } from "../../lib/i18n/counts";
 import { formatLocale, number } from "../../lib/i18n/format";
 import { named } from "../../lib/i18n/named";
+import ProfilePicture from "../stories/ProfilePicture";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
 // Articles, for people who write them, is Paper's own.
@@ -460,7 +462,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       <section className="relative px-5">
         <div className="-mt-[42px] flex items-end justify-between">
           <span className="relative block">
-            <Avatar name={profile.name} src={profile.avatarUrl ?? undefined} size={88} />
+            <ProfilePicture who={blocked ? null : profile} name={profile.name} handle={profile.handle} src={profile.avatarUrl ?? undefined} />
             {showProfileAlt && profile.avatarUrl && <ProfileAlt of="avatar" alt={profile.avatarAlt} />}
           </span>
           <div className="mb-1 flex items-center gap-2.5">
@@ -507,7 +509,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         {bellOn && profile.following && (
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-accent"><Icon name="bell" size={14} filled /><Trans>Alerts on for {first}</Trans></p>
         )}
-        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90">{profile.bio}</p>}
+        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText {...bioText(profile)}/></p>}
         {profile.bio && <Translation text={profile.bio} brief inset="mx-0" className="font-serif text-[16.5px] leading-[1.52] text-ink/90" />}
         <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
       </section>

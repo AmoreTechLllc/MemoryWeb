@@ -1,6 +1,7 @@
 import { LanguageRow } from "./LanguageRow";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import { STORY_PEOPLE_SETTING, useStoryPeople } from "../../lib/api/stories";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
@@ -31,7 +32,7 @@ import { designAvatar, designFavicon } from "../../lib/designAssets";
 import { getPlatform } from "../../lib/platform";
 import { useTheme } from "../../theme/themeContext";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource, toggleLivePulseSourceVisibility } from "../../lib/livePulse";
-import { notifySettingsChanged } from "../../lib/settings";
+import { notifySettingsChanged, storeSetting } from "../../lib/settings";
 import { accountCount } from "../../lib/i18n/counts";
 import { named } from "../../lib/i18n/named";
 
@@ -519,6 +520,7 @@ export function SettingsPage() {
     try { localStorage.setItem("paper-setting-accent", value); } catch { /* Keep this session usable. */ }
     document.documentElement.style.setProperty("--accent", value);
   };
+  const storyPeople = useStoryPeople();
   const updateChoice = (key: string, value: string, setter: (value: string) => void) => {
     setter(value);
     try { localStorage.setItem(key, value); } catch { /* Keep this session usable. */ }
@@ -585,7 +587,7 @@ export function SettingsPage() {
       {section(t`Appearance`, [openRow(t`Appearance`, t`Theme, accent, relationship highlight, typeface and display options`, () => setPage("appearance"))])}
       {section(t`Moderation`, [openRow(t`Moderation`, t`Keyword filters, muted and blocked accounts, warnings and media, content filters and labelers`, () => setPage("moderation"))])}
       {settingsSignedIn && section(t`Chat`, [openRow(t`Chat encryption`, t`Encrypted messages on this device, your recovery passkey and recovery phrase`, () => setPage("chat"))])}
-      {section(t`Stories`, [switchRow("story-home", t`Story previews on Home`, t`A row of the five people you read most, with a ring when they post`), switchRow("story-feeds", t`Feed previews`, t`Feed tiles cycle through trending tags and recent posts. Tap a tile to preview the feed.`)])}
+      {section(t`Stories`, [switchRow("story-home", t`Story previews on Home`, t`The row at the top of Home. Off, new posts from people whose bell is on come as notifications. A story can still be seen on its author’s profile.`), ...(settingsSignedIn ? [segmentedRow(t`Who is on Home`, storyPeople === "close" ? t`People whose bell is on, and those you interact with most. They aren’t told.` : t`Everyone you follow who has a story up, and new posts from people whose bell is on.`, [{ id: "close", label: t`Closest` }, { id: "following", label: t`Following` }], storyPeople, (value) => storeSetting(STORY_PEOPLE_SETTING, value), !enabled.includes("story-home")), openRow(t`Past stories`, t`Your own stories after their 24 hours. Only you can see them.`, () => go("/stories/past/"))] : []), switchRow("story-feeds", t`Feed previews`, t`Feed tiles cycle through trending tags and recent posts. Tap a tile to preview the feed.`)])}
       {section(t`Posts`, [switchRow("autoplay-video", t`Autoplay video`, t`Plays muted inline as you scroll. Off shows a play button and waits for you.`), switchRow("clip-pip", t`Keep videos playing`, t`Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere.`)])}
       {settingsSignedIn && section(t`Feeds`, [switchRow("known-to-feeds", t`Let feeds know it’s you`, t`Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty.`, knownToFeeds, () => setKnownToFeeds(!knownToFeeds))])}
       {section(t`Requests`, [switchRow("approve-followers", t`Approve new followers`, t`Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open.`)])}

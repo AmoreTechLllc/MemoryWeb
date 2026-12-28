@@ -10,6 +10,8 @@ import ActivityPage from "./features/activity/ActivityPage";
 import RequestsPage from "./features/activity/RequestsPage";
 import MessagesPage from "./features/messages/MessagesPage";
 import ComposePage from "./features/composer/ComposePage";
+import NewStoryPage from "./features/stories/NewStoryPage";
+import PastStoriesPage from "./features/stories/PastStoriesPage";
 import ProfilePage from "./features/profile/ProfilePage";
 import PersonPage from "./features/profile/PersonPage";
 import { ConnectionsPage, LabelersPage, ListsPage, SettingsPage } from "./features/more/MorePages";
@@ -39,6 +41,8 @@ const routes: Router.RouteParameters[] = [
   { path: "/activity/", component: ActivityPage },
   { path: "/requests/", component: RequestsPage },
   { path: "/compose/", component: ComposePage },
+  { path: "/story/new/", component: NewStoryPage },
+  { path: "/stories/past/", component: PastStoriesPage },
   { path: "/saved/", component: ProfilePage },
   { path: "/lists/", component: ListsPage },
   { path: "/starter-packs/", component: PacksPage },

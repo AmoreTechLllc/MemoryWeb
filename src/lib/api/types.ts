@@ -51,6 +51,10 @@ export type LinkCard = {
   authorName?: string;
   /** The accounts that made the page, each confirmed from both sides. */
   authors?: PageAuthor[];
+  /** Where a short address leads, once Memory has followed it. */
+  page?: string;
+  /** The frame of a Pixelfed post or Loops video, whose servers can be on any domain. */
+  player?: { site: "pixelfed" | "loops"; url: string; width?: number; height?: number };
   /** The page is the post itself (an article written in Paper), so its poster wrote it. */
   own?: true;
 }
@@ -299,6 +303,12 @@ export type HeroSlide = {
   link?: LinkCard;
   /** An episode's sound file. */
   audio?: string;
+  /** A video its poster put in the post, rather than a link to one elsewhere. */
+  ownVideo?: boolean;
+  /** Someone the reader follows who reposted the post, and how many more of them did. */
+  repostedBy?: { name: string; others: number };
+  /** The video is known to have captions. */
+  captioned?: boolean;
 };
 
 export type StoryKind = 'text' | 'image' | 'gif' | 'video'
@@ -317,12 +327,21 @@ export type StoryFrame = {
   uri?: string
   /** The Pod's id for this post in Stories, to mark it seen. */
   liveId?: string
+  /** When it was posted, for a live one. */
+  at?: string
+  video?: string
+  /** A story someone posted, rather than a post shown as one. */
+  story?: { id: string; own: boolean; alt: string; warning: 'nudity' | 'sexual' | 'graphic-media' | null; seconds: number }
 }
 
 export type Mate = {
   id: string
   /** A live person's address in Stories (their fediverse address or Bluesky DID). */
   subject?: string
+  /** Whose posted stories these are, by address, to mark them seen. */
+  author?: string
+  /** The signed-in account's own. */
+  own?: boolean
   name: string
   handle: string
   avatar?: string
