@@ -43,6 +43,7 @@ import { profilePermissionPage } from "../../lib/api/memoryApp";
 import { actorCount, actorImageAlt, actorImageUrl, actorText, currentProfileName, fullProfileHandle, invalidateCurrentProfile, updateCurrentProfile, useCurrentProfile, withImageAlt } from "../../lib/api/profile";
 import { memberCount, peopleCount, postCount } from "../../lib/i18n/counts";
 import { number } from "../../lib/i18n/format";
+import ProfilePicture from "../stories/ProfilePicture";
 
 type ProfilePicture = "icon" | "image";
 const PICTURE_TYPES = "image/avif,image/gif,image/jpeg,image/png,image/webp";
@@ -297,7 +298,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       <section className="relative px-5">
         <div className="relative -mt-[42px] flex items-end justify-between">
           <PictureFrame>
-            <Avatar name={displayName} src={profileAvatar} size={82} />
+            <ProfilePicture who={liveAccount ? { uri: session?.user.webId ?? null, did: session?.user.atprotoDid ?? null } : null} own name={displayName} handle={profileHandle} src={profileAvatar} />
             {showProfileAlt && profileAvatar && <ProfileAlt of="avatar" alt={avatarAlt} open={altOpen === "avatar"} onToggle={() => toggleAlt("avatar")} />}
           </PictureFrame>
           <button type="button" aria-label={t`Profile menu`} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className={`mb-[5px] ${PROFILE_BUTTON}`}><Icon name="dots-three" size={16} filled /></button>

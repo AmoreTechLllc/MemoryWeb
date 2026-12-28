@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
 import { Translation } from "../../components/PostBody";
 import { ProfileAlt, ProfileAltText, type AltOf } from "../../components/ProfileAlt";
-import Avatar from "../../components/ui/Avatar";
 import { ProfileNoteCard, ProfileNoteSheet } from "../../components/ProfileNote";
 import { PictureFrame, ProfileBanner, ProfileCounts } from "../../components/ProfileParts";
 import ProfileTabs from "../../components/ProfileTabs";
@@ -61,6 +60,7 @@ import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedCount, memberCount, peopleCount } from "../../lib/i18n/counts";
 import { number } from "../../lib/i18n/format";
+import ProfilePicture from "../stories/ProfilePicture";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
 // Articles, for people who write them, is Paper's own.
@@ -470,7 +470,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       <section className="relative px-5">
         <div className="-mt-[42px] flex items-end justify-between">
           <PictureFrame locked={profile.locked}>
-            <Avatar name={profile.name} src={profile.avatarUrl ?? undefined} size={82} />
+            <ProfilePicture who={blocked ? null : profile} name={profile.name} handle={profile.handle} src={profile.avatarUrl ?? undefined} />
             {showProfileAlt && profile.avatarUrl && <ProfileAlt of="avatar" alt={profile.avatarAlt} open={altOpen === "avatar"} onToggle={() => toggleAlt("avatar")} />}
           </PictureFrame>
           <div className="mb-[5px] flex items-center gap-2">
