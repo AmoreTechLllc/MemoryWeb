@@ -20,6 +20,7 @@ import { useSavedPost } from "../../lib/savedPosts";
 import { coversPost, useKeywordFilter } from "../../lib/useKeywordFilter";
 import { usePostWarnings } from "../../lib/usePostWarnings";
 import PostAbove from "../../components/PostAbove";
+import PostMenu from "../../components/PostMenu";
 import ReplyTo from "../../components/ReplyTo";
 import { wordsOf } from "../../lib/replyContext";
 import { fitsClips, noteLength } from "./clipLength";
@@ -120,7 +121,8 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
     <div
       ref={page}
       className="app-fullscreen-media fixed inset-y-0 left-1/2 z-[5000] isolate w-full max-w-[480px] -translate-x-1/2 overflow-hidden bg-[#0b0b0a] text-white"
-      onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientY ?? null; }}
+      // React also passes on what happens in a menu or sheet opened from a clip, which is elsewhere on the page.
+      onTouchStart={(event) => { touchStart.current = event.currentTarget.contains(event.target as Node) ? event.touches[0]?.clientY ?? null : null; }}
       onTouchEnd={(event) => {
         if (touchStart.current === null) return;
         const moved = touchStart.current - (event.changedTouches[0]?.clientY ?? touchStart.current);
@@ -129,7 +131,7 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
       }}
       onWheel={(event) => {
         // One turn of the wheel sends many of these: one clip per turn.
-        if (Math.abs(event.deltaY) <= 20 || event.timeStamp - lastWheel.current < 500) return;
+        if (!event.currentTarget.contains(event.target as Node) || Math.abs(event.deltaY) <= 20 || event.timeStamp - lastWheel.current < 500) return;
         lastWheel.current = event.timeStamp;
         move(event.deltaY > 0 ? 1 : -1);
       }}
@@ -227,6 +229,7 @@ function Clip({ post, context, onLength, muted, onMuted, ios, onNotice }: { post
       <button type="button" aria-label={reposted ? t`Undo repost` : t`Repost`} aria-pressed={reposted} onClick={toggleRepost} className={ACTION}><Icon name="repeat" size={26} filled={reposted}/><span>{compact.format(reposts)}</span></button>
       <button type="button" aria-label={t`Share`} onClick={() => void share()} className={ACTION}><Icon name="paper-plane-right" size={26}/></button>
       <button type="button" aria-label={saved ? t`Remove saved clip` : t`Save clip`} aria-pressed={saved} onClick={toggleSaved} className={ACTION}><Icon name="bookmark-simple" size={26} filled={saved}/></button>
+      <PostMenu post={post} size={26} className={ACTION} />
     </div>
 
     <div className="absolute z-[2] flex flex-col gap-[7px]" style={{ left: 16, right: 68, bottom: ios ? 84 : 82 }}>

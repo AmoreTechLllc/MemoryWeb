@@ -1,3 +1,4 @@
+import { openReport } from "../../lib/report";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
@@ -693,6 +694,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 ...(profile.repostsHidden === undefined || profile.isSelf ? [] : [{ label: profile.repostsHidden ? t`Show reposts` : t`Hide reposts`, icon: "repeat", tap: () => void toggleReposts(), danger: false, off: hidingReposts }]),
                 { label: muted ? t`Unmute` : t`Mute`, icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating || !modLists },
                 { label: blocked ? t`Unblock` : t`Block`, icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating || !modLists },
+                ...(profile.isSelf ? [] : [{ label: t`Report`, icon: "flag", tap: () => { setMenuOpen(false); openReport({ what: "account", people: [{ name: profile.name, handle: profile.handle, ids: (profile.protocol === "atproto" ? [profile.did, profile.uri] : [profile.uri, profile.did]).filter((one): one is string => Boolean(one)) }] }); }, danger: true, off: false }]),
               ],
             ].map((group, index) => (
               <div key={index} className={`flex flex-col py-1.5 ${index ? "border-t border-rule" : ""}`}>

@@ -255,6 +255,11 @@ msgstr "「{0}」をホームとフィードに追加しました"
 msgid "{0} is your friend now"
 msgstr "{0}さんと友達になりました"
 
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "{0} isn’t told that you reported this."
+msgstr "報告したことは{0}さんには通知されません。"
+
 #. placeholder {0}: clock(player.duration - player.time)
 #: src/components/MiniPlayer.tsx
 msgid "{0} left"
@@ -823,6 +828,10 @@ msgstr "Blueskyのリストのリンク、またはFediverseのリストのア�
 msgid "A darkroom in a rented flat, five years in"
 msgstr "賃貸の部屋に暗室を作って5年"
 
+#: src/lib/report.ts
+msgid "A false identity, as a person or an organisation"
+msgstr "個人や組織へのなりすまし"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "A filter matches what you typed and what it means, so wording you did not think of can still be caught."
 msgstr "フィルターは入力した言葉とその意味の両方に一致するので、思いつかなかった言い回しも見つけられます。"
@@ -854,6 +863,10 @@ msgstr "パックは、誰かが手作業でまとめたリストです。初め
 #: src/features/feeds/FeedParts.tsx
 msgid "A post"
 msgstr "投稿"
+
+#: src/features/more/SentReports.tsx
+msgid "A post by {who}"
+msgstr "{who}さんの投稿"
 
 #: src/features/composer/attachments.ts
 #: src/features/composer/ComposePage.tsx
@@ -1337,6 +1350,19 @@ msgstr "すでにあるフィード"
 msgid "Also posts by {0}."
 msgstr "{0}の投稿も。"
 
+#: src/components/ReportSheet.tsx
+msgid "Also tell Bluesky’s moderation service"
+msgstr "Blueskyのモデレーションサービスにも知らせる"
+
+#. placeholder {0}: elsewhere.host
+#: src/components/ReportSheet.tsx
+msgid "Also tell the admins of {0}"
+msgstr "{0}の管理者にも知らせる"
+
+#: src/components/ReportSheet.tsx
+msgid "Also tell their server’s admins"
+msgstr "相手のサーバーの管理者にも知らせる"
+
 #. placeholder {0}: index + 1
 #: src/components/AltText.tsx
 msgid "Alt {0}"
@@ -1370,6 +1396,10 @@ msgstr "常にオン"
 #: src/features/more/MorePages.tsx
 msgid "Always show alt text"
 msgstr "代替テキストを常に表示"
+
+#: src/features/more/SentReports.tsx
+msgid "An account"
+msgstr "アカウント"
 
 #: src/lib/api/blueskyChat.ts
 msgid "An invite link was made"
@@ -1412,6 +1442,10 @@ msgstr "リストは誰でも公開できます。登録しても適用される
 #: src/lib/e2ee/recovery.ts
 msgid "Anyone with them can read your chat history. Keep them somewhere safe and private."
 msgstr "この単語を持つ人は誰でもチャット履歴を読めます。安全で人目につかない場所に保管してください。"
+
+#: src/components/ReportSheet.tsx
+msgid "Anything the moderators should know? (optional)"
+msgstr "モデレーターに伝えたいこと（任意）"
 
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
@@ -1519,6 +1553,10 @@ msgstr "添付"
 msgid "Attached media stays veiled until a reader reveals it."
 msgstr "添付メディアは、読む人が表示するまで隠されます。"
 
+#: src/lib/report.ts
+msgid "Attacks on people for who they are"
+msgstr "属性を理由に人を攻撃する内容"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Audience"
 msgstr "公開範囲"
@@ -1584,6 +1622,7 @@ msgid "Avatar"
 msgstr "アバター"
 
 #: src/components/Pageheader.tsx
+#: src/components/ReportSheet.tsx
 #: src/features/activity/RequestsPage.tsx
 #: src/features/clips/LiveClips.tsx
 #: src/features/composer/ComposePage.tsx
@@ -1674,12 +1713,23 @@ msgstr "自己紹介"
 msgid "Bio (optional)"
 msgstr "自己紹介（任意）"
 
+#: src/components/ReportSheet.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/lib/i18n/named.ts
 msgid "Block"
 msgstr "ブロック"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Block {0}"
+msgstr "{0}さんをブロック"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Block {0}?"
+msgstr "{0}さんをブロックしますか？"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Block {first}?"
@@ -1698,6 +1748,16 @@ msgstr "このリストをブロック"
 #: src/features/more/PodModerationLists.tsx
 msgid "Blocked"
 msgstr "ブロック中"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Blocked {0}"
+msgstr "{0}さんをブロックしました"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Blocked {0} privately"
+msgstr "{0}さんを非公開でブロックしました"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Blocked {first}"
@@ -1803,6 +1863,10 @@ msgstr "Blueskyではこの長さの字幕を使えないため、動画は字�
 #: src/features/packs/PacksPage.tsx
 msgid "Bluesky will stop showing you in it. That you left is public there, and you can undo it."
 msgstr "Blueskyではこのパックに表示されなくなります。抜けたことはBluesky上で公開されますが、元に戻せます。"
+
+#: src/lib/report.ts
+msgid "Bluesky’s moderation service"
+msgstr "Blueskyのモデレーションサービス"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Blur"
@@ -2118,6 +2182,10 @@ msgstr "このデバイスを確認しています"
 msgid "Checking…"
 msgstr "確認中…"
 
+#: src/lib/report.ts
+msgid "Child safety"
+msgstr "子どもの安全"
+
 #: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Choose"
@@ -2292,6 +2360,10 @@ msgstr "ストーリーを閉じる"
 msgid "Close video"
 msgstr "動画を閉じる"
 
+#: src/features/more/SentReports.tsx
+msgid "Closed: Paper’s moderators found nothing to act on"
+msgstr "終了：Paperのモデレーターは対応不要と判断しました"
+
 #: src/features/more/MorePages.tsx
 msgid "Closest"
 msgstr "親しい人"
@@ -2417,6 +2489,10 @@ msgstr "タグをコピー"
 msgid "Copying was blocked. Select the tag and copy it by hand."
 msgstr "コピーがブロックされました。タグを選択して手動でコピーしてください。"
 
+#: src/lib/report.ts
+msgid "Copyright or trademark"
+msgstr "著作権・商標"
+
 #: src/components/PostMenu.tsx
 msgid "Could not copy the link"
 msgstr "リンクをコピーできませんでした"
@@ -2444,6 +2520,11 @@ msgstr "追加できませんでした"
 #: src/features/packs/PackEditor.tsx
 msgid "couldn’t be checked just now"
 msgstr "今は確認できませんでした"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Couldn’t block {0}. Try again."
+msgstr "{0}さんをブロックできませんでした。もう一度お試しください。"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Couldn’t block {first}. Try again."
@@ -2475,6 +2556,11 @@ msgstr "リポストを非表示にできませんでした。もう一度お試
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Couldn’t load your stories. Try again"
 msgstr "ストーリーを読み込めませんでした。もう一度試す"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Couldn’t mute {0}. Try again."
+msgstr "{0}さんをミュートできませんでした。もう一度お試しください。"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Couldn’t mute {first}. Try again."
@@ -2833,6 +2919,10 @@ msgstr "動画や音声を除いて下書きを保存しました"
 msgid "Drag to reorder, or tap someone to move or remove them."
 msgstr "ドラッグして並べ替えるか、タップして移動または削除します。"
 
+#: src/lib/report.ts
+msgid "Drugs, weapons and other things the law forbids"
+msgstr "薬物、武器など法律で禁じられているもの"
+
 #: src/features/more/MorePages.tsx
 msgid "e.g. Local photographers"
 msgstr "例: 地元の写真家"
@@ -2928,6 +3018,10 @@ msgstr "まだ何もありません"
 #: src/features/more/MorePages.tsx
 msgid "Enable LivePulse"
 msgstr "LivePulseをオンにする"
+
+#: src/lib/report.ts
+msgid "Encourages it, or someone may be in danger"
+msgstr "助長している、または誰かに危険が迫っている"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Encrypted Chat is on for this account"
@@ -3621,6 +3715,10 @@ msgstr "参加できるグループ"
 msgid "handle"
 msgstr "ハンドル"
 
+#: src/lib/report.ts
+msgid "Harassment or bullying"
+msgstr "嫌がらせ・いじめ"
+
 #: src/features/more/PodModerationLists.tsx
 msgid "Harbour spam"
 msgstr "港のスパム"
@@ -3644,6 +3742,10 @@ msgstr "ハッシュタグの分析"
 #: src/features/stories/NewStoryPage.tsx
 msgid "Hashtags and links in it can be tapped"
 msgstr "ハッシュタグとリンクはタップできます"
+
+#: src/lib/report.ts
+msgid "Hate"
+msgstr "ヘイト"
 
 #: src/features/more/MorePages.tsx
 msgid "Headlines stay Newsreader. This sets the chrome and post text."
@@ -3813,9 +3915,17 @@ msgstr "ストーリーの見え方"
 msgid "I already have an account"
 msgstr "アカウントを持っています"
 
+#: src/components/ReportSheet.tsx
+msgid "If someone is in danger now, call your local emergency number first."
+msgstr "今まさに危険が迫っている場合は、まず地域の緊急通報番号に電話してください。"
+
 #: src/features/composer/SecondLook.tsx
 msgid "If this is about you and things are heavy right now, you don’t have to carry it alone. There are people you can talk to, at any hour. Only you see this."
 msgstr "これがあなた自身のことで、今つらい思いをしているなら、ひとりで抱えなくて大丈夫です。いつでも話せる人がいます。これはあなたにしか見えません。"
+
+#: src/lib/report.ts
+msgid "Illegal goods or acts"
+msgstr "違法な商品・行為"
 
 #: src/lib/api/profile.ts
 msgid "Image"
@@ -3885,6 +3995,10 @@ msgstr "文中のネタバレ書式は、投稿の中の指定した言葉だけ
 msgid "Inline spoilers arrive open. Whole-post warnings are unaffected."
 msgstr "文中のネタバレを最初から表示します。投稿全体の警告には影響しません。"
 
+#: src/lib/report.ts
+msgid "Insults, threats or targeting someone"
+msgstr "侮辱、脅し、特定の人への攻撃"
+
 #: src/features/more/MorePages.tsx
 msgid "Intelligence"
 msgstr "インテリジェンス"
@@ -3904,6 +4018,10 @@ msgstr "画面"
 #: src/features/more/MorePages.tsx
 msgid "Interface typeface"
 msgstr "画面の書体"
+
+#: src/lib/report.ts
+msgid "Intimate images without consent"
+msgstr "同意のない性的な画像"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Invite code"
@@ -4512,6 +4630,7 @@ msgstr "パックを読み込み中…"
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
+#: src/features/more/SentReports.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
@@ -4857,8 +4976,8 @@ msgid "Moderation."
 msgstr "モデレーション。"
 
 #: src/features/onboarding/OnboardingPage.tsx
-msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account, and block or mute anyone from the post menu."
-msgstr "{host}のモデレーターが、スパム、迷惑行為、サーバー単位のブロックに対応します。投稿やアカウントの報告、ブロック、ミュートは投稿メニューからできます。"
+msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account from its ⋯ menu, and mute or block anyone from their profile."
+msgstr "{host}のモデレーターが、スパム、迷惑行為、サーバー単位のブロックに対応します。投稿やアカウントは⋯メニューから報告でき、ミュートやブロックは相手のプロフィールからできます。"
 
 #: src/components/PostMenu.tsx
 #: src/features/profile/PersonPage.tsx
@@ -4931,8 +5050,10 @@ msgctxt "sound"
 msgid "Mute"
 msgstr "消音"
 
+#. placeholder {0}: person.name
 #. placeholder {0}: post.author.name
 #: src/components/PostMenu.tsx
+#: src/components/ReportSheet.tsx
 msgid "Mute {0}"
 msgstr "{0}をミュート"
 
@@ -4950,8 +5071,10 @@ msgstr "このリストをミュート"
 msgid "Muted"
 msgstr "ミュート中"
 
+#. placeholder {0}: person.name
 #. placeholder {0}: post.author.name
 #: src/components/PostMenu.tsx
+#: src/components/ReportSheet.tsx
 msgid "Muted {0}"
 msgstr "{0}をミュートしました"
 
@@ -5464,10 +5587,26 @@ msgstr "未確認"
 msgid "Not connected"
 msgstr "未接続"
 
+#: src/lib/report.ts
+msgid "Not delivered. If the other side didn’t answer, we try again for up to three days."
+msgstr "届きませんでした。応答がなかった場合は、最長3日間、再送を試みます。"
+
 #: src/components/MemoryAppApprovalBanner.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Not now"
 msgstr "今はしない"
+
+#: src/lib/report.ts
+msgid "Not sent"
+msgstr "未送信"
+
+#: src/lib/report.ts
+msgid "Not sent, to protect you: on this server it could have reached the person you reported."
+msgstr "あなたを守るため送信していません。このサーバーでは、報告した相手に届くおそれがありました。"
+
+#: src/lib/report.ts
+msgid "Not sent: this needs a Bluesky side to your account."
+msgstr "未送信：アカウントがBlueskyにも対応している必要があります。"
 
 #: src/features/composer/ComposePage.tsx
 #: src/features/packs/PackEditor.tsx
@@ -5592,6 +5731,10 @@ msgstr "今"
 msgid "Nudity"
 msgstr "ヌード"
 
+#: src/lib/report.ts
+msgid "Nudity or sexual content without a label, or unwanted"
+msgstr "ラベルのない、または望まない性的な内容やヌード"
+
 #: src/lib/i18n/named.ts
 msgid "Oceania"
 msgstr "オセアニア"
@@ -5639,6 +5782,10 @@ msgstr "ホームに表示中"
 #: src/features/more/NotificationSettings.tsx
 msgid "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
 msgstr "iPhoneとiPadでは、先にPaperをホーム画面に追加し、そこから開いてください。"
+
+#: src/lib/report.ts
+msgid "On its way"
+msgstr "送信中"
 
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
@@ -6036,6 +6183,10 @@ msgstr "Paperはフィルターを暗号化してPodに保存し、ほかのア�
 msgid "Paper needs your Pod's moderation permission to change this."
 msgstr "変更するには、Podのモデレーション権限が必要です。"
 
+#: src/features/more/SentReports.tsx
+msgid "Paper never tells the people you report that it was you. A report sent to Bluesky’s moderation service carries your account; one sent to another server doesn’t."
+msgstr "報告したのがあなただと、Paperが相手に伝えることはありません。Blueskyのモデレーションサービスへの報告にはあなたのアカウントが付きますが、ほかのサーバーへの報告には付きません。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Paper only sends what you switch on here. You can fine-tune each account later."
 msgstr "ここでオンにしたものだけが届きます。アカウントごとの設定は後から変更できます。"
@@ -6051,6 +6202,14 @@ msgstr "Paperスタジオのアートワーク。"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Paper uses your topics, language and region to suggest people to follow."
 msgstr "トピック、言語、地域をもとに、フォローする人を提案します。"
+
+#: src/lib/report.ts
+msgid "Paper’s moderators"
+msgstr "Paperのモデレーター"
+
+#: src/features/more/SentReports.tsx
+msgid "Paper’s moderators dealt with this"
+msgstr "Paperのモデレーターが対応しました"
 
 #: src/features/more/MorePages.tsx
 msgid "Paper’s picks"
@@ -6625,6 +6784,10 @@ msgstr "これらを含む投稿がタイムラインに表示されます。ア
 msgid "Presence layout"
 msgstr "プレゼンスのレイアウト"
 
+#: src/lib/report.ts
+msgid "Pretending to be someone else"
+msgstr "なりすまし"
+
 #. placeholder {0}: feed.name
 #: src/features/feeds/FeedParts.tsx
 msgid "Preview {0}"
@@ -6646,6 +6809,10 @@ msgstr "非公開 · "
 #: src/features/more/PodModerationLists.tsx
 msgid "Private block list"
 msgstr "非公開のブロックリスト"
+
+#: src/lib/report.ts
+msgid "Private information"
+msgstr "個人情報"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Private note"
@@ -6814,6 +6981,14 @@ msgstr "サイトを読み込み中…"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Ready"
 msgstr "準備完了"
+
+#: src/lib/report.ts
+msgid "Real or made by AI"
+msgstr "本物でもAIによるものでも"
+
+#: src/lib/report.ts
+msgid "Received"
+msgstr "受け取りました"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Record a clip"
@@ -7030,6 +7205,31 @@ msgstr "返信"
 msgid "Replying to"
 msgstr "返信先:"
 
+#: src/features/messages/SampleChat.tsx
+#: src/features/profile/PersonPage.tsx
+msgid "Report"
+msgstr "報告"
+
+#: src/components/ReportSheet.tsx
+msgid "Report account"
+msgstr "アカウントを報告"
+
+#: src/components/PostMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report comment"
+msgstr "コメントを報告"
+
+#: src/components/PostMenu.tsx
+#: src/components/ReportSheet.tsx
+#: src/features/feed/StoryViewer.tsx
+msgid "Report post"
+msgstr "投稿を報告"
+
+#: src/components/ReportSheet.tsx
+#: src/features/feed/StoryViewer.tsx
+msgid "Report story"
+msgstr "ストーリーを報告"
+
 #: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
 #: src/features/clips/LiveClips.tsx
@@ -7236,6 +7436,10 @@ msgstr "あいさつしてみましょう。最初のメッセージを送ると
 msgid "Say what it’s about. Someone may already have made it."
 msgstr "何についてのフィードか入力してください。すでに誰かが作っているかもしれません。"
 
+#: src/lib/report.ts
+msgid "Scam or fraud"
+msgstr "詐欺"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Schedule"
 msgstr "予約投稿"
@@ -7346,6 +7550,10 @@ msgstr "新しいコードを送る"
 msgid "Send later instead of now"
 msgstr "今すぐではなく後で送信"
 
+#: src/components/ReportSheet.tsx
+msgid "Send report"
+msgstr "報告を送信"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Sending the file to your Pod…"
 msgstr "ファイルをPodに送信中…"
@@ -7353,6 +7561,10 @@ msgstr "ファイルをPodに送信中…"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Sending your code…"
 msgstr "コードを送信中…"
+
+#: src/components/ReportSheet.tsx
+msgid "Sending…"
+msgstr "送信中…"
 
 #: src/features/packs/PackEditor.tsx
 #: src/lib/warningCover.ts
@@ -7362,6 +7574,10 @@ msgstr "センシティブ"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Sensitive media"
 msgstr "センシティブなメディア"
+
+#: src/lib/report.ts
+msgid "Sent"
+msgstr "送信済み"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Sent. The author approves replies first"
@@ -7392,6 +7608,14 @@ msgstr "設定"
 #: src/features/more/MorePages.tsx
 msgid "Settings."
 msgstr "設定。"
+
+#: src/lib/report.ts
+msgid "Sexual content"
+msgstr "性的な内容"
+
+#: src/lib/report.ts
+msgid "Sexual content about, or harm to, anyone under 18"
+msgstr "18歳未満に関する性的な内容や、18歳未満への危害"
 
 #: src/lib/api/contentLabels.ts
 #: src/lib/api/stories.ts
@@ -7531,6 +7755,10 @@ msgstr "もっと見る"
 msgid "Show notes on profiles"
 msgstr "プロフィールにメモを表示"
 
+#: src/features/more/SentReports.tsx
+msgid "Show older reports"
+msgstr "以前の報告を表示"
+
 #: src/lib/warningCover.ts
 msgid "Show photo"
 msgstr "写真を表示"
@@ -7632,6 +7860,10 @@ msgstr "投稿するにはサインインしてください"
 #: src/features/feed/ThreadPage.tsx
 msgid "Sign in to read this thread."
 msgstr "このスレッドを読むにはサインインしてください。"
+
+#: src/lib/report.ts
+msgid "Sign in to report this"
+msgstr "報告するにはログインしてください"
 
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfileLook.tsx
@@ -7744,6 +7976,18 @@ msgstr "選んだ人の中に、グループ招待を受け付けていない人
 msgid "Someone you picked only takes group invites from people they follow."
 msgstr "選んだ人の中に、フォロー中の人からのグループ招待だけを受け付けている人がいます。"
 
+#: src/lib/report.ts
+msgid "Someone’s address, number or documents, shared without consent"
+msgstr "他人の住所、電話番号、書類などの無断公開"
+
+#: src/lib/report.ts
+msgid "Someone’s work used without permission"
+msgstr "他人の作品の無断使用"
+
+#: src/lib/report.ts
+msgid "Something else"
+msgstr "その他"
+
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx
 #: src/features/feed/ThreadPage.tsx
@@ -7780,6 +8024,10 @@ msgstr "空白"
 #: src/features/composer/ComposePage.tsx
 msgid "Space"
 msgstr "空白"
+
+#: src/lib/report.ts
+msgid "Spam"
+msgstr "スパム"
 
 #. placeholder {0}: player.rate
 #: src/components/MiniPlayer.tsx
@@ -8033,6 +8281,10 @@ msgstr "おすすめを読み込めませんでした。後から検索でフォ
 msgid "Suggestions from beyond your follows"
 msgstr "フォロー外からのおすすめ"
 
+#: src/lib/report.ts
+msgid "Suicide or self-harm"
+msgstr "自殺・自傷"
+
 #: src/features/search/StoryCards.tsx
 msgid "Swipe up for all results"
 msgstr "上にスワイプしてすべての結果を表示"
@@ -8110,6 +8362,10 @@ msgstr "テクノロジー"
 msgid "Tell by itself"
 msgstr "自動検出"
 
+#: src/lib/report.ts
+msgid "Tell the moderators in your own words"
+msgstr "自分の言葉でモデレーターに伝える"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Tells you when a new public post may come across as hateful, threatening or rude. Only you see it, and you can always post anyway."
 msgstr "新しい公開投稿が憎悪、脅し、失礼に受け取られそうなときに知らせます。見えるのはあなただけで、いつでもそのまま投稿できます。"
@@ -8142,6 +8398,10 @@ msgstr "文字サイズとスタイル。"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Text stays visible; attached media is blurred."
 msgstr "テキストは表示されたまま、添付メディアをぼかします。"
+
+#: src/components/ReportSheet.tsx
+msgid "Thank you. Your report is in."
+msgstr "ありがとうございます。報告を受け取りました。"
 
 #: src/components/PostMenu.tsx
 msgid "That account could not be muted. Try again."
@@ -8235,9 +8495,17 @@ msgstr "保存できませんでした。もう一度お試しください。"
 msgid "The 24 words from the file you downloaded, in order."
 msgstr "ダウンロードしたファイルの24個の単語を順番どおりに入力してください。"
 
+#: src/lib/report.ts
+msgid "The admins of {host}"
+msgstr "{host}の管理者"
+
 #: src/lib/contentLabelHooks.ts
 msgid "the author"
 msgstr "作者"
+
+#: src/components/ReportSheet.tsx
+msgid "The author isn’t told that you reported this."
+msgstr "報告したことは投稿者には通知されません。"
 
 #: src/components/ContentLabels.tsx
 msgid "The author labeled this post themselves."
@@ -8478,6 +8746,10 @@ msgstr "返信先の投稿は利用できません"
 msgid "The quoted post isn’t available"
 msgstr "引用元の投稿は表示できません"
 
+#: src/components/ReportSheet.tsx
+msgid "The report couldn’t be sent. Try again."
+msgstr "報告を送信できませんでした。もう一度お試しください。"
+
 #: src/features/more/MorePages.tsx
 msgid "The row at the top of Home. Off, new posts from people whose bell is on come as notifications. A story can still be seen on its author’s profile."
 msgstr "ホームの一番上の列です。オフにすると、ベルをオンにした人の新しい投稿は通知で届きます。ストーリーは投稿者のプロフィールで引き続き見られます。"
@@ -8518,6 +8790,10 @@ msgstr "投稿を読み込めませんでした。しばらくしてからもう
 msgid "Their replies to other people as well"
 msgstr "ほかの人への返信も含む"
 
+#: src/lib/report.ts
+msgid "Their server’s admins"
+msgstr "相手のサーバーの管理者"
+
 #: src/features/more/MorePages.tsx
 msgid "thelongshore.org · vouches for 9 accounts"
 msgstr "thelongshore.org · 9件のアカウントを保証"
@@ -8556,6 +8832,10 @@ msgstr "読み込めませんでした。しばらくしてからもう一度お
 msgid "These files may show"
 msgstr "これらのファイルに含まれる可能性があるもの:"
 
+#: src/components/ReportSheet.tsx
+msgid "These messages are encrypted, so moderators can’t read them. Say what was written, or paste it here."
+msgstr "これらのメッセージは暗号化されているため、モデレーターは読めません。書かれていた内容を説明するか、ここに貼り付けてください。"
+
 #: src/lib/warningCover.ts
 msgid "These photos may show"
 msgstr "これらの写真に含まれる可能性があるもの:"
@@ -8563,6 +8843,18 @@ msgstr "これらの写真に含まれる可能性があるもの:"
 #: src/features/stories/NewStoryPage.tsx
 msgid "These words don’t fit. Shorten them a little"
 msgstr "言葉が収まりません。少し短くしてください"
+
+#: src/components/ReportSheet.tsx
+msgid "They can act on the account itself. They see which account reported it."
+msgstr "アカウント自体に対応できます。どのアカウントが報告したかは相手のモデレーターに見えます。"
+
+#: src/components/ReportSheet.tsx
+msgid "They can act on the account itself. Your name isn’t passed on, but they could guess it, since this was a private chat."
+msgstr "アカウント自体に対応できます。あなたの名前は伝わりませんが、非公開のチャットなので推測される可能性があります。"
+
+#: src/components/ReportSheet.tsx
+msgid "They can act on the account itself. Your name isn’t passed on, but what you write is."
+msgstr "アカウント自体に対応できます。あなたの名前は伝わりませんが、書いた内容は伝わります。"
 
 #: src/lib/api/blueskyChat.ts
 msgid "They don't take messages from you on Bluesky."
@@ -8883,6 +9175,10 @@ msgstr "スレッド {part}/{of}"
 msgid "Thread summaries"
 msgstr "スレッドの要約"
 
+#: src/lib/report.ts
+msgid "Threatens, praises or shows violence, or supports violent groups"
+msgstr "暴力の予告・賛美・描写、または暴力的な集団の支持"
+
 #: src/features/more/MorePages.tsx
 msgid "Three layers, in the order they apply: who can reach you, what you never want to see, and who else gets to label things on your behalf."
 msgstr "適用される順に3つの層があります。誰が連絡できるか、何を見たくないか、誰があなたに代わってラベルを付けられるかです。"
@@ -8915,6 +9211,10 @@ msgstr "タイトル（任意）"
 #: src/features/profile/LinkFields.tsx
 msgid "Title of link {0}"
 msgstr "リンク{0}のタイトル"
+
+#: src/features/more/SentReports.tsx
+msgid "To ask about a report or reach the people who run Paper, write to <0>{SUPPORT_MAIL}</0>."
+msgstr "報告についての質問やPaperの運営への連絡は、<0>{SUPPORT_MAIL}</0>までお送りください。"
 
 #: src/features/profile/LinkFields.tsx
 msgid "To get a check on a link, link back to your profile from there. On Mastodon, paste your profile address into your profile. On your own website, add a link to it with rel=\"me\"."
@@ -9039,6 +9339,10 @@ msgstr "Blueskyのトレンド"
 msgid "Trending."
 msgstr "トレンド"
 
+#: src/lib/report.ts
+msgid "Tricks to get money, passwords or personal details"
+msgstr "お金、パスワード、個人情報をだまし取る行為"
+
 #: src/features/more/MorePages.tsx
 msgid "Trust"
 msgstr "信頼する"
@@ -9073,6 +9377,7 @@ msgstr "信頼できる認証者"
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
+#: src/features/more/SentReports.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Try again"
@@ -9250,6 +9555,10 @@ msgstr "プロフィールのピン留めを解除しました"
 msgid "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it."
 msgstr "未送信の投稿は30日間保存されます。添付ファイル、警告、書式も復元されます。"
 
+#: src/lib/report.ts
+msgid "Unwanted ads, repeated posts, fake engagement"
+msgstr "迷惑な広告、繰り返しの投稿、偽の反応"
+
 #: src/features/more/TranslationSettings.tsx
 msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
 msgstr "警告のない140文字までの投稿が対象です。長い投稿はタップすると翻訳されます。"
@@ -9369,6 +9678,10 @@ msgstr "動画の表示元:"
 msgid "View Note"
 msgstr "メモを見る"
 
+#: src/lib/report.ts
+msgid "Violence or threats"
+msgstr "暴力・脅迫"
+
 #: src/lib/api/contentLabels.ts
 msgid "Violent or bloody imagery."
 msgstr "暴力的または流血を含む画像。"
@@ -9406,6 +9719,15 @@ msgstr "ボイスメモの準備完了"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Waiting for its turn…"
 msgstr "順番待ち…"
+
+#: src/features/more/SentReports.tsx
+msgid "Waiting for Paper’s moderators"
+msgstr "Paperのモデレーターの確認待ち"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Want to see less of {0}?"
+msgstr "{0}さんの表示を減らしますか？"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Wants to start a Bluesky chat."
@@ -9484,6 +9806,10 @@ msgstr "おかえりなさい"
 msgid "What are you into?"
 msgstr "何に興味がありますか？"
 
+#: src/components/ReportSheet.tsx
+msgid "What comes of it is in Settings, under Moderation, Your reports."
+msgstr "結果は「設定」の「モデレーション」にある「自分の報告」で確認できます。"
+
 #: src/features/composer/ComposePage.tsx
 msgid "What does this spoil?"
 msgstr "何のネタバレですか？"
@@ -9495,6 +9821,10 @@ msgstr "一致したらどうしますか？"
 #: src/features/more/MorePages.tsx
 msgid "What is this list for?"
 msgstr "このリストの目的は？"
+
+#: src/components/ReportSheet.tsx
+msgid "What is wrong?"
+msgstr "何が問題ですか？"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "What it shows, for people who can’t see it"
@@ -9519,6 +9849,10 @@ msgstr "この設定の働き"
 #: src/features/more/PodModerationLists.tsx
 msgid "What this list is for"
 msgstr "このリストの目的"
+
+#: src/features/more/MorePages.tsx
+msgid "What you reported, where it went and what came of it"
+msgstr "報告した内容、送り先とその結果"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
@@ -9604,6 +9938,10 @@ msgstr "ホームに表示する人"
 #: src/components/Coverage.tsx
 msgid "Who is talking about {0}"
 msgstr "「{0}」について話している人"
+
+#: src/components/ReportSheet.tsx
+msgid "Who is this about?"
+msgstr "誰についての報告ですか？"
 
 #: src/components/FriendsSheet.tsx
 msgid "Who sees them"
@@ -9763,6 +10101,10 @@ msgstr "{first}さんをブロックしています"
 msgid "You blocked this account."
 msgstr "このアカウントをブロックしています。"
 
+#: src/components/ReportSheet.tsx
+msgid "You can also write to {SUPPORT_MAIL}."
+msgstr "{SUPPORT_MAIL}にメールを送ることもできます。"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "You can close this and keep writing."
 msgstr "閉じて書き続けてもかまいません。"
@@ -9784,6 +10126,10 @@ msgstr "フォロー中"
 msgid "You follow Gus. Accepting makes you friends."
 msgstr "Gusさんをフォローしています。承認すると友達になります。"
 
+#: src/components/ReportSheet.tsx
+msgid "You had reported this already"
+msgstr "すでに報告済みです"
+
 #: src/components/MemoryAppApprovalBanner.tsx
 msgid "You haven't allowed this on your Pod. To change that, open Memory's settings in your apps there."
 msgstr "Podで許可されていません。変更するには、Podのアプリ一覧からMemoryの設定を開いてください。"
@@ -9800,6 +10146,10 @@ msgstr "スターターパックはまだ作成していません。"
 msgid "You haven't muted anyone."
 msgstr "ミュートしている人はいません。"
 
+#: src/features/more/SentReports.tsx
+msgid "You haven’t reported anything."
+msgstr "まだ何も報告していません。"
+
 #: src/features/more/MorePages.tsx
 msgid "You haven’t subscribed to any publications yet. Start with the ones people you follow write."
 msgstr "まだ発行元を登録していません。フォロー中の人が書いているものから始めましょう。"
@@ -9811,6 +10161,11 @@ msgstr "このパックを抜けました。"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."
 msgstr "次に、Podの登録ページでユーザー名とパスワードを決めます。Paperがパスワードを見ることはありません。"
+
+#: src/components/KeywordFilterCover.tsx
+#: src/components/PostAbove.tsx
+msgid "You reported this"
+msgstr "報告済み"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You see the warning first and the post on tap."
@@ -10258,6 +10613,14 @@ msgstr "復元用パスキーを保存しました。別のデバイスでこれ
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Your recovery phrase was downloaded. Keep the file somewhere safe and private, such as your password manager."
 msgstr "リカバリーフレーズをダウンロードしました。パスワードマネージャーなど、安全で人目につかない場所に保管してください。"
+
+#: src/features/more/MorePages.tsx
+msgid "Your reports"
+msgstr "自分の報告"
+
+#: src/features/more/SentReports.tsx
+msgid "Your reports couldn’t be loaded."
+msgstr "報告を読み込めませんでした。"
 
 #: src/lib/engagement.ts
 msgid "Your repost didn’t go through. Try again."

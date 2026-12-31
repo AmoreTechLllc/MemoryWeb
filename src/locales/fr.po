@@ -255,6 +255,11 @@ msgstr "{0} est sur l’accueil et dans Fils"
 msgid "{0} is your friend now"
 msgstr "{0} et vous vous suivez mutuellement"
 
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "{0} isn’t told that you reported this."
+msgstr "{0} ne sera pas informé de votre signalement."
+
 #. placeholder {0}: clock(player.duration - player.time)
 #: src/components/MiniPlayer.tsx
 msgid "{0} left"
@@ -823,6 +828,10 @@ msgstr "Le lien d’une liste Bluesky ou l’adresse d’une liste du fédivers"
 msgid "A darkroom in a rented flat, five years in"
 msgstr "Une chambre noire dans un appartement en location, cinq ans plus tard"
 
+#: src/lib/report.ts
+msgid "A false identity, as a person or an organisation"
+msgstr "Une fausse identité, de personne ou d’organisation"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "A filter matches what you typed and what it means, so wording you did not think of can still be caught."
 msgstr "Un filtre repère ce que vous avez saisi et ce que cela signifie : il peut donc attraper des formulations auxquelles vous n’avez pas pensé."
@@ -854,6 +863,10 @@ msgstr "Un kit est une liste tenue à la main : les comptes et les fils que l’
 #: src/features/feeds/FeedParts.tsx
 msgid "A post"
 msgstr "Une publication"
+
+#: src/features/more/SentReports.tsx
+msgid "A post by {who}"
+msgstr "Une publication de {who}"
 
 #: src/features/composer/attachments.ts
 #: src/features/composer/ComposePage.tsx
@@ -1337,6 +1350,19 @@ msgstr "Déjà créés"
 msgid "Also posts by {0}."
 msgstr "Aussi des publications de {0}."
 
+#: src/components/ReportSheet.tsx
+msgid "Also tell Bluesky’s moderation service"
+msgstr "Prévenir aussi le service de modération de Bluesky"
+
+#. placeholder {0}: elsewhere.host
+#: src/components/ReportSheet.tsx
+msgid "Also tell the admins of {0}"
+msgstr "Prévenir aussi les administrateurs de {0}"
+
+#: src/components/ReportSheet.tsx
+msgid "Also tell their server’s admins"
+msgstr "Prévenir aussi les administrateurs de son serveur"
+
 #. placeholder {0}: index + 1
 #: src/components/AltText.tsx
 msgid "Alt {0}"
@@ -1370,6 +1396,10 @@ msgstr "Toujours actif"
 #: src/features/more/MorePages.tsx
 msgid "Always show alt text"
 msgstr "Toujours afficher le texte alternatif"
+
+#: src/features/more/SentReports.tsx
+msgid "An account"
+msgstr "Un compte"
 
 #: src/lib/api/blueskyChat.ts
 msgid "An invite link was made"
@@ -1412,6 +1442,10 @@ msgstr "Tout le monde peut publier une liste. S’y abonner ne l’applique qu�
 #: src/lib/e2ee/recovery.ts
 msgid "Anyone with them can read your chat history. Keep them somewhere safe and private."
 msgstr "Toute personne qui les possède peut lire votre historique de chat. Gardez-les dans un endroit sûr et privé."
+
+#: src/components/ReportSheet.tsx
+msgid "Anything the moderators should know? (optional)"
+msgstr "Quelque chose que les modérateurs devraient savoir ? (facultatif)"
 
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
@@ -1519,6 +1553,10 @@ msgstr "Joindre"
 msgid "Attached media stays veiled until a reader reveals it."
 msgstr "Les médias joints restent voilés jusqu’à ce qu’on les révèle."
 
+#: src/lib/report.ts
+msgid "Attacks on people for who they are"
+msgstr "Attaques contre des personnes pour ce qu’elles sont"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Audience"
 msgstr "Audience"
@@ -1584,6 +1622,7 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #: src/components/Pageheader.tsx
+#: src/components/ReportSheet.tsx
 #: src/features/activity/RequestsPage.tsx
 #: src/features/clips/LiveClips.tsx
 #: src/features/composer/ComposePage.tsx
@@ -1674,12 +1713,23 @@ msgstr "Bio"
 msgid "Bio (optional)"
 msgstr "Bio (facultative)"
 
+#: src/components/ReportSheet.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/lib/i18n/named.ts
 msgid "Block"
 msgstr "Bloquer"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Block {0}"
+msgstr "Bloquer {0}"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Block {0}?"
+msgstr "Bloquer {0} ?"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Block {first}?"
@@ -1698,6 +1748,16 @@ msgstr "Bloquer cette liste"
 #: src/features/more/PodModerationLists.tsx
 msgid "Blocked"
 msgstr "Bloqué"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Blocked {0}"
+msgstr "Vous avez bloqué {0}"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Blocked {0} privately"
+msgstr "Vous avez bloqué {0} en privé"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Blocked {first}"
@@ -1803,6 +1863,10 @@ msgstr "Bluesky accepte des sous-titres plus courts que ceux-ci : la vidéo y se
 #: src/features/packs/PacksPage.tsx
 msgid "Bluesky will stop showing you in it. That you left is public there, and you can undo it."
 msgstr "Bluesky ne vous y montrera plus. Votre départ y est public, et vous pouvez l’annuler."
+
+#: src/lib/report.ts
+msgid "Bluesky’s moderation service"
+msgstr "Le service de modération de Bluesky"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Blur"
@@ -2118,6 +2182,10 @@ msgstr "Vérification de cet appareil"
 msgid "Checking…"
 msgstr "Vérification…"
 
+#: src/lib/report.ts
+msgid "Child safety"
+msgstr "Sécurité des enfants"
+
 #: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Choose"
@@ -2292,6 +2360,10 @@ msgstr "Fermer la story"
 msgid "Close video"
 msgstr "Fermer la vidéo"
 
+#: src/features/more/SentReports.tsx
+msgid "Closed: Paper’s moderators found nothing to act on"
+msgstr "Clos : les modérateurs de Paper n’ont pas trouvé de raison d’agir"
+
 #: src/features/more/MorePages.tsx
 msgid "Closest"
 msgstr "Proches"
@@ -2417,6 +2489,10 @@ msgstr "Copier la balise"
 msgid "Copying was blocked. Select the tag and copy it by hand."
 msgstr "La copie a été bloquée. Sélectionnez la balise et copiez-la à la main."
 
+#: src/lib/report.ts
+msgid "Copyright or trademark"
+msgstr "Droit d’auteur ou marque"
+
 #: src/components/PostMenu.tsx
 msgid "Could not copy the link"
 msgstr "Impossible de copier le lien"
@@ -2444,6 +2520,11 @@ msgstr "Ajout impossible"
 #: src/features/packs/PackEditor.tsx
 msgid "couldn’t be checked just now"
 msgstr "n’a pas pu être vérifiée pour le moment"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Couldn’t block {0}. Try again."
+msgstr "Impossible de bloquer {0}. Réessayez."
 
 #: src/features/profile/PersonPage.tsx
 msgid "Couldn’t block {first}. Try again."
@@ -2475,6 +2556,11 @@ msgstr "Impossible de masquer les republications. Réessayez."
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Couldn’t load your stories. Try again"
 msgstr "Impossible de charger vos stories. Réessayer"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Couldn’t mute {0}. Try again."
+msgstr "Impossible de masquer {0}. Réessayez."
 
 #: src/features/profile/PersonPage.tsx
 msgid "Couldn’t mute {first}. Try again."
@@ -2833,6 +2919,10 @@ msgstr "Brouillon enregistré sans sa vidéo ni son audio"
 msgid "Drag to reorder, or tap someone to move or remove them."
 msgstr "Faites glisser pour réorganiser, ou touchez une personne pour la déplacer ou la retirer."
 
+#: src/lib/report.ts
+msgid "Drugs, weapons and other things the law forbids"
+msgstr "Drogues, armes et autres choses interdites par la loi"
+
 #: src/features/more/MorePages.tsx
 msgid "e.g. Local photographers"
 msgstr "p. ex. Photographes du coin"
@@ -2928,6 +3018,10 @@ msgstr "Vide pour l’instant"
 #: src/features/more/MorePages.tsx
 msgid "Enable LivePulse"
 msgstr "Activer LivePulse"
+
+#: src/lib/report.ts
+msgid "Encourages it, or someone may be in danger"
+msgstr "L’encourage, ou quelqu’un est peut-être en danger"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Encrypted Chat is on for this account"
@@ -3621,6 +3715,10 @@ msgstr "Groupes que vous pouvez rejoindre"
 msgid "handle"
 msgstr "identifiant"
 
+#: src/lib/report.ts
+msgid "Harassment or bullying"
+msgstr "Harcèlement ou intimidation"
+
 #: src/features/more/PodModerationLists.tsx
 msgid "Harbour spam"
 msgstr "Spam du port"
@@ -3644,6 +3742,10 @@ msgstr "Infos sur les hashtags"
 #: src/features/stories/NewStoryPage.tsx
 msgid "Hashtags and links in it can be tapped"
 msgstr "Les hashtags et les liens qu’il contient sont cliquables"
+
+#: src/lib/report.ts
+msgid "Hate"
+msgstr "Haine"
 
 #: src/features/more/MorePages.tsx
 msgid "Headlines stay Newsreader. This sets the chrome and post text."
@@ -3813,9 +3915,17 @@ msgstr "Aperçu de votre story"
 msgid "I already have an account"
 msgstr "J’ai déjà un compte"
 
+#: src/components/ReportSheet.tsx
+msgid "If someone is in danger now, call your local emergency number first."
+msgstr "Si quelqu’un est en danger maintenant, appelez d’abord le numéro d’urgence local."
+
 #: src/features/composer/SecondLook.tsx
 msgid "If this is about you and things are heavy right now, you don’t have to carry it alone. There are people you can talk to, at any hour. Only you see this."
 msgstr "Si cela parle de vous et que tout est lourd en ce moment, vous n’avez pas à le porter seul. Il y a des personnes à qui parler, à toute heure. Vous seul voyez ceci."
+
+#: src/lib/report.ts
+msgid "Illegal goods or acts"
+msgstr "Produits ou actes illégaux"
 
 #: src/lib/api/profile.ts
 msgid "Image"
@@ -3885,6 +3995,10 @@ msgstr "Le spoiler dans le texte ne masque que les mots marqués de la publicati
 msgid "Inline spoilers arrive open. Whole-post warnings are unaffected."
 msgstr "Les spoilers dans le texte arrivent ouverts. Les avertissements sur toute la publication ne changent pas."
 
+#: src/lib/report.ts
+msgid "Insults, threats or targeting someone"
+msgstr "Insultes, menaces ou acharnement contre quelqu’un"
+
 #: src/features/more/MorePages.tsx
 msgid "Intelligence"
 msgstr "Intelligence"
@@ -3904,6 +4018,10 @@ msgstr "Interface"
 #: src/features/more/MorePages.tsx
 msgid "Interface typeface"
 msgstr "Police de l’interface"
+
+#: src/lib/report.ts
+msgid "Intimate images without consent"
+msgstr "Images intimes sans consentement"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Invite code"
@@ -4512,6 +4630,7 @@ msgstr "Chargement de vos kits…"
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
+#: src/features/more/SentReports.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
@@ -4857,8 +4976,8 @@ msgid "Moderation."
 msgstr "Modération."
 
 #: src/features/onboarding/OnboardingPage.tsx
-msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account, and block or mute anyone from the post menu."
-msgstr "Les modérateurs de {host} s’occupent du spam, des abus et du blocage de serveurs entiers. Vous pouvez signaler toute publication ou tout compte, et bloquer ou masquer n’importe qui depuis le menu d’une publication."
+msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account from its ⋯ menu, and mute or block anyone from their profile."
+msgstr "Les modérateurs de {host} s’occupent du spam, des abus et du blocage de serveurs entiers. Vous pouvez signaler toute publication ou tout compte depuis son menu ⋯, et masquer ou bloquer n’importe qui depuis son profil."
 
 #: src/components/PostMenu.tsx
 #: src/features/profile/PersonPage.tsx
@@ -4931,8 +5050,10 @@ msgctxt "sound"
 msgid "Mute"
 msgstr "Couper le son"
 
+#. placeholder {0}: person.name
 #. placeholder {0}: post.author.name
 #: src/components/PostMenu.tsx
+#: src/components/ReportSheet.tsx
 msgid "Mute {0}"
 msgstr "Masquer {0}"
 
@@ -4950,8 +5071,10 @@ msgstr "Masquer cette liste"
 msgid "Muted"
 msgstr "Masqué"
 
+#. placeholder {0}: person.name
 #. placeholder {0}: post.author.name
 #: src/components/PostMenu.tsx
+#: src/components/ReportSheet.tsx
 msgid "Muted {0}"
 msgstr "{0} est maintenant masqué"
 
@@ -5464,10 +5587,26 @@ msgstr "Pas encore vérifié"
 msgid "Not connected"
 msgstr "Non connecté"
 
+#: src/lib/report.ts
+msgid "Not delivered. If the other side didn’t answer, we try again for up to three days."
+msgstr "Non remis. En l’absence de réponse, nous réessayons pendant trois jours au plus."
+
 #: src/components/MemoryAppApprovalBanner.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Not now"
 msgstr "Pas maintenant"
+
+#: src/lib/report.ts
+msgid "Not sent"
+msgstr "Non envoyé"
+
+#: src/lib/report.ts
+msgid "Not sent, to protect you: on this server it could have reached the person you reported."
+msgstr "Non envoyé, pour vous protéger : sur ce serveur, cela aurait pu parvenir à la personne que vous avez signalée."
+
+#: src/lib/report.ts
+msgid "Not sent: this needs a Bluesky side to your account."
+msgstr "Non envoyé : il faut que votre compte existe aussi sur Bluesky."
 
 #: src/features/composer/ComposePage.tsx
 #: src/features/packs/PackEditor.tsx
@@ -5592,6 +5731,10 @@ msgstr "Maintenant"
 msgid "Nudity"
 msgstr "Nudité"
 
+#: src/lib/report.ts
+msgid "Nudity or sexual content without a label, or unwanted"
+msgstr "Nudité ou contenu sexuel sans étiquette ou non sollicité"
+
 #: src/lib/i18n/named.ts
 msgid "Oceania"
 msgstr "Océanie"
@@ -5639,6 +5782,10 @@ msgstr "Sur l’accueil"
 #: src/features/more/NotificationSettings.tsx
 msgid "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
 msgstr "Sur iPhone et iPad, ajoutez d’abord Paper à votre écran d’accueil et ouvrez-le de là."
+
+#: src/lib/report.ts
+msgid "On its way"
+msgstr "En cours d’envoi"
 
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
@@ -6036,6 +6183,10 @@ msgstr "Paper garde vos filtres chiffrés sur votre Pod et partage aussi une cop
 msgid "Paper needs your Pod's moderation permission to change this."
 msgstr "Paper a besoin de l’autorisation de modération de votre Pod pour changer cela."
 
+#: src/features/more/SentReports.tsx
+msgid "Paper never tells the people you report that it was you. A report sent to Bluesky’s moderation service carries your account; one sent to another server doesn’t."
+msgstr "Paper ne dit jamais aux personnes signalées que c’était vous. Un signalement envoyé au service de modération de Bluesky indique votre compte ; un signalement envoyé à un autre serveur, non."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Paper only sends what you switch on here. You can fine-tune each account later."
 msgstr "Paper n’envoie que ce que vous activez ici. Vous pourrez ensuite régler chaque compte."
@@ -6051,6 +6202,14 @@ msgstr "Illustration de Paper studio."
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Paper uses your topics, language and region to suggest people to follow."
 msgstr "Paper utilise vos sujets, votre langue et votre région pour suggérer des personnes à suivre."
+
+#: src/lib/report.ts
+msgid "Paper’s moderators"
+msgstr "Les modérateurs de Paper"
+
+#: src/features/more/SentReports.tsx
+msgid "Paper’s moderators dealt with this"
+msgstr "Les modérateurs de Paper s’en sont occupés"
 
 #: src/features/more/MorePages.tsx
 msgid "Paper’s picks"
@@ -6625,6 +6784,10 @@ msgstr "Les publications qui les contiennent apparaîtront dans votre fil. Paper
 msgid "Presence layout"
 msgstr "Présentation de la présence"
 
+#: src/lib/report.ts
+msgid "Pretending to be someone else"
+msgstr "Se fait passer pour quelqu’un d’autre"
+
 #. placeholder {0}: feed.name
 #: src/features/feeds/FeedParts.tsx
 msgid "Preview {0}"
@@ -6646,6 +6809,10 @@ msgstr "Privé · "
 #: src/features/more/PodModerationLists.tsx
 msgid "Private block list"
 msgstr "Liste de blocage privée"
+
+#: src/lib/report.ts
+msgid "Private information"
+msgstr "Informations privées"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Private note"
@@ -6814,6 +6981,14 @@ msgstr "Lecture de vos sites…"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Ready"
 msgstr "Prêt"
+
+#: src/lib/report.ts
+msgid "Real or made by AI"
+msgstr "Réelles ou créées par IA"
+
+#: src/lib/report.ts
+msgid "Received"
+msgstr "Reçu"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Record a clip"
@@ -7030,6 +7205,31 @@ msgstr "réponse."
 msgid "Replying to"
 msgstr "Réponse à"
 
+#: src/features/messages/SampleChat.tsx
+#: src/features/profile/PersonPage.tsx
+msgid "Report"
+msgstr "Signaler"
+
+#: src/components/ReportSheet.tsx
+msgid "Report account"
+msgstr "Signaler le compte"
+
+#: src/components/PostMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report comment"
+msgstr "Signaler le commentaire"
+
+#: src/components/PostMenu.tsx
+#: src/components/ReportSheet.tsx
+#: src/features/feed/StoryViewer.tsx
+msgid "Report post"
+msgstr "Signaler la publication"
+
+#: src/components/ReportSheet.tsx
+#: src/features/feed/StoryViewer.tsx
+msgid "Report story"
+msgstr "Signaler la story"
+
 #: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
 #: src/features/clips/LiveClips.tsx
@@ -7236,6 +7436,10 @@ msgstr "Dites bonjour. Le chat commence quand vous envoyez le premier message."
 msgid "Say what it’s about. Someone may already have made it."
 msgstr "Dites de quoi il parle. Quelqu’un l’a peut-être déjà créé."
 
+#: src/lib/report.ts
+msgid "Scam or fraud"
+msgstr "Arnaque ou fraude"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Schedule"
 msgstr "Programmer"
@@ -7346,6 +7550,10 @@ msgstr "Envoyer un nouveau code"
 msgid "Send later instead of now"
 msgstr "Envoyer plus tard plutôt que maintenant"
 
+#: src/components/ReportSheet.tsx
+msgid "Send report"
+msgstr "Envoyer le signalement"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Sending the file to your Pod…"
 msgstr "Envoi du fichier à votre Pod…"
@@ -7353,6 +7561,10 @@ msgstr "Envoi du fichier à votre Pod…"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Sending your code…"
 msgstr "Envoi de votre code…"
+
+#: src/components/ReportSheet.tsx
+msgid "Sending…"
+msgstr "Envoi…"
 
 #: src/features/packs/PackEditor.tsx
 #: src/lib/warningCover.ts
@@ -7362,6 +7574,10 @@ msgstr "Sensible"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Sensitive media"
 msgstr "Médias sensibles"
+
+#: src/lib/report.ts
+msgid "Sent"
+msgstr "Envoyé"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Sent. The author approves replies first"
@@ -7392,6 +7608,14 @@ msgstr "Paramètres"
 #: src/features/more/MorePages.tsx
 msgid "Settings."
 msgstr "Paramètres."
+
+#: src/lib/report.ts
+msgid "Sexual content"
+msgstr "Contenu sexuel"
+
+#: src/lib/report.ts
+msgid "Sexual content about, or harm to, anyone under 18"
+msgstr "Contenu sexuel impliquant un mineur de moins de 18 ans, ou danger pour lui"
 
 #: src/lib/api/contentLabels.ts
 #: src/lib/api/stories.ts
@@ -7531,6 +7755,10 @@ msgstr "Afficher plus"
 msgid "Show notes on profiles"
 msgstr "Afficher les notes sur les profils"
 
+#: src/features/more/SentReports.tsx
+msgid "Show older reports"
+msgstr "Afficher les signalements plus anciens"
+
 #: src/lib/warningCover.ts
 msgid "Show photo"
 msgstr "Afficher la photo"
@@ -7632,6 +7860,10 @@ msgstr "Connectez-vous pour publier"
 #: src/features/feed/ThreadPage.tsx
 msgid "Sign in to read this thread."
 msgstr "Connectez-vous pour lire ce fil."
+
+#: src/lib/report.ts
+msgid "Sign in to report this"
+msgstr "Connectez-vous pour signaler ceci"
 
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfileLook.tsx
@@ -7744,6 +7976,18 @@ msgstr "Une personne choisie n’accepte pas les invitations de groupe."
 msgid "Someone you picked only takes group invites from people they follow."
 msgstr "Une personne choisie n’accepte que les invitations de groupe des personnes qu’elle suit."
 
+#: src/lib/report.ts
+msgid "Someone’s address, number or documents, shared without consent"
+msgstr "Adresse, numéro ou documents de quelqu’un, partagés sans son accord"
+
+#: src/lib/report.ts
+msgid "Someone’s work used without permission"
+msgstr "Œuvre utilisée sans autorisation"
+
+#: src/lib/report.ts
+msgid "Something else"
+msgstr "Autre chose"
+
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feed/HomePage.tsx
 #: src/features/feed/ThreadPage.tsx
@@ -7780,6 +8024,10 @@ msgstr "espace"
 #: src/features/composer/ComposePage.tsx
 msgid "Space"
 msgstr "Espace"
+
+#: src/lib/report.ts
+msgid "Spam"
+msgstr "Spam"
 
 #. placeholder {0}: player.rate
 #: src/components/MiniPlayer.tsx
@@ -8033,6 +8281,10 @@ msgstr "Les suggestions n’ont pas été chargées. Vous pourrez trouver des pe
 msgid "Suggestions from beyond your follows"
 msgstr "Suggestions au-delà de vos abonnements"
 
+#: src/lib/report.ts
+msgid "Suicide or self-harm"
+msgstr "Suicide ou automutilation"
+
 #: src/features/search/StoryCards.tsx
 msgid "Swipe up for all results"
 msgstr "Balayez vers le haut pour tout voir"
@@ -8110,6 +8362,10 @@ msgstr "Tech"
 msgid "Tell by itself"
 msgstr "Détecter automatiquement"
 
+#: src/lib/report.ts
+msgid "Tell the moderators in your own words"
+msgstr "Expliquez aux modérateurs avec vos mots"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Tells you when a new public post may come across as hateful, threatening or rude. Only you see it, and you can always post anyway."
 msgstr "Vous dit quand une nouvelle publication publique risque de paraître haineuse, menaçante ou impolie. Vous seul le voyez, et vous pouvez toujours publier."
@@ -8142,6 +8398,10 @@ msgstr "Taille et style du texte."
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Text stays visible; attached media is blurred."
 msgstr "Le texte reste visible ; les médias joints sont floutés."
+
+#: src/components/ReportSheet.tsx
+msgid "Thank you. Your report is in."
+msgstr "Merci. Votre signalement est bien arrivé."
 
 #: src/components/PostMenu.tsx
 msgid "That account could not be muted. Try again."
@@ -8235,9 +8495,17 @@ msgstr "Ce n’est pas enregistré. Réessayez."
 msgid "The 24 words from the file you downloaded, in order."
 msgstr "Les 24 mots du fichier que vous avez téléchargé, dans l’ordre."
 
+#: src/lib/report.ts
+msgid "The admins of {host}"
+msgstr "Les administrateurs de {host}"
+
 #: src/lib/contentLabelHooks.ts
 msgid "the author"
 msgstr "l’auteur"
+
+#: src/components/ReportSheet.tsx
+msgid "The author isn’t told that you reported this."
+msgstr "L’auteur ne sera pas informé de votre signalement."
 
 #: src/components/ContentLabels.tsx
 msgid "The author labeled this post themselves."
@@ -8478,6 +8746,10 @@ msgstr "La publication à laquelle celle-ci répond n’est pas disponible"
 msgid "The quoted post isn’t available"
 msgstr "La publication citée n’est pas disponible"
 
+#: src/components/ReportSheet.tsx
+msgid "The report couldn’t be sent. Try again."
+msgstr "Impossible d’envoyer le signalement. Réessayez."
+
 #: src/features/more/MorePages.tsx
 msgid "The row at the top of Home. Off, new posts from people whose bell is on come as notifications. A story can still be seen on its author’s profile."
 msgstr "La rangée en haut de l’Accueil. Si vous la désactivez, les nouvelles publications des personnes dont la cloche est activée arrivent en notifications. Une story reste visible sur le profil de son auteur."
@@ -8518,6 +8790,10 @@ msgstr "Impossible de charger ses publications. Réessayez dans un instant."
 msgid "Their replies to other people as well"
 msgstr "Ses réponses aux autres également"
 
+#: src/lib/report.ts
+msgid "Their server’s admins"
+msgstr "Les administrateurs de son serveur"
+
 #: src/features/more/MorePages.tsx
 msgid "thelongshore.org · vouches for 9 accounts"
 msgstr "thelongshore.org · répond de 9 comptes"
@@ -8556,6 +8832,10 @@ msgstr "Impossible de les charger. Réessayez dans un instant."
 msgid "These files may show"
 msgstr "Ces fichiers peuvent montrer"
 
+#: src/components/ReportSheet.tsx
+msgid "These messages are encrypted, so moderators can’t read them. Say what was written, or paste it here."
+msgstr "Ces messages sont chiffrés, les modérateurs ne peuvent donc pas les lire. Dites ce qui a été écrit, ou collez-le ici."
+
 #: src/lib/warningCover.ts
 msgid "These photos may show"
 msgstr "Ces photos peuvent montrer"
@@ -8563,6 +8843,18 @@ msgstr "Ces photos peuvent montrer"
 #: src/features/stories/NewStoryPage.tsx
 msgid "These words don’t fit. Shorten them a little"
 msgstr "Ces mots ne tiennent pas. Raccourcissez-les un peu"
+
+#: src/components/ReportSheet.tsx
+msgid "They can act on the account itself. They see which account reported it."
+msgstr "Il peut agir sur le compte lui-même. Il voit quel compte l’a signalé."
+
+#: src/components/ReportSheet.tsx
+msgid "They can act on the account itself. Your name isn’t passed on, but they could guess it, since this was a private chat."
+msgstr "Ils peuvent agir sur le compte lui-même. Votre nom n’est pas transmis, mais ils pourraient le deviner, car il s’agissait d’une discussion privée."
+
+#: src/components/ReportSheet.tsx
+msgid "They can act on the account itself. Your name isn’t passed on, but what you write is."
+msgstr "Ils peuvent agir sur le compte lui-même. Votre nom n’est pas transmis, mais ce que vous écrivez l’est."
 
 #: src/lib/api/blueskyChat.ts
 msgid "They don't take messages from you on Bluesky."
@@ -8883,6 +9175,10 @@ msgstr "Fil {part}/{of}"
 msgid "Thread summaries"
 msgstr "Résumés des discussions"
 
+#: src/lib/report.ts
+msgid "Threatens, praises or shows violence, or supports violent groups"
+msgstr "Menace de violence, en fait l’éloge ou en montre, ou soutient des groupes violents"
+
 #: src/features/more/MorePages.tsx
 msgid "Three layers, in the order they apply: who can reach you, what you never want to see, and who else gets to label things on your behalf."
 msgstr "Trois couches, dans l’ordre où elles s’appliquent : qui peut vous joindre, ce que vous ne voulez jamais voir et qui d’autre peut étiqueter pour vous."
@@ -8915,6 +9211,10 @@ msgstr "Titre (facultatif)"
 #: src/features/profile/LinkFields.tsx
 msgid "Title of link {0}"
 msgstr "Titre du lien {0}"
+
+#: src/features/more/SentReports.tsx
+msgid "To ask about a report or reach the people who run Paper, write to <0>{SUPPORT_MAIL}</0>."
+msgstr "Pour une question sur un signalement ou pour joindre l’équipe de Paper, écrivez à <0>{SUPPORT_MAIL}</0>."
 
 #: src/features/profile/LinkFields.tsx
 msgid "To get a check on a link, link back to your profile from there. On Mastodon, paste your profile address into your profile. On your own website, add a link to it with rel=\"me\"."
@@ -9039,6 +9339,10 @@ msgstr "Tendance sur Bluesky"
 msgid "Trending."
 msgstr "Tendances."
 
+#: src/lib/report.ts
+msgid "Tricks to get money, passwords or personal details"
+msgstr "Ruses pour obtenir de l’argent, des mots de passe ou des données personnelles"
+
 #: src/features/more/MorePages.tsx
 msgid "Trust"
 msgstr "Faire confiance"
@@ -9073,6 +9377,7 @@ msgstr "Vérificateur de confiance"
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
+#: src/features/more/SentReports.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Try again"
@@ -9250,6 +9555,10 @@ msgstr "N’est plus épinglée à votre profil"
 msgid "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it."
 msgstr "Les publications non envoyées sont gardées 30 jours. Les fichiers, les avertissements et la mise en forme reviennent avec."
 
+#: src/lib/report.ts
+msgid "Unwanted ads, repeated posts, fake engagement"
+msgstr "Publicités non désirées, publications répétées, faux engagement"
+
 #: src/features/more/TranslationSettings.tsx
 msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
 msgstr "Jusqu’à 140 caractères, sans avertissement. Les plus longues attendent un appui."
@@ -9369,6 +9678,10 @@ msgstr "Vidéos de"
 msgid "View Note"
 msgstr "Voir la note"
 
+#: src/lib/report.ts
+msgid "Violence or threats"
+msgstr "Violence ou menaces"
+
 #: src/lib/api/contentLabels.ts
 msgid "Violent or bloody imagery."
 msgstr "Images violentes ou sanglantes."
@@ -9406,6 +9719,15 @@ msgstr "Note vocale prête"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Waiting for its turn…"
 msgstr "En attente de son tour…"
+
+#: src/features/more/SentReports.tsx
+msgid "Waiting for Paper’s moderators"
+msgstr "En attente des modérateurs de Paper"
+
+#. placeholder {0}: person.name
+#: src/components/ReportSheet.tsx
+msgid "Want to see less of {0}?"
+msgstr "Envie de voir moins {0} ?"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Wants to start a Bluesky chat."
@@ -9484,6 +9806,10 @@ msgstr "Bon retour"
 msgid "What are you into?"
 msgstr "Qu’est-ce qui vous intéresse ?"
 
+#: src/components/ReportSheet.tsx
+msgid "What comes of it is in Settings, under Moderation, Your reports."
+msgstr "La suite sera visible dans Paramètres, sous Modération, Vos signalements."
+
 #: src/features/composer/ComposePage.tsx
 msgid "What does this spoil?"
 msgstr "Sur quoi porte le spoiler ?"
@@ -9495,6 +9821,10 @@ msgstr "Que se passe-t-il en cas de correspondance ?"
 #: src/features/more/MorePages.tsx
 msgid "What is this list for?"
 msgstr "À quoi sert cette liste ?"
+
+#: src/components/ReportSheet.tsx
+msgid "What is wrong?"
+msgstr "Quel est le problème ?"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "What it shows, for people who can’t see it"
@@ -9519,6 +9849,10 @@ msgstr "Ce que cela fait pour vous"
 #: src/features/more/PodModerationLists.tsx
 msgid "What this list is for"
 msgstr "À quoi sert cette liste"
+
+#: src/features/more/MorePages.tsx
+msgid "What you reported, where it went and what came of it"
+msgstr "Ce que vous avez signalé, où c’est allé et ce qu’il en est"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
@@ -9604,6 +9938,10 @@ msgstr "Qui apparaît dans l’Accueil"
 #: src/components/Coverage.tsx
 msgid "Who is talking about {0}"
 msgstr "Qui parle de {0}"
+
+#: src/components/ReportSheet.tsx
+msgid "Who is this about?"
+msgstr "De qui s’agit-il ?"
 
 #: src/components/FriendsSheet.tsx
 msgid "Who sees them"
@@ -9763,6 +10101,10 @@ msgstr "Vous avez bloqué {first}"
 msgid "You blocked this account."
 msgstr "Vous avez bloqué ce compte."
 
+#: src/components/ReportSheet.tsx
+msgid "You can also write to {SUPPORT_MAIL}."
+msgstr "Vous pouvez aussi écrire à {SUPPORT_MAIL}."
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "You can close this and keep writing."
 msgstr "Vous pouvez fermer ceci et continuer à écrire."
@@ -9784,6 +10126,10 @@ msgstr "Suivi"
 msgid "You follow Gus. Accepting makes you friends."
 msgstr "Vous suivez Gus. Si vous acceptez, le suivi sera mutuel."
 
+#: src/components/ReportSheet.tsx
+msgid "You had reported this already"
+msgstr "Vous l’aviez déjà signalé"
+
 #: src/components/MemoryAppApprovalBanner.tsx
 msgid "You haven't allowed this on your Pod. To change that, open Memory's settings in your apps there."
 msgstr "Vous n’avez pas autorisé cela sur votre Pod. Pour changer, ouvrez-y les paramètres de Memory dans vos applications."
@@ -9800,6 +10146,10 @@ msgstr "Vous n’avez encore créé aucun kit de démarrage."
 msgid "You haven't muted anyone."
 msgstr "Vous n’avez masqué personne."
 
+#: src/features/more/SentReports.tsx
+msgid "You haven’t reported anything."
+msgstr "Vous n’avez rien signalé."
+
 #: src/features/more/MorePages.tsx
 msgid "You haven’t subscribed to any publications yet. Start with the ones people you follow write."
 msgstr "Vous n’êtes encore abonné à aucune publication. Commencez par celles qu’écrivent les personnes que vous suivez."
@@ -9811,6 +10161,11 @@ msgstr "Vous avez quitté ce kit."
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."
 msgstr "Vous choisissez ensuite votre nom d’utilisateur et votre mot de passe sur la page d’inscription de votre Pod : Paper ne voit jamais votre mot de passe."
+
+#: src/components/KeywordFilterCover.tsx
+#: src/components/PostAbove.tsx
+msgid "You reported this"
+msgstr "Vous avez signalé ceci"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You see the warning first and the post on tap."
@@ -10258,6 +10613,14 @@ msgstr "Votre clé d’accès de récupération est enregistrée. Vous connecter
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Your recovery phrase was downloaded. Keep the file somewhere safe and private, such as your password manager."
 msgstr "Votre phrase de récupération a été téléchargée. Gardez le fichier dans un endroit sûr et privé, comme votre gestionnaire de mots de passe."
+
+#: src/features/more/MorePages.tsx
+msgid "Your reports"
+msgstr "Vos signalements"
+
+#: src/features/more/SentReports.tsx
+msgid "Your reports couldn’t be loaded."
+msgstr "Impossible de charger vos signalements."
 
 #: src/lib/engagement.ts
 msgid "Your repost didn’t go through. Try again."

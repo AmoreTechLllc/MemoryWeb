@@ -8,6 +8,7 @@ import type { Mate, StoryFrame } from '../../lib/api/types'
 import { deleteStory, warningName } from '../../lib/api/stories'
 import { linkSafe, tappableWords } from '../stories/storyWords'
 import { toast } from '../../lib/toast'
+import { openReport, type ReportTarget } from '../../lib/report'
 import { claimPlayback } from '../../lib/videoSource'
 import { createPortal } from "react-dom";
 import { go, openTag } from '../../lib/nav'
@@ -151,6 +152,13 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
       setAsking(false)
     }
   }
+
+  const person = mate.author ?? mate.subject
+  const by = { name: mate.name, handle: mate.handle, ids: person ? [person] : [] }
+  // Only the Pod knows a story by its id, so its author is reported, with the story named for the moderators.
+  const reportable: ReportTarget | null = story && !story.own && person
+    ? { what: "story", hides: story.id, people: [by], about: `Story ${story.id}, posted ${frame.at ?? "in the last 24 hours"}` }
+    : !story && frame.uri ? { what: "post", uri: frame.uri, hides: frame.uri, people: [by] } : null
 
   const replyTo = frame.replyTo && <ReplyTo name={frame.replyTo} tone="text-white/80" className="mb-2" />
 
@@ -296,6 +304,16 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
                 className="pointer-events-auto grid h-[34px] w-[34px] place-items-center rounded-full bg-white/20 backdrop-blur-md"
               >
                 <Icon name="trash" size={17} />
+              </button>
+            )}
+            {!mate.own && reportable && (
+              <button
+                type="button"
+                onClick={() => leaveFor(() => openReport(reportable))}
+                aria-label={story ? t`Report story` : t`Report post`}
+                className="pointer-events-auto grid h-[34px] w-[34px] place-items-center rounded-full bg-white/20 backdrop-blur-md"
+              >
+                <Icon name="flag" size={17} />
               </button>
             )}
             <button
