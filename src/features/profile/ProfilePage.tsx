@@ -325,10 +325,10 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
         </div>
 
         <div className="mt-[13px] flex items-center gap-2">
-          <h1 className="font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em]">{displayName}</h1>
+          <h1 className="min-w-0 font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em] [overflow-wrap:anywhere]">{displayName}</h1>
           <VerifiedBadge by={liveAccount ? ownAccount?.verifiedBy : SAMPLE_VERIFIED} />
         </div>
-        <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profileHandle}</div>
+        <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2 [overflow-wrap:anywhere]">{profileHandle}</div>
         <ProfileCounts counts={liveAccount
           ? [
             // A dash, not 0, for a number that isn't known (yet).

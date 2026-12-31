@@ -108,7 +108,7 @@ function TopFriends({ top, onChange }: { top: Friend[]; onChange: (top: Friend[]
 export default function FriendsSheet({ account, own, first, page, editing, onClose }: { account: string | null; own: boolean; first: string; page: FriendsPage; editing: boolean; onClose: () => void }) {
   const ios = getPlatform() === "ios";
   const [query, setQuery] = useState("");
-  const [found, setFound] = useState<{ q: string; items: Friend[]; failed: boolean }>({ q: "", items: [], failed: false });
+  const [found, setFound] = useState<{ q: string; items: Friend[]; cursor: string | null; failed: boolean }>({ q: "", items: [], cursor: null, failed: false });
   const [top, setTop] = useState(page.top);
   const [visibility, setVisibility] = useState<FriendVisibility>(page.visibility ?? "everyone");
   const [saving, setSaving] = useState<"now" | "failed" | null>(null);
@@ -127,19 +127,25 @@ export default function FriendsSheet({ account, own, first, page, editing, onClo
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       fetchFriends(account, { q }, controller.signal)
-        .then(({ items }) => setFound({ q, items, failed: false }))
-        .catch(() => { if (!controller.signal.aborted) setFound({ q, items: [], failed: true }); });
+        .then(({ items, cursor }) => setFound({ q, items, cursor, failed: false }))
+        .catch(() => { if (!controller.signal.aborted) setFound({ q, items: [], cursor: null, failed: true }); });
     }, 250);
     return () => { window.clearTimeout(timer); controller.abort(); };
   }, [q, account]);
   // The whole list, kept apart from what a search found.
   const [whole, setWhole] = useState({ items: page.items, cursor: page.cursor });
   const rows = q ? found.items : whole.items;
+  // While someone types, the rows are still those of the search before.
+  const cursor = q ? (found.q === q ? found.cursor : null) : whole.cursor;
   const more = () => {
-    if (q || !whole.cursor || reading.current) return;
+    if (!cursor || reading.current) return;
     reading.current = true;
-    fetchFriends(account, { cursor: whole.cursor })
-      .then(({ items, cursor }) => setWhole((now) => ({ items: [...now.items, ...items.filter(({ id }) => !now.items.some((other) => other.id === id))], cursor })))
+    const joined = (now: Friend[], items: Friend[]) => [...now, ...items.filter(({ id }) => !now.some((other) => other.id === id))];
+    fetchFriends(account, { cursor, q })
+      .then((next) => {
+        if (q) setFound((now) => (now.q === q && now.cursor === cursor ? { ...now, items: joined(now.items, next.items), cursor: next.cursor } : now));
+        else setWhole((now) => ({ items: joined(now.items, next.items), cursor: next.cursor }));
+      })
       .catch(() => undefined)
       .finally(() => { reading.current = false; });
   };
@@ -163,11 +169,13 @@ export default function FriendsSheet({ account, own, first, page, editing, onClo
     }
   };
 
+  // A tap beside the sheet never throws away changes; Cancel and the close button do.
+  const changed = editing && (visibility !== (page.visibility ?? "everyone") || top.map(({ id }) => id).join() !== page.top.map(({ id }) => id).join());
   const title = editing ? t`Your top friends` : own ? t`Your friends` : t`${first}’s friends`;
   const total = page.more ? friendCount(page.total, `${number(page.total)}+`) : friendCount(page.total);
   const audiences: [FriendVisibility, string][] = [["everyone", t`Everyone`], ["friends", t`Friends`], ["me", t`Only you`]];
   return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-end bg-black/45 pt-[max(56px,env(safe-area-inset-top))]" onClick={onClose}>
+    <div className="fixed inset-0 z-[10000] flex items-end bg-black/45 pt-[max(56px,env(safe-area-inset-top))]" onClick={() => { if (!changed) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}
         className={`mx-auto flex max-h-full w-full max-w-[480px] flex-col overflow-hidden bg-surface text-ink ${ios ? "rounded-t-[32px]" : "rounded-t-[28px]"}`}>
         <div className="flex flex-none items-start gap-2.5 px-[18px] pb-3.5 pt-5">
@@ -205,7 +213,7 @@ export default function FriendsSheet({ account, own, first, page, editing, onClo
             })}
           </ul>
           {q && found.q === q && !rows.length && <p role="status" className="px-5 py-6 text-center text-[13.5px] text-ink2">{found.failed ? t`Friends couldn’t be loaded. Try again.` : t`No friend by that name.`}</p>}
-          {!q && whole.cursor && <button type="button" onClick={more} className="mx-auto my-2 block min-h-11 px-5 text-[13px] font-semibold text-ink2"><Trans>Show more</Trans></button>}
+          {cursor && <button type="button" onClick={more} className="mx-auto my-2 block min-h-11 px-5 text-[13px] font-semibold text-ink2"><Trans>Show more</Trans></button>}
         </div>
         {editing && (
           <div className="flex flex-none flex-col gap-3.5 border-t border-rule px-[18px] pb-[max(18px,env(safe-area-inset-bottom))] pt-3.5">
