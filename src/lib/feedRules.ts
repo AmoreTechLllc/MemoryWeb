@@ -16,9 +16,12 @@ const segmenter = new Intl.Segmenter();
 export const textLength = (text: string) => [...segmenter.segment(text)].length;
 export const cutText = (text: string, most: number) => [...segmenter.segment(text)].slice(0, most).map(({ segment }) => segment).join("");
 
-/** What two entries for the same thing share: "Final Fantasy" and "finalfantasy" are one, as they are on the Pod. */
+/** What two entries for the same thing share: "Final Fantasy" and "finalfantasy" are one, as they are on the Pod. A hashtag with a dot or joiner inside is its own. */
 export function entryKey(entry: FeedEntry): string {
-  return entry.type === "account" ? `account:${entry.value}` : `word:${entry.value.normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}_]+/gu, "").toLowerCase()}`;
+  if (entry.type === "account") return `account:${entry.value}`;
+  const written = entry.value.normalize("NFKC").trim().replace(/[\u00B7\u30FB\u200C]+$/u, "");
+  const isTag = /^[\p{L}\p{N}][\p{L}\p{M}\p{N}_\u00B7\u30FB\u200C]*$/u.test(written);
+  return `word:${(isTag ? written : written.replace(/[^\p{L}\p{M}\p{N}_]+/gu, "")).toLowerCase()}`;
 }
 
 /** What was typed or pasted, cut at commas, semicolons and new lines: words without their #, and accounts by their @. */

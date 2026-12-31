@@ -22,6 +22,8 @@ it("has one entry for a word and its hashtag, on one side only", () => {
   expect(withoutEntry(out.rules, "exclude", theo).exclude).toEqual([word("nier")]);
   // As the Pod has it: two hashtags of their own.
   expect(entryKey(word("foo_bar"))).not.toBe(entryKey(word("foobar")));
+  expect(entryKey(word("paral·lel"))).not.toBe(entryKey(word("parallel")));
+  expect(entryKey(word("Baldur's Gate 3"))).toBe(entryKey(word("BaldursGate3")));
 });
 
 it("stops at the Pod's limit and says what didn't fit", () => {
