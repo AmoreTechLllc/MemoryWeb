@@ -22,7 +22,8 @@ const POPULAR_FROM = 10;
 const DAY_MS = 24 * 3_600_000;
 const HALF_LIFE_MS = DAY_MS;
 
-const plain = (moderation?: PostModeration) => !moderation || moderation.action === "none" || moderation.action === "inform";
+/** Whether moderation leaves something as it is: Memory sends its decision with every post, "none" included. */
+export const plain = (moderation?: PostModeration) => !moderation || moderation.action === "none" || moderation.action === "inform";
 
 /**
  * Only posts with nothing to open first: a preview comes by itself, so a warning, a sensitive mark, a label, a
