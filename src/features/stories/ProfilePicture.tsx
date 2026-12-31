@@ -51,7 +51,7 @@ function PictureWithStories({ who, own = false, name, handle, src }: Props) {
   useKeywordFiltersVersion();
   const stories = (uri || did) && found?.key === key ? found.stories : null;
   // A story's words are on its picture, so one that a filter matches is left out.
-  const frames = (stories?.frames ?? []).filter((frame) => own || !matchedKeywordFilter({ text: `${frame.text}\n${frame.story?.alt ?? ""}` }, "Profiles"));
+  const frames = (stories?.frames ?? []).filter((frame) => own || !matchedKeywordFilter({ id: frame.story?.id, text: `${frame.text}\n${frame.story?.alt ?? ""}` }, "Profiles"));
   const author = stories?.author ?? null;
   const newest = frames.at(-1)?.at;
   const seen = useCallback(() => {
