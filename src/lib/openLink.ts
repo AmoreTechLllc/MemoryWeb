@@ -18,6 +18,16 @@ export function keepOpenedLink() {
   window.history.replaceState(null, "", "/");
 }
 
+/** Keeps a taken page for the next start: Paper is about to open again by itself. */
+export function keepForReopening(page: string) {
+  try {
+    const uri = linkedPack(new URL(page, window.location.origin).searchParams.get("uri"));
+    if (uri) sessionStorage.setItem(PACK_KEY, uri);
+  } catch {
+    // Paper opens at Home.
+  }
+}
+
 /** The page of the link Paper was opened with, once. */
 export function takeOpenedLink(): string | null {
   try {

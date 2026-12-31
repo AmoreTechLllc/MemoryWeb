@@ -1,5 +1,5 @@
 import { followAccountLanguage } from "./lib/i18n/accountLanguage";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { App as F7App, f7ready, Views, View } from "framework7-react";
 import ThemeProvider from "./theme/ThemeProvider";
 import TabBar, { type TabId } from "./components/TabBar";
@@ -18,7 +18,7 @@ import { clearApiSession, readApiSession, useSignedInUserId } from "./lib/api/se
 import { dropHere, startPush } from "./lib/push";
 import { closeMiniPlayer } from "./lib/miniPlayer";
 import { go } from "./lib/nav";
-import { keepOpenedLink, takeOpenedLink } from "./lib/openLink";
+import { keepForReopening, keepOpenedLink, takeOpenedLink } from "./lib/openLink";
 import { useSideRail } from "./lib/sideRail";
 import routes from "./routes";
 
@@ -83,11 +83,14 @@ export default function App() {
   useEffect(() => startPush(), []);
   // A link to a pack opens that pack, after signing in when that comes first.
   useEffect(() => keepOpenedLink(), []);
+  const linkedPage = useRef<string | null>(null);
   useEffect(() => {
     if (!onboarded) return;
     const page = takeOpenedLink();
+    if (!page) return;
+    linkedPage.current = page;
     // Once Framework7 has made the views.
-    if (page) f7ready(() => setTimeout(() => go(page), 0));
+    f7ready(() => setTimeout(() => go(page), 0));
   }, [onboarded]);
   // A filter, mute, follow or bookmark made on another device shows here too.
   useEffect(() => followAccountChanges(), []);
@@ -96,7 +99,9 @@ export default function App() {
   useEffect(() => {
     if (!onboarded) return;
     const controller = new AbortController();
-    void followAccountLanguage(controller.signal);
+    void followAccountLanguage(controller.signal, () => {
+      if (linkedPage.current) keepForReopening(linkedPage.current);
+    });
     return () => controller.abort();
   }, [onboarded]);
   // The account's Bluesky identity is often linked after sign-in: pick it up once Paper opens.

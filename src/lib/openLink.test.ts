@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it } from "vitest";
-import { keepOpenedLink, takeOpenedLink } from "./openLink";
+import { keepForReopening, keepOpenedLink, takeOpenedLink } from "./openLink";
 
 const PACK = "https://pod.example/alice/data/starter-packs/1";
 
@@ -31,5 +31,16 @@ it("ignores other addresses, and anything that isn't a pack's address", () => {
   expect(takeOpenedLink()).toBeNull();
   window.history.replaceState(null, "", `/starter-packs/?${new URLSearchParams({ uri: "javascript:alert(1)" })}`);
   keepOpenedLink();
+  expect(takeOpenedLink()).toBeNull();
+});
+
+it("keeps a pack that is already open when Paper opens again in the account's language", () => {
+  const page = `/starter-packs/?${new URLSearchParams({ uri: PACK })}`;
+  window.history.replaceState(null, "", page);
+  keepOpenedLink();
+  expect(takeOpenedLink()).toBe(page);
+  keepForReopening(page);
+  keepOpenedLink();
+  expect(takeOpenedLink()).toBe(page);
   expect(takeOpenedLink()).toBeNull();
 });
