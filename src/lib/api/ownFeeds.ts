@@ -63,7 +63,7 @@ function entriesOf(value: unknown): FeedEntry[] {
     const said = text(its);
     if (!said) return [];
     if (type === "word") return [{ type, value: said }];
-    if (type === "list" || type === "pack") {
+    if (type === "list" || type === "pack" || type === "community") {
       const called = text(name);
       return [{ type, value: said, ...(called ? { name: called } : {}) }];
     }
@@ -211,16 +211,16 @@ export const ownFeedPosts = ({ id, include, exclude, together }: OwnFeed) => ({
   load: () => fetchOwnFeedPosts({ include, exclude, together }),
 });
 
-/** A list or starter pack that can go into a feed. `by`: whose it is, null for the account's own. */
+/** A list, starter pack or community that can go into a feed. `by`: whose it is, null for the account's own. */
 export type FoundSource = { type: SourceEntry["type"]; value: string; name: string; by: string | null; avatar: string | null; members: number | null };
 
-/** Lists or packs to add: the account's own when nothing is typed, else what a link, an @account or a name finds. */
+/** Lists, packs or communities to add: the account's own, or the communities it follows, when nothing is typed, else what a link, an @account or a name finds. */
 export async function findSources(type: SourceEntry["type"], typed: string, signal?: AbortSignal): Promise<FoundSource[]> {
   const { data } = record(await apiRequest(`feeds/sources?${new URLSearchParams({ type, ...(typed ? { q: typed } : {}) })}`, { signal }));
   return (Array.isArray(data) ? data : []).flatMap((found): FoundSource[] => {
     const raw = record(found);
     const [value, name] = [text(raw.value), text(raw.name)];
-    if (!value || !name || (raw.type !== "list" && raw.type !== "pack")) return [];
+    if (!value || !name || (raw.type !== "list" && raw.type !== "pack" && raw.type !== "community")) return [];
     return [{ type: raw.type, value, name, by: text(raw.by), avatar: isHttpUrl(raw.avatar) ? raw.avatar : null, members: typeof raw.members === "number" && raw.members >= 0 ? raw.members : null }];
   });
 }

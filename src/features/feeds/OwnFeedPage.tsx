@@ -10,7 +10,7 @@ import { deleteOwnFeed, editFeedPath, fetchOwnFeedPosts, ownFeedPosts, updateOwn
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useSignedInUserId } from "../../lib/api/session";
 import { peopleIn, type People } from "../../lib/feedPeople";
-import { canBeTogether } from "../../lib/feedRules";
+import { canBeTogether, hasCommunity } from "../../lib/feedRules";
 import { go, goBackToOpener } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
 import { toast } from "../../lib/toast";
@@ -138,7 +138,7 @@ function Rules({ feed, people }: { feed: OwnFeed; people: People }) {
           <h2 className="text-[19px] font-bold tracking-[-0.3px]">{side === "include" ? t`In this feed` : t`Keep out`} <span className="font-normal text-ink2">{feed[side].length}</span></h2>
           {feed[side].length ? <div role="list" className="flex flex-wrap gap-2">{feed[side].map((entry) => <EntryChip key={`${entry.type}:${entry.value}`} entry={entry} side={side} people={people}/>)}</div>
             : <p className="text-[14px] text-ink2"><Trans>Nothing.</Trans></p>}
-          {side === "include" && feed.together && canBeTogether(feed) && <p className="text-[14px] leading-[1.45] text-ink2"><Trans>Only posts about these names by these people.</Trans></p>}
+          {side === "include" && feed.together && canBeTogether(feed) && <p className="text-[14px] leading-[1.45] text-ink2">{hasCommunity(feed) ? <Trans>Only posts about these names from these people and communities.</Trans> : <Trans>Only posts about these names by these people.</Trans>}</p>}
         </section>
       ))}
       <button type="button" onClick={() => setAsking(true)} className="flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold text-danger"><Icon name="trash" size={17}/><Trans>Delete this feed</Trans></button>

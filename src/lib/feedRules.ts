@@ -3,15 +3,16 @@ import { i18n } from "@lingui/core";
 
 /** What a feed someone makes takes in or keeps out. One word entry stands for the word, the phrase and the hashtag. */
 export type FeedEntry = { type: "word"; value: string } | { type: "account"; value: string; handle?: string } | SourceEntry;
-/** Everyone on a public list or in a starter pack, by its address. It only goes in. */
-export type SourceEntry = { type: "list" | "pack"; value: string; name?: string };
-/** `together`: only posts that have one of the words and are by one of the people. */
+/** Everyone on a public list or in a starter pack, or what is posted to a fediverse community, by its address. It only goes in. */
+export type SourceEntry = { type: "list" | "pack" | "community"; value: string; name?: string };
+/** `together`: only posts that have one of the words and are by one of the people or in one of the communities. */
 export type FeedRules = { include: FeedEntry[]; exclude: FeedEntry[]; together: boolean };
 export type FeedSide = "include" | "exclude";
 
-export const isSource = (entry: FeedEntry): entry is SourceEntry => entry.type === "list" || entry.type === "pack";
+export const isSource = (entry: FeedEntry): entry is SourceEntry => entry.type !== "word" && entry.type !== "account";
 export const sourcesIn = (rules: FeedRules): SourceEntry[] => rules.include.filter(isSource);
-/** Whether there are both words and people, so that a post can be asked to have both. */
+export const hasCommunity = ({ include }: FeedRules) => include.some(({ type }) => type === "community");
+/** Whether there are both words and people or communities, so that a post can be asked to have both. */
 export const canBeTogether = ({ include }: FeedRules) => include.some(({ type }) => type === "word") && include.some(({ type }) => type !== "word");
 
 /** The Pod's own limits. */
@@ -94,11 +95,13 @@ export function suggestedName(labels: string[]): string {
 /** A description to start from, written from what is in the feed. */
 export function suggestedDescription(rules: FeedRules, label: (entry: FeedEntry) => string): string {
   const of = (side: FeedSide, type: FeedEntry["type"]) => rules[side].filter((entry) => entry.type === type).map(label);
-  const [words, people, out] = [of("include", "word"), rules.include.filter(({ type }) => type !== "word").map(label), [...of("exclude", "account"), ...of("exclude", "word")]];
+  const [words, people, places, out] = [of("include", "word"), rules.include.filter(({ type }) => type !== "word" && type !== "community").map(label), of("include", "community"), [...of("exclude", "account"), ...of("exclude", "word")]];
   const sentences: string[] = [];
-  if (rules.together && canBeTogether(rules)) sentences.push(t`Posts about ${some(words, 5)} by ${some(people, 4)}.`);
+  const together = rules.together && canBeTogether(rules);
+  if (together) sentences.push(places.length ? t`Posts about ${some(words, 5)} from ${some([...places, ...people], 4)}.` : t`Posts about ${some(words, 5)} by ${some(people, 4)}.`);
   else if (words.length) sentences.push(t`Posts about ${some(words, 5)}.`);
-  if (people.length && !(rules.together && canBeTogether(rules))) sentences.push(words.length ? t`Also posts by ${some(people, 4)}.` : t`Posts by ${some(people, 4)}.`);
+  if (places.length && !together) sentences.push(t`What people post to ${some(places, 4)}.`);
+  if (people.length && !together) sentences.push(words.length || places.length ? t`Also posts by ${some(people, 4)}.` : t`Posts by ${some(people, 4)}.`);
   if (out.length) sentences.push(t`Keeps out ${some(out, 4)}.`);
   return cutText(sentences.join(" "), FEED_DESCRIPTION_MAX);
 }

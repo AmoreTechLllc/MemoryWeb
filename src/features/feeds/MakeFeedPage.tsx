@@ -22,7 +22,7 @@ import { Note } from "./FeedParts";
 import FeedSources from "./FeedSources";
 import FeedStart from "./FeedStart";
 
-type Step = "start" | "fill" | "list" | "pack" | "name";
+type Step = "start" | "fill" | "list" | "pack" | "community" | "name";
 /** `name` and `description` are null until they are changed by hand: until then they follow what is in the feed. */
 type Draft = { step: Step; about: string; rules: FeedRules; name: string | null; description: string | null };
 
@@ -158,7 +158,7 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
     }
   };
 
-  const picking = step === "list" || step === "pack" ? step : null;
+  const picking = step === "list" || step === "pack" || step === "community" ? step : null;
   const picked = sourcesIn(rules).length;
   const change = (how: (rules: FeedRules) => FeedRules) => {
     setProblem("");

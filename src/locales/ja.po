@@ -207,8 +207,8 @@ msgstr "外観: {0}"
 
 #. placeholder {0}: nameOf(address)
 #: src/features/feeds/FeedNow.tsx
-msgid "{0} can’t be read right now, so its people are missing here."
-msgstr "{0}は現在読み込めないため、含まれる人の投稿はここに表示されていません。"
+msgid "{0} can’t be read right now, so its posts are missing here."
+msgstr "{0}は現在読み込めないため、その投稿はここに表示されていません。"
 
 #. placeholder {0}: names.join(", ")
 #: src/features/messages/MessagesPage.tsx
@@ -668,8 +668,8 @@ msgid "{site} is already on the list."
 msgstr "{site}はすでにリストにあります。"
 
 #: src/features/feeds/FeedSources.tsx
-msgid "{SOURCES_MAX, plural, one {A feed has room for # list or starter pack.} other {A feed has room for # lists and starter packs.}}"
-msgstr "{SOURCES_MAX, plural, other {1つのフィードに入れられるリストとスターターパックは#件までです。}}"
+msgid "{SOURCES_MAX, plural, one {A feed has room for # list, starter pack or community.} other {A feed has room for # lists, starter packs and communities.}}"
+msgstr "{SOURCES_MAX, plural, other {1つのフィードに入れられるリスト、スターターパック、コミュニティは#件までです。}}"
 
 #: src/components/Entities.tsx
 msgid "{stories, plural, one {# recent story} other {# recent stories}}"
@@ -806,6 +806,10 @@ msgstr "Blueskyのグループはエンドツーエンドで暗号化されて�
 msgid "A Bluesky list link or a fediverse list address"
 msgstr "Blueskyのリストのリンク、またはFediverseのリストのアドレス"
 
+#: src/lib/feedPeople.ts
+msgid "A community"
+msgstr "コミュニティ"
+
 #: src/features/more/MorePages.tsx
 msgid "A darkroom in a rented flat, five years in"
 msgstr "賃貸の部屋に暗室を作って5年"
@@ -826,7 +830,6 @@ msgstr "ハッシュタグは、文字と数字からなる1つの単語です�
 msgid "a labeler"
 msgstr "ラベラー"
 
-#: src/features/feeds/FeedSources.tsx
 #: src/lib/feedPeople.ts
 msgid "A list"
 msgstr "リスト"
@@ -838,6 +841,10 @@ msgstr "あなたが作成したリストです。"
 #: src/features/feeds/FeedSources.tsx
 msgid "A name, an @account or a link to a starter pack"
 msgstr "名前、@アカウント、またはスターターパックのリンク"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "A name, an address or a link to a community"
+msgstr "名前、アドレス、またはコミュニティのリンク"
 
 #: src/features/packs/PackEditor.tsx
 msgid "A pack holds up to {PACK_MEMBERS_MAX} people, you included."
@@ -892,7 +899,6 @@ msgstr "Paperの利用者に合うフィードを手作業で選んだ短いリ�
 msgid "A small pulse line under your name in the timeline"
 msgstr "タイムラインの名前の下に表示される小さなパルスライン"
 
-#: src/features/feeds/FeedSources.tsx
 #: src/lib/feedPeople.ts
 msgid "A starter pack"
 msgstr "スターターパック"
@@ -1031,6 +1037,10 @@ msgstr "{name}を追加"
 msgid "Add #{tag}"
 msgstr "#{tag}を追加"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "Add a community."
+msgstr "コミュニティを追加。"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Add a content warning"
 msgstr "コンテンツ警告を追加"
@@ -1124,10 +1134,6 @@ msgstr "先に名前か人を1つ以上追加してください。"
 msgid "Add captions for {name}"
 msgstr "{name}に字幕を追加"
 
-#: src/features/feeds/FeedEntries.tsx
-msgid "Add everyone from"
-msgstr "まとめて追加"
-
 #. placeholder {0}: gif.title || t`no description`
 #: src/features/composer/GifPanel.tsx
 msgid "Add GIF: {0}"
@@ -1140,6 +1146,10 @@ msgstr "ハッシュタグを追加"
 #: src/features/profile/LinkFields.tsx
 msgid "Add link"
 msgstr "リンクを追加"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Add more from"
+msgstr "ほかから追加"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
@@ -2330,6 +2340,11 @@ msgstr "近日公開"
 msgid "Comment"
 msgstr "コメント"
 
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/FeedSources.tsx
+msgid "Communities"
+msgstr "コミュニティ"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Compare this with the people in this chat. If it matches on every phone, nobody has swapped keys."
 msgstr "このチャットの参加者と見比べてください。すべての端末で一致すれば、キーはすり替えられていません。"
@@ -2902,6 +2917,10 @@ msgstr "投稿を編集"
 #: src/features/composer/ComposePage.tsx
 msgid "Editing"
 msgstr "編集中"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Either one"
+msgstr "どちらか"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Email confirmed"
@@ -5145,6 +5164,10 @@ msgstr "1分待ってもコードが届きませんか？迷惑メールフォ�
 msgid "No comments yet."
 msgstr "コメントはまだありません。"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "No community found."
+msgstr "コミュニティが見つかりません。"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "No conversations yet. Start one with the pencil above."
 msgstr "チャットはまだありません。上の鉛筆アイコンから始めましょう。"
@@ -5711,6 +5734,11 @@ msgstr "フォロー中の人だけがメッセージを送れます"
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Only posts about these names by these people."
 msgstr "この人たちによる、これらの名前についての投稿だけ。"
+
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Only posts about these names from these people and communities."
+msgstr "この人たちとコミュニティからの、これらの名前についての投稿だけ。"
 
 #: src/lib/api/blueskyChat.ts
 msgid "Only the group's owner can do that."
@@ -6568,6 +6596,12 @@ msgid "Posts about {0} by {1}."
 msgstr "{1}による、{0}についての投稿。"
 
 #. placeholder {0}: some(words, 5)
+#. placeholder {1}: some([...places, ...people], 4)
+#: src/lib/feedRules.ts
+msgid "Posts about {0} from {1}."
+msgstr "{1}からの、{0}についての投稿。"
+
+#. placeholder {0}: some(words, 5)
 #: src/lib/feedRules.ts
 msgid "Posts about {0}."
 msgstr "{0}についての投稿。"
@@ -6575,6 +6609,10 @@ msgstr "{0}についての投稿。"
 #: src/features/feeds/FeedEntries.tsx
 msgid "Posts about these names by anyone, and everything these people post."
 msgstr "これらの名前についての全員の投稿と、この人たちのすべての投稿。"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Posts about these names from anywhere, and everything from these people and communities."
+msgstr "これらの名前についてのあらゆる投稿と、この人たちとコミュニティのすべての投稿。"
 
 #. placeholder {0}: some(people, 4)
 #: src/lib/feedRules.ts
@@ -7312,6 +7350,10 @@ msgstr "登録先を検索"
 #: src/features/feeds/FeedSources.tsx
 msgid "Search, @account or link"
 msgstr "名前、@アカウント、リンク"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Search, or paste a link"
+msgstr "検索、またはリンクを貼り付け"
 
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/search/Results.tsx
@@ -8317,6 +8359,10 @@ msgstr "こういう投稿を増やしたいとフィードに伝えました"
 #: src/features/feeds/FeedSources.tsx
 msgid "The feed takes in everyone in it, and keeps up when people join or leave."
 msgstr "含まれる全員の投稿がフィードに入り、メンバーの増減も反映されます。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "The feed takes in what people post to it, on Lemmy, PieFed and other fediverse servers."
+msgstr "Lemmy、PieFedなどのフェディバースのサーバーで、そこに投稿されたものがフィードに入ります。"
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "The feed wasn’t deleted. Try again in a moment."
@@ -9486,6 +9532,11 @@ msgstr "何についてのフィードか"
 msgid "What people are listening to"
 msgstr "みんなが聴いているもの"
 
+#. placeholder {0}: some(places, 4)
+#: src/lib/feedRules.ts
+msgid "What people post to {0}."
+msgstr "{0}への投稿。"
+
 #: src/features/composer/ComposePage.tsx
 msgid "What should readers know?"
 msgstr "読む人に伝えておくことは？"
@@ -9751,12 +9802,17 @@ msgstr "ブロックした人や、あなたをブロックしている人は追
 
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
+#: src/features/feeds/FeedSources.tsx
 msgid "You follow"
 msgstr "フォロー中"
 
 #: src/features/activity/RequestsPage.tsx
 msgid "You follow Gus. Accepting makes you friends."
 msgstr "Gusさんをフォローしています。承認すると友達になります。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "You follow no communities yet. Search for one, or paste a link."
+msgstr "まだどのコミュニティもフォローしていません。検索するか、リンクを貼り付けてください。"
 
 #: src/features/feeds/FeedSources.tsx
 msgid "You have no public lists yet. Type an @account to see theirs, or paste a link."

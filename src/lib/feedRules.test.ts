@@ -51,6 +51,10 @@ it("takes in lists and packs up to their own limit, and never keeps them out", (
   const both: FeedRules = { include: [list("a"), word("NieR")], exclude: [], together: true };
   expect(suggestedDescription(both, named)).toBe("Posts about NieR by List a.");
   expect(suggestedDescription({ ...both, together: false }, named)).toBe("Posts about NieR. Also posts by List a.");
+  const games: FeedEntry = { type: "community", value: "https://b.example/c/games", name: "Games" };
+  const called = (entry: FeedEntry) => (entry.type === "community" ? entry.name! : named(entry));
+  expect(suggestedDescription({ include: [games, ...both.include], exclude: [], together: false }, called)).toBe("Posts about NieR. What people post to Games. Also posts by List a.");
+  expect(suggestedDescription({ include: [games, word("NieR")], exclude: [], together: true }, called)).toBe("Posts about NieR from Games.");
   // Without names there is nothing to have at once.
   expect(suggestedDescription({ ...both, include: [list("a")] }, named)).toBe("Posts by List a.");
 });

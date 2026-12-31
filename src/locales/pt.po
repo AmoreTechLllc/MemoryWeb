@@ -207,8 +207,8 @@ msgstr "Aparência: {0}"
 
 #. placeholder {0}: nameOf(address)
 #: src/features/feeds/FeedNow.tsx
-msgid "{0} can’t be read right now, so its people are missing here."
-msgstr "Não dá para ler {0} agora, por isso faltam aqui as pessoas de lá."
+msgid "{0} can’t be read right now, so its posts are missing here."
+msgstr "Não dá para ler {0} agora, por isso faltam aqui as publicações de lá."
 
 #. placeholder {0}: names.join(", ")
 #: src/features/messages/MessagesPage.tsx
@@ -668,8 +668,8 @@ msgid "{site} is already on the list."
 msgstr "{site} já está na lista."
 
 #: src/features/feeds/FeedSources.tsx
-msgid "{SOURCES_MAX, plural, one {A feed has room for # list or starter pack.} other {A feed has room for # lists and starter packs.}}"
-msgstr "{SOURCES_MAX, plural, one {Um feed comporta # lista ou pacote inicial.} other {Um feed comporta # listas e pacotes iniciais.}}"
+msgid "{SOURCES_MAX, plural, one {A feed has room for # list, starter pack or community.} other {A feed has room for # lists, starter packs and communities.}}"
+msgstr "{SOURCES_MAX, plural, one {Um feed comporta # lista, pacote inicial ou comunidade.} other {Um feed comporta # listas, pacotes iniciais e comunidades.}}"
 
 #: src/components/Entities.tsx
 msgid "{stories, plural, one {# recent story} other {# recent stories}}"
@@ -806,6 +806,10 @@ msgstr "Um grupo do Bluesky não tem criptografia de ponta a ponta. Cada pessoa 
 msgid "A Bluesky list link or a fediverse list address"
 msgstr "Um link de lista do Bluesky ou um endereço de lista do fediverso"
 
+#: src/lib/feedPeople.ts
+msgid "A community"
+msgstr "Uma comunidade"
+
 #: src/features/more/MorePages.tsx
 msgid "A darkroom in a rented flat, five years in"
 msgstr "Um laboratório de fotografia em um apartamento alugado, cinco anos depois"
@@ -826,7 +830,6 @@ msgstr "Uma hashtag é uma única palavra, com letras e números."
 msgid "a labeler"
 msgstr "um rotulador"
 
-#: src/features/feeds/FeedSources.tsx
 #: src/lib/feedPeople.ts
 msgid "A list"
 msgstr "Uma lista"
@@ -838,6 +841,10 @@ msgstr "Uma lista que você criou."
 #: src/features/feeds/FeedSources.tsx
 msgid "A name, an @account or a link to a starter pack"
 msgstr "Um nome, uma @conta ou um link para um pacote inicial"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "A name, an address or a link to a community"
+msgstr "Um nome, um endereço ou um link para uma comunidade"
 
 #: src/features/packs/PackEditor.tsx
 msgid "A pack holds up to {PACK_MEMBERS_MAX} people, you included."
@@ -892,7 +899,6 @@ msgstr "Uma lista curta, feita à mão, de feeds que combinam com quem usa o Pap
 msgid "A small pulse line under your name in the timeline"
 msgstr "Uma pequena linha de pulso sob seu nome na linha do tempo"
 
-#: src/features/feeds/FeedSources.tsx
 #: src/lib/feedPeople.ts
 msgid "A starter pack"
 msgstr "Um pacote inicial"
@@ -1031,6 +1037,10 @@ msgstr "Adicionar {name}"
 msgid "Add #{tag}"
 msgstr "Adicionar #{tag}"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "Add a community."
+msgstr "Adicione uma comunidade."
+
 #: src/features/composer/ComposePage.tsx
 msgid "Add a content warning"
 msgstr "Adicionar um aviso de conteúdo"
@@ -1124,10 +1134,6 @@ msgstr "Adicione primeiro pelo menos um nome ou uma pessoa."
 msgid "Add captions for {name}"
 msgstr "Adicionar legendas a {name}"
 
-#: src/features/feeds/FeedEntries.tsx
-msgid "Add everyone from"
-msgstr "Adicionar todos de"
-
 #. placeholder {0}: gif.title || t`no description`
 #: src/features/composer/GifPanel.tsx
 msgid "Add GIF: {0}"
@@ -1140,6 +1146,10 @@ msgstr "Adicionar hashtag"
 #: src/features/profile/LinkFields.tsx
 msgid "Add link"
 msgstr "Adicionar link"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Add more from"
+msgstr "Adicionar mais de"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
@@ -2330,6 +2340,11 @@ msgstr "Em breve"
 msgid "Comment"
 msgstr "Comentar"
 
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/FeedSources.tsx
+msgid "Communities"
+msgstr "Comunidades"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Compare this with the people in this chat. If it matches on every phone, nobody has swapped keys."
 msgstr "Compare isto com as pessoas desta conversa. Se for igual em todos os telefones, ninguém trocou as chaves."
@@ -2902,6 +2917,10 @@ msgstr "Edite seu post"
 #: src/features/composer/ComposePage.tsx
 msgid "Editing"
 msgstr "Editando"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Either one"
+msgstr "Qualquer um"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Email confirmed"
@@ -5145,6 +5164,10 @@ msgstr "O código não chegou depois de um minuto? Veja a pasta de spam ou peça
 msgid "No comments yet."
 msgstr "Ainda não há comentários."
 
+#: src/features/feeds/FeedSources.tsx
+msgid "No community found."
+msgstr "Nenhuma comunidade encontrada."
+
 #: src/features/messages/MessagesPage.tsx
 msgid "No conversations yet. Start one with the pencil above."
 msgstr "Ainda não há conversas. Comece uma com o lápis acima."
@@ -5711,6 +5734,11 @@ msgstr "Só pessoas que você segue podem enviar mensagens a você"
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Only posts about these names by these people."
 msgstr "Só publicações sobre estes nomes feitas por estas pessoas."
+
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Only posts about these names from these people and communities."
+msgstr "Só publicações sobre estes nomes vindas destas pessoas e comunidades."
 
 #: src/lib/api/blueskyChat.ts
 msgid "Only the group's owner can do that."
@@ -6568,6 +6596,12 @@ msgid "Posts about {0} by {1}."
 msgstr "Publicações sobre {0} de {1}."
 
 #. placeholder {0}: some(words, 5)
+#. placeholder {1}: some([...places, ...people], 4)
+#: src/lib/feedRules.ts
+msgid "Posts about {0} from {1}."
+msgstr "Publicações sobre {0} vindas de {1}."
+
+#. placeholder {0}: some(words, 5)
 #: src/lib/feedRules.ts
 msgid "Posts about {0}."
 msgstr "Publicações sobre {0}."
@@ -6575,6 +6609,10 @@ msgstr "Publicações sobre {0}."
 #: src/features/feeds/FeedEntries.tsx
 msgid "Posts about these names by anyone, and everything these people post."
 msgstr "Publicações sobre estes nomes de qualquer pessoa, e tudo o que estas pessoas publicam."
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Posts about these names from anywhere, and everything from these people and communities."
+msgstr "Publicações sobre estes nomes de qualquer lugar, e tudo destas pessoas e comunidades."
 
 #. placeholder {0}: some(people, 4)
 #: src/lib/feedRules.ts
@@ -7312,6 +7350,10 @@ msgstr "Buscar nas suas assinaturas"
 #: src/features/feeds/FeedSources.tsx
 msgid "Search, @account or link"
 msgstr "Busque, @conta ou link"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Search, or paste a link"
+msgstr "Busque ou cole um link"
 
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/search/Results.tsx
@@ -8317,6 +8359,10 @@ msgstr "O feed sabe que você quer mais como este"
 #: src/features/feeds/FeedSources.tsx
 msgid "The feed takes in everyone in it, and keeps up when people join or leave."
 msgstr "O feed inclui todos que estão nele e acompanha quem entra ou sai."
+
+#: src/features/feeds/FeedSources.tsx
+msgid "The feed takes in what people post to it, on Lemmy, PieFed and other fediverse servers."
+msgstr "O feed inclui o que as pessoas publicam nela, no Lemmy, no PieFed e em outros servidores do fediverso."
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "The feed wasn’t deleted. Try again in a moment."
@@ -9486,6 +9532,11 @@ msgstr "Sobre o que é"
 msgid "What people are listening to"
 msgstr "O que as pessoas estão ouvindo"
 
+#. placeholder {0}: some(places, 4)
+#: src/lib/feedRules.ts
+msgid "What people post to {0}."
+msgstr "O que as pessoas publicam em {0}."
+
 #: src/features/composer/ComposePage.tsx
 msgid "What should readers know?"
 msgstr "O que as pessoas precisam saber?"
@@ -9751,12 +9802,17 @@ msgstr "Não é possível adicionar alguém que você bloqueou ou que bloqueou v
 
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
+#: src/features/feeds/FeedSources.tsx
 msgid "You follow"
 msgstr "Você segue"
 
 #: src/features/activity/RequestsPage.tsx
 msgid "You follow Gus. Accepting makes you friends."
 msgstr "Você segue Gus. Ao aceitar, vocês viram amigos."
+
+#: src/features/feeds/FeedSources.tsx
+msgid "You follow no communities yet. Search for one, or paste a link."
+msgstr "Você ainda não segue nenhuma comunidade. Busque uma ou cole um link."
 
 #: src/features/feeds/FeedSources.tsx
 msgid "You have no public lists yet. Type an @account to see theirs, or paste a link."

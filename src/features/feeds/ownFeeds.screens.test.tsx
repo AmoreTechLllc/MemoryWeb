@@ -22,7 +22,7 @@ vi.mock("../../lib/api/client", async (original) => {
       const body = init?.body ? JSON.parse(String(init.body)) : {};
       api.sent.push({ path, method, body });
       if (path.startsWith("explore/people")) return { data: PEOPLE };
-      if (path.startsWith("feeds/sources")) return { data: path.includes("q=nothing") ? [] : [{ type: "list", value: LIST, name: "Composers", by: null, avatar: null, members: 24 }] };
+      if (path.startsWith("feeds/sources")) return { data: path.includes("q=nothing") ? [] : path.includes("type=community") ? [{ type: "community", value: "https://b.example/c/games", name: "Games", by: "@games@b.example", avatar: null, members: null }] : [{ type: "list", value: LIST, name: "Composers", by: null, avatar: null, members: 24 }] };
       if (path === "hashtags/follows") return { data: { hashtags: ["jrpg", "vinyl", "cats"] } };
       if (path === "feeds/mine/posts") {
         const { include, exclude } = body as FeedRules;
@@ -217,4 +217,19 @@ it("takes in everyone on a list, asks for both at once, and puts back what was r
   await press("Next");
   await press("Make feed");
   expect(api.feeds[0]).toMatchObject({ together: true, include: [{ value: "gone" }, { type: "list", value: LIST, name: "Composers" }, { value: "NieR" }] });
+});
+
+it("takes in a community, and says so in the feed's description", async () => {
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await type("input", "NieR");
+  await press("New feed about NieR");
+  await press("Communities");
+  expect(place.textContent).toContain("You follow");
+  await press("Add Games");
+  await press("Done");
+  expect(chips()).toEqual(["Games", "NieR"]);
+  expect(button("Either one")).toBeDefined();
+  await press("Next");
+  await press("Make feed");
+  expect(api.feeds[0]).toMatchObject({ include: [{ type: "community", value: "https://b.example/c/games", name: "Games" }, { value: "NieR" }] });
 });
