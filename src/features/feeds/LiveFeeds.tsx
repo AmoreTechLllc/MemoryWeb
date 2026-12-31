@@ -8,6 +8,7 @@ import { feedLoads, isFeedUri, searchFeeds, type CustomFeed } from "../../lib/ap
 import { prefetchKept } from "../../lib/api/kept";
 import { featuredFeeds, feedRise } from "../../lib/feedText";
 import { useKept, useLoaded } from "../../lib/useKept";
+import { useFeedsNamed } from "../../lib/useFeedsNamed";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { FeedRow, FeedStrip, Note, type Following } from "./FeedParts";
 import { feedCount } from "../../lib/i18n/counts";
@@ -38,15 +39,7 @@ const FIRST_YOURS = 3;
 
 /** onReload: given when the list of followed feeds couldn't be read. */
 function YourFeeds({ uris, loaded, onReload, following }: { uris: string[]; loaded: boolean; onReload?: () => void; following: Following }) {
-  // What is asked for only grows, so unfollowing one doesn't load the rest again.
-  const [asked, setAsked] = useState<string[]>(uris);
-  if (uris.some((uri) => !asked.includes(uri))) setAsked(uris);
-  const info = useKept(feedLoads.info(asked));
-  // The last names known stay while those of a feed just followed are read.
-  const [names, setNames] = useState(info.value);
-  if (info.value && info.value !== names) setNames(info.value);
-  const known = new Map(names?.map((feed) => [feed.uri, feed]));
-  const feeds = uris.flatMap((uri) => known.get(uri) ?? []);
+  const { feeds, ...info } = useFeedsNamed(uris);
   const first = feeds.filter((feed) => !feed.personal).slice(0, FIRST_YOURS).map((feed) => feed.uri).join(" ");
   useEffect(() => {
     if (first) prefetchKept(first.split(" ").map((uri) => feedLoads.posts(uri, false)));
@@ -57,7 +50,7 @@ function YourFeeds({ uris, loaded, onReload, following }: { uris: string[]; load
         : !loaded || (uris.length > 0 && !info.value && !info.error) ? <Note><Trans>Loading your feeds…</Trans></Note>
         : uris.length ? <Note onRetry={info.retry}>{info.error ?? t`Your feeds didn’t answer.`}</Note>
         : onReload ? <Note onRetry={onReload}><Trans>The feeds you follow couldn’t be loaded.</Trans></Note>
-        : <Note><Trans>Feeds you follow show here, and in any Bluesky app you sign in to with this account.</Trans></Note>}
+        : <Note><Trans>Feeds you follow show here and on Home, and in any Bluesky app you sign in to with this account.</Trans></Note>}
     </Section>
   );
 }
@@ -145,8 +138,8 @@ function Results({ query, following }: { query: string; following: Following }) 
 
 /** The Feeds page of a signed-in account: its own feeds, and finding others by subject, by what is rising, by the account's interests and follows, and by name. */
 export default function LiveFeeds() {
-  const { pinned, pending, error, unread, reload, loaded, toggle } = usePinnedFeeds();
-  const following: Following = { uris: pinned, pending, toggle: (uri, follow) => void toggle(uri, follow) };
+  const { followed, pending, error, unread, reload, loaded, follow } = usePinnedFeeds();
+  const following: Following = { uris: followed, pending, toggle: (uri, on) => void follow(uri, on) };
   const [typed, setTyped] = useState("");
   const query = typed.trim().replace(/\s+/g, " ").slice(0, 100);
   const [settled, setSettled] = useState("");

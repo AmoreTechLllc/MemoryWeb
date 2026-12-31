@@ -1065,6 +1065,10 @@ msgstr "Add text before saving the edit"
 msgid "Add to group"
 msgstr "Add to group"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Add to Home"
+msgstr "Add to Home"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Add to post"
 msgstr "Add to post"
@@ -2901,6 +2905,7 @@ msgstr "Feed tiles cycle through trending tags and recent posts. Tap a tile to p
 
 #: src/components/Drawer.tsx
 #: src/components/TabBar.tsx
+#: src/features/more/MorePages.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
 #: src/lib/i18n/named.ts
@@ -2924,12 +2929,16 @@ msgid "Feeds you follow"
 msgstr "Feeds you follow"
 
 #: src/features/feeds/LiveFeeds.tsx
-msgid "Feeds you follow show here, and in any Bluesky app you sign in to with this account."
-msgstr "Feeds you follow show here, and in any Bluesky app you sign in to with this account."
+msgid "Feeds you follow show here and on Home, and in any Bluesky app you sign in to with this account."
+msgstr "Feeds you follow show here and on Home, and in any Bluesky app you sign in to with this account."
 
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds you follow will appear here."
 msgstr "Feeds you follow will appear here."
+
+#: src/features/more/MorePages.tsx
+msgid "Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty."
+msgstr "Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty."
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3673,10 +3682,6 @@ msgstr "It also goes to Spark and Flashes, and to followers on Pixelfed servers 
 msgid "It also goes to Spark, and to followers on Pixelfed servers with Stories on."
 msgstr "It also goes to Spark, and to followers on Pixelfed servers with Stories on."
 
-#: src/features/feeds/FeedPage.tsx
-msgid "It also takes “More like this” and “Less like this” from readers it knows."
-msgstr "It also takes “More like this” and “Less like this” from readers it knows."
-
 #: src/features/feed/StoryViewer.tsx
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "It comes down everywhere, and your own copy is deleted for good."
@@ -3704,10 +3709,6 @@ msgstr "It starts with only people you follow, and you approve each one. You can
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It’s busy right now. Try again in a moment."
 msgstr "It’s busy right now. Try again in a moment."
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Its operator"
-msgstr "Its operator"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/packs/PacksWithMe.tsx
@@ -3951,6 +3952,10 @@ msgstr "Leisure & Travel"
 msgid "Less like this"
 msgstr "Less like this"
 
+#: src/features/more/MorePages.tsx
+msgid "Let feeds know it’s you"
+msgstr "Let feeds know it’s you"
+
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
 msgid "Let others get alerts about me"
@@ -3959,10 +3964,6 @@ msgstr "Let others get alerts about me"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Let people quote your posts"
 msgstr "Let people quote your posts"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Let this feed know it’s me"
-msgstr "Let this feed know it’s me"
 
 #: src/lib/api/explore.ts
 msgid "Life"
@@ -4810,6 +4811,10 @@ msgstr "New story"
 msgid "new story."
 msgstr "new story."
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Newer posts didn’t load."
+msgstr "Newer posts didn’t load."
+
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
 #: src/features/search/TrendPage.tsx
@@ -5294,6 +5299,10 @@ msgstr "On Bluesky anyone can add you without asking. You can leave a pack there
 msgid "On Bluesky, anyone can see the block."
 msgstr "On Bluesky, anyone can see the block."
 
+#: src/features/feeds/FeedPage.tsx
+msgid "On Home"
+msgstr "On Home"
+
 #: src/features/more/NotificationSettings.tsx
 msgid "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
 msgstr "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
@@ -5505,6 +5514,7 @@ msgstr "Open post by {0}"
 msgid "Open profile"
 msgstr "Open profile"
 
+#: src/features/feeds/FeedPage.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Open Settings"
 msgstr "Open Settings"
@@ -7511,10 +7521,6 @@ msgstr "Still there, just never in front of you. They are not told."
 msgid "Stop"
 msgstr "Stop"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "Stop sharing who I am"
-msgstr "Stop sharing who I am"
-
 #: src/features/more/MorePages.tsx
 msgid "Stories"
 msgstr "Stories"
@@ -7685,10 +7691,6 @@ msgstr "Tech"
 msgid "Tell by itself"
 msgstr "Tell by itself"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu."
-msgstr "Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu."
-
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Tells you when a new public post may come across as hateful, threatening or rude. Only you see it, and you can always post anyway."
 msgstr "Tells you when a new public post may come across as hateful, threatening or rude. Only you see it, and you can always post anyway."
@@ -7741,6 +7743,10 @@ msgstr "That couldn't be added to your feeds. Try again in a moment."
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be removed from your feeds. Try again in a moment."
 msgstr "That couldn't be removed from your feeds. Try again in a moment."
+
+#: src/lib/usePinnedFeeds.ts
+msgid "That couldn't be saved. Try again in a moment."
+msgstr "That couldn't be saved. Try again in a moment."
 
 #: src/components/LinkAuthors.tsx
 msgid "That didn't go through. Try again."
@@ -8233,11 +8239,6 @@ msgstr "This didn’t load. Try again in a moment."
 msgid "This episode can’t be played here. Open its page instead."
 msgstr "This episode can’t be played here. Open its page instead."
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed can pick posts for you if it knows who you are. {0} would then see when your account opens it. Until you allow that, Paper reads it without naming you."
-msgstr "This feed can pick posts for you if it knows who you are. {0} would then see when your account opens it. Until you allow that, Paper reads it without naming you."
-
 #: src/lib/api/savedFeeds.ts
 msgid "This feed can't be pinned."
 msgstr "This feed can't be pinned."
@@ -8258,18 +8259,13 @@ msgstr "This feed isn’t available"
 msgid "This feed isn't connected yet."
 msgstr "This feed isn't connected yet."
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed knows it’s you, so it can pick posts for you. {0} sees when your account opens it."
-msgstr "This feed knows it’s you, so it can pick posts for you. {0} sees when your account opens it."
-
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed no longer exists."
 msgstr "This feed no longer exists."
 
 #: src/features/feeds/FeedPage.tsx
-msgid "This feed picks posts for each reader, so it shows nothing until it knows who you are."
-msgstr "This feed picks posts for each reader, so it shows nothing until it knows who you are."
+msgid "This feed picks posts for each reader, and you chose not to let feeds know it’s you."
+msgstr "This feed picks posts for each reader, and you chose not to let feeds know it’s you."
 
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed’s server didn’t answer."

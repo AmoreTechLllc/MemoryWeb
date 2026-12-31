@@ -1065,6 +1065,10 @@ msgstr "Ajoutez du texte avant d’enregistrer la modification"
 msgid "Add to group"
 msgstr "Ajouter au groupe"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Add to Home"
+msgstr "Ajouter à l’accueil"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Add to post"
 msgstr "Ajouter à la publication"
@@ -2901,6 +2905,7 @@ msgstr "Les vignettes des fils font défiler les hashtags tendance et les public
 
 #: src/components/Drawer.tsx
 #: src/components/TabBar.tsx
+#: src/features/more/MorePages.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
 #: src/lib/i18n/named.ts
@@ -2924,12 +2929,16 @@ msgid "Feeds you follow"
 msgstr "Fils que vous suivez"
 
 #: src/features/feeds/LiveFeeds.tsx
-msgid "Feeds you follow show here, and in any Bluesky app you sign in to with this account."
-msgstr "Les fils que vous suivez s’affichent ici et dans toute application Bluesky où vous utilisez ce compte."
+msgid "Feeds you follow show here and on Home, and in any Bluesky app you sign in to with this account."
+msgstr "Les fils que vous suivez s’affichent ici et sur l’accueil, ainsi que dans toute application Bluesky où vous utilisez ce compte."
 
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds you follow will appear here."
 msgstr "Les fils que vous suivez apparaîtront ici."
+
+#: src/features/more/MorePages.tsx
+msgid "Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty."
+msgstr "Les fils que vous ouvrez peuvent choisir des publications pour vous, et la personne qui gère un fil peut voir quand votre compte l’ouvre. Si vous désactivez cette option, les fils qui choisissent des publications pour chaque lecteur restent vides."
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3673,10 +3682,6 @@ msgstr "Elle va aussi dans Spark et Flashes, et aux abonnés sur les serveurs Pi
 msgid "It also goes to Spark, and to followers on Pixelfed servers with Stories on."
 msgstr "Elle va aussi dans Spark, et aux abonnés sur les serveurs Pixelfed où les Stories sont activées."
 
-#: src/features/feeds/FeedPage.tsx
-msgid "It also takes “More like this” and “Less like this” from readers it knows."
-msgstr "Il accepte aussi « Plus de ce genre » et « Moins de ce genre » des lecteurs qu’il connaît."
-
 #: src/features/feed/StoryViewer.tsx
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "Elle est retirée partout, et votre propre copie est supprimée définitivement."
@@ -3704,10 +3709,6 @@ msgstr "Au départ, seules les personnes que vous suivez peuvent l’utiliser, e
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It’s busy right now. Try again in a moment."
 msgstr "Le service est occupé. Réessayez dans un instant."
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Its operator"
-msgstr "Son gestionnaire"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/packs/PacksWithMe.tsx
@@ -3951,6 +3952,10 @@ msgstr "Loisirs et voyages"
 msgid "Less like this"
 msgstr "Moins de ce genre"
 
+#: src/features/more/MorePages.tsx
+msgid "Let feeds know it’s you"
+msgstr "Indiquer aux fils que c’est vous"
+
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
 msgid "Let others get alerts about me"
@@ -3959,10 +3964,6 @@ msgstr "Autoriser les alertes à mon sujet"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Let people quote your posts"
 msgstr "Autoriser les citations de vos publications"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Let this feed know it’s me"
-msgstr "Dire à ce fil qui je suis"
 
 #: src/lib/api/explore.ts
 msgid "Life"
@@ -4810,6 +4811,10 @@ msgstr "Nouvelle story"
 msgid "new story."
 msgstr "nouvelle story."
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Newer posts didn’t load."
+msgstr "Les publications plus récentes ne se sont pas chargées."
+
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
 #: src/features/search/TrendPage.tsx
@@ -5294,6 +5299,10 @@ msgstr "Sur Bluesky, tout le monde peut vous ajouter sans demander. Vous pouvez 
 msgid "On Bluesky, anyone can see the block."
 msgstr "Sur Bluesky, tout le monde peut voir le blocage."
 
+#: src/features/feeds/FeedPage.tsx
+msgid "On Home"
+msgstr "Sur l’accueil"
+
 #: src/features/more/NotificationSettings.tsx
 msgid "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
 msgstr "Sur iPhone et iPad, ajoutez d’abord Paper à votre écran d’accueil et ouvrez-le de là."
@@ -5505,6 +5514,7 @@ msgstr "Ouvrir la publication de {0}"
 msgid "Open profile"
 msgstr "Ouvrir le profil"
 
+#: src/features/feeds/FeedPage.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Open Settings"
 msgstr "Ouvrir les Paramètres"
@@ -7511,10 +7521,6 @@ msgstr "Toujours là, mais jamais devant vous. Ils ne sont pas prévenus."
 msgid "Stop"
 msgstr "Arrêter"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "Stop sharing who I am"
-msgstr "Ne plus dire qui je suis"
-
 #: src/features/more/MorePages.tsx
 msgid "Stories"
 msgstr "Stories"
@@ -7685,10 +7691,6 @@ msgstr "Tech"
 msgid "Tell by itself"
 msgstr "Détecter automatiquement"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu."
-msgstr "Dites-lui ce que vous aimez avec « Plus de ce genre » et « Moins de ce genre » dans le menu ⋯ d’une publication."
-
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Tells you when a new public post may come across as hateful, threatening or rude. Only you see it, and you can always post anyway."
 msgstr "Vous dit quand une nouvelle publication publique risque de paraître haineuse, menaçante ou impolie. Vous seul le voyez, et vous pouvez toujours publier."
@@ -7741,6 +7743,10 @@ msgstr "Impossible de l’ajouter à vos fils. Réessayez dans un instant."
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be removed from your feeds. Try again in a moment."
 msgstr "Impossible de le retirer de vos fils. Réessayez dans un instant."
+
+#: src/lib/usePinnedFeeds.ts
+msgid "That couldn't be saved. Try again in a moment."
+msgstr "Impossible d’enregistrer. Réessayez dans un instant."
 
 #: src/components/LinkAuthors.tsx
 msgid "That didn't go through. Try again."
@@ -8233,11 +8239,6 @@ msgstr "Le chargement a échoué. Réessayez dans un instant."
 msgid "This episode can’t be played here. Open its page instead."
 msgstr "Impossible de lire cet épisode ici. Ouvrez plutôt sa page."
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed can pick posts for you if it knows who you are. {0} would then see when your account opens it. Until you allow that, Paper reads it without naming you."
-msgstr "Ce fil peut choisir des publications pour vous s’il sait qui vous êtes. {0} verrait alors quand votre compte l’ouvre. Tant que vous ne l’autorisez pas, Paper le lit sans vous nommer."
-
 #: src/lib/api/savedFeeds.ts
 msgid "This feed can't be pinned."
 msgstr "Ce fil ne peut pas être épinglé."
@@ -8258,18 +8259,13 @@ msgstr "Ce fil n’est pas disponible"
 msgid "This feed isn't connected yet."
 msgstr "Ce fil n’est pas encore connecté."
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed knows it’s you, so it can pick posts for you. {0} sees when your account opens it."
-msgstr "Ce fil sait que c’est vous et peut donc choisir des publications pour vous. {0} voit quand votre compte l’ouvre."
-
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed no longer exists."
 msgstr "Ce fil n’existe plus."
 
 #: src/features/feeds/FeedPage.tsx
-msgid "This feed picks posts for each reader, so it shows nothing until it knows who you are."
-msgstr "Ce fil choisit des publications pour chaque personne : il n’affiche rien tant qu’il ne sait pas qui vous êtes."
+msgid "This feed picks posts for each reader, and you chose not to let feeds know it’s you."
+msgstr "Ce fil choisit des publications pour chaque lecteur, et vous avez choisi de ne pas indiquer aux fils que c’est vous."
 
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed’s server didn’t answer."

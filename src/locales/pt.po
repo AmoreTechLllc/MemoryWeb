@@ -1065,6 +1065,10 @@ msgstr "Adicione texto antes de salvar a edição"
 msgid "Add to group"
 msgstr "Adicionar ao grupo"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Add to Home"
+msgstr "Adicionar ao Início"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Add to post"
 msgstr "Adicionar ao post"
@@ -2901,6 +2905,7 @@ msgstr "Os blocos de feeds alternam entre tags em alta e posts recentes. Toque e
 
 #: src/components/Drawer.tsx
 #: src/components/TabBar.tsx
+#: src/features/more/MorePages.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
 #: src/lib/i18n/named.ts
@@ -2924,12 +2929,16 @@ msgid "Feeds you follow"
 msgstr "Feeds que você segue"
 
 #: src/features/feeds/LiveFeeds.tsx
-msgid "Feeds you follow show here, and in any Bluesky app you sign in to with this account."
-msgstr "Os feeds que você segue aparecem aqui e em qualquer app do Bluesky em que você entrar com esta conta."
+msgid "Feeds you follow show here and on Home, and in any Bluesky app you sign in to with this account."
+msgstr "Os feeds que você segue aparecem aqui e no Início, e em qualquer app do Bluesky em que você entrar com esta conta."
 
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds you follow will appear here."
 msgstr "Os feeds que você seguir vão aparecer aqui."
+
+#: src/features/more/MorePages.tsx
+msgid "Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty."
+msgstr "Os feeds que você abre podem escolher publicações para você, e quem administra um feed pode ver quando sua conta o abre. Com isso desativado, os feeds que escolhem publicações para cada leitor ficam vazios."
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3673,10 +3682,6 @@ msgstr "Ele também vai para o Spark e o Flashes, e para seguidores em servidore
 msgid "It also goes to Spark, and to followers on Pixelfed servers with Stories on."
 msgstr "Ele também vai para o Spark, e para seguidores em servidores Pixelfed com Stories ativados."
 
-#: src/features/feeds/FeedPage.tsx
-msgid "It also takes “More like this” and “Less like this” from readers it knows."
-msgstr "Ele também aceita “Mais como este” e “Menos como este” de leitores que conhece."
-
 #: src/features/feed/StoryViewer.tsx
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "Ele sai do ar em todos os lugares, e sua própria cópia é excluída para sempre."
@@ -3704,10 +3709,6 @@ msgstr "Começa só com pessoas que você segue, e você aprova cada uma. Dá pa
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It’s busy right now. Try again in a moment."
 msgstr "Está ocupado agora. Tente de novo em instantes."
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Its operator"
-msgstr "O operador dele"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/packs/PacksWithMe.tsx
@@ -3951,6 +3952,10 @@ msgstr "Lazer e viagens"
 msgid "Less like this"
 msgstr "Menos como este"
 
+#: src/features/more/MorePages.tsx
+msgid "Let feeds know it’s you"
+msgstr "Permitir que os feeds saibam que é você"
+
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
 msgid "Let others get alerts about me"
@@ -3959,10 +3964,6 @@ msgstr "Deixar outras pessoas receberem alertas sobre mim"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Let people quote your posts"
 msgstr "Permitir que citem seus posts"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Let this feed know it’s me"
-msgstr "Deixar este feed saber que sou eu"
 
 #: src/lib/api/explore.ts
 msgid "Life"
@@ -4810,6 +4811,10 @@ msgstr "Novo story"
 msgid "new story."
 msgstr "novo story."
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Newer posts didn’t load."
+msgstr "As publicações mais novas não carregaram."
+
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
 #: src/features/search/TrendPage.tsx
@@ -5294,6 +5299,10 @@ msgstr "No Bluesky qualquer pessoa pode adicionar você sem perguntar. Você pod
 msgid "On Bluesky, anyone can see the block."
 msgstr "No Bluesky, qualquer pessoa pode ver o bloqueio."
 
+#: src/features/feeds/FeedPage.tsx
+msgid "On Home"
+msgstr "No Início"
+
 #: src/features/more/NotificationSettings.tsx
 msgid "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
 msgstr "No iPhone e no iPad, primeiro adicione o Paper à Tela de Início e abra-o por lá."
@@ -5505,6 +5514,7 @@ msgstr "Abrir post de {0}"
 msgid "Open profile"
 msgstr "Abrir perfil"
 
+#: src/features/feeds/FeedPage.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Open Settings"
 msgstr "Abrir Configurações"
@@ -7511,10 +7521,6 @@ msgstr "Continua lá, só nunca aparece para você. A pessoa não é avisada."
 msgid "Stop"
 msgstr "Parar"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "Stop sharing who I am"
-msgstr "Parar de compartilhar quem eu sou"
-
 #: src/features/more/MorePages.tsx
 msgid "Stories"
 msgstr "Stories"
@@ -7685,10 +7691,6 @@ msgstr "Tecnologia"
 msgid "Tell by itself"
 msgstr "Detectar automaticamente"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu."
-msgstr "Diga do que você gosta com “Mais como este” e “Menos como este” no menu ⋯ de um post."
-
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Tells you when a new public post may come across as hateful, threatening or rude. Only you see it, and you can always post anyway."
 msgstr "Avisa quando uma nova publicação pública pode soar odiosa, ameaçadora ou grosseira. Só você vê, e sempre pode publicar mesmo assim."
@@ -7741,6 +7743,10 @@ msgstr "Não foi possível adicionar aos seus feeds. Tente de novo daqui a pouco
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be removed from your feeds. Try again in a moment."
 msgstr "Não foi possível remover dos seus feeds. Tente de novo daqui a pouco."
+
+#: src/lib/usePinnedFeeds.ts
+msgid "That couldn't be saved. Try again in a moment."
+msgstr "Não foi possível salvar. Tente de novo em instantes."
 
 #: src/components/LinkAuthors.tsx
 msgid "That didn't go through. Try again."
@@ -8233,11 +8239,6 @@ msgstr "Não carregou. Tente de novo daqui a pouco."
 msgid "This episode can’t be played here. Open its page instead."
 msgstr "Este episódio não pode ser reproduzido aqui. Abra a página dele."
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed can pick posts for you if it knows who you are. {0} would then see when your account opens it. Until you allow that, Paper reads it without naming you."
-msgstr "Este feed pode escolher posts para você se souber quem você é. {0} veria então quando sua conta o abre. Até você permitir, o Paper lê o feed sem identificar você."
-
 #: src/lib/api/savedFeeds.ts
 msgid "This feed can't be pinned."
 msgstr "Este feed não pode ser fixado."
@@ -8258,18 +8259,13 @@ msgstr "Este feed não está disponível"
 msgid "This feed isn't connected yet."
 msgstr "Este feed ainda não está conectado."
 
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed knows it’s you, so it can pick posts for you. {0} sees when your account opens it."
-msgstr "Este feed sabe que é você, então pode escolher posts para você. {0} vê quando sua conta o abre."
-
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed no longer exists."
 msgstr "Este feed não existe mais."
 
 #: src/features/feeds/FeedPage.tsx
-msgid "This feed picks posts for each reader, so it shows nothing until it knows who you are."
-msgstr "Este feed escolhe posts para cada pessoa, então não mostra nada até saber quem você é."
+msgid "This feed picks posts for each reader, and you chose not to let feeds know it’s you."
+msgstr "Este feed escolhe publicações para cada leitor, e você optou por não deixar os feeds saberem que é você."
 
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed’s server didn’t answer."
