@@ -240,6 +240,16 @@ msgstr "{0} h"
 msgid "{0} hr {1} min"
 msgstr "{0} h {1} min"
 
+#. placeholder {0}: feed.name
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "{0} is deleted"
+msgstr "{0} se eliminó"
+
+#. placeholder {0}: saved.name
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "{0} is on Home and in Feeds"
+msgstr "{0} está en Inicio y en Feeds"
+
 #. placeholder {0}: request.name.split(" ")[0]
 #: src/features/activity/RequestsPage.tsx
 msgid "{0} is your friend now"
@@ -286,6 +296,11 @@ msgstr "{0} de {1}"
 #: src/features/messages/BlueskyGroup.tsx
 msgid "{0} of {1} people"
 msgstr "{0} de {1} personas"
+
+#. placeholder {0}: textLength(text)
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "{0} of {most}"
+msgstr "{0} de {most}"
 
 #. placeholder {0}: c.group.memberCount
 #: src/features/messages/MessagesPage.tsx
@@ -472,6 +487,10 @@ msgstr "{minutes} min"
 msgid "{missingAltCount, plural, one {# attachment has no description. Screen readers will skip it.} other {# attachments have no description. Screen readers will skip them.}}"
 msgstr "{missingAltCount, plural, one {# archivo no tiene descripción. Los lectores de pantalla se lo saltarán.} other {# archivos no tienen descripción. Los lectores de pantalla se los saltarán.}}"
 
+#: src/lib/feedRules.ts
+msgid "{more} more"
+msgstr "{more} más"
+
 #: src/features/composer/ComposePage.tsx
 msgid "{myHandle} · now"
 msgstr "{myHandle} · ahora"
@@ -499,6 +518,10 @@ msgstr "{n, plural, one {{shown} grupo} other {{shown} grupos}}"
 #: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} label} other {{shown} labels}}"
 msgstr "{n, plural, one {{shown} etiqueta} other {{shown} etiquetas}}"
+
+#: src/lib/i18n/counts.ts
+msgid "{n, plural, one {{shown} left out} other {{shown} left out}}"
+msgstr "{n, plural, one {{shown} descartada} other {{shown} descartadas}}"
 
 #: src/lib/i18n/counts.ts
 msgid "{n, plural, one {{shown} like} other {{shown} likes}}"
@@ -652,6 +675,14 @@ msgstr "@blog@example.com o un sitio web"
 msgid "#{0} and {1} more"
 msgstr "#{0} y {1} más"
 
+#: src/features/feeds/FeedStart.tsx
+msgid "#{first} and #{second}"
+msgstr "#{first} y #{second}"
+
+#: src/features/feeds/FeedStart.tsx
+msgid "#{first}, #{second} and {more} more"
+msgstr "#{first}, #{second} y {more} más"
+
 #: src/lib/api/followedHashtags.ts
 msgid "#{tag} couldn’t be followed. Try again in a moment."
 msgstr "No se pudo seguir #{tag}. Inténtalo de nuevo en un momento."
@@ -686,6 +717,10 @@ msgstr "<0>{0}</0>seguidos"
 #: src/features/composer/ComposePage.tsx
 msgid "<0>{characterCount}</0> of {characterLimit} characters"
 msgstr "<0>{characterCount}</0> de {characterLimit} caracteres"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "<0>Feed avatar.</0> From the people in it."
+msgstr "<0>Imagen del feed.</0> De las personas que hay en él."
 
 #: src/features/composer/ComposePage.tsx
 #: src/lib/i18n/named.ts
@@ -756,6 +791,10 @@ msgstr "Un cuarto oscuro en un piso de alquiler, cinco años después"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "A filter matches what you typed and what it means, so wording you did not think of can still be caught."
 msgstr "Un filtro busca lo que escribiste y lo que significa, así que también puede detectar palabras en las que no pensaste."
+
+#: src/features/feeds/FeedStart.tsx
+msgid "A game, a team, a place…"
+msgstr "Un juego, un equipo, un lugar…"
 
 #: src/features/profile/TagFields.tsx
 msgid "A hashtag is a single word, with letters and numbers."
@@ -829,6 +868,10 @@ msgstr "Una historia es una foto o un video"
 #: src/features/stories/NewStoryPage.tsx
 msgid "A story’s video can be up to {VIDEO_SECONDS} seconds"
 msgstr "El video de una historia puede durar hasta {VIDEO_SECONDS} segundos"
+
+#: src/features/feeds/FeedStart.tsx
+msgid "A topic you follow"
+msgstr "Un tema que sigues"
 
 #: src/features/more/MorePages.tsx
 msgid "A written synopsis of the argument above long threads"
@@ -928,6 +971,7 @@ msgid "ActivityPub posts, newest first"
 msgstr "Publicaciones de ActivityPub, primero las más recientes"
 
 #: src/features/feed/StoryRings.tsx
+#: src/features/feeds/FeedEntries.tsx
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
@@ -982,6 +1026,10 @@ msgstr "Añadir un etiquetador"
 msgid "Add a language"
 msgstr "Añadir un idioma"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "Add a name or a person, and their posts show here."
+msgstr "Añade un nombre o una persona y sus publicaciones aparecerán aquí."
+
 #: src/components/ProfileNote.tsx
 msgid "Add a note on {first}"
 msgstr "Añadir una nota sobre {first}"
@@ -1022,6 +1070,10 @@ msgstr "Añade una dirección a cada enlace o quítalo."
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Add another passkey"
 msgstr "Añadir otra clave de acceso"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Add at least one name or person first."
+msgstr "Añade primero al menos un nombre o una persona."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Add captions for {name}"
@@ -1073,6 +1125,11 @@ msgstr "Añade texto antes de guardar la edición"
 msgid "Add to group"
 msgstr "Añadir al grupo"
 
+#: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Add to Home"
+msgstr "Añadir a Inicio"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Add to post"
 msgstr "Añadir a la publicación"
@@ -1094,6 +1151,11 @@ msgstr "Añade tu propia IA abajo y te avisará cuando una publicación pública
 #: src/features/profile/PersonPage.tsx
 msgid "Added"
 msgstr "Añadido"
+
+#. placeholder {0}: names(added)
+#: src/features/feeds/FeedEntries.tsx
+msgid "Added {0}."
+msgstr "Se añadió: {0}."
 
 #. placeholder {0}: c.group.name
 #. placeholder {1}: c.group.memberCount
@@ -1218,6 +1280,20 @@ msgstr "Permitir notificaciones"
 msgid "Allow Paper to send you notifications?"
 msgstr "¿Permitir que Paper te envíe notificaciones?"
 
+#. placeholder {0}: names(had)
+#: src/features/feeds/FeedEntries.tsx
+msgid "Already here: {0}. One entry finds both the word and the #."
+msgstr "Ya está aquí: {0}. Una sola entrada encuentra la palabra y el #."
+
+#: src/features/feeds/FeedStart.tsx
+msgid "Already made"
+msgstr "Ya existe"
+
+#. placeholder {0}: some(people, 4)
+#: src/lib/feedRules.ts
+msgid "Also posts by {0}."
+msgstr "También publicaciones de {0}."
+
 #. placeholder {0}: index + 1
 #: src/components/AltText.tsx
 msgid "Alt {0}"
@@ -1255,6 +1331,10 @@ msgstr "Mostrar siempre el texto alternativo"
 #: src/lib/api/blueskyChat.ts
 msgid "An invite link was made"
 msgstr "Se creó un enlace de invitación"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
+msgstr "Aún queda una clave antigua en tu Pod, y quien lo administra podría abrirla. Tus otros dispositivos la usan hasta que la quites."
 
 #: src/features/more/NotificationSettings.tsx
 msgid "And when a follow request you sent is accepted"
@@ -1462,6 +1542,7 @@ msgstr "Avatar"
 #: src/features/composer/ComposePage.tsx
 #: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/link/LinkPage.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/more/MorePages.tsx
@@ -1709,6 +1790,10 @@ msgstr "Borde"
 msgid "Bottom"
 msgstr "Abajo"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "Bringing in posts about it…"
+msgstr "Trayendo publicaciones sobre eso…"
+
 #: src/features/feeds/FeedPage.tsx
 msgid "Bringing in this feed’s posts…"
 msgstr "Trayendo las publicaciones de este feed…"
@@ -1890,6 +1975,10 @@ msgstr "Cambiar la portada"
 msgid "Change it"
 msgstr "Cambiarlo"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Change it."
+msgstr "Cámbialo."
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Change profile photo"
 msgstr "Cambiar la foto de perfil"
@@ -1897,6 +1986,10 @@ msgstr "Cambiar la foto de perfil"
 #: src/features/search/TrendPage.tsx
 msgid "Change the search: {name}"
 msgstr "Cambiar la búsqueda: {name}"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Change what’s in it"
+msgstr "Cambiar lo que incluye"
 
 #: src/features/more/MorePages.tsx
 msgid "Channel name or address"
@@ -2028,6 +2121,10 @@ msgstr "Elige cómo republicar"
 msgid "Choose what Paper may tell you about. Your phone asks for permission next."
 msgstr "Elige qué puede contarte Paper. Después, tu teléfono te pedirá permiso."
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "Choose what to change"
+msgstr "Elige qué cambiar"
+
 #: src/features/more/MorePages.tsx
 msgid "Choose which labelers apply to your feed and what their labels do"
 msgstr "Elige qué etiquetadores se aplican a tu feed y qué hacen sus etiquetas"
@@ -2091,6 +2188,7 @@ msgstr "Feed de clips"
 #: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Close"
 msgstr "Cerrar"
@@ -2309,6 +2407,11 @@ msgstr "No se pudieron cambiar los avisos. Inténtalo de nuevo."
 msgid "Couldn’t delete the story. Try again."
 msgstr "No se pudo eliminar la historia. Inténtalo de nuevo."
 
+#. placeholder {0}: listed(missing.map((handle) => `@${handle}`))
+#: src/features/feeds/FeedEntries.tsx
+msgid "Couldn’t find {0}. Check how it’s written."
+msgstr "No se encontró {0}. Revisa cómo está escrito."
+
 #: src/features/activity/ActivityPage.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfileLook.tsx
@@ -2385,6 +2488,10 @@ msgstr "Crear esta lista"
 msgid "Created by <0>{0}</0>"
 msgstr "Creado por <0>{0}</0>"
 
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Created by <0>you</0>"
+msgstr "Creado por <0>ti</0>"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Creating account…"
 msgstr "Creando cuenta…"
@@ -2452,6 +2559,15 @@ msgstr "Eliminar"
 msgid "Delete {0}"
 msgstr "Eliminar {0}"
 
+#. placeholder {0}: feed.name
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Delete {0}?"
+msgstr "¿Eliminar {0}?"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Delete feed"
+msgstr "Eliminar feed"
+
 #: src/features/more/PodModerationLists.tsx
 msgid "Delete list"
 msgstr "Eliminar lista"
@@ -2468,6 +2584,10 @@ msgstr "Eliminar pack de inicio"
 msgid "Delete story"
 msgstr "Eliminar historia"
 
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Delete this feed"
+msgstr "Eliminar este feed"
+
 #: src/features/packs/PackEditor.tsx
 msgid "Delete this pack?"
 msgstr "¿Eliminar este pack?"
@@ -2481,6 +2601,7 @@ msgid "Delete this story?"
 msgstr "¿Eliminar esta historia?"
 
 #: src/components/PostMenu.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Deleting…"
 msgstr "Eliminando…"
@@ -2512,6 +2633,7 @@ msgstr "Describe este vídeo…"
 msgid "Describe what it shows first, for people who can’t see it"
 msgstr "Primero describe lo que muestra, para quienes no pueden verlo"
 
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Description"
@@ -2553,6 +2675,10 @@ msgstr "Atenuar la publicación"
 msgid "Disabled"
 msgstr "Desactivado"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Discard"
+msgstr "Descartar"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Discard changes"
 msgstr "Descartar cambios"
@@ -2565,9 +2691,17 @@ msgstr "Descartar publicación"
 msgid "Discard story"
 msgstr "Descartar historia"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Discard this feed?"
+msgstr "¿Descartar este feed?"
+
 #: src/features/stories/NewStoryPage.tsx
 msgid "Discard this story?"
 msgstr "¿Descartar esta historia?"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Discard your changes?"
+msgstr "¿Descartar los cambios?"
 
 #: src/features/more/MorePages.tsx
 msgid "Disconnect"
@@ -2649,6 +2783,7 @@ msgstr "Cada sitio incluye también sus subdominios. Hasta 10 sitios. Mastodon y
 msgid "Earlier"
 msgstr "Antes"
 
+#: src/features/feeds/OwnFeedPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Edit"
 msgstr "Editar"
@@ -2769,6 +2904,7 @@ msgid "Enter the 6-digit code we sent to {0}."
 msgstr "Escribe el código de 6 cifras que enviamos a {0}."
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/lib/translation/ownService.ts
 msgid "Enter the https address of your server."
 msgstr "Escribe la dirección https de tu servidor."
 
@@ -2907,6 +3043,8 @@ msgstr "Los recuadros de los feeds muestran hashtags en tendencia y publicacione
 
 #: src/components/Drawer.tsx
 #: src/components/TabBar.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/more/MorePages.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
 #: src/lib/i18n/named.ts
@@ -2930,12 +3068,16 @@ msgid "Feeds you follow"
 msgstr "Feeds que sigues"
 
 #: src/features/feeds/LiveFeeds.tsx
-msgid "Feeds you follow show here, and in any Bluesky app you sign in to with this account."
-msgstr "Los feeds que sigues aparecen aquí y en cualquier aplicación de Bluesky en la que uses esta cuenta."
+msgid "Feeds you follow show here and on Home, and in any Bluesky app you sign in to with this account."
+msgstr "Los feeds que sigues aparecen aquí y en Inicio, y en cualquier aplicación de Bluesky en la que uses esta cuenta."
 
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds you follow will appear here."
 msgstr "Los feeds que sigas aparecerán aquí."
+
+#: src/features/more/MorePages.tsx
+msgid "Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty."
+msgstr "Los feeds que abres pueden elegir publicaciones para ti, y quien gestiona un feed puede ver cuándo lo abre tu cuenta. Si lo desactivas, los feeds que eligen publicaciones para cada lector quedan vacíos."
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -3337,6 +3479,10 @@ msgstr "GIF de KLIPY"
 msgid "GIFs couldn’t be loaded"
 msgstr "No se pudieron cargar los GIF"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Give it a name first."
+msgstr "Ponle un nombre primero."
+
 #: src/lib/api/blueskyChat.ts
 msgid "Give the group a name."
 msgstr "Ponle nombre al grupo."
@@ -3429,6 +3575,11 @@ msgstr "Los titulares siguen en Newsreader. Esto cambia la interfaz y el texto d
 #: src/features/composer/ComposePage.tsx
 msgid "Helps filters and translation"
 msgstr "Ayuda a los filtros y a la traducción"
+
+#. placeholder {0}: post.because
+#: src/components/PostCard.tsx
+msgid "Here because of {0}"
+msgstr "Aquí por {0}"
 
 #: src/lib/api/contentLabels.ts
 msgid "Hidden by moderators"
@@ -3615,7 +3766,9 @@ msgstr "En las noticias"
 msgid "In the same stories"
 msgstr "En las mismas noticias"
 
+#: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedParts.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 msgid "In this feed"
 msgstr "En este feed"
 
@@ -3626,14 +3779,6 @@ msgstr "En esta noticia"
 #: src/features/composer/ComposePage.tsx
 msgid "In timeline"
 msgstr "En la cronología"
-
-#: src/features/more/TranslationSettings.tsx
-msgid "In use, and kept encrypted on your Pod"
-msgstr "En uso, y guardada cifrada en tu Pod"
-
-#: src/features/more/TranslationSettings.tsx
-msgid "In use. This is a key for DeepL’s free plan: DeepL may keep what you translate."
-msgstr "En uso. Es una clave del plan gratuito de DeepL: DeepL puede guardar lo que traduces."
 
 #: src/features/more/MorePages.tsx
 msgid "Included in LivePulse"
@@ -3691,10 +3836,6 @@ msgstr "También va a Spark y Flashes, y a tus seguidores en servidores de Pixel
 msgid "It also goes to Spark, and to followers on Pixelfed servers with Stories on."
 msgstr "También va a Spark, y a tus seguidores en servidores de Pixelfed con Historias activadas."
 
-#: src/features/feeds/FeedPage.tsx
-msgid "It also takes “More like this” and “Less like this” from readers it knows."
-msgstr "También acepta «Más como esto» y «Menos como esto» de los lectores que conoce."
-
 #: src/features/feed/StoryViewer.tsx
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "Se quita de todas partes y tu propia copia se elimina para siempre."
@@ -3706,6 +3847,10 @@ msgstr "No respondió como se esperaba. Inténtalo de nuevo."
 #: src/features/packs/PackEditor.tsx
 msgid "It goes away here, on the fediverse and on Bluesky. This can’t be undone."
 msgstr "Desaparece aquí, en el fediverso y en Bluesky. No se puede deshacer."
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "It goes from your Pod and from Home. The posts in it stay where they are."
+msgstr "Desaparece de tu Pod y de Inicio. Sus publicaciones se quedan donde están."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
@@ -3719,13 +3864,13 @@ msgstr "Puede que se haya eliminado o que tus filtros la oculten."
 msgid "It starts with only people you follow, and you approve each one. You can change both after."
 msgstr "Al principio solo admite a personas que sigues, y tú apruebas a cada una. Después puedes cambiar ambas cosas."
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "It stays on your Pod."
+msgstr "Se queda en tu Pod."
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It’s busy right now. Try again in a moment."
 msgstr "Está ocupado ahora. Inténtalo en un momento."
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Its operator"
-msgstr "Quien lo gestiona"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/packs/PacksWithMe.tsx
@@ -3759,6 +3904,7 @@ msgid "Keep an Activity tab"
 msgstr "Conservar una pestaña Actividad"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Keep editing"
@@ -3766,9 +3912,15 @@ msgstr "Seguir editando"
 
 #: src/components/PostMenu.tsx
 #: src/features/feed/StoryViewer.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Keep it"
 msgstr "Conservarla"
+
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Keep out"
+msgstr "Dejar fuera"
 
 #: src/features/more/MorePages.tsx
 msgid "Keep read posts in a feed"
@@ -3786,6 +3938,16 @@ msgstr "Seguir reproduciendo vídeos"
 #: src/features/composer/SecondLook.tsx
 msgid "Keep writing"
 msgstr "Seguir escribiendo"
+
+#. placeholder {0}: names(added)
+#: src/features/feeds/FeedEntries.tsx
+msgid "Keeping out {0}."
+msgstr "Queda fuera: {0}."
+
+#. placeholder {0}: some(out, 4)
+#: src/lib/feedRules.ts
+msgid "Keeps out {0}."
+msgstr "Deja fuera {0}."
 
 #. placeholder {0}: list.by
 #: src/features/more/MorePages.tsx
@@ -3969,6 +4131,10 @@ msgstr "Ocio y viajes"
 msgid "Less like this"
 msgstr "Menos como esto"
 
+#: src/features/more/MorePages.tsx
+msgid "Let feeds know it’s you"
+msgstr "Permitir que los feeds sepan que eres tú"
+
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
 msgid "Let others get alerts about me"
@@ -3977,10 +4143,6 @@ msgstr "Dejar que otros reciban avisos sobre mí"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Let people quote your posts"
 msgstr "Dejar que citen tus publicaciones"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Let this feed know it’s me"
-msgstr "Decirle a este feed quién soy"
 
 #: src/lib/api/explore.ts
 msgid "Life"
@@ -4263,6 +4425,7 @@ msgstr "Cargando tus packs…"
 #: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
@@ -4290,6 +4453,7 @@ msgid "Locked account"
 msgstr "Cuenta con candado"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "Locked on your devices, with a sealed copy on your Pod for your other ones"
 msgstr "Bloqueada en tus dispositivos, con una copia sellada en tu Pod para los demás"
 
@@ -4306,9 +4470,21 @@ msgstr "Buscar más atrás"
 msgid "Look up"
 msgstr "Buscar"
 
+#: src/features/feeds/FeedStart.tsx
+msgid "Looking for feeds about it…"
+msgstr "Buscando feeds sobre eso…"
+
 #: src/components/TagPosts.tsx
 msgid "Looking for posts with pictures…"
 msgstr "Buscando publicaciones con imágenes…"
+
+#: src/features/feeds/FeedNow.tsx
+msgid "Looking for posts…"
+msgstr "Buscando publicaciones…"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Looking for them…"
+msgstr "Buscando…"
 
 #: src/features/clips/LiveClips.tsx
 msgid "Looking for videos…"
@@ -4334,6 +4510,10 @@ msgstr "Hechos por personas que sigues"
 msgid "Made by people, newsrooms and communities on surf.social."
 msgstr "Hechos por personas, redacciones y comunidades en surf.social."
 
+#: src/features/feeds/LiveFeeds.tsx
+msgid "Made by you"
+msgstr "Creados por ti"
+
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Made with Paper"
@@ -4356,6 +4536,14 @@ msgstr "Menú principal"
 msgid "Make a code that lets people join without being added one by one."
 msgstr "Crea un código para que la gente se una sin que tengas que añadirla una a una."
 
+#: src/features/feeds/LiveFeeds.tsx
+msgid "Make a feed"
+msgstr "Crear un feed"
+
+#: src/features/feeds/FeedStart.tsx
+msgid "Make a feed."
+msgstr "Crea un feed."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Make a new phrase"
 msgstr "Crear una frase nueva"
@@ -4367,6 +4555,10 @@ msgstr "Crear un código de invitación"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Make captions"
 msgstr "Crear subtítulos"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Make feed"
+msgstr "Crear feed"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Make one"
@@ -4387,6 +4579,10 @@ msgstr "Creando subtítulos"
 #: src/features/composer/ComposePage.tsx
 msgid "Making captions for {name}"
 msgstr "Creando subtítulos de {name}"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Making it…"
+msgstr "Creándolo…"
 
 #: src/features/more/MorePages.tsx
 msgid "Manual"
@@ -4692,6 +4888,7 @@ msgstr "Mis canales"
 msgid "My feeds"
 msgstr "Mis feeds"
 
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/onboarding/OnboardingPage.tsx
@@ -4699,6 +4896,10 @@ msgstr "Mis feeds"
 #: src/features/profile/ProfilePage.tsx
 msgid "Name"
 msgstr "Nombre"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Name it."
+msgstr "Ponle nombre."
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Name the group"
@@ -4751,6 +4952,19 @@ msgstr "Nuevo chat de Bluesky"
 #: src/features/clips/ClipsPage.tsx
 msgid "New clip"
 msgstr "Nuevo clip"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "New feed"
+msgstr "Nuevo feed"
+
+#. placeholder {0}: typed.join(", ")
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "New feed about {0}"
+msgstr "Nuevo feed sobre {0}"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "New feed."
+msgstr "Nuevo feed."
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "New filter"
@@ -4811,6 +5025,10 @@ msgstr "Nueva historia"
 msgid "new story."
 msgstr "nueva historia."
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Newer posts didn’t load."
+msgstr "Las publicaciones más nuevas no se cargaron."
+
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
 #: src/features/search/TrendPage.tsx
@@ -4819,6 +5037,7 @@ msgid "News"
 msgstr "Noticias"
 
 #: src/features/clips/ClipsPage.tsx
+#: src/features/feeds/MakeFeedPage.tsx
 msgid "Next"
 msgstr "Siguiente"
 
@@ -5092,9 +5311,17 @@ msgstr "No se encontró a nadie con ese nombre."
 msgid "Nobody else can reply"
 msgstr "Nadie más puede responder"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "Nobody found by that name yet."
+msgstr "Aún no se encontró a nadie con ese nombre."
+
 #: src/features/packs/PacksPage.tsx
 msgid "Nobody in this pack can be shown to you."
 msgstr "No se te puede mostrar a nadie de este pack."
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Nobody yet."
+msgstr "Nadie todavía."
 
 #: src/features/more/AlertsSettings.tsx
 msgid "Nobody yet. Turn on the bell for someone you follow to hear when they post."
@@ -5185,9 +5412,21 @@ msgstr "Aún no hay tendencias."
 msgid "Nothing matched “{query}”. Paste the full address and Paper will look for its feed."
 msgstr "Nada coincide con «{query}». Pega la dirección completa y Paper buscará su feed."
 
+#: src/features/feeds/FeedNow.tsx
+msgid "Nothing matches yet. Add a name or a person."
+msgstr "Aún no hay nada que coincida. Añade un nombre o una persona."
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Nothing matches yet. Posts show here as they come in."
+msgstr "Aún no hay nada que coincida. Las publicaciones aparecerán aquí según lleguen."
+
 #: src/features/more/MorePages.tsx
 msgid "Nothing saved yet"
 msgstr "Aún no hay nada guardado"
+
+#: src/features/feeds/FeedNow.tsx
+msgid "Nothing that fits lately. The feed looks further back."
+msgstr "Nada reciente que encaje. El feed busca más atrás."
 
 #: src/features/activity/ActivityPage.tsx
 msgid "Nothing yet"
@@ -5200,6 +5439,10 @@ msgstr "Nada de lo que lees sale de él. Cada idioma se descarga una vez."
 #: src/features/more/TranslationSettings.tsx
 msgid "Nothing you read leaves it. Each language downloads once. Paper asks before it uses anything else."
 msgstr "Nada de lo que lees sale de él. Cada idioma se descarga una vez. Paper pregunta antes de usar otra cosa."
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Nothing."
+msgstr "Nada."
 
 #: src/components/TopBar.tsx
 #: src/features/feed/HeroCarousel.tsx
@@ -5289,6 +5532,11 @@ msgstr "En Bluesky cualquiera puede añadirte sin preguntar. Puedes salir de un 
 msgid "On Bluesky, anyone can see the block."
 msgstr "En Bluesky, cualquiera puede ver el bloqueo."
 
+#: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "On Home"
+msgstr "En Inicio"
+
 #: src/features/more/NotificationSettings.tsx
 msgid "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
 msgstr "En iPhone y iPad, primero añade Paper a tu pantalla de inicio y ábrelo desde allí."
@@ -5302,10 +5550,12 @@ msgid "On this device"
 msgstr "En este dispositivo"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "On this device. Checking your Pod…"
 msgstr "En este dispositivo. Consultando tu Pod…"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "On this device. Your Pod couldn’t be reached, so your other devices get it later."
 msgstr "En este dispositivo. No se pudo conectar con tu Pod, así que los demás la recibirán más tarde."
 
@@ -5342,7 +5592,12 @@ msgstr "Solo los seguidores aprobados ven las publicaciones de {first}"
 msgid "Only approved followers see their posts."
 msgstr "Solo sus seguidores aprobados ven sus publicaciones."
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Only me"
+msgstr "Solo yo"
+
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "Only on this device. Turn on Chat encryption to have it on your others too."
 msgstr "Solo en este dispositivo. Activa el cifrado del chat para tenerla también en los demás."
 
@@ -5358,6 +5613,7 @@ msgstr "Solo pueden escribirte las personas que sigues"
 msgid "Only the group's owner can do that."
 msgstr "Solo puede hacerlo quien gestiona el grupo."
 
+#: src/features/feeds/LiveFeeds.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Only you"
 msgstr "Solo tú"
@@ -5365,6 +5621,10 @@ msgstr "Solo tú"
 #: src/features/more/MorePages.tsx
 msgid "Only you can edit this list. Applying it affects your feed alone — the people on it are never told."
 msgstr "Solo tú puedes editar esta lista. Aplicarla afecta solo a tu feed: a quienes están en ella nunca se les avisa."
+
+#: src/features/feeds/OwnFeedParts.tsx
+msgid "Only you can see it"
+msgstr "Solo tú puedes verlo"
 
 #: src/features/more/MorePages.tsx
 msgid "Only you can see the posts you save."
@@ -5501,6 +5761,7 @@ msgstr "Abrir la publicación de {0}"
 msgid "Open profile"
 msgstr "Abrir perfil"
 
+#: src/features/feeds/FeedPage.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Open Settings"
 msgstr "Abrir Ajustes"
@@ -5576,6 +5837,8 @@ msgid "Opened"
 msgstr "Abierta"
 
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/MakeFeedPage.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 msgid "Opening the feed…"
 msgstr "Abriendo el feed…"
 
@@ -5616,10 +5879,14 @@ msgstr "Opción {0}"
 msgid "Optional group name"
 msgstr "Nombre de grupo opcional"
 
-#. placeholder {0}: providerService.name
+#. placeholder {0}: status.providerService.name
 #: src/features/more/TranslationSettings.tsx
 msgid "Optional: your Pod already translates with {0}."
 msgstr "Opcional: tu Pod ya traduce con {0}."
+
+#: src/features/feeds/FeedStart.tsx
+msgid "Or start from"
+msgstr "O empieza con"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "owner"
@@ -5753,6 +6020,7 @@ msgstr "En pausa"
 msgid "PC Gaming"
 msgstr "Juegos de PC"
 
+#: src/features/feeds/OwnFeedPage.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
@@ -5817,6 +6085,10 @@ msgstr "Tus seguidores a quienes también sigues"
 #: src/lib/api/feed.ts
 msgid "People you follow, newest first"
 msgstr "Personas que sigues, primero lo más reciente"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "People you put in it, and people with posts in it lately."
+msgstr "Las personas que añadiste y las que tienen publicaciones recientes en él."
 
 #: src/lib/i18n/interests.ts
 msgid "Pets & Wildlife"
@@ -6182,12 +6454,23 @@ msgid "posts"
 msgstr "publicaciones"
 
 #: src/features/entity/EntityPage.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/TranslationSettings.tsx
 #: src/features/search/SearchPage.tsx
 #: src/lib/i18n/named.ts
 msgid "Posts"
 msgstr "Publicaciones"
+
+#. placeholder {0}: some(words, 5)
+#: src/lib/feedRules.ts
+msgid "Posts about {0}."
+msgstr "Publicaciones sobre {0}."
+
+#. placeholder {0}: some(people, 4)
+#: src/lib/feedRules.ts
+msgid "Posts by {0}."
+msgstr "Publicaciones de {0}."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Posts can be up to {characterLimit} characters"
@@ -6204,6 +6487,10 @@ msgstr "Las publicaciones en estos idiomas se quedan como están, sin Traducir"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Posts open with the warning shown above them."
 msgstr "Las publicaciones se abren con la advertencia encima."
+
+#: src/features/feeds/FeedNow.tsx
+msgid "Posts right now"
+msgstr "Publicaciones ahora mismo"
 
 #: src/components/ProfileFeatured.tsx
 msgid "Posts tagged <0>#{tag}</0>"
@@ -6484,6 +6771,10 @@ msgstr "Quitar"
 msgid "Remove {0}"
 msgstr "Quitar {0}"
 
+#: src/features/feeds/OwnFeedParts.tsx
+msgid "Remove {label}"
+msgstr "Quitar {label}"
+
 #: src/features/more/TranslationSettings.tsx
 msgid "Remove {name}"
 msgstr "Quitar {name}"
@@ -6543,6 +6834,10 @@ msgstr "Quitar el clip guardado"
 msgid "Remove song"
 msgstr "Quitar canción"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Remove the key from your other device"
+msgstr "Quitar la clave de tu otro dispositivo"
+
 #. placeholder {0}: clockTime(cue.start)
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Remove the line at {0}"
@@ -6552,10 +6847,13 @@ msgstr "Quitar la línea de {0}"
 msgid "Remove voice note"
 msgstr "Quitar nota de voz"
 
-#. placeholder {0}: own.service.name
 #: src/features/more/TranslationSettings.tsx
-msgid "Remove your {0} key"
-msgstr "Quitar tu clave de {0}"
+msgid "Remove your {title} key"
+msgstr "Quitar tu clave de {title}"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Removed {label}."
+msgstr "Se quitó: {label}."
 
 #: src/features/profile/PersonPage.tsx
 msgid "Replies"
@@ -6748,6 +7046,7 @@ msgstr "La misma noticia en {0}"
 #: src/features/composer/ComposePage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feed/TodayDeck.tsx
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
@@ -6788,6 +7087,7 @@ msgid "Save this as a draft?"
 msgstr "¿Guardar como borrador?"
 
 #: src/components/Drawer.tsx
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Saved"
 msgstr "Guardado"
@@ -6809,6 +7109,7 @@ msgstr "Guardando"
 msgid "Saving feeds needs the Bluesky side of your account, which isn't set up yet."
 msgstr "Guardar feeds necesita la parte de Bluesky de tu cuenta, que aún no está configurada."
 
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/packs/PackEditor.tsx
@@ -6819,6 +7120,10 @@ msgstr "Guardando…"
 #: src/features/messages/MessagesPage.tsx
 msgid "Say hello. The chat starts when you send the first message."
 msgstr "Saluda. El chat empieza cuando envías el primer mensaje."
+
+#: src/features/feeds/FeedStart.tsx
+msgid "Say what it’s about. Someone may already have made it."
+msgstr "Di de qué trata. Puede que alguien ya lo haya creado."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Schedule"
@@ -6955,6 +7260,10 @@ msgstr "Enviada. El autor aprueba antes las respuestas"
 msgid "Service"
 msgstr "Servicio"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Set on another device"
+msgstr "Configurada en otro dispositivo"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Set up"
 msgstr "Configurar"
@@ -7029,6 +7338,7 @@ msgstr "Mayúsculas"
 
 #: src/components/LinkEmbed.tsx
 #: src/components/PostAbove.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
 msgstr "Mostrar"
@@ -7189,7 +7499,12 @@ msgstr "Inicia sesión para elegir tus etiquetadores. Se guardan en tu Pod, así
 msgid "Sign in to get notifications on this device."
 msgstr "Inicia sesión para recibir notificaciones en este dispositivo."
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Sign in to make feeds."
+msgstr "Inicia sesión para crear feeds."
+
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 msgid "Sign in to open feeds."
 msgstr "Inicia sesión para abrir feeds."
 
@@ -7232,6 +7547,7 @@ msgid "Signing in…"
 msgstr "Iniciando sesión…"
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "Signing out removes the key from this device."
 msgstr "Al cerrar sesión, la clave se quita de este dispositivo."
 
@@ -7369,6 +7685,10 @@ msgstr "Spoiler de"
 msgid "Spoilers"
 msgstr "Spoilers"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "spoilers, @account"
+msgstr "spoilers, @cuenta"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Spoken language"
 msgstr "Idioma hablado"
@@ -7502,10 +7822,6 @@ msgstr "Siguen ahí, pero nunca delante de ti. No se les avisa."
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Stop"
 msgstr "Detener"
-
-#: src/features/feeds/FeedPage.tsx
-msgid "Stop sharing who I am"
-msgstr "Dejar de decir quién soy"
 
 #: src/features/more/MorePages.tsx
 msgid "Stories"
@@ -7677,10 +7993,6 @@ msgstr "Tecnología"
 msgid "Tell by itself"
 msgstr "Detectar automáticamente"
 
-#: src/features/feeds/FeedPage.tsx
-msgid "Tell it what you like with “More like this” and “Less like this” in a post’s ⋯ menu."
-msgstr "Dile lo que te gusta con «Más como esto» y «Menos como esto» en el menú ⋯ de una publicación."
-
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Tells you when a new public post may come across as hateful, threatening or rude. Only you see it, and you can always post anyway."
 msgstr "Te avisa cuando una nueva publicación pública puede sonar a odio, amenaza o grosería. Solo lo ves tú, y siempre puedes publicar igualmente."
@@ -7734,6 +8046,11 @@ msgstr "No se pudo añadir a tus feeds. Inténtalo de nuevo en un momento."
 msgid "That couldn't be removed from your feeds. Try again in a moment."
 msgstr "No se pudo quitar de tus feeds. Inténtalo de nuevo en un momento."
 
+#: src/features/feeds/OwnFeedPage.tsx
+#: src/lib/usePinnedFeeds.ts
+msgid "That couldn't be saved. Try again in a moment."
+msgstr "No se pudo guardar. Inténtalo de nuevo en un momento."
+
 #: src/components/LinkAuthors.tsx
 msgid "That didn't go through. Try again."
 msgstr "No se pudo completar. Inténtalo de nuevo."
@@ -7755,8 +8072,13 @@ msgid "That didn't work. Try again."
 msgstr "No funcionó. Inténtalo de nuevo."
 
 #: src/features/more/IntelligenceSettings.tsx
+#: src/lib/translation/ownService.ts
 msgid "That doesn’t look like a key. It’s one word, without spaces."
 msgstr "Eso no parece una clave. Es una sola palabra, sin espacios."
+
+#: src/lib/translation/ownService.ts
+msgid "That doesn’t look right. Check it and try again."
+msgstr "Eso no parece correcto. Revísalo e inténtalo de nuevo."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "That isn't a recovery phrase. Check that all 24 words are there, in order."
@@ -7856,6 +8178,10 @@ msgstr "Se perdió la conexión. Toca Reproducir para continuar."
 msgid "The credit of this key is used up."
 msgstr "El crédito de esta clave se ha agotado."
 
+#: src/lib/translation/ownService.ts
+msgid "The credit of your translation key is used up."
+msgstr "El crédito de tu clave de traducción se ha agotado."
+
 #: src/components/PostMenu.tsx
 msgid "The feed could not be told. Try again."
 msgstr "No se pudo avisar al feed. Inténtalo de nuevo."
@@ -7876,9 +8202,17 @@ msgstr "El feed sabe que quieres menos como esto"
 msgid "The feed knows you want more like this"
 msgstr "El feed sabe que quieres más como esto"
 
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "The feed wasn’t deleted. Try again in a moment."
+msgstr "El feed no se eliminó. Inténtalo de nuevo en un momento."
+
 #: src/features/feeds/LiveFeeds.tsx
 msgid "The feeds you follow couldn’t be loaded."
 msgstr "No se pudieron cargar los feeds que sigues."
+
+#: src/lib/api/ownFeeds.ts
+msgid "The feeds you made couldn’t be loaded."
+msgstr "No se pudieron cargar los feeds que creaste."
 
 #: src/lib/api/blueskyChat.ts
 msgid "The group changed"
@@ -8087,6 +8421,11 @@ msgstr "Tema, color de acento, resaltado de relaciones, tipografía y opciones d
 msgid "there is no room left"
 msgstr "ya no hay sitio"
 
+#. placeholder {0}: names(noRoom)
+#: src/features/feeds/FeedEntries.tsx
+msgid "There is room for {ENTRIES_MAX}. Not added: {0}."
+msgstr "Caben {ENTRIES_MAX}. No se añadió: {0}."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "There's no short PIN: whoever hosts your Pod could try every PIN until one fits, but can't guess a passkey or 24 random words."
 msgstr "No hay un PIN corto: quien aloja tu Pod podría probar todos los PIN hasta acertar, pero no puede adivinar una clave de acceso ni 24 palabras al azar."
@@ -8165,6 +8504,10 @@ msgstr "No se pudo mostrar."
 msgid "This device"
 msgstr "Este dispositivo"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This device can’t open the key you use there. Remove it, or enter it again below."
+msgstr "Este dispositivo no puede abrir la clave que usas allí. Quítala o vuelve a introducirla abajo."
+
 #: src/features/stories/NewStoryPage.tsx
 msgid "This device can’t read that photo. Try a JPEG or PNG"
 msgstr "Este dispositivo no puede leer esa foto. Prueba con un JPEG o PNG"
@@ -8183,12 +8526,21 @@ msgstr "Este dispositivo no pudo conectar con OpenAI. Revisa tu conexión e int�
 
 #. placeholder {0}: window.location.origin
 #: src/features/more/IntelligenceSettings.tsx
+#: src/features/more/TranslationSettings.tsx
 msgid "This device couldn’t reach your server. It has to be on, and allow requests from {0}."
 msgstr "Este dispositivo no pudo conectar con tu servidor. Tiene que estar encendido y permitir solicitudes de {0}."
+
+#: src/lib/translation/ownService.ts
+msgid "This device couldn’t reach your translation service."
+msgstr "Este dispositivo no pudo conectar con tu servicio de traducción."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This device doesn't have your chat key yet. Unlock it with your recovery passkey or your recovery phrase."
 msgstr "Este dispositivo aún no tiene tu clave de chat. Desbloquéalo con tu clave de acceso o tu frase de recuperación."
+
+#: src/lib/api/translation.ts
+msgid "This device doesn’t have your translation key any more. Enter it again in Settings."
+msgstr "Este dispositivo ya no tiene tu clave de traducción. Vuelve a introducirla en Ajustes."
 
 #: src/features/more/NotificationSettings.tsx
 msgid "This device gets them for what you pick below."
@@ -8206,11 +8558,6 @@ msgstr "No se cargó. Inténtalo de nuevo en un momento."
 #: src/lib/miniPlayer.ts
 msgid "This episode can’t be played here. Open its page instead."
 msgstr "Este episodio no se puede reproducir aquí. Abre su página."
-
-#. placeholder {0}: service ?? t`Its operator`
-#: src/features/feeds/FeedPage.tsx
-msgid "This feed can pick posts for you if it knows who you are. {0} would then see when your account opens it. Until you allow that, Paper reads it without naming you."
-msgstr "Este feed puede elegir publicaciones para ti si sabe quién eres. {0} vería entonces cuándo lo abre tu cuenta. Hasta que lo permitas, Paper lo lee sin decir quién eres."
 
 #: src/lib/api/savedFeeds.ts
 msgid "This feed can't be pinned."
@@ -8232,18 +8579,15 @@ msgstr "Este feed no está disponible"
 msgid "This feed isn't connected yet."
 msgstr "Este feed aún no está conectado."
 
-#. placeholder {0}: service ?? t`Its operator`
 #: src/features/feeds/FeedPage.tsx
-msgid "This feed knows it’s you, so it can pick posts for you. {0} sees when your account opens it."
-msgstr "Este feed sabe quién eres, así que puede elegir publicaciones para ti. {0} ve cuándo lo abre tu cuenta."
-
-#: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/MakeFeedPage.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 msgid "This feed no longer exists."
 msgstr "Este feed ya no existe."
 
 #: src/features/feeds/FeedPage.tsx
-msgid "This feed picks posts for each reader, so it shows nothing until it knows who you are."
-msgstr "Este feed elige publicaciones para cada persona, así que no muestra nada hasta saber quién eres."
+msgid "This feed picks posts for each reader, and you chose not to let feeds know it’s you."
+msgstr "Este feed elige publicaciones para cada lector, y has elegido que los feeds no sepan que eres tú."
 
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed’s server didn’t answer."
@@ -8285,6 +8629,10 @@ msgstr "Este es un chat de Bluesky, así que no está cifrado de extremo a extre
 msgid "This is a Bluesky group chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages."
 msgstr "Este es un chat de grupo de Bluesky, así que no está cifrado de extremo a extremo. El servicio de chat de Bluesky puede leer estos mensajes y los conserva."
 
+#: src/features/more/TranslationSettings.tsx
+msgid "This is a key for DeepL’s free plan: DeepL may keep what you translate."
+msgstr "Es una clave del plan gratuito de DeepL: DeepL puede guardar lo que traduces."
+
 #: src/features/messages/MessagesPage.tsx
 msgid "This is a message request. They won't know you've seen it until you accept."
 msgstr "Esta es una solicitud de mensaje. No sabrán que la has visto hasta que la aceptes."
@@ -8292,6 +8640,10 @@ msgstr "Esta es una solicitud de mensaje. No sabrán que la has visto hasta que 
 #: src/features/composer/ComposePage.tsx
 msgid "This is a sample post, so it can’t be answered"
 msgstr "Esta es una publicación de ejemplo, así que no se puede responder"
+
+#: src/lib/translation/ownService.ts
+msgid "This is too long to translate."
+msgstr "Es demasiado largo para traducirlo."
 
 #: src/features/tags/TagPage.tsx
 msgid "This isn’t a hashtag."
@@ -8308,6 +8660,10 @@ msgstr "Esta no es la dirección de un feed."
 #: src/features/link/LinkPage.tsx
 msgid "This isn’t the address of a web page."
 msgstr "Esta no es la dirección de una página web."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "This key is on your Pod, where whoever runs it could open it. Enter it again below to lock it on your devices instead."
+msgstr "Esta clave está en tu Pod, y quien lo administra podría abrirla. Vuelve a introducirla abajo para bloquearla en tus dispositivos."
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "This labeler hasn’t published any labels."
@@ -8634,6 +8990,10 @@ msgstr "Azul Twitter"
 msgid "Type a channel name or paste its address."
 msgstr "Escribe el nombre de un canal o pega su dirección."
 
+#: src/features/feeds/LiveFeeds.tsx
+msgid "Type a few names, and get posts about them from the fediverse and Bluesky in one feed. Only you see it."
+msgstr "Escribe unos nombres y ten en un solo feed las publicaciones sobre ellos del fediverso y de Bluesky. Solo lo ves tú."
+
 #: src/features/more/MorePages.tsx
 msgid "Type a website’s address to find its feeds, or a topic to search the directory."
 msgstr "Escribe la dirección de un sitio para buscar sus feeds, o un tema para buscar en el directorio."
@@ -8642,6 +9002,14 @@ msgstr "Escribe la dirección de un sitio para buscar sus feeds, o un tema para 
 #: src/features/search/LiveExplore.tsx
 msgid "Type at least two characters."
 msgstr "Escribe al menos dos caracteres."
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Type or paste names. <0>NieR also finds #NieR.</0>"
+msgstr "Escribe o pega nombres. <0>NieR también encuentra #NieR.</0>"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Type something first."
+msgstr "Escribe algo primero."
 
 #: src/features/more/MorePages.tsx
 #: src/features/profile/PersonPage.tsx
@@ -8993,6 +9361,10 @@ msgstr "¿Para qué es esta lista?"
 msgid "What it shows, for people who can’t see it"
 msgstr "Lo que muestra, para quienes no pueden verlo"
 
+#: src/features/feeds/FeedStart.tsx
+msgid "What it’s about"
+msgstr "De qué trata"
+
 #: src/features/composer/ComposePage.tsx
 msgid "What people are listening to"
 msgstr "Lo que está escuchando la gente"
@@ -9024,6 +9396,10 @@ msgstr "¿Qué es un servidor de origen?"
 #: src/features/composer/ComposePage.tsx
 msgid "What’s happening?"
 msgstr "¿Qué está pasando?"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "What’s in it"
+msgstr "Qué incluye"
 
 #: src/features/more/MorePages.tsx
 msgid "Whatever you launch appears with its cover art and session length, the same way Discord reads an open game."
@@ -9074,6 +9450,7 @@ msgstr "Quién puede responder a una publicación nueva antes de que lo cambies"
 msgid "Who can see a post stays as it was"
 msgstr "Quién puede ver una publicación se queda como estaba"
 
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Who can see it"
 msgstr "Quién puede verla"
@@ -9136,8 +9513,8 @@ msgid "With a warning, it also goes to Spark only."
 msgstr "Con una advertencia, además solo va a Spark."
 
 #: src/features/more/TranslationSettings.tsx
-msgid "With your own key, the posts you translate go to that service on your account there. The key stays on your Pod, encrypted, and no app can read it back."
-msgstr "Con tu propia clave, las publicaciones que traduces van a ese servicio en tu cuenta de allí. La clave se queda en tu Pod, cifrada, y ninguna app puede volver a leerla."
+msgid "With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "Con tu propia clave, las publicaciones que traduces van de este dispositivo a ese servicio, con tu cuenta allí. Quien administra tu Pod no puede abrir la clave, y el servidor de Paper tampoco."
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -9155,6 +9532,10 @@ msgstr "Palabras en {0}"
 #: src/features/stories/NewStoryPage.tsx
 msgid "Words on it"
 msgstr "Palabras en la imagen"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Words, tags, phrases or accounts. <0>giveaway also removes #giveaway.</0>"
+msgstr "Palabras, etiquetas, frases o cuentas. <0>giveaway también quita #giveaway.</0>"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Worked out on this device from filters you keep and the accounts you mute or block. Nothing about this leaves your device."
@@ -9203,6 +9584,10 @@ msgstr "Escribe tu cita"
 #: src/features/composer/ComposePage.tsx
 msgid "Write your reply"
 msgstr "Escribe tu respuesta"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Written from what’s in the feed. Change it as you like."
+msgstr "Escrita a partir de lo que hay en el feed. Cámbiala como quieras."
 
 #: src/features/feed/ThreadPage.tsx
 msgid "Wrote the post"
@@ -9419,6 +9804,10 @@ msgstr "No se guardó tu edición. Inténtalo de nuevo."
 msgid "your email"
 msgstr "tu correo"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Your feed wasn’t saved. Try again."
+msgstr "Tu feed no se guardó. Inténtalo de nuevo."
+
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Your feeds"
@@ -9544,6 +9933,10 @@ msgstr "Tu Pod ya no puede leer esta clave. Quítala y vuelve a introducirla."
 #: src/lib/api/moderationLists.ts
 msgid "Your Pod could not use that list."
 msgstr "Tu Pod no pudo usar esa lista."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your Pod couldn’t be reached to see whether you use your own key. Until then, nothing is sent to be translated."
+msgstr "No se pudo conectar con tu Pod para ver si usas tu propia clave. Hasta entonces no se envía nada a traducir."
 
 #. placeholder {0}: row.name
 #: src/lib/api/moderationLists.ts
@@ -9784,6 +10177,22 @@ msgstr "Tu cronología empieza con {0} cuentas seguidas."
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your topics’ hashtags weren’t followed yet. Paper tries again when your choices are saved next."
 msgstr "Aún no sigues los hashtags de tus temas. Paper lo intentará de nuevo la próxima vez que se guarden tus elecciones."
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service can’t translate this language."
+msgstr "Tu servicio de traducción no puede traducir este idioma."
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service didn’t accept your key."
+msgstr "Tu servicio de traducción no aceptó tu clave."
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service didn’t answer as expected."
+msgstr "Tu servicio de traducción no respondió como se esperaba."
+
+#: src/lib/translation/ownService.ts
+msgid "Your translation service is busy. Try again in a moment."
+msgstr "Tu servicio de traducción está ocupado. Inténtalo de nuevo en un momento."
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "Your video"

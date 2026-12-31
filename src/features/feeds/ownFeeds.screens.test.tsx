@@ -1,0 +1,190 @@
+// @vitest-environment jsdom
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { act, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import type { FeedEntry, FeedRules } from "../../lib/feedRules";
+import type { Post } from "../../lib/api/types";
+
+type Sent = { path: string; method: string; body: Record<string, unknown> };
+const api = vi.hoisted(() => ({ sent: [] as Sent[], feeds: [] as Record<string, unknown>[], refuse: "" }));
+const PEOPLE = [{ id: "did:plc:theo", protocol: "at", handle: "theo.example", name: "Theo Marsh", avatarUrl: null }, { id: "did:plc:theo2", protocol: "at", handle: "theo.example.com", name: "Not Theo", avatarUrl: null }];
+const POSTS = [["1", "did:plc:ines", "NieR music"], ["2", "did:plc:lena", "GIVEAWAY of a NieR figure"], ["3", "did:plc:theo", "A boss theme by ear"]] as const;
+vi.mock("../../lib/api/client", async (original) => {
+  const real = await original<typeof import("../../lib/api/client")>();
+  const fits = (entry: FeedEntry, [, author, text]: (typeof POSTS)[number]) => (entry.type === "account" ? entry.value === author : text.toLowerCase().includes(entry.value.toLowerCase()));
+  return {
+    ...real,
+    apiRequest: async (path: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      api.sent.push({ path, method, body });
+      if (path.startsWith("explore/people")) return { data: PEOPLE };
+      if (path === "hashtags/follows") return { data: { hashtags: ["jrpg", "vinyl", "cats"] } };
+      if (path === "feeds/mine/posts") {
+        const { include, exclude } = body as FeedRules;
+        // A name nobody wrote about lately: its post is a page further back.
+        if (include.some((entry) => entry.value === "theme") && !body.cursor) return { items: [], leftOut: 1, hasMore: true, nextCursor: "2", arriving: false };
+        const found = POSTS.filter((post) => include.some((entry) => fits(entry, post)));
+        const items = found.filter((post) => !exclude.some((entry) => fits(entry, post)));
+        return { items: items.map((post) => ({ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), because: include.find((entry) => fits(entry, post)) })), leftOut: found.length - items.length, hasMore: false, nextCursor: null, arriving: false };
+      }
+      if (!path.startsWith("feeds/mine")) return { data: [] };
+      if (method === "GET") return { data: { max: 20, feeds: api.feeds, accounts: {} } };
+      if (api.refuse) throw new real.MemoryApiRequestError(api.refuse, 422, "TOO_MANY_FEEDS");
+      const id = path.split("/")[2];
+      if (method === "DELETE") { api.feeds = api.feeds.filter((feed) => feed.id !== id); return { data: { deleted: true } }; }
+      const feed = { ...api.feeds.find((one) => one.id === id), ...body, id: id ?? "made" };
+      api.feeds = [...api.feeds.filter((one) => one.id !== feed.id), feed];
+      return { data: { feed, accounts: {} } };
+    },
+  };
+});
+vi.mock("../../components/Screen", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
+vi.mock("../../components/PostCard", () => ({ default: ({ post }: { post: Post }) => <article>{post.text}{post.because && ` (${post.because})`}</article> }));
+vi.mock("../../components/ui/Icon", () => ({ default: () => null }));
+vi.mock("../../lib/toast", () => ({ toast: vi.fn() }));
+const nav = vi.hoisted(() => ({ go: vi.fn(), goInstead: vi.fn(), goBackToOpener: vi.fn() }));
+vi.mock("../../lib/nav", async (original) => ({ ...(await original<object>()), ...nav }));
+const { clearApiSession, saveApiSession } = await import("../../lib/api/session");
+const { default: MakeFeedPage } = await import("./MakeFeedPage");
+const { default: OwnFeedPage } = await import("./OwnFeedPage");
+
+let root: Root;
+let place: HTMLElement;
+const wait = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+const at = (path: string, query: Record<string, string> = {}) => ({ f7route: { path, query } }) as unknown as Parameters<typeof MakeFeedPage>[0];
+const show = async (page: ReactNode) => {
+  place = document.body.appendChild(document.createElement("div"));
+  root = createRoot(place);
+  await act(async () => root.render(<I18nProvider i18n={i18n}>{page}</I18nProvider>));
+  await wait(0);
+};
+const button = (name: string) => [...document.querySelectorAll("button")].find((one) => (one.getAttribute("aria-label") ?? one.textContent!.trim()) === name)!;
+const press = async (name: string) => { await act(async () => button(name).click()); await wait(500); };
+const type = async (field: string, text: string) => {
+  await act(async () => {
+    const input = place.querySelector<HTMLInputElement | HTMLTextAreaElement>(field)!;
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")!.set!.call(input, text);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await wait(500);
+};
+const cards = () => [...place.querySelectorAll("article")].map((card) => card.textContent);
+const chips = () => [...place.querySelectorAll("[role=listitem]")].map((chip) => chip.textContent);
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }));
+  vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  Element.prototype.scrollTo = () => undefined;
+  Object.assign(api, { sent: [], feeds: [], refuse: "" });
+  for (const move of Object.values(nav)) move.mockClear();
+  clearApiSession();
+  saveApiSession({ token: "t", expiresAt: new Date(Date.now() + 3_600_000).toISOString(), user: { id: 1, webId: "https://pod.example/me", name: "me", email: "" } } as unknown as Parameters<typeof saveApiSession>[0]);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  place.remove();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it("makes a feed from names, keeps things out, names it and opens it", async () => {
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await type("input", "NieR");
+  await press("New feed about NieR");
+  expect(cards()).toEqual(["NieR music (NieR)", "GIVEAWAY of a NieR figure (NieR)"]);
+  // Only the account with this very handle.
+  await type("input", "#nier, @theo.example, @nobody.example");
+  await press("Add");
+  expect(place.textContent).toContain("Added Theo Marsh. Already here: NieR.");
+  expect(place.textContent).toContain("Couldn’t find @nobody.example");
+  expect(cards()).toHaveLength(3);
+  await press("Keep out 0");
+  await type("input", "giveaway");
+  await press("Keep out");
+  expect(chips()).toEqual(["giveaway"]);
+  expect(cards()).toEqual(["NieR music (NieR)", "A boss theme by ear (Theo Marsh)"].map((card) => card.replace("(Theo Marsh)", "(did:plc:theo)")));
+  expect(place.textContent).toContain("1 left out");
+  await press("Next");
+  expect(place.querySelector("input")!.value).toBe("NieR and Theo Marsh");
+  expect(place.querySelector("textarea")!.value).toBe("Posts about NieR. Also posts by Theo Marsh. Keeps out giveaway.");
+  await type("input", "A name that is much too long");
+  expect(place.querySelector("input")!.value).toBe("A name that is much too ");
+  api.refuse = "You have 20 feeds, the most there can be.";
+  await press("Make feed");
+  expect(place.querySelector("[role=alert]")!.textContent).toBe(api.refuse);
+  api.refuse = "";
+  await press("Make feed");
+  expect(api.feeds).toEqual([expect.objectContaining({ name: "A name that is much too", onHome: true, include: [{ type: "account", value: "did:plc:theo", handle: "theo.example" }, { type: "word", value: "NieR" }], exclude: [{ type: "word", value: "giveaway" }] })]);
+  expect(nav.goInstead).toHaveBeenCalledWith("/feeds/mine/?id=made");
+});
+
+it("keeps what was begun until it is discarded", async () => {
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await press("New feed");
+  await press("Next");
+  expect(place.querySelector("[role=alert]")!.textContent).toContain("Add at least one");
+  await type("input", "vinyl");
+  await press("Add");
+  await act(async () => root.unmount());
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  expect(chips()).toEqual(["vinyl"]);
+  await press("Close");
+  expect(nav.goBackToOpener).not.toHaveBeenCalled();
+  await press("Discard");
+  expect(nav.goBackToOpener).toHaveBeenCalled();
+  await act(async () => root.unmount());
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  expect(place.textContent).toContain("Make a feed.");
+});
+
+it("looks further back for a first post, and takes the whole handle of a picked person", async () => {
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await type("input", "theme");
+  await press("New feed about theme");
+  expect(cards()).toEqual(["A boss theme by ear (theme)"]);
+  expect(api.sent.filter(({ path }) => path === "feeds/mine/posts").map(({ body }) => body.cursor)).toEqual([undefined, "2"]);
+  await type("input", "NieR, @theo@pages.example");
+  await act(async () => [...place.querySelectorAll("button")].find((one) => one.textContent!.includes("Theo Marsh"))!.click());
+  expect(place.querySelector("input")!.value).toBe("NieR");
+});
+
+it("changes a feed, and says so when it is gone", async () => {
+  api.feeds = [{ id: "a", name: "Games", description: null, onHome: false, include: [{ type: "word", value: "NieR" }], exclude: [] }];
+  await show(<MakeFeedPage {...at("/feeds/edit/", { id: "a" })}/>);
+  expect(chips()).toEqual(["NieR"]);
+  await press("Next");
+  await type("input", "NieR things");
+  await press("Save");
+  expect(api.sent.find(({ method }) => method === "PATCH")).toMatchObject({ path: "feeds/mine/a", body: { name: "NieR things" } });
+  // Whether it is on Home isn't decided here.
+  expect(api.sent.find(({ method }) => method === "PATCH")!.body).not.toHaveProperty("onHome");
+  await act(async () => root.unmount());
+  await show(<MakeFeedPage {...at("/feeds/edit/", { id: "gone" })}/>);
+  expect(place.textContent).toContain("no longer exists");
+});
+
+it("shows a feed with its posts, its people and its rules, and deletes it after asking", async () => {
+  api.feeds = [{ id: "a", name: "Games", description: "All of it", onHome: true, include: [{ type: "word", value: "NieR" }], exclude: [{ type: "word", value: "giveaway" }] }];
+  await show(<OwnFeedPage {...at("/feeds/mine/", { id: "a" })}/>);
+  await wait(100);
+  for (const words of ["Games", "All of it", "Only you can see it"]) expect(place.textContent).toContain(words);
+  expect(cards()).toEqual(["NieR music"]);
+  await press("On Home");
+  expect(api.feeds[0]!.onHome).toBe(false);
+  expect(button("Add to Home")).toBeTruthy();
+  await press("People");
+  expect(place.textContent).toContain("did:plc:ines");
+  await press("What’s in it");
+  expect(chips()).toEqual(["NieR", "giveaway"]);
+  await press("Delete this feed");
+  expect(api.feeds).toHaveLength(1);
+  await press("Delete feed");
+  expect(api.feeds).toHaveLength(0);
+  expect(nav.goBackToOpener).toHaveBeenCalledWith("/feeds/");
+});

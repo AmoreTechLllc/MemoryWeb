@@ -210,6 +210,8 @@ export type Post = ContentSafetyFields & {
   repostBy?: Author & { you?: boolean }
   /** In For You only for this followed hashtag (without the #): nobody the account follows posted it. */
   viaTag?: string
+  /** While a feed is being made: which of its entries this post is there for. */
+  because?: string
   /** In Clips: popular, so shown whatever its length. */
   popularVideo?: boolean
   when: string

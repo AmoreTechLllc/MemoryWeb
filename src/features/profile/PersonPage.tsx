@@ -116,7 +116,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const [looks, setLooks] = useState<number | null>(null);
   const [tab, setTab] = useState<PersonTab>("Posts");
   const [collection, setCollection] = useState<Collection | null>(null);
-  const { pinned, pending: pinPending, error: pinError, toggle: togglePin } = usePinnedFeeds();
+  const { pinned, pending: pinPending, error: pinError, pin: togglePin } = usePinnedFeeds();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [blockReach, setBlockReach] = useState<BlockReach>("everywhere");

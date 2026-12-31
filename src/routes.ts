@@ -6,6 +6,8 @@ import ClipsPage from "./features/clips/ClipsPage";
 import FeedsPage from "./features/feeds/FeedsPage";
 import LinkPage from "./features/link/LinkPage";
 import FeedPage from "./features/feeds/FeedPage";
+import MakeFeedPage from "./features/feeds/MakeFeedPage";
+import OwnFeedPage from "./features/feeds/OwnFeedPage";
 import ActivityPage from "./features/activity/ActivityPage";
 import RequestsPage from "./features/activity/RequestsPage";
 import MessagesPage from "./features/messages/MessagesPage";
@@ -30,6 +32,9 @@ const routes: Router.RouteParameters[] = [
   { path: "/clips/", component: ClipsPage },
   { path: "/feeds/", component: FeedsPage },
   { path: "/feed/", component: FeedPage },
+  { path: "/feeds/new/", component: MakeFeedPage },
+  { path: "/feeds/edit/", component: MakeFeedPage },
+  { path: "/feeds/mine/", component: OwnFeedPage },
   { path: "/link/", component: LinkPage },
   { path: "/search/", component: SearchPage },
   { path: "/tag/", component: TagPage },

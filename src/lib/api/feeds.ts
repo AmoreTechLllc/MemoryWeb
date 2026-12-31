@@ -131,8 +131,26 @@ export type FeedPosts = { status: FeedStatus; posts: Post[]; nextCursor: string 
 
 const STATUSES: ReadonlySet<unknown> = new Set<FeedStatus>(["ok", "sign-in", "gone", "unavailable"]);
 
-/** One page of a feed, in the feed's own order. `personal` tells the feed's operator which account reads it. */
+/** Marks the place in a feed that was read without naming the reader although they may be named. */
+const UNNAMED = "unnamed:";
+
+/**
+ * One page of a feed, in the feed's own order. `personal` tells the feed's operator which account reads it. Where that
+ * doesn't work, as for an account without an ATProto identity, a feed that is the same for everyone is read without it.
+ */
 export async function fetchFeedPosts(uri: string, personal: boolean, cursor?: string): Promise<FeedPosts> {
+  if (!personal) return readFeedPosts(uri, false, cursor);
+  // A place in the feed only holds for the way it was read.
+  if (cursor?.startsWith(UNNAMED)) return unnamed(await readFeedPosts(uri, false, cursor.slice(UNNAMED.length)));
+  const named = await readFeedPosts(uri, true, cursor);
+  if (cursor || (named.status !== "sign-in" && named.status !== "unavailable")) return named;
+  const open = await readFeedPosts(uri, false).catch(() => null);
+  return open?.status === "ok" ? unnamed(open) : named;
+}
+
+const unnamed = (page: FeedPosts): FeedPosts => ({ ...page, nextCursor: page.nextCursor && UNNAMED + page.nextCursor });
+
+async function readFeedPosts(uri: string, personal: boolean, cursor?: string): Promise<FeedPosts> {
   const query = new URLSearchParams({ uri, limit: String(FEED_PAGE_SIZE), ...(cursor ? { cursor } : {}), ...(personal ? { personal: "1" } : {}) });
   const askedIn = sessionGeneration();
   const answer = (await requestPosts(`feeds/posts?${query}`)) as Record<string, unknown> | null;
@@ -145,7 +163,7 @@ export async function fetchFeedPosts(uri: string, personal: boolean, cursor?: st
   };
 }
 
-/** Tells a feed what the reader wants of its posts, as their account. Only for a feed they let know them. */
+/** Tells a feed what the reader wants of its posts, as their account. Only for a reader who lets feeds know them. */
 export async function sendFeedFeedback(uri: string, post: Post, event: "more" | "less"): Promise<"sent" | "refused" | "unavailable"> {
   const token = post.live?.feedToken;
   const { status } = await apiRequest<{ status?: unknown }>("feeds/feedback", { method: "POST", body: JSON.stringify({ uri, post: post.live?.uri ?? post.id, event, ...(token ? { token } : {}) }) });

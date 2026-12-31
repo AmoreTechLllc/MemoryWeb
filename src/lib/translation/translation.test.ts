@@ -9,7 +9,7 @@ import { translateTexts, type TranslationStatus } from "../api/translation";
 vi.mock("../api/translation", () => ({ translateTexts: vi.fn() }));
 const server = vi.mocked(translateTexts);
 const LIBRE = { id: "libretranslate", name: "LibreTranslate", url: "https://libretranslate.com" };
-const status = (over: Partial<TranslationStatus> = {}): TranslationStatus => ({ available: true, service: LIBRE, providerService: LIBRE, own: null, ownServices: [], ...over });
+const status = (over: Partial<TranslationStatus> = {}): TranslationStatus => ({ available: true, service: LIBRE, providerService: LIBRE, own: null, onPod: null, held: null, ...over });
 
 describe("the text", () => {
   test("hidden words stay hidden, whatever the translator does", () => {
@@ -65,7 +65,7 @@ describe("languages", () => {
 describe("who translates", () => {
   test("this device first, unless the account has its own service or says otherwise", () => {
     expect(waysOf(null, status(), true)).toEqual(["device", "service"]);
-    expect(waysOf(null, status({ own: { service: LIBRE, url: null, free: false, readable: true } }), true)).toEqual(["service", "device"]);
+    expect(waysOf(null, status({ own: { service: LIBRE, url: null, free: false, kept: "device" } }), true)).toEqual(["service", "device"]);
     expect(waysOf("service", status(), true)).toEqual(["service", "device"]);
     expect(waysOf("device", status(), true)).toEqual(["device"]);
     expect(waysOf("device", status(), false)).toEqual(["device"]);

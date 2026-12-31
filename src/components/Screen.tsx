@@ -18,14 +18,17 @@ type Props = {
   onPullRefresh?: (done: () => void) => void;
   /** Called when the reader scrolls near the end of the page, to load the next page. */
   onReachEnd?: () => void;
+  /** A swipe from the edge doesn't go back: the page asks first when something would be lost. */
+  stay?: boolean;
   children: ReactNode;
 };
 
-export default function Screen({ ownHeader = false, fab, edgeToEdge = false, onBackground = false, contentClassName, onPullRefresh, onReachEnd, children }: Props) {
+export default function Screen({ ownHeader = false, fab, edgeToEdge = false, onBackground = false, contentClassName, onPullRefresh, onReachEnd, stay, children }: Props) {
   const { openDrawer } = useShell();
   return (
     <Page
       noNavbar
+      noSwipeback={stay}
       className={edgeToEdge ? `edge-to-edge-screen${onBackground ? " on-background" : ""}` : undefined}
       ptr={Boolean(onPullRefresh)}
       onPtrRefresh={onPullRefresh}
