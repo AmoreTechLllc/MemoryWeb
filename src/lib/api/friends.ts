@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "./client";
+import { onFollowChange } from "./follows";
 
 /** Friends are people who follow each other, on either network. An account can put up to 16 of them first. */
 export const MAX_TOP_FRIENDS = 16;
@@ -57,7 +58,9 @@ export function useFriends(id: string | null, session: number | null): FriendsPa
   const again = useCallback(() => setRound((now) => now + 1), []);
   useEffect(() => {
     window.addEventListener(FRIENDS_CHANGED_EVENT, again);
-    return () => window.removeEventListener(FRIENDS_CHANGED_EVENT, again);
+    // Following or unfollowing someone can make or end a friendship.
+    const stop = onFollowChange(again);
+    return () => { window.removeEventListener(FRIENDS_CHANGED_EVENT, again); stop(); };
   }, [again]);
   useEffect(() => {
     if (!key) return;
