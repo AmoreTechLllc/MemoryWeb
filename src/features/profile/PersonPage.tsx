@@ -19,6 +19,7 @@ import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
 import PostText from "../../components/PostText";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
+import ProfileFriends from "../../components/ProfileFriends";
 import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { closeMediaOf } from "../../lib/miniPlayer";
@@ -41,6 +42,7 @@ import {
 } from "../../lib/api/accounts";
 import { setAlert } from "../../lib/api/alerts";
 import { useAuthorTagPosts, useFeatured } from "../../lib/api/featured";
+import { useFriends } from "../../lib/api/friends";
 import { linkLoads } from "../../lib/api/linkConversation";
 import type { AuthorArticle } from "../../lib/api/linkConversation";
 import { onFollowChange } from "../../lib/api/follows";
@@ -221,6 +223,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   }, [postsKey, authorUri, authorDid]);
   // Read once the profile shows, and only when its posts may be seen.
   const featured = useFeatured(postsKey && profile ? profile.id : null, session);
+  const friends = useFriends(profile?.id ?? null, profile && !profile.isSelf ? session : null);
   const [picked, setPicked] = useState<{ key: string; tag: string } | null>(null);
   const pickedTag = picked?.key === key ? picked.tag : null;
   const tagged = useAuthorTagPosts({ uri: authorUri, did: authorDid }, postsKey ? pickedTag : null);
@@ -526,6 +529,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         {/* Filtered to a hashtag, its posts come right below, where the tap can be seen to have done something. */}
         {!pickedTag && <PinnedPosts posts={pinnedPosts} />}
       </>}
+      {!pickedTag && <ProfileFriends key={profile.id} page={blocked ? null : friends} account={profile.id} first={first} />}
       <ProfileTabs tabs={PERSON_TABS.filter((label) => label !== "Articles" || articles.length > 0)} active={shownTab} onPick={setTab} />
 
       {(shownTab === "Posts" || tab === "Media") && !showPosts ? (

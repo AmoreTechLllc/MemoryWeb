@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import ComposeFab from "../../components/ComposeFab";
 import { ProfileAlt, ProfileAltText, type AltOf } from "../../components/ProfileAlt";
 import { PictureFrame, ProfileBanner, ProfileCounts } from "../../components/ProfileParts";
+import ProfileFriends from "../../components/ProfileFriends";
 import ProfileTabs from "../../components/ProfileTabs";
 import Avatar from "../../components/ui/Avatar";
 import { PROFILE_BUTTON, bannerButtonTop } from "../../lib/profileStyle";
@@ -35,6 +36,7 @@ import { getLivePulseSources, subscribeLivePulse } from "../../lib/livePulse";
 import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { uploadProfileImage } from "../../lib/api/onboarding";
 import { fetchOwnDetails, saveOwnLinks, type ProfileDetails } from "../../lib/api/profileLinks";
+import { useFriends } from "../../lib/api/friends";
 import { fetchOwnFeaturedTags, saveOwnFeaturedTags, useAuthorTagPosts, useFeatured } from "../../lib/api/featured";
 import TagFields from "./TagFields";
 import LinkFields, { type LinkDraft } from "./LinkFields";
@@ -240,6 +242,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   }, [ownPosts, bio]);
   // Signed in, the hashtags are those chosen for the profile, as others see them; signed out, the sample's own.
   const featured = useFeatured(session?.user.webId ?? null, session?.user.id ?? null);
+  const friends = useFriends(null, session?.user.id ?? null);
   const shownTags = liveAccount ? featured?.tags ?? [] : featuredTags.map(([tag, posts]) => ({ name: tag.slice(1), posts }));
   const pinnedPosts = liveAccount ? featured?.pinned ?? [] : [];
   const tagged = useAuthorTagPosts({ uri: session?.user.webId ?? null, did: session?.user.atprotoDid ?? null }, liveAccount ? selectedTag : null);
@@ -349,6 +352,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
       <FeaturedTagStrip tags={shownTags} picked={selectedTag} onPick={pickTag} />
       {!selectedTag && <PinnedPosts posts={pinnedPosts} />}
 
+      {!selectedTag && <ProfileFriends own page={friends} account={null} first={displayName} />}
       <ProfileTabs tabs={profileTabs} active={activeTab} onPick={setActiveTab} />
 
       {activeTab === "Posts" && <>
