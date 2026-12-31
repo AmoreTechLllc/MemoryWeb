@@ -90,3 +90,14 @@ it("moves one item and leaves the rest in order", () => {
   expect(moved([1, 2, 3, 4], 3, 0)).toEqual([4, 1, 2, 3]);
   expect(moved([1, 2], 1, 2)).toEqual([1, 2]);
 });
+
+it("keeps changes when the page beside the sheet is tapped", async () => {
+  await show(page({ top: friends.slice(0, 2) }), true);
+  await press(button(section()!, (found) => found.textContent === "Edit"));
+  await press(row(5));
+  await press(sheet().parentElement!);
+  expect(sheet()).not.toBeNull();
+  await press(row(5));
+  await press(sheet().parentElement!);
+  expect(document.querySelector("[role=dialog]")).toBeNull();
+});

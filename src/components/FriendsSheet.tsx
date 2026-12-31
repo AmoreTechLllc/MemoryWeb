@@ -163,11 +163,13 @@ export default function FriendsSheet({ account, own, first, page, editing, onClo
     }
   };
 
+  // A tap beside the sheet never throws away changes; Cancel and the close button do.
+  const changed = editing && (visibility !== (page.visibility ?? "everyone") || top.map(({ id }) => id).join() !== page.top.map(({ id }) => id).join());
   const title = editing ? t`Your top friends` : own ? t`Your friends` : t`${first}’s friends`;
   const total = page.more ? friendCount(page.total, `${number(page.total)}+`) : friendCount(page.total);
   const audiences: [FriendVisibility, string][] = [["everyone", t`Everyone`], ["friends", t`Friends`], ["me", t`Only you`]];
   return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-end bg-black/45 pt-[max(56px,env(safe-area-inset-top))]" onClick={onClose}>
+    <div className="fixed inset-0 z-[10000] flex items-end bg-black/45 pt-[max(56px,env(safe-area-inset-top))]" onClick={() => { if (!changed) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}
         className={`mx-auto flex max-h-full w-full max-w-[480px] flex-col overflow-hidden bg-surface text-ink ${ios ? "rounded-t-[32px]" : "rounded-t-[28px]"}`}>
         <div className="flex flex-none items-start gap-2.5 px-[18px] pb-3.5 pt-5">
