@@ -10,7 +10,7 @@ import Avatar from "../../components/ui/Avatar";
 import { personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { feedLoads, fetchFeedPosts, isFeedUri, type FeedPosts, type FeedStatus } from "../../lib/api/feeds";
-import { loadKept } from "../../lib/api/kept";
+import { loadKept, peekKept } from "../../lib/api/kept";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
@@ -43,12 +43,17 @@ export type FeedPostsHandle = { loadMore: () => void; refresh: (done?: () => voi
 
 /** A followed feed's posts in its own order, on its page and on Home. */
 export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; ref?: Ref<FeedPostsHandle> }) {
-  return <SourcePosts loads={feedLoads.posts(uri, personal)} next={(cursor) => fetchFeedPosts(uri, personal, cursor)} empty={(status, onRetry) => <StatusNote status={status} personal={personal} onRetry={onRetry}/>} ref={ref}/>;
+  // A preview read the feed without naming anyone: that shows at once, until the feed has answered who opened it.
+  const standIn = () => {
+    const read = personal ? peekKept<FeedPosts>(feedLoads.posts(uri, false).key)?.value : null;
+    return read?.status === "ok" && read.posts.length ? read : null;
+  };
+  return <SourcePosts loads={{ ...feedLoads.posts(uri, personal), standIn }} next={(cursor) => fetchFeedPosts(uri, personal, cursor)} empty={(status, onRetry) => <StatusNote status={status} personal={personal} onRetry={onRetry}/>} ref={ref}/>;
 }
 
 type SourceProps = {
   /** The first page, as it is kept. Another key is another feed: give the component that key too. */
-  loads: { key: string; load: () => Promise<FeedPosts> };
+  loads: { key: string; load: () => Promise<FeedPosts>; standIn?: () => FeedPosts | null };
   /** The page that follows. */
   next: (cursor: string) => Promise<FeedPosts>;
   /** What stands in the place of a feed without posts. */
@@ -72,7 +77,8 @@ export function SourcePosts({ loads, next: nextPage, empty, ref }: SourceProps) 
     window.addEventListener(KEYWORD_FILTERS_CHANGE, refresh);
     return () => window.removeEventListener(KEYWORD_FILTERS_CHANGE, refresh);
   }, []);
-  const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.value.nextCursor });
+  // The place in the feed that a stand-in gives is refused to a reader the feed knows: what follows comes from the answer.
+  const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.stoodIn ? first.newer?.nextCursor ?? null : first.value.nextCursor });
 
   const loading = useRef(false);
   const loadMore = async () => {
