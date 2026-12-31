@@ -406,8 +406,11 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
     }));
     const forYou = listed(suggested).filter(matches);
     const known = new Set([...yours, ...forYou].map(({ uri }) => uri));
-    const others = needle && found?.words === words ? listed(found.packs).filter((pack) => !known.has(pack.uri)) : [];
-    return { yours: yours.filter(matches), others: [...forYou, ...others] };
+    const answered = needle && found?.words === words ? listed(found.packs) : [];
+    const others = answered.filter((pack) => !known.has(pack.uri));
+    // The search also finds packs by words apart or in tags, so one of yours it found stays under yours.
+    const foundUris = new Set(answered.map(({ uri }) => uri));
+    return { yours: yours.filter((pack) => matches(pack) || foundUris.has(pack.uri)), others: [...forYou, ...others] };
   }, [own, suggested, found, words, query]);
 
   if (editing) {
