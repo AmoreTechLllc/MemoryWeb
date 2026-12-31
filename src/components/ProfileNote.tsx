@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MAX_NOTE, saveProfileNote } from "../lib/profileNotes";
 import { getPlatform } from "../lib/platform";
@@ -22,13 +22,22 @@ export function ProfileNoteSheet({ account, first, note, onClose }: { account: s
   const ios = getPlatform() === "ios";
   const [draft, setDraft] = useState(note);
   const [failed, setFailed] = useState(false);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
+  useEffect(() => {
+    const leave = (event: KeyboardEvent) => { if (event.key === "Escape") close.current(); };
+    window.addEventListener("keydown", leave);
+    return () => window.removeEventListener("keydown", leave);
+  }, []);
+  // A tap beside the sheet never throws away what was written.
+  const beside = () => { if (draft.trim() === note.trim()) onClose(); };
   const save = (text: string) => {
     if (saveProfileNote(account, text)) onClose();
     else setFailed(true);
   };
   const title = note ? t`Edit note on ${first}` : t`Add a note on ${first}`;
   return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={onClose}>
+    <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={beside}>
       <form role="dialog" aria-modal="true" aria-label={title} onSubmit={(event) => { event.preventDefault(); save(draft); }} onClick={(event) => event.stopPropagation()}
         className={`mx-auto w-full max-w-[480px] bg-surface px-[18px] pb-[max(18px,env(safe-area-inset-bottom))] pt-5 text-ink ${ios ? "rounded-t-[32px]" : "rounded-t-[28px]"}`}>
         <h2 className="font-serif text-[20px] font-semibold tracking-[-0.015em]">{title}</h2>
