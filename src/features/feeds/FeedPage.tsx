@@ -5,6 +5,7 @@ import type { Router } from "framework7/types";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import ReportMenu from "../../components/ReportMenu";
 import Screen from "../../components/Screen";
 import Avatar from "../../components/ui/Avatar";
 import { personPath } from "../../lib/api/accounts";
@@ -19,6 +20,7 @@ import { feedMaker, feedReach } from "../../lib/feedText";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
+import { madeReport } from "../../lib/report";
 import { useKnownToFeeds } from "../../lib/knownToFeeds";
 import { takeOver } from "../../lib/quietInsert";
 import { FILTERED_AS } from "../../lib/useFeedPreview";
@@ -209,8 +211,8 @@ export default function FeedPage({ f7route }: { f7route?: Router.Route }) {
   );
 }
 
-export function Header({ title }: { title: string }) {
-  return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/feeds/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span></header>;
+export function Header({ title, right }: { title: string; right?: ReactNode }) {
+  return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/feeds/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span>{right}</header>;
 }
 
 function OpenFeed({ uri }: { uri: string }) {
@@ -221,9 +223,10 @@ function OpenFeed({ uri }: { uri: string }) {
   const onHome = pinned.includes(uri);
   const saving = pending.includes(uri);
   const known = useKnownToFeeds();
+  const report = feed && madeReport("feed", uri, { name: feedMaker(feed), handle: feed.creator.handle ? `@${feed.creator.handle}` : undefined, ids: [feed.creator.did] });
   return (
     <>
-      <Header title={feed?.name ?? t`Feed`}/>
+      <Header title={feed?.name ?? t`Feed`} right={report && <ReportMenu target={report}/>}/>
       <section className="border-b border-rule px-5 pb-4 pt-5">
         <div className="flex items-end justify-between gap-3">
           <FeedPicture feed={feed} iconSize={26} className="h-17 w-17 shrink-0 rounded-2xl"/>

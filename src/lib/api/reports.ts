@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 
-/** Reports of posts, comments, accounts and whole servers. The Pod keeps them for Paper's moderators and passes them on: see Memory's routes/reports. */
+/** Reports of posts, comments, feeds, lists, starter packs, accounts and whole servers. The Pod keeps them for Paper's moderators and passes them on: see Memory's routes/reports. */
 
 export const REPORT_CATEGORIES = [
   "spam", "scam", "impersonation", "harassment", "hate", "private-info", "violence", "sexual", "intimate-images",
@@ -19,6 +19,9 @@ export type ReportPlace = {
 /** What a whole server can be reported for. */
 export const SERVER_CATEGORIES: readonly ReportCategory[] = ["spam", "scam", "harassment", "hate", "violence", "child-safety", "sexual", "illegal", "other"];
 
+/** What a report can be about. A comment is a post; a story is reported as its author. */
+export type ReportKind = "post" | "feed" | "list" | "pack" | "account" | "server";
+
 export type SentReport = {
   id: string;
   category: string;
@@ -26,11 +29,11 @@ export type SentReport = {
   status: "open" | "resolved" | "dismissed";
   createdAt: string | null;
   closedAt: string | null;
-  subject: { kind: "post" | "account" | "server"; uri: string | null; /** Of a server. */ host?: string | null; account: { uri: string | null; name: string | null; handle: string | null; avatar: string | null } };
+  subject: { kind: ReportKind; uri: string | null; /** Of a server. */ host?: string | null; account: { uri: string | null; name: string | null; handle: string | null; avatar: string | null } };
   to: ReportPlace[];
 };
 
-export type NewReport = { kind: "post" | "account" | "server"; uri: string; account?: string; category: ReportCategory; comment?: string; forward: boolean };
+export type NewReport = { kind: ReportKind; uri: string; account?: string; category: ReportCategory; comment?: string; forward: boolean };
 
 export function sendReport(report: NewReport): Promise<{ data: SentReport; duplicate: boolean }> {
   return apiRequest("reports", { method: "POST", body: JSON.stringify(report) });

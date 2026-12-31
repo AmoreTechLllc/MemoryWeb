@@ -18,9 +18,10 @@ vi.mock("../lib/api/client", async (original) => ({
 const { MemoryApiRequestError } = await import("../lib/api/client");
 const { toPost } = await import("../lib/api/feed");
 const { matchedKeywordFilter, isReportCover } = await import("../lib/keywordFilters");
-const { closeReport, isReported, noteReported, openReport, otherPlace, postReport, serverOf } = await import("../lib/report");
+const { closeReport, isReported, madeReport, noteReported, openReport, otherPlace, postReport, serverOf } = await import("../lib/report");
 const { default: ReportSheet } = await import("./ReportSheet");
 const { default: PostMenu } = await import("./PostMenu");
+const { default: ReportMenu } = await import("./ReportMenu");
 
 const post = toPost({ source: "activitypods", objectUri: "https://far.example/posts/1", content: "<p>Buy now</p>", authorName: "Bo", authorHandle: "@bo@far.example", authorWebId: "https://far.example/bo" })!;
 const mine = toPost({ source: "activitypods", objectUri: "https://pod.example/me/posts/1", content: "<p>Hi</p>", authorName: "Me", authorWebId: "https://pod.example/me" })!;
@@ -154,6 +155,27 @@ describe("reporting a person", () => {
     await act(async () => (document.querySelector("input[value=private]") as HTMLInputElement).click());
     await tap("Block");
     expect(asked.slice(1)).toEqual([{ path: "at/moderation/author", body: { action: "block", source: "activitypods", authorWebId: "https://far.example/cy", private: true } }]);
+  });
+});
+
+describe("reporting a feed, list or starter pack", () => {
+  it.each([
+    ["feed", "Report feed", "at://did:plc:cy/app.bsky.feed.generator/coins"],
+    ["list", "Report list", "at://did:plc:cy/app.bsky.graph.list/3k"],
+    ["pack", "Report starter pack", "at://did:plc:cy/app.bsky.graph.starterpack/3k"],
+  ] as const)("a %s goes from its menu, by its own address", async (what, words, uri) => {
+    await act(async () => root.render(<I18nProvider i18n={i18n}><ReportMenu target={madeReport(what, uri, { name: "Cy", ids: ["did:plc:cy"] })!} label="Its menu" /><ReportSheet /></I18nProvider>));
+    await tap("Its menu");
+    await tap(words);
+    await tap("Spam");
+    await tap("Send report");
+    expect(asked[0]!.body).toEqual({ kind: what, uri, account: "did:plc:cy", category: "spam", comment: "", forward: true });
+    expect(button("Block Cy")).toBeTruthy();
+  });
+
+  it("isn't offered for the account's own", () => {
+    expect(madeReport("list", "https://pod.example/me/data/people-lists/1", { name: "Me", ids: ["https://pod.example/me"] })).toBeNull();
+    expect(madeReport("list", "https://pod.example/cy/data/people-lists/1", { name: "Cy", ids: ["https://pod.example/cy"] })).toMatchObject({ what: "list" });
   });
 });
 

@@ -832,6 +832,10 @@ msgstr "賃貸の部屋に暗室を作って5年"
 msgid "A false identity, as a person or an organisation"
 msgstr "個人や組織へのなりすまし"
 
+#: src/features/more/SentReports.tsx
+msgid "A feed by {who}"
+msgstr "{who}さんのフィード"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "A filter matches what you typed and what it means, so wording you did not think of can still be caught."
 msgstr "フィルターは入力した言葉とその意味の両方に一致するので、思いつかなかった言い回しも見つけられます。"
@@ -847,6 +851,10 @@ msgstr "ハッシュタグは、文字と数字からなる1つの単語です�
 #: src/lib/contentLabelHooks.ts
 msgid "a labeler"
 msgstr "ラベラー"
+
+#: src/features/more/SentReports.tsx
+msgid "A list by {who}"
+msgstr "{who}さんのリスト"
 
 #: src/features/more/MorePages.tsx
 msgid "A list you created."
@@ -912,6 +920,10 @@ msgstr "Paperの利用者に合うフィードを手作業で選んだ短いリ�
 #: src/features/more/MorePages.tsx
 msgid "A small pulse line under your name in the timeline"
 msgstr "タイムラインの名前の下に表示される小さなパルスライン"
+
+#: src/features/more/SentReports.tsx
+msgid "A starter pack by {who}"
+msgstr "{who}さんのスターターパック"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "A story is a photo or a video"
@@ -4984,6 +4996,7 @@ msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You c
 msgstr "{host}のモデレーターが、スパム、迷惑行為、サーバー単位のブロックに対応します。投稿やアカウントは⋯メニューから報告でき、ミュートやブロックは相手のプロフィールからできます。"
 
 #: src/components/PostMenu.tsx
+#: src/components/ReportMenu.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "More"
 msgstr "もっと見る"
@@ -4991,6 +5004,11 @@ msgstr "もっと見る"
 #: src/components/PostCard.tsx
 msgid "MORE"
 msgstr "もっと見る"
+
+#. placeholder {0}: row.name
+#: src/features/profile/PersonPage.tsx
+msgid "More about {0}"
+msgstr "{0}のその他の操作"
 
 #. placeholder {0}: author.name
 #: src/features/link/LinkPage.tsx
@@ -7209,6 +7227,7 @@ msgstr "返信"
 msgid "Replying to"
 msgstr "返信先:"
 
+#: src/components/ReportMenu.tsx
 #: src/features/messages/SampleChat.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Report"
@@ -7223,6 +7242,16 @@ msgstr "アカウントを報告"
 msgid "Report comment"
 msgstr "コメントを報告"
 
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report feed"
+msgstr "フィードを報告"
+
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report list"
+msgstr "リストを報告"
+
 #: src/components/PostMenu.tsx
 #: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
@@ -7232,6 +7261,11 @@ msgstr "投稿を報告"
 #: src/components/ReportSheet.tsx
 msgid "Report server"
 msgstr "サーバーを報告"
+
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report starter pack"
+msgstr "スターターパックを報告"
 
 #: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
@@ -8709,6 +8743,10 @@ msgstr "パックは保存されましたが、一部の人を追加または削
 #: src/features/packs/PackEditor.tsx
 msgid "The people in it often post things some don’t want to see."
 msgstr "見たくない人もいる内容をよく投稿する人が含まれています。"
+
+#: src/features/packs/PacksPage.tsx
+msgid "The person who made it"
+msgstr "作成した人"
 
 #: src/components/PostMenu.tsx
 msgid "The pin couldn’t be changed. Try again."

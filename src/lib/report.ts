@@ -17,8 +17,8 @@ export type ReportedPerson = {
 };
 
 export type ReportTarget = {
-  what: "post" | "comment" | "story" | "account";
-  /** The address of the post or comment. A story has none that others know, so its author is reported. */
+  what: "post" | "comment" | "story" | "feed" | "list" | "pack" | "account";
+  /** The address of what is reported, unless that is an account. A story has none that others know, so its author is reported. */
   uri?: string;
   /** What is covered for the reporter once it is sent: the post's address or the story's id. */
   hides?: string;
@@ -47,6 +47,14 @@ export const closeReport = () => show(null);
 export function openReport(target: ReportTarget) {
   if (!readApiSession()) return toast(t`Sign in to report this`);
   show(target);
+}
+
+/** A feed, list or starter pack for the report sheet; null when it is the account's own. */
+export function madeReport(what: "feed" | "list" | "pack", uri: string, maker: ReportedPerson): ReportTarget | null {
+  const me = readApiSession()?.user;
+  const mine = [me?.webId, me?.atprotoDid].filter(Boolean);
+  if (maker.ids.some((id) => mine.includes(id)) || (me?.atprotoDid && uri.startsWith(`at://${me.atprotoDid}/`))) return null;
+  return { what, uri, people: [maker] };
 }
 
 export const postReport = (post: Post): ReportTarget | null => post.live ? {

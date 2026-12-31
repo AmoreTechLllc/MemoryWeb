@@ -49,7 +49,7 @@ function Report({ target }: { target: ReportTarget }) {
   const [reach, setReach] = useState<BlockReach>("everywhere");
   const [moderating, setModerating] = useState(false);
 
-  const label = server ? t`Report server` : target.what === "post" ? t`Report post` : target.what === "comment" ? t`Report comment` : target.what === "story" ? t`Report story` : t`Report account`;
+  const label = server ? t`Report server` : target.what === "post" ? t`Report post` : target.what === "comment" ? t`Report comment` : target.what === "story" ? t`Report story` : target.what === "feed" ? t`Report feed` : target.what === "list" ? t`Report list` : target.what === "pack" ? t`Report starter pack` : t`Report account`;
   const address = target.uri ?? person?.ids[0];
   const elsewhere = server ? null : otherPlace(address);
   const theirServer = serverOf([target.uri, ...(person?.ids ?? [])]);
@@ -80,7 +80,7 @@ function Report({ target }: { target: ReportTarget }) {
         comment: [address, comment.trim()].filter(Boolean).join("\n\n"),
         forward: false,
       } : {
-        kind: target.uri ? "post" : "account",
+        kind: !target.uri ? "account" : target.what === "feed" || target.what === "list" || target.what === "pack" ? target.what : "post",
         uri: address,
         ...(target.uri && person?.ids[0] ? { account: person.ids[0] } : {}),
         category,

@@ -832,6 +832,10 @@ msgstr "Une chambre noire dans un appartement en location, cinq ans plus tard"
 msgid "A false identity, as a person or an organisation"
 msgstr "Une fausse identité, de personne ou d’organisation"
 
+#: src/features/more/SentReports.tsx
+msgid "A feed by {who}"
+msgstr "Un fil de {who}"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "A filter matches what you typed and what it means, so wording you did not think of can still be caught."
 msgstr "Un filtre repère ce que vous avez saisi et ce que cela signifie : il peut donc attraper des formulations auxquelles vous n’avez pas pensé."
@@ -847,6 +851,10 @@ msgstr "Un hashtag est un seul mot, avec des lettres et des chiffres."
 #: src/lib/contentLabelHooks.ts
 msgid "a labeler"
 msgstr "un étiqueteur"
+
+#: src/features/more/SentReports.tsx
+msgid "A list by {who}"
+msgstr "Une liste de {who}"
 
 #: src/features/more/MorePages.tsx
 msgid "A list you created."
@@ -912,6 +920,10 @@ msgstr "Une courte liste, tenue à la main, de fils qui conviennent aux gens de 
 #: src/features/more/MorePages.tsx
 msgid "A small pulse line under your name in the timeline"
 msgstr "Une petite ligne sous votre nom dans le fil"
+
+#: src/features/more/SentReports.tsx
+msgid "A starter pack by {who}"
+msgstr "Un kit de démarrage de {who}"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "A story is a photo or a video"
@@ -4984,6 +4996,7 @@ msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You c
 msgstr "Les modérateurs de {host} s’occupent du spam, des abus et du blocage de serveurs entiers. Vous pouvez signaler toute publication ou tout compte depuis son menu ⋯, et masquer ou bloquer n’importe qui depuis son profil."
 
 #: src/components/PostMenu.tsx
+#: src/components/ReportMenu.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "More"
 msgstr "Plus"
@@ -4991,6 +5004,11 @@ msgstr "Plus"
 #: src/components/PostCard.tsx
 msgid "MORE"
 msgstr "PLUS"
+
+#. placeholder {0}: row.name
+#: src/features/profile/PersonPage.tsx
+msgid "More about {0}"
+msgstr "Plus sur {0}"
 
 #. placeholder {0}: author.name
 #: src/features/link/LinkPage.tsx
@@ -7209,6 +7227,7 @@ msgstr "réponse."
 msgid "Replying to"
 msgstr "Réponse à"
 
+#: src/components/ReportMenu.tsx
 #: src/features/messages/SampleChat.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Report"
@@ -7223,6 +7242,16 @@ msgstr "Signaler le compte"
 msgid "Report comment"
 msgstr "Signaler le commentaire"
 
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report feed"
+msgstr "Signaler le fil"
+
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report list"
+msgstr "Signaler la liste"
+
 #: src/components/PostMenu.tsx
 #: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
@@ -7232,6 +7261,11 @@ msgstr "Signaler la publication"
 #: src/components/ReportSheet.tsx
 msgid "Report server"
 msgstr "Signaler le serveur"
+
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report starter pack"
+msgstr "Signaler le kit de démarrage"
 
 #: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
@@ -8709,6 +8743,10 @@ msgstr "Le kit est enregistré, mais tout le monde n’a pas pu être ajouté ou
 #: src/features/packs/PackEditor.tsx
 msgid "The people in it often post things some don’t want to see."
 msgstr "Les personnes qui en font partie publient souvent des choses que certains ne veulent pas voir."
+
+#: src/features/packs/PacksPage.tsx
+msgid "The person who made it"
+msgstr "La personne qui l’a créé"
 
 #: src/components/PostMenu.tsx
 msgid "The pin couldn’t be changed. Try again."
