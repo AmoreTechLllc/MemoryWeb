@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import { readApiSession, useSignedInUserId } from "./session";
 import { shownName } from "../shownName";
-import { leavePeople, returnPeople } from "../leaving";
+import { leavePeople, leavingFor, returnPeople } from "../leaving";
 
 /**
  * The account's blocks and mutes, kept on its Pod and read through the Memory API, so a block or mute made in any
@@ -106,6 +106,7 @@ export const isPrivateBlockUnsupported = (error: unknown) =>
 
 export function addModeration(action: ModerationAction, account: Pick<ModeratedAccount, "subjectId" | "protocol" | "private">) {
   forgetReadInFlight();
+  const by = leavingFor();
   const added = apiRequest<unknown>("at/moderation/author", {
     method: "POST",
     body: JSON.stringify({
@@ -115,7 +116,7 @@ export function addModeration(action: ModerationAction, account: Pick<ModeratedA
       ...(action === "block" && account.private ? { private: true } : {}),
     }),
   });
-  return added.then((answer) => { leavePeople([account.subjectId]); return answer; });
+  return added.then((answer) => { leavePeople(action, [account.subjectId], by); return answer; });
 }
 
 // stale: put back on the Pod, but its new entry not read yet (an Unmute or Unblock needs that entry).
@@ -204,8 +205,8 @@ export function usePodModeration(action: ModerationAction) {
     try {
       if (row.on) {
         await removeModeration(action, row.id);
-        returnPeople([row.subjectId]);
         if (!stillSame()) return;
+        returnPeople(action, [row.subjectId]);
         forgetReadInFlight();
         setRows((current) => current.map((item) => (item.subjectId === row.subjectId ? { ...item, on: false } : item)));
       } else {

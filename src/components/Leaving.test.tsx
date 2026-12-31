@@ -56,7 +56,7 @@ it("fades out and closes up a post on screen, then takes it away", async () => {
 
 it("takes away at once what is off screen, and everything for people who want less motion", () => {
   act(() => root.render(<List posts={[post(1), post(2), post(3)]} />));
-  act(() => leavePeople([post(3).author.id]));
+  act(() => leavePeople("mute", [post(3).author.id]));
   expect(shown()).toBe("12");
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
   act(() => leaveDeleted(post(1).live!.uri));
@@ -66,8 +66,8 @@ it("takes away at once what is off screen, and everything for people who want le
 
 it("brings a person's posts back when a mute fails or is undone, also midway", () => {
   act(() => root.render(<List posts={[post(1), post(2)]} />));
-  act(() => leavePeople(["did:plc:1"]));
-  act(() => returnPeople(["did:plc:1"]));
+  act(() => leavePeople("mute", ["did:plc:1"]));
+  act(() => returnPeople("mute", ["did:plc:1"]));
   expect(shown()).toBe("12");
 });
 
@@ -75,11 +75,29 @@ it("keeps to its place and its account", () => {
   const { uri } = post(1).live!;
   leaveLess(uri);
   expect([leaves(post(1), "feed"), leaves(post(1), "list"), leaves(post(1), "kept")]).toEqual([true, false, false]);
-  leavePeople(["did:plc:2"]);
+  leavePeople("mute", ["did:plc:2"]);
   expect([leaves(post(2), "list"), leaves(post(2), "kept")]).toEqual([true, false]);
   expect(leaves({ ...post(3), repostBy: post(2).author }, "list")).toBe(true);
   signIn(9);
   expect([leaves(post(1), "feed"), leaves(post(2), "list")]).toEqual([false, false]);
   signIn(7);
   expect(leaves(post(1), "feed")).toBe(true);
+});
+
+it("keeps someone away who is still blocked after an unmute", () => {
+  leavePeople("mute", ["did:plc:1"]);
+  leavePeople("block", ["did:plc:1"]);
+  returnPeople("mute", ["did:plc:1"]);
+  expect(leaves(post(1), "list")).toBe(true);
+  returnPeople("block", ["did:plc:1"]);
+  expect(leaves(post(1), "list")).toBe(false);
+});
+
+it("changes nothing for another account that signed in before the answer came", () => {
+  signIn(9);
+  expect(leavePeople("block", ["did:plc:1"], 7)).toBe(false);
+  expect(leaves(post(1), "list")).toBe(false);
+  leavePeople("block", ["did:plc:1"]);
+  returnPeople("block", ["did:plc:1"], 7);
+  expect(leaves(post(1), "list")).toBe(true);
 });

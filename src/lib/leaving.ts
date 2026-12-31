@@ -11,7 +11,10 @@ import { keepPlace } from "./useQuietTimeline";
 
 const MOST_KEPT = 500;
 const keyOf = (user: number) => `paper-less-like:${user}`;
-let people = new Set<string>();
+type Reason = "mute" | "block";
+type Ids = (string | null | undefined)[];
+const nobody = (): Record<Reason, Set<string>> => ({ mute: new Set(), block: new Set() });
+let people = nobody();
 let deleted = new Set<string>();
 let less: { user: number | undefined; uris: Set<string> } | null = null;
 let version = 0;
@@ -42,7 +45,7 @@ if (typeof window !== "undefined") subscribeToSession(() => {
   // A session renewed for the same account changes nothing.
   if (readApiSession()?.user.id === account) return;
   account = readApiSession()?.user.id;
-  people = new Set();
+  people = nobody();
   deleted = new Set();
   less = null;
   changed();
@@ -67,22 +70,29 @@ export function leaveDeleted(uri: string) {
   changed();
 }
 
-/** Muted or blocked: their posts leave every list but their own profile. */
-export function leavePeople(ids: (string | null | undefined)[]) {
-  const added = ids.filter((id): id is string => Boolean(id) && !people.has(id!));
-  if (!added.length) return;
-  people = new Set([...people, ...added]);
+/** Who is signed in, to say later for whom a mute or block was asked. */
+export const leavingFor = () => readApiSession()?.user.id;
+
+/**
+ * Muted or blocked: their posts leave every list but their own profile. `by` is who asked for it: another account may be
+ * signed in once it is answered. Says whether anyone wasn't away for this reason already.
+ */
+export function leavePeople(reason: Reason, ids: Ids, by = leavingFor()): boolean {
+  const added = ids.filter((id): id is string => Boolean(id) && !people[reason].has(id!));
+  if (by !== leavingFor() || !added.length) return false;
+  people = { ...people, [reason]: new Set([...people[reason], ...added]) };
+  changed();
+  return true;
+}
+
+/** Unmuted or unblocked, or it could not be done. Someone both muted and blocked stays away until neither holds. */
+export function returnPeople(reason: Reason, ids: Ids, by = leavingFor()) {
+  if (by !== leavingFor() || !ids.some((id) => id && people[reason].has(id))) return;
+  people = { ...people, [reason]: new Set([...people[reason]].filter((id) => !ids.includes(id))) };
   changed();
 }
 
-/** Unmuted or unblocked, or it could not be done. */
-export function returnPeople(ids: (string | null | undefined)[]) {
-  if (!ids.some((id) => id && people.has(id))) return;
-  people = new Set([...people].filter((id) => !ids.includes(id)));
-  changed();
-}
-
-export const hasLeft = (id: string | undefined) => id !== undefined && people.has(id);
+export const hasLeft = (id: string | undefined) => id !== undefined && (people.mute.has(id) || people.block.has(id));
 
 /** Where a post is listed: a person's own profile and the reader's saved posts keep it, a feed also drops what the reader wants less of. */
 export type ListedIn = "feed" | "list" | "kept";

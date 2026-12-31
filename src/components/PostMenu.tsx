@@ -9,7 +9,7 @@ import { fetchFeatured, setPinned } from "../lib/api/featured";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
 import { FeedTakingFeedback } from "../lib/feedFeedback";
-import { leaveDeleted, leaveLess, leavePeople, returnPeople } from "../lib/leaving";
+import { leaveDeleted, leaveLess, leavePeople, leavingFor, returnPeople } from "../lib/leaving";
 import { closeMediaOf } from "../lib/miniPlayer";
 import { go, postPage } from "../lib/nav";
 import { openLook, postLook } from "../lib/quickLook";
@@ -73,13 +73,14 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
   };
   const mute = async (id: string) => {
     close();
-    leavePeople([id]);
+    const by = leavingFor();
+    const wentNow = leavePeople("mute", [id]);
     try {
       await addModeration("mute", { subjectId: id, protocol: id.startsWith("did:") ? "atproto" : "activitypub", private: false });
       closeMediaOf({ authors: [id] });
       toast(t`Muted ${post.author.name}`);
     } catch {
-      returnPeople([id]);
+      if (wentNow) returnPeople("mute", [id], by);
       toast(t`That account could not be muted. Try again.`);
     }
   };
