@@ -20,7 +20,7 @@ import WholeHandle from "./WholeHandle";
 export type Following = { uris: string[]; pending: string[]; toggle: (uri: string, follow: boolean) => void };
 
 const open = (feed: CustomFeed) => go(feedPath(feed.uri));
-/** Its posts are asked for as the finger goes down, so it opens to them. */
+/** Its posts are asked for as the finger goes down, so it opens to them. That names nobody: it may only be a scroll. */
 const ahead = (feed: CustomFeed) => prefetchKept([feedLoads.posts(feed.uri, false)]);
 
 export function Note({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {

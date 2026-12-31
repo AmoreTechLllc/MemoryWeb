@@ -126,12 +126,12 @@ function Tags({ tag, query }: { tag: string; query: string }) {
 
 function Feeds({ query }: { query: string }) {
   const found = useKept({ key: `find-feeds:${query.toLocaleLowerCase()}`, load: () => searchFeeds(query) });
-  const { pinned, pending, error, toggle } = usePinnedFeeds();
+  const { followed, pending, error, follow } = usePinnedFeeds();
   const feeds = found.value?.feeds ?? [];
   return (
     <div className="px-4">{error && <p role="alert" className="mb-4 text-[13px] text-danger">{error}</p>}<div className={LIST}>
       {found.error ? <Note onRetry={found.retry}>{found.error}</Note>
-        : feeds.length ? feeds.map((feed) => <FeedRow key={feed.uri} feed={feed} following={{ uris: pinned, pending, toggle: (uri, follow) => void toggle(uri, follow) }}/>)
+        : feeds.length ? feeds.map((feed) => <FeedRow key={feed.uri} feed={feed} following={{ uris: followed, pending, toggle: (uri, on) => void follow(uri, on) }}/>)
         : <Note>{found.value ? t`No feeds found.` : t`Searching feeds…`}</Note>}
     </div></div>
   );

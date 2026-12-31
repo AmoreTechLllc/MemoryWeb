@@ -77,8 +77,8 @@ async function sendWaiting() {
       let at = 0;
       for (const each of batch) each.done({ service, translations: translations.slice(at, at += each.texts.length) });
     } catch (error) {
-      // Busy, out of its daily amount or away: nobody asked for these, so it is left alone for a while.
-      if (error instanceof MemoryApiRequestError && (error.status === 0 || error.status === 429 || error.status >= 500)) restUntil = Date.now() + REST_MS;
+      // Busy, out of its daily amount or away, or it doesn't take the key: nobody asked for these, so it is left alone for a while.
+      if (error instanceof MemoryApiRequestError && (error.status === 0 || error.status === 429 || error.status >= 500 || /KEY_(?:REFUSED|USED_UP)$/u.test(error.code))) restUntil = Date.now() + REST_MS;
       for (const each of batch) each.fail(error);
     }
   }

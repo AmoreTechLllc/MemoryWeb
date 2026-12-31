@@ -548,6 +548,11 @@ html[data-rail="left"] .app-rail {
   height: 44px;
 }
 
+/* A page with one button of its own there has it right under the clock. */
+.app-rail-one {
+  justify-content: flex-start;
+}
+
 /* Closed and held sideways: no clock in the strip, and the camera is at its bottom end, or at its top end when
    the strip is on the left. iOS reserves 82px around it. */
 @media (max-height: 560px) {
@@ -878,4 +883,59 @@ body:has(.app-shell-book) .app-mini-player {
 .app-scrubber:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+/* Making a feed: what goes in it, and the posts that gives. On a phone they are one page with its buttons at the
+   bottom; with room for both (iPhone Duo open, tablets, computers) they are side by side and scroll apart. */
+.feed-maker {
+  display: grid;
+  min-height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+}
+
+.feed-maker-panes {
+  display: grid;
+  grid-template: 1fr auto / minmax(0, 1fr);
+}
+
+.feed-maker-panes[data-posts] {
+  grid-template-rows: auto 1fr auto;
+}
+
+.feed-maker-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+}
+
+@container (min-width: 700px) {
+  .feed-maker-panes[data-posts] {
+    height: 100dvh;
+    grid-template: minmax(0, 1fr) auto / minmax(320px, 410px) minmax(0, 1fr);
+  }
+
+  .feed-maker-panes[data-posts] > .feed-maker-form {
+    overflow-y: auto;
+    border-right: 1px solid var(--rule);
+  }
+
+  .feed-maker-panes[data-posts] > .feed-maker-posts {
+    grid-area: 1 / 2 / 3 / 3;
+    overflow-y: auto;
+    padding-top: calc(env(safe-area-inset-top) + 22px);
+  }
+
+  .feed-maker-panes[data-posts] > .feed-maker-bar {
+    grid-area: 2 / 1;
+    border-right: 1px solid var(--rule);
+  }
+}
+
+@media (display-mode: standalone) {
+  @container (min-width: 700px) {
+    .feed-maker-panes[data-posts] {
+      height: 100lvh;
+    }
+  }
 }

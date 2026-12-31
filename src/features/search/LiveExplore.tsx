@@ -13,13 +13,14 @@ import { packPath } from "../../lib/api/accounts";
 import { entityLoads, shownNews } from "../../lib/api/entities";
 import { cardOfTrend, EXPLORE_CATEGORIES, type ExploreCategory, type ExploreTrend } from "../../lib/api/explore";
 import type { FeedPage } from "../../lib/api/feed";
-import { feedLoads, feedPath, type CustomFeed } from "../../lib/api/feeds";
+import { feedLoads, feedPath } from "../../lib/api/feeds";
 import { useFollowedHashtags } from "../../lib/api/followedHashtags";
 import { exploreLoads } from "../../lib/api/exploreLoads";
 import { prefetchKept } from "../../lib/api/kept";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { mediaTiles } from "../../lib/trendStory";
 import { useKept } from "../../lib/useKept";
+import { useFeedsNamed } from "../../lib/useFeedsNamed";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { FeedPicture } from "../feeds/FeedParts";
 import AccountRow from "./AccountRow";
@@ -33,7 +34,6 @@ import { compact } from "../../lib/i18n/format";
 const TYPING_PAUSE_MS = 350;
 const INSET_LIST = `mx-4 ${LIST}`;
 /** For a hook that must run where there is nothing to load. */
-const NO_FEEDS = { key: "no-feeds", load: async (): Promise<CustomFeed[]> => [] };
 const NO_POSTS = { key: "no-posts", load: async (): Promise<FeedPage> => ({ posts: [], nextCursor: null }) };
 
 const peopleToday = (many: number) => plural(many, { one: `${compact.format(many)} person today`, other: `${compact.format(many)} people today` });
@@ -101,8 +101,8 @@ function ToldTag({ tag }: { tag: string }) {
 /** The followed hashtags and feeds, first on Explore (design: "Yours."). Nothing while there are none. */
 function Yours() {
   const { tags } = useFollowedHashtags();
-  const { pinned } = usePinnedFeeds();
-  const feeds = useKept(pinned.length > 0 ? feedLoads.info(pinned) : NO_FEEDS).value ?? [];
+  const { followed } = usePinnedFeeds();
+  const { feeds } = useFeedsNamed(followed);
   if (tags.length === 0 && feeds.length === 0) return null;
   return (
     <section className="pb-5 pt-1">

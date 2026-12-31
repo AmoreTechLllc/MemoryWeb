@@ -13,6 +13,7 @@ const OBSERVED_KEYS = [
   "paper-reply-default",
   "paper-video-captions",
   "paper-translation",
+  "paper-known-to-feeds",
 ];
 
 function readSettings(): string[] | null {
