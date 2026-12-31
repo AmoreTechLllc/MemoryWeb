@@ -275,6 +275,11 @@ msgstr "Ahora {0} y tú se siguen mutuamente"
 msgid "{0} left"
 msgstr "Quedan {0}"
 
+#. placeholder {0}: entry.value
+#: src/features/feeds/FeedEntries.tsx
+msgid "{0} means {called} here. Tap it to change that."
+msgstr "{0} es aquí {called}. Tócalo para cambiarlo."
+
 #. placeholder {0}: list.members.length
 #: src/features/more/MorePages.tsx
 msgid "{0} members"
@@ -485,6 +490,10 @@ msgstr "No se pudieron cargar las publicaciones de {first}. Inténtalo de nuevo 
 #: src/features/feeds/FeedEntries.tsx
 msgid "{label} is back."
 msgstr "{label} ha vuelto."
+
+#: src/features/feeds/OwnFeedParts.tsx
+msgid "{label} means {about}. Change it"
+msgstr "{label} es {about}. Cambiarlo"
 
 #. placeholder {0}: number(makers)
 #. placeholder {1}: number(makers)
@@ -1422,6 +1431,10 @@ msgstr "Otro dispositivo ya activó el Chat cifrado en esta cuenta. Mejor desblo
 msgid "Any"
 msgstr "Cualquiera"
 
+#: src/features/feeds/MeaningSheet.tsx
+msgid "Any post with the word"
+msgstr "Cualquier publicación con la palabra"
+
 #: src/features/messages/BlueskyGroup.tsx
 #: src/lib/i18n/named.ts
 msgid "Anyone"
@@ -2210,6 +2223,10 @@ msgstr "Elige palabras relacionadas que incluir junto a la frase."
 msgid "Choose repost type"
 msgstr "Elige cómo republicar"
 
+#: src/features/feeds/OwnFeedParts.tsx
+msgid "Choose what {label} means"
+msgstr "Elegir qué significa {label}"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Choose what can share your current listening, gaming or viewing activity. Activity stays private until a source is connected."
 msgstr "Elige qué puede compartir lo que escuchas, juegas o ves. La actividad es privada hasta que conectes una fuente."
@@ -2861,6 +2878,7 @@ msgstr "No permitir"
 #: src/components/ContentLabels.tsx
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/feeds/MeaningSheet.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Done"
@@ -4646,6 +4664,10 @@ msgstr "Buscando vídeos…"
 msgid "Looking through the links people share…"
 msgstr "Revisando los enlaces que comparte la gente…"
 
+#: src/features/feeds/MeaningSheet.tsx
+msgid "Looking up what it can mean…"
+msgstr "Buscando qué puede significar…"
+
 #: src/features/feeds/FeedSources.tsx
 msgid "Looking…"
 msgstr "Buscando…"
@@ -5573,6 +5595,10 @@ msgstr "Sin aplicar"
 msgid "Not checked yet"
 msgstr "Aún sin comprobar"
 
+#: src/features/feeds/LeftOut.tsx
+msgid "Not clearly about {meant}"
+msgstr "No está claro que trate de {meant}"
+
 #: src/features/more/MorePages.tsx
 msgid "Not connected"
 msgstr "Sin conectar"
@@ -5647,6 +5673,10 @@ msgstr "Aún no hay nada guardado"
 #: src/features/feeds/FeedNow.tsx
 msgid "Nothing that fits lately. The feed looks further back."
 msgstr "Nada reciente que encaje. El feed busca más atrás."
+
+#: src/features/feeds/MeaningSheet.tsx
+msgid "Nothing well known is called that, so every post with the word is in."
+msgstr "Nada conocido se llama así, así que entran todas las publicaciones con la palabra."
 
 #: src/features/activity/ActivityPage.tsx
 msgid "Nothing yet"
@@ -6760,6 +6790,10 @@ msgstr "Publicaciones ahora mismo"
 #: src/components/ProfileFeatured.tsx
 msgid "Posts tagged <0>#{tag}</0>"
 msgstr "Publicaciones con <0>#{tag}</0>"
+
+#: src/features/feeds/MeaningSheet.tsx
+msgid "Posts that aren’t clearly about it go to Left out."
+msgstr "Las publicaciones que no traten claramente de eso quedan fuera."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Posts under a Bluesky post can be up to {characterLimit} characters"
@@ -8771,8 +8805,8 @@ msgid "These photos may show"
 msgstr "Estas fotos pueden mostrar"
 
 #: src/features/feeds/LeftOut.tsx
-msgid "These posts fit your feed, but something you keep out is in them."
-msgstr "Estas publicaciones encajan en tu feed, pero contienen algo que dejas fuera."
+msgid "These posts have what your feed looks for, but something you keep out is in them, or they aren’t clearly about it."
+msgstr "Estas publicaciones tienen lo que busca tu feed, pero contienen algo que dejas fuera o no tratan claramente de ello."
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "These words don’t fit. Shorten them a little"
@@ -9682,6 +9716,11 @@ msgstr "Sitio web, dirección del feed o tema"
 msgid "Welcome back"
 msgstr "Te damos la bienvenida de nuevo"
 
+#. placeholder {0}: entry.value
+#: src/features/feeds/MeaningSheet.tsx
+msgid "What {0} means in this feed"
+msgstr "Qué significa {0} en este feed"
+
 #: src/features/feeds/FeedEntries.tsx
 msgid "What a post needs"
 msgstr "Qué necesita una publicación"
@@ -9752,6 +9791,10 @@ msgstr "¿Qué está pasando?"
 msgid "What’s in it"
 msgstr "Qué incluye"
 
+#: src/features/feeds/MeaningSheet.tsx
+msgid "Whatever it means there"
+msgstr "Signifique lo que signifique"
+
 #: src/features/more/MorePages.tsx
 msgid "Whatever you launch appears with its cover art and session length, the same way Discord reads an open game."
 msgstr "El juego que abras aparece con su carátula y la duración de la sesión, igual que Discord detecta un juego abierto."
@@ -9771,6 +9814,15 @@ msgstr "Dónde se aplica el bloqueo"
 #: src/features/stories/NewStoryPage.tsx
 msgid "Where the words go"
 msgstr "Dónde van las palabras"
+
+#. placeholder {0}: entry.value
+#: src/features/feeds/MeaningSheet.tsx
+msgid "Which {0}?"
+msgstr "¿Cuál {0}?"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Which {label}?"
+msgstr "¿Cuál {label}?"
 
 #: src/features/more/MorePages.tsx
 msgid "Which sources you trust to vouch for an identity"

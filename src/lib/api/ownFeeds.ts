@@ -60,10 +60,13 @@ const text = (value: unknown) => (typeof value === "string" && value.trim() ? va
 
 function entriesOf(value: unknown): FeedEntry[] {
   return (Array.isArray(value) ? value : []).flatMap((entry): FeedEntry[] => {
-    const { type, value: its, handle, name } = record(entry);
+    const { type, value: its, handle, name, about } = record(entry);
     const said = text(its);
     if (!said) return [];
-    if (type === "word") return [{ type, value: said }];
+    if (type === "word") {
+      const [item, called] = [text(record(about).id), text(record(about).name)];
+      return [{ type, value: said, ...(item && called ? { about: { id: item, name: called } } : {}) }];
+    }
     if (type === "list" || type === "pack" || type === "community") {
       const called = text(name);
       return [{ type, value: said, ...(called ? { name: called } : {}) }];
@@ -242,6 +245,19 @@ export async function fetchLeftOut({ include, exclude, together }: FeedRules, cu
     return post && by ? [{ post, by }] : [];
   });
   return { posts, nextCursor: answer.hasMore === true ? text(answer.nextCursor) : null };
+}
+
+/** `linked`: it goes with another word of the feed. */
+export type Meaning = { id: string; name: string; description: string | null; linked: boolean };
+
+/** What a word can mean, best first, with the feed's other words to tell by. */
+export async function findMeanings(word: string, beside: string[], signal?: AbortSignal): Promise<Meaning[]> {
+  const { data } = record(await apiRequest(`feeds/meanings?${new URLSearchParams([["word", word], ...beside.map((other) => ["beside", other])])}`, { signal }));
+  return (Array.isArray(data) ? data : []).flatMap((found): Meaning[] => {
+    const raw = record(found);
+    const [id, name] = [text(raw.id), text(raw.name)];
+    return id && name ? [{ id, name, description: text(raw.description), linked: raw.linked === true }] : [];
+  });
 }
 
 /** What its maker's app says of a published feed beyond its record. No `rules`: it was made elsewhere. What stays out of it isn't told. */

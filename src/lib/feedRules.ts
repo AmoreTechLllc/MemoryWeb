@@ -2,7 +2,9 @@ import { t } from "@lingui/core/macro";
 import { i18n } from "@lingui/core";
 
 /** What a feed someone makes takes in or keeps out. One word entry stands for the word, the phrase and the hashtag. */
-export type FeedEntry = { type: "word"; value: string } | { type: "account"; value: string; handle?: string } | SourceEntry;
+export type FeedEntry = WordEntry | { type: "account"; value: string; handle?: string } | SourceEntry;
+/** `about`: the one thing it means in this feed, by its Wikidata item; without it, whatever it means. */
+export type WordEntry = { type: "word"; value: string; about?: { id: string; name: string } };
 /** Everyone on a public list or in a starter pack, or what is posted to a fediverse community, by its address. It only goes in. */
 export type SourceEntry = { type: "list" | "pack" | "community"; value: string; name?: string };
 /** `together`: only posts that have one of the words and are by one of the people or in one of the communities. */
@@ -79,6 +81,20 @@ export function addEntries(rules: FeedRules, side: FeedSide, entries: FeedEntry[
 
 export const withoutEntry = (rules: FeedRules, side: FeedSide, entry: FeedEntry): FeedRules =>
   ({ ...rules, [side]: rules[side].filter((other) => entryKey(other) !== entryKey(entry)) });
+
+/** What the other words of a feed are, which say most about what one of them means. */
+export const besideWord = ({ include }: FeedRules, entry: FeedEntry): string[] => include.flatMap((other) => (other.type === "word" && entryKey(other) !== entryKey(entry) ? other.value : [])).slice(0, 10);
+
+/** Whether a meaning is called just what the word is, so that its name alone says nothing. */
+export const sameName = (name: string, word: string): boolean => name.localeCompare(word.replace(/^#/, ""), undefined, { sensitivity: "accent" }) === 0;
+
+/** What a meaning is called next to the word: "Cloud Strife", but "Mercury (first planet)" for Mercury. */
+export const meaningLabel = (word: string, { name, description }: { name: string; description?: string | null }): string =>
+  sameName(name, word) && description ? `${name} (${description})` : name;
+
+/** Makes a word of the feed mean one thing, or with no `about` whatever it means. */
+export const withMeaning = (rules: FeedRules, entry: FeedEntry, about: WordEntry["about"]): FeedRules =>
+  ({ ...rules, include: rules.include.map((other) => (other.type === "word" && entryKey(other) === entryKey(entry) ? { type: "word", value: other.value, ...(about ? { about } : {}) } : other)) });
 
 /** Puts an entry back where it was. As with adding one, it leaves the other side if it was put there meanwhile. */
 export function putBack(rules: FeedRules, side: FeedSide, entry: FeedEntry, at: number): FeedRules {

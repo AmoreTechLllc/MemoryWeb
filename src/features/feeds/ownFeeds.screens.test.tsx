@@ -8,7 +8,7 @@ import type { FeedEntry, FeedRules } from "../../lib/feedRules";
 import type { Post } from "../../lib/api/types";
 
 type Sent = { path: string; method: string; body: Record<string, unknown> };
-const api = vi.hoisted(() => ({ sent: [] as Sent[], feeds: [] as Record<string, unknown>[], refuse: "", refusePublish: "" }));
+const api = vi.hoisted(() => ({ sent: [] as Sent[], feeds: [] as Record<string, unknown>[], refuse: "", refusePublish: "", other: null as unknown }));
 const PEOPLE = [{ id: "did:plc:theo", protocol: "at", handle: "theo.example", name: "Theo Marsh", avatarUrl: null }, { id: "did:plc:theo2", protocol: "at", handle: "theo.example.com", name: "Not Theo", avatarUrl: null }];
 const LIST = "at://did:plc:me/app.bsky.graph.list/1";
 const POSTS = [["1", "did:plc:ines", "NieR music"], ["2", "did:plc:lena", "GIVEAWAY of a NieR figure"], ["3", "did:plc:theo", "A boss theme by ear"]] as const;
@@ -23,6 +23,11 @@ vi.mock("../../lib/api/client", async (original) => {
       api.sent.push({ path, method, body });
       if (path.startsWith("explore/people")) return { data: PEOPLE };
       if (path.startsWith("feeds/sources")) return { data: path.includes("q=nothing") ? [] : path.includes("type=community") ? [{ type: "community", value: "https://b.example/c/games", name: "Games", by: "@games@b.example", avatar: null, members: null }] : [{ type: "list", value: LIST, name: "Composers", by: null, avatar: null, members: 24 }] };
+      if (path.startsWith("feeds/meanings")) {
+        const query = new URLSearchParams(path.split("?")[1]);
+        const linked = query.getAll("beside").includes("Final Fantasy VII");
+        return { data: query.get("word") !== "Cloud" ? [] : [{ id: "Q1798592", name: "Cloud Strife", description: "protagonist of Final Fantasy VII", linked }, { id: "Q8074", name: "cloud", description: "what is in the sky", linked: false }] };
+      }
       if (path === "feeds/mine/pictures") return { url: `https://pod.example/me/${api.sent.filter((one) => one.path === path).length}.png` };
       if (path === "hashtags/follows") return { data: { hashtags: ["jrpg", "vinyl", "cats"] } };
       if (path === "feeds/mine/posts") {
@@ -31,6 +36,11 @@ vi.mock("../../lib/api/client", async (original) => {
         if (include.some((entry) => entry.value === "theme") && !body.cursor) return { items: [], leftOut: 1, hasMore: true, nextCursor: "2", arriving: false };
         if (body.cursor === "old") throw new real.MemoryApiRequestError("That place is gone", 400, "INVALID_CURSOR");
         const found = POSTS.filter((post) => include.some((entry) => fits(entry, post)));
+        // A word that means something else in the second post.
+        if (api.other && include.some((entry) => "about" in entry)) {
+          const [first, second] = found.map((post) => ({ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString() }));
+          return body.leftOut ? { items: [{ ...second, out: api.other }], hasMore: false, nextCursor: null } : { items: [first], leftOut: 1, hasMore: false, nextCursor: null };
+        }
         if (body.leftOut) return { items: found.flatMap((post) => { const out = exclude.find((entry) => fits(entry, post)); return out ? [{ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), out }] : []; }), hasMore: false, nextCursor: null };
         const items = found.filter((post) => !exclude.some((entry) => fits(entry, post)));
         return { items: items.map((post) => ({ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), because: include.find((entry) => fits(entry, post)) })), leftOut: found.length - items.length, hasMore: body.order === "popular", nextCursor: body.order === "popular" ? "old" : null, arriving: false, unread: include.some(({ value }) => value === "gone") ? [LIST] : [] };
@@ -101,7 +111,7 @@ beforeEach(() => {
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   Element.prototype.scrollTo = () => undefined;
-  Object.assign(api, { sent: [], feeds: [], refuse: "", refusePublish: "" });
+  Object.assign(api, { sent: [], feeds: [], refuse: "", refusePublish: "", other: null });
   for (const move of Object.values(nav)) move.mockClear();
   clearApiSession();
   saveApiSession({ token: "t", expiresAt: new Date(Date.now() + 3_600_000).toISOString(), user: { id: 1, webId: "https://pod.example/me", name: "me", email: "" } } as unknown as Parameters<typeof saveApiSession>[0]);
@@ -235,6 +245,55 @@ it("takes in everyone on a list, asks for both at once, and puts back what was r
   await press("Next");
   await press("Make feed");
   expect(api.feeds[0]).toMatchObject({ together: true, include: [{ value: "gone" }, { type: "list", value: LIST, name: "Composers" }, { value: "NieR" }] });
+});
+
+it("tells which Cloud is meant from the rest of the feed, and lets that be changed", async () => {
+  const field = "input:not([type=file])";
+  const words = () => api.sent.filter(({ path }) => path === "feeds/mine/posts").at(-1)!.body.include;
+  const cloud = { type: "word", value: "Cloud", about: { id: "Q1798592", name: "Cloud Strife" } };
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await type(field, "Cloud");
+  await press("New feed about Cloud");
+  // On its own it says nothing about which.
+  expect(words()).toEqual([{ type: "word", value: "Cloud" }]);
+  await type(field, "Final Fantasy VII");
+  await press("Add");
+  await wait(500);
+  expect(place.textContent).toContain("Cloud means Cloud Strife here.");
+  expect(words()).toEqual([{ type: "word", value: "Final Fantasy VII" }, cloud]);
+  await press("Cloud means Cloud Strife. Change it");
+  expect(document.querySelector("[role=dialog] h2")!.textContent).toBe("Which Cloud?");
+  const choices = () => [...document.querySelectorAll<HTMLInputElement>("[role=dialog] input")];
+  expect(choices().map(({ checked }) => checked)).toEqual([true, false, false]);
+  await act(async () => { choices()[2]!.click(); });
+  expect(choices().map(({ checked }) => checked)).toEqual([false, false, true]);
+  await press("Done");
+  expect(document.querySelector("[role=dialog]")).toBeNull();
+  // Chosen by hand, so it stays as it is when more is added.
+  await type(field, "Tifa");
+  await press("Add");
+  await wait(500);
+  expect(words()).toEqual([{ type: "word", value: "Tifa" }, { type: "word", value: "Final Fantasy VII" }, { type: "word", value: "Cloud" }]);
+  // One nothing well known is called has only that choice.
+  await press("Choose what Tifa means");
+  expect(choices()).toHaveLength(1);
+  expect(document.querySelector("[role=dialog]")!.textContent).toContain("Nothing well known is called that");
+});
+
+it("lists posts that aren't clearly about what a word means, with a way to change that", async () => {
+  const about = { type: "word", value: "NieR", about: { id: "Q1572908", name: "NieR Replicant" } };
+  api.feeds = [{ id: "a", name: "Games", description: null, onHome: false, include: [about], exclude: [] }];
+  api.other = about;
+  await show(<MakeFeedPage {...at("/feeds/edit/", { id: "a" })}/>);
+  await press("1 left out");
+  expect(place.textContent).toContain("Not clearly about NieR Replicant");
+  await press("Which NieR?");
+  const [, any] = [...document.querySelectorAll<HTMLInputElement>("[role=dialog] input")];
+  await act(async () => { any!.click(); });
+  await act(async () => { document.querySelector<HTMLButtonElement>("[role=dialog] button")!.click(); });
+  await wait(500);
+  expect(cards()).toEqual([]);
+  expect(place.textContent).toContain("Nothing is left out.");
 });
 
 it("takes in a community, and says so in the feed's description", async () => {

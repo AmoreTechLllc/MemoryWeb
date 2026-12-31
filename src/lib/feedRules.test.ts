@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { addEntries, ENTRIES_MAX, entryKey, putBack, suggestedDescription, suggestedName, textLength, typedParts, withoutEntry, type FeedEntry, type FeedRules, SOURCES_MAX } from "./feedRules";
+import { addEntries, ENTRIES_MAX, entryKey, meaningLabel, putBack, suggestedDescription, suggestedName, textLength, typedParts, withoutEntry, type FeedEntry, type FeedRules, SOURCES_MAX } from "./feedRules";
 
 const word = (value: string): FeedEntry => ({ type: "word", value });
 const theo: FeedEntry = { type: "account", value: "did:plc:theo", handle: "theo.example" };
@@ -63,4 +63,10 @@ it("takes in lists and packs up to their own limit, and never keeps them out", (
   expect(suggestedDescription({ include: [games, word("NieR")], exclude: [], together: true, order: "newest" }, called)).toBe("Posts about NieR from Games.");
   // Without names there is nothing to have at once.
   expect(suggestedDescription({ ...both, include: [list("a")] }, named)).toBe("Posts by List a.");
+});
+
+it("says more than the name when a meaning is called what the word is", () => {
+  expect(meaningLabel("Cloud", { name: "Cloud Strife", description: "protagonist of Final Fantasy VII" })).toBe("Cloud Strife");
+  expect(meaningLabel("#mercury", { name: "Mercury", description: "first planet" })).toBe("Mercury (first planet)");
+  expect(meaningLabel("Mercury", { name: "Mercury", description: null })).toBe("Mercury");
 });

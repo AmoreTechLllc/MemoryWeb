@@ -11,7 +11,7 @@ import { createOwnFeed, ownFeedPath, publishedFeed, publishFeedPath, publishOwnF
 import { subscribeToSession, useSignedInUserId } from "../../lib/api/session";
 import { bottomBar } from "../../lib/bottomBar";
 import { entryLabel, peopleIn } from "../../lib/feedPeople";
-import { addEntries, cutText, FEED_DESCRIPTION_MAX, FEED_NAME_MAX, suggestedDescription, sourcesIn, suggestedName, textLength, typedParts, type FeedEntry, type FeedRules } from "../../lib/feedRules";
+import { addEntries, cutText, FEED_DESCRIPTION_MAX, entryKey, FEED_NAME_MAX, suggestedDescription, sourcesIn, suggestedName, textLength, typedParts, type FeedEntry, type FeedRules } from "../../lib/feedRules";
 import { number } from "../../lib/i18n/format";
 import { goBackToOpener, goInstead } from "../../lib/nav";
 import { useButtonInStrip, useSideRail } from "../../lib/sideRail";
@@ -105,6 +105,8 @@ function Maker({ feed, about, publish = false, from, known }: { feed: OwnFeed | 
     return begun ? { ...begun, ...(publish ? { step: "name", everyone: true } : {}) } : before;
   });
   const [people, setPeople] = useState<ReadonlyMap<string, FeedPerson>>(() => new Map([...(known ?? []), ...(kept.get(place)?.people ?? [])]));
+  // Words that were there when this opened mean what they meant.
+  const [decided] = useState(() => new Set(draft.rules.include.map(entryKey)));
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState<PictureKind | null>(null);
   const [problem, setProblem] = useState(() => refused.get(place) ?? "");
@@ -244,13 +246,13 @@ function Maker({ feed, about, publish = false, from, known }: { feed: OwnFeed | 
         </form>}
         {step === "fill" && <>
           <h1 className="text-[31px] font-bold leading-[1.1] tracking-[-0.8px]">{feed ? <Trans>Change it.</Trans> : <Trans>New feed.</Trans>}</h1>
-          <FeedEntries both={wide} rules={rules} people={people} onSources={goTo} onChange={(how, met) => {
+          <FeedEntries both={wide} rules={rules} decided={decided} people={people} onSources={goTo} onChange={(how, met) => {
             if (met?.length) setPeople((current) => new Map([...current, ...met]));
             change(how);
           }}/>
         </>}
         {picking && <FeedSources type={picking} rules={rules} onType={(type) => set({ step: type })} onChange={change}/>}
-        {step === "out" && <LeftOut rules={rules} people={people} onChange={change}/>}
+        {step === "out" && <LeftOut rules={rules} decided={decided} people={people} onChange={change}/>}
         {step === "name" && <Naming pictures={<FeedPictures avatar={pictureOf("avatar")} banner={pictureOf("banner")} people={inIt} opening={opening} onOpening={setOpening} onProblem={setProblem}
           onChoose={(kind, picture) => { urls.current.push(picture.url); setPicture(kind, picture); }}
           onRemove={removePicture}/>} name={name} description={description} own={!written} onName={(value) => set({ name: value })} onDescription={(value) => set({ description: value })} busy={busy} everyone={draft.everyone} published={Boolean(feed?.publishedAs)} told={told} onEveryone={(everyone) => set({ everyone })}/>}
