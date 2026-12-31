@@ -119,11 +119,17 @@ function askModeration(action: ModerationAction, account: Subject) {
   });
 }
 
+/** Who is known, from a block, to be one person on both networks: the Pod blocks and unblocks both sides together. */
+const sides = new Map<string, string[]>();
+/** Everyone a block or mute of this entry is about. A mute is kept for each side by itself. */
+export const sidesOf = (action: ModerationAction, id: string) => (action === "block" ? sides.get(id) : undefined) ?? [id];
+
 /**
  * Blocks or mutes a person, under each of `accounts` in turn. Their posts, under any of `ids`, leave the lists at once,
  * before the Pod answers; those it then doesn't block or mute come back, and the error is passed on.
  */
-export async function moderatePerson(action: ModerationAction, accounts: Subject[], ids = accounts.map(({ subjectId }) => subjectId)) {
+export async function moderatePerson(action: ModerationAction, accounts: Subject[], ids = accounts.flatMap(({ subjectId }) => sidesOf(action, subjectId))) {
+  if (action === "block" && ids.length > 1) for (const id of ids) sides.set(id, ids);
   const by = leavingFor();
   const went = leavePeople(action, ids, by);
   const done: string[] = [];
@@ -229,7 +235,7 @@ export function usePodModeration(action: ModerationAction) {
       if (row.on) {
         await removeModeration(action, row.id);
         if (!stillSame()) return;
-        returnPeople(action, [row.subjectId]);
+        returnPeople(action, sidesOf(action, row.subjectId));
         forgetReadInFlight();
         setRows((current) => current.map((item) => (item.subjectId === row.subjectId ? { ...item, on: false } : item)));
       } else {
