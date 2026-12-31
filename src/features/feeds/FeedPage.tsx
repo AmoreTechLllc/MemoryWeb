@@ -23,6 +23,7 @@ import { useKnownToFeeds } from "../../lib/knownToFeeds";
 import { takeOver } from "../../lib/quietInsert";
 import { FILTERED_AS } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
+import { useProfileAhead } from "../../lib/profileAhead";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { FeedPicture, Note } from "./FeedParts";
@@ -227,6 +228,7 @@ function OpenFeed({ uri }: { uri: string }) {
   const onHome = pinned.includes(uri);
   const saving = pending.includes(uri);
   const known = useKnownToFeeds();
+  useProfileAhead(feed?.creator.did);
   return (
     <>
       <Header title={feed?.name ?? t`Feed`}/>

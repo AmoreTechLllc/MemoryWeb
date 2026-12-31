@@ -27,6 +27,7 @@ import { keepPlace, useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedErrorText } from "./useLiveFeed";
 import { commentCount, replyCount } from "../../lib/i18n/counts";
 import { go, goBack, goBackToOpener, postPage } from "../../lib/nav";
+import { useProfileAhead } from "../../lib/profileAhead";
 import { lookData } from "../../lib/quickLook";
 import { actorImageUrl, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useSavedPost } from "../../lib/savedPosts";
@@ -129,6 +130,8 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
 
   const totalReactions = likes + (mine ? 1 : 0);
   const person = post.author.id;
+  // The author is who a reader most often opens from here.
+  useProfileAhead(post.live && onPage ? person : null);
   const openPerson = () => { if (person) go(personPath(person)); };
   const look = person && lookData({ kind: "person", id: person });
 
