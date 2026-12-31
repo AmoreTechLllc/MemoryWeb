@@ -3,7 +3,7 @@ import { useKeywordFiltersVersion } from "./api/keywordFilterSync";
 import { matchedKeywordFilter, type KeywordFilter } from "./keywordFilters";
 import { moderationView } from "./moderationView";
 
-type Filtered = ContentSafetyFields & { text: string; cw?: string; linkCard?: Post["linkCard"] };
+type Filtered = ContentSafetyFields & { live?: { uri: string }; id?: string; text: string; cw?: string; linkCard?: Post["linkCard"] };
 
 /**
  * The keyword filter over a post or reply that is on screen: the device's own (private filters are only known

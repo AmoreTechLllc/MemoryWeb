@@ -26,7 +26,7 @@ export function FeaturedTagStrip({ tags, picked, onPick }: { tags: FeaturedTag[]
   if (!tags.length) return null;
   const radius = getPlatform() === "ios" ? "rounded-[14px]" : "rounded-2xl";
   return (
-    <div role="group" aria-label={t`Featured hashtags`} className="mt-5 flex gap-2 overflow-x-auto border-y border-rule bg-chip/50 px-5 py-3.5 scrollbar-none">
+    <div role="group" aria-label={t`Featured hashtags`} className="mt-[18px] flex gap-2 overflow-x-auto border-y border-rule bg-tint px-5 py-3.5 scrollbar-none">
       {tags.map(({ name, posts }) => {
         const on = picked === name;
         return (
@@ -81,27 +81,27 @@ export function PinnedPosts({ posts }: { posts: Post[] }) {
   const revealSpoilers = useSettingEnabled("reveal-spoilers");
   if (!posts.length) return null;
   const pins = posts.map((post) => viewOf(post, revealSpoilers));
-  const Label = ({ text }: { text: string }) => <span className="block max-w-full truncate font-mono text-[11px] tracking-[0.045em] text-accent">{text}</span>;
+  const Label = ({ text }: { text: string }) => <span className="block max-w-full truncate font-mono text-[11px] uppercase tracking-[0.045em] text-accent-ico">{text}</span>;
   return (
-    <section aria-label={t`Pinned posts`} className="mt-5">
-      <h2 className="flex items-center gap-2 px-5 pb-2.5 font-mono text-[11px] font-normal uppercase tracking-[0.045em] text-ink2"><Icon name="push-pin" size={14} className="text-accent" /><Trans>Pinned</Trans>{pins.length > 1 && ` · ${pins.length}`}</h2>
+    <section aria-label={t`Pinned posts`}>
+      <h2 className="flex items-center gap-[7px] px-5 pb-2.5 pt-4 font-mono text-[11px] font-normal uppercase tracking-[0.05em] text-ink2"><Icon name="push-pin" size={11} filled className="text-accent-ico" /><Trans>Pinned</Trans>{pins.length > 1 && ` · ${pins.length}`}</h2>
       {pins.length <= 3 ? (
         <div className="flex flex-col gap-px border-y border-rule bg-rule">
           {pins.map(({ post, label, title, meta, image, hidden }) => (
-            <button key={post.id} type="button" onClick={() => openPost(post)} data-look={lookData(postLook(post))} className="flex w-full items-center gap-3.5 bg-surface px-5 py-4 text-left">
+            <button key={post.id} type="button" onClick={() => openPost(post)} data-look={lookData(postLook(post))} className="flex w-full items-start gap-3.5 bg-surface px-5 pb-[15px] pt-3.5 text-left">
               <span className="min-w-0 flex-1">
                 <Label text={label} />
                 <span className="mt-1.5 block break-words font-serif text-[18px] font-semibold leading-[1.28] tracking-[-0.015em] text-ink">{title}</span>
                 <span className="mt-2 block font-mono text-[11px] text-ink2">{meta}</span>
               </span>
-              {(image || hidden) && <span className="grid h-[78px] w-[78px] flex-none place-items-center rounded-[10px] bg-chip bg-cover bg-center text-ink2" style={{ backgroundImage: cssImage(image ?? undefined) }}>{hidden && <Icon name="eye-slash" size={18} />}</span>}
+              {(image || hidden) && <span className="grid h-[78px] w-[78px] flex-none place-items-center bg-chip bg-cover bg-center text-ink2" style={{ backgroundImage: cssImage(image ?? undefined) }}>{hidden && <Icon name="eye-slash" size={18} />}</span>}
             </button>
           ))}
         </div>
       ) : (
-        <div className="flex gap-3 overflow-x-auto px-5 pb-1 scrollbar-none">
+        <div className="flex snap-x snap-mandatory gap-px overflow-x-auto border-y border-rule bg-rule scrollbar-none">
           {pins.map(({ post, label, title, meta, image, hidden }) => (
-            <button key={post.id} type="button" onClick={() => openPost(post)} data-look={lookData(postLook(post))} className="flex w-[196px] flex-none flex-col overflow-hidden rounded-[14px] border border-rule bg-surface text-left">
+            <button key={post.id} type="button" onClick={() => openPost(post)} data-look={lookData(postLook(post))} className="flex w-[196px] flex-none snap-start flex-col bg-surface text-left">
               {(image || hidden) && <span className="grid h-[118px] w-full flex-none place-items-center bg-chip bg-cover bg-center text-ink2" style={{ backgroundImage: cssImage(image ?? undefined) }}>{hidden && <Icon name="eye-slash" size={20} />}</span>}
               <span className="flex w-full flex-1 flex-col gap-1.5 px-3.5 pb-3.5 pt-3">
                 <Label text={label} />

@@ -44,3 +44,11 @@ it("reads the counts again after a post is made or deleted, once for all that sh
   await answers[3](6);
   expect([drawer, page]).toEqual([[3, 5, 6], [3, 5]]);
 });
+
+it("shows your handle with the server it is on, once", async () => {
+  const { fullProfileHandle } = await import("./profile");
+  const session = { token: "t", expiresAt: "2999-01-01T00:00:00Z", user: { id: 1, name: "ana", email: "", webId: "https://pod.example/ana", providerEndpoint: "https://pod.example/", atprotoDid: null, atprotoHandle: null } };
+  expect(fullProfileHandle({ preferredUsername: "ana" }, session)).toBe("@ana@pod.example");
+  expect(fullProfileHandle({ preferredUsername: "@ana@other.example" }, session)).toBe("@ana@other.example");
+  expect(fullProfileHandle(null, { ...session, user: { ...session.user, providerEndpoint: "" } })).toBe("@ana@pod.example");
+});

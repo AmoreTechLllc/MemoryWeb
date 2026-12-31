@@ -143,6 +143,20 @@ export function currentProfileHandle(profile: ActivityProfile | null, session: M
   return formatProfileHandle(sessionUsername(session));
 }
 
+/** The handle with the server it is on, as others see it and find the account by. */
+export function fullProfileHandle(profile: ActivityProfile | null, session: MemoryApiSession) {
+  const handle = currentProfileHandle(profile, session);
+  if (!handle || handle.includes("@", 1)) return handle;
+  for (const address of [session.user.providerEndpoint, session.user.webId]) {
+    try {
+      return `${handle}@${new URL(address).host}`;
+    } catch {
+      // Not an address: try the next.
+    }
+  }
+  return handle;
+}
+
 export function currentProfileName(profile: ActivityProfile | null, session: MemoryApiSession) {
   const profileName = actorText(profile?.name);
   if (profileName && !isEmail(profileName)) return profileName;
