@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { draftOf, EMPTY_PACK, linkedPack, packChanges, packShareUrl, saveStarterPack, type OwnStarterPack } from "./starterPacks";
+import { draftOf, EMPTY_PACK, linkedPack, packChanges, packOfLink, packShareUrl, saveStarterPack, type OwnStarterPack } from "./starterPacks";
 import { apiRequest } from "./client";
 
 vi.mock("./client", async (original) => ({ ...(await original<typeof import("./client")>()), apiRequest: vi.fn() }));
@@ -52,4 +52,15 @@ it("knows links to packs, and shares a page others can open", () => {
   expect(linkedPack("birds")).toBeNull();
   expect(linkedPack("javascript:alert(1)")).toBeNull();
   expect(packShareUrl(bluesky)).toBe("https://bsky.app/starter-pack/did:plc:a/3k");
+});
+
+it("knows a link to a pack of any network from any other link", () => {
+  for (const page of [
+    "https://bsky.app/starter-pack/ada.example/3k", "https://go.bsky.app/2oR84o6", "https://loops.video/starter-kits/eAaAZQwIAC/popular-creators",
+    "https://mastodon.example/collections/116784146949292427", "https://pixelfed.example/kits/1039529066175075479",
+  ]) expect(packOfLink(page)).toBe(page);
+  expect(packOfLink(packShareUrl("https://pod.example/ada/packs/p1"))).toBe("https://pod.example/ada/packs/p1");
+  for (const page of [
+    "https://bsky.app/profile/ada.example", "https://shop.example/collections/42", "https://loops.video/starter-kits/browse", "https://news.example/a", "mailto:a@b.example", null,
+  ]) expect(packOfLink(page)).toBeNull();
 });
