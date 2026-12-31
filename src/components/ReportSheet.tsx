@@ -177,6 +177,12 @@ function Report({ target }: { target: ReportTarget }) {
       {server ? back(() => setServer(null)) : target.people.length > 1 && back(() => setPerson(null))}
       <h2 className="px-5 pt-4 font-serif text-[20px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">{server ? <Trans>What is wrong with {server}?</Trans> : <Trans>What is wrong?</Trans>}</h2>
       <p className="px-5 pb-2 pt-1 text-[12.5px] leading-[1.45] text-ink2">{server ? <Trans>This is about the whole server, not one person. Only Paper’s moderators get it, and they see where you came from. The people who run {server} aren’t told.</Trans> : person ? <Trans>{person.name} isn’t told that you reported this.</Trans> : <Trans>The author isn’t told that you reported this.</Trans>}</p>
+      {theirServer && !server && (
+        <button type="button" onClick={() => setServer(theirServer)} className="mx-5 mb-3 mt-1.5 flex w-[calc(100%-40px)] items-center gap-3 rounded-[14px] border border-rule px-3.5 py-2.5 text-left">
+          <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium"><Trans>Report the whole server</Trans></span><span className="mt-0.5 block truncate text-[12px] leading-[1.4] text-ink2">{theirServer}</span></span>
+          <Icon name="caret-right" size={14} className="shrink-0 text-ink2" />
+        </button>
+      )}
       {(server ? SERVER_CATEGORIES : REPORT_CATEGORIES).map((one) => {
         const { name, hint } = categoryText(one);
         return (
@@ -186,12 +192,6 @@ function Report({ target }: { target: ReportTarget }) {
           </button>
         );
       })}
-      {theirServer && !server && (
-        <button type="button" onClick={() => setServer(theirServer)} className={`${ROW} border-t-[6px] border-rule`}>
-          <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium"><Trans>Report the whole server</Trans></span><span className="mt-0.5 block truncate text-[12px] leading-[1.4] text-ink2">{theirServer}</span></span>
-          <Icon name="caret-right" size={14} className="shrink-0 text-ink2" />
-        </button>
-      )}
     </QuickSheet>
   );
 
