@@ -1,3 +1,4 @@
+import type { FeedEntry } from "../feedRules";
 import type { ShownWords } from "../replyContext";
 import type { TextLink } from "../textLinks";
 export type MemoryApiUser = {
@@ -212,6 +213,8 @@ export type Post = ContentSafetyFields & {
   viaTag?: string
   /** While a feed is being made: which of its entries this post is there for. */
   because?: string
+  /** In a feed the account made: the entry this post is there for, told in the post's menu only. */
+  hereFor?: FeedEntry
   /** In Clips: popular, so shown whatever its length. */
   popularVideo?: boolean
   when: string

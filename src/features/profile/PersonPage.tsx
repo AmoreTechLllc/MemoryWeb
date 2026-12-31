@@ -17,6 +17,7 @@ import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/Pr
 import ProfileLinks from "../../components/ProfileLinks";
 import Screen from "../../components/Screen";
 import { closeMediaOf } from "../../lib/miniPlayer";
+import { openFeedSheet } from "../../lib/feedSheet";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { bioText } from "../../lib/textLinks";
@@ -666,6 +667,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
               [
                 { label: t`Share Profile`, icon: "share-network", tap: () => void share(), danger: false, off: false },
                 { label: t`Add to Starter Packs`, icon: "users-three", tap: openPacks, danger: false, off: blocked },
+                { label: t`Add to a feed`, icon: "plus", tap: () => { setMenuOpen(false); openFeedSheet({ kind: "add", person: { id: profile.id, name: profile.name, handle: profile.handle }, tags: [] }); }, danger: false, off: blocked },
               ],
               [
                 { label: muted ? t`Unmute` : t`Mute`, icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating || !modLists },

@@ -62,6 +62,10 @@ msgstr "、プレビュー: {0}"
 msgid ". Once it’s on, it applies here too."
 msgstr "。オンにすると、ここにも適用されます。"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "“{label}” is what this feed looks for."
+msgstr "「{label}」はこのフィードが探している言葉です。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "“Paper” Would Like to Send You Notifications"
 msgstr "“Paper”は通知を送信します。よろしいですか？"
@@ -250,10 +254,21 @@ msgstr "{0}時間{1}分"
 msgid "{0} in this feed"
 msgstr "このフィードに{0}件"
 
+#. placeholder {0}: nameOf(thing)
+#. placeholder {1}: feed.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{0} is all that is in {1}. Add something else to it first."
+msgstr "{1}に入っているのは{0}だけです。先に別のものを追加してください。"
+
 #. placeholder {0}: feed.name
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "{0} is deleted"
 msgstr "「{0}」を削除しました"
+
+#. placeholder {0}: feed.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{0} is full. Take something out first."
+msgstr "{0}はいっぱいです。先に何かを外してください。"
 
 #. placeholder {0}: saved.name
 #: src/features/feeds/MakeFeedPage.tsx
@@ -442,6 +457,10 @@ msgstr "{0}分"
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt}（この画像を読み込めませんでした）"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{count, plural, one {# recent post} other {# recent posts}}"
+msgstr "{count, plural, other {最近の投稿#件}}"
+
 #: src/features/more/MorePages.tsx
 msgid "{count} linked"
 msgstr "{count}件リンク済み"
@@ -487,6 +506,11 @@ msgstr "{first}、{second}、{third}"
 msgid "{first}’s posts couldn’t be loaded. Try again in a moment."
 msgstr "{first}さんの投稿を読み込めませんでした。しばらくしてからもう一度お試しください。"
 
+#. placeholder {0}: feed.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{label} is all that is in {0}. Add something else to it first."
+msgstr "{0}に入っているのは{label}だけです。先に別のものを追加してください。"
+
 #: src/features/feeds/FeedEntries.tsx
 msgid "{label} is back."
 msgstr "{label}を元に戻しました。"
@@ -494,6 +518,11 @@ msgstr "{label}を元に戻しました。"
 #: src/features/feeds/OwnFeedParts.tsx
 msgid "{label} means {about}. Change it"
 msgstr "{label}は{about}のことです。変更する"
+
+#. placeholder {0}: feed.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{label} stays out of {0}"
+msgstr "{label}は{0}に入りません"
 
 #. placeholder {0}: number(makers)
 #. placeholder {1}: number(makers)
@@ -929,6 +958,10 @@ msgstr "ストーリーの動画は{VIDEO_SECONDS}秒までです"
 msgid "A topic you follow"
 msgstr "フォロー中の話題"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "A word or phrase"
+msgstr "言葉やフレーズ"
+
 #: src/features/more/MorePages.tsx
 msgid "A written synopsis of the argument above long threads"
 msgstr "長いスレッドの上に議論の要約を表示します"
@@ -1193,6 +1226,12 @@ msgstr "人を追加"
 #: src/features/composer/ComposePage.tsx
 msgid "Add text before saving the edit"
 msgstr "編集を保存する前にテキストを入力してください"
+
+#: src/components/PostMenu.tsx
+#: src/features/feeds/PostFeedSheets.tsx
+#: src/features/profile/PersonPage.tsx
+msgid "Add to a feed"
+msgstr "フィードに追加"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Add to group"
@@ -2867,6 +2906,11 @@ msgstr "表示"
 msgid "Does not include nudity."
 msgstr "ヌードは含みません。"
 
+#: src/components/PostMenu.tsx
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Doesn’t belong here"
+msgstr "ここに合わない"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Don’t allow"
 msgstr "許可しない"
@@ -2879,6 +2923,7 @@ msgstr "許可しない"
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/feeds/MeaningSheet.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Done"
@@ -2966,6 +3011,10 @@ msgstr "プロフィールを編集"
 #: src/features/packs/PackEditor.tsx
 msgid "Edit starter pack"
 msgstr "スターターパックを編集"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Edit what’s in the feed"
+msgstr "フィードの中身を編集"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Edit your post"
@@ -3078,6 +3127,16 @@ msgstr "ストーリーを公開中のフォロー中の人全員と、ベルを
 #: src/lib/api/feed.ts
 msgid "Everything"
 msgstr "すべて"
+
+#. placeholder {0}: person.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Everything {0} posts goes into the feeds you choose."
+msgstr "{0}の投稿はすべて、選んだフィードに入ります。"
+
+#. placeholder {0}: post.author.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Everything from {0}"
+msgstr "{0}のすべての投稿"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Everything is off. You can turn notifications on later in Settings."
@@ -3625,6 +3684,10 @@ msgstr "先に名前を付けてください。"
 msgid "Give the group a name."
 msgstr "グループに名前を付けてください。"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "giveaway"
+msgstr "プレゼント企画"
+
 #: src/features/more/MorePages.tsx
 msgid "Glow"
 msgstr "グロー"
@@ -4011,6 +4074,19 @@ msgstr "最初はフォロー中の人だけが対象で、一人ずつ承認し
 msgid "It stays on your Pod. You can publish it later."
 msgstr "あなたのPodに残ります。あとで公開できます。"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "It stays out, even if someone else in the feed shares it."
+msgstr "フィード内のほかの人が共有しても、入りません。"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "It was posted to this community, which is in the feed."
+msgstr "フィードに入っているこのコミュニティへの投稿です。"
+
+#. placeholder {0}: meant.value
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "It’s about another {0}"
+msgstr "別の意味の{0}についての投稿"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It’s busy right now. Try again in a moment."
 msgstr "今は混み合っています。少し待ってからもう一度お試しください。"
@@ -4059,6 +4135,10 @@ msgstr "編集を続ける"
 #: src/features/packs/PackEditor.tsx
 msgid "Keep it"
 msgstr "残す"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Keep it out"
+msgstr "除外する"
 
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/OwnFeedParts.tsx
@@ -4594,6 +4674,7 @@ msgstr "パックを読み込み中…"
 #: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/features/more/AlertsSettings.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
@@ -5158,6 +5239,7 @@ msgid "New clip"
 msgstr "新しいクリップ"
 
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 msgid "New feed"
 msgstr "新しいフィード"
 
@@ -7405,6 +7487,7 @@ msgstr "下書きとして保存しますか？"
 
 #: src/components/Drawer.tsx
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/features/more/MorePages.tsx
 msgid "Saved"
 msgstr "保存済み"
@@ -7431,6 +7514,7 @@ msgid "Saving feeds needs the Bluesky side of your account, which isn't set up y
 msgstr "フィードの保存にはアカウントのBluesky側の設定が必要ですが、まだ完了していません。"
 
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/packs/PackEditor.tsx
@@ -8388,6 +8472,7 @@ msgid "That couldn't be removed from your feeds. Try again in a moment."
 msgstr "フィードから削除できませんでした。しばらくしてからもう一度お試しください。"
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be saved. Try again in a moment."
 msgstr "保存できませんでした。しばらくしてからもう一度お試しください。"
@@ -8690,6 +8775,15 @@ msgstr "投稿を削除できませんでした。もう一度お試しくださ
 msgid "The post couldn’t be opened. Try again."
 msgstr "投稿を開けませんでした。もう一度お試しください。"
 
+#. placeholder {0}: entry.about.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "The post has the word in it, and is about {0}."
+msgstr "この言葉を含み、{0}についての投稿です。"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "The post has the word or hashtag in it."
+msgstr "この言葉またはハッシュタグを含む投稿です。"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "The post is removed before the feed is drawn."
 msgstr "フィードに表示される前に投稿を取り除きます。"
@@ -8811,6 +8905,14 @@ msgstr "フィードが探している言葉を含みますが、除外してい
 #: src/features/stories/NewStoryPage.tsx
 msgid "These words don’t fit. Shorten them a little"
 msgstr "言葉が収まりません。少し短くしてください"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "They are in this starter pack, which is in the feed."
+msgstr "フィードに入っているこのスターターパックのメンバーです。"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "They are on this list, which is in the feed."
+msgstr "フィードに入っているこのリストのメンバーです。"
 
 #: src/lib/api/blueskyChat.ts
 msgid "They don't take messages from you on Bluesky."
@@ -9388,6 +9490,10 @@ msgstr "名前を入力するか貼り付けてください。<0>NieRで#NieRも
 msgid "Type something first."
 msgstr "先に何か入力してください。"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Type what to keep out first."
+msgstr "除外するものを入力してください。"
+
 #: src/features/more/MorePages.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Unblock"
@@ -9733,6 +9839,10 @@ msgstr "何に興味がありますか？"
 msgid "What does this spoil?"
 msgstr "何のネタバレですか？"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "What doesn’t belong?"
+msgstr "合わないものは何ですか？"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "What happens to a match?"
 msgstr "一致したらどうしますか？"
@@ -9769,6 +9879,14 @@ msgstr "この設定の働き"
 #: src/features/more/PodModerationLists.tsx
 msgid "What this list is for"
 msgstr "このリストの目的"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "What to add"
+msgstr "追加するもの"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "What to keep out"
+msgstr "除外するもの"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
@@ -9893,6 +10011,11 @@ msgstr "登場人物・団体"
 msgid "Whole word only"
 msgstr "単語全体のみ"
 
+#: src/components/PostMenu.tsx
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Why am I seeing this?"
+msgstr "表示される理由"
+
 #: src/components/ContentLabels.tsx
 msgid "Why this post is labeled"
 msgstr "この投稿にラベルが付いている理由"
@@ -9926,6 +10049,10 @@ msgstr "ウルフグレー"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Word or phrase"
 msgstr "単語またはフレーズ"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Word or phrase to keep out"
+msgstr "除外する言葉やフレーズ"
 
 #. placeholder {0}: clockTime(cue.start)
 #: src/features/composer/CaptionsSheet.tsx
@@ -10085,6 +10212,10 @@ msgstr "「{label}」を除外しています"
 msgid "You keep out {label}"
 msgstr "{label}を除外しています"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "You keep this out. Tap to let it in."
+msgstr "除外中です。タップすると入ります。"
+
 #: src/features/packs/PacksPage.tsx
 msgid "You left this pack."
 msgstr "このパックを抜けました。"
@@ -10092,6 +10223,10 @@ msgstr "このパックを抜けました。"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."
 msgstr "次に、Podの登録ページでユーザー名とパスワードを決めます。Paperがパスワードを見ることはありません。"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "You put this person in the feed."
+msgstr "あなたがフィードに追加した人です。"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You see the warning first and the post on tap."
@@ -10233,12 +10368,17 @@ msgid "your email"
 msgstr "メールアドレス"
 
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 msgid "Your feed"
 msgstr "あなたのフィード"
 
 #: src/features/feeds/MakeFeedPage.tsx
 msgid "Your feed wasn’t saved. Try again."
 msgstr "フィードを保存できませんでした。もう一度お試しください。"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Your feed, on Home"
+msgstr "あなたのフィード（ホームに表示中）"
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx

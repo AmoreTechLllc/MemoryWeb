@@ -9,6 +9,7 @@ import { personPath } from "../../lib/api/accounts";
 import { deleteOwnFeed, editFeedPath, fetchOwnFeedPosts, ownFeedPosts, publishFeedPath, updateOwnFeed, useOwnFeeds, type OwnFeed } from "../../lib/api/ownFeeds";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useSignedInUserId } from "../../lib/api/session";
+import { OwnFeedOnScreen } from "../../lib/feedFeedback";
 import { entryLabel, peopleIn, type People } from "../../lib/feedPeople";
 import { go, goBackToOpener } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
@@ -26,12 +27,12 @@ export function OwnFeedPosts({ feed, ref }: { feed: OwnFeed; ref?: Ref<FeedPosts
   const unread = useKept(loads).value?.unread ?? [];
   const missing = feed.include.filter(({ value }) => unread.includes(value));
   return (
-    <>
+    <OwnFeedOnScreen value={feed}>
     {missing.length > 0 && <div className="flex flex-col gap-2 px-[18px] py-3">{missing.map((entry) => <CantBeRead key={entry.value} name={entryLabel(entry, new Map())}/>)}</div>}
     <SourcePosts key={loads.key} loads={loads} next={(cursor) => fetchOwnFeedPosts(feed, cursor)} timely={feed.order === "newest"} ref={ref} empty={(_, onRetry) => (
       <Note onRetry={onRetry}><Trans>Nothing matches yet. Posts show here as they come in.</Trans> <button type="button" onClick={() => go(editFeedPath(feed.id))} className="font-semibold text-accent"><Trans>Change what’s in it</Trans></button></Note>
     )}/>
-    </>
+    </OwnFeedOnScreen>
   );
 }
 

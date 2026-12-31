@@ -8,7 +8,9 @@ import { sendFeedFeedback } from "../lib/api/feeds";
 import { fetchFeatured, setPinned } from "../lib/api/featured";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
-import { FeedTakingFeedback } from "../lib/feedFeedback";
+import { FeedTakingFeedback, OwnFeedOnScreen } from "../lib/feedFeedback";
+import { tagsOf } from "../lib/feedPeople";
+import { openFeedSheet } from "../lib/feedSheet";
 import { closeMediaOf } from "../lib/miniPlayer";
 import { go, postPage } from "../lib/nav";
 import { openLook, postLook } from "../lib/quickLook";
@@ -27,13 +29,14 @@ function isOwn(post: Post): boolean {
 const ROW = "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip";
 const DANGER = "text-[#c8412a]";
 
-/** The ⋯ button of a post and its menu: more or less like it (in a feed that takes that), with `repost` (for a reply, which has no button for it) repost and quote, then share, copy link, mute the author, or edit and delete the person's own post. */
+/** The ⋯ button of a post and its menu: more or less like it (in a feed that takes that), why it is in a feed of their own and what doesn't belong there, add to a feed, with `repost` (for a reply, which has no button for it) repost and quote, then share, copy link, mute the author, or edit and delete the person's own post. */
 export default function PostMenu({ post, size, className, quickLook = false, onDeleted, repost }: { post: Post; size: number; className: string; quickLook?: boolean; onDeleted?: () => void; repost?: { reposted: boolean; onRepost: () => void; onQuote: () => void } }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const { live } = post;
   const feed = useContext(FeedTakingFeedback);
+  const ownFeed = useContext(OwnFeedOnScreen);
   const author = post.author.id;
   const close = () => {
     setOpen(false);
@@ -190,6 +193,24 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
                   <Icon name="link" size={17} />
                   <Trans>Copy link</Trans>
                 </button>
+                {author && readApiSession() && (
+                  <button type="button" role="menuitem" onClick={() => { close(); openFeedSheet({ kind: "add", person: post.author, tags: tagsOf(post) }); }} className={ROW}>
+                    <Icon name="plus" size={17} />
+                    <Trans>Add to a feed</Trans>
+                  </button>
+                )}
+                {ownFeed && post.hereFor && (
+                  <>
+                    <button type="button" role="menuitem" onClick={() => { close(); openFeedSheet({ kind: "out", post, feed: ownFeed }); }} className={ROW}>
+                      <Icon name="prohibit" size={17} />
+                      <Trans>Doesn’t belong here</Trans>
+                    </button>
+                    <button type="button" role="menuitem" onClick={() => { close(); openFeedSheet({ kind: "why", post, feed: ownFeed }); }} className={ROW}>
+                      <Icon name="info" size={17} />
+                      <Trans>Why am I seeing this?</Trans>
+                    </button>
+                  </>
+                )}
                 {isOwn(post) && !live.article && (
                   <button type="button" role="menuitem" onClick={() => { close(); go(`/compose/?edit=${encodeURIComponent(live.uri)}`); }} className={ROW}>
                     <Icon name="pencil-simple-line" size={17} />

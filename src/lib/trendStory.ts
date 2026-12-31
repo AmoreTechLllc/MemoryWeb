@@ -23,7 +23,7 @@ export function topPosts(posts: Post[]) {
 export type Tile = { post: Post; src: string; alt: string; video: boolean };
 
 /** Nothing hides any of the post or its author: a tile has no room for a warning, so a post with one stays out. */
-const isOpen = (post: Post) => !post.cw && !blursAuthor(post) && !post.sensitive && ["none", "inform", undefined].includes(post.moderation?.action) && !matchedKeywordFilter(post, FILTERED_AS);
+export const isOpen = (post: Post) => !post.cw && !blursAuthor(post) && !post.sensitive && ["none", "inform", undefined].includes(post.moderation?.action) && !matchedKeywordFilter(post, FILTERED_AS);
 
 /** The pictures of the posts, and the still images of their videos. */
 export function mediaTiles(posts: Post[]): Tile[] {
@@ -52,7 +52,7 @@ export function posters(posts: Post[]): Poster[] {
   return [...people.values()].sort((a, b) => b.posts - a.posts || b.drawn - a.drawn).slice(0, MOST_POSTERS).map(({ author, posts: count }) => ({ author, posts: count }));
 }
 
-const HASHTAG = /(?<![\p{L}\p{M}\p{N}_&/])[#＃]([\p{L}\p{M}\p{N}_]{2,63})/gu;
+export const HASHTAG = /(?<![\p{L}\p{M}\p{N}_&/])[#＃]([\p{L}\p{M}\p{N}_]{2,63})/gu;
 const MOST_TAGS = 12;
 
 /** Other hashtags in the posts, without the #: those that most different people use first. */

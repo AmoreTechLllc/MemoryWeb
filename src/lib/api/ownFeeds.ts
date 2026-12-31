@@ -203,19 +203,22 @@ export const editFeedPath = (id: string) => `/feeds/edit/?${new URLSearchParams(
 export const publishFeedPath = (id: string) => `/feeds/edit/?${new URLSearchParams({ id, publish: "1" })}`;
 /** A new feed that starts with what is in one that someone published. */
 export const buildOnPath = (uri: string) => `/feeds/new/?${new URLSearchParams({ from: uri })}`;
+/** A new feed that starts with one account in it. */
+export const newFeedWithPath = ({ id, name, handle }: { id: string; name: string; handle: string | null }) => `/feeds/new/?${new URLSearchParams({ person: id, name, ...(handle ? { handle } : {}) })}`;
 export const newFeedPath = (about?: string) => `/feeds/new/${about ? `?${new URLSearchParams({ about })}` : ""}`;
 
 export type OwnFeedPosts = FeedPosts & { /** Posts that fit but are kept out, on the way to these. */ leftOut: number; /** Lists and packs whose people are missing, as they can't be read now. */ unread: string[] };
 
-/** One page of the posts that rules let in, in the feed's order. `why` says with each post what it is there for. */
+/** One page of the posts that rules let in, in the feed's order. `why` shows with each post what it is there for. */
 export async function fetchOwnFeedPosts({ include, exclude, together, order }: FeedRules, cursor?: string, why = false): Promise<OwnFeedPosts> {
   const askedIn = sessionGeneration();
   const answer = record(await requestPosts("feeds/mine/posts", { method: "POST", body: JSON.stringify({ include, exclude, together, order, limit: FEED_PAGE_SIZE, ...(cursor ? { cursor } : {}) }) }));
   const items = Array.isArray(answer.items) ? answer.items : [];
   const posts = toPosts(items, askedIn).flatMap((post, index): Post[] => {
     if (!post) return [];
-    const [because] = why ? entriesOf([record(items[index]).because]) : [];
-    return [because ? { ...post, because: because.type === "account" ? post.author.name : because.type === "word" ? because.value : because.name } : post];
+    const [hereFor] = entriesOf([record(items[index]).because]);
+    if (!hereFor) return [post];
+    return [{ ...post, hereFor, ...(why ? { because: hereFor.type === "account" ? post.author.name : hereFor.type === "word" ? hereFor.value : hereFor.name } : {}) }];
   });
   return {
     status: "ok",
