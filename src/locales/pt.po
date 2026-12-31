@@ -8733,6 +8733,10 @@ msgstr "Este feed não reconheceu sua conta. É preciso que a parte do Bluesky d
 msgid "This feed doesn’t take feedback from your account"
 msgstr "Este feed não aceita opiniões da sua conta"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "This feed is full. Take something out to add more."
+msgstr "Este feed está cheio. Tire algo para adicionar mais."
+
 #: src/components/SharedFeed.tsx
 msgid "This feed isn’t available"
 msgstr "Este feed não está disponível"

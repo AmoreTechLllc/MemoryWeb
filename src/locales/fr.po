@@ -8733,6 +8733,10 @@ msgstr "Ce fil n’a pas reconnu votre compte. La partie Bluesky de votre compte
 msgid "This feed doesn’t take feedback from your account"
 msgstr "Ce fil n’accepte pas les avis de votre compte"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "This feed is full. Take something out to add more."
+msgstr "Ce fil est plein. Retirez quelque chose pour en ajouter."
+
 #: src/components/SharedFeed.tsx
 msgid "This feed isn’t available"
 msgstr "Ce fil n’est pas disponible"

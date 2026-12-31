@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { addEntries, ENTRIES_MAX, entryKey, suggestedDescription, suggestedName, textLength, typedParts, withoutEntry, type FeedEntry, type FeedRules, SOURCES_MAX } from "./feedRules";
+import { addEntries, ENTRIES_MAX, entryKey, putBack, suggestedDescription, suggestedName, textLength, typedParts, withoutEntry, type FeedEntry, type FeedRules, SOURCES_MAX } from "./feedRules";
 
 const word = (value: string): FeedEntry => ({ type: "word", value });
 const theo: FeedEntry = { type: "account", value: "did:plc:theo", handle: "theo.example" };
@@ -40,6 +40,12 @@ it("suggests a name that fits and a description of what is in it", () => {
   expect(suggestedDescription({ include: [theo, word("Final Fantasy"), word("NieR")], exclude: [word("for sale"), word("giveaway")], together: false }, label))
     .toBe("Posts about NieR and Final Fantasy. Also posts by Theo. Keeps out giveaway and for sale.");
   expect(suggestedDescription({ include: [theo], exclude: [], together: false }, label)).toBe("Posts by Theo.");
+});
+
+it("puts back what was removed, off the other side", () => {
+  const rules: FeedRules = { include: [word("Persona")], exclude: [word("NieR")], together: false };
+  expect(putBack(rules, "include", word("NieR"), 0)).toEqual({ ...rules, include: [word("NieR"), word("Persona")], exclude: [] });
+  expect(putBack(rules, "include", word("persona"), 0)).toBe(rules);
 });
 
 it("takes in lists and packs up to their own limit, and never keeps them out", () => {

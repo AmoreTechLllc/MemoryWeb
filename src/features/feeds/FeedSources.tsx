@@ -5,7 +5,7 @@ import Icon from "../../components/ui/Icon";
 import { findSources, type FoundSource } from "../../lib/api/ownFeeds";
 import { cssImage } from "../../lib/cssImage";
 import { SOURCE_ICON, sourceKind } from "../../lib/feedPeople";
-import { addEntries, entryKey, SOURCES_MAX, sourcesIn, withoutEntry, type FeedRules, type SourceEntry } from "../../lib/feedRules";
+import { addEntries, ENTRIES_MAX, entryKey, SOURCES_MAX, sourcesIn, withoutEntry, type FeedRules, type SourceEntry } from "../../lib/feedRules";
 import { peopleCount } from "../../lib/i18n/counts";
 import { smallPicture } from "../../lib/smallPicture";
 import { useLoaded } from "../../lib/useKept";
@@ -61,7 +61,8 @@ function Found({ type, asked, rules, onChange }: { type: SourceEntry["type"]; as
   const found = value ?? [];
   const known = new Set(found.map((source) => entryKey(entryOf(source))));
   const before: FoundSource[] = asked ? [] : shownFirst.filter((entry) => !known.has(entryKey(entry))).map((entry) => ({ ...entry, name: entry.name ?? "", by: null, avatar: null, members: null }));
-  const full = has.size >= SOURCES_MAX;
+  const noMore = rules.include.length >= ENTRIES_MAX;
+  const full = noMore || has.size >= SOURCES_MAX;
   const row = (source: FoundSource) => {
     const entry = entryOf(source);
     const added = has.has(entryKey(entry));
@@ -88,7 +89,7 @@ function Found({ type, asked, rules, onChange }: { type: SourceEntry["type"]; as
   };
   return (
     <section aria-label={words.many} className="-mt-1 flex flex-col gap-1">
-      {full && <p role="status" className="pb-1 text-[14px] leading-[1.4] text-ink2">{plural(SOURCES_MAX, { one: "A feed has room for # list, starter pack or community.", other: "A feed has room for # lists, starter packs and communities." })}</p>}
+      {full && <p role="status" className="pb-1 text-[14px] leading-[1.4] text-ink2">{noMore ? t`This feed is full. Take something out to add more.` : plural(SOURCES_MAX, { one: "A feed has room for # list, starter pack or community.", other: "A feed has room for # lists, starter packs and communities." })}</p>}
       {before.length > 0 && <><Heading><Trans>In this feed</Trans></Heading><ul>{before.map(row)}</ul></>}
       {found.length > 0 && <>{!asked && <Heading>{words.yours}</Heading>}<ul>{found.map(row)}</ul></>}
       {error ? <div className="-mx-4"><Note onRetry={retry}>{error}</Note></div>

@@ -77,6 +77,13 @@ export function addEntries(rules: FeedRules, side: FeedSide, entries: FeedEntry[
 export const withoutEntry = (rules: FeedRules, side: FeedSide, entry: FeedEntry): FeedRules =>
   ({ ...rules, [side]: rules[side].filter((other) => entryKey(other) !== entryKey(entry)) });
 
+/** Puts an entry back where it was. As with adding one, it leaves the other side if it was put there meanwhile. */
+export function putBack(rules: FeedRules, side: FeedSide, entry: FeedEntry, at: number): FeedRules {
+  if (rules[side].some((other) => entryKey(other) === entryKey(entry))) return rules;
+  const cleared = withoutEntry(rules, side === "include" ? "exclude" : "include", entry);
+  return { ...cleared, [side]: cleared[side].toSpliced(at, 0, entry) };
+}
+
 const listed = (labels: string[]) => new Intl.ListFormat(i18n.locale || "en", { type: "conjunction" }).format(labels);
 /** Oldest first, as they were typed; a long list ends in how many more there are. */
 const some = (labels: string[], most: number) => {

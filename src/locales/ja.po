@@ -8733,6 +8733,10 @@ msgstr "このフィードはあなたのアカウントを認識できません
 msgid "This feed doesn’t take feedback from your account"
 msgstr "このフィードは、あなたのアカウントからのフィードバックを受け付けていません"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "This feed is full. Take something out to add more."
+msgstr "このフィードはいっぱいです。追加するには何かを外してください。"
+
 #: src/components/SharedFeed.tsx
 msgid "This feed isn’t available"
 msgstr "このフィードは利用できません"

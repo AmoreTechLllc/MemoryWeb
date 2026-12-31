@@ -5,7 +5,7 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { searchPeople, type ExplorePerson } from "../../lib/api/explore";
 import type { FeedPerson } from "../../lib/api/ownFeeds";
-import { addEntries, canBeTogether, ENTRIES_MAX, entryKey, hasCommunity, typedParts, withoutEntry, type FeedEntry, type FeedRules, type FeedSide, type SourceEntry } from "../../lib/feedRules";
+import { addEntries, canBeTogether, ENTRIES_MAX, entryKey, hasCommunity, putBack, typedParts, withoutEntry, type FeedEntry, type FeedRules, type FeedSide, type SourceEntry } from "../../lib/feedRules";
 import { entryLabel, type People } from "../../lib/feedPeople";
 import { formatLocale } from "../../lib/i18n/format";
 import { useLoaded } from "../../lib/useKept";
@@ -131,7 +131,7 @@ function Side({ side, wrap = false, rules, people, onChange, onSources }: Props 
     const at = rules[side].indexOf(entry);
     onChange((now) => withoutEntry(now, side, entry));
     setNote({ text: t`Removed ${label}.`, undo: () => {
-      onChange((now) => now[side].some((other) => entryKey(other) === entryKey(entry)) ? now : { ...now, [side]: now[side].toSpliced(at, 0, entry) });
+      onChange((now) => putBack(now, side, entry, at));
       setNote({ text: t`${label} is back.` });
       input.current?.focus({ preventScroll: true });
     } });
