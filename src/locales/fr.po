@@ -745,10 +745,6 @@ msgstr "<0>{0}</0>abonnements"
 msgid "<0>{characterCount}</0> of {characterLimit} characters"
 msgstr "<0>{characterCount}</0> sur {characterLimit} caractères"
 
-#: src/features/feeds/MakeFeedPage.tsx
-msgid "<0>Feed avatar.</0> From the people in it."
-msgstr "<0>Image du fil.</0> À partir des personnes qui y sont."
-
 #: src/features/composer/ComposePage.tsx
 #: src/lib/i18n/named.ts
 msgid "1 day"
@@ -1041,6 +1037,10 @@ msgstr "Ajouter {name}"
 #: src/features/profile/TagFields.tsx
 msgid "Add #{tag}"
 msgstr "Ajouter #{tag}"
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "Add a banner"
+msgstr "Ajouter une bannière"
 
 #: src/features/feeds/FeedSources.tsx
 msgid "Add a community."
@@ -1654,9 +1654,17 @@ msgstr "Lien retour trouvé · {0}"
 msgid "Backspace"
 msgstr "Retour arrière"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Banner and avatar"
+msgstr "Bannière et avatar"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Banner description"
 msgstr "Description de la bannière"
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "Banner is optional"
+msgstr "Bannière facultative"
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -2027,6 +2035,11 @@ msgstr "Catégorie"
 msgid "Change alerts"
 msgstr "Modifier les alertes"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Change avatar"
+msgstr "Changer l’avatar"
+
+#: src/features/feeds/FeedPictures.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Change banner"
 msgstr "Changer la bannière"
@@ -2159,6 +2172,10 @@ msgstr "Choisir un GIF animé"
 #: src/features/composer/GifPanel.tsx
 msgid "Choose an animated GIF from your device. It will stay animated in the post."
 msgstr "Choisissez un GIF animé sur votre appareil. Il restera animé dans la publication."
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "Choose an avatar"
+msgstr "Choisir un avatar"
 
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
@@ -7003,6 +7020,11 @@ msgstr "Retirer {term} des formulations proches"
 msgid "Remove #{tag}"
 msgstr "Retirer #{tag}"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Remove avatar"
+msgstr "Retirer l’avatar"
+
+#: src/features/feeds/FeedPictures.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Remove banner"
 msgstr "Retirer la bannière"
@@ -8322,6 +8344,10 @@ msgstr "Cette clé d’accès n’a pas pu déverrouiller vos chats. Essayez vot
 msgid "That phrase or passkey doesn't open these chats."
 msgstr "Cette phrase ou clé d’accès n’ouvre pas ces chats."
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "That picture couldn’t be opened. Use a JPEG, PNG or WebP picture."
+msgstr "Impossible d’ouvrir cette image. Utilisez une image JPEG, PNG ou WebP."
+
 #: src/features/feed/ThreadPage.tsx
 msgid "That post could not be found."
 msgstr "Cette publication est introuvable."
@@ -8375,6 +8401,10 @@ msgstr "L’auteur a marqué cette photo comme sensible."
 #: src/lib/warningCover.ts
 msgid "The author marked this video as sensitive."
 msgstr "L’auteur a marqué cette vidéo comme sensible."
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "The avatar is made from the people in the feed until you choose one."
+msgstr "L’avatar est composé des personnes du fil tant que vous n’en choisissez pas un."
 
 #: src/features/more/MorePages.tsx
 msgid "The bar slides away as you scroll down and returns on the way up"

@@ -19,10 +19,11 @@ vi.mock("../../lib/api/client", async (original) => {
     ...real,
     apiRequest: async (path: string, init?: RequestInit) => {
       const method = init?.method ?? "GET";
-      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      const body = init?.body instanceof FormData ? { file: init.body.get("file") } : init?.body ? JSON.parse(String(init.body)) : {};
       api.sent.push({ path, method, body });
       if (path.startsWith("explore/people")) return { data: PEOPLE };
       if (path.startsWith("feeds/sources")) return { data: path.includes("q=nothing") ? [] : path.includes("type=community") ? [{ type: "community", value: "https://b.example/c/games", name: "Games", by: "@games@b.example", avatar: null, members: null }] : [{ type: "list", value: LIST, name: "Composers", by: null, avatar: null, members: 24 }] };
+      if (path === "feeds/mine/pictures") return { url: `https://pod.example/me/${api.sent.filter((one) => one.path === path).length}.png` };
       if (path === "hashtags/follows") return { data: { hashtags: ["jrpg", "vinyl", "cats"] } };
       if (path === "feeds/mine/posts") {
         const { include, exclude } = body as FeedRules;
@@ -48,6 +49,7 @@ vi.mock("../../lib/api/client", async (original) => {
 vi.mock("../../components/Screen", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("../../components/PostCard", () => ({ default: ({ post }: { post: Post }) => <article>{post.text}{post.because && ` (${post.because})`}</article> }));
 vi.mock("../../components/ui/Icon", () => ({ default: () => null }));
+vi.mock("../../lib/pictureFile", async (original) => ({ ...(await original<object>()), pictureFile: async (file: File) => (file.name === "broken.png" ? null : file) }));
 vi.mock("../../lib/toast", () => ({ toast: vi.fn() }));
 const nav = vi.hoisted(() => ({ go: vi.fn(), goInstead: vi.fn(), goBackToOpener: vi.fn() }));
 vi.mock("../../lib/nav", async (original) => ({ ...(await original<object>()), ...nav }));
@@ -99,26 +101,26 @@ afterEach(async () => {
 
 it("makes a feed from names, keeps things out, names it and opens it", async () => {
   await show(<MakeFeedPage {...at("/feeds/new/")}/>);
-  await type("input", "NieR");
+  await type("input:not([type=file])", "NieR");
   await press("New feed about NieR");
   expect(cards()).toEqual(["NieR music (NieR)", "GIVEAWAY of a NieR figure (NieR)"]);
   // Only the account with this very handle.
-  await type("input", "#nier, @theo.example, @nobody.example");
+  await type("input:not([type=file])", "#nier, @theo.example, @nobody.example");
   await press("Add");
   expect(place.textContent).toContain("Added Theo Marsh. Already here: NieR.");
   expect(place.textContent).toContain("Couldn’t find @nobody.example");
   expect(cards()).toHaveLength(3);
   await press("Keep out 0");
-  await type("input", "giveaway");
+  await type("input:not([type=file])", "giveaway");
   await press("Keep out");
   expect(chips()).toEqual(["giveaway"]);
   expect(cards()).toEqual(["NieR music (NieR)", "A boss theme by ear (Theo Marsh)"].map((card) => card.replace("(Theo Marsh)", "(did:plc:theo)")));
   expect(place.textContent).toContain("1 left out");
   await press("Next");
-  expect(place.querySelector("input")!.value).toBe("NieR and Theo Marsh");
+  expect(place.querySelector<HTMLInputElement>("input:not([type=file])")!.value).toBe("NieR and Theo Marsh");
   expect(place.querySelector("textarea")!.value).toBe("Posts about NieR. Also posts by Theo Marsh. Keeps out giveaway.");
-  await type("input", "A name that is much too long");
-  expect(place.querySelector("input")!.value).toBe("A name that is much too ");
+  await type("input:not([type=file])", "A name that is much too long");
+  expect(place.querySelector<HTMLInputElement>("input:not([type=file])")!.value).toBe("A name that is much too ");
   api.refuse = "You have 20 feeds, the most there can be.";
   await press("Make feed");
   expect(place.querySelector("[role=alert]")!.textContent).toBe(api.refuse);
@@ -133,7 +135,7 @@ it("keeps what was begun until it is discarded", async () => {
   await press("New feed");
   await press("Next");
   expect(place.querySelector("[role=alert]")!.textContent).toContain("Add at least one");
-  await type("input", "vinyl");
+  await type("input:not([type=file])", "vinyl");
   await press("Add");
   await act(async () => root.unmount());
   await show(<MakeFeedPage {...at("/feeds/new/")}/>);
@@ -149,13 +151,13 @@ it("keeps what was begun until it is discarded", async () => {
 
 it("looks further back for a first post, and takes the whole handle of a picked person", async () => {
   await show(<MakeFeedPage {...at("/feeds/new/")}/>);
-  await type("input", "theme");
+  await type("input:not([type=file])", "theme");
   await press("New feed about theme");
   expect(cards()).toEqual(["A boss theme by ear (theme)"]);
   expect(api.sent.filter(({ path }) => path === "feeds/mine/posts").map(({ body }) => body.cursor)).toEqual([undefined, "2"]);
-  await type("input", "NieR, @theo@pages.example");
+  await type("input:not([type=file])", "NieR, @theo@pages.example");
   await act(async () => [...place.querySelectorAll("button")].find((one) => one.textContent!.includes("Theo Marsh"))!.click());
-  expect(place.querySelector("input")!.value).toBe("NieR");
+  expect(place.querySelector<HTMLInputElement>("input:not([type=file])")!.value).toBe("NieR");
 });
 
 it("changes a feed, and says so when it is gone", async () => {
@@ -163,7 +165,7 @@ it("changes a feed, and says so when it is gone", async () => {
   await show(<MakeFeedPage {...at("/feeds/edit/", { id: "a" })}/>);
   expect(chips()).toEqual(["NieR"]);
   await press("Next");
-  await type("input", "NieR things");
+  await type("input:not([type=file])", "NieR things");
   await press("Save");
   expect(api.sent.find(({ method }) => method === "PATCH")).toMatchObject({ path: "feeds/mine/a", body: { name: "NieR things" } });
   // Whether it is on Home isn't decided here.
@@ -195,14 +197,14 @@ it("shows a feed with its posts, its people and its rules, and deletes it after 
 
 it("takes in everyone on a list, asks for both at once, and puts back what was removed", async () => {
   await show(<MakeFeedPage {...at("/feeds/new/")}/>);
-  await type("input", "NieR");
+  await type("input:not([type=file])", "NieR");
   await press("New feed about NieR");
   expect(button("Both at once")).toBeUndefined();
   await press("Lists");
   expect(place.textContent).toContain("24 people");
   await press("Add Composers");
   expect(place.textContent).toContain("1 in this feed");
-  await type("input", "nothing");
+  await type("input:not([type=file])", "nothing");
   expect(place.textContent).toContain("None of your lists has that name");
   await press("Done");
   expect(chips()).toEqual(["Composers", "NieR"]);
@@ -213,7 +215,7 @@ it("takes in everyone on a list, asks for both at once, and puts back what was r
   expect(chips()).toEqual(["Composers"]);
   await press("Undo");
   expect(chips()).toEqual(["Composers", "NieR"]);
-  await type("input", "gone");
+  await type("input:not([type=file])", "gone");
   await press("Add");
   expect(place.textContent).toContain("Composers can’t be read right now");
   await press("Next");
@@ -223,7 +225,7 @@ it("takes in everyone on a list, asks for both at once, and puts back what was r
 
 it("takes in a community, and says so in the feed's description", async () => {
   await show(<MakeFeedPage {...at("/feeds/new/")}/>);
-  await type("input", "NieR");
+  await type("input:not([type=file])", "NieR");
   await press("New feed about NieR");
   await press("Communities");
   expect(place.textContent).toContain("You follow");
@@ -238,10 +240,10 @@ it("takes in a community, and says so in the feed's description", async () => {
 
 it("shows what is left out and why, lets it in again and takes that back, and keeps the order", async () => {
   await show(<MakeFeedPage {...at("/feeds/new/")}/>);
-  await type("input", "NieR");
+  await type("input:not([type=file])", "NieR");
   await press("New feed about NieR");
   await press("Keep out 0");
-  await type("input", "giveaway");
+  await type("input:not([type=file])", "giveaway");
   await press("Keep out");
   await press("1 left out");
   expect(cards()).toEqual(["GIVEAWAY of a NieR figure"]);
@@ -269,4 +271,32 @@ it("offers to start again when the order of a popular feed is gone", async () =>
   await press("Start again at the top");
   expect(place.textContent).not.toContain("The order has changed");
   expect(button("Show more")).toBeTruthy();
+});
+
+it("gives a feed an avatar and banner of its own, and takes one away", async () => {
+  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:chosen", revokeObjectURL: () => undefined }));
+  const choose = async (label: string, name: string) => {
+    const input = place.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+    Object.defineProperty(input, "files", { configurable: true, value: [new File(["x"], name, { type: "image/png" })] });
+    await act(async () => { input.dispatchEvent(new Event("change", { bubbles: true })); });
+    await wait(0);
+  };
+  const uploads = () => api.sent.filter(({ path }) => path === "feeds/mine/pictures");
+  const link = "/feeds/pictures/7.x.avatar";
+  api.feeds = [{ id: "f1", name: "Games", description: null, onHome: true, avatar: link, banner: null, include: [{ type: "word", value: "NieR" }], exclude: [] }];
+  await show(<MakeFeedPage {...at("/feeds/edit/", { id: "f1" })}/>);
+  await press("Next");
+  expect(place.querySelector("img")!.src).toContain(`/v1${link}`);
+  await choose("Add a banner", "broken.png");
+  expect(place.querySelector("[role=alert]")!.textContent).toContain("couldn’t be opened");
+  await choose("Add a banner", "sky.png");
+  expect(place.querySelector("[role=alert]")).toBeNull();
+  await press("Remove avatar");
+  api.refuse = "Not now";
+  await press("Save");
+  api.refuse = "";
+  await press("Save");
+  // The second try didn't send the picture again.
+  expect(uploads()).toHaveLength(1);
+  expect(api.sent.at(-1)).toMatchObject({ path: "feeds/mine/f1", method: "PATCH", body: { avatar: null, banner: "https://pod.example/me/1.png" } });
 });

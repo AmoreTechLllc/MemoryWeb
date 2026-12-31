@@ -745,10 +745,6 @@ msgstr "<0>{0}</0>フォロー中"
 msgid "<0>{characterCount}</0> of {characterLimit} characters"
 msgstr "<0>{characterCount}</0>/{characterLimit}文字"
 
-#: src/features/feeds/MakeFeedPage.tsx
-msgid "<0>Feed avatar.</0> From the people in it."
-msgstr "<0>フィードの画像。</0>フィードにいる人たちから作られます。"
-
 #: src/features/composer/ComposePage.tsx
 #: src/lib/i18n/named.ts
 msgid "1 day"
@@ -1041,6 +1037,10 @@ msgstr "{name}を追加"
 #: src/features/profile/TagFields.tsx
 msgid "Add #{tag}"
 msgstr "#{tag}を追加"
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "Add a banner"
+msgstr "バナーを追加"
 
 #: src/features/feeds/FeedSources.tsx
 msgid "Add a community."
@@ -1654,9 +1654,17 @@ msgstr "相互リンクを確認 · {0}"
 msgid "Backspace"
 msgstr "削除"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Banner and avatar"
+msgstr "バナーとアイコン"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Banner description"
 msgstr "バナーの説明"
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "Banner is optional"
+msgstr "バナーは任意"
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -2027,6 +2035,11 @@ msgstr "カテゴリ"
 msgid "Change alerts"
 msgstr "アラートを変更"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Change avatar"
+msgstr "アイコンを変更"
+
+#: src/features/feeds/FeedPictures.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Change banner"
 msgstr "バナーを変更"
@@ -2159,6 +2172,10 @@ msgstr "アニメーションGIFを選択"
 #: src/features/composer/GifPanel.tsx
 msgid "Choose an animated GIF from your device. It will stay animated in the post."
 msgstr "デバイスからアニメーションGIFを選んでください。投稿でもアニメーションのまま表示されます。"
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "Choose an avatar"
+msgstr "アイコンを選ぶ"
 
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
@@ -7003,6 +7020,11 @@ msgstr "関連表現から「{term}」を削除"
 msgid "Remove #{tag}"
 msgstr "#{tag}を削除"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Remove avatar"
+msgstr "アイコンを削除"
+
+#: src/features/feeds/FeedPictures.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Remove banner"
 msgstr "バナーを削除"
@@ -8322,6 +8344,10 @@ msgstr "このパスキーではチャットのロックを解除できません
 msgid "That phrase or passkey doesn't open these chats."
 msgstr "このフレーズまたはパスキーではチャットを開けません。"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "That picture couldn’t be opened. Use a JPEG, PNG or WebP picture."
+msgstr "その画像を開けませんでした。JPEG、PNG、WebPの画像を使ってください。"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "That post could not be found."
 msgstr "投稿が見つかりませんでした。"
@@ -8375,6 +8401,10 @@ msgstr "作者がこの写真をセンシティブに設定しました。"
 #: src/lib/warningCover.ts
 msgid "The author marked this video as sensitive."
 msgstr "作者がこの動画をセンシティブに設定しました。"
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "The avatar is made from the people in the feed until you choose one."
+msgstr "アイコンを選ぶまでは、フィードにいる人たちの画像から作られます。"
 
 #: src/features/more/MorePages.tsx
 msgid "The bar slides away as you scroll down and returns on the way up"

@@ -54,6 +54,8 @@ const ACTION = "flex min-h-11 flex-1 items-center justify-center gap-1.5 whitesp
 function OpenOwnFeed({ feed, people }: { feed: OwnFeed; people: People }) {
   const [tab, setTab] = useState<Tab>("posts");
   const [saving, setSaving] = useState(false);
+  const [broken, setBroken] = useState<string | null>(null);
+  const banner = feed.bannerUrl === broken ? null : feed.bannerUrl;
   const [problem, setProblem] = useState("");
   const { session, profile } = useCurrentProfile();
   const tabs: [Tab, string][] = [["posts", t`Posts`], ["people", t`People`], ["rules", t`What’s in it`]];
@@ -70,9 +72,10 @@ function OpenOwnFeed({ feed, people }: { feed: OwnFeed; people: People }) {
   };
   return (
     <>
-      <section className="flex flex-col gap-[11px] px-[18px] pb-4 pt-5">
-        <div className="flex items-center gap-3.5">
-          <OwnFeedPicture feed={feed} people={people} live className="h-17 w-17 shrink-0 rounded-2xl"/>
+      {banner && <img src={banner} alt="" onError={() => setBroken(banner)} className="block h-[152px] w-full bg-chip object-cover [mask-image:linear-gradient(#000_55%,transparent)]"/>}
+      <section className={`relative flex flex-col gap-[11px] px-[18px] pb-4 ${banner ? "-mt-9" : "pt-5"}`}>
+        <div className={banner ? "flex flex-col items-start gap-3" : "flex items-center gap-3.5"}>
+          <OwnFeedPicture feed={feed} people={people} live className={`h-17 w-17 shrink-0 rounded-2xl ${banner ? "shadow-[0_0_0_3px_var(--bg)]" : ""}`}/>
           <div className="min-w-0 flex-1">
             <h1 className="break-words font-serif text-[25px] font-semibold leading-[1.12] tracking-[-0.3px]">{feed.name}</h1>
             <p className="mt-1.5"><OnlyYou/></p>

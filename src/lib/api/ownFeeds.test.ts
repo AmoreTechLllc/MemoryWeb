@@ -27,7 +27,7 @@ it("reads the feeds once, and keeps up with what is made, changed and deleted", 
   await loadOwnFeeds();
   expect(apiRequest).toHaveBeenCalledTimes(1);
   // What this version doesn't know is left out.
-  expect(useOwnFeeds().feeds).toEqual([feed("a")]);
+  expect(useOwnFeeds().feeds).toEqual([{ ...feed("a"), avatarUrl: null, bannerUrl: null }]);
   expect(useOwnFeeds().people.get("did:plc:theo")).toEqual({ name: "theo.example", handle: "theo.example", avatarUrl: null });
   apiRequest.mockResolvedValueOnce({ data: { feed: feed("b", { name: "Games" }), accounts: {} } });
   await createOwnFeed(input);

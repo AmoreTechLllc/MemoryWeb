@@ -5,7 +5,7 @@ import type { Router } from "framework7/types";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { createOwnFeed, ownFeedPath, updateOwnFeed, useOwnFeeds, type FeedPerson, type OwnFeed } from "../../lib/api/ownFeeds";
+import { createOwnFeed, ownFeedPath, sendFeedPicture, updateOwnFeed, useOwnFeeds, type FeedPerson, type OwnFeed } from "../../lib/api/ownFeeds";
 import { subscribeToSession, useSignedInUserId } from "../../lib/api/session";
 import { bottomBar } from "../../lib/bottomBar";
 import { entryLabel, peopleIn } from "../../lib/feedPeople";
@@ -15,9 +15,10 @@ import { goBackToOpener, goInstead } from "../../lib/nav";
 import { useButtonInStrip, useSideRail } from "../../lib/sideRail";
 import { toast } from "../../lib/toast";
 import { useFeedNow } from "../../lib/useFeedNow";
-import { AskFirst, FeedMosaic, OnlyYou } from "./OwnFeedParts";
+import { AskFirst, OnlyYou } from "./OwnFeedParts";
 import FeedEntries from "./FeedEntries";
 import FeedNow from "./FeedNow";
+import FeedPictures, { type ChosenPicture, type PictureKind } from "./FeedPictures";
 import { Note } from "./FeedParts";
 import FeedSources from "./FeedSources";
 import LeftOut from "./LeftOut";
@@ -25,12 +26,12 @@ import FeedStart from "./FeedStart";
 
 type Step = "start" | "fill" | "list" | "pack" | "community" | "out" | "name";
 /** `name` and `description` are null until they are changed by hand: until then they follow what is in the feed. */
-type Draft = { step: Step; about: string; rules: FeedRules; name: string | null; description: string | null };
+type Draft = { step: Step; about: string; rules: FeedRules; name: string | null; description: string | null; /** Missing: as the feed has it. Null: taken away. */ pictures: Partial<Record<PictureKind, ChosenPicture | null>> };
 
 const NOTHING: FeedRules = { include: [], exclude: [], together: false, order: "newest" };
 const draftOf = (feed: OwnFeed | null, about: string): Draft => feed
-  ? { step: "fill", about: "", rules: { include: feed.include, exclude: feed.exclude, together: feed.together, order: feed.order }, name: feed.name, description: feed.description ?? "" }
-  : { step: "start", about, rules: NOTHING, name: null, description: null };
+  ? { step: "fill", about: "", rules: { include: feed.include, exclude: feed.exclude, together: feed.together, order: feed.order }, name: feed.name, description: feed.description ?? "", pictures: {} }
+  : { step: "start", about, rules: NOTHING, name: null, description: null, pictures: {} };
 
 /** What was being made when the page went away, such as after opening a post from it. For as long as Paper is open. */
 const kept = new Map<string, { draft: Draft; people: [string, FeedPerson][] }>();
@@ -92,6 +93,8 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
   const [problem, setProblem] = useState("");
   const [asking, setAsking] = useState(false);
   const done = useRef(false);
+  // Kept with the draft when the page goes away, so only let go once it is saved or given up.
+  const urls = useRef(Object.values(draft.pictures).flatMap((picture) => picture?.url ?? []));
   const here = useRef(true);
   useEffect(() => {
     here.current = true;
@@ -121,10 +124,11 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
     goTo("fill");
   };
 
-  const changed = JSON.stringify([rules, draft.name, draft.description]) !== JSON.stringify([before.rules, before.name, before.description]);
+  const changed = Object.keys(draft.pictures).length > 0 || JSON.stringify([rules, draft.name, draft.description]) !== JSON.stringify([before.rules, before.name, before.description]);
   const finish = useCallback(() => {
     done.current = true;
     kept.delete(place);
+    for (const url of urls.current) URL.revokeObjectURL(url);
   }, [place]);
   const close = useCallback(() => {
     if (busy) return;
@@ -137,6 +141,16 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
   }, [busy, changed, finish]);
   const back = useCallback(() => { if (!busy) goTo("fill"); }, [busy, goTo]);
 
+  const setPicture = (kind: PictureKind, picture: ChosenPicture | null) => setDraft((current) => ({ ...current, pictures: { ...current.pictures, [kind]: picture } }));
+  const removePicture = (kind: PictureKind) => {
+    // Only one the feed already has needs taking away there.
+    if (feed?.[`${kind}Url`]) return setPicture(kind, null);
+    setDraft((current) => ({ ...current, pictures: Object.fromEntries(Object.entries(current.pictures).filter(([other]) => other !== kind)) }));
+  };
+  const pictureOf = (kind: PictureKind) => {
+    const picture = draft.pictures[kind];
+    return picture === undefined ? feed?.[`${kind}Url`] ?? null : picture?.url ?? null;
+  };
   const save = async () => {
     if (busy) return;
     const wanted = { name: name.trim(), description: description.trim(), ...rules };
@@ -144,7 +158,15 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
     setProblem("");
     setBusy(true);
     try {
-      const saved = feed ? await updateOwnFeed(feed.id, wanted) : await createOwnFeed({ ...wanted, onHome: true });
+      const pictures: Partial<Record<PictureKind, string | null>> = {};
+      for (const kind of ["avatar", "banner"] as const) {
+        const picture = draft.pictures[kind];
+        if (picture === undefined) continue;
+        pictures[kind] = picture && (picture.sent ?? await sendFeedPicture(picture.file));
+        // On the Pod now: trying again doesn't send it twice.
+        if (picture && !picture.sent) setPicture(kind, { ...picture, sent: pictures[kind]! });
+      }
+      const saved = feed ? await updateOwnFeed(feed.id, { ...wanted, ...pictures }) : await createOwnFeed({ ...wanted, ...pictures, onHome: true });
       finish();
       toast(feed ? t`Saved` : t`${saved.name} is on Home and in Feeds`);
       // Someone who went on meanwhile stays where they are.
@@ -188,7 +210,9 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
         </>}
         {picking && <FeedSources type={picking} rules={rules} onType={(type) => set({ step: type })} onChange={change}/>}
         {step === "out" && <LeftOut rules={rules} people={people} onChange={change}/>}
-        {step === "name" && <Naming name={name} description={description} people={inIt} own={draft.description !== null} onName={(value) => set({ name: value })} onDescription={(value) => set({ description: value })} busy={busy}/>}
+        {step === "name" && <Naming pictures={<FeedPictures avatar={pictureOf("avatar")} banner={pictureOf("banner")} people={inIt} onProblem={setProblem}
+          onChoose={(kind, picture) => { urls.current.push(picture.url); setPicture(kind, picture); }}
+          onRemove={removePicture}/>} name={name} description={description} own={draft.description !== null} onName={(value) => set({ name: value })} onDescription={(value) => set({ description: value })} busy={busy}/>}
       </div>
       {withPosts && <div className="feed-maker-posts px-[18px] pb-6"><div className="mx-auto max-w-[620px]"><FeedNow now={now} nameOf={nameOf} order={rules.order} onOrder={(order) => change((current) => ({ ...current, order }))} onLeftOut={() => goTo("out")}/></div></div>}
       <div ref={bottomBar} className="feed-maker-bar border-t border-rule bg-bar px-[18px] pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
@@ -210,16 +234,13 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
   );
 }
 
-function Naming({ name, description, people, own, busy, onName, onDescription }: { name: string; description: string; people: readonly FeedPerson[]; own: boolean; busy: boolean; onName: (name: string) => void; onDescription: (description: string) => void }) {
+function Naming({ pictures, name, description, own, busy, onName, onDescription }: { pictures: ReactNode; name: string; description: string; own: boolean; busy: boolean; onName: (name: string) => void; onDescription: (description: string) => void }) {
   const id = useId();
   const count = (text: string, most: number) => <span className="font-mono text-[12px] text-ink2">{t`${textLength(text)} of ${most}`}</span>;
   return (
     <div inert={busy} className="mx-auto flex w-full max-w-[560px] flex-col gap-5">
       <h1 className="text-[31px] font-bold leading-[1.1] tracking-[-0.8px]"><Trans>Name it.</Trans></h1>
-      <div className="flex items-center gap-[15px]">
-        <FeedMosaic people={people} className="h-[76px] w-[76px] shrink-0 rounded-[17px]" iconSize={28}/>
-        <p className="text-[14px] leading-[1.4] text-ink2"><Trans><strong className="font-semibold text-ink">Feed avatar.</strong> From the people in it.</Trans></p>
-      </div>
+      {pictures}
       <div className="flex flex-col gap-[7px]">
         <div className="flex items-baseline justify-between"><label htmlFor={`${id}-name`} className="text-[15px] font-semibold"><Trans>Name</Trans></label>{count(name, FEED_NAME_MAX)}</div>
         <input id={`${id}-name`} value={name} onChange={(event) => onName(textLength(event.target.value) > FEED_NAME_MAX ? cutText(event.target.value, FEED_NAME_MAX) : event.target.value)} autoComplete="off" className={`${FIELD} min-h-12`}/>

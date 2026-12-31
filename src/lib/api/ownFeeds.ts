@@ -3,7 +3,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { FEED_ORDERS, type FeedEntry, type FeedRules, type SourceEntry } from "../feedRules";
 import { isHttpUrl } from "../sanitizeHtml";
 import { shownName } from "../shownName";
-import { apiRequest, MemoryApiRequestError } from "./client";
+import { API_BASE_URL, apiRequest, MemoryApiRequestError } from "./client";
 import { FEED_PAGE_SIZE, requestPosts, sessionGeneration, toPosts } from "./feed";
 import type { FeedPosts } from "./feeds";
 import { readApiSession, subscribeToSession, useSignedInUserId } from "./session";
@@ -13,9 +13,9 @@ import type { Post } from "./types";
  * The feeds the signed-in account made, kept privately on its Pod. One copy for the whole app, so Home, the Feeds page
  * and a feed's own page always agree. Memory finds their posts, on both networks.
  */
-export type OwnFeed = FeedRules & { id: string; name: string; description: string | null; onHome: boolean };
+export type OwnFeed = FeedRules & { id: string; name: string; description: string | null; onHome: boolean; avatarUrl: string | null; bannerUrl: string | null };
 export type FeedPerson = { name: string; handle: string | null; avatarUrl: string | null };
-export type OwnFeedInput = FeedRules & { name: string; description: string; onHome: boolean };
+export type OwnFeedInput = FeedRules & { name: string; description: string; onHome: boolean; /** Their addresses on the Pod, from `sendFeedPicture`; null takes one away. */ avatar?: string | null; banner?: string | null };
 
 const FRESH_MS = 60_000;
 
@@ -72,10 +72,13 @@ function entriesOf(value: unknown): FeedEntry[] {
   });
 }
 
+/** Memory shows a feed's own pictures, which are private on the Pod, at an address of its own. */
+const pictureUrl = (value: unknown) => (typeof value === "string" && value.startsWith("/feeds/pictures/") ? `${API_BASE_URL}/v1${value}` : null);
+
 function toOwnFeed(value: unknown): OwnFeed | null {
   const raw = record(value);
   const [id, name] = [text(raw.id), text(raw.name)];
-  return id && name ? { id, name, description: text(raw.description), onHome: raw.onHome === true, include: entriesOf(raw.include), exclude: entriesOf(raw.exclude), together: raw.together === true, order: FEED_ORDERS.find((order) => order === raw.order) ?? "newest" } : null;
+  return id && name ? { id, name, description: text(raw.description), onHome: raw.onHome === true, avatarUrl: pictureUrl(raw.avatar), bannerUrl: pictureUrl(raw.banner), include: entriesOf(raw.include), exclude: entriesOf(raw.exclude), together: raw.together === true, order: FEED_ORDERS.find((order) => order === raw.order) ?? "newest" } : null;
 }
 
 const bareHandle = (handle: string | null) => handle?.replace(/^@/, "") ?? null;
@@ -144,6 +147,13 @@ const takeFeed = ({ feed, people }: { feed: OwnFeed; people: [string, FeedPerson
     people: new Map([...state.people, ...people]),
   });
 };
+
+/** Puts a picture for a feed into the account's Pod; the answer is its address there. */
+export async function sendFeedPicture(file: File): Promise<string> {
+  const form = new FormData();
+  form.set("file", file, file.name || "picture");
+  return (await apiRequest<{ url: string }>("feeds/mine/pictures", { method: "POST", body: form })).url;
+}
 
 export const createOwnFeed = async (input: OwnFeedInput): Promise<OwnFeed> => (await save(() => feedFrom("feeds/mine", "POST", input), takeFeed)).feed;
 

@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
@@ -27,8 +27,11 @@ export function FeedMosaic({ people, className, iconSize = 24 }: { people: reado
   );
 }
 
-/** The picture of a feed the account made. `live` reads its posts for it, which a long row of feeds does for the first few only. */
+/** The picture of a feed the account made: its own, or else one made from people. `live` reads its posts for it, which a long row of feeds does for the first few only. */
 export function OwnFeedPicture({ feed, people, live, ...look }: { feed: OwnFeed; people: People; live: boolean; className: string; iconSize?: number }) {
+  // One that can't be shown any more gives way to the people.
+  const [broken, setBroken] = useState<string | null>(null);
+  if (feed.avatarUrl && feed.avatarUrl !== broken) return <img src={feed.avatarUrl} alt="" onError={() => setBroken(feed.avatarUrl)} className={`bg-chip object-cover ${look.className}`}/>;
   return live ? <LivePicture feed={feed} people={people} {...look}/> : <FeedMosaic people={peopleIn(feed.include, people, [])} {...look}/>;
 }
 
