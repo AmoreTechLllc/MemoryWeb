@@ -49,7 +49,8 @@ vi.mock("../../lib/api/client", async (original) => {
 vi.mock("../../components/Screen", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
 vi.mock("../../components/PostCard", () => ({ default: ({ post }: { post: Post }) => <article>{post.text}{post.because && ` (${post.because})`}</article> }));
 vi.mock("../../components/ui/Icon", () => ({ default: () => null }));
-vi.mock("../../lib/pictureFile", async (original) => ({ ...(await original<object>()), pictureFile: async (file: File) => (file.name === "broken.png" ? null : file) }));
+const ready = vi.hoisted(() => ({ picture: Promise.resolve() }));
+vi.mock("../../lib/pictureFile", async (original) => ({ ...(await original<object>()), pictureFile: async (file: File) => { await ready.picture; return file.name === "broken.png" ? null : file; } }));
 vi.mock("../../lib/toast", () => ({ toast: vi.fn() }));
 const nav = vi.hoisted(() => ({ go: vi.fn(), goInstead: vi.fn(), goBackToOpener: vi.fn() }));
 vi.mock("../../lib/nav", async (original) => ({ ...(await original<object>()), ...nav }));
@@ -289,7 +290,14 @@ it("gives a feed an avatar and banner of its own, and takes one away", async () 
   expect(place.querySelector("img")!.src).toContain(`/v1${link}`);
   await choose("Add a banner", "broken.png");
   expect(place.querySelector("[role=alert]")!.textContent).toContain("couldn’t be opened");
+  // A large one takes a moment: saving waits for it.
+  let done = () => undefined as void;
+  ready.picture = new Promise((resolve) => { done = resolve; });
   await choose("Add a banner", "sky.png");
+  expect((button("Save") as HTMLButtonElement).disabled).toBe(true);
+  await act(async () => done());
+  await wait(0);
+  expect((button("Save") as HTMLButtonElement).disabled).toBe(false);
   expect(place.querySelector("[role=alert]")).toBeNull();
   await press("Remove avatar");
   api.refuse = "Not now";

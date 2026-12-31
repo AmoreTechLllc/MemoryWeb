@@ -1,6 +1,5 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useState } from "react";
 import Icon from "../../components/ui/Icon";
 import type { FeedPerson } from "../../lib/api/ownFeeds";
 import { PICTURE_TYPES, pictureFile } from "../../lib/pictureFile";
@@ -14,23 +13,25 @@ const LOOK = { avatar: { most: 1024, square: true }, banner: { most: 2000 } } as
 const PILL = "relative flex min-h-11 items-center justify-center rounded-full border border-rule bg-surface px-3.5 text-[14px] font-semibold text-ink outline-offset-2 focus-within:outline-2 focus-within:outline-accent";
 
 /** A feed's banner and avatar while it is named: what it has, and buttons to choose others or take them away. */
-export default function FeedPictures({ avatar, banner, people, onChoose, onRemove, onProblem }: {
+export default function FeedPictures({ avatar, banner, people, opening, onOpening, onChoose, onRemove, onProblem }: {
   avatar: string | null;
   banner: string | null;
   people: readonly FeedPerson[];
+  /** The one being made ready: saving waits for it. */
+  opening: PictureKind | null;
+  onOpening: (kind: PictureKind | null) => void;
   onChoose: (kind: PictureKind, picture: ChosenPicture) => void;
   onRemove: (kind: PictureKind) => void;
   onProblem: (problem: string) => void;
 }) {
-  const [opening, setOpening] = useState<PictureKind | null>(null);
   const choose = async (kind: PictureKind, chosen: File | undefined) => {
     if (!chosen || opening) return;
     onProblem("");
-    setOpening(kind);
+    onOpening(kind);
     const file = PICTURE_TYPES.split(",").includes(chosen.type) ? await pictureFile(chosen, LOOK[kind]) : null;
-    setOpening(null);
     if (file) onChoose(kind, { file, url: URL.createObjectURL(file) });
     else onProblem(t`That picture couldn’t be opened. Use a JPEG, PNG or WebP picture.`);
+    onOpening(null);
   };
   const input = (kind: PictureKind, label: string) => (
     <input type="file" accept={PICTURE_TYPES} disabled={opening !== null} aria-label={label} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" onChange={(event) => { void choose(kind, event.target.files?.[0]); event.target.value = ""; }}/>

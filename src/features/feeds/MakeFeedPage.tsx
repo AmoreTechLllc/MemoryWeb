@@ -90,6 +90,7 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
   const [draft, setDraft] = useState<Draft>(() => kept.get(place)?.draft ?? draftOf(feed, about));
   const [people, setPeople] = useState<ReadonlyMap<string, FeedPerson>>(() => new Map([...(known ?? []), ...(kept.get(place)?.people ?? [])]));
   const [busy, setBusy] = useState(false);
+  const [opening, setOpening] = useState<PictureKind | null>(null);
   const [problem, setProblem] = useState("");
   const [asking, setAsking] = useState(false);
   const done = useRef(false);
@@ -152,7 +153,7 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
     return picture === undefined ? feed?.[`${kind}Url`] ?? null : picture?.url ?? null;
   };
   const save = async () => {
-    if (busy) return;
+    if (busy || opening) return;
     const wanted = { name: name.trim(), description: description.trim(), ...rules };
     if (!wanted.name) return setProblem(t`Give it a name first.`);
     setProblem("");
@@ -210,7 +211,7 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
         </>}
         {picking && <FeedSources type={picking} rules={rules} onType={(type) => set({ step: type })} onChange={change}/>}
         {step === "out" && <LeftOut rules={rules} people={people} onChange={change}/>}
-        {step === "name" && <Naming pictures={<FeedPictures avatar={pictureOf("avatar")} banner={pictureOf("banner")} people={inIt} onProblem={setProblem}
+        {step === "name" && <Naming pictures={<FeedPictures avatar={pictureOf("avatar")} banner={pictureOf("banner")} people={inIt} opening={opening} onOpening={setOpening} onProblem={setProblem}
           onChoose={(kind, picture) => { urls.current.push(picture.url); setPicture(kind, picture); }}
           onRemove={removePicture}/>} name={name} description={description} own={draft.description !== null} onName={(value) => set({ name: value })} onDescription={(value) => set({ description: value })} busy={busy}/>}
       </div>
@@ -227,7 +228,7 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
           <button type="button" onClick={() => goTo("fill")} className={DARK_BUTTON}><Trans>Done</Trans></button>
         </div>}
         {step === "out" && <button type="button" onClick={() => goTo("fill")} className={`${DARK_BUTTON} w-full`}><Trans>Done</Trans></button>}
-        {step === "name" && <button type="button" disabled={busy} aria-busy={busy} onClick={() => void save()} className={`${DARK_BUTTON} w-full text-[16px]`}>{feed ? (busy ? t`Saving…` : t`Save`) : busy ? t`Making it…` : t`Make feed`}</button>}
+        {step === "name" && <button type="button" disabled={busy || opening !== null} aria-busy={busy} onClick={() => void save()} className={`${DARK_BUTTON} w-full text-[16px]`}>{feed ? (busy ? t`Saving…` : t`Save`) : busy ? t`Making it…` : t`Make feed`}</button>}
       </div>
       {asking && <AskFirst title={feed ? t`Discard your changes?` : t`Discard this feed?`} stay={t`Keep editing`} leave={t`Discard`} onStay={() => setAsking(false)} onLeave={() => { finish(); leave(); }}/>}
     </div>
