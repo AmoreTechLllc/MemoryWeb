@@ -128,6 +128,9 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
   const [replyRelationships, setReplyRelationships] = useState<Record<string, "mutual" | "following" | "none">>(() => Object.fromEntries(Object.entries(REPLY_RELATIONSHIPS)));
 
   const totalReactions = likes + (mine ? 1 : 0);
+  const person = post.author.id;
+  const openPerson = () => { if (person) go(personPath(person)); };
+  const look = person && lookData({ kind: "person", id: person });
 
   return (
     <>
@@ -135,10 +138,10 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
       <article ref={article} className="bg-surface px-5 pb-4 pt-4">
         {/* Author */}
         <div className="flex items-center gap-2.5">
-          <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
+          <button type="button" tabIndex={-1} aria-hidden disabled={!person} onClick={openPerson} data-look={look} className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
             <Avatar name={post.author.name} src={post.author.avatar} size={40} />
-          </span>
-          <div className="min-w-0 flex-1">
+          </button>
+          <button type="button" aria-label={t`Open ${post.author.name}'s profile`} disabled={!person} onClick={openPerson} data-look={look} className="min-w-0 flex-1 text-left">
             <div className="flex items-center gap-1">
               <span className="truncate text-[13px] font-bold">
                 {post.author.name}
@@ -155,7 +158,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
             <div className="truncate font-mono text-[11px] font-medium text-accent">
               {post.author.handle}
             </div>
-          </div>
+          </button>
           {parts > 0 && <ThreadPart part={1} of={parts} source={post.live?.source} />}
           <span className="font-mono text-[11px] text-ink2">{post.when}</span>
         </div>
