@@ -58,6 +58,7 @@ import { savedFeedType } from "../../lib/api/savedFeeds";
 import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, moderationEntries, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { leavePeople, returnPeople } from "../../lib/leaving";
 import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
 import { moderationView } from "../../lib/moderationView";
 import { takeOver } from "../../lib/quietInsert";
@@ -376,6 +377,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           ? [profile.uri && { subjectId: profile.uri, protocol: "activitypub" as const }, profile.did && { subjectId: profile.did, protocol: "atproto" as const }]
           : [profile.uri ? { subjectId: profile.uri, protocol: "activitypub" as const } : profile.did ? { subjectId: profile.did, protocol: "atproto" as const } : null];
         for (const subject of subjects) if (subject) await addModeration(action, { ...subject, private: action === "block" && reach === "private" });
+        leavePeople([profile.uri, profile.did]);
         closeMediaOf({ authors: [profile.uri, profile.did] });
         if (action === "block") {
           // The Pod ends a fediverse follow with the block; one made on Bluesky stays in the account's repository.
@@ -388,6 +390,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             if (!(error instanceof MemoryApiRequestError && error.status === 404)) throw error;
           });
         }
+        returnPeople([profile.uri, profile.did]);
       }
       await reloadModeration();
       showNotice(on ? (action === "block" ? reach === "private" ? t`Blocked ${first} privately` : t`Blocked ${first}` : t`Muted ${first}`) : (action === "block" ? t`Unblocked ${first}` : t`Unmuted ${first}`));

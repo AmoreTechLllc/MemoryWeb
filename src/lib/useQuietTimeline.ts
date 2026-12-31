@@ -18,8 +18,12 @@ function measure(list: HTMLElement, scroller: HTMLElement): (OnScreen & { rows: 
   if (!view.height || !list.isConnected) return null;
   const rows = [...list.querySelectorAll<HTMLElement>("[data-post-row]")];
   if (!rows.length) return null;
-  const inView = rows.map((row) => row.getBoundingClientRect()).map(({ top, bottom }) => bottom > view.top && top < view.bottom);
-  const box = { top: rows[0]!.getBoundingClientRect().top, bottom: rows.at(-1)!.getBoundingClientRect().bottom };
+  const boxes = rows.map((row) => row.getBoundingClientRect());
+  const inView = boxes.map(({ top, bottom }) => bottom > view.top && top < view.bottom);
+  // A post that left keeps its row, which isn't laid out. A folded reply's is, without a height.
+  const sized = boxes.filter(({ width }) => width > 0);
+  if (!sized.length) return null;
+  const box = { top: sized[0]!.top, bottom: sized.at(-1)!.bottom };
   const below = box.top >= view.bottom;
   const first = inView.indexOf(true);
   const last = inView.lastIndexOf(true);

@@ -6,6 +6,7 @@ import { addModeration, isPrivateBlockUnsupported, PRIVATE_BLOCK_UNSUPPORTED, ty
 import { REPORT_CATEGORIES, sendReport, type ReportCategory, type SentReport } from "../lib/api/reports";
 import { readApiSession, useSignedInUserId } from "../lib/api/session";
 import type { BlockReach } from "../lib/blockReach";
+import { leavePeople } from "../lib/leaving";
 import { closeMediaOf } from "../lib/miniPlayer";
 import { categoryText, closeReport, noteReported, otherPlace, placeName, placeState, SUPPORT_MAIL, useReportTarget, type ReportedPerson, type ReportTarget } from "../lib/report";
 import { toast } from "../lib/toast";
@@ -99,6 +100,7 @@ function Report({ target }: { target: ReportTarget }) {
       }
       closeMediaOf({ authors: person.ids });
       closeReport();
+      leavePeople(person.ids);
       toast(action === "mute" ? t`Muted ${person.name}` : reach === "private" ? t`Blocked ${person.name} privately` : t`Blocked ${person.name}`);
     } catch (cause) {
       setError(action === "block" && isPrivateBlockUnsupported(cause) ? PRIVATE_BLOCK_UNSUPPORTED

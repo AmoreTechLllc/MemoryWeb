@@ -9,6 +9,7 @@ import { fetchFeatured, setPinned } from "../lib/api/featured";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
 import { FeedTakingFeedback } from "../lib/feedFeedback";
+import { leaveDeleted, leaveLess, leavePeople, returnPeople } from "../lib/leaving";
 import { closeMediaOf } from "../lib/miniPlayer";
 import { go, postPage } from "../lib/nav";
 import { openLook, postLook } from "../lib/quickLook";
@@ -52,6 +53,8 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
   };
   const tellFeed = async (uri: string, event: "more" | "less") => {
     close();
+    // It goes at once, and stays away should the feed not answer: the reader has said so.
+    if (event === "less" && live) leaveLess(live.uri);
     try {
       const status = await sendFeedFeedback(uri, post, event);
       toast(status === "refused" ? t`This feed doesn’t take feedback from your account` : status !== "sent" ? t`The feed didn’t answer. Try again.` : event === "more" ? t`The feed knows you want more like this` : t`The feed knows you want less like this`);
@@ -70,11 +73,13 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
   };
   const mute = async (id: string) => {
     close();
+    leavePeople([id]);
     try {
       await addModeration("mute", { subjectId: id, protocol: id.startsWith("did:") ? "atproto" : "activitypub", private: false });
       closeMediaOf({ authors: [id] });
       toast(t`Muted ${post.author.name}`);
     } catch {
+      returnPeople([id]);
       toast(t`That account could not be muted. Try again.`);
     }
   };
@@ -104,6 +109,7 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
       close();
       closeMediaOf({ page: postPage(post) });
       toast(t`Post deleted`);
+      leaveDeleted(uri);
       onDeleted?.();
     } catch {
       toast(t`The post could not be deleted. Try again.`);
