@@ -260,6 +260,11 @@ msgstr "「{0}」を削除しました"
 msgid "{0} is on Home and in Feeds"
 msgstr "「{0}」をホームとフィードに追加しました"
 
+#. placeholder {0}: saved.name
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "{0} is published"
+msgstr "{0}を公開しました"
+
 #. placeholder {0}: request.name.split(" ")[0]
 #: src/features/activity/RequestsPage.tsx
 msgid "{0} is your friend now"
@@ -1422,6 +1427,10 @@ msgstr "指定なし"
 msgid "Anyone"
 msgstr "誰でも"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Anyone can find and follow it, on Paper and in other ATProto apps."
+msgstr "PaperでもほかのATProtoアプリでも、誰でも見つけてフォローできます。"
+
 #: src/features/packs/PackEditor.tsx
 msgid "Anyone can find it on the fediverse and on Bluesky. Off, it stays in Paper and is taken down from both."
 msgstr "FediverseとBlueskyで誰でも見つけられます。オフにするとPaperだけに残り、両方から取り下げられます。"
@@ -1429,6 +1438,10 @@ msgstr "FediverseとBlueskyで誰でも見つけられます。オフにする�
 #: src/features/more/MorePages.tsx
 msgid "Anyone can publish a list. Subscribing applies it to your account only, and you can leave at any time."
 msgstr "リストは誰でも公開できます。登録しても適用されるのは自分のアカウントだけで、いつでも解除できます。"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Anyone will see its name, description, pictures and what’s in it, and that you made it. What you keep out isn’t shown."
+msgstr "名前、説明、画像、フィードの中身と、作成者があなたであることが誰にでも見えます。除外しているものは表示されません。"
 
 #: src/lib/e2ee/recovery.ts
 msgid "Anyone with them can read your chat history. Keep them somewhere safe and private."
@@ -1873,6 +1886,10 @@ msgstr "より広い意味"
 #: src/features/search/SearchPage.tsx
 msgid "Browse feeds"
 msgstr "フィードを探す"
+
+#: src/features/feeds/FeedPage.tsx
+msgid "Build on it"
+msgstr "これをもとに作る"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Build your timeline"
@@ -3023,6 +3040,19 @@ msgstr "ヨーロッパ"
 msgid "Every post, as it lands"
 msgstr "すべての投稿を届いた順に"
 
+#: src/features/feeds/LiveFeeds.tsx
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Everyone"
+msgstr "全員"
+
+#: src/features/feeds/OwnFeedParts.tsx
+msgid "Everyone can see it"
+msgstr "全員が見られます"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Everyone who follows it loses it."
+msgstr "フォローしている人は見られなくなります。"
+
 #: src/features/more/MorePages.tsx
 msgid "Everyone you follow who has a story up, and new posts from people whose bell is on."
 msgstr "ストーリーを公開中のフォロー中の人全員と、ベルをオンにした人の新しい投稿。"
@@ -3859,7 +3889,7 @@ msgstr "同じニュースに登場"
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedSources.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "In this feed"
 msgstr "このフィードの投稿"
 
@@ -3943,6 +3973,10 @@ msgstr "ここだけでなく、FediverseとBlueskyからも消えます。元�
 msgid "It goes from your Pod and from Home. The posts in it stay where they are."
 msgstr "Podとホームから消えます。中の投稿はそのまま残ります。"
 
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "It goes from your Pod, and everyone who follows it loses it. The posts in it stay where they are."
+msgstr "Podから削除され、フォローしている人は見られなくなります。中の投稿はそのまま残ります。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
 msgstr "アカウントを保管し、ルールを決めるサーバーです。どのサーバーの人でもフォローでき、後から引っ越すこともできます。"
@@ -3956,8 +3990,8 @@ msgid "It starts with only people you follow, and you approve each one. You can 
 msgstr "最初はフォロー中の人だけが対象で、一人ずつ承認します。どちらも後から変更できます。"
 
 #: src/features/feeds/MakeFeedPage.tsx
-msgid "It stays on your Pod."
-msgstr "あなたのPodに保存されます。"
+msgid "It stays on your Pod. You can publish it later."
+msgstr "あなたのPodに残ります。あとで公開できます。"
 
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It’s busy right now. Try again in a moment."
@@ -4009,7 +4043,7 @@ msgid "Keep it"
 msgstr "残す"
 
 #: src/features/feeds/FeedEntries.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Keep out"
 msgstr "除外する"
 
@@ -5089,7 +5123,7 @@ msgstr "新規"
 msgid "New and popular posts together."
 msgstr "新しい投稿と人気の投稿を一緒に表示します。"
 
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "New and popular together"
 msgstr "新しい投稿と人気の投稿"
 
@@ -5181,7 +5215,7 @@ msgstr "新しい投稿を読み込めませんでした。"
 msgid "Newest"
 msgstr "新しい順"
 
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Newest first"
 msgstr "新しい順"
 
@@ -5626,7 +5660,7 @@ msgstr "読んだ内容がデバイスの外に出ることはありません。
 msgid "Nothing you read leaves it. Each language downloads once. Paper asks before it uses anything else."
 msgstr "読んだ内容がデバイスの外に出ることはありません。各言語のダウンロードは一度だけです。ほかのサービスを使う前にはPaperが確認します。"
 
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Nothing."
 msgstr "なし。"
 
@@ -5727,6 +5761,10 @@ msgstr "ホームに表示中"
 msgid "On iPhone and iPad, add Paper to your Home Screen and open it from there first."
 msgstr "iPhoneとiPadでは、先にPaperをホーム画面に追加し、そこから開いてください。"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "On Paper it has posts from both networks. Other ATProto apps show only the posts that are on ATProto, and no banner."
+msgstr "Paperでは両方のネットワークの投稿が表示されます。ほかのATProtoアプリではATProto上の投稿だけが表示され、バナーは表示されません。"
+
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
 msgstr "Fediverseでは、相手のサーバーに通知されます。"
@@ -5796,12 +5834,12 @@ msgid "Only people you follow can message you"
 msgstr "フォロー中の人だけがメッセージを送れます"
 
 #: src/features/feeds/FeedEntries.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Only posts about these names by these people."
 msgstr "この人たちによる、これらの名前についての投稿だけ。"
 
 #: src/features/feeds/FeedEntries.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Only posts about these names from these people and communities."
 msgstr "この人たちとコミュニティからの、これらの名前についての投稿だけ。"
 
@@ -5837,6 +5875,10 @@ msgstr "このメモは自分にしか見えません。"
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you see this"
 msgstr "自分だけに表示"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Only you see what is kept out."
+msgstr "除外しているものはあなたにだけ見えます。"
 
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Only your devices and your AI can read this. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
@@ -6081,7 +6123,7 @@ msgid "Or start from"
 msgstr "または次から始める"
 
 #: src/features/feeds/FeedNow.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Order"
 msgstr "並び順"
 
@@ -6527,7 +6569,7 @@ msgstr "人気"
 msgid "Popular · {0} likes"
 msgstr "人気 · いいね{0}件"
 
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Popular first"
 msgstr "人気順"
 
@@ -6656,6 +6698,7 @@ msgid "posts"
 msgstr "投稿"
 
 #: src/features/entity/EntityPage.tsx
+#: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/TranslationSettings.tsx
@@ -6821,6 +6864,18 @@ msgstr "試作版専用です。Paperを開いた時点から両方の試合を�
 #: src/features/packs/PackEditor.tsx
 msgid "Public"
 msgstr "公開"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Publish"
+msgstr "公開"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Publish feed"
+msgstr "フィードを公開"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Publishing…"
+msgstr "公開しています…"
 
 #: src/features/more/NotificationSettings.tsx
 msgid "Push notifications"
@@ -7329,6 +7384,10 @@ msgstr "Podに保存しましたが、リストを更新できませんでした
 msgid "Saved posts"
 msgstr "ブックマークした投稿"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Saved, but only you can see it. {why}"
+msgstr "保存しましたが、見られるのはあなただけです。{why}"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Saving"
 msgstr "保存中"
@@ -7524,6 +7583,7 @@ msgstr "iOSではSF、AndroidではRoboto"
 
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 msgid "Share"
 msgstr "共有"
 
@@ -7570,7 +7630,7 @@ msgstr "Shift"
 
 #: src/components/LinkEmbed.tsx
 #: src/components/PostAbove.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
 msgstr "表示"
@@ -7956,6 +8016,10 @@ msgstr "Standard.siteの登録はATProtoアカウントに保存されます。R
 #: src/features/more/MorePages.tsx
 msgid "Standard.site, RSS and YouTube sources, text size, and how read posts behave"
 msgstr "Standard.site、RSS、YouTubeのソース、文字サイズ、既読の投稿の扱い"
+
+#: src/features/feeds/FeedPage.tsx
+msgid "Start a feed of your own with the same names and people, and change it as you like."
+msgstr "同じ名前や人で自分のフィードを作り、好きなように変えられます。"
 
 #: src/features/feeds/FeedPage.tsx
 msgid "Start again at the top"
@@ -9220,6 +9284,10 @@ msgstr "信頼済みのソース"
 msgid "Try again"
 msgstr "もう一度試す"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Try again in a moment."
+msgstr "しばらくしてからもう一度お試しください。"
+
 #: src/features/packs/PacksPage.tsx
 msgid "Trying…"
 msgstr "試しています…"
@@ -9266,8 +9334,8 @@ msgid "Type a channel name or paste its address."
 msgstr "チャンネル名を入力するか、アドレスを貼り付けてください。"
 
 #: src/features/feeds/LiveFeeds.tsx
-msgid "Type a few names, and get posts about them from the fediverse and Bluesky in one feed. Only you see it."
-msgstr "名前をいくつか入力すると、FediverseとBlueskyの関連する投稿が1つのフィードに集まります。見えるのは自分だけです。"
+msgid "Type a few names, and get posts about them from the fediverse and Bluesky in one feed. Only you see it until you publish it."
+msgstr "名前をいくつか入力すると、フェディバースとBlueskyの関連する投稿が1つのフィードにまとまります。公開するまでは、あなたにだけ見えます。"
 
 #: src/features/more/MorePages.tsx
 msgid "Type a website’s address to find its feeds, or a topic to search the directory."
@@ -9679,6 +9747,7 @@ msgstr "ホームサーバーとは？"
 msgid "What’s happening?"
 msgstr "いまどうしてる？"
 
+#: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "What’s in it"
 msgstr "内容"
@@ -10095,6 +10164,10 @@ msgstr "設定を読み込めませんでした。もう一度お試しくださ
 msgid "your content filters"
 msgstr "コンテンツフィルター"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Your description names something you keep out: {told}."
+msgstr "説明に、除外しているものの名前が入っています：{told}"
+
 #: src/features/more/MorePages.tsx
 msgid "your device"
 msgstr "このデバイス"
@@ -10106,6 +10179,10 @@ msgstr "編集を保存できませんでした。もう一度お試しくださ
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "your email"
 msgstr "メールアドレス"
+
+#: src/features/feeds/FeedPage.tsx
+msgid "Your feed"
+msgstr "あなたのフィード"
 
 #: src/features/feeds/MakeFeedPage.tsx
 msgid "Your feed wasn’t saved. Try again."

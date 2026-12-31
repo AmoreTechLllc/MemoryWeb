@@ -7,7 +7,7 @@ import Icon from "../../components/ui/Icon";
 import { ownFeedPosts, type FeedPerson, type OwnFeed } from "../../lib/api/ownFeeds";
 import { cssImage } from "../../lib/cssImage";
 import { entryLabel, peopleIn, SOURCE_ICON, type People } from "../../lib/feedPeople";
-import { isSource, type FeedEntry, type FeedSide } from "../../lib/feedRules";
+import { canBeTogether, hasCommunity, isSource, type FeedEntry, type FeedOrder, type FeedRules, type FeedSide } from "../../lib/feedRules";
 import { initialsOf } from "../../lib/initials";
 import { smallPicture } from "../../lib/smallPicture";
 import { useKept } from "../../lib/useKept";
@@ -73,4 +73,40 @@ export function AskFirst({ title, detail, stay, leave, busy = false, onStay, onL
 /** Says that a list, starter pack or community of the feed is missing from what is shown. */
 export const CantBeRead = ({ name }: { name: string }) => <p role="status" className="flex items-start gap-2 text-[14px] leading-[1.4] text-ink2"><Icon name="warning" size={17} className="mt-px shrink-0"/><span><Trans>{name} can’t be read right now, so its posts are missing here.</Trans></span></p>;
 
-export const OnlyYou = ({ children }: { children?: ReactNode }) => <span className="inline-flex items-center gap-1.5 text-[14px] leading-tight text-ink2"><Icon name="lock-key" size={15}/>{children ?? <Trans>Only you can see it</Trans>}</span>;
+/** Whether a feed is its maker's alone. */
+export const WhoSees = ({ everyone }: { everyone: boolean }) => <span className="inline-flex items-center gap-1.5 text-[14px] leading-tight text-ink2"><Icon name={everyone ? "globe-simple" : "lock-key"} size={15} className="shrink-0"/>{everyone ? <Trans>Everyone can see it</Trans> : <Trans>Only you can see it</Trans>}</span>;
+
+/** A feed's banner, fading into the page. One that can't be shown leaves no gap. */
+export function FeedBanner({ src, children }: { src: string | null; children: (shown: boolean) => ReactNode }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  const shown = src !== null && src !== broken;
+  return <>{shown && <img src={src} alt="" onError={() => setBroken(src)} className="block h-[152px] w-full bg-chip object-cover [mask-image:linear-gradient(#000_55%,transparent)]"/>}{children(shown)}</>;
+}
+
+export const FEED_ACTION = "flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-rule bg-surface px-2.5 text-[14px] font-semibold disabled:opacity-60";
+
+/** The views of a feed's page. */
+export const FeedTabs = <T extends string>({ tabs, tab, onTab }: { tabs: readonly [T, string][]; tab: T; onTab: (tab: T) => void }) => (
+  <div role="group" aria-label={t`Show`} className="mt-1 flex rounded-full bg-chip p-[3px]">
+    {tabs.map(([value, label]) => <button key={value} type="button" aria-pressed={tab === value} onClick={() => onTab(value)} className={`min-h-11 min-w-0 flex-1 truncate rounded-full px-1 text-[14px] font-semibold ${tab === value ? "bg-ink text-bg" : "text-ink"}`}>{label}</button>)}
+  </div>
+);
+
+/** What goes into a feed, or stays out of it. */
+export function RulesSide({ rules, side, people }: { rules: FeedRules; side: FeedSide; people: People }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-[19px] font-bold tracking-[-0.3px]">{side === "include" ? t`In this feed` : t`Keep out`} <span className="font-normal text-ink2">{rules[side].length}</span></h2>
+      {rules[side].length ? <div role="list" className="flex flex-wrap gap-2">{rules[side].map((entry) => <EntryChip key={`${entry.type}:${entry.value}`} entry={entry} side={side} people={people}/>)}</div>
+        : <p className="text-[14px] text-ink2"><Trans>Nothing.</Trans></p>}
+      {side === "include" && rules.together && canBeTogether(rules) && <p className="text-[14px] leading-[1.45] text-ink2">{hasCommunity(rules) ? <Trans>Only posts about these names from these people and communities.</Trans> : <Trans>Only posts about these names by these people.</Trans>}</p>}
+    </section>
+  );
+}
+
+export const RulesOrder = ({ order }: { order: FeedOrder }) => (
+  <section className="flex flex-col gap-1.5">
+    <h2 className="text-[19px] font-bold tracking-[-0.3px]"><Trans>Order</Trans></h2>
+    <p className="text-[14px] leading-[1.45] text-ink2">{order === "popular" ? <Trans>Popular first</Trans> : order === "mixed" ? <Trans>New and popular together</Trans> : <Trans>Newest first</Trans>}</p>
+  </section>
+);

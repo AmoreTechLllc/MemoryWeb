@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { FEED_ORDERS, type FeedEntry, type FeedRules, type SourceEntry } from "../feedRules";
+import { isFeedUri } from "../feedUri";
 import { isHttpUrl } from "../sanitizeHtml";
 import { shownName } from "../shownName";
 import { API_BASE_URL, apiRequest, MemoryApiRequestError } from "./client";
@@ -13,7 +14,7 @@ import type { Post } from "./types";
  * The feeds the signed-in account made, kept privately on its Pod. One copy for the whole app, so Home, the Feeds page
  * and a feed's own page always agree. Memory finds their posts, on both networks.
  */
-export type OwnFeed = FeedRules & { id: string; name: string; description: string | null; onHome: boolean; avatarUrl: string | null; bannerUrl: string | null };
+export type OwnFeed = FeedRules & { id: string; name: string; description: string | null; onHome: boolean; avatarUrl: string | null; bannerUrl: string | null; /** Its at:// address once everyone can see it; null while only its maker can. */ publishedAs: string | null };
 export type FeedPerson = { name: string; handle: string | null; avatarUrl: string | null };
 export type OwnFeedInput = FeedRules & { name: string; description: string; onHome: boolean; /** Their addresses on the Pod, from `sendFeedPicture`; null takes one away. */ avatar?: string | null; banner?: string | null };
 
@@ -78,7 +79,7 @@ const pictureUrl = (value: unknown) => (typeof value === "string" && value.start
 function toOwnFeed(value: unknown): OwnFeed | null {
   const raw = record(value);
   const [id, name] = [text(raw.id), text(raw.name)];
-  return id && name ? { id, name, description: text(raw.description), onHome: raw.onHome === true, avatarUrl: pictureUrl(raw.avatar), bannerUrl: pictureUrl(raw.banner), include: entriesOf(raw.include), exclude: entriesOf(raw.exclude), together: raw.together === true, order: FEED_ORDERS.find((order) => order === raw.order) ?? "newest" } : null;
+  return id && name ? { id, name, description: text(raw.description), onHome: raw.onHome === true, avatarUrl: pictureUrl(raw.avatar), bannerUrl: pictureUrl(raw.banner), publishedAs: typeof raw.publishedAs === "string" && isFeedUri(raw.publishedAs) ? raw.publishedAs : null, include: entriesOf(raw.include), exclude: entriesOf(raw.exclude), together: raw.together === true, order: FEED_ORDERS.find((order) => order === raw.order) ?? "newest" } : null;
 }
 
 const bareHandle = (handle: string | null) => handle?.replace(/^@/, "") ?? null;
@@ -131,8 +132,8 @@ async function save<T>(request: () => Promise<T>, take: (answer: T) => void): Pr
   return answer;
 }
 
-const feedFrom = async (path: string, method: "POST" | "PATCH", body: object) => {
-  const data = record(record(await apiRequest(path, { method, body: JSON.stringify(body) })).data);
+const feedFrom = async (path: string, method: "POST" | "PATCH" | "DELETE", body?: object) => {
+  const data = record(record(await apiRequest(path, { method, ...(body ? { body: JSON.stringify(body) } : {}) })).data);
   const feed = toOwnFeed(data.feed);
   if (!feed) throw new Error("Not a feed");
   return { feed, people: peopleOf(data.accounts) };
@@ -159,6 +160,10 @@ export const createOwnFeed = async (input: OwnFeedInput): Promise<OwnFeed> => (a
 
 export const updateOwnFeed = async (id: string, change: Partial<OwnFeedInput>): Promise<OwnFeed> =>
   (await save(() => feedFrom(`feeds/mine/${encodeURIComponent(id)}`, "PATCH", change), takeFeed)).feed;
+
+/** Lets everyone find and follow a feed the account made, or takes it back to only its maker. */
+export const publishOwnFeed = async (id: string, everyone: boolean): Promise<OwnFeed> =>
+  (await save(() => feedFrom(`feeds/mine/${encodeURIComponent(id)}/publish`, everyone ? "POST" : "DELETE"), takeFeed)).feed;
 
 export async function deleteOwnFeed(id: string): Promise<void> {
   const forget = () => set({ feeds: state.feeds?.filter((feed) => feed.id !== id) ?? null });
@@ -191,6 +196,10 @@ export function useOwnFeeds() {
 /** Where a feed the account made opens, and where it is changed. */
 export const ownFeedPath = (id: string) => `/feeds/mine/?${new URLSearchParams({ id })}`;
 export const editFeedPath = (id: string) => `/feeds/edit/?${new URLSearchParams({ id })}`;
+/** Where its name, pictures and who can see it are, with "Everyone" chosen: nothing is public before that is saved. */
+export const publishFeedPath = (id: string) => `/feeds/edit/?${new URLSearchParams({ id, publish: "1" })}`;
+/** A new feed that starts with what is in one that someone published. */
+export const buildOnPath = (uri: string) => `/feeds/new/?${new URLSearchParams({ from: uri })}`;
 export const newFeedPath = (about?: string) => `/feeds/new/${about ? `?${new URLSearchParams({ about })}` : ""}`;
 
 export type OwnFeedPosts = FeedPosts & { /** Posts that fit but are kept out, on the way to these. */ leftOut: number; /** Lists and packs whose people are missing, as they can't be read now. */ unread: string[] };
@@ -234,6 +243,24 @@ export async function fetchLeftOut({ include, exclude, together }: FeedRules, cu
   });
   return { posts, nextCursor: answer.hasMore === true ? text(answer.nextCursor) : null };
 }
+
+/** What its maker's app says of a published feed beyond its record. No `rules`: it was made elsewhere. What stays out of it isn't told. */
+export type PublishedFeed = { rules: FeedRules | null; people: ReadonlyMap<string, FeedPerson>; bannerUrl: string | null };
+
+async function fetchPublishedFeed(uri: string): Promise<PublishedFeed> {
+  try {
+    const data = record(record(await apiRequest(`feeds/published?${new URLSearchParams({ uri })}`)).data);
+    return {
+      rules: { include: entriesOf(data.include), exclude: [], together: data.together === true, order: FEED_ORDERS.find((order) => order === data.order) ?? "newest" },
+      people: new Map(peopleOf(data.accounts)),
+      bannerUrl: isHttpUrl(data.banner) ? data.banner : null,
+    };
+  } catch (error) {
+    if (error instanceof MemoryApiRequestError && error.status === 404) return { rules: null, people: new Map(), bannerUrl: null };
+    throw error;
+  }
+}
+export const publishedFeed = (uri: string) => ({ key: `published-feed:${uri}`, load: () => fetchPublishedFeed(uri) });
 
 /** A list, starter pack or community that can go into a feed. `by`: whose it is, null for the account's own. */
 export type FoundSource = { type: SourceEntry["type"]; value: string; name: string; by: string | null; avatar: string | null; members: number | null };

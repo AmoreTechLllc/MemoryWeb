@@ -6,18 +6,18 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
 import { personPath } from "../../lib/api/accounts";
-import { deleteOwnFeed, editFeedPath, fetchOwnFeedPosts, ownFeedPosts, updateOwnFeed, useOwnFeeds, type OwnFeed } from "../../lib/api/ownFeeds";
+import { deleteOwnFeed, editFeedPath, fetchOwnFeedPosts, ownFeedPosts, publishFeedPath, updateOwnFeed, useOwnFeeds, type OwnFeed } from "../../lib/api/ownFeeds";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useSignedInUserId } from "../../lib/api/session";
 import { entryLabel, peopleIn, type People } from "../../lib/feedPeople";
-import { canBeTogether, hasCommunity } from "../../lib/feedRules";
 import { go, goBackToOpener } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
+import { shareLink, webAddress } from "../../lib/share";
 import { toast } from "../../lib/toast";
 import { useKept } from "../../lib/useKept";
 import { Header, SourcePosts, type FeedPostsHandle } from "./FeedPage";
 import { Note } from "./FeedParts";
-import { AskFirst, CantBeRead, EntryChip, OnlyYou, OwnFeedPicture } from "./OwnFeedParts";
+import { AskFirst, CantBeRead, FEED_ACTION as ACTION, FeedBanner, FeedTabs, OwnFeedPicture, RulesOrder, RulesSide, WhoSees } from "./OwnFeedParts";
 import WholeHandle from "./WholeHandle";
 
 /** The posts of a feed the account made, on its page and on Home. */
@@ -35,7 +35,7 @@ export function OwnFeedPosts({ feed, ref }: { feed: OwnFeed; ref?: Ref<FeedPosts
   );
 }
 
-/** One feed the account made: only that account sees it. */
+/** One feed the account made, as only that account sees it. */
 export default function OwnFeedPage({ f7route }: { f7route?: Router.Route }) {
   const id = f7route?.query?.id ?? "";
   const accountId = useSignedInUserId();
@@ -54,13 +54,10 @@ export default function OwnFeedPage({ f7route }: { f7route?: Router.Route }) {
 }
 
 type Tab = "posts" | "people" | "rules";
-const ACTION = "flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-rule bg-surface px-2.5 text-[14px] font-semibold disabled:opacity-60";
 
 function OpenOwnFeed({ feed, people }: { feed: OwnFeed; people: People }) {
   const [tab, setTab] = useState<Tab>("posts");
   const [saving, setSaving] = useState(false);
-  const [broken, setBroken] = useState<string | null>(null);
-  const banner = feed.bannerUrl === broken ? null : feed.bannerUrl;
   const [problem, setProblem] = useState("");
   const { session, profile } = useCurrentProfile();
   const tabs: [Tab, string][] = [["posts", t`Posts`], ["people", t`People`], ["rules", t`What’s in it`]];
@@ -76,14 +73,13 @@ function OpenOwnFeed({ feed, people }: { feed: OwnFeed; people: People }) {
     }
   };
   return (
-    <>
-      {banner && <img src={banner} alt="" onError={() => setBroken(banner)} className="block h-[152px] w-full bg-chip object-cover [mask-image:linear-gradient(#000_55%,transparent)]"/>}
+    <FeedBanner src={feed.bannerUrl}>{(banner) => <>
       <section className={`relative flex flex-col gap-[11px] px-[18px] pb-4 ${banner ? "-mt-9" : "pt-5"}`}>
         <div className={banner ? "flex flex-col items-start gap-3" : "flex items-center gap-3.5"}>
           <OwnFeedPicture feed={feed} people={people} live className={`h-17 w-17 shrink-0 rounded-2xl ${banner ? "shadow-[0_0_0_3px_var(--bg)]" : ""}`}/>
           <div className="min-w-0 flex-1">
             <h1 className="break-words font-serif text-[25px] font-semibold leading-[1.12] tracking-[-0.3px]">{feed.name}</h1>
-            <p className="mt-1.5"><OnlyYou/></p>
+            <p className="mt-1.5"><WhoSees everyone={feed.publishedAs !== null}/></p>
           </div>
         </div>
         {feed.description && <p className="whitespace-pre-line break-words text-[15px] leading-[1.45]">{feed.description}</p>}
@@ -94,14 +90,14 @@ function OpenOwnFeed({ feed, people }: { feed: OwnFeed; people: People }) {
         <div className="flex gap-[7px]">
           <button type="button" aria-pressed={feed.onHome} disabled={saving} onClick={() => void putOnHome(!feed.onHome)} className={ACTION}><Icon name={feed.onHome ? "check" : "plus"} size={15}/>{feed.onHome ? t`On Home` : t`Add to Home`}</button>
           <button type="button" onClick={() => go(editFeedPath(feed.id))} className={ACTION}><Icon name="pencil-simple-line" size={15}/><Trans>Edit</Trans></button>
+          {feed.publishedAs ? <button type="button" onClick={() => void shareLink(webAddress(feed.publishedAs!), feed.name)} className={ACTION}><Icon name="share-network" size={15}/><Trans>Share</Trans></button>
+            : <button type="button" onClick={() => go(publishFeedPath(feed.id))} className={ACTION}><Icon name="globe-simple" size={15}/><Trans>Publish</Trans></button>}
         </div>
         {problem && <p role="alert" className="text-[13px] text-danger">{problem}</p>}
-        <div role="group" aria-label={t`Show`} className="mt-1 flex rounded-full bg-chip p-[3px]">
-          {tabs.map(([value, label]) => <button key={value} type="button" aria-pressed={tab === value} onClick={() => setTab(value)} className={`min-h-11 min-w-0 flex-1 truncate rounded-full px-1 text-[14px] font-semibold ${tab === value ? "bg-ink text-bg" : "text-ink"}`}>{label}</button>)}
-        </div>
+        <FeedTabs tabs={tabs} tab={tab} onTab={setTab}/>
       </section>
       {tab === "posts" ? <OwnFeedPosts feed={feed}/> : tab === "people" ? <PeopleIn feed={feed} people={people}/> : <Rules feed={feed} people={people}/>}
-    </>
+    </>}</FeedBanner>
   );
 }
 
@@ -141,20 +137,12 @@ function Rules({ feed, people }: { feed: OwnFeed; people: People }) {
   };
   return (
     <div className="flex flex-col gap-6 px-[18px] pb-6">
-      {(["include", "exclude"] as const).map((side) => (
-        <section key={side} className="flex flex-col gap-3">
-          <h2 className="text-[19px] font-bold tracking-[-0.3px]">{side === "include" ? t`In this feed` : t`Keep out`} <span className="font-normal text-ink2">{feed[side].length}</span></h2>
-          {feed[side].length ? <div role="list" className="flex flex-wrap gap-2">{feed[side].map((entry) => <EntryChip key={`${entry.type}:${entry.value}`} entry={entry} side={side} people={people}/>)}</div>
-            : <p className="text-[14px] text-ink2"><Trans>Nothing.</Trans></p>}
-          {side === "include" && feed.together && canBeTogether(feed) && <p className="text-[14px] leading-[1.45] text-ink2">{hasCommunity(feed) ? <Trans>Only posts about these names from these people and communities.</Trans> : <Trans>Only posts about these names by these people.</Trans>}</p>}
-        </section>
-      ))}
-      <section className="flex flex-col gap-1.5">
-        <h2 className="text-[19px] font-bold tracking-[-0.3px]"><Trans>Order</Trans></h2>
-        <p className="text-[14px] leading-[1.45] text-ink2">{feed.order === "popular" ? <Trans>Popular first</Trans> : feed.order === "mixed" ? <Trans>New and popular together</Trans> : <Trans>Newest first</Trans>}</p>
-      </section>
+      <RulesSide rules={feed} side="include" people={people}/>
+      <RulesSide rules={feed} side="exclude" people={people}/>
+      {feed.publishedAs && <p className="-mt-3 text-[14px] leading-[1.45] text-ink2"><Trans>Only you see what is kept out.</Trans></p>}
+      <RulesOrder order={feed.order}/>
       <button type="button" onClick={() => setAsking(true)} className="flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold text-danger"><Icon name="trash" size={17}/><Trans>Delete this feed</Trans></button>
-      {asking && <AskFirst title={t`Delete ${feed.name}?`} detail={t`It goes from your Pod and from Home. The posts in it stay where they are.`} stay={t`Keep it`} leave={busy ? t`Deleting…` : t`Delete feed`} busy={busy} onStay={() => { if (!busy) setAsking(false); }} onLeave={() => void remove()}/>}
+      {asking && <AskFirst title={t`Delete ${feed.name}?`} detail={feed.publishedAs ? t`It goes from your Pod, and everyone who follows it loses it. The posts in it stay where they are.` : t`It goes from your Pod and from Home. The posts in it stay where they are.`} stay={t`Keep it`} leave={busy ? t`Deleting…` : t`Delete feed`} busy={busy} onStay={() => { if (!busy) setAsking(false); }} onLeave={() => void remove()}/>}
     </div>
   );
 }

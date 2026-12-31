@@ -8,7 +8,7 @@ import type { FeedEntry, FeedRules } from "../../lib/feedRules";
 import type { Post } from "../../lib/api/types";
 
 type Sent = { path: string; method: string; body: Record<string, unknown> };
-const api = vi.hoisted(() => ({ sent: [] as Sent[], feeds: [] as Record<string, unknown>[], refuse: "" }));
+const api = vi.hoisted(() => ({ sent: [] as Sent[], feeds: [] as Record<string, unknown>[], refuse: "", refusePublish: "" }));
 const PEOPLE = [{ id: "did:plc:theo", protocol: "at", handle: "theo.example", name: "Theo Marsh", avatarUrl: null }, { id: "did:plc:theo2", protocol: "at", handle: "theo.example.com", name: "Not Theo", avatarUrl: null }];
 const LIST = "at://did:plc:me/app.bsky.graph.list/1";
 const POSTS = [["1", "did:plc:ines", "NieR music"], ["2", "did:plc:lena", "GIVEAWAY of a NieR figure"], ["3", "did:plc:theo", "A boss theme by ear"]] as const;
@@ -35,10 +35,22 @@ vi.mock("../../lib/api/client", async (original) => {
         const items = found.filter((post) => !exclude.some((entry) => fits(entry, post)));
         return { items: items.map((post) => ({ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), because: include.find((entry) => fits(entry, post)) })), leftOut: found.length - items.length, hasMore: body.order === "popular", nextCursor: body.order === "popular" ? "old" : null, arriving: false, unread: include.some(({ value }) => value === "gone") ? [LIST] : [] };
       }
+      if (path.startsWith("feeds/published")) {
+        if (path.includes("elsewhere")) throw new real.MemoryApiRequestError("No such feed", 404, "FEED_NOT_FOUND");
+        return { data: { banner: "https://pod.example/ann/sky.png", include: [{ type: "word", value: "NieR" }, { type: "account", value: "did:plc:theo", handle: "theo.example" }], together: false, order: "popular", accounts: { "did:plc:theo": { name: "Theo Marsh", handle: "theo.example", avatar: null } } } };
+      }
+      if (path.startsWith("feeds/info")) return { data: [{ uri: new URLSearchParams(path.split("?")[1]).get("uri"), name: "Games", creator: { did: "did:plc:ann", handle: "ann.example", name: "Ann" } }] };
+      if (path.startsWith("feeds/posts")) return { status: "ok", items: [], hasMore: false };
       if (!path.startsWith("feeds/mine")) return { data: [] };
       if (method === "GET") return { data: { max: 20, feeds: api.feeds, accounts: {} } };
       if (api.refuse) throw new real.MemoryApiRequestError(api.refuse, 422, "TOO_MANY_FEEDS");
       const id = path.split("/")[2];
+      if (path.endsWith("/publish")) {
+        if (api.refusePublish) throw new real.MemoryApiRequestError(api.refusePublish, 409, "NO_ATPROTO_IDENTITY");
+        const feed = { ...api.feeds.find((one) => one.id === id), publishedAs: method === "POST" ? `at://did:plc:me/app.bsky.feed.generator/${id}` : null };
+        api.feeds = api.feeds.map((one) => (one.id === id ? feed : one));
+        return { data: { feed, accounts: {} } };
+      }
       if (method === "DELETE") { api.feeds = api.feeds.filter((feed) => feed.id !== id); return { data: { deleted: true } }; }
       const feed = { ...api.feeds.find((one) => one.id === id), ...body, id: id ?? "made" };
       api.feeds = [...api.feeds.filter((one) => one.id !== feed.id), feed];
@@ -57,6 +69,7 @@ vi.mock("../../lib/nav", async (original) => ({ ...(await original<object>()), .
 const { clearApiSession, saveApiSession } = await import("../../lib/api/session");
 const { default: MakeFeedPage } = await import("./MakeFeedPage");
 const { default: OwnFeedPage } = await import("./OwnFeedPage");
+const { default: FeedPage } = await import("./FeedPage");
 
 let root: Root;
 let place: HTMLElement;
@@ -88,7 +101,7 @@ beforeEach(() => {
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   Element.prototype.scrollTo = () => undefined;
-  Object.assign(api, { sent: [], feeds: [], refuse: "" });
+  Object.assign(api, { sent: [], feeds: [], refuse: "", refusePublish: "" });
   for (const move of Object.values(nav)) move.mockClear();
   clearApiSession();
   saveApiSession({ token: "t", expiresAt: new Date(Date.now() + 3_600_000).toISOString(), user: { id: 1, webId: "https://pod.example/me", name: "me", email: "" } } as unknown as Parameters<typeof saveApiSession>[0]);
@@ -314,4 +327,73 @@ it("says which list of a saved feed can't be read", async () => {
   await show(<OwnFeedPage {...at("/feeds/mine/", { id: "a" })}/>);
   await wait(500);
   expect(place.querySelector("[role=status]")!.textContent).toBe("Composers can’t be read right now, so its posts are missing here.");
+});
+
+const choose = async (title: string) => { await act(async () => [...place.querySelectorAll("label")].find((one) => one.textContent!.startsWith(title))!.querySelector("input")!.click()); };
+const publishing = () => api.sent.filter(({ path }) => path.startsWith("feeds/mine/")).filter(({ path }) => !path.endsWith("posts")).map(({ method, path }) => `${method} ${path}`);
+
+it("publishes a new feed, says before what others will see, and tries again when that is refused", async () => {
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await type("input:not([type=file])", "NieR");
+  await press("New feed about NieR");
+  await press("Keep out 0");
+  await type("input:not([type=file])", "giveaway");
+  await press("Keep out");
+  await press("Next");
+  expect(place.querySelector("textarea")!.value).toBe("Posts about NieR. Keeps out giveaway.");
+  expect(place.textContent).not.toContain("Anyone will see");
+  await choose("Everyone");
+  expect(place.textContent).toContain("Anyone will see its name, description, pictures and what’s in it");
+  // What stays out isn't for others, unless the maker writes it there.
+  expect(place.querySelector("textarea")!.value).toBe("Posts about NieR.");
+  expect(place.textContent).not.toContain("names something you keep out");
+  await type("textarea", "NieR, no Giveaway posts");
+  expect(place.textContent).toContain("names something you keep out: giveaway.");
+  api.refusePublish = "Your account needs an ATProto identity";
+  await press("Publish feed");
+  // It was made, so the next try changes it.
+  expect(nav.goInstead).toHaveBeenCalledWith("/feeds/edit/?id=made&publish=1");
+  await act(async () => root.unmount());
+  await show(<MakeFeedPage {...at("/feeds/edit/", { id: "made", publish: "1" })}/>);
+  expect(place.querySelector("[role=alert]")!.textContent).toBe("Saved, but only you can see it. Your account needs an ATProto identity");
+  api.refusePublish = "";
+  await press("Publish feed");
+  expect(publishing()).toEqual(["POST feeds/mine/made/publish", "PATCH feeds/mine/made", "POST feeds/mine/made/publish"]);
+  expect(nav.goBackToOpener).toHaveBeenCalled();
+});
+
+it("takes a published feed back before anything else in it is changed", async () => {
+  api.feeds = [{ id: "a", name: "Games", description: "Posts about NieR.", onHome: true, publishedAs: "at://did:plc:me/app.bsky.feed.generator/a", include: [{ type: "word", value: "NieR" }], exclude: [{ type: "word", value: "giveaway" }] }];
+  await show(<OwnFeedPage {...at("/feeds/mine/", { id: "a" })}/>);
+  expect(place.textContent).toContain("Everyone can see it");
+  expect(button("Share")).toBeTruthy();
+  await act(async () => root.unmount());
+  await show(<MakeFeedPage {...at("/feeds/edit/", { id: "a" })}/>);
+  await press("Next");
+  await choose("Only me");
+  expect(place.textContent).toContain("Everyone who follows it loses it.");
+  await press("Save");
+  expect(publishing()).toEqual(["DELETE feeds/mine/a/publish", "PATCH feeds/mine/a"]);
+});
+
+it("shows others what is in a published feed, and lets them build on it", async () => {
+  const uri = "at://did:plc:ann/app.bsky.feed.generator/1";
+  await show(<FeedPage {...at("/feed/", { uri })}/>);
+  await wait(100);
+  expect(place.querySelector("img[src*=sky]")).toBeTruthy();
+  expect(button("Follow feed")).toBeTruthy();
+  await press("What’s in it");
+  expect(chips()).toEqual(["NieR", expect.stringContaining("Theo Marsh")]);
+  await press("Build on it");
+  expect(nav.go).toHaveBeenCalledWith(`/feeds/new/?${new URLSearchParams({ from: uri })}`);
+  await act(async () => root.unmount());
+  await show(<MakeFeedPage {...at("/feeds/new/", { from: uri })}/>);
+  expect(chips()).toHaveLength(2);
+  expect(place.textContent).toContain("Only you can see it");
+  await act(async () => root.unmount());
+  // One made elsewhere has neither.
+  await show(<FeedPage {...at("/feed/", { uri: "at://did:plc:ann/app.bsky.feed.generator/elsewhere" })}/>);
+  await wait(100);
+  expect(button("What’s in it")).toBeUndefined();
+  expect(place.querySelector("img[src*=sky]")).toBeNull();
 });
