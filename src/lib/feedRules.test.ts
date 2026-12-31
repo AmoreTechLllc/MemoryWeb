@@ -1,9 +1,10 @@
 import { expect, it } from "vitest";
-import { addEntries, ENTRIES_MAX, entryKey, suggestedDescription, suggestedName, textLength, typedParts, withoutEntry, type FeedEntry, type FeedRules } from "./feedRules";
+import { addEntries, ENTRIES_MAX, entryKey, suggestedDescription, suggestedName, textLength, typedParts, withoutEntry, type FeedEntry, type FeedRules, SOURCES_MAX } from "./feedRules";
 
 const word = (value: string): FeedEntry => ({ type: "word", value });
 const theo: FeedEntry = { type: "account", value: "did:plc:theo", handle: "theo.example" };
-const none: FeedRules = { include: [], exclude: [] };
+const none: FeedRules = { include: [], exclude: [], together: false };
+const list = (key: string): FeedEntry => ({ type: "list", value: `at://did:plc:maker/app.bsky.graph.list/${key}`, name: `List ${key}` });
 const label = (entry: FeedEntry) => (entry.type === "word" ? entry.value : "Theo");
 
 it("cuts what was typed or pasted into words, without their #, and accounts", () => {
@@ -18,7 +19,7 @@ it("has one entry for a word and its hashtag, on one side only", () => {
   const again = addEntries(first.rules, "include", [word("finalfantasy"), word("nier"), word("Persona")]);
   expect([again.added, again.had]).toEqual([[word("Persona")], [word("Final Fantasy"), word("NieR")]]);
   const out = addEntries(again.rules, "exclude", [word("nier"), theo]);
-  expect(out.rules).toEqual({ include: [word("Persona"), word("Final Fantasy")], exclude: [theo, word("nier")] });
+  expect(out.rules).toEqual({ include: [word("Persona"), word("Final Fantasy")], exclude: [theo, word("nier")], together: false });
   expect(withoutEntry(out.rules, "exclude", theo).exclude).toEqual([word("nier")]);
   // As the Pod has it: two hashtags of their own.
   expect(entryKey(word("foo_bar"))).not.toBe(entryKey(word("foobar")));
@@ -36,7 +37,20 @@ it("suggests a name that fits and a description of what is in it", () => {
   expect(suggestedName(["Persona", "Final Fantasy", "NieR"])).toBe("NieR and Final Fantasy");
   expect(suggestedName(["Something else entirely", "Final Fantasy"])).toBe("Final Fantasy");
   expect(textLength(suggestedName(["A very long name that cannot fit at all"]))).toBeLessThanOrEqual(24);
-  expect(suggestedDescription({ include: [theo, word("Final Fantasy"), word("NieR")], exclude: [word("for sale"), word("giveaway")] }, label))
+  expect(suggestedDescription({ include: [theo, word("Final Fantasy"), word("NieR")], exclude: [word("for sale"), word("giveaway")], together: false }, label))
     .toBe("Posts about NieR and Final Fantasy. Also posts by Theo. Keeps out giveaway and for sale.");
-  expect(suggestedDescription({ include: [theo], exclude: [] }, label)).toBe("Posts by Theo.");
+  expect(suggestedDescription({ include: [theo], exclude: [], together: false }, label)).toBe("Posts by Theo.");
+});
+
+it("takes in lists and packs up to their own limit, and never keeps them out", () => {
+  const many = Array.from({ length: SOURCES_MAX + 1 }, (_, index) => list(String(index)));
+  const { rules, noRoom } = addEntries({ ...none, include: [word("NieR")] }, "include", many);
+  expect([rules.include.length, noRoom]).toEqual([SOURCES_MAX + 1, [many.at(-1)!]]);
+  expect(addEntries(none, "exclude", [list("a")]).noRoom).toEqual([list("a")]);
+  const named = (entry: FeedEntry) => (entry.type === "list" ? entry.name! : label(entry));
+  const both: FeedRules = { include: [list("a"), word("NieR")], exclude: [], together: true };
+  expect(suggestedDescription(both, named)).toBe("Posts about NieR by List a.");
+  expect(suggestedDescription({ ...both, together: false }, named)).toBe("Posts about NieR. Also posts by List a.");
+  // Without names there is nothing to have at once.
+  expect(suggestedDescription({ ...both, include: [list("a")] }, named)).toBe("Posts by List a.");
 });

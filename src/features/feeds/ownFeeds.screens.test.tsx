@@ -10,10 +10,11 @@ import type { Post } from "../../lib/api/types";
 type Sent = { path: string; method: string; body: Record<string, unknown> };
 const api = vi.hoisted(() => ({ sent: [] as Sent[], feeds: [] as Record<string, unknown>[], refuse: "" }));
 const PEOPLE = [{ id: "did:plc:theo", protocol: "at", handle: "theo.example", name: "Theo Marsh", avatarUrl: null }, { id: "did:plc:theo2", protocol: "at", handle: "theo.example.com", name: "Not Theo", avatarUrl: null }];
+const LIST = "at://did:plc:me/app.bsky.graph.list/1";
 const POSTS = [["1", "did:plc:ines", "NieR music"], ["2", "did:plc:lena", "GIVEAWAY of a NieR figure"], ["3", "did:plc:theo", "A boss theme by ear"]] as const;
 vi.mock("../../lib/api/client", async (original) => {
   const real = await original<typeof import("../../lib/api/client")>();
-  const fits = (entry: FeedEntry, [, author, text]: (typeof POSTS)[number]) => (entry.type === "account" ? entry.value === author : text.toLowerCase().includes(entry.value.toLowerCase()));
+  const fits = (entry: FeedEntry, [, author, text]: (typeof POSTS)[number]) => (entry.type === "list" ? author === "did:plc:theo" : entry.type === "account" ? entry.value === author : text.toLowerCase().includes(entry.value.toLowerCase()));
   return {
     ...real,
     apiRequest: async (path: string, init?: RequestInit) => {
@@ -21,6 +22,7 @@ vi.mock("../../lib/api/client", async (original) => {
       const body = init?.body ? JSON.parse(String(init.body)) : {};
       api.sent.push({ path, method, body });
       if (path.startsWith("explore/people")) return { data: PEOPLE };
+      if (path.startsWith("feeds/sources")) return { data: path.includes("q=nothing") ? [] : [{ type: "list", value: LIST, name: "Composers", by: null, avatar: null, members: 24 }] };
       if (path === "hashtags/follows") return { data: { hashtags: ["jrpg", "vinyl", "cats"] } };
       if (path === "feeds/mine/posts") {
         const { include, exclude } = body as FeedRules;
@@ -28,7 +30,7 @@ vi.mock("../../lib/api/client", async (original) => {
         if (include.some((entry) => entry.value === "theme") && !body.cursor) return { items: [], leftOut: 1, hasMore: true, nextCursor: "2", arriving: false };
         const found = POSTS.filter((post) => include.some((entry) => fits(entry, post)));
         const items = found.filter((post) => !exclude.some((entry) => fits(entry, post)));
-        return { items: items.map((post) => ({ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), because: include.find((entry) => fits(entry, post)) })), leftOut: found.length - items.length, hasMore: false, nextCursor: null, arriving: false };
+        return { items: items.map((post) => ({ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), because: include.find((entry) => fits(entry, post)) })), leftOut: found.length - items.length, hasMore: false, nextCursor: null, arriving: false, unread: include.some(({ value }) => value === "gone") ? [LIST] : [] };
       }
       if (!path.startsWith("feeds/mine")) return { data: [] };
       if (method === "GET") return { data: { max: 20, feeds: api.feeds, accounts: {} } };
@@ -187,4 +189,32 @@ it("shows a feed with its posts, its people and its rules, and deletes it after 
   await press("Delete feed");
   expect(api.feeds).toHaveLength(0);
   expect(nav.goBackToOpener).toHaveBeenCalledWith("/feeds/");
+});
+
+it("takes in everyone on a list, asks for both at once, and puts back what was removed", async () => {
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await type("input", "NieR");
+  await press("New feed about NieR");
+  expect(button("Both at once")).toBeUndefined();
+  await press("Lists");
+  expect(place.textContent).toContain("24 people");
+  await press("Add Composers");
+  expect(place.textContent).toContain("1 in this feed");
+  await type("input", "nothing");
+  expect(place.textContent).toContain("None of your lists has that name");
+  await press("Done");
+  expect(chips()).toEqual(["Composers", "NieR"]);
+  expect(cards()).toContain("A boss theme by ear (Composers)");
+  await press("Both at once");
+  expect(api.sent.at(-1)!.body).toMatchObject({ together: true });
+  await press("Remove NieR");
+  expect(chips()).toEqual(["Composers"]);
+  await press("Undo");
+  expect(chips()).toEqual(["Composers", "NieR"]);
+  await type("input", "gone");
+  await press("Add");
+  expect(place.textContent).toContain("Composers can’t be read right now");
+  await press("Next");
+  await press("Make feed");
+  expect(api.feeds[0]).toMatchObject({ together: true, include: [{ value: "gone" }, { type: "list", value: LIST, name: "Composers" }, { value: "NieR" }] });
 });

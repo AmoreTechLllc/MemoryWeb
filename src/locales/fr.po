@@ -205,6 +205,11 @@ msgstr "{0} et {1}, que vous suivez, ont partagé ceci"
 msgid "{0} appearance"
 msgstr "Apparence : {0}"
 
+#. placeholder {0}: nameOf(address)
+#: src/features/feeds/FeedNow.tsx
+msgid "{0} can’t be read right now, so its people are missing here."
+msgstr "{0} est illisible pour le moment, ses membres manquent donc ici."
+
 #. placeholder {0}: names.join(", ")
 #: src/features/messages/MessagesPage.tsx
 msgid "{0} can't receive encrypted messages yet: their server doesn't publish encryption keys."
@@ -239,6 +244,11 @@ msgstr "{0} h"
 #: src/lib/api/highlights.ts
 msgid "{0} hr {1} min"
 msgstr "{0} h {1} min"
+
+#. placeholder {0}: number(picked)
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "{0} in this feed"
+msgstr "{0} dans ce fil"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/OwnFeedPage.tsx
@@ -467,6 +477,10 @@ msgstr "{first}, {second} et {third}"
 msgid "{first}’s posts couldn’t be loaded. Try again in a moment."
 msgstr "Impossible de charger les publications de {first}. Réessayez dans un instant."
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "{label} is back."
+msgstr "{label} est de retour."
+
 #. placeholder {0}: number(makers)
 #. placeholder {1}: number(makers)
 #: src/features/search/TrendPage.tsx
@@ -653,6 +667,10 @@ msgstr "{saidNo, plural, one {# personne a quitté ce kit ou a refusé d’y êt
 msgid "{site} is already on the list."
 msgstr "{site} est déjà dans la liste."
 
+#: src/features/feeds/FeedSources.tsx
+msgid "{SOURCES_MAX, plural, one {A feed has room for # list or starter pack.} other {A feed has room for # lists and starter packs.}}"
+msgstr "{SOURCES_MAX, plural, one {Un fil peut contenir # liste ou kit de démarrage.} other {Un fil peut contenir # listes et kits de démarrage.}}"
+
 #: src/components/Entities.tsx
 msgid "{stories, plural, one {# recent story} other {# recent stories}}"
 msgstr "{stories, plural, one {# article récent} other {# articles récents}}"
@@ -664,6 +682,10 @@ msgstr "{who} a rejoint le groupe"
 #: src/lib/api/blueskyChat.ts
 msgid "{who} left"
 msgstr "{who} est parti"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "@account, or paste a link"
+msgstr "@compte, ou collez un lien"
 
 #: src/features/more/MorePages.tsx
 msgid "@blog@example.com or a website"
@@ -804,9 +826,18 @@ msgstr "Un hashtag est un seul mot, avec des lettres et des chiffres."
 msgid "a labeler"
 msgstr "un étiqueteur"
 
+#: src/features/feeds/FeedSources.tsx
+#: src/lib/feedPeople.ts
+msgid "A list"
+msgstr "Une liste"
+
 #: src/features/more/MorePages.tsx
 msgid "A list you created."
 msgstr "Une liste que vous avez créée."
+
+#: src/features/feeds/FeedSources.tsx
+msgid "A name, an @account or a link to a starter pack"
+msgstr "Un nom, un @compte ou un lien vers un kit de démarrage"
 
 #: src/features/packs/PackEditor.tsx
 msgid "A pack holds up to {PACK_MEMBERS_MAX} people, you included."
@@ -860,6 +891,11 @@ msgstr "Une courte liste, tenue à la main, de fils qui conviennent aux gens de 
 #: src/features/more/MorePages.tsx
 msgid "A small pulse line under your name in the timeline"
 msgstr "Une petite ligne sous votre nom dans le fil"
+
+#: src/features/feeds/FeedSources.tsx
+#: src/lib/feedPeople.ts
+msgid "A starter pack"
+msgstr "Un kit de démarrage"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "A story is a photo or a video"
@@ -972,6 +1008,7 @@ msgstr "Publications ActivityPub, les plus récentes d’abord"
 
 #: src/features/feed/StoryRings.tsx
 #: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/FeedSources.tsx
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
@@ -985,6 +1022,10 @@ msgstr "Ajouter"
 #: src/features/profile/PersonPage.tsx
 msgid "Add {first} to a starter pack"
 msgstr "Ajouter {first} à un kit de démarrage"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Add {name}"
+msgstr "Ajouter {name}"
 
 #: src/features/profile/TagFields.tsx
 msgid "Add #{tag}"
@@ -1026,6 +1067,10 @@ msgstr "Ajouter un étiqueteur"
 msgid "Add a language"
 msgstr "Ajouter une langue"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "Add a list."
+msgstr "Ajoutez une liste."
+
 #: src/features/feeds/FeedNow.tsx
 msgid "Add a name or a person, and their posts show here."
 msgstr "Ajoutez un nom ou une personne, et les publications s’affichent ici."
@@ -1041,6 +1086,10 @@ msgstr "Ajoutez une note privée sur ce compte"
 #: src/features/composer/ComposePage.tsx
 msgid "Add a short warning so readers know what to expect"
 msgstr "Ajoutez un court avertissement pour que l’on sache à quoi s’attendre"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Add a starter pack."
+msgstr "Ajoutez un kit de démarrage."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Add a word or phrase"
@@ -1074,6 +1123,10 @@ msgstr "Ajoutez d’abord au moins un nom ou une personne."
 #: src/features/composer/ComposePage.tsx
 msgid "Add captions for {name}"
 msgstr "Ajouter des sous-titres à {name}"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Add everyone from"
+msgstr "Ajouter tous les membres de"
 
 #. placeholder {0}: gif.title || t`no description`
 #: src/features/composer/GifPanel.tsx
@@ -1138,6 +1191,7 @@ msgstr "Ajoutez des mots, séparés par des virgules"
 msgid "Add your own AI below, and it can tell you when a public post may come across as hateful, threatening or rude."
 msgstr "Ajoutez votre propre IA ci-dessous : elle pourra vous dire quand une publication publique risque de paraître haineuse, menaçante ou impolie."
 
+#: src/features/feeds/FeedSources.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
@@ -1323,6 +1377,10 @@ msgstr "Toujours actif"
 #: src/features/more/MorePages.tsx
 msgid "Always show alt text"
 msgstr "Toujours afficher le texte alternatif"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "An @account or a link to a list"
+msgstr "Un @compte ou un lien vers une liste"
 
 #: src/lib/api/blueskyChat.ts
 msgid "An invite link was made"
@@ -1770,6 +1828,10 @@ msgstr "Livres et littérature"
 msgid "Border"
 msgstr "Bordure"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "Both at once"
+msgstr "Les deux à la fois"
+
 #: src/features/stories/NewStoryPage.tsx
 msgid "Bottom"
 msgstr "Bas"
@@ -2125,6 +2187,7 @@ msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
 msgstr "Le choix de qui peut répondre n’est pas encore connecté. Mettez « Tout le monde » pour publier"
 
 #: src/components/ProfileFeatured.tsx
+#: src/features/feeds/FeedSources.tsx
 msgid "Clear"
 msgstr "Effacer"
 
@@ -2743,6 +2806,7 @@ msgstr "Refuser"
 
 #: src/components/ContentLabels.tsx
 #: src/features/composer/CaptionsSheet.tsx
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Done"
@@ -3753,6 +3817,7 @@ msgstr "Dans les mêmes articles"
 
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedParts.tsx
+#: src/features/feeds/FeedSources.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "In this feed"
 msgstr "Dans ce fil"
@@ -3988,6 +4053,10 @@ msgstr "Filtres de mots"
 #: src/features/more/MorePages.tsx
 msgid "Keyword filters, muted and blocked accounts, warnings and media, content filters and labelers"
 msgstr "Filtres de mots, comptes masqués et bloqués, avertissements et médias, filtres de contenu et étiqueteurs"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Kind"
+msgstr "Type"
 
 #. placeholder {0}: label.by
 #. placeholder {0}: text.by
@@ -4262,6 +4331,8 @@ msgid "Listening…"
 msgstr "Écoute en cours…"
 
 #: src/components/Drawer.tsx
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/FeedSources.tsx
 #: src/features/more/MorePages.tsx
 #: src/lib/i18n/named.ts
 msgid "Lists"
@@ -4488,6 +4559,10 @@ msgstr "Recherche de vidéos…"
 #: src/features/search/Results.tsx
 msgid "Looking through the links people share…"
 msgstr "Recherche dans les liens que les gens partagent…"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Looking…"
+msgstr "Recherche…"
 
 #: src/components/PostCard.tsx
 msgid "loops"
@@ -4910,6 +4985,10 @@ msgstr "Nommer le groupe"
 msgid "Named in the same news"
 msgstr "Cités dans la même actualité"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "Names or people"
+msgstr "Noms ou personnes"
+
 #: src/features/search/Results.tsx
 msgid "Narrow the posts"
 msgstr "Filtrer les publications"
@@ -5277,6 +5356,10 @@ msgstr "Pas de spam, d’arnaques ni d’usurpation. Les bots portent une étiqu
 msgid "No speech was found in it."
 msgstr "Aucune parole n’a été trouvée dans ce fichier."
 
+#: src/features/feeds/FeedSources.tsx
+msgid "No starter pack found."
+msgstr "Aucun kit de démarrage trouvé."
+
 #: src/features/packs/PacksPage.tsx
 msgid "No starter packs match that search."
 msgstr "Aucun kit de démarrage ne correspond à cette recherche."
@@ -5347,9 +5430,17 @@ msgstr "Nudité non sexuelle"
 msgid "None"
 msgstr "Aucun"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "None in this feed yet"
+msgstr "Aucun dans ce fil pour l’instant"
+
 #: src/features/search/Results.tsx
 msgid "None of the links people share now are about this."
 msgstr "Aucun des liens partagés en ce moment n’en parle."
+
+#: src/features/feeds/FeedSources.tsx
+msgid "None of your lists has that name. For someone else’s, type their @account or paste the link."
+msgstr "Aucune de vos listes ne porte ce nom. Pour celle de quelqu’un d’autre, saisissez son @compte ou collez le lien."
 
 #: src/features/more/MorePages.tsx
 msgid "Normal"
@@ -5615,6 +5706,11 @@ msgstr "Seules les personnes sur Bluesky peuvent être dans un groupe Bluesky. C
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Only people you follow can message you"
 msgstr "Seules les personnes que vous suivez peuvent vous écrire"
+
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Only posts about these names by these people."
+msgstr "Seulement les publications de ces personnes sur ces noms."
 
 #: src/lib/api/blueskyChat.ts
 msgid "Only the group's owner can do that."
@@ -6466,9 +6562,19 @@ msgid "Posts"
 msgstr "Publications"
 
 #. placeholder {0}: some(words, 5)
+#. placeholder {1}: some(people, 4)
+#: src/lib/feedRules.ts
+msgid "Posts about {0} by {1}."
+msgstr "Publications sur {0} par {1}."
+
+#. placeholder {0}: some(words, 5)
 #: src/lib/feedRules.ts
 msgid "Posts about {0}."
 msgstr "Publications sur {0}."
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Posts about these names by anyone, and everything these people post."
+msgstr "Les publications de tout le monde sur ces noms, et tout ce que ces personnes publient."
 
 #. placeholder {0}: some(people, 4)
 #: src/lib/feedRules.ts
@@ -6779,6 +6885,7 @@ msgstr "Retirer {0}"
 msgid "Remove {label}"
 msgstr "Retirer {label}"
 
+#: src/features/feeds/FeedSources.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Remove {name}"
 msgstr "Retirer {name}"
@@ -7201,6 +7308,10 @@ msgstr "Résultats de recherche"
 #: src/features/more/MorePages.tsx
 msgid "Search your subscriptions"
 msgstr "Rechercher dans vos abonnements"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Search, @account or link"
+msgstr "Nom, @compte ou lien"
 
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/search/Results.tsx
@@ -7781,6 +7892,8 @@ msgid "Starter pack deleted"
 msgstr "Kit de démarrage supprimé"
 
 #: src/components/Drawer.tsx
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/FeedSources.tsx
 #: src/features/packs/PacksPage.tsx
 #: src/features/search/SearchPage.tsx
 msgid "Starter packs"
@@ -8201,6 +8314,10 @@ msgstr "Le fil sait que vous en voulez moins de ce genre"
 msgid "The feed knows you want more like this"
 msgstr "Le fil sait que vous en voulez plus de ce genre"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "The feed takes in everyone in it, and keeps up when people join or leave."
+msgstr "Le fil comprend tous ses membres et suit les arrivées et les départs."
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "The feed wasn’t deleted. Try again in a moment."
 msgstr "Le fil n’a pas été supprimé. Réessayez dans un instant."
@@ -8449,6 +8566,10 @@ msgstr "Cette personne n’accepte pas vos messages sur Bluesky."
 #: src/lib/api/blueskyChat.ts
 msgid "They don't take messages on Bluesky."
 msgstr "Cette personne n’accepte pas les messages sur Bluesky."
+
+#: src/features/feeds/FeedSources.tsx
+msgid "They have no public lists."
+msgstr "Ce compte n’a pas de liste publique."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
@@ -9020,6 +9141,7 @@ msgid "Unblocked {first}"
 msgstr "Vous avez débloqué {first}"
 
 #: src/features/activity/RequestsPage.tsx
+#: src/features/feeds/FeedEntries.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Undo"
@@ -9332,6 +9454,10 @@ msgstr "Site web, adresse d’un fil ou sujet"
 msgid "Welcome back"
 msgstr "Bon retour"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "What a post needs"
+msgstr "Ce qu’il faut à une publication"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "What are you into?"
 msgstr "Qu’est-ce qui vous intéresse ?"
@@ -9631,6 +9757,14 @@ msgstr "Suivi"
 #: src/features/activity/RequestsPage.tsx
 msgid "You follow Gus. Accepting makes you friends."
 msgstr "Vous suivez Gus. Si vous acceptez, le suivi sera mutuel."
+
+#: src/features/feeds/FeedSources.tsx
+msgid "You have no public lists yet. Type an @account to see theirs, or paste a link."
+msgstr "Vous n’avez pas encore de liste publique. Saisissez un @compte pour voir les siennes, ou collez un lien."
+
+#: src/features/feeds/FeedSources.tsx
+msgid "You have no starter packs yet. Search for one, or paste a link."
+msgstr "Vous n’avez pas encore de kit de démarrage. Cherchez-en un ou collez un lien."
 
 #: src/components/MemoryAppApprovalBanner.tsx
 msgid "You haven't allowed this on your Pod. To change that, open Memory's settings in your apps there."
@@ -10184,6 +10318,10 @@ msgstr "Votre service de traduction est occupé. Réessayez dans un instant."
 #: src/features/stories/NewStoryPage.tsx
 msgid "Your video"
 msgstr "Votre vidéo"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Yours"
+msgstr "À vous"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Yours."

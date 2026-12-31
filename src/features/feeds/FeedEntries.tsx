@@ -5,8 +5,8 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { searchPeople, type ExplorePerson } from "../../lib/api/explore";
 import type { FeedPerson } from "../../lib/api/ownFeeds";
-import { addEntries, ENTRIES_MAX, typedParts, withoutEntry, type FeedEntry, type FeedRules, type FeedSide } from "../../lib/feedRules";
-import { entryLabel, type People } from "../../lib/feedPeople";
+import { addEntries, canBeTogether, ENTRIES_MAX, entryKey, typedParts, withoutEntry, type FeedEntry, type FeedRules, type FeedSide, type SourceEntry } from "../../lib/feedRules";
+import { entryLabel, SOURCE_ICON, type People } from "../../lib/feedPeople";
 import { formatLocale } from "../../lib/i18n/format";
 import { useLoaded } from "../../lib/useKept";
 import { EntryChip } from "./OwnFeedParts";
@@ -43,7 +43,7 @@ function PeopleFound({ query, onPick }: { query: string; onPick: (person: Explor
   );
 }
 
-type Props = { rules: FeedRules; people: People; onChange: (change: (rules: FeedRules) => FeedRules, met?: [string, FeedPerson][]) => void };
+type Props = { rules: FeedRules; people: People; onChange: (change: (rules: FeedRules) => FeedRules, met?: [string, FeedPerson][]) => void; /** Opens the lists or starter packs to add. */ onSources: (type: SourceEntry["type"]) => void };
 
 /** What goes into the feed and what stays out of it: one at a time, or under each other where the screen has the height (`both`). */
 export default function FeedEntries({ both, ...props }: Props & { both: boolean }) {
@@ -68,12 +68,12 @@ export default function FeedEntries({ both, ...props }: Props & { both: boolean 
   );
 }
 
-function Side({ side, wrap = false, rules, people, onChange }: Props & { side: FeedSide; wrap?: boolean }) {
+function Side({ side, wrap = false, rules, people, onChange, onSources }: Props & { side: FeedSide; wrap?: boolean }) {
   const goesIn = side === "include";
   const field = useId();
   const input = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
-  const [note, setNote] = useState<{ text: string; wrong?: boolean } | null>(null);
+  const [note, setNote] = useState<{ text: string; wrong?: boolean; undo?: () => void } | null>(null);
   const [busy, setBusy] = useState(false);
   const here = useRef(true);
   useEffect(() => {
@@ -126,6 +126,17 @@ function Side({ side, wrap = false, rules, people, onChange }: Props & { side: F
     put([...entries, ...persons.map(entryOf)], persons.map((person) => [person.id, personOf(person)]), handles.filter((_, index) => !found[index]));
   };
 
+  /** Takes it out, with a way back to where it was. */
+  const remove = (entry: FeedEntry, label: string) => {
+    const at = rules[side].indexOf(entry);
+    onChange((now) => withoutEntry(now, side, entry));
+    setNote({ text: t`Removed ${label}.`, undo: () => {
+      onChange((now) => now[side].some((other) => entryKey(other) === entryKey(entry)) ? now : { ...now, [side]: now[side].toSpliced(at, 0, entry) });
+      setNote({ text: t`${label} is back.` });
+      input.current?.focus({ preventScroll: true });
+    } });
+  };
+
   const pick = (person: ExplorePerson) => {
     put([entryOf(person)], [[person.id, personOf(person)]], [], text.slice(0, text.length - (typing ? typing.length + 1 : 0)).replace(/[\s,;，、；]+$/, ""));
     input.current?.focus();
@@ -166,16 +177,33 @@ function Side({ side, wrap = false, rules, people, onChange }: Props & { side: F
           </button>
         </form>
         {typing && asked === typing && <PeopleFound key={asked} query={asked} onPick={pick}/>}
-        <p role="status" className={`text-[14px] leading-[1.4] empty:hidden ${note?.wrong ? "text-danger" : "text-follow"}`}>{note?.text}</p>
+        <p role="status" className={`text-[14px] leading-[1.4] empty:hidden ${note?.wrong ? "text-danger" : "text-follow"}`}>{note?.text}{note?.undo && <button type="button" onClick={note.undo} className="-my-3 ml-1 min-h-11 px-2 font-semibold text-accent"><Trans>Undo</Trans></button>}</p>
+        {goesIn && <div role="group" aria-label={t`Add everyone from`} className="flex flex-wrap gap-[7px]">
+          {([["list", t`Lists`], ["pack", t`Starter packs`]] as const).map(([type, label]) => <button key={type} type="button" onClick={() => onSources(type)} className="flex min-h-11 items-center gap-[7px] rounded-full border border-rule bg-surface px-3.5 text-[14px] font-semibold"><Icon name={SOURCE_ICON[type]} size={16} className="shrink-0"/>{label}</button>)}
+        </div>}
       </div>
       {rules[side].length > 0 && (
         <div role="list" aria-label={goesIn ? t`In this feed` : t`Keep out`} className={`flex gap-2 ${wrap ? "flex-wrap" : "no-scrollbar -mx-[18px] overflow-x-auto px-[18px] py-px"}`}>
           {rules[side].map((entry) => {
             const label = entryLabel(entry, people);
-            return <EntryChip key={`${entry.type}:${entry.value}`} entry={entry} side={side} people={people} onRemove={() => { onChange((now) => withoutEntry(now, side, entry)); setNote({ text: t`Removed ${label}.` }); }}/>;
+            return <EntryChip key={`${entry.type}:${entry.value}`} entry={entry} side={side} people={people} onRemove={() => remove(entry, label)}/>;
           })}
         </div>
       )}
+      {goesIn && canBeTogether(rules) && <Together on={rules.together} onChange={(together) => onChange((now) => ({ ...now, together }))}/>}
     </>
+  );
+}
+
+/** With both names and people in the feed: whether either is enough. */
+function Together({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const choices: [boolean, string][] = [[false, t`Names or people`], [true, t`Both at once`]];
+  return (
+    <div className="flex flex-col gap-2">
+      <div role="group" aria-label={t`What a post needs`} className="flex rounded-full bg-chip p-[3px]">
+        {choices.map(([value, label]) => <button key={label} type="button" aria-pressed={on === value} onClick={() => onChange(value)} className={`min-h-11 min-w-0 flex-1 truncate rounded-full px-2 text-[14px] font-semibold ${on === value ? "bg-ink text-bg" : "text-ink"}`}>{label}</button>)}
+      </div>
+      <p className="text-[14px] leading-[1.4] text-ink2">{on ? t`Only posts about these names by these people.` : t`Posts about these names by anyone, and everything these people post.`}</p>
+    </div>
   );
 }

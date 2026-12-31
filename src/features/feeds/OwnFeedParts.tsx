@@ -6,8 +6,8 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { ownFeedPosts, type FeedPerson, type OwnFeed } from "../../lib/api/ownFeeds";
 import { cssImage } from "../../lib/cssImage";
-import { entryLabel, peopleIn, type People } from "../../lib/feedPeople";
-import type { FeedEntry, FeedSide } from "../../lib/feedRules";
+import { entryLabel, peopleIn, SOURCE_ICON, type People } from "../../lib/feedPeople";
+import { isSource, type FeedEntry, type FeedSide } from "../../lib/feedRules";
 import { initialsOf } from "../../lib/initials";
 import { smallPicture } from "../../lib/smallPicture";
 import { useKept } from "../../lib/useKept";
@@ -43,7 +43,7 @@ export function EntryChip({ entry, side, people, onRemove }: { entry: FeedEntry;
   const phrase = entry.type === "word" && side === "exclude" && /\s/.test(entry.value);
   return (
     <span role="listitem" className={`flex min-h-11 max-w-full flex-none items-center gap-[7px] rounded-full pl-3 text-[15px] font-semibold ${onRemove ? "" : "pr-3.5"} ${side === "include" ? "border border-rule bg-surface text-ink" : "bg-danger/13 text-[color-mix(in_oklab,var(--color-danger)_72%,var(--ink))]"}`}>
-      {entry.type === "account" ? <span aria-hidden="true" className="flex"><Avatar name={label} src={people.get(entry.value)?.avatarUrl ?? undefined} size={24}/></span> : <Icon name={phrase ? "chat-teardrop-text" : "hash"} size={15} className="shrink-0"/>}
+      {entry.type === "account" ? <span aria-hidden="true" className="flex"><Avatar name={label} src={people.get(entry.value)?.avatarUrl ?? undefined} size={24}/></span> : <Icon name={isSource(entry) ? SOURCE_ICON[entry.type] : phrase ? "chat-teardrop-text" : "hash"} size={15} className="shrink-0"/>}
       <span className="min-w-0 truncate">{label}</span>
       {onRemove && <button type="button" aria-label={t`Remove ${label}`} onClick={onRemove} className="grid h-11 w-10 shrink-0 place-items-center opacity-80"><Icon name="x" size={14}/></button>}
     </span>

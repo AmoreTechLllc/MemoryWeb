@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import type { FeedEntry, FeedRules } from "../feedRules";
+import type { FeedEntry, FeedRules, SourceEntry } from "../feedRules";
 import { isHttpUrl } from "../sanitizeHtml";
 import { shownName } from "../shownName";
 import { apiRequest, MemoryApiRequestError } from "./client";
@@ -59,10 +59,14 @@ const text = (value: unknown) => (typeof value === "string" && value.trim() ? va
 
 function entriesOf(value: unknown): FeedEntry[] {
   return (Array.isArray(value) ? value : []).flatMap((entry): FeedEntry[] => {
-    const { type, value: its, handle } = record(entry);
+    const { type, value: its, handle, name } = record(entry);
     const said = text(its);
     if (!said) return [];
     if (type === "word") return [{ type, value: said }];
+    if (type === "list" || type === "pack") {
+      const called = text(name);
+      return [{ type, value: said, ...(called ? { name: called } : {}) }];
+    }
     const at = text(handle);
     return type === "account" ? [{ type, value: said, ...(at ? { handle: at } : {}) }] : [];
   });
@@ -71,7 +75,7 @@ function entriesOf(value: unknown): FeedEntry[] {
 function toOwnFeed(value: unknown): OwnFeed | null {
   const raw = record(value);
   const [id, name] = [text(raw.id), text(raw.name)];
-  return id && name ? { id, name, description: text(raw.description), onHome: raw.onHome === true, include: entriesOf(raw.include), exclude: entriesOf(raw.exclude) } : null;
+  return id && name ? { id, name, description: text(raw.description), onHome: raw.onHome === true, include: entriesOf(raw.include), exclude: entriesOf(raw.exclude), together: raw.together === true } : null;
 }
 
 const bareHandle = (handle: string | null) => handle?.replace(/^@/, "") ?? null;
@@ -179,17 +183,17 @@ export const ownFeedPath = (id: string) => `/feeds/mine/?${new URLSearchParams({
 export const editFeedPath = (id: string) => `/feeds/edit/?${new URLSearchParams({ id })}`;
 export const newFeedPath = (about?: string) => `/feeds/new/${about ? `?${new URLSearchParams({ about })}` : ""}`;
 
-export type OwnFeedPosts = FeedPosts & { /** Posts that fit but are kept out, on the way to these. */ leftOut: number };
+export type OwnFeedPosts = FeedPosts & { /** Posts that fit but are kept out, on the way to these. */ leftOut: number; /** Lists and packs whose people are missing, as they can't be read now. */ unread: string[] };
 
 /** One page of the posts that rules let in, newest first. `why` says with each post what it is there for. */
-export async function fetchOwnFeedPosts({ include, exclude }: FeedRules, cursor?: string, why = false): Promise<OwnFeedPosts> {
+export async function fetchOwnFeedPosts({ include, exclude, together }: FeedRules, cursor?: string, why = false): Promise<OwnFeedPosts> {
   const askedIn = sessionGeneration();
-  const answer = record(await requestPosts("feeds/mine/posts", { method: "POST", body: JSON.stringify({ include, exclude, limit: FEED_PAGE_SIZE, ...(cursor ? { cursor } : {}) }) }));
+  const answer = record(await requestPosts("feeds/mine/posts", { method: "POST", body: JSON.stringify({ include, exclude, together, limit: FEED_PAGE_SIZE, ...(cursor ? { cursor } : {}) }) }));
   const items = Array.isArray(answer.items) ? answer.items : [];
   const posts = toPosts(items, askedIn).flatMap((post, index): Post[] => {
     if (!post) return [];
     const [because] = why ? entriesOf([record(items[index]).because]) : [];
-    return [because ? { ...post, because: because.type === "account" ? post.author.name : because.value } : post];
+    return [because ? { ...post, because: because.type === "account" ? post.author.name : because.type === "word" ? because.value : because.name } : post];
   });
   return {
     status: "ok",
@@ -197,11 +201,26 @@ export async function fetchOwnFeedPosts({ include, exclude }: FeedRules, cursor?
     nextCursor: answer.hasMore === true ? text(answer.nextCursor) : null,
     arriving: answer.arriving === true ? 1 : 0,
     leftOut: typeof answer.leftOut === "number" && answer.leftOut > 0 ? Math.floor(answer.leftOut) : 0,
+    unread: Array.isArray(answer.unread) ? answer.unread.filter((address): address is string => typeof address === "string") : [],
   };
 }
 
 /** What is kept of a feed's posts. Changed rules have other posts, so they are part of the key. */
-export const ownFeedPosts = ({ id, include, exclude }: OwnFeed) => ({
-  key: `own-feed:${id}:${JSON.stringify([include, exclude])}`,
-  load: () => fetchOwnFeedPosts({ include, exclude }),
+export const ownFeedPosts = ({ id, include, exclude, together }: OwnFeed) => ({
+  key: `own-feed:${id}:${JSON.stringify([include, exclude, together])}`,
+  load: () => fetchOwnFeedPosts({ include, exclude, together }),
 });
+
+/** A list or starter pack that can go into a feed. `by`: whose it is, null for the account's own. */
+export type FoundSource = { type: SourceEntry["type"]; value: string; name: string; by: string | null; avatar: string | null; members: number | null };
+
+/** Lists or packs to add: the account's own when nothing is typed, else what a link, an @account or a name finds. */
+export async function findSources(type: SourceEntry["type"], typed: string, signal?: AbortSignal): Promise<FoundSource[]> {
+  const { data } = record(await apiRequest(`feeds/sources?${new URLSearchParams({ type, ...(typed ? { q: typed } : {}) })}`, { signal }));
+  return (Array.isArray(data) ? data : []).flatMap((found): FoundSource[] => {
+    const raw = record(found);
+    const [value, name] = [text(raw.value), text(raw.name)];
+    if (!value || !name || (raw.type !== "list" && raw.type !== "pack")) return [];
+    return [{ type: raw.type, value, name, by: text(raw.by), avatar: isHttpUrl(raw.avatar) ? raw.avatar : null, members: typeof raw.members === "number" && raw.members >= 0 ? raw.members : null }];
+  });
+}

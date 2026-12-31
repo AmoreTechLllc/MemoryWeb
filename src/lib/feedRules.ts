@@ -2,12 +2,21 @@ import { t } from "@lingui/core/macro";
 import { i18n } from "@lingui/core";
 
 /** What a feed someone makes takes in or keeps out. One word entry stands for the word, the phrase and the hashtag. */
-export type FeedEntry = { type: "word"; value: string } | { type: "account"; value: string; handle?: string };
-export type FeedRules = { include: FeedEntry[]; exclude: FeedEntry[] };
-export type FeedSide = keyof FeedRules;
+export type FeedEntry = { type: "word"; value: string } | { type: "account"; value: string; handle?: string } | SourceEntry;
+/** Everyone on a public list or in a starter pack, by its address. It only goes in. */
+export type SourceEntry = { type: "list" | "pack"; value: string; name?: string };
+/** `together`: only posts that have one of the words and are by one of the people. */
+export type FeedRules = { include: FeedEntry[]; exclude: FeedEntry[]; together: boolean };
+export type FeedSide = "include" | "exclude";
+
+export const isSource = (entry: FeedEntry): entry is SourceEntry => entry.type === "list" || entry.type === "pack";
+export const sourcesIn = (rules: FeedRules): SourceEntry[] => rules.include.filter(isSource);
+/** Whether there are both words and people, so that a post can be asked to have both. */
+export const canBeTogether = ({ include }: FeedRules) => include.some(({ type }) => type === "word") && include.some(({ type }) => type !== "word");
 
 /** The Pod's own limits. */
 export const ENTRIES_MAX = 50;
+export const SOURCES_MAX = 10;
 export const WORD_MAX = 100;
 export const FEED_NAME_MAX = 24;
 export const FEED_DESCRIPTION_MAX = 300;
@@ -18,7 +27,7 @@ export const cutText = (text: string, most: number) => [...segmenter.segment(tex
 
 /** What two entries for the same thing share: "Final Fantasy" and "finalfantasy" are one, as they are on the Pod. A hashtag with a dot or joiner inside is its own. */
 export function entryKey(entry: FeedEntry): string {
-  if (entry.type === "account") return `account:${entry.value}`;
+  if (entry.type !== "word") return `${entry.type}:${entry.value}`;
   const written = entry.value.normalize("NFKC").trim().replace(/[\u00B7\u30FB\u200C]+$/u, "");
   const isTag = /^[\p{L}\p{N}][\p{L}\p{M}\p{N}_\u00B7\u30FB\u200C]*$/u.test(written);
   return `word:${(isTag ? written : written.replace(/[^\p{L}\p{M}\p{N}_]+/gu, "")).toLowerCase()}`;
@@ -46,13 +55,15 @@ export function addEntries(rules: FeedRules, side: FeedSide, entries: FeedEntry[
   const added: FeedEntry[] = [];
   const had: FeedEntry[] = [];
   const noRoom: FeedEntry[] = [];
+  let sources = sourcesIn(rules).length;
   for (const entry of entries) {
     const key = entryKey(entry);
     const there = known.get(key);
     if (there) {
       if (!had.includes(there) && !added.includes(there)) had.push(there);
-    } else if (known.size >= ENTRIES_MAX) noRoom.push(entry);
+    } else if (known.size >= ENTRIES_MAX || (isSource(entry) && (side === "exclude" || sources >= SOURCES_MAX))) noRoom.push(entry);
     else {
+      if (isSource(entry)) sources += 1;
       known.set(key, entry);
       added.push(entry);
     }
@@ -83,10 +94,11 @@ export function suggestedName(labels: string[]): string {
 /** A description to start from, written from what is in the feed. */
 export function suggestedDescription(rules: FeedRules, label: (entry: FeedEntry) => string): string {
   const of = (side: FeedSide, type: FeedEntry["type"]) => rules[side].filter((entry) => entry.type === type).map(label);
-  const [words, people, out] = [of("include", "word"), of("include", "account"), [...of("exclude", "account"), ...of("exclude", "word")]];
+  const [words, people, out] = [of("include", "word"), rules.include.filter(({ type }) => type !== "word").map(label), [...of("exclude", "account"), ...of("exclude", "word")]];
   const sentences: string[] = [];
-  if (words.length) sentences.push(t`Posts about ${some(words, 5)}.`);
-  if (people.length) sentences.push(words.length ? t`Also posts by ${some(people, 4)}.` : t`Posts by ${some(people, 4)}.`);
+  if (rules.together && canBeTogether(rules)) sentences.push(t`Posts about ${some(words, 5)} by ${some(people, 4)}.`);
+  else if (words.length) sentences.push(t`Posts about ${some(words, 5)}.`);
+  if (people.length && !(rules.together && canBeTogether(rules))) sentences.push(words.length ? t`Also posts by ${some(people, 4)}.` : t`Posts by ${some(people, 4)}.`);
   if (out.length) sentences.push(t`Keeps out ${some(out, 4)}.`);
   return cutText(sentences.join(" "), FEED_DESCRIPTION_MAX);
 }

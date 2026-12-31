@@ -9,7 +9,8 @@ import { createOwnFeed, ownFeedPath, updateOwnFeed, useOwnFeeds, type FeedPerson
 import { subscribeToSession, useSignedInUserId } from "../../lib/api/session";
 import { bottomBar } from "../../lib/bottomBar";
 import { entryLabel, peopleIn } from "../../lib/feedPeople";
-import { addEntries, cutText, FEED_DESCRIPTION_MAX, FEED_NAME_MAX, suggestedDescription, suggestedName, textLength, typedParts, type FeedRules } from "../../lib/feedRules";
+import { addEntries, cutText, FEED_DESCRIPTION_MAX, FEED_NAME_MAX, suggestedDescription, sourcesIn, suggestedName, textLength, typedParts, type FeedRules } from "../../lib/feedRules";
+import { number } from "../../lib/i18n/format";
 import { goBackToOpener, goInstead } from "../../lib/nav";
 import { useButtonInStrip, useSideRail } from "../../lib/sideRail";
 import { toast } from "../../lib/toast";
@@ -18,15 +19,16 @@ import { AskFirst, FeedMosaic, OnlyYou } from "./OwnFeedParts";
 import FeedEntries from "./FeedEntries";
 import FeedNow from "./FeedNow";
 import { Note } from "./FeedParts";
+import FeedSources from "./FeedSources";
 import FeedStart from "./FeedStart";
 
-type Step = "start" | "fill" | "name";
+type Step = "start" | "fill" | "list" | "pack" | "name";
 /** `name` and `description` are null until they are changed by hand: until then they follow what is in the feed. */
 type Draft = { step: Step; about: string; rules: FeedRules; name: string | null; description: string | null };
 
-const NOTHING: FeedRules = { include: [], exclude: [] };
+const NOTHING: FeedRules = { include: [], exclude: [], together: false };
 const draftOf = (feed: OwnFeed | null, about: string): Draft => feed
-  ? { step: "fill", about: "", rules: { include: feed.include, exclude: feed.exclude }, name: feed.name, description: feed.description ?? "" }
+  ? { step: "fill", about: "", rules: { include: feed.include, exclude: feed.exclude, together: feed.together }, name: feed.name, description: feed.description ?? "" }
   : { step: "start", about, rules: NOTHING, name: null, description: null };
 
 /** What was being made when the page went away, such as after opening a post from it. For as long as Paper is open. */
@@ -156,32 +158,47 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
     }
   };
 
+  const picking = step === "list" || step === "pack" ? step : null;
+  const picked = sourcesIn(rules).length;
+  const change = (how: (rules: FeedRules) => FeedRules) => {
+    setProblem("");
+    setDraft((current) => ({ ...current, rules: how(current.rules) }));
+  };
+  const nameOf = (address: string) => {
+    const entry = rules.include.find(({ value }) => value === address);
+    return entry ? entryLabel(entry, people) : address;
+  };
+  const withPosts = step === "fill" || (picking !== null && wide);
   const typed = typedParts(draft.about).words;
   const inIt = peopleIn(rules.include, people, now.posts?.posts ?? []);
   return (
-    <div className="feed-maker-panes" data-posts={step === "fill" ? "" : undefined}>
+    <div className="feed-maker-panes" data-posts={withPosts ? "" : undefined}>
       <div ref={top} className="feed-maker-form flex flex-col gap-5 px-[18px] pb-6 pt-[calc(env(safe-area-inset-top)+12px)]">
-        {step === "name" ? <Way label={t`Back`} icon="arrow-left" onClick={back}/> : <Way label={t`Close`} icon="x" onClick={close}/>}
+        {step === "name" || picking ? <Way label={t`Back`} icon="arrow-left" onClick={back}/> : <Way label={t`Close`} icon="x" onClick={close}/>}
         {step === "start" && <form id="feed-start" className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); begin(typed); }}>
           <FeedStart about={draft.about} onAbout={(value) => set({ about: value })} onTopic={(tag) => begin([tag])}/>
         </form>}
         {step === "fill" && <>
           <h1 className="text-[31px] font-bold leading-[1.1] tracking-[-0.8px]">{feed ? <Trans>Change it.</Trans> : <Trans>New feed.</Trans>}</h1>
-          <FeedEntries both={wide} rules={rules} people={people} onChange={(change, met) => {
-            setProblem("");
+          <FeedEntries both={wide} rules={rules} people={people} onSources={goTo} onChange={(how, met) => {
             if (met?.length) setPeople((current) => new Map([...current, ...met]));
-            setDraft((current) => ({ ...current, rules: change(current.rules) }));
+            change(how);
           }}/>
         </>}
+        {picking && <FeedSources type={picking} rules={rules} onType={(type) => set({ step: type })} onChange={change}/>}
         {step === "name" && <Naming name={name} description={description} people={inIt} own={draft.description !== null} onName={(value) => set({ name: value })} onDescription={(value) => set({ description: value })} busy={busy}/>}
       </div>
-      {step === "fill" && <div className="feed-maker-posts px-[18px] pb-6"><div className="mx-auto max-w-[620px]"><FeedNow now={now}/></div></div>}
+      {withPosts && <div className="feed-maker-posts px-[18px] pb-6"><div className="mx-auto max-w-[620px]"><FeedNow now={now} nameOf={nameOf}/></div></div>}
       <div ref={bottomBar} className="feed-maker-bar border-t border-rule bg-bar px-[18px] pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
         {problem && <p role="alert" className="pb-2.5 text-[14px] leading-[1.4] text-danger">{problem}</p>}
         {step === "start" && <button type="submit" form="feed-start" className={`${DARK_BUTTON} w-full`}><Icon name="plus" size={16} className="shrink-0"/><span className="min-w-0 truncate">{typed.length ? t`New feed about ${typed.join(", ")}` : t`New feed`}</span></button>}
         {step === "fill" && <div className="flex items-center justify-between gap-3">
           <OnlyYou/>
           <button type="button" onClick={() => (rules.include.length ? goTo("name") : setProblem(t`Add at least one name or person first.`))} className={DARK_BUTTON}><Trans>Next</Trans></button>
+        </div>}
+        {picking && <div className="flex items-center justify-between gap-3">
+          <span role="status" className="text-[14px] text-ink2">{picked ? t`${number(picked)} in this feed` : t`None in this feed yet`}</span>
+          <button type="button" onClick={() => goTo("fill")} className={DARK_BUTTON}><Trans>Done</Trans></button>
         </div>}
         {step === "name" && <button type="button" disabled={busy} aria-busy={busy} onClick={() => void save()} className={`${DARK_BUTTON} w-full text-[16px]`}>{feed ? (busy ? t`Saving…` : t`Save`) : busy ? t`Making it…` : t`Make feed`}</button>}
       </div>
