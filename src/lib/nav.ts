@@ -7,6 +7,11 @@ export function go(url: string) {
   f7.views.current.router.navigate(url.replace(/\+/g, "%20"));
 }
 
+/** Goes there in the place of the page that is open, so that Back doesn't return to it. */
+export function goInstead(url: string) {
+  f7.views.current.router.navigate(url.replace(/\+/g, "%20"), { reloadCurrent: true });
+}
+
 /** The page of a post's thread: a live post by its address, a sample post by its id. */
 export const postPage = (post: Post) => (post.live ? `/thread/?uri=${encodeURIComponent(post.live.uri)}` : `/post/${post.id}/`);
 

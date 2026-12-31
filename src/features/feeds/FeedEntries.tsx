@@ -1,0 +1,181 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+import { useEffect, useId, useRef, useState } from "react";
+import Avatar from "../../components/ui/Avatar";
+import Icon from "../../components/ui/Icon";
+import { searchPeople, type ExplorePerson } from "../../lib/api/explore";
+import type { FeedPerson } from "../../lib/api/ownFeeds";
+import { addEntries, ENTRIES_MAX, typedParts, withoutEntry, type FeedEntry, type FeedRules, type FeedSide } from "../../lib/feedRules";
+import { entryLabel, type People } from "../../lib/feedPeople";
+import { formatLocale } from "../../lib/i18n/format";
+import { useLoaded } from "../../lib/useKept";
+import { EntryChip } from "./OwnFeedParts";
+
+const TYPING_PAUSE_MS = 300;
+const MOST_OFFERED = 4;
+
+const bare = (handle: string | null) => handle?.replace(/^@/, "") ?? null;
+const personOf = (person: ExplorePerson): FeedPerson => ({ name: person.name ?? bare(person.handle) ?? person.id, handle: bare(person.handle), avatarUrl: person.avatarUrl });
+const entryOf = (person: ExplorePerson): FeedEntry => ({ type: "account", value: person.id, ...(bare(person.handle) ? { handle: bare(person.handle)! } : {}) });
+
+/** The @handle being typed at the end of the field, without the @. */
+const handleAtEnd = (text: string) => /(?:^|[,;\n，、；])\s*@([^\s,;，、；]{2,})$/.exec(text)?.[1] ?? null;
+
+function PeopleFound({ query, onPick }: { query: string; onPick: (person: ExplorePerson) => void }) {
+  const found = useLoaded(query, (signal) => searchPeople(`@${query}`, signal));
+  const people = found.value?.people.slice(0, MOST_OFFERED) ?? [];
+  if (found.error) return null;
+  if (!found.value) return <p role="status" className="px-1 text-[14px] text-ink2"><Trans>Looking for them…</Trans></p>;
+  if (!people.length) return <p role="status" className="px-1 text-[14px] text-ink2"><Trans>Nobody found by that name yet.</Trans></p>;
+  return (
+    <div className="overflow-hidden rounded-[16px] border border-rule bg-surface">
+      {people.map((person) => {
+        const { name, handle, avatarUrl } = personOf(person);
+        return (
+          <button key={person.id} type="button" onClick={() => onPick(person)} className="flex min-h-[54px] w-full items-center gap-2.5 border-b border-hair px-3 py-1.5 text-left last:border-0">
+            <Avatar name={name} src={avatarUrl ?? undefined} size={34}/>
+            <span className="min-w-0 flex-1"><span className="block truncate text-[15px] font-semibold">{name}</span>{handle && <span className="block truncate text-[13px] text-ink2">@{handle}</span>}</span>
+            <Icon name="plus" size={16} className="shrink-0 text-ink2"/>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+type Props = { rules: FeedRules; people: People; onChange: (change: (rules: FeedRules) => FeedRules, met?: [string, FeedPerson][]) => void };
+
+/** What goes into the feed and what stays out of it: one at a time, or under each other where the screen has the height (`both`). */
+export default function FeedEntries({ both, ...props }: Props & { both: boolean }) {
+  const { rules } = props;
+  const [side, setSide] = useState<FeedSide>("include");
+  const tabs: [FeedSide, string][] = [["include", t`In this feed`], ["exclude", t`Keep out`]];
+  if (both) return tabs.map(([value, label]) => (
+    <section key={value} className="flex flex-col gap-3">
+      <h2 className="text-[19px] font-bold tracking-[-0.3px]">{label} <span className="font-normal text-ink2">{rules[value].length}</span></h2>
+      <Side side={value} wrap {...props}/>
+    </section>
+  ));
+  return (
+    <section className="flex flex-col gap-3">
+      <div role="group" aria-label={t`Choose what to change`} className="flex gap-5 border-b border-rule">
+        {tabs.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={side === value} onClick={() => setSide(value)} className={`min-h-11 text-[17px] font-semibold ${side === value ? "text-ink shadow-[inset_0_-3px_0_var(--ink)]" : "text-ink2"}`}>{label} {rules[value].length}</button>
+        ))}
+      </div>
+      <Side key={side} side={side} {...props}/>
+    </section>
+  );
+}
+
+function Side({ side, wrap = false, rules, people, onChange }: Props & { side: FeedSide; wrap?: boolean }) {
+  const goesIn = side === "include";
+  const field = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [text, setText] = useState("");
+  const [note, setNote] = useState<{ text: string; wrong?: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => { here.current = false; };
+  }, []);
+  const typing = handleAtEnd(text);
+  const [asked, setAsked] = useState<string | null>(null);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setAsked(typing), TYPING_PAUSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [typing]);
+
+  const listed = (labels: string[]) => new Intl.ListFormat(formatLocale(), { type: "unit" }).format(labels);
+  /** Puts them in and says what happened. `rest`: what is still in the field afterwards. */
+  const put = (entries: FeedEntry[], met: [string, FeedPerson][] = [], missing: string[] = [], rest = "") => {
+    const known = new Map([...people, ...met]);
+    const names = (some: FeedEntry[]) => listed(some.map((entry) => entryLabel(entry, known)));
+    const { added, had, noRoom } = addEntries(rules, side, entries);
+    if (added.length) onChange((now) => addEntries(now, side, entries).rules, met);
+    const said = [
+      added.length && (goesIn ? t`Added ${names(added)}.` : t`Keeping out ${names(added)}.`),
+      had.length && t`Already here: ${names(had)}. One entry finds both the word and the #.`,
+      noRoom.length && t`There is room for ${ENTRIES_MAX}. Not added: ${names(noRoom)}.`,
+      missing.length && t`Couldn’t find ${listed(missing.map((handle) => `@${handle}`))}. Check how it’s written.`,
+    ].filter(Boolean).join(" ");
+    setNote({ text: said, wrong: noRoom.length > 0 || missing.length > 0 });
+    setText(missing.length ? missing.map((handle) => `@${handle}`).join(", ") : rest);
+  };
+
+  const add = async (typed = text) => {
+    if (busy) return;
+    const { words, handles } = typedParts(typed);
+    if (!words.length && !handles.length) {
+      setNote({ text: t`Type something first.`, wrong: true });
+      input.current?.focus();
+      return;
+    }
+    const entries: FeedEntry[] = words.map((value) => ({ type: "word", value }));
+    if (!handles.length) return put(entries);
+    setBusy(true);
+    // An account is only taken when its handle is the one typed: a near miss could be someone else.
+    const found = await Promise.all(handles.map(async (handle) => {
+      const answer = await searchPeople(`@${handle}`).catch(() => null);
+      return answer?.people.find((person) => bare(person.handle)?.toLowerCase() === handle.toLowerCase()) ?? null;
+    }));
+    if (!here.current) return;
+    setBusy(false);
+    const persons = found.filter((person): person is ExplorePerson => person !== null);
+    put([...entries, ...persons.map(entryOf)], persons.map((person) => [person.id, personOf(person)]), handles.filter((_, index) => !found[index]));
+  };
+
+  const pick = (person: ExplorePerson) => {
+    put([entryOf(person)], [[person.id, personOf(person)]], [], text.slice(0, text.length - (typing ? typing.length + 1 : 0)).replace(/[\s,;，、；]+$/, ""));
+    input.current?.focus();
+  };
+
+  return (
+    <>
+      <div className="flex flex-col gap-[9px]">
+        <label htmlFor={field} className="text-[14px] leading-[1.45] text-ink2">
+          {goesIn ? <Trans>Type or paste names. <strong className="font-semibold text-ink">NieR also finds #NieR.</strong></Trans>
+            : <Trans>Words, tags, phrases or accounts. <strong className="font-semibold text-ink">giveaway also removes #giveaway.</strong></Trans>}
+        </label>
+        <form onSubmit={(event) => { event.preventDefault(); void add(); }} className="flex items-center gap-2">
+          <span className="flex min-h-12 min-w-0 flex-1 items-center gap-[9px] rounded-[14px] bg-chip px-[13px] focus-within:outline-2 focus-within:outline-accent">
+            <Icon name="magnifying-glass" size={18} className="shrink-0 text-ink2"/>
+            <input
+              ref={input}
+              id={field}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              // A field of one line would run a pasted list's lines together.
+              onPaste={(event) => {
+                const pasted = event.clipboardData.getData("text");
+                if (!/[\r\n]/.test(pasted)) return;
+                event.preventDefault();
+                const { selectionStart, selectionEnd } = event.currentTarget;
+                setText(`${text.slice(0, selectionStart ?? text.length)}${pasted.split(/[\r\n]+/).map((line) => line.trim()).filter(Boolean).join(", ")}${text.slice(selectionEnd ?? text.length)}`);
+              }}
+              placeholder={goesIn ? "NieR, Persona" : t`spoilers, @account`}
+              autoCapitalize="none"
+              autoCorrect="off"
+              enterKeyHint="done"
+              className="min-h-11 min-w-0 flex-1 bg-transparent text-[16px] text-ink outline-none placeholder:text-ink2"
+            />
+          </span>
+          <button type="submit" disabled={busy} aria-busy={busy} className={`flex min-h-11 flex-none items-center gap-[7px] rounded-full px-4 text-[15px] font-semibold disabled:opacity-60 ${goesIn ? "bg-ink text-bg" : "bg-danger/13 text-[color-mix(in_oklab,var(--color-danger)_72%,var(--ink))]"}`}>
+            <Icon name={goesIn ? "plus" : "prohibit"} size={16}/>{goesIn ? t`Add` : t`Keep out`}
+          </button>
+        </form>
+        {typing && asked === typing && <PeopleFound key={asked} query={asked} onPick={pick}/>}
+        <p role="status" className={`text-[14px] leading-[1.4] empty:hidden ${note?.wrong ? "text-danger" : "text-follow"}`}>{note?.text}</p>
+      </div>
+      {rules[side].length > 0 && (
+        <div role="list" aria-label={goesIn ? t`In this feed` : t`Keep out`} className={`flex gap-2 ${wrap ? "flex-wrap" : "no-scrollbar -mx-[18px] overflow-x-auto px-[18px] py-px"}`}>
+          {rules[side].map((entry) => {
+            const label = entryLabel(entry, people);
+            return <EntryChip key={`${entry.type}:${entry.value}`} entry={entry} side={side} people={people} onRemove={() => { onChange((now) => withoutEntry(now, side, entry)); setNote({ text: t`Removed ${label}.` }); }}/>;
+          })}
+        </div>
+      )}
+    </>
+  );
+}

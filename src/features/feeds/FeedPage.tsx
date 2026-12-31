@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import type { Router } from "framework7/types";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
@@ -9,7 +9,7 @@ import Screen from "../../components/Screen";
 import Avatar from "../../components/ui/Avatar";
 import { personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { feedLoads, fetchFeedPosts, isFeedUri, type FeedStatus } from "../../lib/api/feeds";
+import { feedLoads, fetchFeedPosts, isFeedUri, type FeedPosts, type FeedStatus } from "../../lib/api/feeds";
 import { loadKept } from "../../lib/api/kept";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
@@ -41,9 +41,23 @@ type Grown = { posts: Post[]; cursor: string | null };
 /** What the page around a feed's posts can ask of them: scrolling to its end, or pulling it down. */
 export type FeedPostsHandle = { loadMore: () => void; refresh: (done?: () => void) => void };
 
-/** A feed's posts in its own order, on its page and on Home. */
+/** A followed feed's posts in its own order, on its page and on Home. */
 export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; ref?: Ref<FeedPostsHandle> }) {
-  const loads = feedLoads.posts(uri, personal);
+  return <SourcePosts loads={feedLoads.posts(uri, personal)} next={(cursor) => fetchFeedPosts(uri, personal, cursor)} empty={(status, onRetry) => <StatusNote status={status} personal={personal} onRetry={onRetry}/>} ref={ref}/>;
+}
+
+type SourceProps = {
+  /** The first page, as it is kept. Another key is another feed: give the component that key too. */
+  loads: { key: string; load: () => Promise<FeedPosts> };
+  /** The page that follows. */
+  next: (cursor: string) => Promise<FeedPosts>;
+  /** What stands in the place of a feed without posts. */
+  empty: (status: FeedStatus, onRetry: () => void) => ReactNode;
+  ref?: Ref<FeedPostsHandle>;
+};
+
+/** The posts of any feed, page by page, in the order they come. */
+export function SourcePosts({ loads, next: nextPage, empty, ref }: SourceProps) {
   const first = useKept(loads);
   // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
   const [grown, setGrown] = useState<Grown | null>(null);
@@ -72,7 +86,7 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
       let cursor: string | null = from;
       const found: Post[] = [];
       for (let pages = 0; pages < EMPTY_PAGES && cursor && !found.some((post) => !drops(post)); pages++) {
-        const next = await fetchFeedPosts(uri, personal, cursor);
+        const next = await nextPage(cursor);
         if (next.status !== "ok") throw new Error(next.status);
         found.push(...next.posts);
         cursor = next.nextCursor;
@@ -140,7 +154,7 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
     key: first.value ? loads.key : null,
     rows: posts.map(({ post }) => post),
     load: async (cursor) => {
-      if (cursor) return fetchFeedPosts(uri, personal, cursor);
+      if (cursor) return nextPage(cursor);
       const newest = await loadKept(loads.key, loads.load);
       setLooks((count) => count + 1);
       setLatest(newest.status);
@@ -169,7 +183,7 @@ export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; 
   if (onTheirWay > 0 && looks < LOOKS_AGAIN) return <Note><Trans>Bringing in this feed’s posts…</Trans></Note>;
   if (page?.cursor) return <div className="py-6 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : t`Look further back`}</button></div>;
   if (stale) return <Note onRetry={() => void refresh()}><Trans>Newer posts didn’t load.</Trans></Note>;
-  return <StatusNote status={latest ?? first.value.status} personal={personal} onRetry={retry}/>;
+  return empty(latest ?? first.value.status, retry);
 }
 
 /** Why a feed shows nothing. */
@@ -195,7 +209,7 @@ export default function FeedPage({ f7route }: { f7route?: Router.Route }) {
   );
 }
 
-function Header({ title }: { title: string }) {
+export function Header({ title }: { title: string }) {
   return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/feeds/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span></header>;
 }
 

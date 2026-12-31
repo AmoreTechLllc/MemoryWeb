@@ -18,3 +18,4 @@ export const linkCount = (n: number, shown = number(n)) => plural(n, { one: `${s
 export const photoCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} photo`, other: `${shown} photos` });
 export const videoCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} video`, other: `${shown} videos` });
 export const groupCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} group`, other: `${shown} groups` });
+export const leftOutCount = (n: number, shown = number(n)) => plural(n, { one: `${shown} left out`, other: `${shown} left out` });

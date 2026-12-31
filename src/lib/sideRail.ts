@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { getPlatform } from "./platform";
 
 /**
@@ -107,3 +107,30 @@ const subscribe = (listener: () => void) => {
 };
 
 export const useSideRail = () => useSyncExternalStore(subscribe, () => rail);
+
+/** The one button of a page that has the strip to itself, such as Close while a feed is made. */
+export type StripButton = { label: string; icon: string; onClick: () => void };
+let button: StripButton | null = null;
+const buttonListeners = new Set<() => void>();
+const subscribeToButton = (listener: () => void) => {
+  buttonListeners.add(listener);
+  return () => { buttonListeners.delete(listener); };
+};
+function setStripButton(next: StripButton | null) {
+  button = next;
+  for (const listener of buttonListeners) listener();
+}
+
+export const useStripButton = () => useSyncExternalStore(subscribeToButton, () => button);
+
+/** Puts a page's Close or Back in the strip while the page is there. Says whether there is a strip: without one, the page shows it itself. */
+export function useButtonInStrip({ label, icon, onClick }: StripButton): boolean {
+  const inStrip = useSideRail() !== null;
+  useEffect(() => {
+    if (!inStrip) return;
+    const mine = { label, icon, onClick };
+    setStripButton(mine);
+    return () => { if (button === mine) setStripButton(null); };
+  }, [inStrip, label, icon, onClick]);
+  return inStrip;
+}
