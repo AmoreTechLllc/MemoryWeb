@@ -1394,6 +1394,29 @@ a{color:var(--accentIco,#9a4a2c);text-decoration:none}a:hover{color:var(--accent
                 </div>
                 </sc-if>
 
+                <sc-if value="{{ f.showFriends }}" hint-placeholder-val="{{ true }}">
+                <section aria-label="Friends">
+                  <div style="padding:16px 20px 10px;display:flex;align-items:center;gap:8px">
+                    <div style="flex:1;min-width:0;display:flex;align-items:center;gap:7px">
+                      <i class="{{ f.ic.users }}" style="font-size:13px;color:var(--accentIco)">{{ f.lig.users }}</i>
+                      <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--ink2)">{{ f.friendsLabel }}</span>
+                    </div>
+                    <sc-if value="{{ f.isSelf }}" hint-placeholder-val="{{ true }}"><button onClick="{{ f.editFriends }}" style="{{ f.pinnedCycleStyle }}">{{ f.friendsEditLabel }}</button></sc-if>
+                    <button onClick="{{ f.allFriends }}" style="{{ f.pinnedCycleStyle }}">See all</button>
+                  </div>
+                  <div style="background:var(--surface);border-top:1px solid var(--rule);padding:16px 12px 14px">
+                    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 4px">
+                      <sc-for list="{{ f.friends }}" as="fr" hint-placeholder-count="8">
+                        <button onClick="{{ fr.open }}" aria-label="{{ fr.aria }}" style="border:none;background:none;padding:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0">
+                          <span style="{{ fr.face }}"></span>
+                          <span style="width:100%;padding:0 2px;font-size:12.5px;line-height:1.25;font-weight:600;letter-spacing:-0.005em;color:var(--ink);text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">{{ fr.name }}</span>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </section>
+                </sc-if>
+
                 <div class="fs" role="tablist" aria-label="Profile" style="{{ f.profTabsWrapStyle }}">
                   <sc-for list="{{ f.profileTabs }}" as="t" hint-placeholder-count="6">
                     <button role="tab" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="{{ t.style }}">{{ t.label }}</button>
@@ -1507,6 +1530,83 @@ a{color:var(--accentIco,#9a4a2c);text-decoration:none}a:hover{color:var(--accent
                     </sc-for>
                   </div>
                 </sc-for>
+              </div>
+            </sc-if>
+
+            <!-- ══════ FRIENDS ══════ -->
+            <sc-if value="{{ f.friendsOpen }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ f.closeFriends }}" style="position:absolute;inset:0;z-index:97;background:rgba(12,11,9,.42);backdrop-filter:blur(3px);animation:fFade .16s ease both;display:flex;flex-direction:column;justify-content:flex-end;padding:56px 10px 10px">
+                <div role="dialog" aria-label="{{ f.friendsTitle }}" onClick="{{ f.stopTap }}" style="{{ f.friendsSheetStyle }}">
+                  <div style="flex:none;padding:20px 18px 14px;display:flex;align-items:flex-start;gap:10px">
+                    <div style="flex:1;min-width:0">
+                      <div style="font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-0.01em">{{ f.friendsTitle }}</div>
+                      <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.041em;text-transform:uppercase;color:var(--ink2);margin-top:5px">{{ f.friendsSub }}</div>
+                    </div>
+                    <button aria-label="Close" onClick="{{ f.closeFriends }}" style="flex:none;width:32px;height:32px;border:none;border-radius:50%;background:var(--chip);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0"><i class="{{ f.ic.x }}" style="font-size:13px">{{ f.lig.x }}</i></button>
+                  </div>
+                  <div class="fs" style="flex:1;min-height:0;overflow-y:auto">
+                    <sc-if value="{{ f.friendsEditing }}" hint-placeholder-val="{{ false }}">
+                      <div>
+                        <div style="margin:0 18px;padding:14px 8px;border-radius:20px;background:var(--bg);border:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px">
+                          <sc-for list="{{ f.topSlots }}" as="ts" hint-placeholder-count="8">
+                            <button onClick="{{ ts.tap }}" aria-pressed="{{ ts.on }}" aria-label="{{ ts.aria }}" style="border:none;background:none;padding:0;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0">
+                              <span style="{{ ts.face }}"></span>
+                              <span style="width:100%;font-size:11.5px;font-weight:600;color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ ts.name }}</span>
+                            </button>
+                          </sc-for>
+                          <sc-if value="{{ f.topHasRoom }}" hint-placeholder-val="{{ true }}">
+                            <div style="display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0">
+                              <span style="width:58px;height:58px;border-radius:50%;border:1px dashed var(--rule);display:flex;align-items:center;justify-content:center;color:var(--ink2)"><i class="{{ f.ic.plus }}" style="font-size:16px">{{ f.lig.plus }}</i></span>
+                              <span style="font-size:11.5px;color:var(--ink2)">Add below</span>
+                            </div>
+                          </sc-if>
+                        </div>
+                        <div style="min-height:58px;padding:10px 18px;display:flex;align-items:center;gap:8px">
+                          <sc-if value="{{ f.topPicked }}" hint-placeholder-val="{{ false }}">
+                            <div style="flex:1;display:flex;align-items:center;gap:8px">
+                              <button aria-label="Move earlier" onClick="{{ f.topEarlier }}" style="{{ f.topMoveStyle }}"><i class="{{ f.topLeftIcon.cls }}" style="font-size:15px">{{ f.topLeftIcon.lig }}</i></button>
+                              <button aria-label="Move later" onClick="{{ f.topLater }}" style="{{ f.topMoveStyle }}"><i class="{{ f.topRightIcon.cls }}" style="font-size:15px">{{ f.topRightIcon.lig }}</i></button>
+                              <span style="flex:1"></span>
+                              <button onClick="{{ f.topRemove }}" style="{{ f.noteDangerStyle }}">Remove</button>
+                            </div>
+                          </sc-if>
+                          <sc-if value="{{ f.topNotPicked }}" hint-placeholder-val="{{ true }}">
+                            <span style="font-size:13px;line-height:1.45;color:var(--ink2);text-wrap:pretty">Drag to reorder, or tap someone to move or remove them.</span>
+                          </sc-if>
+                        </div>
+                      </div>
+                    </sc-if>
+                    <div style="padding:0 18px 10px">
+                      <label style="display:flex;align-items:center;gap:9px;height:42px;padding:0 14px;border-radius:999px;background:var(--chip);color:var(--ink2)"><i class="{{ f.friendsFindIcon.cls }}" style="font-size:15px">{{ f.friendsFindIcon.lig }}</i><input value="{{ f.friendsQuery }}" onChange="{{ f.friendsFind }}" placeholder="Find a friend" aria-label="Find a friend" style="flex:1;min-width:0;border:none;background:none;outline:none;font-family:inherit;font-size:15px;color:var(--ink)"></label>
+                    </div>
+                    <sc-for list="{{ f.friendRows }}" as="fw" hint-placeholder-count="6">
+                      <button onClick="{{ fw.tap }}" style="width:100%;border:none;background:none;cursor:pointer;font-family:inherit;text-align:left;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 18px">
+                        <span style="{{ fw.face }}"></span>
+                        <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                          <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fw.name }}</span>
+                          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.023em;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ fw.handle }}</span>
+                        </span>
+                        <sc-if value="{{ fw.known }}" hint-placeholder-val="{{ false }}"><span style="{{ f.friendsKnownStyle }}">Your friend</span></sc-if>
+                        <sc-if value="{{ f.friendsEditing }}" hint-placeholder-val="{{ false }}"><span style="{{ fw.markStyle }}"><i class="{{ fw.mark.cls }}" style="font-size:14px">{{ fw.mark.lig }}</i></span></sc-if>
+                      </button>
+                    </sc-for>
+                    <sc-if value="{{ f.friendsNone }}" hint-placeholder-val="{{ false }}"><div style="padding:26px 20px;text-align:center;font-size:13.5px;color:var(--ink2)">No friend by that name.</div></sc-if>
+                  </div>
+                  <sc-if value="{{ f.friendsEditing }}" hint-placeholder-val="{{ false }}">
+                    <div style="flex:none;border-top:1px solid var(--rule);padding:14px 18px 18px;display:flex;flex-direction:column;gap:14px">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                        <span style="font-size:14px;font-weight:600;color:var(--ink)">Who sees them</span>
+                        <div role="group" aria-label="Who sees your friends" style="display:flex;padding:3px;border-radius:11px;background:var(--chip)">
+                          <sc-for list="{{ f.friendsWho }}" as="wh" hint-placeholder-count="3"><button aria-pressed="{{ wh.on }}" onClick="{{ wh.pick }}" style="{{ wh.style }}">{{ wh.label }}</button></sc-for>
+                        </div>
+                      </div>
+                      <div style="display:flex;gap:10px;justify-content:flex-end">
+                        <button onClick="{{ f.closeFriends }}" style="{{ f.noteGhostStyle }}">Cancel</button>
+                        <button onClick="{{ f.saveFriends }}" style="{{ f.notePrimaryStyle }}">Save</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
               </div>
             </sc-if>
 
@@ -5836,6 +5936,16 @@ class Component extends DCLogic {
     if (proto === 'fedi') base.presence = false;
     return { ...base, proto, seed, handle: h };
   }
+  // sample friends: the people in the feeds, a different handful for each account; none for a few
+  friendsOf(h, feed, canon) {
+    const seen = {}, all = [];
+    feed.forEach(p => { const x = p.handle && canon(p.handle); if (x && p.name && !seen[x] && x !== h && canon(x) !== canon(this.ME.handle)) { seen[x] = 1; all.push({ h: x, n: p.name }); } });
+    all.sort((a, b) => (this.relOf(b.n) === 'mutual') - (this.relOf(a.n) === 'mutual'));
+    if (!h) return all.slice(0, 26);
+    const seed = this.profileOf(h).seed;
+    if (seed % 7 === 0) return [];
+    return all.filter((x, i) => (seed >> (i % 13)) % 3 !== 0).slice(0, 5 + seed % 19);
+  }
   bellUser() { return (this.state.viewUser && this.state.viewUser.handle) || ''; }
   // ActivityPub accounts requiring approval — profile shows a lock, follow becomes a request
   LOCKED = ['ines', 'dana'];
@@ -9539,6 +9649,48 @@ class Component extends DCLogic {
             })
           });
         }
+        // Friends are mutual follows. The person can put up to 16 on top, in their order; until then the row is their
+        // friends as they come. On someone else's profile a ring marks the ones who are your friends too.
+        const people = this.friendsOf(self ? null : h, allFeed, canon), TOP = 16;
+        const fsh = this.state.friendSheet && this.state.friendSheet.os === os ? this.state.friendSheet : null;
+        const topNow = self ? (this.state.topFriends || people.slice(0, 12).map(x => x.h)) : people.slice(0, [4, 8, 12, 16][prof.seed % 4]).map(x => x.h);
+        const byH = (x) => people.find(o => o.h === x), first = name.split(' ')[0];
+        const topList = topNow.map(byH).filter(Boolean), rowList = topList.length ? topList : people.slice(0, 4);
+        const faceOf = (x, d) => ({ display: 'block', width: d + 'px', height: d + 'px', flex: 'none', borderRadius: '50%', background: this.face(x.h), ...(self ? {} : this.ring(x.n, dark, pal['--surface'])) });
+        const go = (x) => () => { this.setState({ friendSheet: null }); this.openUser(x.h, x.n); };
+        const q = (this.state.friendsQ || '').trim().toLowerCase(), editing = !!fsh && fsh.mode === 'edit';
+        const draft = this.state.topDraft || [], sel = this.state.topSel, si = draft.indexOf(sel);
+        const move = (d) => () => { const n2 = draft.slice(), j = si + d; if (si < 0 || j < 0 || j >= n2.length) return; n2.splice(si, 1); n2.splice(j, 0, sel); this.setState({ topDraft: n2 }); };
+        const rows = people.filter(x => !q || (x.n + ' ' + x.h).toLowerCase().indexOf(q) > -1);
+        const shared = self ? 0 : people.filter(x => this.relOf(x.n) === 'mutual').length;
+        Object.assign(out, {
+          showFriends: people.length > 0 && !this.state.tagPick,
+          friendsLabel: (topList.length ? 'Top friends' : 'Friends') + ' \u00b7 ' + (topList.length || people.length),
+          friendsEditLabel: topList.length ? 'Edit' : 'Pick top friends',
+          friends: rowList.map(x => ({ name: x.n, aria: x.n + (!self && this.relOf(x.n) === 'mutual' ? ', your friend too' : ''), face: faceOf(x, 64), open: go(x) })),
+          allFriends: () => this.setState({ friendSheet: { os, mode: 'all' }, friendsQ: '' }),
+          editFriends: () => this.setState({ friendSheet: { os, mode: 'edit' }, friendsQ: '', topDraft: topList.map(x => x.h), topSel: null, friendsWhoDraft: this.state.friendsWho || 'everyone' }),
+          friendsOpen: !!fsh, friendsEditing: editing, closeFriends: () => this.setState({ friendSheet: null }),
+          friendsTitle: editing ? 'Your top friends' : self ? 'Your friends' : first + '\u2019s friends',
+          friendsSub: editing ? draft.length + ' of ' + TOP : people.length + (people.length === 1 ? ' friend' : ' friends') + (shared ? ' \u00b7 ' + shared + ' you share' : ''),
+          friendsFindIcon: this.ico(os, 'magnifying-glass', false), friendsQuery: this.state.friendsQ || '', friendsFind: (e) => this.setState({ friendsQ: e.target.value }),
+          friendsNone: !rows.length,
+          friendRows: rows.map(x => { const on = draft.indexOf(x.h) > -1, full = !on && draft.length >= TOP;
+            return { name: x.n, handle: x.h, face: faceOf(x, 42), known: !self && this.relOf(x.n) === 'mutual', mark: this.ico(os, on ? 'check' : 'plus', false),
+              markStyle: { width: '32px', height: '32px', flex: 'none', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid ' + (on ? 'transparent' : pal['--rule']), background: on ? (this._accentFill || accent) : 'transparent', color: on ? '#fffefb' : pal['--ink'], opacity: full ? 0.35 : 1 },
+              tap: editing ? () => { if (!full) this.setState({ topDraft: on ? draft.filter(o => o !== x.h) : [...draft, x.h], topSel: null }); } : go(x) }; }),
+          friendsKnownStyle: { flex: 'none', fontFamily: "'IBM Plex Mono',monospace", fontSize: '11px', letterSpacing: '0.041em', textTransform: 'uppercase', color: pal['--ink2'] },
+          topSlots: draft.map(byH).filter(Boolean).map((x, i) => { const on = sel === x.h; return { name: x.n.split(' ')[0], on, aria: x.n + ', number ' + (i + 1), tap: () => this.setState({ topSel: on ? null : x.h }),
+            face: { ...faceOf(x, 58), boxShadow: on ? '0 0 0 2px ' + pal['--bg'] + ', 0 0 0 4.5px ' + accent : 'none' } }; }),
+          topHasRoom: draft.length < TOP, topPicked: si > -1, topNotPicked: si < 0, topEarlier: move(-1), topLater: move(1),
+          topRemove: () => this.setState({ topDraft: draft.filter(o => o !== sel), topSel: null }),
+          topLeftIcon: this.ico(os, 'caret-left', false), topRightIcon: this.ico(os, 'caret-right', false),
+          topMoveStyle: { width: '42px', height: '42px', borderRadius: '50%', border: '1px solid ' + pal['--rule'], background: pal['--surface'], color: pal['--ink'], cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 },
+          friendsWho: [['everyone', 'Everyone'], ['friends', 'Friends'], ['me', 'Only you']].map(([v, l]) => { const on = (this.state.friendsWhoDraft || 'everyone') === v; return { label: l, on, pick: () => this.setState({ friendsWhoDraft: v }),
+            style: { border: 'none', cursor: 'pointer', borderRadius: '8px', padding: '7px 10px', whiteSpace: 'nowrap', fontFamily: 'inherit', fontSize: '12.5px', fontWeight: 600, background: on ? pal['--surface'] : 'transparent', color: on ? pal['--ink'] : pal['--ink2'], boxShadow: on ? '0 1px 2px rgba(0,0,0,.12)' : 'none' } }; }),
+          saveFriends: () => this.setState({ topFriends: draft, friendsWho: this.state.friendsWhoDraft, friendSheet: null }),
+          friendsSheetStyle: { ...this.sheetMat(ios, dark, pal), borderRadius: ios ? '32px' : '28px', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '100%', animation: 'fSheet .32s cubic-bezier(.32,.72,0,1) both' }
+        });
         const ns = this.state.noteSheet && this.state.noteSheet.os === os ? this.state.noteSheet : null;
         Object.assign(out, {
           noteOpen: !!ns, noteEditing: !!ns && ns.mode === 'edit', noteViewing: !!ns && ns.mode === 'view',

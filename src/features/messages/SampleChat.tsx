@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useMemo, useState, type FormEvent } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
@@ -25,14 +26,15 @@ const initialRequests = [
   { id: "req-4", name: "Pavel Mirov", text: "Hello — I think we follow some of the same coastal feeds.", avatar: "pavel" },
 ];
 
-export function MessageHeader({ title, onBack, action, actionIcon = "pencil-simple-line", actionLabel = "New message" }: { title: string; onBack: () => void; action?: () => void; actionIcon?: string; actionLabel?: string }) {
+export function MessageHeader({ title, onBack, action, actionIcon = "pencil-simple-line", actionLabel = "New message", onReport }: { title: string; onBack: () => void; onReport?: () => void; action?: () => void; actionIcon?: string; actionLabel?: string }) {
   const ios = getPlatform() === "ios";
   return <header className="sticky top-0 z-20 border-b border-rule bg-surface px-[18px] pb-[13px]">
     <div aria-hidden="true" className={ios ? "h-[50px]" : "h-[34px]"} />
     <div className="relative flex items-center gap-3 pt-[6px]">
       <button type="button" onClick={onBack} aria-label="Back" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-rule bg-transparent"><Icon name="arrow-left" size={14} /></button>
       <span className="flex-1" />
-      <h1 className="pointer-events-none absolute left-0 right-0 truncate px-12 text-center font-serif text-[23px] font-semibold tracking-[-0.02em]">{title}</h1>
+      <h1 className={`pointer-events-none absolute left-0 right-0 truncate text-center font-serif text-[23px] font-semibold tracking-[-0.02em] ${onReport && action ? "px-20" : "px-12"}`}>{title}</h1>
+      {onReport && <button type="button" onClick={onReport} aria-label={t`Report`} className="z-[1] grid h-8 w-8 shrink-0 place-items-center border-0 bg-transparent text-ink"><Icon name="flag" size={18} /></button>}
       {action && <button type="button" onClick={action} aria-label={actionLabel} className="grid h-8 w-8 shrink-0 place-items-center border-0 bg-transparent text-ink"><Icon name={actionIcon} size={18} /></button>}
     </div>
   </header>;

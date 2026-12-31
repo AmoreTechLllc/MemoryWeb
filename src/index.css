@@ -36,6 +36,11 @@
     background-color: var(--surface);
   }
 
+  .edge-to-edge-screen.on-background,
+  .edge-to-edge-screen.on-background > .page-content {
+    background-color: var(--bg);
+  }
+
   /* Framework7 makes every button 100% wide and gives paragraphs margins. Ours set their own. */
   button:not(.button) {
     width: auto;

@@ -14,6 +14,7 @@ import { openFeedSheet } from "../lib/feedSheet";
 import { closeMediaOf } from "../lib/miniPlayer";
 import { go, postPage } from "../lib/nav";
 import { openLook, postLook } from "../lib/quickLook";
+import { openReport, postReport } from "../lib/report";
 import { readApiSession } from "../lib/api/session";
 import type { Post } from "../lib/api/types";
 import { webAddress } from "../lib/share";
@@ -29,7 +30,7 @@ function isOwn(post: Post): boolean {
 const ROW = "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip";
 const DANGER = "text-[#c8412a]";
 
-/** The ⋯ button of a post and its menu: more or less like it (in a feed that takes that), why it is in a feed of their own and what doesn't belong there, add to a feed, with `repost` (for a reply, which has no button for it) repost and quote, then share, copy link, mute the author, or edit and delete the person's own post. */
+/** The ⋯ button of a post and its menu: more or less like it (in a feed that takes that), why it is in a feed of their own and what doesn't belong there, add to a feed, with `repost` (for a reply, which has no button for it) repost and quote, then share, copy link, mute the author and report it, or edit and delete the person's own post. */
 export default function PostMenu({ post, size, className, quickLook = false, onDeleted, repost }: { post: Post; size: number; className: string; quickLook?: boolean; onDeleted?: () => void; repost?: { reposted: boolean; onRepost: () => void; onQuote: () => void } }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -38,6 +39,7 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
   const feed = useContext(FeedTakingFeedback);
   const ownFeed = useContext(OwnFeedOnScreen);
   const author = post.author.id;
+  const report = postReport(post);
   const close = () => {
     setOpen(false);
     setConfirming(false);
@@ -235,11 +237,21 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
                     <Icon name="trash" size={17} />
                     <Trans>Delete post</Trans>
                   </button>
-                ) : author && (
-                  <button type="button" role="menuitem" onClick={() => void mute(author)} className={ROW}>
-                    <Icon name="eye-slash" size={17} />
-                    <Trans>Mute {post.author.name}</Trans>
-                  </button>
+                ) : (
+                  <>
+                    {author && (
+                      <button type="button" role="menuitem" onClick={() => void mute(author)} className={ROW}>
+                        <Icon name="eye-slash" size={17} />
+                        <Trans>Mute {post.author.name}</Trans>
+                      </button>
+                    )}
+                    {report && (
+                      <button type="button" role="menuitem" onClick={() => { close(); openReport(report); }} className={`${ROW} ${DANGER}`}>
+                        <Icon name="warning" size={17} />
+                        {report.what === "comment" ? t`Report comment` : t`Report post`}
+                      </button>
+                    )}
+                  </>
                 )}
               </>
             )}
