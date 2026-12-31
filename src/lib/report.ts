@@ -110,8 +110,7 @@ const MOST_KEPT = 500;
 const keyOf = (user: number) => `paper-reported:${user}`;
 let read: { key: string; raw: string | null; addresses: Set<string> } | null = null;
 
-function reportedByAccount(): Set<string> {
-  const user = readApiSession()?.user.id;
+function reportedByAccount(user = readApiSession()?.user.id): Set<string> {
   if (user === undefined) return new Set();
   const key = keyOf(user);
   try {
@@ -127,9 +126,9 @@ function reportedByAccount(): Set<string> {
 
 export const isReported = (address: string | undefined) => Boolean(address) && reportedByAccount().has(address!);
 
-export function noteReported(addresses: string[]) {
-  const user = readApiSession()?.user.id;
-  const before = reportedByAccount();
+/** `user` is who reported it: another account may be signed in by the time the report has gone through. */
+export function noteReported(addresses: string[], user = readApiSession()?.user.id) {
+  const before = reportedByAccount(user);
   const added = addresses.filter((address) => !before.has(address));
   if (user === undefined || added.length === 0) return;
   const key = keyOf(user);

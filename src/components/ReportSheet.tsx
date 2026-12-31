@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { addModeration, isPrivateBlockUnsupported, PRIVATE_BLOCK_UNSUPPORTED, type ModerationAction } from "../lib/api/moderation";
 import { REPORT_CATEGORIES, sendReport, type ReportCategory, type SentReport } from "../lib/api/reports";
-import { useSignedInUserId } from "../lib/api/session";
+import { readApiSession, useSignedInUserId } from "../lib/api/session";
 import type { BlockReach } from "../lib/blockReach";
 import { closeMediaOf } from "../lib/miniPlayer";
 import { categoryText, closeReport, noteReported, otherPlace, placeName, placeState, SUPPORT_MAIL, useReportTarget, type ReportedPerson, type ReportTarget } from "../lib/report";
@@ -65,6 +65,7 @@ function Report({ target }: { target: ReportTarget }) {
 
   const send = async () => {
     if (!address || !category || sending) return;
+    const reporter = readApiSession()?.user.id;
     setSending(true);
     setError(null);
     try {
@@ -76,7 +77,8 @@ function Report({ target }: { target: ReportTarget }) {
         comment: [target.about, comment.trim()].filter(Boolean).join("\n\n"),
         forward: Boolean(elsewhere) && forward,
       });
-      if (target.hides) noteReported([target.hides]);
+      if (target.hides) noteReported([target.hides], reporter);
+      if (readApiSession()?.user.id !== reporter) return;
       if (target.uri) closeMediaOf({ page: `/thread/?uri=${encodeURIComponent(target.uri)}` });
       setSent({ report: data, duplicate });
     } catch (cause) {

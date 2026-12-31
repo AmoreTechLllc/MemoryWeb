@@ -121,7 +121,8 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
     <div
       ref={page}
       className="app-fullscreen-media fixed inset-y-0 left-1/2 z-[5000] isolate w-full max-w-[480px] -translate-x-1/2 overflow-hidden bg-[#0b0b0a] text-white"
-      onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientY ?? null; }}
+      // React also passes on what happens in a menu or sheet opened from a clip, which is elsewhere on the page.
+      onTouchStart={(event) => { touchStart.current = event.currentTarget.contains(event.target as Node) ? event.touches[0]?.clientY ?? null : null; }}
       onTouchEnd={(event) => {
         if (touchStart.current === null) return;
         const moved = touchStart.current - (event.changedTouches[0]?.clientY ?? touchStart.current);
@@ -130,7 +131,7 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
       }}
       onWheel={(event) => {
         // One turn of the wheel sends many of these: one clip per turn.
-        if (Math.abs(event.deltaY) <= 20 || event.timeStamp - lastWheel.current < 500) return;
+        if (!event.currentTarget.contains(event.target as Node) || Math.abs(event.deltaY) <= 20 || event.timeStamp - lastWheel.current < 500) return;
         lastWheel.current = event.timeStamp;
         move(event.deltaY > 0 ? 1 : -1);
       }}

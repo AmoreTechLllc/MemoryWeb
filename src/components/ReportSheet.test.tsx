@@ -93,6 +93,16 @@ describe("reporting a post", () => {
     expect(isReported("https://far.example/posts/1")).toBe(false);
   });
 
+  it("counts for the account that sent it when another signs in meanwhile", async () => {
+    answer = () => { signIn(2); return report(); };
+    await act(async () => openReport(postReport(post)!));
+    await tap("Spam");
+    await tap("Send report");
+    expect(isReported("https://far.example/posts/1")).toBe(false);
+    signIn(1);
+    expect(isReported("https://far.example/posts/1")).toBe(true);
+  });
+
   it("asks for words when nothing on the list fits", async () => {
     await act(async () => openReport(postReport(post)!));
     await tap("Something else");
