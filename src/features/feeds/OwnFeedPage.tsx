@@ -9,7 +9,7 @@ import { personPath } from "../../lib/api/accounts";
 import { deleteOwnFeed, editFeedPath, fetchOwnFeedPosts, ownFeedPosts, updateOwnFeed, useOwnFeeds, type OwnFeed } from "../../lib/api/ownFeeds";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useSignedInUserId } from "../../lib/api/session";
-import { peopleIn, type People } from "../../lib/feedPeople";
+import { entryLabel, peopleIn, type People } from "../../lib/feedPeople";
 import { canBeTogether, hasCommunity } from "../../lib/feedRules";
 import { go, goBackToOpener } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
@@ -17,16 +17,21 @@ import { toast } from "../../lib/toast";
 import { useKept } from "../../lib/useKept";
 import { Header, SourcePosts, type FeedPostsHandle } from "./FeedPage";
 import { Note } from "./FeedParts";
-import { AskFirst, EntryChip, OnlyYou, OwnFeedPicture } from "./OwnFeedParts";
+import { AskFirst, CantBeRead, EntryChip, OnlyYou, OwnFeedPicture } from "./OwnFeedParts";
 import WholeHandle from "./WholeHandle";
 
 /** The posts of a feed the account made, on its page and on Home. */
 export function OwnFeedPosts({ feed, ref }: { feed: OwnFeed; ref?: Ref<FeedPostsHandle> }) {
   const loads = ownFeedPosts(feed);
+  const unread = useKept(loads).value?.unread ?? [];
+  const missing = feed.include.filter(({ value }) => unread.includes(value));
   return (
+    <>
+    {missing.length > 0 && <div className="flex flex-col gap-2 px-[18px] py-3">{missing.map((entry) => <CantBeRead key={entry.value} name={entryLabel(entry, new Map())}/>)}</div>}
     <SourcePosts key={loads.key} loads={loads} next={(cursor) => fetchOwnFeedPosts(feed, cursor)} timely={feed.order === "newest"} ref={ref} empty={(_, onRetry) => (
       <Note onRetry={onRetry}><Trans>Nothing matches yet. Posts show here as they come in.</Trans> <button type="button" onClick={() => go(editFeedPath(feed.id))} className="font-semibold text-accent"><Trans>Change what’s in it</Trans></button></Note>
     )}/>
+    </>
   );
 }
 

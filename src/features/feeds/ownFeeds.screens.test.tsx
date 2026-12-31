@@ -300,3 +300,10 @@ it("gives a feed an avatar and banner of its own, and takes one away", async () 
   expect(uploads()).toHaveLength(1);
   expect(api.sent.at(-1)).toMatchObject({ path: "feeds/mine/f1", method: "PATCH", body: { avatar: null, banner: "https://pod.example/me/1.png" } });
 });
+
+it("says which list of a saved feed can't be read", async () => {
+  api.feeds = [{ id: "a", name: "Games", description: null, onHome: true, include: [{ type: "list", value: LIST, name: "Composers" }, { type: "word", value: "gone" }], exclude: [] }];
+  await show(<OwnFeedPage {...at("/feeds/mine/", { id: "a" })}/>);
+  await wait(500);
+  expect(place.querySelector("[role=status]")!.textContent).toBe("Composers can’t be read right now, so its posts are missing here.");
+});

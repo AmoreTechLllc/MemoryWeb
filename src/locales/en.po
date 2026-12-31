@@ -210,11 +210,6 @@ msgstr "{0} appearance"
 msgid "{0} can come in again."
 msgstr "{0} can come in again."
 
-#. placeholder {0}: nameOf(address)
-#: src/features/feeds/FeedNow.tsx
-msgid "{0} can’t be read right now, so its posts are missing here."
-msgstr "{0} can’t be read right now, so its posts are missing here."
-
 #. placeholder {0}: names.join(", ")
 #: src/features/messages/MessagesPage.tsx
 msgid "{0} can't receive encrypted messages yet: their server doesn't publish encryption keys."
@@ -613,6 +608,10 @@ msgstr "{n, plural, one {reposted your post} other {reposted your post}}"
 #: src/features/more/MorePages.tsx
 msgid "{name} alerts"
 msgstr "{name} alerts"
+
+#: src/features/feeds/OwnFeedParts.tsx
+msgid "{name} can’t be read right now, so its posts are missing here."
+msgstr "{name} can’t be read right now, so its posts are missing here."
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "{name} details"

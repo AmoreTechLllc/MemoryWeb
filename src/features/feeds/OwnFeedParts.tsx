@@ -70,4 +70,7 @@ export function AskFirst({ title, detail, stay, leave, busy = false, onStay, onL
   );
 }
 
+/** Says that a list, starter pack or community of the feed is missing from what is shown. */
+export const CantBeRead = ({ name }: { name: string }) => <p role="status" className="flex items-start gap-2 text-[14px] leading-[1.4] text-ink2"><Icon name="warning" size={17} className="mt-px shrink-0"/><span><Trans>{name} can’t be read right now, so its posts are missing here.</Trans></span></p>;
+
 export const OnlyYou = ({ children }: { children?: ReactNode }) => <span className="inline-flex items-center gap-1.5 text-[14px] leading-tight text-ink2"><Icon name="lock-key" size={15}/>{children ?? <Trans>Only you can see it</Trans>}</span>;
