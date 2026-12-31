@@ -189,6 +189,8 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
         </div>
       )}
 
+      {post.because && <p className="-mb-1.5 truncate px-5 pt-3 text-[12.5px] font-semibold text-follow"><Trans>Here because of {post.because}</Trans></p>}
+
       {post.live?.answered && <PostAbove answered={post.live.answered} context={filterContext} place="card" />}
 
       <div className="flex items-center gap-[10px] px-5 pt-[14px]">

@@ -1,0 +1,89 @@
+import { t } from "@lingui/core/macro";
+import { i18n } from "@lingui/core";
+
+/** What a feed someone makes takes in or keeps out. One word entry stands for the word, the phrase and the hashtag. */
+export type FeedEntry = { type: "word"; value: string } | { type: "account"; value: string; handle?: string };
+export type FeedRules = { include: FeedEntry[]; exclude: FeedEntry[] };
+export type FeedSide = keyof FeedRules;
+
+/** The Pod's own limits. */
+export const ENTRIES_MAX = 50;
+export const WORD_MAX = 100;
+export const FEED_NAME_MAX = 24;
+export const FEED_DESCRIPTION_MAX = 300;
+
+const segmenter = new Intl.Segmenter();
+export const textLength = (text: string) => [...segmenter.segment(text)].length;
+export const cutText = (text: string, most: number) => [...segmenter.segment(text)].slice(0, most).map(({ segment }) => segment).join("");
+
+/** What two entries for the same thing share: "Final Fantasy" and "finalfantasy" are one, as they are on the Pod. */
+export function entryKey(entry: FeedEntry): string {
+  return entry.type === "account" ? `account:${entry.value}` : `word:${entry.value.normalize("NFKC").replace(/[^\p{L}\p{M}\p{N}_]+/gu, "").toLowerCase()}`;
+}
+
+/** What was typed or pasted, cut at commas, semicolons and new lines: words without their #, and accounts by their @. */
+export function typedParts(text: string): { words: string[]; handles: string[] } {
+  const words: string[] = [];
+  const handles: string[] = [];
+  for (const raw of text.split(/[,;\n，、；]+/)) {
+    const part = raw.trim().replace(/\s+/g, " ");
+    if (/^@[^\s@]/.test(part)) handles.push(part.slice(1));
+    else {
+      const word = part.replace(/^[#＃]+\s*/, "").slice(0, WORD_MAX).trim();
+      if (/[\p{L}\p{N}]/u.test(word)) words.push(word);
+    }
+  }
+  return { words, handles };
+}
+
+/** Puts entries on one side, newest first, and takes them off the other. Says which were new, which were there, and which had no room. */
+export function addEntries(rules: FeedRules, side: FeedSide, entries: FeedEntry[]): { rules: FeedRules; added: FeedEntry[]; had: FeedEntry[]; noRoom: FeedEntry[] } {
+  const other: FeedSide = side === "include" ? "exclude" : "include";
+  const known = new Map(rules[side].map((entry) => [entryKey(entry), entry]));
+  const added: FeedEntry[] = [];
+  const had: FeedEntry[] = [];
+  const noRoom: FeedEntry[] = [];
+  for (const entry of entries) {
+    const key = entryKey(entry);
+    const there = known.get(key);
+    if (there) {
+      if (!had.includes(there) && !added.includes(there)) had.push(there);
+    } else if (known.size >= ENTRIES_MAX) noRoom.push(entry);
+    else {
+      known.set(key, entry);
+      added.push(entry);
+    }
+  }
+  const moved = new Set(added.map(entryKey));
+  const next = { ...rules, [side]: [...[...added].reverse(), ...rules[side]], [other]: rules[other].filter((entry) => !moved.has(entryKey(entry))) };
+  return { rules: next, added, had, noRoom };
+}
+
+export const withoutEntry = (rules: FeedRules, side: FeedSide, entry: FeedEntry): FeedRules =>
+  ({ ...rules, [side]: rules[side].filter((other) => entryKey(other) !== entryKey(entry)) });
+
+const listed = (labels: string[]) => new Intl.ListFormat(i18n.locale || "en", { type: "conjunction" }).format(labels);
+/** Oldest first, as they were typed; a long list ends in how many more there are. */
+const some = (labels: string[], most: number) => {
+  const ordered = [...labels].reverse();
+  const more = ordered.length - most;
+  return listed(more > 0 ? [...ordered.slice(0, most), t`${more} more`] : ordered);
+};
+
+/** A name to start from: the first two things in it where both fit, else the first. */
+export function suggestedName(labels: string[]): string {
+  const ordered = [...labels].reverse();
+  const two = listed(ordered.slice(0, 2));
+  return textLength(two) <= FEED_NAME_MAX ? two : cutText(ordered[0] ?? "", FEED_NAME_MAX).trim();
+}
+
+/** A description to start from, written from what is in the feed. */
+export function suggestedDescription(rules: FeedRules, label: (entry: FeedEntry) => string): string {
+  const of = (side: FeedSide, type: FeedEntry["type"]) => rules[side].filter((entry) => entry.type === type).map(label);
+  const [words, people, out] = [of("include", "word"), of("include", "account"), [...of("exclude", "account"), ...of("exclude", "word")]];
+  const sentences: string[] = [];
+  if (words.length) sentences.push(t`Posts about ${some(words, 5)}.`);
+  if (people.length) sentences.push(words.length ? t`Also posts by ${some(people, 4)}.` : t`Posts by ${some(people, 4)}.`);
+  if (out.length) sentences.push(t`Keeps out ${some(out, 4)}.`);
+  return cutText(sentences.join(" "), FEED_DESCRIPTION_MAX);
+}

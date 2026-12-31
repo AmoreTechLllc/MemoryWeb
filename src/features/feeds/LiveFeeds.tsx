@@ -11,6 +11,9 @@ import { useKept, useLoaded } from "../../lib/useKept";
 import { useFeedsNamed } from "../../lib/useFeedsNamed";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { FeedRow, FeedStrip, Note, type Following } from "./FeedParts";
+import { OwnFeedPicture } from "./OwnFeedParts";
+import { newFeedPath, ownFeedPath, ownFeedPosts, useOwnFeeds } from "../../lib/api/ownFeeds";
+import { go } from "../../lib/nav";
 import { feedCount } from "../../lib/i18n/counts";
 
 const TYPING_PAUSE_MS = 350;
@@ -36,6 +39,27 @@ function Rows({ feeds, following, numbered = false, detail }: { feeds: CustomFee
 const ASKS_AGAIN = 6;
 const ASK_AGAIN_MS = 10_000;
 const FIRST_YOURS = 3;
+
+const makeOne = () => go(newFeedPath());
+
+/** The feeds the account made, which only it sees, and the way to make one. */
+function MadeByYou() {
+  const { feeds, people, problem, reload } = useOwnFeeds();
+  const first = feeds?.slice(0, FIRST_YOURS);
+  return (
+    <Section title={t`Made by you`} detail={feeds?.length === 0 ? t`Type a few names, and get posts about them from the fediverse and Bluesky in one feed. Only you see it.` : undefined} action={feeds?.length ? <button type="button" onClick={makeOne} className="flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-accent"><Icon name="plus" size={14}/><Trans>Make a feed</Trans></button> : undefined}>
+      {problem ? <Note onRetry={reload}>{problem}</Note>
+        : !feeds ? <Note><Trans>Loading your feeds…</Trans></Note>
+        : !feeds.length ? <div className="px-4"><button type="button" onClick={makeOne} className="flex min-h-11 items-center gap-2 rounded-full bg-ink px-[18px] text-[15px] font-semibold text-bg"><Icon name="plus" size={16}/><Trans>Make a feed</Trans></button></div>
+        : <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">{feeds.map((feed) => (
+            <button key={feed.id} type="button" onPointerDown={() => prefetchKept([ownFeedPosts(feed)])} onClick={() => go(ownFeedPath(feed.id))} className="flex w-[132px] shrink-0 snap-start flex-col gap-2 text-left">
+              <OwnFeedPicture feed={feed} people={people} live={first!.includes(feed)} iconSize={34} className="aspect-square w-full rounded-[17px] text-[15px]"/>
+              <span className="px-0.5"><span className="line-clamp-2 block break-words text-[14px] font-semibold leading-tight">{feed.name}</span><span className="mt-1.5 flex items-center gap-1 text-[12px] text-ink2"><Icon name="lock-key" size={12}/><Trans>Only you</Trans></span></span>
+            </button>
+          ))}</div>}
+    </Section>
+  );
+}
 
 /** onReload: given when the list of followed feeds couldn't be read. */
 function YourFeeds({ uris, loaded, onReload, following }: { uris: string[]; loaded: boolean; onReload?: () => void; following: Following }) {
@@ -88,6 +112,7 @@ function Browse({ following, loaded, onReload }: { following: Following; loaded:
   const featured = feeds ? featuredFeeds(feeds) : [];
   return (
     <>
+      <MadeByYou/>
       <YourFeeds uris={yours} loaded={loaded} onReload={onReload} following={following}/>
       {!feeds ? <Note onRetry={error && !waiting ? retry : undefined}>{error && !waiting ? error : t`Finding feeds…`}</Note> : <>
         <CategoryChips offered={categories.map(({ category }) => category)} picked={inPicked ? picked : null} onPick={setPicked}/>
