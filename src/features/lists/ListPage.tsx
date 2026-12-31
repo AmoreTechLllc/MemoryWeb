@@ -50,11 +50,11 @@ function OpenList({ uri, first }: { uri: string; first: Tab }) {
   const { lists } = useOwnLists();
   const list = value?.list;
   // The account's own copy is the newest one: it is what a change answers with.
-  if (list) return <List list={list} own={lists?.find((one) => one.uri === list.uri) ?? null} first={first}/>;
+  if (list) return <List list={list} own={lists?.find((one) => one.uri === list.uri) ?? null} first={first} uri={uri}/>;
   return <><Header title={t`List`} back="/lists/"/>{error ? <Note onRetry={retry}>{error}</Note> : value ? <Note><Trans>This list no longer exists, or only its maker can see it.</Trans></Note> : <Note><Trans>Opening the list…</Trans></Note>}</>;
 }
 
-function List({ list, own, first }: { list: ListView; own: OwnList | null; first: Tab }) {
+function List({ list, own, first, uri }: { list: ListView; own: OwnList | null; first: Tab; uri: string }) {
   const { name, description, isPublic, atprotoUri } = own ?? list;
   const members = own?.memberCount ?? list.members;
   const [tab, setTab] = useState<Tab>(first);
@@ -122,12 +122,19 @@ function List({ list, own, first }: { list: ListView; own: OwnList | null; first
         {list.isMine && !own && isAtList(list.uri) && <p className="text-[14px] leading-[1.45] text-ink2"><Trans>You made this list in another app, so it is changed there.</Trans></p>}
         <FeedTabs tabs={[["posts", t`Posts`], ["people", `${t`People`} ${number(members)}`]]} tab={tab} onTab={setTab}/>
       </section>
-      {tab === "posts" ? <ListPosts uri={list.uri}/> : <People list={list} own={own}/>}
+      {tab === "posts" ? <ListPosts uri={list.uri}/> : <PeopleTab uri={uri} own={own}/>}
       {open === "menu" && <ListMenu items={items} onClose={() => setOpen(null)}/>}
       {open === "edit" && own && <ListSheet list={own} onClose={() => setOpen(null)} onDone={() => setOpen(null)}/>}
       {open === "delete" && <AskFirst title={t`Delete ${name}?`} detail={isPublic ? t`It goes from your Pod and from ATProto, and everyone who follows it loses it. Feeds with it in them lose its people.` : t`It goes from your Pod. Feeds with it in them lose its people.`} stay={t`Keep it`} leave={deleting ? t`Deleting…` : t`Delete list`} busy={deleting} onStay={() => { if (!deleting) setOpen(null); }} onLeave={() => void remove()}/>}
     </>
   );
+}
+
+/** Who is on it, asked for again when that changed since: a change drops what was kept. */
+function PeopleTab({ uri, own }: { uri: string; own: OwnList | null }) {
+  const { value, error, retry } = useKept(listView(uri));
+  if (value?.list) return <People list={value.list} own={own}/>;
+  return error ? <Note onRetry={retry}>{error}</Note> : value ? <Note><Trans>This list no longer exists, or only its maker can see it.</Trans></Note> : <Note><Trans>Opening the list…</Trans></Note>;
 }
 
 function People({ list, own }: { list: ListView; own: OwnList | null }) {

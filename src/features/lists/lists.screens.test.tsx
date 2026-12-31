@@ -154,6 +154,12 @@ it("puts people on a list of the account's own and takes them off, with a way ba
   expect(changes().map(([, , body]) => body)).toEqual([
     { add: [{ value: "did:plc:ines", handle: "ines.example" }] }, { remove: [{ value: "did:plc:theo", handle: "theo.example" }] }, { add: [{ value: "did:plc:theo", handle: "theo.example" }] },
   ]);
+  // Looking at the posts in between doesn't bring back who was taken off.
+  await press("Take Ines Duarte off the list");
+  await press("Posts");
+  await press("People 1");
+  expect(button("Take Theo Marsh off the list")).toBeTruthy();
+  expect(button("Take Ines Duarte off the list")).toBeUndefined();
 });
 
 it("says why a list couldn't be made private, and changes nothing then", async () => {
