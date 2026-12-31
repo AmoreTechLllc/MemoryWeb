@@ -3,7 +3,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { STORY_PEOPLE_SETTING, useStoryPeople } from "../../lib/api/stories";
 import { useEffect, useMemo, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
 import { setKnownToFeeds, useKnownToFeeds } from "../../lib/knownToFeeds";
 import Icon from "../../components/ui/Icon";
@@ -357,108 +357,6 @@ export function SavedPage() {
       ) : (
         <EmptyState icon="bookmark-simple" title={t`Nothing saved yet`} detail={t`Tap the bookmark on a post to keep it here for later.`} />
       )}
-    </PageFrame>
-  );
-}
-
-type UserList = { id: string; name: string; description: string; members: string[] };
-const DEFAULT_LISTS: UserList[] = [
-  { id: "list-coast", name: "Coast watchers", description: "People sharing field notes and photos from the shoreline.", members: ["Wayne Tsai", "Omar Saleh", "Priya Raman"] },
-  { id: "list-film", name: "Film and darkrooms", description: "Developers, collectors, and photographers talking analogue.", members: ["Mio Takeda", "Kat Feld", "Jules Mbeki"] },
-];
-
-function readLists(): UserList[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem("paper-lists") ?? "null");
-    if (Array.isArray(value)) return value.filter((item): item is UserList => item && typeof item.id === "string" && typeof item.name === "string" && Array.isArray(item.members));
-  } catch { /* use the sample lists */ }
-  return DEFAULT_LISTS;
-}
-
-export function ListsPage() {
-  const [lists, setLists] = useState<UserList[]>(readLists);
-  const [creating, setCreating] = useState(false);
-  const [selectedListId, setSelectedListId] = useState<string | null>(null);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-
-  useEffect(() => {
-    try { localStorage.setItem("paper-lists", JSON.stringify(lists)); } catch { /* session remains usable */ }
-  }, [lists]);
-
-  const createList = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const cleanName = name.trim();
-    if (!cleanName) return;
-    setLists((current) => [{ id: `list-${Date.now()}`, name: cleanName, description: description.trim() || t`A list you created.`, members: [] }, ...current]);
-    setName("");
-    setDescription("");
-    setCreating(false);
-  };
-
-  const selectedList = lists.find((list) => list.id === selectedListId);
-  if (selectedList) {
-    const suggestedPeople = [...new Map(posts.map((post) => [post.author.name, post.author])).values()];
-    const listPosts = posts.filter((post) => selectedList.members.includes(post.author.name));
-    const updateMembers = (person: string) => setLists((current) => current.map((list) => list.id !== selectedList.id ? list : {
-      ...list,
-      members: list.members.includes(person) ? list.members.filter((member) => member !== person) : [...list.members, person],
-    }));
-
-    return (
-      <PageFrame title={selectedList.name}>
-        <div className="px-5 pb-4 pt-5">
-          <button type="button" onClick={() => setSelectedListId(null)} className="mb-4 flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-ink2"><Icon name="arrow-left" size={15} /><Trans>All lists</Trans></button>
-          <h1 className="font-serif text-2xl font-semibold">{selectedList.name}</h1>
-          <p className="mt-1 text-sm text-ink2">{selectedList.description}</p>
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-ink2"><Trans>{selectedList.members.length} members · {listPosts.length} posts</Trans></p>
-        </div>
-        <section className="border-y border-rule bg-surface px-5 py-4">
-          <h2 className="font-mono text-[11px] uppercase tracking-wider text-ink2"><Trans>Add people</Trans></h2>
-          <div className="mt-3 flex flex-col gap-1">
-            {suggestedPeople.map((person) => {
-              const included = selectedList.members.includes(person.name);
-              return <div key={person.name} className="flex items-center gap-2 py-1.5"><Avatar name={person.name} src={person.avatar} size={32} /><span className="min-w-0 flex-1 truncate text-sm font-medium">{person.name}</span><button type="button" onClick={() => updateMembers(person.name)} className="rounded-full border border-rule px-3 py-1 text-xs font-semibold">{included ? t`Remove` : t`Add`}</button></div>;
-            })}
-          </div>
-        </section>
-        <div className="mt-4">
-          <h2 className="px-5 pb-2 font-mono text-[11px] uppercase tracking-wider text-ink2"><Trans>List feed</Trans></h2>
-          {listPosts.length ? <PostList>{listPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => go(`/post/${post.id}/`)} />)}</PostList> : <EmptyState icon="chat-teardrop-text" title={t`No posts in this list`} detail={t`Add people above and their posts will show up here.`} />}
-        </div>
-      </PageFrame>
-    );
-  }
-
-  return (
-    <PageFrame title={t`Lists`}>
-      <div className="flex items-start justify-between gap-3 px-5 pb-4 pt-5">
-        <div><h1 className="font-serif text-2xl font-semibold"><Trans>Your lists</Trans></h1><p className="mt-1 text-sm text-ink2"><Trans>Group accounts and keep their posts close.</Trans></p></div>
-        <button type="button" onClick={() => setCreating((open) => !open)} aria-expanded={creating} className="flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-3 py-2 text-xs font-semibold text-bg"><Icon name={creating ? "x" : "plus"} size={16} />{creating ? t`Cancel` : t`New list`}</button>
-      </div>
-      {creating && (
-        <form onSubmit={createList} className="mx-5 mb-4 rounded-2xl border border-rule bg-surface p-4">
-          <label className="block text-xs font-semibold"><Trans>List name</Trans><input autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={40} required placeholder={t`e.g. Local photographers`} className="mt-1.5 w-full rounded-xl border border-rule bg-bg px-3 py-2.5 text-sm outline-none" /></label>
-          <label className="mt-3 block text-xs font-semibold"><Trans>Description <span className="font-normal text-ink2">(optional)</span></Trans><textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={120} rows={2} placeholder={t`What is this list for?`} className="mt-1.5 w-full resize-none rounded-xl border border-rule bg-bg px-3 py-2.5 text-sm outline-none" /></label>
-          <button type="submit" className="mt-3 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-bg"><Trans>Create list</Trans></button>
-        </form>
-      )}
-      {lists.length ? (
-        <div className="flex flex-col gap-px border-y border-rule bg-rule">
-          {lists.map((list) => (
-            <article key={list.id} className="bg-surface px-5 py-4">
-              <div className="flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl bg-chip text-ink2"><Icon name="list-bullets" size={21} /></span>
-                <div className="min-w-0 flex-1"><h2 className="font-semibold">{list.name}</h2><p className="font-mono text-[10px] text-ink2"><Trans>{list.members.length} members</Trans></p></div>
-              {!list.id.startsWith("list-") || list.id === "list-coast" || list.id === "list-film" ? null : <button type="button" aria-label={t`Delete ${list.name}`} onClick={() => setLists((current) => current.filter((item) => item.id !== list.id))} className="grid h-9 w-9 place-items-center rounded-full text-ink2"><Icon name="trash" size={18} /></button>}
-              </div>
-              <p className="mt-3 text-sm text-ink2">{list.description}</p>
-              {list.members.length > 0 && <div className="mt-3 flex items-center gap-2">{list.members.slice(0, 3).map((member) => <Avatar key={member} name={member} size={27} />)}<span className="text-xs text-ink2">{list.members.join(" · ")}</span></div>}
-              <button type="button" onClick={() => setSelectedListId(list.id)} className="mt-3 font-mono text-[10px] uppercase tracking-wider text-accent"><Trans>Open list <span aria-hidden="true">→</span></Trans></button>
-            </article>
-          ))}
-        </div>
-      ) : <EmptyState icon="list-bullets" title={t`No lists yet`} detail={t`Create a list to organize the accounts you follow.`} />}
     </PageFrame>
   );
 }

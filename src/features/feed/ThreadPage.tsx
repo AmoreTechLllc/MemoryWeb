@@ -9,6 +9,7 @@ import PostAbove from "../../components/PostAbove";
 import { useAnswered } from "../../lib/useAnswered";
 import RepostButton from "../../components/ui/RepostButton";
 import PostMenu from "../../components/PostMenu";
+import ReplyElsewhere from "../../components/ReplyElsewhere";
 import { useEngagement } from "../../lib/engagement";
 import LinkAuthors, { AuthorTag, TalkRow } from "../../components/LinkAuthors";
 import { wrotePage } from "../../lib/api/pageAuthors";
@@ -307,6 +308,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
 
         {/* Actions */}
         <div className="-ml-1 mt-4 flex items-center justify-between border-t border-hair pr-2 pt-3">
+          {post.live?.elsewhere ? <ReplyElsewhere url={post.live.elsewhere} size={20}/> : <>
           <ActionButton
             icon="chat-teardrop-text"
             label={t`Reply`}
@@ -322,6 +324,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
             activeTone="love"
             onClick={toggleLike}
           />
+          </>}
           <ActionButton
             icon="bookmark-simple"
             label={t`Save`}
@@ -397,7 +400,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
           <p className="px-5 pb-2 text-sm text-ink2"><Trans>No comments yet.</Trans></p>
         )}
 
-        {!onPage && <div className="px-5 pt-3"><CommentField onClick={answer} /></div>}
+        {!onPage && !post.live?.elsewhere && <div className="px-5 pt-3"><CommentField onClick={answer} /></div>}
 
         {moreReplies && (moreReplies.loading || moreReplies.error || moreReplies.hasMore) && (
           <div className="flex flex-col items-center gap-2 px-5 pt-4">
@@ -418,7 +421,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
           <Trans>Showing {post.thread.length} of {Math.max(post.replies, post.thread.length)} replies</Trans>
         </p>
       </section>
-      {onPage && (
+      {onPage && !post.live?.elsewhere && (
         <div className="sticky bottom-0 z-20 mt-auto border-t border-hair bg-bg">
           {joinedReply && (
             <div className="flex items-center gap-2 border-b border-hair py-1 pl-5 pr-2.5 text-[13px] text-ink2">

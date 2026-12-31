@@ -270,10 +270,32 @@ msgstr "「{0}」を削除しました"
 msgid "{0} is full. Take something out first."
 msgstr "{0}はいっぱいです。先に何かを外してください。"
 
+#. placeholder {0}: list.name
+#. placeholder {1}: person.name
+#: src/features/lists/AddToList.tsx
+msgid "{0} is made, but {1} couldn’t be added. Try again from the menu."
+msgstr "{0}を作成しましたが、{1}を追加できませんでした。メニューからもう一度お試しください。"
+
+#. placeholder {0}: removed.name
+#: src/features/lists/ListPage.tsx
+msgid "{0} is off the list."
+msgstr "{0}をリストから外しました。"
+
+#. placeholder {0}: person.name
+#. placeholder {1}: list.name
+#: src/features/lists/AddToList.tsx
+msgid "{0} is on {1}"
+msgstr "{0}を{1}に追加しました"
+
 #. placeholder {0}: saved.name
 #: src/features/feeds/MakeFeedPage.tsx
 msgid "{0} is on Home and in Feeds"
 msgstr "「{0}」をホームとフィードに追加しました"
+
+#. placeholder {0}: person.name
+#: src/features/lists/ListParts.tsx
+msgid "{0} is on the list"
+msgstr "{0}はリストに入っています"
 
 #. placeholder {0}: saved.name
 #: src/features/feeds/MakeFeedPage.tsx
@@ -294,17 +316,6 @@ msgstr "残り{0}"
 #: src/features/feeds/FeedEntries.tsx
 msgid "{0} means {called} here. Tap it to change that."
 msgstr "ここでの{0}は{called}のことです。タップすると変更できます。"
-
-#. placeholder {0}: list.members.length
-#: src/features/more/MorePages.tsx
-msgid "{0} members"
-msgstr "メンバー{0}人"
-
-#. placeholder {0}: selectedList.members.length
-#. placeholder {1}: listPosts.length
-#: src/features/more/MorePages.tsx
-msgid "{0} members · {1} posts"
-msgstr "メンバー{0}人 · 投稿{1}件"
 
 #. placeholder {0}: Math.max(1, minutes)
 #: src/features/activity/ActivityPage.tsx
@@ -660,6 +671,10 @@ msgstr "{name}は現在読み込めないため、その投稿はここに表示
 msgid "{name} details"
 msgstr "{name}の詳細"
 
+#: src/features/lists/ListPage.tsx
+msgid "{name} is deleted"
+msgstr "{name}を削除しました"
+
 #: src/features/stories/ProfilePicture.tsx
 msgid "{name}'s story"
 msgstr "{name}さんのストーリー"
@@ -729,10 +744,6 @@ msgstr "{who}が参加しました"
 #: src/lib/api/blueskyChat.ts
 msgid "{who} left"
 msgstr "{who}が退出しました"
-
-#: src/features/feeds/FeedSources.tsx
-msgid "@account, or paste a link"
-msgstr "@アカウント、またはリンクを貼り付け"
 
 #: src/features/more/MorePages.tsx
 msgid "@blog@example.com or a website"
@@ -877,9 +888,9 @@ msgstr "ラベラー"
 msgid "A list"
 msgstr "リスト"
 
-#: src/features/more/MorePages.tsx
-msgid "A list you created."
-msgstr "あなたが作成したリストです。"
+#: src/features/feeds/FeedSources.tsx
+msgid "A name, an @account or a link to a list"
+msgstr "名前、@アカウント、またはリストのリンク"
 
 #: src/features/feeds/FeedSources.tsx
 msgid "A name, an @account or a link to a starter pack"
@@ -1062,15 +1073,20 @@ msgstr "ActivityPubの投稿、新しい順"
 #: src/features/feed/StoryRings.tsx
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedSources.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
-#: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Add"
 msgstr "追加"
+
+#. placeholder {0}: person.name
+#: src/features/lists/ListParts.tsx
+msgid "Add {0}"
+msgstr "{0}を追加"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Add {first} to a starter pack"
@@ -1203,13 +1219,12 @@ msgid "Add more from"
 msgstr "ほかから追加"
 
 #: src/features/messages/BlueskyGroup.tsx
-#: src/features/more/MorePages.tsx
 msgid "Add people"
 msgstr "メンバーを追加"
 
-#: src/features/more/MorePages.tsx
-msgid "Add people above and their posts will show up here."
-msgstr "上で人を追加すると、その人の投稿がここに表示されます。"
+#: src/features/lists/ListParts.tsx
+msgid "Add people by name or @handle"
+msgstr "名前か@ハンドルで追加"
 
 #: src/features/packs/PackEditor.tsx
 msgid "Add people by name or handle"
@@ -1233,12 +1248,19 @@ msgstr "編集を保存する前にテキストを入力してください"
 msgid "Add to a feed"
 msgstr "フィードに追加"
 
+#: src/components/PostMenu.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/profile/PersonPage.tsx
+msgid "Add to a list"
+msgstr "リストに追加"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Add to group"
 msgstr "グループに追加"
 
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Add to Home"
 msgstr "ホームに追加"
 
@@ -1259,6 +1281,7 @@ msgid "Add your own AI below, and it can tell you when a public post may come ac
 msgstr "下で自分のAIを追加すると、公開投稿が憎悪、脅し、失礼に受け取られそうなときに知らせます。"
 
 #: src/features/feeds/FeedSources.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
@@ -1360,10 +1383,6 @@ msgstr "#{tag}のすべての投稿"
 msgid "All five expose a now-playing or recently-played endpoint. Apple Music needs a MusicKit token, which the app refreshes in the background."
 msgstr "5つとも、再生中または最近再生した曲のエンドポイントを公開しています。Apple MusicにはMusicKitトークンが必要で、アプリがバックグラウンドで更新します。"
 
-#: src/features/more/MorePages.tsx
-msgid "All lists"
-msgstr "すべてのリスト"
-
 #: src/features/composer/ComposePage.tsx
 msgid "All media described"
 msgstr "すべてのメディアに説明があります"
@@ -1445,10 +1464,6 @@ msgstr "常にオン"
 msgid "Always show alt text"
 msgstr "代替テキストを常に表示"
 
-#: src/features/feeds/FeedSources.tsx
-msgid "An @account or a link to a list"
-msgstr "@アカウントまたはリストのリンク"
-
 #: src/lib/api/blueskyChat.ts
 msgid "An invite link was made"
 msgstr "招待リンクが作成されました"
@@ -1486,6 +1501,10 @@ msgstr "PaperでもほかのATProtoアプリでも、誰でも見つけてフォ
 #: src/features/packs/PackEditor.tsx
 msgid "Anyone can find it on the fediverse and on Bluesky. Off, it stays in Paper and is taken down from both."
 msgstr "FediverseとBlueskyで誰でも見つけられます。オフにするとPaperだけに残り、両方から取り下げられます。"
+
+#: src/features/lists/ListParts.tsx
+msgid "Anyone can find it, follow it and see who is on it, in Paper and in other ATProto apps."
+msgstr "Paperとほかの ATProto アプリで、誰でも見つけてフォローし、メンバーを見られます。"
 
 #: src/features/more/MorePages.tsx
 msgid "Anyone can publish a list. Subscribing applies it to your account only, and you can leave at any time."
@@ -1963,7 +1982,9 @@ msgstr "ビジネス・金融"
 msgid "Busy"
 msgstr "多め"
 
+#. placeholder {0}: creator.name
 #. placeholder {0}: pack.curatorHandle
+#: src/features/lists/ListsPage.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "by {0}"
 msgstr "作成: {0}"
@@ -1980,6 +2001,10 @@ msgstr "作成: {0}"
 #: src/features/more/MorePages.tsx
 msgid "By {0} · {1}"
 msgstr "作成: {0} · {1}"
+
+#: src/features/lists/ListsPage.tsx
+msgid "by {by}"
+msgstr "作成者：{by}"
 
 #. placeholder {0}: link.authors?.map((author) => author.name).join(", ") ?? link.authorName
 #: src/components/LinkReaderSheet.tsx
@@ -2035,8 +2060,8 @@ msgid "Can't open this pack"
 msgstr "このパックを開けません"
 
 #: src/features/composer/ComposePage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
-#: src/features/more/MorePages.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
@@ -2297,6 +2322,7 @@ msgstr "クリア"
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/messages/MessagesPage.tsx
 #: src/features/search/SearchField.tsx
 msgid "Clear search"
@@ -2433,6 +2459,10 @@ msgstr "近日公開"
 #: src/features/feed/TodayDeck.tsx
 msgid "Comment"
 msgstr "コメント"
+
+#: src/components/ReplyElsewhere.tsx
+msgid "Comment on Coves"
+msgstr "Covesでコメント"
 
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedSources.tsx
@@ -2631,10 +2661,6 @@ msgstr "手芸・DIY"
 msgid "Create"
 msgstr "作成"
 
-#: src/features/more/MorePages.tsx
-msgid "Create a list to organize the accounts you follow."
-msgstr "リストを作成して、フォロー中のアカウントを整理しましょう。"
-
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Create account"
 msgstr "アカウントを作成"
@@ -2643,7 +2669,7 @@ msgstr "アカウントを作成"
 msgid "Create an account instead"
 msgstr "代わりにアカウントを作成"
 
-#: src/features/more/MorePages.tsx
+#: src/features/lists/ListParts.tsx
 msgid "Create list"
 msgstr "リストを作成"
 
@@ -2651,14 +2677,17 @@ msgstr "リストを作成"
 msgid "Create this list"
 msgstr "このリストを作成"
 
+#. placeholder {0}: creator.name
 #. placeholder {0}: feedMaker(feed)
 #. placeholder {0}: selected.by
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/FeedsPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Created by <0>{0}</0>"
 msgstr "作成者: <0>{0}</0>"
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Created by <0>you</0>"
 msgstr "作成者：<0>あなた</0>"
 
@@ -2722,9 +2751,7 @@ msgid "Delete"
 msgstr "削除"
 
 #. placeholder {0}: filter.word
-#. placeholder {0}: list.name
 #: src/features/more/KeywordFiltersPage.tsx
-#: src/features/more/MorePages.tsx
 msgid "Delete {0}"
 msgstr "{0}を削除"
 
@@ -2733,10 +2760,15 @@ msgstr "{0}を削除"
 msgid "Delete {0}?"
 msgstr "「{0}」を削除しますか？"
 
+#: src/features/lists/ListPage.tsx
+msgid "Delete {name}?"
+msgstr "{name}を削除しますか？"
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Delete feed"
 msgstr "フィードを削除"
 
+#: src/features/lists/ListPage.tsx
 #: src/features/more/PodModerationLists.tsx
 msgid "Delete list"
 msgstr "リストを削除"
@@ -2771,6 +2803,7 @@ msgstr "このストーリーを削除しますか？"
 
 #: src/components/PostMenu.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Deleting…"
 msgstr "削除中…"
@@ -2808,7 +2841,7 @@ msgstr "見えない人のために、先に内容を説明してください"
 msgid "Description"
 msgstr "説明"
 
-#: src/features/more/MorePages.tsx
+#: src/features/lists/ListParts.tsx
 msgid "Description <0>(optional)</0>"
 msgstr "説明<0>（任意）</0>"
 
@@ -2828,6 +2861,7 @@ msgstr "音声入力"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/packs/PackPosts.tsx
 msgid "Didn’t load. Try again"
 msgstr "読み込めませんでした。もう一度お試しください"
@@ -2924,6 +2958,7 @@ msgstr "許可しない"
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/feeds/MeaningSheet.tsx
 #: src/features/feeds/PostFeedSheets.tsx
+#: src/features/lists/AddToList.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Done"
@@ -2949,10 +2984,6 @@ msgstr "下書きを保存しました"
 msgid "Draft saved without its video or audio"
 msgstr "動画や音声を除いて下書きを保存しました"
 
-#: src/features/more/MorePages.tsx
-msgid "e.g. Local photographers"
-msgstr "例: 地元の写真家"
-
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Each site covers its subdomains too. Up to 10 sites. Mastodon and other fediverse apps that support author credit use this list as well. Pages published through Standard.site credit your Bluesky account on their own."
 msgstr "各サイトにはサブドメインも含まれます。最大10サイトまでです。著者クレジットに対応するMastodonなどのFediverseアプリもこのリストを使います。Standard.siteで公開したページは、自動的にあなたのBlueskyアカウントをクレジットします。"
@@ -2962,6 +2993,7 @@ msgid "Earlier"
 msgstr "それ以前"
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Edit"
 msgstr "編集"
@@ -2992,6 +3024,8 @@ msgstr "フィルターを編集"
 msgid "Edit keyword filter"
 msgstr "キーワードフィルターを編集"
 
+#: src/features/lists/ListPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/MorePages.tsx
 msgid "Edit list"
 msgstr "リストを編集"
@@ -3109,6 +3143,9 @@ msgstr "すべての投稿を届いた順に"
 
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListParts.tsx
+#: src/features/lists/ListsPage.tsx
 msgid "Everyone"
 msgstr "全員"
 
@@ -3414,6 +3451,10 @@ msgstr "{0}をフォロー"
 msgid "Follow {0} hashtags"
 msgstr "{0}件のハッシュタグをフォロー"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Follow {name}"
+msgstr "{name}をフォロー"
+
 #: src/components/FollowTagButton.tsx
 msgid "Follow #{tag}"
 msgstr "#{tag}をフォロー"
@@ -3440,6 +3481,10 @@ msgstr "承認したらフォローバックする"
 #: src/features/feeds/FeedsPage.tsx
 msgid "Follow feed"
 msgstr "フィードをフォロー"
+
+#: src/features/lists/ListPage.tsx
+msgid "Follow list"
+msgstr "リストをフォロー"
 
 #: src/features/feed/HomePage.tsx
 msgid "Follow people and hashtags from Search, and their posts show up here."
@@ -3498,6 +3543,7 @@ msgstr "フォロー中"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/FeedsPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/lib/api/feed.ts
@@ -3684,6 +3730,10 @@ msgstr "先に名前を付けてください。"
 msgid "Give the group a name."
 msgstr "グループに名前を付けてください。"
 
+#: src/features/lists/ListParts.tsx
+msgid "Give the list a name first."
+msgstr "先にリストの名前を入力してください。"
+
 #: src/features/feeds/PostFeedSheets.tsx
 msgid "giveaway"
 msgstr "プレゼント企画"
@@ -3712,10 +3762,6 @@ msgstr "刺激の強いメディア"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Group"
 msgstr "グループ"
-
-#: src/features/more/MorePages.tsx
-msgid "Group accounts and keep their posts close."
-msgstr "アカウントをまとめて、投稿をすぐ読めるようにします。"
 
 #: src/lib/api/blueskyChat.ts
 msgid "Group chat"
@@ -4050,6 +4096,10 @@ msgstr "想定どおりの応答がありませんでした。もう一度お試
 msgid "It goes away here, on the fediverse and on Bluesky. This can’t be undone."
 msgstr "ここだけでなく、FediverseとBlueskyからも消えます。元に戻せません。"
 
+#: src/features/lists/ListPage.tsx
+msgid "It goes from your Pod and from ATProto, and everyone who follows it loses it. Feeds with it in them lose its people."
+msgstr "PodとATProtoから削除され、フォローしている人からも見えなくなります。このリストを含むフィードからはメンバーが外れます。"
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "It goes from your Pod and from Home. The posts in it stay where they are."
 msgstr "Podとホームから消えます。中の投稿はそのまま残ります。"
@@ -4057,6 +4107,10 @@ msgstr "Podとホームから消えます。中の投稿はそのまま残りま
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "It goes from your Pod, and everyone who follows it loses it. The posts in it stay where they are."
 msgstr "Podから削除され、フォローしている人は見られなくなります。中の投稿はそのまま残ります。"
+
+#: src/features/lists/ListPage.tsx
+msgid "It goes from your Pod. Feeds with it in them lose its people."
+msgstr "Podから削除されます。このリストを含むフィードからはメンバーが外れます。"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
@@ -4132,6 +4186,7 @@ msgstr "編集を続ける"
 #: src/components/PostMenu.tsx
 #: src/features/feed/StoryViewer.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Keep it"
 msgstr "残す"
@@ -4458,6 +4513,7 @@ msgstr "このプロフィールのリンク"
 msgid "Links with a check belong to the account"
 msgstr "チェックの付いたリンクはこのアカウントのものです"
 
+#: src/features/lists/ListPage.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/lib/i18n/named.ts
 msgid "List"
@@ -4467,6 +4523,7 @@ msgstr "リスト"
 msgid "List by {first}"
 msgstr "{first}さんのリスト"
 
+#: src/features/lists/ListsPage.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "List by you"
 msgstr "あなたのリスト"
@@ -4483,17 +4540,13 @@ msgstr "あなたのリスト · メンバー14人"
 msgid "List by you · 9 members"
 msgstr "あなたのリスト · メンバー9人"
 
-#: src/features/more/MorePages.tsx
-msgid "List feed"
-msgstr "リストのフィード"
-
 #: src/features/more/PodModerationLists.tsx
 msgid "List link"
 msgstr "リストのリンク"
 
-#: src/features/more/MorePages.tsx
-msgid "List name"
-msgstr "リスト名"
+#: src/features/lists/ListParts.tsx
+msgid "List options"
+msgstr "リストのオプション"
 
 #: src/lib/api/linkPreview.ts
 msgid "Listen on {site}"
@@ -4514,7 +4567,7 @@ msgstr "聞き取り中…"
 #: src/components/Drawer.tsx
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedSources.tsx
-#: src/features/more/MorePages.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/lib/i18n/named.ts
 msgid "Lists"
 msgstr "リスト"
@@ -4526,6 +4579,14 @@ msgstr "リストはほかの人や自分が管理します。登録すると、
 #: src/features/more/MorePages.tsx
 msgid "Lists other people keep, applied as mutes or blocks"
 msgstr "ほかの人が管理するリストを、ミュートやブロックとして適用"
+
+#: src/features/lists/ListsPage.tsx
+msgid "Lists other people made show here once you follow them. Search above to find some."
+msgstr "ほかの人のリストは、フォローするとここに表示されます。上の検索で探せます。"
+
+#: src/features/lists/ListsPage.tsx
+msgid "Lists you follow"
+msgstr "フォロー中のリスト"
 
 #: src/features/more/PodModerationLists.tsx
 msgid "Lists you make are public records. Anyone can subscribe to apply the same mute or block."
@@ -4663,6 +4724,10 @@ msgstr "トレンドを読み込み中…"
 msgid "Loading your feeds…"
 msgstr "フィードを読み込み中…"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Loading your lists…"
+msgstr "リストを読み込み中…"
+
 #: src/features/profile/PersonPage.tsx
 msgid "Loading your packs…"
 msgstr "パックを読み込み中…"
@@ -4675,6 +4740,9 @@ msgstr "パックを読み込み中…"
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/feeds/PostFeedSheets.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListPage.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/more/AlertsSettings.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
@@ -4691,6 +4759,10 @@ msgstr "ローカルのデザイン素材 · {0}"
 #: src/features/composer/ComposePage.tsx
 msgid "Local only"
 msgstr "ローカルのみ"
+
+#: src/features/lists/ListParts.tsx
+msgid "Local photographers"
+msgstr "地元の写真家"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "locked"
@@ -4734,6 +4806,7 @@ msgid "Looking for posts…"
 msgstr "投稿を探しています…"
 
 #: src/features/feeds/FeedEntries.tsx
+#: src/features/lists/ListParts.tsx
 msgid "Looking for them…"
 msgstr "探しています…"
 
@@ -4773,6 +4846,10 @@ msgstr "surf.socialの個人、報道機関、コミュニティが作成した�
 msgid "Made by you"
 msgstr "自分で作ったフィード"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Made in other apps"
+msgstr "ほかのアプリで作成"
+
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Made with Paper"
@@ -4796,8 +4873,13 @@ msgid "Make a code that lets people join without being added one by one."
 msgstr "一人ずつ追加しなくても参加できるコードを作成します。"
 
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Make a feed"
 msgstr "フィードを作る"
+
+#: src/features/lists/ListPage.tsx
+msgid "Make a feed with it"
+msgstr "このリストでフィードを作る"
 
 #: src/features/feeds/FeedStart.tsx
 msgid "Make a feed."
@@ -5044,6 +5126,7 @@ msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You c
 msgstr "{host}のモデレーターが、スパム、迷惑行為、サーバー単位のブロックに対応します。投稿やアカウントの報告、ブロック、ミュートは投稿メニューからできます。"
 
 #: src/components/PostMenu.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "More"
 msgstr "もっと見る"
@@ -5162,6 +5245,7 @@ msgid "My feeds"
 msgstr "マイフィード"
 
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/onboarding/OnboardingPage.tsx
@@ -5269,6 +5353,9 @@ msgstr "新着"
 msgid "New in this feed"
 msgstr "このフィードの新着"
 
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListParts.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 msgid "New list"
@@ -5415,9 +5502,9 @@ msgstr "グループが見つかりません。@name@server のような完全�
 msgid "No links are trending right now."
 msgstr "現在トレンドのリンクはありません。"
 
-#: src/features/more/MorePages.tsx
-msgid "No lists yet"
-msgstr "リストはまだありません"
+#: src/features/feeds/FeedSources.tsx
+msgid "No list found. Try other words, or paste a link."
+msgstr "リストが見つかりません。別の言葉で試すか、リンクを貼り付けてください。"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "No lists yet."
@@ -5479,10 +5566,6 @@ msgstr "投稿が見つかりません。"
 msgid "No posts from {first} yet."
 msgstr "{first}さんの投稿はまだありません。"
 
-#: src/features/more/MorePages.tsx
-msgid "No posts in this list"
-msgstr "このリストに投稿はありません"
-
 #: src/features/profile/PersonPage.tsx
 msgid "No posts tagged #{pickedTag} have loaded yet."
 msgstr "#{pickedTag}の付いた投稿はまだ読み込まれていません。"
@@ -5508,10 +5591,18 @@ msgstr "投稿はまだありません"
 msgid "No posts yet."
 msgstr "投稿はまだありません。"
 
+#: src/features/lists/ListPage.tsx
+msgid "No posts yet. What the people on this list post shows here."
+msgstr "まだ投稿がありません。リストのメンバーの投稿がここに表示されます。"
+
 #: src/features/more/MorePages.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "No public API — log through Trakt"
 msgstr "公開APIなし。Traktで記録してください"
+
+#: src/features/lists/ListsPage.tsx
+msgid "No public list has those words in its name or description."
+msgstr "名前や説明にその言葉を含む公開リストはありません。"
 
 #: src/features/link/LinkPage.tsx
 msgid "No public posts about this page were found."
@@ -5619,7 +5710,12 @@ msgstr "その名前の人は見つかりませんでした。"
 msgid "Nobody else can reply"
 msgstr "ほかの人は返信できません"
 
+#: src/features/lists/ListParts.tsx
+msgid "Nobody else can see the list, or that they are on it."
+msgstr "ほかの人はリストも、自分が入っていることも見られません。"
+
 #: src/features/feeds/FeedEntries.tsx
+#: src/features/lists/ListParts.tsx
 msgid "Nobody found by that name yet."
 msgstr "その名前の人はまだ見つかりません。"
 
@@ -5628,8 +5724,13 @@ msgid "Nobody in this pack can be shown to you."
 msgstr "このパックに表示できる人はいません。"
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Nobody yet."
 msgstr "まだ誰もいません。"
+
+#: src/features/lists/ListPage.tsx
+msgid "Nobody yet. Search above to add the first person."
+msgstr "まだ誰もいません。上の検索で最初の人を追加してください。"
 
 #: src/features/more/AlertsSettings.tsx
 msgid "Nobody yet. Turn on the bell for someone you follow to hear when they post."
@@ -5655,10 +5756,6 @@ msgstr "このフィードにはまだありません"
 #: src/features/search/Results.tsx
 msgid "None of the links people share now are about this."
 msgstr "いま共有されているリンクに、これに関するものはありません。"
-
-#: src/features/feeds/FeedSources.tsx
-msgid "None of your lists has that name. For someone else’s, type their @account or paste the link."
-msgstr "その名前のリストは持っていません。ほかの人のリストは、@アカウントを入力するかリンクを貼り付けてください。"
 
 #: src/features/more/MorePages.tsx
 msgid "Normal"
@@ -5866,6 +5963,7 @@ msgstr "Blueskyでは、ブロックは誰にでも見えます。"
 
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "On Home"
 msgstr "ホームに表示中"
 
@@ -5960,6 +6058,9 @@ msgid "Only the group's owner can do that."
 msgstr "この操作はグループのオーナーだけができます。"
 
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListParts.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Only you"
 msgstr "自分のみ"
@@ -6069,10 +6170,6 @@ msgstr "ページを開く"
 #: src/features/more/MorePages.tsx
 msgid "Open links in the Reader"
 msgstr "リンクをリーダーで開く"
-
-#: src/features/more/MorePages.tsx
-msgid "Open list <0>→</0>"
-msgstr "リストを開く <0>→</0>"
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feeds/FeedsPage.tsx
@@ -6187,6 +6284,10 @@ msgstr "開封済み"
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Opening the feed…"
 msgstr "フィードを開いています…"
+
+#: src/features/lists/ListPage.tsx
+msgid "Opening the list…"
+msgstr "リストを開いています…"
 
 #: src/components/MediaCover.tsx
 msgid "Opening transcript…"
@@ -6372,6 +6473,7 @@ msgid "PC Gaming"
 msgstr "PCゲーム"
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
@@ -6812,6 +6914,7 @@ msgstr "投稿"
 #: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/TranslationSettings.tsx
 #: src/features/search/SearchPage.tsx
@@ -6997,6 +7100,10 @@ msgstr "公開しています…"
 msgid "Push notifications"
 msgstr "プッシュ通知"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Put people together, from the fediverse and ATProto, and read just their posts."
+msgstr "FediverseとATProtoの人をまとめて、その投稿だけを読めます。"
+
 #: src/components/PostMenu.tsx
 msgid "Quick look"
 msgstr "クイックルック"
@@ -7149,8 +7256,8 @@ msgid "Relationship highlight"
 msgstr "関係のハイライト"
 
 #: src/features/composer/CaptionsSheet.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/messages/BlueskyGroup.tsx
-#: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Remove"
@@ -7446,6 +7553,7 @@ msgstr "{0}の同じ話題"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feed/TodayDeck.tsx
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
@@ -7515,6 +7623,8 @@ msgstr "フィードの保存にはアカウントのBluesky側の設定が必�
 
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/feeds/PostFeedSheets.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/packs/PackEditor.tsx
@@ -7596,6 +7706,10 @@ msgstr "ユーザー、タグ、投稿、グループを検索"
 msgid "Search popular publications"
 msgstr "人気の発行元を検索"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Search public lists"
+msgstr "公開リストを検索"
+
 #: src/lib/i18n/named.ts
 msgid "Search results"
 msgstr "検索結果"
@@ -7616,6 +7730,10 @@ msgstr "検索、またはリンクを貼り付け"
 #: src/features/search/Results.tsx
 msgid "Searching feeds…"
 msgstr "フィードを検索中…"
+
+#: src/features/lists/ListsPage.tsx
+msgid "Searching lists…"
+msgstr "リストを検索中…"
 
 #: src/features/search/Results.tsx
 msgid "Searching the fediverse and Bluesky…"
@@ -7702,6 +7820,7 @@ msgstr "iOSではSF、AndroidではRoboto"
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Share"
 msgstr "共有"
 
@@ -7820,6 +7939,7 @@ msgstr "リンクを表示"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Show more"
@@ -7914,10 +8034,18 @@ msgstr "このデバイスで通知を受け取るにはサインインしてく
 msgid "Sign in to make feeds."
 msgstr "フィードを作るにはサインインしてください。"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Sign in to make lists and follow them."
+msgstr "リストの作成やフォローにはサインインしてください。"
+
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Sign in to open feeds."
 msgstr "フィードを開くにはサインインしてください。"
+
+#: src/features/lists/ListPage.tsx
+msgid "Sign in to open lists."
+msgstr "リストを開くにはサインインしてください。"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Sign in to post"
@@ -8373,6 +8501,11 @@ msgstr "一緒に使われているタグ"
 msgid "Tags you follow"
 msgstr "フォロー中のタグ"
 
+#. placeholder {0}: person.name
+#: src/features/lists/ListPage.tsx
+msgid "Take {0} off the list"
+msgstr "{0}をリストから外す"
+
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "Tap right to read the posts"
 msgstr "右側をタップして投稿を読む"
@@ -8473,6 +8606,7 @@ msgstr "フィードから削除できませんでした。しばらくしてか
 
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/feeds/PostFeedSheets.tsx
+#: src/features/lists/listHelpers.ts
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be saved. Try again in a moment."
 msgstr "保存できませんでした。しばらくしてからもう一度お試しください。"
@@ -8641,8 +8775,8 @@ msgid "The feed takes in everyone in it, and keeps up when people join or leave.
 msgstr "含まれる全員の投稿がフィードに入り、メンバーの増減も反映されます。"
 
 #: src/features/feeds/FeedSources.tsx
-msgid "The feed takes in what people post to it, on Lemmy, PieFed and other fediverse servers."
-msgstr "Lemmy、PieFedなどのフェディバースのサーバーで、そこに投稿されたものがフィードに入ります。"
+msgid "The feed takes in what people post to it, on fediverse servers such as Lemmy and PieFed, and on ATProto."
+msgstr "LemmyやPieFedなどのFediverseサーバーとATProtoで、コミュニティに投稿されたものがフィードに入ります。"
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "The feed wasn’t deleted. Try again in a moment."
@@ -8721,6 +8855,10 @@ msgstr "リンクを共有できませんでした"
 #: src/features/more/PodModerationLists.tsx
 msgid "The list itself stays public either way."
 msgstr "どちらの場合も、リスト自体は公開されたままです。"
+
+#: src/features/lists/ListsPage.tsx
+msgid "The lists you follow couldn’t be loaded."
+msgstr "フォロー中のリストを読み込めませんでした。"
 
 #: src/features/feed/useLiveFeed.ts
 msgid "The Memory API couldn't load posts just now."
@@ -8893,6 +9031,10 @@ msgstr "読み込めませんでした。しばらくしてからもう一度お
 #: src/lib/warningCover.ts
 msgid "These files may show"
 msgstr "これらのファイルに含まれる可能性があるもの:"
+
+#: src/features/lists/ListsPage.tsx
+msgid "These lists can’t be read right now."
+msgstr "これらのリストは今は読み込めません。"
 
 #: src/lib/warningCover.ts
 msgid "These photos may show"
@@ -9132,6 +9274,10 @@ msgstr "これはトレンドではありません。"
 msgid "This isn’t the address of a feed."
 msgstr "これはフィードのアドレスではありません。"
 
+#: src/features/lists/ListPage.tsx
+msgid "This isn’t the address of a list."
+msgstr "これはリストのアドレスではありません。"
+
 #: src/features/link/LinkPage.tsx
 msgid "This isn’t the address of a web page."
 msgstr "これはウェブページのアドレスではありません。"
@@ -9151,6 +9297,10 @@ msgstr "このラベラーのラベルを読み込めませんでした。"
 #: src/lib/warningCover.ts
 msgid "This link may contain"
 msgstr "このリンクに含まれる可能性があるもの:"
+
+#: src/features/lists/ListPage.tsx
+msgid "This list no longer exists, or only its maker can see it."
+msgstr "このリストはもうないか、作成者だけが見られます。"
 
 #: src/features/more/IntelligenceSettings.tsx
 msgid "This model didn’t answer as asked. Try another one."
@@ -9409,6 +9559,7 @@ msgstr "信頼済みのソース"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/link/LinkPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 #: src/features/more/ContentLabelSettings.tsx
@@ -9478,6 +9629,7 @@ msgid "Type a website’s address to find its feeds, or a topic to search the di
 msgstr "サイトのアドレスを入力してフィードを探すか、トピックを入力してディレクトリを検索してください。"
 
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Type at least two characters."
 msgstr "2文字以上入力してください。"
@@ -9510,6 +9662,7 @@ msgstr "{first}さんのブロックを解除しました"
 #: src/features/activity/RequestsPage.tsx
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/LeftOut.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Undo"
@@ -9534,6 +9687,10 @@ msgstr "フォローを解除"
 #: src/features/feeds/FeedsPage.tsx
 msgid "Unfollow {0}"
 msgstr "{0}のフォローを解除"
+
+#: src/features/lists/ListsPage.tsx
+msgid "Unfollow {name}"
+msgstr "{name}のフォローを解除"
 
 #: src/lib/api/feed.ts
 msgid "Unknown account"
@@ -9847,10 +10004,6 @@ msgstr "合わないものは何ですか？"
 msgid "What happens to a match?"
 msgstr "一致したらどうしますか？"
 
-#: src/features/more/MorePages.tsx
-msgid "What is this list for?"
-msgstr "このリストの目的は？"
-
 #: src/features/stories/NewStoryPage.tsx
 msgid "What it shows, for people who can’t see it"
 msgstr "見えない人のための内容の説明"
@@ -9972,6 +10125,7 @@ msgid "Who can see a post stays as it was"
 msgstr "投稿を見られる人は変わりません"
 
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Who can see it"
 msgstr "見られる人"
@@ -10177,8 +10331,8 @@ msgid "You follow no communities yet. Search for one, or paste a link."
 msgstr "まだどのコミュニティもフォローしていません。検索するか、リンクを貼り付けてください。"
 
 #: src/features/feeds/FeedSources.tsx
-msgid "You have no public lists yet. Type an @account to see theirs, or paste a link."
-msgstr "公開リストはまだありません。@アカウントを入力してその人のリストを見るか、リンクを貼り付けてください。"
+msgid "You have no lists yet. Search for one, or paste a link."
+msgstr "まだリストがありません。検索するか、リンクを貼り付けてください。"
 
 #: src/features/feeds/FeedSources.tsx
 msgid "You have no starter packs yet. Search for one, or paste a link."
@@ -10191,6 +10345,10 @@ msgstr "Podで許可されていません。変更するには、Podのアプリ
 #: src/features/more/MorePages.tsx
 msgid "You haven't blocked anyone."
 msgstr "ブロックしている人はいません。"
+
+#: src/features/lists/ListsPage.tsx
+msgid "You haven’t made a list yet. Start one with New list, or from the ⋯ menu of a post or profile."
+msgstr "まだリストを作っていません。「新しいリスト」か、投稿やプロフィールの⋯メニューから始めてください。"
 
 #: src/features/profile/PersonPage.tsx
 msgid "You haven’t made any starter packs yet."
@@ -10219,6 +10377,10 @@ msgstr "除外中です。タップすると入ります。"
 #: src/features/packs/PacksPage.tsx
 msgid "You left this pack."
 msgstr "このパックを抜けました。"
+
+#: src/features/lists/ListPage.tsx
+msgid "You made this list in another app, so it is changed there."
+msgstr "このリストはほかのアプリで作成したため、変更もそちらで行います。"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."
@@ -10437,10 +10599,14 @@ msgstr "いいねできませんでした。もう一度お試しください。
 msgid "Your like is still there. Try again."
 msgstr "いいねを取り消せませんでした。もう一度お試しください。"
 
-#: src/features/more/MorePages.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/more/PodModerationLists.tsx
 msgid "Your lists"
 msgstr "自分のリスト"
+
+#: src/lib/api/lists.ts
+msgid "Your lists couldn’t be loaded."
+msgstr "リストを読み込めませんでした。"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Your messages are encrypted on this device and only the people in each conversation can read them. Your Pod and its host store them but can't read them. After this you'll save a way to get back in, in case you lose this device."

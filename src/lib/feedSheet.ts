@@ -5,10 +5,11 @@ import type { WordEntry } from "./feedRules";
 import { readApiSession, subscribeToSession } from "./api/session";
 
 /**
- * What a post's or profile's menu opens about feeds the account made. It stands on its own over the page and not in
+ * What a post's or profile's menu opens about feeds and lists the account made. It stands on its own over the page and not in
  * the post: a changed feed is read anew, and the post goes away with that.
  */
 export type FeedSheet =
+  | { kind: "list"; person: Pick<Author, "id" | "handle" | "name"> }
   | { kind: "add"; person: Pick<Author, "id" | "handle" | "name">; tags: WordEntry[] }
   | { kind: "why" | "out"; post: Post; feed: OwnFeed };
 

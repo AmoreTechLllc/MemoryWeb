@@ -10,6 +10,7 @@ import { useEngagement } from "../lib/engagement";
 import Icon from "./ui/Icon";
 import LinkAuthors, { TalkRow } from "./LinkAuthors";
 import LinkReaderSheet from "./LinkReaderSheet";
+import ReplyElsewhere from "./ReplyElsewhere";
 import RepostButton from "./ui/RepostButton";
 import type { Post } from "../lib/api/types";
 import { useSavedPost } from "../lib/savedPosts";
@@ -473,6 +474,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
 
       <div className="flex flex-col gap-2.5 px-5 pb-[13px] pt-3">
         <div className="-ml-[9px] flex items-center gap-[9px] text-ink2">
+          {post.live?.elsewhere ? <ReplyElsewhere url={post.live.elsewhere} size={17} className="px-[9px]"/> : <>
           <button
             type="button"
             aria-label={t`Reply`}
@@ -528,6 +530,8 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             )}
             <span className={COUNT}>{reactTotal}</span>
           </button>
+
+          </>}
 
           <button
             type="button"

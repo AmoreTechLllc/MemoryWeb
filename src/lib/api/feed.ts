@@ -365,6 +365,9 @@ export const answeredBy = (above: RawReplyTo): Author =>
   authorOf({ authorName: above.authorName, authorWebId: above.authorId, authorHandle: above.authorHandle }, above.authorId.startsWith("did:") ? "atproto" : "activitypub");
 
 /** One API feed or thread item as a Paper Post, or null when it has no address to open it by. */
+/** A post in a community on ATProto, which Coves keeps the comments and votes of. */
+const COVES_POST = /^at:\/\/[^/]+\/social\.coves\.community\.postv2\//;
+
 export function toPost(input: unknown): Post | null {
   const item = record(input);
   if (!item) return null;
@@ -441,6 +444,7 @@ export function toPost(input: unknown): Post | null {
     live: {
       uri,
       source,
+      ...(COVES_POST.test(uri) && isHttpUrl(item.canonicalUrl) ? { elsewhere: item.canonicalUrl } : {}),
       parentUri: str(item.replyParentUri) || undefined,
       replyTo: answered ? { name: answered.name, id: answered.id } : undefined,
       answered: isReply ? answeredOf(item) : undefined,

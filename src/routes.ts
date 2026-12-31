@@ -8,6 +8,8 @@ import LinkPage from "./features/link/LinkPage";
 import FeedPage from "./features/feeds/FeedPage";
 import MakeFeedPage from "./features/feeds/MakeFeedPage";
 import OwnFeedPage from "./features/feeds/OwnFeedPage";
+import ListPage from "./features/lists/ListPage";
+import ListsPage from "./features/lists/ListsPage";
 import ActivityPage from "./features/activity/ActivityPage";
 import RequestsPage from "./features/activity/RequestsPage";
 import MessagesPage from "./features/messages/MessagesPage";
@@ -16,7 +18,7 @@ import NewStoryPage from "./features/stories/NewStoryPage";
 import PastStoriesPage from "./features/stories/PastStoriesPage";
 import ProfilePage from "./features/profile/ProfilePage";
 import PersonPage from "./features/profile/PersonPage";
-import { ConnectionsPage, LabelersPage, ListsPage, SettingsPage } from "./features/more/MorePages";
+import { ConnectionsPage, LabelersPage, SettingsPage } from "./features/more/MorePages";
 import { PacksPage } from "./features/packs/PacksPage";
 import KeywordFiltersPage from "./features/more/KeywordFiltersPage";
 import EntityPage from "./features/entity/EntityPage";
@@ -54,6 +56,7 @@ const routes: Router.RouteParameters[] = [
   { path: "/stories/past/", component: PastStoriesPage },
   { path: "/saved/", component: ProfilePage },
   { path: "/lists/", component: ListsPage },
+  { path: "/lists/view/", component: ListPage },
   { path: "/starter-packs/", component: PacksPage },
   { path: "/labelers/", component: LabelersPage },
   { path: "/settings/", component: SettingsPage },

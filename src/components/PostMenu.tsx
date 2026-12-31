@@ -43,10 +43,11 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
     setConfirming(false);
   };
 
+  const page = (uri: string) => live?.elsewhere ?? webAddress(uri);
   const share = async (uri: string) => {
     close();
     try {
-      await navigator.share({ url: webAddress(uri) });
+      await navigator.share({ url: page(uri) });
     } catch {
       // Closed without sharing.
     }
@@ -63,7 +64,7 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
   const copy = async (uri: string) => {
     close();
     try {
-      await navigator.clipboard.writeText(webAddress(uri));
+      await navigator.clipboard.writeText(page(uri));
       toast(t`Link copied`);
     } catch {
       toast(t`Could not copy the link`);
@@ -197,6 +198,12 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
                   <button type="button" role="menuitem" onClick={() => { close(); openFeedSheet({ kind: "add", person: post.author, tags: tagsOf(post) }); }} className={ROW}>
                     <Icon name="plus" size={17} />
                     <Trans>Add to a feed</Trans>
+                  </button>
+                )}
+                {author && readApiSession() && (
+                  <button type="button" role="menuitem" onClick={() => { close(); openFeedSheet({ kind: "list", person: post.author }); }} className={ROW}>
+                    <Icon name="list-bullets" size={17} />
+                    <Trans>Add to a list</Trans>
                   </button>
                 )}
                 {ownFeed && post.hereFor && (

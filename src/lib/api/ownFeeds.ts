@@ -205,6 +205,8 @@ export const publishFeedPath = (id: string) => `/feeds/edit/?${new URLSearchPara
 export const buildOnPath = (uri: string) => `/feeds/new/?${new URLSearchParams({ from: uri })}`;
 /** A new feed that starts with one account in it. */
 export const newFeedWithPath = ({ id, name, handle }: { id: string; name: string; handle: string | null }) => `/feeds/new/?${new URLSearchParams({ person: id, name, ...(handle ? { handle } : {}) })}`;
+/** A new feed that starts with everyone on a list. */
+export const newFeedWithListPath = ({ uri, name }: { uri: string; name: string }) => `/feeds/new/?${new URLSearchParams({ list: uri, name })}`;
 export const newFeedPath = (about?: string) => `/feeds/new/${about ? `?${new URLSearchParams({ about })}` : ""}`;
 
 export type OwnFeedPosts = FeedPosts & { /** Posts that fit but are kept out, on the way to these. */ leftOut: number; /** Lists and packs whose people are missing, as they can't be read now. */ unread: string[] };

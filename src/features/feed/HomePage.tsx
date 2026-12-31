@@ -42,6 +42,9 @@ import { useLiveStories } from "./useLiveStories";
 import { Posts as FeedPosts, type FeedPostsHandle } from "../feeds/FeedPage";
 import { useKnownToFeeds } from "../../lib/knownToFeeds";
 import { useFeedsNamed } from "../../lib/useFeedsNamed";
+import { useListsNamed } from "../../lib/useListsNamed";
+import { isAtList } from "../../lib/listUri";
+import { ListPosts } from "../lists/ListPage";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useOwnFeeds } from "../../lib/api/ownFeeds";
 import { OwnFeedPosts } from "../feeds/OwnFeedPage";
@@ -105,10 +108,11 @@ export default function HomePage() {
   const liveAccount = accountId !== null;
   const { pinned, unread: pinnedUnread, reload: reloadPinned } = usePinnedFeeds();
   const { feeds: pinnedFeeds, error: namesUnread, retry: retryNames } = useFeedsNamed(pinned.filter(isFeedUri));
+  const { named: pinnedLists, error: listsUnread, retry: retryLists } = useListsNamed(pinned.filter(isAtList));
   const { feeds: madeFeeds, reload: reloadOwn } = useOwnFeeds();
   const ownFeeds = madeFeeds?.filter(({ onHome }) => onHome) ?? [];
   const tabs = liveAccount
-    ? [...LIVE_FEED_TABS.slice(0, TABS_BEFORE_FEEDS), ...ownFeeds.map(({ id, name }) => ({ id: ownTab(id), label: name, topic: false })), ...pinnedFeeds.map(({ uri, name }) => ({ id: uri, label: name, topic: false })), ...LIVE_FEED_TABS.slice(TABS_BEFORE_FEEDS)]
+    ? [...LIVE_FEED_TABS.slice(0, TABS_BEFORE_FEEDS), ...ownFeeds.map(({ id, name }) => ({ id: ownTab(id), label: name, topic: false })), ...pinned.flatMap((uri) => { const name = pinnedLists.get(uri)?.name ?? pinnedFeeds.find((one) => one.uri === uri)?.name; return name ? [{ id: uri, label: name, topic: false }] : []; }), ...LIVE_FEED_TABS.slice(TABS_BEFORE_FEEDS)]
     : feedTabs;
   const [feed, setFeed] = useState(liveAccount ? "following" : "friends");
   // Both are only for the account they were for: another one can sign in while this page is open.
@@ -124,9 +128,10 @@ export default function HomePage() {
   // After signing in or out, a tab of the other set of tabs falls back to the first tab.
   const tab = tabs.find((t) => t.id === feed) ?? tabs[0];
   const pinnedFeed = liveAccount ? pinnedFeeds.find(({ uri }) => uri === tab.id) ?? null : null;
+  const pinnedList = liveAccount && pinned.includes(tab.id) ? pinnedLists.get(tab.id) ?? null : null;
   const ownFeed = liveAccount ? ownFeeds.find(({ id }) => ownTab(id) === tab.id) ?? null : null;
   const feedPosts = useRef<FeedPostsHandle>(null);
-  const liveTab = liveAccount && !pinnedFeed && !ownFeed ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
+  const liveTab = liveAccount && !pinnedFeed && !pinnedList && !ownFeed ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
   const { state: liveState, loadMore, refresh, insert } = useLiveFeed(liveTab, accountId);
   // Once Home has its posts, Explore's first lists are loaded too, so it opens with them.
   const homeReady = liveAccount && liveState?.status === "ready";
@@ -186,11 +191,12 @@ export default function HomePage() {
     // Without these an account's feeds have no tab, and nothing else asks for them again.
     if (pinnedUnread) reloadPinned();
     if (namesUnread) retryNames();
+    if (listsUnread) retryLists();
     // One may have been made or changed on another device.
     reloadOwn();
     if (feedPosts.current) feedPosts.current.refresh(done);
     else refresh(done);
-  }, [refresh, refreshToday, refreshSlides, refreshStories, pinnedUnread, reloadPinned, namesUnread, retryNames, reloadOwn]);
+  }, [refresh, refreshToday, refreshSlides, refreshStories, pinnedUnread, reloadPinned, namesUnread, retryNames, listsUnread, retryLists, reloadOwn]);
   const filterContext = tab.id === "friends" || tab.id === "following" || tab.id === "foryou" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
@@ -263,7 +269,7 @@ export default function HomePage() {
         </div>
       )}
 
-      {pinnedFeed && accountId !== null ? <PinnedFeed key={`${accountId} ${pinnedFeed.uri}`} feed={pinnedFeed} ref={feedPosts}/> : ownFeed ? <div className="pt-3.5"><OwnFeedPosts key={`${accountId} ${ownFeed.id}`} feed={ownFeed} ref={feedPosts}/></div> : <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-[15px]">
+      {pinnedFeed && accountId !== null ? <PinnedFeed key={`${accountId} ${pinnedFeed.uri}`} feed={pinnedFeed} ref={feedPosts}/> : pinnedList ? <div className="pt-3.5"><ListPosts key={`${accountId} ${tab.id}`} uri={pinnedList.uri} ref={feedPosts}/></div> : ownFeed ? <div className="pt-3.5"><OwnFeedPosts key={`${accountId} ${ownFeed.id}`} feed={ownFeed} ref={feedPosts}/></div> : <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-[15px]">
         <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
           {liveTab ? `${liveTab.label} · ${liveTab.description}` : feedLabel(tab)}
         </span>
