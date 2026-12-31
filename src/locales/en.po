@@ -490,6 +490,14 @@ msgstr "{first}’s friends"
 msgid "{first}’s posts couldn’t be loaded. Try again in a moment."
 msgstr "{first}’s posts couldn’t be loaded. Try again in a moment."
 
+#: src/features/profile/PersonPage.tsx
+msgid "{first}’s reposts are back in your feeds"
+msgstr "{first}’s reposts are back in your feeds"
+
+#: src/features/profile/PersonPage.tsx
+msgid "{first}’s reposts stay out of your feeds"
+msgstr "{first}’s reposts stay out of your feeds"
+
 #. placeholder {0}: number(makers)
 #. placeholder {1}: number(makers)
 #: src/features/search/TrendPage.tsx
@@ -950,6 +958,10 @@ msgstr "Accept {0}'s follow request"
 msgid "Accepted · {0}"
 msgstr "Accepted · {0}"
 
+#: src/components/VerifiedBadge.tsx
+msgid "Account is verified"
+msgstr "Account is verified"
+
 #: src/components/ContentLabels.tsx
 msgid "Account label"
 msgstr "Account label"
@@ -1366,6 +1378,10 @@ msgstr "An invite link was made"
 #: src/features/more/TranslationSettings.tsx
 msgid "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
 msgstr "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
+
+#: src/components/VerifiedBadge.tsx
+msgid "An organization"
+msgstr "An organization"
 
 #: src/features/more/NotificationSettings.tsx
 msgid "And when a follow request you sent is accepted"
@@ -2221,6 +2237,7 @@ msgstr "Clips feed"
 #: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
+#: src/components/VerifiedBadge.tsx
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Close"
@@ -2451,6 +2468,10 @@ msgstr "Couldn’t find {0}. Check how it’s written."
 msgid "Couldn’t follow. Try again."
 msgstr "Couldn’t follow. Try again."
 
+#: src/features/profile/PersonPage.tsx
+msgid "Couldn’t hide reposts. Try again."
+msgstr "Couldn’t hide reposts. Try again."
+
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Couldn’t load your stories. Try again"
 msgstr "Couldn’t load your stories. Try again"
@@ -2467,6 +2488,10 @@ msgstr "Couldn’t save profile. Try again."
 #: src/lib/api/blueskyChat.ts
 msgid "Couldn't send. Try again."
 msgstr "Couldn't send. Try again."
+
+#: src/features/profile/PersonPage.tsx
+msgid "Couldn’t show reposts. Try again."
+msgstr "Couldn’t show reposts. Try again."
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Couldn't start the group. Try again."
@@ -3707,6 +3732,10 @@ msgstr "Hide replies"
 msgid "Hide reply again"
 msgstr "Hide reply again"
 
+#: src/features/profile/PersonPage.tsx
+msgid "Hide reposts"
+msgstr "Hide reposts"
+
 #: src/features/more/MorePages.tsx
 msgid "Hide scores until I open them"
 msgstr "Hide scores until I open them"
@@ -4144,6 +4173,10 @@ msgstr "Latest: {0}"
 #: src/lib/i18n/named.ts
 msgid "Latin America"
 msgstr "Latin America"
+
+#: src/components/VerifiedBadge.tsx
+msgid "Learn more about verification"
+msgstr "Learn more about verification"
 
 #: src/features/packs/PackEditor.tsx
 #: src/features/packs/PacksPage.tsx
@@ -7514,6 +7547,10 @@ msgstr "Show post"
 msgid "Show post. {chip}: {cw}"
 msgstr "Show post. {chip}: {cw}"
 
+#: src/features/profile/PersonPage.tsx
+msgid "Show reposts"
+msgstr "Show reposts"
+
 #: src/components/ContentLabels.tsx
 #: src/lib/moderationView.ts
 msgid "Show spoiler"
@@ -8535,6 +8572,14 @@ msgstr "They don't take messages from you on Bluesky."
 msgid "They don't take messages on Bluesky."
 msgstr "They don't take messages on Bluesky."
 
+#: src/components/VerifiedBadge.tsx
+msgid "This account has a check because Bluesky trusts it to verify others."
+msgstr "This account has a check because Bluesky trusts it to verify others."
+
+#: src/components/VerifiedBadge.tsx
+msgid "This account has a check because trusted sources confirmed who runs it."
+msgstr "This account has a check because trusted sources confirmed who runs it."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
@@ -9006,6 +9051,10 @@ msgstr "Trusted"
 msgid "Trusted sources"
 msgstr "Trusted sources"
 
+#: src/components/VerifiedBadge.tsx
+msgid "Trusted verifier"
+msgstr "Trusted verifier"
+
 #: src/components/SharedFeed.tsx
 #: src/components/ui/Note.tsx
 #: src/components/VideoPlayer.tsx
@@ -9254,13 +9303,19 @@ msgstr "Use these 24 words only if your passkeys and your other devices can't un
 msgid "Used for active tabs, rings and primary actions."
 msgstr "Used for active tabs, rings and primary actions."
 
+#: src/components/VerifiedBadge.tsx
 #: src/features/more/MorePages.tsx
 msgid "Verification"
 msgstr "Verification"
 
-#: src/features/profile/ProfilePage.tsx
+#: src/components/VerifiedBadge.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Verified account"
 msgstr "Verified account"
+
+#: src/components/VerifiedBadge.tsx
+msgid "Verified by"
+msgstr "Verified by"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Verify"

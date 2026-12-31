@@ -21,6 +21,7 @@ import PostText from "../../components/PostText";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
 import ProfileFriends from "../../components/ProfileFriends";
 import ProfileLinks from "../../components/ProfileLinks";
+import VerifiedBadge from "../../components/VerifiedBadge";
 import Screen from "../../components/Screen";
 import { closeMediaOf } from "../../lib/miniPlayer";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
@@ -34,6 +35,7 @@ import type { BlockReach } from "../../lib/blockReach";
 import {
   fetchAccountCollections,
   followAccount,
+  hideReposts,
   packPath,
   unfollowAccount,
   type AccountProfile,
@@ -47,7 +49,7 @@ import { linkLoads } from "../../lib/api/linkConversation";
 import type { AuthorArticle } from "../../lib/api/linkConversation";
 import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
-import { loadKept, peekKept } from "../../lib/api/kept";
+import { dropKept, loadKept, peekKept } from "../../lib/api/kept";
 import { authorOfId, LOOK_AGAIN_MS, LOOKS_AGAIN, profileLoads } from "../../lib/api/profileLoads";
 import type { Post } from "../../lib/api/types";
 import { feedPath, isFeedUri } from "../../lib/api/feeds";
@@ -126,6 +128,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   // The Pod's blocks and mutes, read once per account; null until read, "error" when they couldn't be.
   const [moderation, setModeration] = useState<{ key: string; blocks: ModeratedAccount[]; mutes: ModeratedAccount[] } | "error" | null>(null);
   const [moderating, setModerating] = useState(false);
+  const [hidingReposts, setHidingReposts] = useState(false);
   const profile = loaded?.key === key ? loaded.profile : null;
   const failed = loaded?.key === key ? loaded.failed : null;
 
@@ -401,6 +404,23 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     }
   };
 
+  const toggleReposts = async () => {
+    const hidden = !profile.repostsHidden;
+    setMenuOpen(false);
+    setHidingReposts(true);
+    try {
+      await hideReposts(profile.id, hidden);
+      dropKept(profileLoads.account(id).key);
+      setLoaded((current) => (current?.key === key && current.profile ? { ...current, profile: { ...current.profile, repostsHidden: hidden } } : current));
+      markFeedsStale();
+      showNotice(hidden ? t`${first}’s reposts stay out of your feeds` : t`${first}’s reposts are back in your feeds`);
+    } catch {
+      showNotice(hidden ? t`Couldn’t hide reposts. Try again.` : t`Couldn’t show reposts. Try again.`);
+    } finally {
+      setHidingReposts(false);
+    }
+  };
+
   const share = async () => {
     setMenuOpen(false);
     const url = shareUrl(profile);
@@ -499,7 +519,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           </div>
         </div>
 
-        <h1 className="mt-[13px] font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em] [overflow-wrap:anywhere]">{profile.name}</h1>
+        <div className="mt-[13px] flex items-center gap-2">
+          <h1 className="min-w-0 font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em] [overflow-wrap:anywhere]">{profile.name}</h1>
+          <VerifiedBadge by={profile.verifiedBy} />
+        </div>
         <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2 [overflow-wrap:anywhere]">{profile.handle}</div>
         <ProfileCounts counts={counts} />
         {requested && (
@@ -667,6 +690,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 { label: t`Add to Starter Packs`, icon: "users-three", tap: openPacks, danger: false, off: blocked },
               ],
               [
+                ...(profile.repostsHidden === undefined || profile.isSelf ? [] : [{ label: profile.repostsHidden ? t`Show reposts` : t`Hide reposts`, icon: "repeat", tap: () => void toggleReposts(), danger: false, off: hidingReposts }]),
                 { label: muted ? t`Unmute` : t`Mute`, icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating || !modLists },
                 { label: blocked ? t`Unblock` : t`Block`, icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating || !modLists },
               ],

@@ -490,6 +490,14 @@ msgstr "Amis de {first}"
 msgid "{first}’s posts couldn’t be loaded. Try again in a moment."
 msgstr "Impossible de charger les publications de {first}. Réessayez dans un instant."
 
+#: src/features/profile/PersonPage.tsx
+msgid "{first}’s reposts are back in your feeds"
+msgstr "Les republications de {first} reviennent dans vos fils"
+
+#: src/features/profile/PersonPage.tsx
+msgid "{first}’s reposts stay out of your feeds"
+msgstr "Les republications de {first} n’apparaissent plus dans vos fils"
+
 #. placeholder {0}: number(makers)
 #. placeholder {1}: number(makers)
 #: src/features/search/TrendPage.tsx
@@ -950,6 +958,10 @@ msgstr "Accepter la demande d’abonnement de {0}"
 msgid "Accepted · {0}"
 msgstr "Acceptée · {0}"
 
+#: src/components/VerifiedBadge.tsx
+msgid "Account is verified"
+msgstr "Le compte est vérifié"
+
 #: src/components/ContentLabels.tsx
 msgid "Account label"
 msgstr "Étiquette du compte"
@@ -1366,6 +1378,10 @@ msgstr "Un lien d’invitation a été créé"
 #: src/features/more/TranslationSettings.tsx
 msgid "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
 msgstr "Une ancienne clé est encore sur votre Pod, où la personne qui le gère pourrait l’ouvrir. Vos autres appareils l’utilisent jusqu’à ce que vous la retiriez."
+
+#: src/components/VerifiedBadge.tsx
+msgid "An organization"
+msgstr "Une organisation"
 
 #: src/features/more/NotificationSettings.tsx
 msgid "And when a follow request you sent is accepted"
@@ -2221,6 +2237,7 @@ msgstr "Fil de clips"
 #: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
+#: src/components/VerifiedBadge.tsx
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Close"
@@ -2451,6 +2468,10 @@ msgstr "{0} est introuvable. Vérifiez l’orthographe."
 msgid "Couldn’t follow. Try again."
 msgstr "Impossible de suivre. Réessayez."
 
+#: src/features/profile/PersonPage.tsx
+msgid "Couldn’t hide reposts. Try again."
+msgstr "Impossible de masquer les republications. Réessayez."
+
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Couldn’t load your stories. Try again"
 msgstr "Impossible de charger vos stories. Réessayer"
@@ -2467,6 +2488,10 @@ msgstr "Impossible d’enregistrer le profil. Réessayez."
 #: src/lib/api/blueskyChat.ts
 msgid "Couldn't send. Try again."
 msgstr "Échec de l’envoi. Réessayez."
+
+#: src/features/profile/PersonPage.tsx
+msgid "Couldn’t show reposts. Try again."
+msgstr "Impossible d’afficher les republications. Réessayez."
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Couldn't start the group. Try again."
@@ -3707,6 +3732,10 @@ msgstr "Masquer les réponses"
 msgid "Hide reply again"
 msgstr "Masquer à nouveau la réponse"
 
+#: src/features/profile/PersonPage.tsx
+msgid "Hide reposts"
+msgstr "Masquer les republications"
+
 #: src/features/more/MorePages.tsx
 msgid "Hide scores until I open them"
 msgstr "Masquer les scores jusqu’à ce que je les ouvre"
@@ -4144,6 +4173,10 @@ msgstr "Dernière : {0}"
 #: src/lib/i18n/named.ts
 msgid "Latin America"
 msgstr "Amérique latine"
+
+#: src/components/VerifiedBadge.tsx
+msgid "Learn more about verification"
+msgstr "En savoir plus sur la vérification"
 
 #: src/features/packs/PackEditor.tsx
 #: src/features/packs/PacksPage.tsx
@@ -7514,6 +7547,10 @@ msgstr "Afficher la publication"
 msgid "Show post. {chip}: {cw}"
 msgstr "Afficher la publication. {chip} : {cw}"
 
+#: src/features/profile/PersonPage.tsx
+msgid "Show reposts"
+msgstr "Afficher les republications"
+
 #: src/components/ContentLabels.tsx
 #: src/lib/moderationView.ts
 msgid "Show spoiler"
@@ -8535,6 +8572,14 @@ msgstr "Cette personne n’accepte pas vos messages sur Bluesky."
 msgid "They don't take messages on Bluesky."
 msgstr "Cette personne n’accepte pas les messages sur Bluesky."
 
+#: src/components/VerifiedBadge.tsx
+msgid "This account has a check because Bluesky trusts it to verify others."
+msgstr "Ce compte a une coche car Bluesky lui fait confiance pour en vérifier d’autres."
+
+#: src/components/VerifiedBadge.tsx
+msgid "This account has a check because trusted sources confirmed who runs it."
+msgstr "Ce compte a une coche car des sources de confiance ont confirmé qui le gère."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "Ce compte a le Chat chiffré, mais aucune clé d’accès ni phrase de récupération. Ouvrez Chiffrement du chat sur l’appareil où vous l’avez activé et enregistrez-en une."
@@ -9006,6 +9051,10 @@ msgstr "De confiance"
 msgid "Trusted sources"
 msgstr "Sources de confiance"
 
+#: src/components/VerifiedBadge.tsx
+msgid "Trusted verifier"
+msgstr "Vérificateur de confiance"
+
 #: src/components/SharedFeed.tsx
 #: src/components/ui/Note.tsx
 #: src/components/VideoPlayer.tsx
@@ -9254,13 +9303,19 @@ msgstr "N’utilisez ces 24 mots que si vos clés d’accès et vos autres appar
 msgid "Used for active tabs, rings and primary actions."
 msgstr "Utilisée pour les onglets actifs, les anneaux et les actions principales."
 
+#: src/components/VerifiedBadge.tsx
 #: src/features/more/MorePages.tsx
 msgid "Verification"
 msgstr "Vérification"
 
-#: src/features/profile/ProfilePage.tsx
+#: src/components/VerifiedBadge.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Verified account"
 msgstr "Compte vérifié"
+
+#: src/components/VerifiedBadge.tsx
+msgid "Verified by"
+msgstr "Vérifié par"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Verify"
