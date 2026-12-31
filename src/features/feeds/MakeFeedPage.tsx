@@ -20,15 +20,16 @@ import FeedEntries from "./FeedEntries";
 import FeedNow from "./FeedNow";
 import { Note } from "./FeedParts";
 import FeedSources from "./FeedSources";
+import LeftOut from "./LeftOut";
 import FeedStart from "./FeedStart";
 
-type Step = "start" | "fill" | "list" | "pack" | "community" | "name";
+type Step = "start" | "fill" | "list" | "pack" | "community" | "out" | "name";
 /** `name` and `description` are null until they are changed by hand: until then they follow what is in the feed. */
 type Draft = { step: Step; about: string; rules: FeedRules; name: string | null; description: string | null };
 
-const NOTHING: FeedRules = { include: [], exclude: [], together: false };
+const NOTHING: FeedRules = { include: [], exclude: [], together: false, order: "newest" };
 const draftOf = (feed: OwnFeed | null, about: string): Draft => feed
-  ? { step: "fill", about: "", rules: { include: feed.include, exclude: feed.exclude, together: feed.together }, name: feed.name, description: feed.description ?? "" }
+  ? { step: "fill", about: "", rules: { include: feed.include, exclude: feed.exclude, together: feed.together, order: feed.order }, name: feed.name, description: feed.description ?? "" }
   : { step: "start", about, rules: NOTHING, name: null, description: null };
 
 /** What was being made when the page went away, such as after opening a post from it. For as long as Paper is open. */
@@ -174,7 +175,7 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
   return (
     <div className="feed-maker-panes" data-posts={withPosts ? "" : undefined}>
       <div ref={top} className="feed-maker-form flex flex-col gap-5 px-[18px] pb-6 pt-[calc(env(safe-area-inset-top)+12px)]">
-        {step === "name" || picking ? <Way label={t`Back`} icon="arrow-left" onClick={back}/> : <Way label={t`Close`} icon="x" onClick={close}/>}
+        {step === "name" || step === "out" || picking ? <Way label={t`Back`} icon="arrow-left" onClick={back}/> : <Way label={t`Close`} icon="x" onClick={close}/>}
         {step === "start" && <form id="feed-start" className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); begin(typed); }}>
           <FeedStart about={draft.about} onAbout={(value) => set({ about: value })} onTopic={(tag) => begin([tag])}/>
         </form>}
@@ -186,9 +187,10 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
           }}/>
         </>}
         {picking && <FeedSources type={picking} rules={rules} onType={(type) => set({ step: type })} onChange={change}/>}
+        {step === "out" && <LeftOut rules={rules} people={people} onChange={change}/>}
         {step === "name" && <Naming name={name} description={description} people={inIt} own={draft.description !== null} onName={(value) => set({ name: value })} onDescription={(value) => set({ description: value })} busy={busy}/>}
       </div>
-      {withPosts && <div className="feed-maker-posts px-[18px] pb-6"><div className="mx-auto max-w-[620px]"><FeedNow now={now} nameOf={nameOf}/></div></div>}
+      {withPosts && <div className="feed-maker-posts px-[18px] pb-6"><div className="mx-auto max-w-[620px]"><FeedNow now={now} nameOf={nameOf} order={rules.order} onOrder={(order) => change((current) => ({ ...current, order }))} onLeftOut={() => goTo("out")}/></div></div>}
       <div ref={bottomBar} className="feed-maker-bar border-t border-rule bg-bar px-[18px] pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
         {problem && <p role="alert" className="pb-2.5 text-[14px] leading-[1.4] text-danger">{problem}</p>}
         {step === "start" && <button type="submit" form="feed-start" className={`${DARK_BUTTON} w-full`}><Icon name="plus" size={16} className="shrink-0"/><span className="min-w-0 truncate">{typed.length ? t`New feed about ${typed.join(", ")}` : t`New feed`}</span></button>}
@@ -200,6 +202,7 @@ function Maker({ feed, about, known }: { feed: OwnFeed | null; about: string; kn
           <span role="status" className="text-[14px] text-ink2">{picked ? t`${number(picked)} in this feed` : t`None in this feed yet`}</span>
           <button type="button" onClick={() => goTo("fill")} className={DARK_BUTTON}><Trans>Done</Trans></button>
         </div>}
+        {step === "out" && <button type="button" onClick={() => goTo("fill")} className={`${DARK_BUTTON} w-full`}><Trans>Done</Trans></button>}
         {step === "name" && <button type="button" disabled={busy} aria-busy={busy} onClick={() => void save()} className={`${DARK_BUTTON} w-full text-[16px]`}>{feed ? (busy ? t`Saving…` : t`Save`) : busy ? t`Making it…` : t`Make feed`}</button>}
       </div>
       {asking && <AskFirst title={feed ? t`Discard your changes?` : t`Discard this feed?`} stay={t`Keep editing`} leave={t`Discard`} onStay={() => setAsking(false)} onLeave={() => { finish(); leave(); }}/>}

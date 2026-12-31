@@ -205,6 +205,11 @@ msgstr "{0} e {1}, que você segue, compartilharam isto"
 msgid "{0} appearance"
 msgstr "Aparência: {0}"
 
+#. placeholder {0}: entryLabel(allowed.entry, people)
+#: src/features/feeds/LeftOut.tsx
+msgid "{0} can come in again."
+msgstr "{0} pode voltar a entrar."
+
 #. placeholder {0}: nameOf(address)
 #: src/features/feeds/FeedNow.tsx
 msgid "{0} can’t be read right now, so its posts are missing here."
@@ -2732,6 +2737,7 @@ msgstr "Ditar"
 
 #: src/components/TagPosts.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/packs/PackPosts.tsx
 msgid "Didn’t load. Try again"
@@ -4192,6 +4198,10 @@ msgstr "Sair sem salvar?"
 msgid "Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere."
 msgstr "Sair dos Clips, ou de um vídeo que você está ouvindo, o leva para o player flutuante em vez de parar. Arraste-o para onde quiser."
 
+#: src/features/feeds/LeftOut.tsx
+msgid "Left out."
+msgstr "Ficou de fora."
+
 #: src/features/packs/PackEditor.tsx
 msgid "left this pack or said no to it"
 msgstr "saiu deste pacote ou recusou"
@@ -4207,6 +4217,10 @@ msgstr "Menos como este"
 #: src/features/more/MorePages.tsx
 msgid "Let feeds know it’s you"
 msgstr "Permitir que os feeds saibam que é você"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Let in"
+msgstr "Deixar entrar"
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
@@ -4509,6 +4523,7 @@ msgstr "Carregando seus pacotes…"
 #: src/components/TagPosts.tsx
 #: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
@@ -4548,6 +4563,7 @@ msgstr "Textos longos de publicações do Standard.site, feeds RSS e canais do Y
 
 #: src/features/clips/LiveClips.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 msgid "Look further back"
 msgstr "Ver mais antigos"
 
@@ -4564,6 +4580,7 @@ msgid "Looking for posts with pictures…"
 msgstr "Procurando posts com imagens…"
 
 #: src/features/feeds/FeedNow.tsx
+#: src/features/feeds/LeftOut.tsx
 msgid "Looking for posts…"
 msgstr "Procurando publicações…"
 
@@ -4835,6 +4852,10 @@ msgstr "Miniplayer: {0}"
 msgid "Missing alt text"
 msgstr "Falta texto alternativo"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "Mixed"
+msgstr "Misto"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Model"
 msgstr "Modelo"
@@ -4894,6 +4915,10 @@ msgstr "Mais na Wikipédia"
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Most liked"
 msgstr "Mais curtidos"
+
+#: src/features/feeds/FeedNow.tsx
+msgid "Most likes, reposts and replies first, from both networks together."
+msgstr "Primeiro os que têm mais curtidas, reposts e respostas, somando as duas redes."
 
 #: src/features/more/MorePages.tsx
 msgid "Most subscribed this month"
@@ -5044,6 +5069,14 @@ msgstr "Nunca"
 msgid "New"
 msgstr "Novo"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "New and popular posts together."
+msgstr "Posts novos e populares juntos."
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "New and popular together"
+msgstr "Novos e populares juntos"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "New Bluesky chat"
 msgstr "Nova conversa do Bluesky"
@@ -5127,6 +5160,14 @@ msgstr "novo story."
 #: src/features/feeds/FeedPage.tsx
 msgid "Newer posts didn’t load."
 msgstr "As publicações mais novas não carregaram."
+
+#: src/features/feeds/FeedNow.tsx
+msgid "Newest"
+msgstr "Recentes"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Newest first"
+msgstr "Mais recentes primeiro"
 
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
@@ -5521,6 +5562,10 @@ msgstr "Nada em {0} está em alta agora."
 msgid "Nothing in this feed right now."
 msgstr "Não há nada neste feed agora."
 
+#: src/features/feeds/LeftOut.tsx
+msgid "Nothing is left out."
+msgstr "Nada fica de fora."
+
 #: src/components/MediaCover.tsx
 msgid "Nothing is said in it."
 msgstr "Nada é dito no áudio."
@@ -5528,6 +5573,10 @@ msgstr "Nada é dito no áudio."
 #: src/features/search/LiveExplore.tsx
 msgid "Nothing is trending yet."
 msgstr "Nada está em alta ainda."
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Nothing left out lately."
+msgstr "Nada ficou de fora ultimamente."
 
 #: src/features/more/MorePages.tsx
 msgid "Nothing matched “{query}”. Paste the full address and Paper will look for its feed."
@@ -6015,6 +6064,11 @@ msgstr "Opcional: seu Pod já traduz com {0}."
 msgid "Or start from"
 msgstr "Ou comece por"
 
+#: src/features/feeds/FeedNow.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Order"
+msgstr "Ordem"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "owner"
 msgstr "dono"
@@ -6446,6 +6500,7 @@ msgstr "As enquetes ainda não estão conectadas. Remova a enquete para publicar
 msgid "Pop out video"
 msgstr "Abrir o vídeo no miniplayer"
 
+#: src/features/feeds/FeedNow.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/MorePages.tsx
 msgid "Popular"
@@ -6455,6 +6510,10 @@ msgstr "Popular"
 #: src/features/feeds/FeedsPage.tsx
 msgid "Popular · {0} likes"
 msgstr "Popular · {0} curtidas"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Popular first"
+msgstr "Populares primeiro"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Popular hashtags."
@@ -7560,6 +7619,7 @@ msgstr "Mostrar link"
 #: src/features/composer/ComposePage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
@@ -7876,6 +7936,10 @@ msgstr "As assinaturas do Standard.site ficam na sua conta ATProto. As de RSS, Y
 msgid "Standard.site, RSS and YouTube sources, text size, and how read posts behave"
 msgstr "Fontes do Standard.site, RSS e YouTube, tamanho do texto e o que acontece com posts lidos"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Start again at the top"
+msgstr "Recomeçar do topo"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Start Bluesky chat"
 msgstr "Iniciar conversa do Bluesky"
@@ -7976,6 +8040,10 @@ msgstr "Continua lá, só nunca aparece para você. A pessoa não é avisada."
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Stop"
 msgstr "Parar"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Stop keeping out {label}"
+msgstr "Parar de deixar {label} de fora"
 
 #: src/features/more/MorePages.tsx
 msgid "Stories"
@@ -8429,6 +8497,10 @@ msgstr "O proprietário nunca perguntou sobre a cortina blecaute. Cinco anos dep
 msgid "The language of the post"
 msgstr "O idioma do post"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "The latest posts first."
+msgstr "Os posts mais recentes primeiro."
+
 #: src/features/clips/LiveClips.tsx
 #: src/lib/share.ts
 msgid "The link couldn’t be shared"
@@ -8458,6 +8530,10 @@ msgstr "Os moderadores deste rotulador ocultaram este conteúdo."
 #: src/lib/api/contentLabels.ts
 msgid "The moderators of this labeler put a general warning on this content."
 msgstr "Os moderadores deste rotulador puseram um aviso geral neste conteúdo."
+
+#: src/features/feeds/FeedPage.tsx
+msgid "The order has changed since you opened this feed."
+msgstr "A ordem mudou desde que você abriu este feed."
 
 #: src/lib/api/starterPacks.ts
 msgid "The pack came back empty."
@@ -8600,6 +8676,10 @@ msgstr "Estes arquivos podem mostrar"
 #: src/lib/warningCover.ts
 msgid "These photos may show"
 msgstr "Estas fotos podem mostrar"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "These posts fit your feed, but something you keep out is in them."
+msgstr "Estes posts combinam com seu feed, mas têm algo que você deixa de fora."
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "These words don’t fit. Shorten them a little"
@@ -9192,6 +9272,7 @@ msgstr "{first} foi desbloqueado"
 
 #: src/features/activity/RequestsPage.tsx
 #: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Undo"
@@ -9845,6 +9926,14 @@ msgstr "Você não silenciou ninguém."
 #: src/features/more/MorePages.tsx
 msgid "You haven’t subscribed to any publications yet. Start with the ones people you follow write."
 msgstr "Você ainda não assinou nenhuma publicação. Comece pelas escritas por quem você segue."
+
+#: src/features/feeds/LeftOut.tsx
+msgid "You keep out “{label}”"
+msgstr "Você deixa de fora “{label}”"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "You keep out {label}"
+msgstr "Você deixa de fora {label}"
 
 #: src/features/packs/PacksPage.tsx
 msgid "You left this pack."

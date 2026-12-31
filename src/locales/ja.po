@@ -205,6 +205,11 @@ msgstr "フォロー中の{0}さんと{1}さんがシェアしました"
 msgid "{0} appearance"
 msgstr "外観: {0}"
 
+#. placeholder {0}: entryLabel(allowed.entry, people)
+#: src/features/feeds/LeftOut.tsx
+msgid "{0} can come in again."
+msgstr "{0}の除外をやめました。"
+
 #. placeholder {0}: nameOf(address)
 #: src/features/feeds/FeedNow.tsx
 msgid "{0} can’t be read right now, so its posts are missing here."
@@ -2732,6 +2737,7 @@ msgstr "音声入力"
 
 #: src/components/TagPosts.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/packs/PackPosts.tsx
 msgid "Didn’t load. Try again"
@@ -4192,6 +4198,10 @@ msgstr "保存せずに離れますか？"
 msgid "Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere."
 msgstr "クリップや音声を聞いている動画から離れると、停止せずフローティングプレーヤーに移ります。好きな場所にドラッグできます。"
 
+#: src/features/feeds/LeftOut.tsx
+msgid "Left out."
+msgstr "除外された投稿"
+
 #: src/features/packs/PackEditor.tsx
 msgid "left this pack or said no to it"
 msgstr "このパックを抜けたか、参加を断りました"
@@ -4207,6 +4217,10 @@ msgstr "こういう投稿を減らす"
 #: src/features/more/MorePages.tsx
 msgid "Let feeds know it’s you"
 msgstr "フィードに自分だと知らせる"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Let in"
+msgstr "除外をやめる"
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
@@ -4509,6 +4523,7 @@ msgstr "パックを読み込み中…"
 #: src/components/TagPosts.tsx
 #: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
@@ -4548,6 +4563,7 @@ msgstr "Standard.siteの発行元、RSSフィード、YouTubeチャンネルの�
 
 #: src/features/clips/LiveClips.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 msgid "Look further back"
 msgstr "さらにさかのぼる"
 
@@ -4564,6 +4580,7 @@ msgid "Looking for posts with pictures…"
 msgstr "画像付きの投稿を探しています…"
 
 #: src/features/feeds/FeedNow.tsx
+#: src/features/feeds/LeftOut.tsx
 msgid "Looking for posts…"
 msgstr "投稿を探しています…"
 
@@ -4835,6 +4852,10 @@ msgstr "ミニプレーヤー: {0}"
 msgid "Missing alt text"
 msgstr "代替テキストなし"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "Mixed"
+msgstr "ミックス"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Model"
 msgstr "モデル"
@@ -4894,6 +4915,10 @@ msgstr "ウィキペディアで詳しく"
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Most liked"
 msgstr "いいねの多い順"
+
+#: src/features/feeds/FeedNow.tsx
+msgid "Most likes, reposts and replies first, from both networks together."
+msgstr "両方のネットワークを合わせて、いいね、リポスト、返信が多い投稿から表示します。"
 
 #: src/features/more/MorePages.tsx
 msgid "Most subscribed this month"
@@ -5044,6 +5069,14 @@ msgstr "なし"
 msgid "New"
 msgstr "新規"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "New and popular posts together."
+msgstr "新しい投稿と人気の投稿を一緒に表示します。"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "New and popular together"
+msgstr "新しい投稿と人気の投稿"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "New Bluesky chat"
 msgstr "新しいBlueskyチャット"
@@ -5127,6 +5160,14 @@ msgstr "新しいストーリー"
 #: src/features/feeds/FeedPage.tsx
 msgid "Newer posts didn’t load."
 msgstr "新しい投稿を読み込めませんでした。"
+
+#: src/features/feeds/FeedNow.tsx
+msgid "Newest"
+msgstr "新しい順"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Newest first"
+msgstr "新しい順"
 
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
@@ -5521,6 +5562,10 @@ msgstr "{0}で現在トレンドのものはありません。"
 msgid "Nothing in this feed right now."
 msgstr "このフィードには現在何もありません。"
 
+#: src/features/feeds/LeftOut.tsx
+msgid "Nothing is left out."
+msgstr "除外された投稿はありません。"
+
 #: src/components/MediaCover.tsx
 msgid "Nothing is said in it."
 msgstr "言葉は含まれていません。"
@@ -5528,6 +5573,10 @@ msgstr "言葉は含まれていません。"
 #: src/features/search/LiveExplore.tsx
 msgid "Nothing is trending yet."
 msgstr "トレンドはまだありません。"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Nothing left out lately."
+msgstr "最近除外された投稿はありません。"
 
 #: src/features/more/MorePages.tsx
 msgid "Nothing matched “{query}”. Paste the full address and Paper will look for its feed."
@@ -6015,6 +6064,11 @@ msgstr "任意：Podではすでに{0}で翻訳できます。"
 msgid "Or start from"
 msgstr "または次から始める"
 
+#: src/features/feeds/FeedNow.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Order"
+msgstr "並び順"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "owner"
 msgstr "オーナー"
@@ -6446,6 +6500,7 @@ msgstr "アンケートはまだ利用できません。投稿するには削除
 msgid "Pop out video"
 msgstr "動画をミニプレーヤーで開く"
 
+#: src/features/feeds/FeedNow.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/MorePages.tsx
 msgid "Popular"
@@ -6455,6 +6510,10 @@ msgstr "人気"
 #: src/features/feeds/FeedsPage.tsx
 msgid "Popular · {0} likes"
 msgstr "人気 · いいね{0}件"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Popular first"
+msgstr "人気順"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Popular hashtags."
@@ -7560,6 +7619,7 @@ msgstr "リンクを表示"
 #: src/features/composer/ComposePage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
@@ -7876,6 +7936,10 @@ msgstr "Standard.siteの登録はATProtoアカウントに保存されます。R
 msgid "Standard.site, RSS and YouTube sources, text size, and how read posts behave"
 msgstr "Standard.site、RSS、YouTubeのソース、文字サイズ、既読の投稿の扱い"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Start again at the top"
+msgstr "先頭から見直す"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Start Bluesky chat"
 msgstr "Blueskyチャットを開始"
@@ -7976,6 +8040,10 @@ msgstr "投稿は残りますが、あなたには表示されません。相手
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Stop"
 msgstr "停止"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Stop keeping out {label}"
+msgstr "{label}の除外をやめる"
 
 #: src/features/more/MorePages.tsx
 msgid "Stories"
@@ -8429,6 +8497,10 @@ msgstr "大家さんは遮光カーテンのことを一度も聞かなかった
 msgid "The language of the post"
 msgstr "投稿の言語"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "The latest posts first."
+msgstr "新しい投稿から表示します。"
+
 #: src/features/clips/LiveClips.tsx
 #: src/lib/share.ts
 msgid "The link couldn’t be shared"
@@ -8458,6 +8530,10 @@ msgstr "このラベラーのモデレーターがこのコンテンツを非表
 #: src/lib/api/contentLabels.ts
 msgid "The moderators of this labeler put a general warning on this content."
 msgstr "このラベラーのモデレーターがこのコンテンツに一般的な警告を付けました。"
+
+#: src/features/feeds/FeedPage.tsx
+msgid "The order has changed since you opened this feed."
+msgstr "このフィードを開いてから並び順が変わりました。"
 
 #: src/lib/api/starterPacks.ts
 msgid "The pack came back empty."
@@ -8600,6 +8676,10 @@ msgstr "これらのファイルに含まれる可能性があるもの:"
 #: src/lib/warningCover.ts
 msgid "These photos may show"
 msgstr "これらの写真に含まれる可能性があるもの:"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "These posts fit your feed, but something you keep out is in them."
+msgstr "フィードに合う投稿ですが、除外しているものが含まれています。"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "These words don’t fit. Shorten them a little"
@@ -9192,6 +9272,7 @@ msgstr "{first}さんのブロックを解除しました"
 
 #: src/features/activity/RequestsPage.tsx
 #: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Undo"
@@ -9845,6 +9926,14 @@ msgstr "ミュートしている人はいません。"
 #: src/features/more/MorePages.tsx
 msgid "You haven’t subscribed to any publications yet. Start with the ones people you follow write."
 msgstr "まだ発行元を登録していません。フォロー中の人が書いているものから始めましょう。"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "You keep out “{label}”"
+msgstr "「{label}」を除外しています"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "You keep out {label}"
+msgstr "{label}を除外しています"
 
 #: src/features/packs/PacksPage.tsx
 msgid "You left this pack."

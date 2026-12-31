@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import type { FeedEntry, FeedRules, SourceEntry } from "../feedRules";
+import { FEED_ORDERS, type FeedEntry, type FeedRules, type SourceEntry } from "../feedRules";
 import { isHttpUrl } from "../sanitizeHtml";
 import { shownName } from "../shownName";
 import { apiRequest, MemoryApiRequestError } from "./client";
@@ -75,7 +75,7 @@ function entriesOf(value: unknown): FeedEntry[] {
 function toOwnFeed(value: unknown): OwnFeed | null {
   const raw = record(value);
   const [id, name] = [text(raw.id), text(raw.name)];
-  return id && name ? { id, name, description: text(raw.description), onHome: raw.onHome === true, include: entriesOf(raw.include), exclude: entriesOf(raw.exclude), together: raw.together === true } : null;
+  return id && name ? { id, name, description: text(raw.description), onHome: raw.onHome === true, include: entriesOf(raw.include), exclude: entriesOf(raw.exclude), together: raw.together === true, order: FEED_ORDERS.find((order) => order === raw.order) ?? "newest" } : null;
 }
 
 const bareHandle = (handle: string | null) => handle?.replace(/^@/, "") ?? null;
@@ -185,10 +185,10 @@ export const newFeedPath = (about?: string) => `/feeds/new/${about ? `?${new URL
 
 export type OwnFeedPosts = FeedPosts & { /** Posts that fit but are kept out, on the way to these. */ leftOut: number; /** Lists and packs whose people are missing, as they can't be read now. */ unread: string[] };
 
-/** One page of the posts that rules let in, newest first. `why` says with each post what it is there for. */
-export async function fetchOwnFeedPosts({ include, exclude, together }: FeedRules, cursor?: string, why = false): Promise<OwnFeedPosts> {
+/** One page of the posts that rules let in, in the feed's order. `why` says with each post what it is there for. */
+export async function fetchOwnFeedPosts({ include, exclude, together, order }: FeedRules, cursor?: string, why = false): Promise<OwnFeedPosts> {
   const askedIn = sessionGeneration();
-  const answer = record(await requestPosts("feeds/mine/posts", { method: "POST", body: JSON.stringify({ include, exclude, together, limit: FEED_PAGE_SIZE, ...(cursor ? { cursor } : {}) }) }));
+  const answer = record(await requestPosts("feeds/mine/posts", { method: "POST", body: JSON.stringify({ include, exclude, together, order, limit: FEED_PAGE_SIZE, ...(cursor ? { cursor } : {}) }) }));
   const items = Array.isArray(answer.items) ? answer.items : [];
   const posts = toPosts(items, askedIn).flatMap((post, index): Post[] => {
     if (!post) return [];
@@ -206,10 +206,24 @@ export async function fetchOwnFeedPosts({ include, exclude, together }: FeedRule
 }
 
 /** What is kept of a feed's posts. Changed rules have other posts, so they are part of the key. */
-export const ownFeedPosts = ({ id, include, exclude, together }: OwnFeed) => ({
-  key: `own-feed:${id}:${JSON.stringify([include, exclude, together])}`,
-  load: () => fetchOwnFeedPosts({ include, exclude, together }),
+export const ownFeedPosts = ({ id, include, exclude, together, order }: OwnFeed) => ({
+  key: `own-feed:${id}:${JSON.stringify([include, exclude, together, order])}`,
+  load: () => fetchOwnFeedPosts({ include, exclude, together, order }),
 });
+
+export type LeftOut = { posts: { post: Post; /** What keeps it out. */ by: FeedEntry }[]; nextCursor: string | null };
+
+/** What fits the feed and stays out of it, newest first. */
+export async function fetchLeftOut({ include, exclude, together }: FeedRules, cursor?: string): Promise<LeftOut> {
+  const askedIn = sessionGeneration();
+  const answer = record(await requestPosts("feeds/mine/posts", { method: "POST", body: JSON.stringify({ include, exclude, together, leftOut: true, limit: FEED_PAGE_SIZE, ...(cursor ? { cursor } : {}) }) }));
+  const items = Array.isArray(answer.items) ? answer.items : [];
+  const posts = toPosts(items, askedIn).flatMap((post, index) => {
+    const [by] = entriesOf([record(items[index]).out]);
+    return post && by ? [{ post, by }] : [];
+  });
+  return { posts, nextCursor: answer.hasMore === true ? text(answer.nextCursor) : null };
+}
 
 /** A list, starter pack or community that can go into a feed. `by`: whose it is, null for the account's own. */
 export type FoundSource = { type: SourceEntry["type"]; value: string; name: string; by: string | null; avatar: string | null; members: number | null };

@@ -24,7 +24,7 @@ import WholeHandle from "./WholeHandle";
 export function OwnFeedPosts({ feed, ref }: { feed: OwnFeed; ref?: Ref<FeedPostsHandle> }) {
   const loads = ownFeedPosts(feed);
   return (
-    <SourcePosts key={loads.key} loads={loads} next={(cursor) => fetchOwnFeedPosts(feed, cursor)} ref={ref} empty={(_, onRetry) => (
+    <SourcePosts key={loads.key} loads={loads} next={(cursor) => fetchOwnFeedPosts(feed, cursor)} timely={feed.order === "newest"} ref={ref} empty={(_, onRetry) => (
       <Note onRetry={onRetry}><Trans>Nothing matches yet. Posts show here as they come in.</Trans> <button type="button" onClick={() => go(editFeedPath(feed.id))} className="font-semibold text-accent"><Trans>Change what’s in it</Trans></button></Note>
     )}/>
   );
@@ -141,6 +141,10 @@ function Rules({ feed, people }: { feed: OwnFeed; people: People }) {
           {side === "include" && feed.together && canBeTogether(feed) && <p className="text-[14px] leading-[1.45] text-ink2">{hasCommunity(feed) ? <Trans>Only posts about these names from these people and communities.</Trans> : <Trans>Only posts about these names by these people.</Trans>}</p>}
         </section>
       ))}
+      <section className="flex flex-col gap-1.5">
+        <h2 className="text-[19px] font-bold tracking-[-0.3px]"><Trans>Order</Trans></h2>
+        <p className="text-[14px] leading-[1.45] text-ink2">{feed.order === "popular" ? <Trans>Popular first</Trans> : feed.order === "mixed" ? <Trans>New and popular together</Trans> : <Trans>Newest first</Trans>}</p>
+      </section>
       <button type="button" onClick={() => setAsking(true)} className="flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold text-danger"><Icon name="trash" size={17}/><Trans>Delete this feed</Trans></button>
       {asking && <AskFirst title={t`Delete ${feed.name}?`} detail={t`It goes from your Pod and from Home. The posts in it stay where they are.`} stay={t`Keep it`} leave={busy ? t`Deleting…` : t`Delete feed`} busy={busy} onStay={() => { if (!busy) setAsking(false); }} onLeave={() => void remove()}/>}
     </div>

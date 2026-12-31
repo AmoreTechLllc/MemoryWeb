@@ -28,9 +28,11 @@ vi.mock("../../lib/api/client", async (original) => {
         const { include, exclude } = body as FeedRules;
         // A name nobody wrote about lately: its post is a page further back.
         if (include.some((entry) => entry.value === "theme") && !body.cursor) return { items: [], leftOut: 1, hasMore: true, nextCursor: "2", arriving: false };
+        if (body.cursor === "old") throw new real.MemoryApiRequestError("That place is gone", 400, "INVALID_CURSOR");
         const found = POSTS.filter((post) => include.some((entry) => fits(entry, post)));
+        if (body.leftOut) return { items: found.flatMap((post) => { const out = exclude.find((entry) => fits(entry, post)); return out ? [{ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), out }] : []; }), hasMore: false, nextCursor: null };
         const items = found.filter((post) => !exclude.some((entry) => fits(entry, post)));
-        return { items: items.map((post) => ({ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), because: include.find((entry) => fits(entry, post)) })), leftOut: found.length - items.length, hasMore: false, nextCursor: null, arriving: false, unread: include.some(({ value }) => value === "gone") ? [LIST] : [] };
+        return { items: items.map((post) => ({ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), because: include.find((entry) => fits(entry, post)) })), leftOut: found.length - items.length, hasMore: body.order === "popular", nextCursor: body.order === "popular" ? "old" : null, arriving: false, unread: include.some(({ value }) => value === "gone") ? [LIST] : [] };
       }
       if (!path.startsWith("feeds/mine")) return { data: [] };
       if (method === "GET") return { data: { max: 20, feeds: api.feeds, accounts: {} } };
@@ -232,4 +234,39 @@ it("takes in a community, and says so in the feed's description", async () => {
   await press("Next");
   await press("Make feed");
   expect(api.feeds[0]).toMatchObject({ include: [{ type: "community", value: "https://b.example/c/games", name: "Games" }, { value: "NieR" }] });
+});
+
+it("shows what is left out and why, lets it in again and takes that back, and keeps the order", async () => {
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await type("input", "NieR");
+  await press("New feed about NieR");
+  await press("Keep out 0");
+  await type("input", "giveaway");
+  await press("Keep out");
+  await press("1 left out");
+  expect(cards()).toEqual(["GIVEAWAY of a NieR figure"]);
+  expect(place.textContent).toContain("You keep out “giveaway”");
+  await press("Stop keeping out giveaway");
+  expect(place.textContent).toContain("giveaway can come in again.");
+  expect(place.textContent).toContain("Nothing is left out.");
+  await press("Undo");
+  expect(cards()).toEqual(["GIVEAWAY of a NieR figure"]);
+  await press("Done");
+  await press("Popular");
+  expect(api.sent.at(-1)!.body).toMatchObject({ order: "popular", exclude: [{ value: "giveaway" }] });
+  await press("Next");
+  await press("Make feed");
+  expect(api.feeds[0]).toMatchObject({ order: "popular" });
+});
+
+it("offers to start again when the order of a popular feed is gone", async () => {
+  api.feeds = [{ id: "a", name: "Games", description: null, onHome: false, include: [{ type: "word", value: "NieR" }], exclude: [], order: "popular" }];
+  await show(<OwnFeedPage {...at("/feeds/mine/", { id: "a" })}/>);
+  await wait(100);
+  await press("Show more");
+  expect(place.textContent).toContain("The order has changed");
+  expect(cards()).toHaveLength(2);
+  await press("Start again at the top");
+  expect(place.textContent).not.toContain("The order has changed");
+  expect(button("Show more")).toBeTruthy();
 });

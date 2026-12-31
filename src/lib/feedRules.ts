@@ -6,7 +6,10 @@ export type FeedEntry = { type: "word"; value: string } | { type: "account"; val
 /** Everyone on a public list or in a starter pack, or what is posted to a fediverse community, by its address. It only goes in. */
 export type SourceEntry = { type: "list" | "pack" | "community"; value: string; name?: string };
 /** `together`: only posts that have one of the words and are by one of the people or in one of the communities. */
-export type FeedRules = { include: FeedEntry[]; exclude: FeedEntry[]; together: boolean };
+export type FeedRules = { include: FeedEntry[]; exclude: FeedEntry[]; together: boolean; order: FeedOrder };
+/** `popular`: most likes, reposts and answers on both networks together. `mixed`: new and popular. */
+export const FEED_ORDERS = ["newest", "popular", "mixed"] as const;
+export type FeedOrder = (typeof FEED_ORDERS)[number];
 export type FeedSide = "include" | "exclude";
 
 export const isSource = (entry: FeedEntry): entry is SourceEntry => entry.type !== "word" && entry.type !== "account";
