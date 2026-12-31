@@ -1,6 +1,7 @@
 import type { Post } from "./api/types";
 import { readKeywordFilters } from "./api/keywordFilterSync";
 import { firstKeywordMatch } from "./keywordTerms";
+import { isReported } from "./report";
 
 export { broaderKeywordTerms, relatedKeywordTerms } from "./keywordTerms";
 
@@ -40,12 +41,18 @@ export function strongestKeywordMatch(filters: readonly KeywordFilter[], text: s
   return undefined;
 }
 
-type Filterable = { text: string; cw?: string; linkCard?: Post["linkCard"] };
+/** `live` or `id`: the address of the post, reply or story, for what the person reported. */
+type Filterable = { text: string; cw?: string; linkCard?: Post["linkCard"]; live?: { uri: string }; id?: string };
+
+/** Covers what the person reported, everywhere a filter that warns would. */
+const REPORTED: KeywordFilter = { id: "reported", word: "", group: "", action: "warn", reach: 0, scope: "Text and tags", expires: "Never", paused: false, whole: true, contexts: [] };
+export const isReportCover = (filter: KeywordFilter) => filter.id === REPORTED.id;
 
 /** A post or reply's words, as Memory matches them: its text, its warning, and an article's title and summary. */
 export function matchedKeywordFilter(post: Filterable, context: string): KeywordFilter | undefined {
   const words = [post.text, post.cw, post.linkCard?.title, post.linkCard?.description].filter(Boolean).join("\n");
-  return strongestKeywordMatch(readKeywordFilters() as KeywordFilter[], words, context);
+  const match = strongestKeywordMatch(readKeywordFilters() as KeywordFilter[], words, context);
+  return match?.action !== "drop" && isReported(post.live?.uri ?? post.id) ? REPORTED : match;
 }
 
 /** Whether a list in this place leaves the post out altogether, rather than showing it behind a warning. */
