@@ -16,7 +16,7 @@ const FRAME_MS = 5000
 const stay = () => undefined
 
 /** A posted story's video. It starts with sound; a browser that only lets a silent one start gets that. */
-function StoryVideo({ src, label, paused, onReady, onWaiting, onFailed }: { src: string; label: string; paused: boolean; onReady: () => void; onWaiting: () => void; onFailed: () => void }) {
+function StoryVideo({ src, label, paused, onLength, onReady, onWaiting, onFailed }: { src: string; label: string; paused: boolean; onLength: (seconds: number) => void; onReady: () => void; onWaiting: () => void; onFailed: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
   useEffect(() => {
@@ -33,7 +33,7 @@ function StoryVideo({ src, label, paused, onReady, onWaiting, onFailed }: { src:
   }, [paused, src]);
   return (
     <>
-      <video ref={video} src={src} muted={muted} playsInline autoPlay preload="auto" aria-label={label} onPlaying={onReady} onWaiting={onWaiting} onError={onFailed} className="absolute inset-0 h-full w-full object-contain" />
+      <video ref={video} src={src} muted={muted} playsInline autoPlay preload="auto" aria-label={label} onDurationChange={(event) => onLength(event.currentTarget.duration)} onPlaying={onReady} onWaiting={onWaiting} onError={onFailed} className="absolute inset-0 h-full w-full object-contain" />
       <button
         type="button"
         onClick={() => {
@@ -80,6 +80,8 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
   const [f, setF] = useState(startFrame)
   // By story, so that going back to one doesn't ask or load again. A video that stops to load waits, and its bar too.
   const [loaded, setLoaded] = useState<Record<string, "ready" | "waiting" | "failed">>({})
+  // How long each video is, by its file: a story from another app doesn't always say.
+  const [lengths, setLengths] = useState<Record<string, number>>({})
   const [revealed, setRevealed] = useState<string | null>(null)
   const [asking, setAsking] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -120,9 +122,9 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
   const { story } = frame
   const covered = Boolean(story?.warning) && !story?.own && revealed !== story?.id
   const state = story ? loaded[story.id] : "ready"
-  const { progress, paused, touch } = useStoryControls({
+  const { progress, paused, touch, dialog } = useStoryControls({
     frame: `${m}:${f}`,
-    frameMs: story && frame.video ? story.seconds * 1000 : FRAME_MS,
+    frameMs: story && frame.video ? (lengths[story.id] ?? story.seconds) * 1000 : FRAME_MS,
     waiting: asking || covered || !state || state === "waiting",
     // The story asked about stays the one on screen until there is an answer.
     onNext: asking ? stay : goNext,
@@ -154,8 +156,8 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
 
   return createPortal(
     <div
-      className="app-story-overlay fixed inset-0 z-[6000] bg-black"
-      role="dialog"
+      {...dialog}
+      className="app-story-overlay fixed inset-0 z-[6000] bg-black outline-none"
       aria-label={t`${mate.name}'s story`}
     >
       <div className="app-story-frame relative mx-auto h-full max-w-[480px] overflow-hidden bg-[#1c1a22] text-white">
@@ -163,7 +165,7 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
         {story ? (
           <div className="absolute inset-0 bg-black">
             {!covered && (frame.video
-              ? <StoryVideo key={story.id} src={frame.video} label={story.alt} paused={paused || asking} onReady={() => settle(story, "ready")} onWaiting={() => settle(story, "waiting")} onFailed={() => settle(story, "failed")} />
+              ? <StoryVideo key={story.id} src={frame.video} label={story.alt} paused={paused || asking} onLength={(seconds) => { if (Number.isFinite(seconds) && seconds > 0) setLengths((now) => ({ ...now, [story.id]: seconds })) }} onReady={() => settle(story, "ready")} onWaiting={() => settle(story, "waiting")} onFailed={() => settle(story, "failed")} />
               : <img key={story.id} src={frame.image} alt={story.alt} onLoad={() => settle(story, "ready")} onError={() => settle(story, "failed")} className="absolute inset-0 h-full w-full object-contain" />)}
           </div>
         ) : frame.image ? (
@@ -315,7 +317,7 @@ export default function StoryViewer({ mates, startIndex, startFrame = 0, onSeen,
               </div>
               <div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2">
                 <button type="button" onClick={() => void remove()} disabled={deleting} aria-busy={deleting} className="h-[38px] w-full max-w-[190px] rounded-full bg-[#c8412a] text-[13px] font-bold text-white disabled:opacity-60"><Trans>Delete story</Trans></button>
-                <button type="button" onClick={() => setAsking(false)} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold"><Trans>Keep it</Trans></button>
+                <button type="button" autoFocus onClick={() => setAsking(false)} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold"><Trans>Keep it</Trans></button>
               </div>
             </section>
           </div>

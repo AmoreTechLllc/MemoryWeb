@@ -55,3 +55,28 @@ test("pictures that would be behind a warning never become a tile", () => {
     post("f", { kind: "video", video: { src: "https://v.example/f.mp4", poster: "https://img.example/f.jpg" }, images: [{ src: "https://img.example/f.jpg" }] })];
   expect(mediaTiles(posts).map(({ post: { id }, video }) => [id, video])).toEqual([["a", false], ["e", false], ["f", true]]);
 });
+
+test("the first to open a profile gets the answer when it is there, and an unfinished one isn't kept as nobody", async () => {
+  vi.useFakeTimers();
+  try {
+    const asked = vi.spyOn(client, "apiRequest").mockResolvedValueOnce({ data: null, pending: true }).mockResolvedValueOnce({ data: ana, pending: false });
+    const known = fetchKnownAs("did:plc:a");
+    await vi.runAllTimersAsync();
+    expect(await known).toMatchObject({ about: { id: "Q42" } });
+    expect(asked).toHaveBeenCalledTimes(2);
+
+    asked.mockReset().mockResolvedValue({ data: null, pending: true });
+    const never = expect(fetchKnownAs("did:plc:b")).rejects.toThrow();
+    await vi.runAllTimersAsync();
+    await never;
+    expect(asked).toHaveBeenCalledTimes(5);
+
+    const found = { name: "Ana", handle: "@ana.example", ids: ["did:plc:a"], id: "did:plc:a" };
+    asked.mockReset().mockResolvedValueOnce({ data: { ...ana, account: null, accountPending: true } }).mockResolvedValue({ data: { ...ana, account: found, accountPending: false } });
+    const account = entityLoads.theirAccount("Q42").load();
+    await vi.runAllTimersAsync();
+    expect(await account).toMatchObject({ handle: "@ana.example" });
+  } finally {
+    vi.useRealTimers();
+  }
+});

@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { apiRequest } from "./client";
 import { forgetOwnAi } from "../ai/ownAi";
+import { forgetOwnTranslation } from "../translation/ownService";
 import { clearApiSession, readApiSession, saveApiSession } from "./session";
 import type { MemoryApiSession, MemoryApiUser } from "./types";
 
@@ -151,16 +152,21 @@ export async function finishPodSignIn(search: string = window.location.search): 
   };
 }
 
+const forgetKeys = () => {
+  void forgetOwnAi();
+  void forgetOwnTranslation();
+};
+
 export async function signOut() {
   // At once, as Memory may take long to answer; and again below, after what was under way.
-  void forgetOwnAi();
+  forgetKeys();
   try {
     if (readApiSession()) {
       await apiRequest<{ ok: true }>("logout", { method: "POST" });
     }
   } finally {
     clearApiSession();
-    void forgetOwnAi();
+    forgetKeys();
   }
 }
 

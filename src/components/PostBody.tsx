@@ -40,7 +40,8 @@ export default function PostBody({ translatable, brief = false, ...body }: BodyP
  * something else, such as the post a picture is in, and only counts when the text itself doesn't tell.
  */
 export function Translation(props: BodyProps & { brief?: boolean; unsure?: boolean }) {
-  return props.text.trim() === "" ? null : <TextTranslation key={props.text} {...props}/>;
+  // Emoji and numbers need no translation.
+  return !/\p{L}/u.test(props.text) ? null : <TextTranslation key={props.text} {...props}/>;
 }
 
 function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps & { brief?: boolean; unsure?: boolean }) {
