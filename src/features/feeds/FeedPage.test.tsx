@@ -7,12 +7,13 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Post } from "../../lib/api/types";
 
 const URI = "at://did:plc:maker/app.bsky.feed.generator/cars";
-const api = vi.hoisted(() => ({ asked: [] as URLSearchParams[], answer: (() => undefined) as (body: unknown) => void }));
+const api = vi.hoisted(() => ({ asked: [] as URLSearchParams[], answer: (() => undefined) as (body: unknown) => void, fail: (() => undefined) as (why: Error) => void }));
 vi.mock("../../lib/api/client", async (original) => ({
   ...(await original<object>()),
-  apiRequest: (path: string) => new Promise((resolve) => {
+  apiRequest: (path: string) => new Promise((resolve, reject) => {
     api.asked.push(new URLSearchParams(path.split("?")[1]));
     api.answer = resolve;
+    api.fail = reject;
   }),
 }));
 vi.mock("../../components/Screen", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
@@ -61,8 +62,6 @@ it("opens to what a preview read, asks once as the reader, and pages on from tha
   await open();
   expect(cards()).toEqual(["Post a", "Post b"]);
   expect(api.asked.map((query) => query.get("personal"))).toEqual([null, "1"]);
-  // The preview's place in the feed is no use to a reader the feed knows.
-  expect(more()).toBeUndefined();
   await answer(page(["a", "b"], "mine-2"));
   expect(cards()).toEqual(["Post a", "Post b"]);
   await act(async () => more()!.click());
@@ -70,6 +69,19 @@ it("opens to what a preview read, asks once as the reader, and pages on from tha
   expect(api.asked.at(-1)!.get("personal")).toBe("1");
   await answer(page(["c"], null));
   expect(cards()).toEqual(["Post a", "Post b", "Post c"]);
+});
+
+it("goes on from the preview while the feed hasn't answered the reader", async () => {
+  await preview(page(["a"], "nobody-2"));
+  await open();
+  await act(async () => { api.fail(new Error("offline")); await new Promise((soon) => setTimeout(soon)); });
+  expect(cards()).toEqual(["Post a"]);
+  await act(async () => more()!.click());
+  // Read as the preview was: a place in the feed only holds for the way it was read.
+  expect(api.asked.at(-1)!.get("cursor")).toBe("nobody-2");
+  expect(api.asked.at(-1)!.get("personal")).toBeNull();
+  await answer(page(["b"], null));
+  expect(cards()).toEqual(["Post a", "Post b"]);
 });
 
 it("doesn't show a preview that had nothing, or that the feed refused without a reader", async () => {

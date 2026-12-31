@@ -148,7 +148,8 @@ export async function fetchFeedPosts(uri: string, personal: boolean, cursor?: st
   return open?.status === "ok" ? unnamed(open) : named;
 }
 
-const unnamed = (page: FeedPosts): FeedPosts => ({ ...page, nextCursor: page.nextCursor && UNNAMED + page.nextCursor });
+/** A page that was read without naming the reader, for one whom feeds know: the pages after it are read the same way. */
+export const unnamed = (page: FeedPosts): FeedPosts => ({ ...page, nextCursor: page.nextCursor && UNNAMED + page.nextCursor });
 
 async function readFeedPosts(uri: string, personal: boolean, cursor?: string): Promise<FeedPosts> {
   const query = new URLSearchParams({ uri, limit: String(FEED_PAGE_SIZE), ...(cursor ? { cursor } : {}), ...(personal ? { personal: "1" } : {}) });
