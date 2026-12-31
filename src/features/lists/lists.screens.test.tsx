@@ -166,6 +166,7 @@ it("says why a list couldn't be made private, and changes nothing then", async (
   Object.assign(api.lists[0]!, { isPublic: true, atprotoUri: "at://did:plc:me/app.bsky.graph.list/a" });
   await show(list(`${POD}a`));
   expect(text()).toContain("Everyone can see it");
+  expect(text()).toContain("It comes up in searches once 5 people are on it");
   await press("Edit");
   await act(async () => document.querySelector<HTMLInputElement>("input[type=radio]")!.click());
   api.refuse = "The public copy can't be removed right now";

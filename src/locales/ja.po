@@ -4299,6 +4299,10 @@ msgstr "Sparkと、ストーリーがオンのPixelfedサーバーのフォロ�
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "すべての場所から削除され、自分用のコピーも完全に削除されます。"
 
+#: src/features/lists/ListPage.tsx
+msgid "It comes up in searches once 5 people are on it. Until then, share it by its link."
+msgstr "5人以上になると検索に表示されます。それまではリンクで共有してください。"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It didn’t answer as expected. Try again."
 msgstr "想定どおりの応答がありませんでした。もう一度お試しください。"

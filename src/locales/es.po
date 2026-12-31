@@ -4299,6 +4299,10 @@ msgstr "También va a Spark, y a tus seguidores en servidores de Pixelfed con Hi
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "Se quita de todas partes y tu propia copia se elimina para siempre."
 
+#: src/features/lists/ListPage.tsx
+msgid "It comes up in searches once 5 people are on it. Until then, share it by its link."
+msgstr "Aparece en las búsquedas cuando tiene 5 personas. Hasta entonces, compártela con su enlace."
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It didn’t answer as expected. Try again."
 msgstr "No respondió como se esperaba. Inténtalo de nuevo."

@@ -4299,6 +4299,10 @@ msgstr "It also goes to Spark, and to followers on Pixelfed servers with Stories
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "It comes down everywhere, and your own copy is deleted for good."
 
+#: src/features/lists/ListPage.tsx
+msgid "It comes up in searches once 5 people are on it. Until then, share it by its link."
+msgstr "It comes up in searches once 5 people are on it. Until then, share it by its link."
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It didn’t answer as expected. Try again."
 msgstr "It didn’t answer as expected. Try again."

@@ -120,6 +120,7 @@ function List({ list, own, first, uri }: { list: ListView; own: OwnList | null; 
         </div>
         {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
         {list.isMine && !own && isAtList(list.uri) && <p className="text-[14px] leading-[1.45] text-ink2"><Trans>You made this list in another app, so it is changed there.</Trans></p>}
+        {own?.isPublic && members < 5 && <p className="text-[14px] leading-[1.45] text-ink2"><Trans>It comes up in searches once 5 people are on it. Until then, share it by its link.</Trans></p>}
         <FeedTabs tabs={[["posts", t`Posts`], ["people", `${t`People`} ${number(members)}`]]} tab={tab} onTab={setTab}/>
       </section>
       {tab === "posts" ? <ListPosts uri={list.uri}/> : <PeopleTab uri={uri} own={own}/>}
