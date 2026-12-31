@@ -7,6 +7,7 @@ import { blursAuthor, withoutSpoilers } from "../lib/moderationView";
 import { openPost } from "../lib/nav";
 import { lookData, postLook } from "../lib/quickLook";
 import { wordsOf } from "../lib/replyContext";
+import { isReportCover } from "../lib/keywordFilters";
 import { useKeywordFilter } from "../lib/useKeywordFilter";
 import { usePostWarnings } from "../lib/usePostWarnings";
 import Picture from "./Picture";
@@ -99,7 +100,7 @@ function Above({ post, context, place, onOpen = openPost }: Omit<Props, "answere
             <Icon name={filterCovers && !covered ? "eye-slash" : "warning"} size={13} className="shrink-0" />
             <span className="line-clamp-2 min-w-0 flex-1 [overflow-wrap:anywhere]">
               {covered && view.cover ? <LabelName reason={view.cover.reason} labels={post.labels} />
-                : filterCovers ? <><Trans>Hidden by your keyword filter</Trans> · {filter.word}</>
+                : filterCovers ? isReportCover(filter) ? <Trans>You reported this</Trans> : <><Trans>Hidden by your keyword filter</Trans> · {filter.word}</>
                 : post.cw}
             </span>
             {!locked && <button type="button" onClick={show} className="-my-1.5 min-h-9 shrink-0 px-1 text-[12.5px] font-semibold underline underline-offset-2"><Trans>Show</Trans></button>}

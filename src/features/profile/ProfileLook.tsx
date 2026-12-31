@@ -85,6 +85,7 @@ function Profile({ profile, blocked }: { profile: AccountProfile; blocked?: bool
           <div className="min-w-0 flex-1">
             <h2 className="flex items-center gap-1.5 font-serif text-[21px] font-semibold leading-[1.15] tracking-[-0.015em]">
               <span className="min-w-0 truncate">{name}</span>
+              {profile.verifiedBy && <span role="img" aria-label={t`Verified account`} className="flex-none text-accent-ico"><Icon name="seal-check" size={16} filled /></span>}
               {profile.locked && <span aria-label={t`Locked account`} className="flex-none text-ink2"><Icon name="lock" size={14} /></span>}
             </h2>
             <p className="mt-0.5 truncate font-mono text-[11px] tracking-[0.023em] text-accent-ico">{profile.handle}</p>
