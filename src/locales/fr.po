@@ -5601,6 +5601,10 @@ msgid "Not sent"
 msgstr "Non envoyé"
 
 #: src/lib/report.ts
+msgid "Not sent, to protect you: on this server it could have reached the person you reported."
+msgstr "Non envoyé, pour vous protéger : sur ce serveur, cela aurait pu parvenir à la personne que vous avez signalée."
+
+#: src/lib/report.ts
 msgid "Not sent: this needs a Bluesky side to your account."
 msgstr "Non envoyé : il faut que votre compte existe aussi sur Bluesky."
 

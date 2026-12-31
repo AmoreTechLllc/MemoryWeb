@@ -79,7 +79,9 @@ export function placeState({ kind, state, why }: ReportPlace): string {
   if (kind === "moderators") return t`Received`;
   if (state === "sent") return t`Sent`;
   if (state === "failed") return t`Not delivered. If the other side didn’t answer, we try again for up to three days.`;
-  if (state === "not-sent") return why === "no-bluesky-account" ? t`Not sent: this needs a Bluesky side to your account.` : t`Not sent`;
+  if (state === "not-sent" && why === "no-bluesky-account") return t`Not sent: this needs a Bluesky side to your account.`;
+  if (state === "not-sent" && why === "no-admin-inbox") return t`Not sent, to protect you: on this server it could have reached the person you reported.`;
+  if (state === "not-sent") return t`Not sent`;
   return t`On its way`;
 }
 
