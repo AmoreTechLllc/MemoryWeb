@@ -552,7 +552,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         {/* Filtered to a hashtag, its posts come right below, where the tap can be seen to have done something. */}
         {!pickedTag && <PinnedPosts posts={pinnedPosts} />}
       </>}
-      {!pickedTag && <ProfileFriends key={profile.id} page={friends} account={profile.id} first={first} />}
+      {!pickedTag && <ProfileFriends key={profile.id} page={blocked ? null : friends} account={profile.id} first={first} />}
       <ProfileTabs tabs={PERSON_TABS.filter((label) => label !== "Articles" || articles.length > 0)} active={shownTab} onPick={setTab} />
 
       {(shownTab === "Posts" || tab === "Media") && !showPosts ? (
