@@ -893,6 +893,10 @@ msgstr "Una segunda mirada a tus publicaciones antes de que salgan, y tu propia 
 msgid "A second look before you post"
 msgstr "Una segunda mirada antes de publicar"
 
+#: src/features/more/SentReports.tsx
+msgid "A server"
+msgstr "Un servidor"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "A server you run"
 msgstr "Un servidor tuyo"
@@ -7226,9 +7230,17 @@ msgid "Report post"
 msgstr "Denunciar publicación"
 
 #: src/components/ReportSheet.tsx
+msgid "Report server"
+msgstr "Denunciar servidor"
+
+#: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
 msgid "Report story"
 msgstr "Denunciar historia"
+
+#: src/components/ReportSheet.tsx
+msgid "Report the whole server"
+msgstr "Denunciar todo el servidor"
 
 #: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
@@ -9058,6 +9070,10 @@ msgstr "Esta es una solicitud de mensaje. No sabrán que la has visto hasta que 
 msgid "This is a sample post, so it can’t be answered"
 msgstr "Esta es una publicación de ejemplo, así que no se puede responder"
 
+#: src/components/ReportSheet.tsx
+msgid "This is about the whole server, not one person. Only Paper’s moderators get it, and they see where you came from. The people who run {server} aren’t told."
+msgstr "Se trata de todo el servidor, no de una persona. Solo la reciben los moderadores de Paper, que ven desde dónde has llegado. A quienes administran {server} no se les avisa."
+
 #: src/lib/translation/ownService.ts
 msgid "This is too long to translate."
 msgstr "Es demasiado largo para traducirlo."
@@ -9821,6 +9837,10 @@ msgstr "¿Qué pasa si hay coincidencia?"
 #: src/features/more/MorePages.tsx
 msgid "What is this list for?"
 msgstr "¿Para qué es esta lista?"
+
+#: src/components/ReportSheet.tsx
+msgid "What is wrong with {server}?"
+msgstr "¿Qué ocurre con {server}?"
 
 #: src/components/ReportSheet.tsx
 msgid "What is wrong?"

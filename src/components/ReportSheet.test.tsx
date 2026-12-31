@@ -18,7 +18,7 @@ vi.mock("../lib/api/client", async (original) => ({
 const { MemoryApiRequestError } = await import("../lib/api/client");
 const { toPost } = await import("../lib/api/feed");
 const { matchedKeywordFilter, isReportCover } = await import("../lib/keywordFilters");
-const { closeReport, isReported, noteReported, openReport, otherPlace, postReport } = await import("../lib/report");
+const { closeReport, isReported, noteReported, openReport, otherPlace, postReport, serverOf } = await import("../lib/report");
 const { default: ReportSheet } = await import("./ReportSheet");
 const { default: PostMenu } = await import("./PostMenu");
 
@@ -103,6 +103,21 @@ describe("reporting a post", () => {
     expect(isReported("https://far.example/posts/1")).toBe(true);
   });
 
+  it("reports the whole server to Paper alone, and covers nothing", async () => {
+    answer = () => report();
+    await act(async () => openReport(postReport(post)!));
+    await tap("Report the whole server");
+    expect(document.body.textContent).toContain("What is wrong with far.example?");
+    expect(button("Copyright or trademark")).toBeUndefined();
+    await tap("Hate");
+    expect(document.querySelector("[role=switch]")).toBeNull();
+    await write("It is run for this");
+    await tap("Send report");
+    expect(asked[0]!.body).toEqual({ kind: "server", uri: "https://far.example", category: "hate", comment: "https://far.example/posts/1\n\nIt is run for this", forward: false });
+    expect(isReported("https://far.example/posts/1")).toBe(false);
+    expect(button("Mute Bo")).toBeUndefined();
+  });
+
   it("asks for words when nothing on the list fits", async () => {
     await act(async () => openReport(postReport(post)!));
     await tap("Something else");
@@ -147,6 +162,12 @@ it("only offers another place when there is one", () => {
   expect(otherPlace("https://far.example/ann")).toEqual({ kind: "server", host: "far.example" });
   expect(otherPlace("at://did:plc:x/app.bsky.feed.post/1")).toEqual({ kind: "bluesky", host: null });
   expect(otherPlace("nonsense")).toBeNull();
+});
+
+it("offers a server only where there is another one", () => {
+  expect(serverOf(["did:plc:x", "https://far.example/ann"])).toBe("far.example");
+  expect(serverOf(["https://pod.example/ann"])).toBeNull();
+  expect(serverOf(["https://bsky.brid.gy/ap/did:plc:x", "did:plc:x"])).toBeNull();
 });
 
 it("covers what an account reported for that account only", () => {

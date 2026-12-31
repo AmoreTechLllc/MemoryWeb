@@ -893,6 +893,10 @@ msgstr "A second look at your posts before they go out, and your own AI key"
 msgid "A second look before you post"
 msgstr "A second look before you post"
 
+#: src/features/more/SentReports.tsx
+msgid "A server"
+msgstr "A server"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "A server you run"
 msgstr "A server you run"
@@ -7226,9 +7230,17 @@ msgid "Report post"
 msgstr "Report post"
 
 #: src/components/ReportSheet.tsx
+msgid "Report server"
+msgstr "Report server"
+
+#: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
 msgid "Report story"
 msgstr "Report story"
+
+#: src/components/ReportSheet.tsx
+msgid "Report the whole server"
+msgstr "Report the whole server"
 
 #: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
@@ -9058,6 +9070,10 @@ msgstr "This is a message request. They won't know you've seen it until you acce
 msgid "This is a sample post, so it can’t be answered"
 msgstr "This is a sample post, so it can’t be answered"
 
+#: src/components/ReportSheet.tsx
+msgid "This is about the whole server, not one person. Only Paper’s moderators get it, and they see where you came from. The people who run {server} aren’t told."
+msgstr "This is about the whole server, not one person. Only Paper’s moderators get it, and they see where you came from. The people who run {server} aren’t told."
+
 #: src/lib/translation/ownService.ts
 msgid "This is too long to translate."
 msgstr "This is too long to translate."
@@ -9821,6 +9837,10 @@ msgstr "What happens to a match?"
 #: src/features/more/MorePages.tsx
 msgid "What is this list for?"
 msgstr "What is this list for?"
+
+#: src/components/ReportSheet.tsx
+msgid "What is wrong with {server}?"
+msgstr "What is wrong with {server}?"
 
 #: src/components/ReportSheet.tsx
 msgid "What is wrong?"

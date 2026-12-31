@@ -1,6 +1,6 @@
 import { apiRequest } from "./client";
 
-/** Reports of posts, comments and accounts. The Pod keeps them for Paper's moderators and passes them on: see Memory's routes/reports. */
+/** Reports of posts, comments, accounts and whole servers. The Pod keeps them for Paper's moderators and passes them on: see Memory's routes/reports. */
 
 export const REPORT_CATEGORIES = [
   "spam", "scam", "impersonation", "harassment", "hate", "private-info", "violence", "sexual", "intimate-images",
@@ -16,6 +16,9 @@ export type ReportPlace = {
   why: string | null;
 };
 
+/** What a whole server can be reported for. */
+export const SERVER_CATEGORIES: readonly ReportCategory[] = ["spam", "scam", "harassment", "hate", "violence", "child-safety", "sexual", "illegal", "other"];
+
 export type SentReport = {
   id: string;
   category: string;
@@ -23,11 +26,11 @@ export type SentReport = {
   status: "open" | "resolved" | "dismissed";
   createdAt: string | null;
   closedAt: string | null;
-  subject: { kind: "post" | "account"; uri: string | null; account: { uri: string | null; name: string | null; handle: string | null; avatar: string | null } };
+  subject: { kind: "post" | "account" | "server"; uri: string | null; /** Of a server. */ host?: string | null; account: { uri: string | null; name: string | null; handle: string | null; avatar: string | null } };
   to: ReportPlace[];
 };
 
-export type NewReport = { kind: "post" | "account"; uri: string; account?: string; category: ReportCategory; comment?: string; forward: boolean };
+export type NewReport = { kind: "post" | "account" | "server"; uri: string; account?: string; category: ReportCategory; comment?: string; forward: boolean };
 
 export function sendReport(report: NewReport): Promise<{ data: SentReport; duplicate: boolean }> {
   return apiRequest("reports", { method: "POST", body: JSON.stringify(report) });

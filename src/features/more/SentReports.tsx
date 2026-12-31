@@ -47,12 +47,12 @@ function Reports() {
     <p className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2"><Trans>Paper never tells the people you report that it was you. A report sent to Bluesky’s moderation service carries your account; one sent to another server doesn’t.</Trans></p>
     {reports && reports.length > 0 && <div className="border-y border-rule bg-surface">
       {reports.map((report) => {
-        const { account, kind } = report.subject;
-        const who = account.name ?? account.handle ?? account.uri ?? t`An account`;
+        const { account, kind, host } = report.subject;
+        const who = kind === "server" ? host ?? t`A server` : account.name ?? account.handle ?? account.uri ?? t`An account`;
         return <article key={report.id} className="flex items-start gap-3.5 border-t border-hair px-5 py-3.5 first:border-t-0">
           <Avatar name={who} src={account.avatar ?? undefined} size={34}/>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[14.5px] font-medium">{kind === "account" ? who : t`A post by ${who}`}</h3>
+            <h3 className="truncate text-[14.5px] font-medium">{kind === "post" ? t`A post by ${who}` : who}</h3>
             <p className="mt-0.5 text-[11.5px] text-ink2">{[nameOf(report.category), report.createdAt && day(report.createdAt)].filter(Boolean).join(" · ")}</p>
             {report.comment && <p className="mt-1.5 line-clamp-3 text-[13px] leading-[1.45] text-ink2 [overflow-wrap:anywhere]">{report.comment}</p>}
             <p className="mt-1.5 text-[13px] font-semibold">{report.status === "open" ? t`Waiting for Paper’s moderators` : report.status === "resolved" ? t`Paper’s moderators dealt with this` : t`Closed: Paper’s moderators found nothing to act on`}</p>

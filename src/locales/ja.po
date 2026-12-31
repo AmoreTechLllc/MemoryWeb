@@ -893,6 +893,10 @@ msgstr "投稿前のもう一度の確認と、自分のAIキー"
 msgid "A second look before you post"
 msgstr "投稿前にもう一度確認"
 
+#: src/features/more/SentReports.tsx
+msgid "A server"
+msgstr "サーバー"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "A server you run"
 msgstr "自分で運用するサーバー"
@@ -7226,9 +7230,17 @@ msgid "Report post"
 msgstr "投稿を報告"
 
 #: src/components/ReportSheet.tsx
+msgid "Report server"
+msgstr "サーバーを報告"
+
+#: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
 msgid "Report story"
 msgstr "ストーリーを報告"
+
+#: src/components/ReportSheet.tsx
+msgid "Report the whole server"
+msgstr "サーバー全体を報告"
 
 #: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
@@ -9058,6 +9070,10 @@ msgstr "これはメッセージリクエストです。承認するまで、見
 msgid "This is a sample post, so it can’t be answered"
 msgstr "これはサンプル投稿のため、返信できません"
 
+#: src/components/ReportSheet.tsx
+msgid "This is about the whole server, not one person. Only Paper’s moderators get it, and they see where you came from. The people who run {server} aren’t told."
+msgstr "特定の人ではなく、サーバー全体についての報告です。受け取るのはPaperのモデレーターだけで、どの投稿やアカウントから報告したかも伝わります。{server}の運営者には知らされません。"
+
 #: src/lib/translation/ownService.ts
 msgid "This is too long to translate."
 msgstr "長すぎて翻訳できません。"
@@ -9821,6 +9837,10 @@ msgstr "一致したらどうしますか？"
 #: src/features/more/MorePages.tsx
 msgid "What is this list for?"
 msgstr "このリストの目的は？"
+
+#: src/components/ReportSheet.tsx
+msgid "What is wrong with {server}?"
+msgstr "{server}のどんな問題ですか？"
 
 #: src/components/ReportSheet.tsx
 msgid "What is wrong?"

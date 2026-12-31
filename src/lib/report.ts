@@ -69,6 +69,12 @@ export function otherPlace(address: string | undefined): { kind: "server" | "blu
   }
 }
 
+/** The fediverse server someone is on, when it can be reported: not this one, and not the bridge that carries Bluesky accounts. */
+export function serverOf(addresses: (string | undefined)[]): string | null {
+  const host = addresses.map(otherPlace).find((place) => place?.kind === "server")?.host ?? null;
+  return host === "bsky.brid.gy" ? null : host;
+}
+
 export function placeName({ kind, host }: Pick<ReportPlace, "kind" | "host">): string {
   if (kind === "moderators") return t`Paper’s moderators`;
   if (kind === "bluesky") return t`Bluesky’s moderation service`;
