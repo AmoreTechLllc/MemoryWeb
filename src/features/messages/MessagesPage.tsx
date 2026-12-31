@@ -1,3 +1,4 @@
+import { openReport } from "../../lib/report";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -389,7 +390,12 @@ function ConversationView({ conversation, self, title, known, request, onBack, o
 
   return (
     <Screen ownHeader>
-      <MessageHeader title={title} onBack={onBack} />
+      <MessageHeader title={title} onBack={onBack} onReport={() => openReport({
+        what: "account",
+        encrypted: true,
+        about: group ? "Private messages in a group chat" : "Private messages",
+        people: conversation.members.filter((m) => m !== self).map((m) => ({ name: known.get(m)?.name ?? fallbackName(m), handle: known.get(m)?.handle, ids: [m] })),
+      })} />
       <div className="flex min-h-[55vh] flex-col gap-3 px-4 py-5">
         {conversation.messages.length ? conversation.messages.map(m => {
           const mine = m.sender === self;
@@ -618,7 +624,11 @@ function BlueskyThread({ conversation, self, title, members, onBack, onFirstSend
 
   return (
     <Screen ownHeader>
-      <MessageHeader title={title} onBack={onBack} action={onInfo} actionIcon="info" actionLabel={t`Group info`} />
+      <MessageHeader title={title} onBack={onBack} onReport={() => openReport({
+        what: "account",
+        about: conversation.group ? "Messages in a Bluesky group chat" : "Messages in a Bluesky chat",
+        people: [...members.values()].filter((m) => m.did !== self).map((m) => ({ name: m.name, handle: m.handle, ids: [m.did] })),
+      })} action={onInfo} actionIcon="info" actionLabel={t`Group info`} />
       <div className="mx-4 mt-3 flex items-start gap-2 rounded-[12px] bg-chip px-3 py-2.5 text-[12.5px] leading-[1.45] text-ink2"><Icon name="lock-key-open" size={14} className="mt-0.5 shrink-0" />{conversation.group ? t`This is a Bluesky group chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages.` : t`This is a Bluesky chat, so it isn't end-to-end encrypted. Bluesky's chat service can read and keeps these messages.`}</div>
       <div className="flex min-h-[55vh] flex-col gap-3 px-4 py-5">
         {messages.length ? messages.map(m => {

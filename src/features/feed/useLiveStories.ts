@@ -93,7 +93,7 @@ export function useLiveStories(accountId: number | null, storiesOn: boolean) {
     ...mate,
     frames: mate.frames.flatMap((frame) => {
       // The words are on the picture itself, so a filtered story leaves nothing to show.
-      if (frame.story) return matchedKeywordFilter({ text: `${frame.text}\n${frame.story.alt}` }, "Home feed") ? [] : [frame];
+      if (frame.story) return matchedKeywordFilter({ id: frame.story.id, text: `${frame.text}\n${frame.story.alt}` }, "Home feed") ? [] : [frame];
       const filter = notificationFilterOf(frame.text);
       return !filter ? [{ ...frame, text: frame.shown ?? frame.text }] : filter.hide ? [] : [{ ...frame, replyTo: undefined, text: t`Filtered: ${filter.title}` }];
     }),
