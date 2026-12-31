@@ -98,10 +98,16 @@ function Side({ side, wrap = false, rules, decided, people, onChange, onSources 
     const found = await Promise.all(open(next).slice(0, MOST_SETTLED).map(async (entry) => {
       const beside = besideWord(next, entry);
       const meanings = beside.length ? await findMeanings(entry.value, beside).catch(() => []) : [];
-      return meanings.length > 1 && meanings[0]!.linked ? [{ entry, about: { id: meanings[0]!.id, name: meanings[0]!.name }, called: meaningLabel(entry.value, meanings[0]!) }] : [];
+      return meanings.length > 1 && meanings[0]!.linked ? [{ entry, beside, about: { id: meanings[0]!.id, name: meanings[0]!.name }, called: meaningLabel(entry.value, meanings[0]!) }] : [];
     }));
     // Not one that was chosen, or taken out, meanwhile.
-    const clear = here.current ? found.flat().filter(({ entry }) => open(latest.current).some((other) => entryKey(other) === entryKey(entry))) : [];
+    const left = here.current ? found.flat().filter(({ entry }) => open(latest.current).some((other) => entryKey(other) === entryKey(entry))) : [];
+    // Nor one that followed from a word that is gone since: that is looked up again.
+    const clear = left.filter(({ entry, beside }) => {
+      const now = besideWord(latest.current, entry);
+      return beside.every((word) => now.includes(word));
+    });
+    if (clear.length < left.length) void settle(latest.current);
     if (!clear.length) return;
     onChange((now) => clear.reduce((rules, { entry, about }) => withMeaning(rules, entry, about), now));
     setNote((before) => ({ ...before, text: [before?.text, ...clear.map(({ entry, called }) => t`${entry.value} means ${called} here. Tap it to change that.`)].filter(Boolean).join(" ") }));

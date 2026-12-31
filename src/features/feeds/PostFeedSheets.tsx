@@ -37,7 +37,7 @@ function saveRules(feed: OwnFeed, change: Partial<FeedRules>, known: People, aut
 const whyNot = (error: unknown) => (error instanceof MemoryApiRequestError && error.message ? error.message : t`That couldn't be saved. Try again in a moment.`);
 
 /** The post in a line or two, so that it is clear which one is meant; not its words when they come with a cover. */
-const Excerpt = ({ post }: { post: Post }) => <span className="line-clamp-2 break-words">{post.text && isOpen(post) ? `${post.author.name}: “${post.text}”` : post.author.name}</span>;
+const Excerpt = ({ post }: { post: Post }) => <span className="line-clamp-2 break-words">{post.text && isOpen(post, "Subscribed feeds") ? `${post.author.name}: “${post.text}”` : post.author.name}</span>;
 
 const ROW = "flex min-h-[52px] w-full items-center gap-3 border-t border-rule py-2 text-left text-[15px] font-semibold";
 

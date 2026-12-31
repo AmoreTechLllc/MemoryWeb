@@ -8,7 +8,7 @@ import type { FeedEntry, FeedRules } from "../../lib/feedRules";
 import type { Post } from "../../lib/api/types";
 
 type Sent = { path: string; method: string; body: Record<string, unknown> };
-const api = vi.hoisted(() => ({ sent: [] as Sent[], feeds: [] as Record<string, unknown>[], refuse: "", refusePublish: "", other: null as unknown }));
+const api = vi.hoisted(() => ({ sent: [] as Sent[], feeds: [] as Record<string, unknown>[], refuse: "", refusePublish: "", other: null as unknown, slow: null as Promise<void> | null }));
 const PEOPLE = [{ id: "did:plc:theo", protocol: "at", handle: "theo.example", name: "Theo Marsh", avatarUrl: null }, { id: "did:plc:theo2", protocol: "at", handle: "theo.example.com", name: "Not Theo", avatarUrl: null }];
 const LIST = "at://did:plc:me/app.bsky.graph.list/1";
 const POSTS = [["1", "did:plc:ines", "NieR music"], ["2", "did:plc:lena", "GIVEAWAY of a NieR figure"], ["3", "did:plc:theo", "A boss theme by ear"]] as const;
@@ -24,6 +24,7 @@ vi.mock("../../lib/api/client", async (original) => {
       if (path.startsWith("explore/people")) return { data: PEOPLE };
       if (path.startsWith("feeds/sources")) return { data: path.includes("q=nothing") ? [] : path.includes("type=community") ? [{ type: "community", value: "https://b.example/c/games", name: "Games", by: "@games@b.example", avatar: null, members: null }] : [{ type: "list", value: LIST, name: "Composers", by: null, avatar: null, members: 24 }] };
       if (path.startsWith("feeds/meanings")) {
+        await api.slow;
         const query = new URLSearchParams(path.split("?")[1]);
         const linked = query.getAll("beside").includes("Final Fantasy VII");
         return { data: query.get("word") !== "Cloud" ? [] : [{ id: "Q1798592", name: "Cloud Strife", description: "protagonist of Final Fantasy VII", linked }, { id: "Q8074", name: "cloud", description: "what is in the sky", linked: false }] };
@@ -280,6 +281,32 @@ it("tells which Cloud is meant from the rest of the feed, and lets that be chang
   await press("Choose what Tifa means");
   expect(choices()).toHaveLength(1);
   expect(document.querySelector("[role=dialog]")!.textContent).toContain("Nothing well known is called that");
+});
+
+it("doesn't choose a meaning over a choice for any, or from a word that is gone by then", async () => {
+  const field = "input:not([type=file])";
+  const words = () => api.sent.filter(({ path }) => path === "feeds/mine/posts").at(-1)!.body.include;
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await type(field, "Cloud");
+  await press("New feed about Cloud");
+  let answer = () => {};
+  api.slow = new Promise((done) => { answer = done; });
+  await type(field, "Final Fantasy VII");
+  await press("Add");
+  await press("Remove Final Fantasy VII");
+  await act(async () => answer());
+  api.slow = null;
+  await wait(500);
+  expect(place.textContent).not.toContain("Cloud means");
+  expect(words()).toEqual([{ type: "word", value: "Cloud" }]);
+  // "Any post with the word" is marked already; tapping it is a choice all the same.
+  await press("Choose what Cloud means");
+  await act(async () => { [...document.querySelectorAll<HTMLInputElement>("[role=dialog] input")].at(-1)!.click(); });
+  await press("Done");
+  await type(field, "Final Fantasy VII");
+  await press("Add");
+  await wait(500);
+  expect(words()).toEqual([{ type: "word", value: "Final Fantasy VII" }, { type: "word", value: "Cloud" }]);
 });
 
 it("lists posts that aren't clearly about what a word means, with a way to change that", async () => {
