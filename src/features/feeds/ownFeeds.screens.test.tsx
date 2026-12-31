@@ -488,7 +488,8 @@ it("says why a post is in a feed, and keeps out what doesn't belong", async () =
 });
 
 it("adds who wrote a post to a feed, takes them out again, and starts a new feed with them", async () => {
-  api.feeds = [GAMES];
+  // Written by Paper, so it goes on saying what is in the feed.
+  api.feeds = [{ ...GAMES, description: "Posts about NieR." }];
   await show(<OwnFeedPage {...at("/feeds/mine/", { id: "games" })}/>);
   await wait(500);
   await menuOf("NieR music");
@@ -498,10 +499,11 @@ it("adds who wrote a post to a feed, takes them out again, and starts a new feed
   await act(async () => row().click());
   await wait(500);
   expect(api.feeds[0]!.include).toEqual([{ type: "account", value: "did:plc:ines" }, { type: "word", value: "NieR" }]);
+  expect(api.feeds[0]!.description).toBe("Posts about NieR. Also posts by did:plc:ines.");
   expect(row().getAttribute("aria-pressed")).toBe("true");
   await act(async () => row().click());
   await wait(500);
-  expect(api.feeds[0]!.include).toEqual(GAMES.include);
+  expect(api.feeds[0]).toMatchObject({ include: GAMES.include, description: "Posts about NieR." });
   await press("New feed");
   expect(nav.go).toHaveBeenCalledWith("/feeds/new/?person=did%3Aplc%3Aines&name=did%3Aplc%3Aines");
 });

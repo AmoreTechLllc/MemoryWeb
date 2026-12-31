@@ -6,8 +6,8 @@ import Icon from "../../components/ui/Icon";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { editFeedPath, newFeedPath, newFeedWithPath, ownFeedPosts, updateOwnFeed, useOwnFeeds, type OwnFeed } from "../../lib/api/ownFeeds";
 import type { Author, Post } from "../../lib/api/types";
-import { entryLabel, SOURCE_ICON, tagsOf } from "../../lib/feedPeople";
-import { addEntries, entryKey, isSource, typedParts, withMeaning, withoutEntry, WORD_MAX, type FeedEntry, type FeedRules, type WordEntry } from "../../lib/feedRules";
+import { entryLabel, SOURCE_ICON, tagsOf, type People } from "../../lib/feedPeople";
+import { addEntries, entryKey, isSource, suggestedDescription, typedParts, withMeaning, withoutEntry, WORD_MAX, type FeedEntry, type FeedRules, type WordEntry } from "../../lib/feedRules";
 import { closeFeedSheet, openFeedSheet, useFeedSheet } from "../../lib/feedSheet";
 import { go } from "../../lib/nav";
 import { toast } from "../../lib/toast";
@@ -26,6 +26,13 @@ const accountOf = (person: Pick<Author, "id" | "handle">): FeedEntry | null => {
 };
 
 const rulesOf = ({ include, exclude, together, order }: OwnFeed): FeedRules => ({ include, exclude, together, order });
+/** Saves what goes in and stays out. A description that Paper wrote goes on saying what is in the feed. */
+function saveRules(feed: OwnFeed, change: Partial<FeedRules>, known: People, author: Pick<Author, "id" | "name">) {
+  const people: People = author.id ? new Map([[author.id, { name: author.name, handle: null, avatarUrl: null }], ...known]) : known;
+  const describe = (rules: FeedRules, everyone: boolean) => suggestedDescription(rules, (entry) => entryLabel(entry, people), everyone);
+  const written = [false, true].some((everyone) => feed.description === describe(rulesOf(feed), everyone));
+  return updateOwnFeed(feed.id, { ...change, ...(written ? { description: describe({ ...rulesOf(feed), ...change }, feed.publishedAs !== null) } : {}) });
+}
 const whyNot = (error: unknown) => (error instanceof MemoryApiRequestError && error.message ? error.message : t`That couldn't be saved. Try again in a moment.`);
 
 /** The post in a line or two, so that it is clear which one is meant; not its words when they come with a cover. */
@@ -57,7 +64,7 @@ function AddToFeed({ person, tags, onClose }: { person: Pick<Author, "id" | "han
     setSaving(feed.id);
     try {
       const { include, exclude } = added ? added.rules : withoutEntry(rules, "include", thing);
-      await updateOwnFeed(feed.id, { include, exclude });
+      await saveRules(feed, { include, exclude }, people, person);
     } catch (error) {
       setFailed(whyNot(error));
     } finally {
@@ -133,7 +140,7 @@ function WhyHere({ post, feed, onWrong, onClose }: { post: Post; feed: OwnFeed; 
 /** Tells a feed the account made what to keep out, starting from a post that shouldn't be there. */
 function KeepOut({ post, feed: opened, onClose }: { post: Post; feed: OwnFeed; onClose: () => void }) {
   const id = useId();
-  const { feeds } = useOwnFeeds();
+  const { feeds, people } = useOwnFeeds();
   // As it is now, also when it was changed elsewhere since the post was shown.
   const feed = feeds?.find((one) => one.id === opened.id) ?? opened;
   const recent = useKept(ownFeedPosts(feed)).value?.posts ?? [];
@@ -155,7 +162,7 @@ function KeepOut({ post, feed: opened, onClose }: { post: Post; feed: OwnFeed; o
     setBusy(true);
     setProblem("");
     try {
-      await updateOwnFeed(feed.id, change);
+      await saveRules(feed, change, people, post.author);
       onClose();
       toast(done);
     } catch (error) {
