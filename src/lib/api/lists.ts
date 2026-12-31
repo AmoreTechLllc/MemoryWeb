@@ -112,12 +112,27 @@ export async function loadOwnLists(): Promise<void> {
 /** The lists the account made, saying for each whether this person is on it. */
 export const listsWith = (member: string, signal?: AbortSignal) => readMine(member, signal);
 
-/** A change is only for the account whose lists are shown. */
-async function save<T>(request: () => Promise<T>): Promise<T> {
+const turns = new Map<string, Promise<unknown>>();
+/** Changes to one list go one after another, so that the last answer is how the list is now. */
+function inTurn<T>(id: string, run: () => Promise<T>): Promise<T> {
+  const turn = (turns.get(id) ?? Promise.resolve()).then(run, run);
+  turns.set(id, turn);
+  const done = () => { if (turns.get(id) === turn) turns.delete(id); };
+  turn.then(done, done);
+  return turn;
+}
+
+/** A change is only for the account whose lists are shown. `id`: the list it changes, null for a new one. */
+async function save<T>(id: string | null, request: () => Promise<T>): Promise<T> {
   forAccount();
   const askedFor = account;
   saves += 1;
-  const answer = await request();
+  const answer = await (id === null ? request() : inTurn(id, async () => {
+    // Someone else may have signed in while it waited.
+    forAccount();
+    if (account !== askedFor) throw new Error("Another account signed in");
+    return request();
+  }));
   if (account !== askedFor) throw new Error("Another account signed in");
   saves += 1;
   return answer;
@@ -131,8 +146,8 @@ function forget({ uri, atprotoUri }: Pick<OwnList, "uri" | "atprotoUri">) {
   }
 }
 
-async function change(path: string, method: "POST" | "PATCH", body: object): Promise<OwnList> {
-  const list = await save(async () => {
+async function change(id: string | null, path: string, method: "POST" | "PATCH", body: object): Promise<OwnList> {
+  const list = await save(id, async () => {
     const answer = toOwnList(record(await apiRequest(path, { method, body: JSON.stringify(body) })).data);
     if (!answer) throw new Error("Not a list");
     return answer;
@@ -144,16 +159,16 @@ async function change(path: string, method: "POST" | "PATCH", body: object): Pro
 }
 
 const mine = (id: string) => `lists/mine/${encodeURIComponent(id)}`;
-export const createList = (input: ListInput) => change("lists/mine", "POST", input);
-export const updateList = (id: string, input: Partial<ListInput>) => change(mine(id), "PATCH", input);
+export const createList = (input: ListInput) => change(null, "lists/mine", "POST", input);
+export const updateList = (id: string, input: Partial<ListInput>) => change(id, mine(id), "PATCH", input);
 type Member = Pick<ListPerson, "id" | "handle">;
 const asMember = ({ id, handle }: Member) => ({ value: id, ...(handle ? { handle } : {}) });
 export const changeListPeople = (id: string, { add = [], remove = [] }: { add?: Member[]; remove?: Member[] }) =>
-  change(`${mine(id)}/people`, "POST", { ...(add.length ? { add: add.map(asMember) } : {}), ...(remove.length ? { remove: remove.map(asMember) } : {}) });
+  change(id, `${mine(id)}/people`, "POST", { ...(add.length ? { add: add.map(asMember) } : {}), ...(remove.length ? { remove: remove.map(asMember) } : {}) });
 
 export async function deleteList(list: Pick<OwnList, "id" | "uri" | "atprotoUri">): Promise<void> {
   try {
-    await save(() => apiRequest(mine(list.id), { method: "DELETE" }));
+    await save(list.id, () => apiRequest(mine(list.id), { method: "DELETE" }));
   } catch (error) {
     // Deleted on another device already.
     if (!(error instanceof MemoryApiRequestError && error.status === 404)) throw error;
