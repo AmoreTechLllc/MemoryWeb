@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import type { FeedPerson } from "./api/ownFeeds";
 import type { Post } from "./api/types";
+import { plain } from "./feedPreview";
 import type { FeedEntry, SourceEntry } from "./feedRules";
 
 export const SOURCE_ICON = { list: "list-bullets", pack: "users-three", community: "chat-teardrop-dots" } as const;
@@ -19,9 +20,9 @@ export function peopleIn(include: readonly FeedEntry[], people: People, posts: r
   for (const entry of include) {
     if (entry.type === "account") found.set(entry.value, { id: entry.value, name: entryLabel(entry, people), handle: people.get(entry.value)?.handle ?? entry.handle ?? null, avatarUrl: people.get(entry.value)?.avatarUrl ?? null });
   }
-  for (const { author, moderation } of posts) {
+  for (const { author, moderation, authorModeration } of posts) {
     // Not the picture of someone whose posts come with a cover.
-    if (!moderation && author.id && !found.has(author.id)) found.set(author.id, { id: author.id, name: author.name, handle: author.handle.replace(/^@/, "") || null, avatarUrl: author.avatar ?? null });
+    if (plain(moderation) && plain(authorModeration) && author.id && !found.has(author.id)) found.set(author.id, { id: author.id, name: author.name, handle: author.handle.replace(/^@/, "") || null, avatarUrl: author.avatar ?? null });
   }
   return [...found.values()];
 }
