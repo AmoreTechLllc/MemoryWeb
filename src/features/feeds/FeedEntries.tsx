@@ -5,7 +5,7 @@ import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { searchPeople, type ExplorePerson } from "../../lib/api/explore";
 import type { FeedPerson } from "../../lib/api/ownFeeds";
-import { addEntries, canBeTogether, ENTRIES_MAX, entryKey, hasCommunity, putBack, typedParts, withoutEntry, type FeedEntry, type FeedRules, type FeedSide, type SourceEntry } from "../../lib/feedRules";
+import { addEntries, canBeTogether, ENTRIES_MAX, hasCommunity, putBack, typedParts, withoutEntry, type FeedEntry, type FeedRules, type FeedSide, type SourceEntry } from "../../lib/feedRules";
 import { entryLabel, type People } from "../../lib/feedPeople";
 import { formatLocale } from "../../lib/i18n/format";
 import { useLoaded } from "../../lib/useKept";
