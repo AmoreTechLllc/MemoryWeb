@@ -38,7 +38,8 @@ function Report({ target }: { target: ReportTarget }) {
   const [person, setPerson] = useState<ReportedPerson | null>(target.people.length === 1 ? target.people[0]! : null);
   const [category, setCategory] = useState<ReportCategory | null>(null);
   const [comment, setComment] = useState("");
-  const [forward, setForward] = useState(true);
+  // Only the people in a private chat know what was said in it: a report of one tells another server who wrote it.
+  const [forward, setForward] = useState(!target.encrypted);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<{ report: SentReport; duplicate: boolean } | null>(null);
@@ -189,7 +190,7 @@ function Report({ target }: { target: ReportTarget }) {
           <div className="mt-4 flex items-center gap-4 rounded-[14px] border border-rule px-3.5 py-3">
             <div className="min-w-0 flex-1">
               <div className="text-[14.5px] font-medium">{elsewhere.kind === "server" ? elsewhere.host ? t`Also tell the admins of ${elsewhere.host}` : t`Also tell their server’s admins` : t`Also tell Bluesky’s moderation service`}</div>
-              <div className="mt-0.5 text-[12px] leading-[1.45] text-ink2">{elsewhere.kind === "server" ? t`They can act on the account itself. Your name isn’t passed on, but what you write is.` : t`They can act on the account itself. They see which account reported it.`}</div>
+              <div className="mt-0.5 text-[12px] leading-[1.45] text-ink2">{elsewhere.kind === "server" ? target.encrypted ? t`They can act on the account itself. Your name isn’t passed on, but they could guess it, since this was a private chat.` : t`They can act on the account itself. Your name isn’t passed on, but what you write is.` : t`They can act on the account itself. They see which account reported it.`}</div>
             </div>
             <button type="button" role="switch" aria-checked={forward} disabled={sending} aria-label={elsewhere.kind === "server" ? t`Also tell their server’s admins` : t`Also tell Bluesky’s moderation service`} onClick={() => setForward(!forward)} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${forward ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm" /></button>
           </div>

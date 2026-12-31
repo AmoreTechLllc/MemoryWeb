@@ -8845,6 +8845,10 @@ msgid "They can act on the account itself. They see which account reported it."
 msgstr "Eles podem agir sobre a própria conta. Eles veem qual conta denunciou."
 
 #: src/components/ReportSheet.tsx
+msgid "They can act on the account itself. Your name isn’t passed on, but they could guess it, since this was a private chat."
+msgstr "Eles podem agir sobre a própria conta. Seu nome não é repassado, mas eles poderiam adivinhá-lo, porque era uma conversa privada."
+
+#: src/components/ReportSheet.tsx
 msgid "They can act on the account itself. Your name isn’t passed on, but what you write is."
 msgstr "Eles podem agir sobre a própria conta. Seu nome não é repassado, mas o que você escreve é."
 

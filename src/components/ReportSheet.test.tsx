@@ -110,14 +110,14 @@ describe("reporting a post", () => {
 });
 
 describe("reporting a person", () => {
-  it("asks who in a group chat, and says where to look", async () => {
+  it("asks who in a group chat, says where to look, and tells nobody else unless asked to", async () => {
     await act(async () => openReport({ what: "account", encrypted: true, about: "Private messages", people: [{ name: "Ann", ids: ["https://far.example/ann"] }, { name: "Cy", ids: ["did:plc:cy"] }] }));
     await tap("Cy");
     await tap("Harassment");
     expect(document.body.textContent).toContain("These messages are encrypted");
     await write("Threats");
     await tap("Send report");
-    expect(asked[0]!.body).toEqual({ kind: "account", uri: "did:plc:cy", category: "harassment", comment: "Private messages\n\nThreats", forward: true });
+    expect(asked[0]!.body).toEqual({ kind: "account", uri: "did:plc:cy", category: "harassment", comment: "Private messages\n\nThreats", forward: false });
   });
 
   it("blocks once, after asking where the block applies", async () => {

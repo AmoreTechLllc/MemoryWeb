@@ -8845,6 +8845,10 @@ msgid "They can act on the account itself. They see which account reported it."
 msgstr "アカウント自体に対応できます。どのアカウントが報告したかは相手のモデレーターに見えます。"
 
 #: src/components/ReportSheet.tsx
+msgid "They can act on the account itself. Your name isn’t passed on, but they could guess it, since this was a private chat."
+msgstr "アカウント自体に対応できます。あなたの名前は伝わりませんが、非公開のチャットなので推測される可能性があります。"
+
+#: src/components/ReportSheet.tsx
 msgid "They can act on the account itself. Your name isn’t passed on, but what you write is."
 msgstr "アカウント自体に対応できます。あなたの名前は伝わりませんが、書いた内容は伝わります。"
 
