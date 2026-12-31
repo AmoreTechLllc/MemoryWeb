@@ -16,6 +16,7 @@ import PostList from "../../components/PostList";
 import PostText from "../../components/PostText";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
 import ProfileLinks from "../../components/ProfileLinks";
+import VerifiedBadge from "../../components/VerifiedBadge";
 import Screen from "../../components/Screen";
 import { go, openPost } from "../../lib/nav";
 import { posts } from "../../mocks/posts";
@@ -30,8 +31,9 @@ import { getPlatform } from "../../lib/platform";
 import { designAvatar } from "../../lib/designAssets";
 import type { Router } from "framework7/types";
 import { goBack } from "../../lib/nav";
-import { packPath, personPath, type ProfileCollectionKind } from "../../lib/api/accounts";
+import { fetchAccount, packPath, personPath, type ProfileCollectionKind } from "../../lib/api/accounts";
 import { useOwnCollection, useOwnPosts } from "./useOwnPosts";
+import { useLoaded } from "../../lib/useKept";
 import { getLivePulseSources, subscribeLivePulse } from "../../lib/livePulse";
 import { notifySettingsChanged, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { uploadProfileImage } from "../../lib/api/onboarding";
@@ -81,6 +83,8 @@ const pinnedStories = [
   { tag: "#coldwater", title: "Swimming through February without a wetsuit", meta: "Pinned · 6 min read" },
   { tag: "#expiredfilm", title: "What twelve-year-old Portra actually does", meta: "Pinned · 8 min read" },
 ];
+
+const SAMPLE_VERIFIED = [{ did: "did:plc:z72i7hdynmk6r22z27h6tvur", name: "Bluesky", trusted: false, at: "2026-02-03T00:00:00.000Z" }];
 
 export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   const openedFromActivity = f7route.url.includes("/activity/profile/");
@@ -243,6 +247,9 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   // Signed in, the hashtags are those chosen for the profile, as others see them; signed out, the sample's own.
   const featured = useFeatured(session?.user.webId ?? null, session?.user.id ?? null);
   const friends = useFriends(null, session?.user.id ?? null);
+  // Only accounts on Bluesky can be verified, and who verified yours is read as it is for anyone else.
+  const ownDid = session?.user.atprotoDid ?? null;
+  const { value: ownAccount } = useLoaded(ownDid && `own|${ownDid}`, (signal) => fetchAccount(ownDid!, signal));
   const shownTags = liveAccount ? featured?.tags ?? [] : featuredTags.map(([tag, posts]) => ({ name: tag.slice(1), posts }));
   const pinnedPosts = liveAccount ? featured?.pinned ?? [] : [];
   const tagged = useAuthorTagPosts({ uri: session?.user.webId ?? null, did: session?.user.atprotoDid ?? null }, liveAccount ? selectedTag : null);
@@ -319,7 +326,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
 
         <div className="mt-[13px] flex items-center gap-2">
           <h1 className="font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em]">{displayName}</h1>
-          {(!liveAccount || apiProfile?.verified === true) && <span aria-label={t`Verified account`} className="text-accent"><Icon name="seal-check" size={19} filled /></span>}
+          <VerifiedBadge by={liveAccount ? ownAccount?.verifiedBy : SAMPLE_VERIFIED} />
         </div>
         <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profileHandle}</div>
         <ProfileCounts counts={liveAccount

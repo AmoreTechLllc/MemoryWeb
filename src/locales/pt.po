@@ -490,6 +490,14 @@ msgstr "Amigos de {first}"
 msgid "{first}’s posts couldn’t be loaded. Try again in a moment."
 msgstr "Não foi possível carregar os posts de {first}. Tente de novo daqui a pouco."
 
+#: src/features/profile/PersonPage.tsx
+msgid "{first}’s reposts are back in your feeds"
+msgstr "Os reposts de {first} voltaram aos seus feeds"
+
+#: src/features/profile/PersonPage.tsx
+msgid "{first}’s reposts stay out of your feeds"
+msgstr "Os reposts de {first} não aparecem mais nos seus feeds"
+
 #. placeholder {0}: number(makers)
 #. placeholder {1}: number(makers)
 #: src/features/search/TrendPage.tsx
@@ -950,6 +958,10 @@ msgstr "Aceitar o pedido de {0} para seguir"
 msgid "Accepted · {0}"
 msgstr "Aceito · {0}"
 
+#: src/components/VerifiedBadge.tsx
+msgid "Account is verified"
+msgstr "A conta é verificada"
+
 #: src/components/ContentLabels.tsx
 msgid "Account label"
 msgstr "Rótulo da conta"
@@ -1366,6 +1378,10 @@ msgstr "Um link de convite foi criado"
 #: src/features/more/TranslationSettings.tsx
 msgid "An old key is still on your Pod, where whoever runs it could open it. Your other devices use it until you remove it."
 msgstr "Uma chave antiga ainda está no seu Pod, onde quem o administra poderia abri-la. Os seus outros aparelhos a usam até você removê-la."
+
+#: src/components/VerifiedBadge.tsx
+msgid "An organization"
+msgstr "Uma organização"
 
 #: src/features/more/NotificationSettings.tsx
 msgid "And when a follow request you sent is accepted"
@@ -2221,6 +2237,7 @@ msgstr "Feed de clips"
 #: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
 #: src/components/QuickSheet.tsx
+#: src/components/VerifiedBadge.tsx
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Close"
@@ -2451,6 +2468,10 @@ msgstr "Não foi possível encontrar {0}. Confira como está escrito."
 msgid "Couldn’t follow. Try again."
 msgstr "Não foi possível seguir. Tente de novo."
 
+#: src/features/profile/PersonPage.tsx
+msgid "Couldn’t hide reposts. Try again."
+msgstr "Não foi possível ocultar os reposts. Tente novamente."
+
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Couldn’t load your stories. Try again"
 msgstr "Não foi possível carregar seus stories. Tentar de novo"
@@ -2467,6 +2488,10 @@ msgstr "Não foi possível salvar o perfil. Tente de novo."
 #: src/lib/api/blueskyChat.ts
 msgid "Couldn't send. Try again."
 msgstr "Não foi possível enviar. Tente de novo."
+
+#: src/features/profile/PersonPage.tsx
+msgid "Couldn’t show reposts. Try again."
+msgstr "Não foi possível mostrar os reposts. Tente novamente."
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Couldn't start the group. Try again."
@@ -3707,6 +3732,10 @@ msgstr "Ocultar respostas"
 msgid "Hide reply again"
 msgstr "Ocultar resposta de novo"
 
+#: src/features/profile/PersonPage.tsx
+msgid "Hide reposts"
+msgstr "Ocultar reposts"
+
 #: src/features/more/MorePages.tsx
 msgid "Hide scores until I open them"
 msgstr "Ocultar placares até eu abrir"
@@ -4144,6 +4173,10 @@ msgstr "Mais recente: {0}"
 #: src/lib/i18n/named.ts
 msgid "Latin America"
 msgstr "América Latina"
+
+#: src/components/VerifiedBadge.tsx
+msgid "Learn more about verification"
+msgstr "Saiba mais sobre a verificação"
 
 #: src/features/packs/PackEditor.tsx
 #: src/features/packs/PacksPage.tsx
@@ -7514,6 +7547,10 @@ msgstr "Mostrar post"
 msgid "Show post. {chip}: {cw}"
 msgstr "Mostrar post. {chip}: {cw}"
 
+#: src/features/profile/PersonPage.tsx
+msgid "Show reposts"
+msgstr "Mostrar reposts"
+
 #: src/components/ContentLabels.tsx
 #: src/lib/moderationView.ts
 msgid "Show spoiler"
@@ -8535,6 +8572,14 @@ msgstr "Essa pessoa não recebe mensagens suas no Bluesky."
 msgid "They don't take messages on Bluesky."
 msgstr "Essa pessoa não recebe mensagens no Bluesky."
 
+#: src/components/VerifiedBadge.tsx
+msgid "This account has a check because Bluesky trusts it to verify others."
+msgstr "Esta conta tem um selo porque o Bluesky confia nela para verificar outras."
+
+#: src/components/VerifiedBadge.tsx
+msgid "This account has a check because trusted sources confirmed who runs it."
+msgstr "Esta conta tem um selo porque fontes confiáveis confirmaram quem a administra."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "This account has encrypted Chat but no recovery passkey or phrase. Open Chat encryption on the device where you turned it on and save one there."
 msgstr "Esta conta tem o Chat criptografado, mas nenhuma chave de acesso ou frase de recuperação. Abra Criptografia do chat no dispositivo em que você o ativou e salve uma lá."
@@ -9006,6 +9051,10 @@ msgstr "Confiável"
 msgid "Trusted sources"
 msgstr "Fontes confiáveis"
 
+#: src/components/VerifiedBadge.tsx
+msgid "Trusted verifier"
+msgstr "Verificador confiável"
+
 #: src/components/SharedFeed.tsx
 #: src/components/ui/Note.tsx
 #: src/components/VideoPlayer.tsx
@@ -9254,13 +9303,19 @@ msgstr "Use estas 24 palavras só se suas chaves de acesso e seus outros disposi
 msgid "Used for active tabs, rings and primary actions."
 msgstr "Usada em abas ativas, anéis e ações principais."
 
+#: src/components/VerifiedBadge.tsx
 #: src/features/more/MorePages.tsx
 msgid "Verification"
 msgstr "Verificação"
 
-#: src/features/profile/ProfilePage.tsx
+#: src/components/VerifiedBadge.tsx
+#: src/features/profile/ProfileLook.tsx
 msgid "Verified account"
 msgstr "Conta verificada"
+
+#: src/components/VerifiedBadge.tsx
+msgid "Verified by"
+msgstr "Verificada por"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Verify"
