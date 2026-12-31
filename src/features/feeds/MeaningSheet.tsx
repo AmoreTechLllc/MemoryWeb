@@ -22,9 +22,10 @@ export default function MeaningSheet({ entry, rules, onChoose, onClose }: { entr
   const found = value ?? [];
   const chosen = entry.about;
   const meanings = chosen && !found.some((one) => one.id === chosen.id) ? [{ ...chosen, description: null }, ...found] : found;
+  // Tapping the one that is chosen already is a choice too, which a radio button doesn't report as a change.
   const option = (key: string, title: string, detail: string | null, about: WordEntry["about"]) => (
     <label key={key} className="flex min-h-[60px] cursor-pointer items-center gap-3 border-t border-rule py-2">
-      <input type="radio" name={id} checked={chosen?.id === about?.id} onChange={() => onChoose(about)} className="h-5 w-5 shrink-0 appearance-none rounded-full border-[1.5px] border-ink2 bg-surface outline-offset-2 checked:border-[6px] checked:border-ink focus-visible:outline-2 focus-visible:outline-accent"/>
+      <input type="radio" name={id} checked={chosen?.id === about?.id} onChange={() => onChoose(about)} onClick={() => { if (chosen?.id === about?.id) onChoose(about); }} className="h-5 w-5 shrink-0 appearance-none rounded-full border-[1.5px] border-ink2 bg-surface outline-offset-2 checked:border-[6px] checked:border-ink focus-visible:outline-2 focus-visible:outline-accent"/>
       <span className="min-w-0 flex-1"><span className="block text-[15px] font-semibold">{title}</span>{detail && <span className="line-clamp-2 text-[13px] leading-[1.4] text-ink2">{detail}</span>}</span>
     </label>
   );
