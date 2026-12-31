@@ -127,7 +127,7 @@ function Side({ side, wrap = false, rules, people, onChange }: Props & { side: F
   };
 
   const pick = (person: ExplorePerson) => {
-    put([entryOf(person)], [[person.id, personOf(person)]], [], text.slice(0, text.lastIndexOf("@")).replace(/[\s,;，、；]+$/, ""));
+    put([entryOf(person)], [[person.id, personOf(person)]], [], text.slice(0, text.length - (typing ? typing.length + 1 : 0)).replace(/[\s,;，、；]+$/, ""));
     input.current?.focus();
   };
 

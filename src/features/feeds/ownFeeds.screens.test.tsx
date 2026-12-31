@@ -24,6 +24,8 @@ vi.mock("../../lib/api/client", async (original) => {
       if (path === "hashtags/follows") return { data: { hashtags: ["jrpg", "vinyl", "cats"] } };
       if (path === "feeds/mine/posts") {
         const { include, exclude } = body as FeedRules;
+        // A name nobody wrote about lately: its post is a page further back.
+        if (include.some((entry) => entry.value === "theme") && !body.cursor) return { items: [], leftOut: 1, hasMore: true, nextCursor: "2", arriving: false };
         const found = POSTS.filter((post) => include.some((entry) => fits(entry, post)));
         const items = found.filter((post) => !exclude.some((entry) => fits(entry, post)));
         return { items: items.map((post) => ({ atUri: `at://${post[1]}/app.bsky.feed.post/${post[0]}`, source: "atproto", content: post[2], authorName: post[1], authorId: post[1], authorWebId: post[1], createdAt: new Date().toISOString(), because: include.find((entry) => fits(entry, post)) })), leftOut: found.length - items.length, hasMore: false, nextCursor: null, arriving: false };
@@ -139,6 +141,17 @@ it("keeps what was begun until it is discarded", async () => {
   await act(async () => root.unmount());
   await show(<MakeFeedPage {...at("/feeds/new/")}/>);
   expect(place.textContent).toContain("Make a feed.");
+});
+
+it("looks further back for a first post, and takes the whole handle of a picked person", async () => {
+  await show(<MakeFeedPage {...at("/feeds/new/")}/>);
+  await type("input", "theme");
+  await press("New feed about theme");
+  expect(cards()).toEqual(["A boss theme by ear (theme)"]);
+  expect(api.sent.filter(({ path }) => path === "feeds/mine/posts").map(({ body }) => body.cursor)).toEqual([undefined, "2"]);
+  await type("input", "NieR, @theo@pages.example");
+  await act(async () => [...place.querySelectorAll("button")].find((one) => one.textContent!.includes("Theo Marsh"))!.click());
+  expect(place.querySelector("input")!.value).toBe("NieR");
 });
 
 it("changes a feed, and says so when it is gone", async () => {
