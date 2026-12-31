@@ -147,7 +147,8 @@ function People({ list, own }: { list: ListView; own: OwnList | null }) {
   const on = new Set(shown.people.map(({ id }) => id));
 
   const change = async (person: ListPerson, add: boolean) => {
-    if (!own || busy.has(person.id)) return;
+    // Where the next page starts depends on who is on the list, so taking someone off waits for it.
+    if (!own || busy.has(person.id) || (!add && more === "busy")) return;
     setBusy((now) => new Set(now).add(person.id));
     setProblem("");
     try {
@@ -165,7 +166,7 @@ function People({ list, own }: { list: ListView; own: OwnList | null }) {
     }
   };
   const loadMore = async () => {
-    if (shown.next === null || more === "busy") return;
+    if (shown.next === null || more === "busy" || busy.size) return;
     setMore("busy");
     try {
       const page = await fetchList(list.uri, shown.next);
@@ -187,12 +188,12 @@ function People({ list, own }: { list: ListView; own: OwnList | null }) {
         {shown.people.map((person) => (
           <li key={person.id} className="flex items-center gap-2 pr-[18px]">
             <button type="button" onClick={() => go(personPath(person.id))} data-look={lookData({ kind: "person", id: person.id })} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 pl-[18px] text-left"><Avatar name={person.name} src={person.avatarUrl ?? undefined} size={42}/><PersonText person={person}/></button>
-            {own && <button type="button" aria-label={t`Take ${person.name} off the list`} disabled={busy.has(person.id)} onClick={() => void change(person, false)} className="min-h-11 shrink-0 rounded-full border border-rule bg-surface px-3.5 text-[13px] font-semibold disabled:opacity-60"><Trans>Remove</Trans></button>}
+            {own && <button type="button" aria-label={t`Take ${person.name} off the list`} disabled={busy.has(person.id) || more === "busy"} onClick={() => void change(person, false)} className="min-h-11 shrink-0 rounded-full border border-rule bg-surface px-3.5 text-[13px] font-semibold disabled:opacity-60"><Trans>Remove</Trans></button>}
           </li>
         ))}
       </ul>
       {!shown.people.length && <Note>{own ? <Trans>Nobody yet. Search above to add the first person.</Trans> : <Trans>Nobody yet.</Trans>}</Note>}
-      {shown.next !== null && <div className="py-4 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-11 px-4 text-[14px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : more === "failed" ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
+      {shown.next !== null && <div className="py-4 text-center"><button type="button" disabled={more === "busy" || busy.size > 0} onClick={() => void loadMore()} className="min-h-11 px-4 text-[14px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : more === "failed" ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </section>
   );
 }
