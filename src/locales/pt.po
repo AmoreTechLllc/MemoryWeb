@@ -1030,6 +1030,10 @@ msgstr "Adicionar um idioma"
 msgid "Add a name or a person, and their posts show here."
 msgstr "Adicione um nome ou uma pessoa, e as publicações aparecem aqui."
 
+#: src/components/ProfileNote.tsx
+msgid "Add a note on {first}"
+msgstr "Adicionar uma nota sobre {first}"
+
 #: src/features/stories/NewStoryPage.tsx
 msgid "Add a photo, a video or some words first"
 msgstr "Primeiro adicione uma foto, um vídeo ou algumas palavras"
@@ -1087,6 +1091,10 @@ msgstr "Adicionar hashtag"
 #: src/features/profile/LinkFields.tsx
 msgid "Add link"
 msgstr "Adicionar link"
+
+#: src/features/profile/PersonPage.tsx
+msgid "Add Note"
+msgstr "Adicionar nota"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
@@ -1216,10 +1224,6 @@ msgstr "IA"
 #: src/features/profile/PersonPage.tsx
 msgid "Alerts arrive in Notifications and as pushes, and only you can see that you set them."
 msgstr "Os alertas chegam em Notificações e como notificações push, e só você vê que os ativou."
-
-#: src/features/profile/PersonPage.tsx
-msgid "Alerts on for {first}"
-msgstr "Alertas ativados para {first}"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Alerts turn on once this account approves your follow request."
@@ -1396,6 +1400,10 @@ msgstr "Aprovar novos seguidores"
 msgid "Approves followers"
 msgstr "Aprova seguidores"
 
+#: src/components/ProfileParts.tsx
+msgid "Approves followers manually"
+msgstr "Aprova seguidores manualmente"
+
 #: src/lib/i18n/interests.ts
 msgid "Art"
 msgstr "Arte"
@@ -1524,6 +1532,10 @@ msgstr "Automático"
 msgid "Autoplay video"
 msgstr "Reproduzir vídeos automaticamente"
 
+#: src/components/ProfileAlt.tsx
+msgid "Avatar"
+msgstr "Avatar"
+
 #: src/components/Pageheader.tsx
 #: src/features/activity/RequestsPage.tsx
 #: src/features/clips/LiveClips.tsx
@@ -1580,6 +1592,10 @@ msgstr "Link de volta encontrado · {0}"
 #: src/features/composer/ComposePage.tsx
 msgid "Backspace"
 msgstr "Apagar"
+
+#: src/components/ProfileAlt.tsx
+msgid "Banner"
+msgstr "Banner"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Banner description"
@@ -1881,6 +1897,7 @@ msgstr "Não foi possível carregar seu feed"
 msgid "Can't open this pack"
 msgstr "Não foi possível abrir este pacote"
 
+#: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
@@ -2100,10 +2117,6 @@ msgstr "Escolha expressões relacionadas para incluir com a frase."
 msgid "Choose repost type"
 msgstr "Escolher tipo de repost"
 
-#: src/features/profile/ProfilePage.tsx
-msgid "Choose what can share your current listening, gaming or viewing activity. Activity stays private until a source is connected."
-msgstr "Escolha o que pode compartilhar o que você está ouvindo, jogando ou assistindo. A atividade fica privada até uma fonte ser conectada."
-
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Choose what Paper may tell you about. Your phone asks for permission next."
 msgstr "Escolha sobre o que o Paper pode avisar você. Seu telefone pede permissão em seguida."
@@ -2177,7 +2190,6 @@ msgstr "Feed de clips"
 #: src/components/QuickSheet.tsx
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/profile/PersonPage.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Close"
 msgstr "Fechar"
 
@@ -2188,6 +2200,10 @@ msgstr "Fechar câmera"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Close captions"
 msgstr "Fechar legendas"
+
+#: src/components/ProfileAlt.tsx
+msgid "Close description"
+msgstr "Fechar descrição"
 
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
@@ -2276,27 +2292,13 @@ msgid "Composer"
 msgstr "Editor"
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Connect"
 msgstr "Conectar"
-
-#: src/features/profile/ProfilePage.tsx
-msgid "Connect a source"
-msgstr "Conectar uma fonte"
-
-#: src/features/profile/ProfilePage.tsx
-msgid "Connected"
-msgstr "Conectado"
 
 #. placeholder {0}: detail.account ?? "nell"
 #: src/features/more/MorePages.tsx
 msgid "Connected as {0}"
 msgstr "Conectado como {0}"
-
-#. placeholder {0}: connectedSources.join(", ")
-#: src/features/profile/ProfilePage.tsx
-msgid "Connected to {0}. Live activity appears on your profile while you listen, play or watch."
-msgstr "Conectado a {0}. A atividade ao vivo aparece no seu perfil enquanto você ouve, joga ou assiste."
 
 #: src/features/more/MorePages.tsx
 msgid "Connections"
@@ -2545,6 +2547,7 @@ msgstr "Padrão"
 msgid "Default replies"
 msgstr "Respostas padrão"
 
+#: src/components/ProfileNote.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Delete"
 msgstr "Excluir"
@@ -2704,10 +2707,6 @@ msgstr "Descartar suas alterações?"
 msgid "Disconnect"
 msgstr "Desconectar"
 
-#: src/features/profile/ProfilePage.tsx
-msgid "Disconnecting a source removes its activity from your profile."
-msgstr "Desconectar uma fonte remove a atividade dela do seu perfil."
-
 #: src/features/more/MorePages.tsx
 msgid "Discord green"
 msgstr "Verde Discord"
@@ -2720,6 +2719,10 @@ msgstr "Descobrir"
 #: src/lib/api/feed.ts
 msgid "Discover isn't connected to your account yet. Your Following and Everything feeds are live."
 msgstr "O Descobrir ainda não está conectado à sua conta. Seus feeds Seguindo e Tudo já funcionam."
+
+#: src/features/profile/ProfilePage.tsx
+msgid "Dismiss"
+msgstr "Dispensar"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Dismiss suggestion {term}"
@@ -2814,6 +2817,14 @@ msgstr "Editar filtro de palavras-chave"
 #: src/features/more/MorePages.tsx
 msgid "Edit list"
 msgstr "Editar lista"
+
+#: src/features/profile/PersonPage.tsx
+msgid "Edit Note"
+msgstr "Editar nota"
+
+#: src/components/ProfileNote.tsx
+msgid "Edit note on {first}"
+msgstr "Editar a nota sobre {first}"
 
 #: src/components/PostMenu.tsx
 msgid "Edit post"
@@ -3236,6 +3247,10 @@ msgstr "Siga pessoas e hashtags pela Busca, e os posts aparecem aqui."
 #: src/features/activity/RequestsPage.tsx
 msgid "Follow request approval is turned off in Settings."
 msgstr "A aprovação de pedidos para seguir está desativada em Configurações."
+
+#: src/features/profile/PersonPage.tsx
+msgid "Follow request pending"
+msgstr "Pedido para seguir pendente"
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/more/NotificationSettings.tsx
@@ -4280,7 +4295,6 @@ msgid "Lists you make are public records. Anyone can subscribe to apply the same
 msgstr "As listas que você cria são registros públicos. Qualquer pessoa pode assinar para aplicar o mesmo silêncio ou bloqueio."
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Live activity"
 msgstr "Atividade ao vivo"
 
@@ -4305,17 +4319,8 @@ msgid "Lively"
 msgstr "Animado"
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "LivePulse"
 msgstr "LivePulse"
-
-#: src/features/profile/ProfilePage.tsx
-msgid "LivePulse is paused. Your connected sources stay saved and activity is hidden from your profile."
-msgstr "O LivePulse está em pausa. Suas fontes conectadas continuam salvas e a atividade fica oculta no seu perfil."
-
-#: src/features/profile/ProfilePage.tsx
-msgid "LivePulse sources"
-msgstr "Fontes do LivePulse"
 
 #: src/features/feed/HomePage.tsx
 #: src/features/stories/PastStoriesPage.tsx
@@ -4442,7 +4447,7 @@ msgstr "Só local"
 msgid "locked"
 msgstr "trancado"
 
-#: src/features/profile/PersonPage.tsx
+#: src/components/ProfileParts.tsx
 #: src/features/profile/ProfileLook.tsx
 msgid "Locked account"
 msgstr "Conta trancada"
@@ -4579,12 +4584,7 @@ msgstr "Criando legendas de {name}"
 msgid "Making it…"
 msgstr "Criando…"
 
-#: src/features/profile/ProfilePage.tsx
-msgid "Manage sources"
-msgstr "Gerenciar fontes"
-
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Manual"
 msgstr "Manual"
 
@@ -4815,7 +4815,6 @@ msgid "Move link {0} up"
 msgstr "Mover link {0} para cima"
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 #: src/lib/api/explore.ts
 #: src/lib/i18n/interests.ts
 #: src/lib/i18n/named.ts
@@ -5042,10 +5041,6 @@ msgstr "Notícias"
 msgid "Next"
 msgstr "Avançar"
 
-#: src/features/profile/ProfilePage.tsx
-msgid "Next activity →"
-msgstr "Próxima atividade →"
-
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Next story"
 msgstr "Próximo story"
@@ -5212,7 +5207,6 @@ msgid "No posts yet."
 msgstr "Ainda não há posts."
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "No public API — log through Trakt"
 msgstr "Sem API pública: registre pelo Trakt"
 
@@ -5221,7 +5215,6 @@ msgid "No public posts about this page were found."
 msgstr "Nenhum post público sobre esta página foi encontrado."
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "No public presence API — add manually"
 msgstr "Sem API pública de presença: adicione manualmente"
 
@@ -5648,6 +5641,10 @@ msgstr "Só você vê esta nota."
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you see this"
 msgstr "Só você vê isto"
+
+#: src/components/ProfileNote.tsx
+msgid "Only you see this. It is kept on this device."
+msgstr "Só você vê isto. Fica guardado neste dispositivo."
 
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Only your devices and your AI can read this. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
@@ -6550,11 +6547,10 @@ msgid "Private note saved"
 msgstr "Nota privada salva"
 
 #: src/components/Drawer.tsx
+#: src/components/ProfileTabs.tsx
 #: src/components/QuickLook.tsx
 #: src/components/TabBar.tsx
 #: src/features/link/LinkPage.tsx
-#: src/features/profile/PersonPage.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Profile"
 msgstr "Perfil"
 
@@ -6951,10 +6947,6 @@ msgstr "Pedido recusado."
 msgid "Request pending"
 msgstr "Pedido pendente"
 
-#: src/features/profile/PersonPage.tsx
-msgid "Request sent. {first} approves followers by hand."
-msgstr "Pedido enviado. {first} aprova seguidores manualmente."
-
 #: src/features/profile/ProfileLook.tsx
 msgid "Request sent. They approve followers by hand."
 msgstr "Pedido enviado. Esta conta aprova seguidores manualmente."
@@ -7029,6 +7021,10 @@ msgstr "Revelar prévia da mídia sensível"
 msgid "Review on your Pod"
 msgstr "Revisar no seu Pod"
 
+#: src/features/profile/ProfilePage.tsx
+msgid "Rich presence shares what you’re listening to, playing or watching, and lets friends join in. It stays hidden until you connect a source."
+msgstr "A presença detalhada mostra o que você está ouvindo, jogando ou assistindo e permite que amigos participem. Ela fica oculta até você conectar uma fonte."
+
 #: src/features/more/MorePages.tsx
 msgid "RSS feeds"
 msgstr "Feeds RSS"
@@ -7046,6 +7042,7 @@ msgstr "A mesma notícia em outros lugares"
 msgid "Same story in {0}"
 msgstr "A mesma notícia em {0}"
 
+#: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feed/TodayDeck.tsx
@@ -7271,6 +7268,10 @@ msgstr "Definida em outro aparelho"
 msgid "Set up"
 msgstr "Configurar"
 
+#: src/features/profile/ProfilePage.tsx
+msgid "Set up in Settings"
+msgstr "Configurar nos Ajustes"
+
 #: src/components/Drawer.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Settings"
@@ -7447,8 +7448,8 @@ msgid "Show video"
 msgstr "Mostrar vídeo"
 
 #: src/features/profile/ProfilePage.tsx
-msgid "Show what you’re up to. Rich presence shares what you’re listening to, playing or watching, and lets friends join in. It stays hidden until you connect a source."
-msgstr "Mostre o que você está fazendo. A presença detalhada compartilha o que você está ouvindo, jogando ou assistindo e permite que amigos participem. Fica oculta até você conectar uma fonte."
+msgid "Show what you’re up to"
+msgstr "Mostre o que você está fazendo"
 
 #: src/features/more/MorePages.tsx
 msgid "Show your name and a follow button on links to pages you made"
@@ -8295,6 +8296,10 @@ msgstr "Os moderadores deste rotulador ocultaram este conteúdo."
 #: src/lib/api/contentLabels.ts
 msgid "The moderators of this labeler put a general warning on this content."
 msgstr "Os moderadores deste rotulador puseram um aviso geral neste conteúdo."
+
+#: src/components/ProfileNote.tsx
+msgid "The note couldn’t be saved on this device."
+msgstr "Não foi possível salvar a nota neste dispositivo."
 
 #: src/lib/api/starterPacks.ts
 msgid "The pack came back empty."
@@ -9221,6 +9226,10 @@ msgstr "Vídeos podem ter até {0} MB"
 msgid "Videos from"
 msgstr "Vídeos de"
 
+#: src/features/profile/PersonPage.tsx
+msgid "View Note"
+msgstr "Ver nota"
+
 #: src/lib/api/contentLabels.ts
 msgid "Violent or bloody imagery."
 msgstr "Imagens violentas ou com sangue."
@@ -9868,6 +9877,10 @@ msgstr "Suas mensagens são criptografadas neste dispositivo e só as pessoas de
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your name"
 msgstr "Seu nome"
+
+#: src/components/ProfileNote.tsx
+msgid "Your note · only you see this"
+msgstr "Sua nota · só você vê"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your notification choices didn’t save. You can set them again in Settings."

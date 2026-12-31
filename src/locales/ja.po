@@ -1030,6 +1030,10 @@ msgstr "言語を追加"
 msgid "Add a name or a person, and their posts show here."
 msgstr "名前や人を追加すると、ここに投稿が表示されます。"
 
+#: src/components/ProfileNote.tsx
+msgid "Add a note on {first}"
+msgstr "{first}さんについてのメモを追加"
+
 #: src/features/stories/NewStoryPage.tsx
 msgid "Add a photo, a video or some words first"
 msgstr "先に写真、動画、または言葉を追加してください"
@@ -1087,6 +1091,10 @@ msgstr "ハッシュタグを追加"
 #: src/features/profile/LinkFields.tsx
 msgid "Add link"
 msgstr "リンクを追加"
+
+#: src/features/profile/PersonPage.tsx
+msgid "Add Note"
+msgstr "メモを追加"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/MorePages.tsx
@@ -1216,10 +1224,6 @@ msgstr "AI"
 #: src/features/profile/PersonPage.tsx
 msgid "Alerts arrive in Notifications and as pushes, and only you can see that you set them."
 msgstr "アラートは「通知」とプッシュ通知で届きます。設定したことは自分にしか見えません。"
-
-#: src/features/profile/PersonPage.tsx
-msgid "Alerts on for {first}"
-msgstr "{first}さんのアラートをオンにしました"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Alerts turn on once this account approves your follow request."
@@ -1396,6 +1400,10 @@ msgstr "新しいフォロワーを承認制にする"
 msgid "Approves followers"
 msgstr "フォロワーは承認制"
 
+#: src/components/ProfileParts.tsx
+msgid "Approves followers manually"
+msgstr "フォロワーを手動で承認しています"
+
 #: src/lib/i18n/interests.ts
 msgid "Art"
 msgstr "アート"
@@ -1524,6 +1532,10 @@ msgstr "自動"
 msgid "Autoplay video"
 msgstr "動画を自動再生"
 
+#: src/components/ProfileAlt.tsx
+msgid "Avatar"
+msgstr "アバター"
+
 #: src/components/Pageheader.tsx
 #: src/features/activity/RequestsPage.tsx
 #: src/features/clips/LiveClips.tsx
@@ -1580,6 +1592,10 @@ msgstr "相互リンクを確認 · {0}"
 #: src/features/composer/ComposePage.tsx
 msgid "Backspace"
 msgstr "削除"
+
+#: src/components/ProfileAlt.tsx
+msgid "Banner"
+msgstr "バナー"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Banner description"
@@ -1881,6 +1897,7 @@ msgstr "フィードを読み込めません"
 msgid "Can't open this pack"
 msgstr "このパックを開けません"
 
+#: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
@@ -2100,10 +2117,6 @@ msgstr "フレーズと一緒に含める関連表現を選んでください。
 msgid "Choose repost type"
 msgstr "リポストの種類を選択"
 
-#: src/features/profile/ProfilePage.tsx
-msgid "Choose what can share your current listening, gaming or viewing activity. Activity stays private until a source is connected."
-msgstr "再生中の音楽、ゲーム、視聴中の作品を共有できるサービスを選びます。ソースを接続するまでアクティビティは非公開です。"
-
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Choose what Paper may tell you about. Your phone asks for permission next."
 msgstr "Paperから受け取る通知を選んでください。次に端末が許可を求めます。"
@@ -2177,7 +2190,6 @@ msgstr "クリップのフィード"
 #: src/components/QuickSheet.tsx
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/profile/PersonPage.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Close"
 msgstr "閉じる"
 
@@ -2188,6 +2200,10 @@ msgstr "カメラを閉じる"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Close captions"
 msgstr "字幕を閉じる"
+
+#: src/components/ProfileAlt.tsx
+msgid "Close description"
+msgstr "説明を閉じる"
 
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
@@ -2276,27 +2292,13 @@ msgid "Composer"
 msgstr "作成画面"
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Connect"
 msgstr "接続"
-
-#: src/features/profile/ProfilePage.tsx
-msgid "Connect a source"
-msgstr "ソースを接続"
-
-#: src/features/profile/ProfilePage.tsx
-msgid "Connected"
-msgstr "接続済み"
 
 #. placeholder {0}: detail.account ?? "nell"
 #: src/features/more/MorePages.tsx
 msgid "Connected as {0}"
 msgstr "{0}として接続中"
-
-#. placeholder {0}: connectedSources.join(", ")
-#: src/features/profile/ProfilePage.tsx
-msgid "Connected to {0}. Live activity appears on your profile while you listen, play or watch."
-msgstr "{0}に接続しました。音楽、ゲーム、視聴中のアクティビティがプロフィールに表示されます。"
 
 #: src/features/more/MorePages.tsx
 msgid "Connections"
@@ -2545,6 +2547,7 @@ msgstr "デフォルト"
 msgid "Default replies"
 msgstr "返信のデフォルト"
 
+#: src/components/ProfileNote.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Delete"
 msgstr "削除"
@@ -2704,10 +2707,6 @@ msgstr "変更を破棄しますか？"
 msgid "Disconnect"
 msgstr "接続を解除"
 
-#: src/features/profile/ProfilePage.tsx
-msgid "Disconnecting a source removes its activity from your profile."
-msgstr "ソースの接続を解除すると、そのアクティビティがプロフィールから削除されます。"
-
 #: src/features/more/MorePages.tsx
 msgid "Discord green"
 msgstr "Discordグリーン"
@@ -2720,6 +2719,10 @@ msgstr "発見"
 #: src/lib/api/feed.ts
 msgid "Discover isn't connected to your account yet. Your Following and Everything feeds are live."
 msgstr "「発見」はまだアカウントに接続されていません。「フォロー中」と「すべて」のフィードは利用できます。"
+
+#: src/features/profile/ProfilePage.tsx
+msgid "Dismiss"
+msgstr "閉じる"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Dismiss suggestion {term}"
@@ -2814,6 +2817,14 @@ msgstr "キーワードフィルターを編集"
 #: src/features/more/MorePages.tsx
 msgid "Edit list"
 msgstr "リストを編集"
+
+#: src/features/profile/PersonPage.tsx
+msgid "Edit Note"
+msgstr "メモを編集"
+
+#: src/components/ProfileNote.tsx
+msgid "Edit note on {first}"
+msgstr "{first}さんについてのメモを編集"
 
 #: src/components/PostMenu.tsx
 msgid "Edit post"
@@ -3236,6 +3247,10 @@ msgstr "検索から人やハッシュタグをフォローすると、投稿が
 #: src/features/activity/RequestsPage.tsx
 msgid "Follow request approval is turned off in Settings."
 msgstr "フォローリクエストの承認は「設定」でオフになっています。"
+
+#: src/features/profile/PersonPage.tsx
+msgid "Follow request pending"
+msgstr "フォローリクエスト承認待ち"
 
 #: src/features/activity/ActivityPage.tsx
 #: src/features/more/NotificationSettings.tsx
@@ -4280,7 +4295,6 @@ msgid "Lists you make are public records. Anyone can subscribe to apply the same
 msgstr "作成したリストは公開の記録になります。誰でも登録して同じミュートやブロックを適用できます。"
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Live activity"
 msgstr "ライブアクティビティ"
 
@@ -4305,17 +4319,8 @@ msgid "Lively"
 msgstr "にぎやか"
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "LivePulse"
 msgstr "LivePulse"
-
-#: src/features/profile/ProfilePage.tsx
-msgid "LivePulse is paused. Your connected sources stay saved and activity is hidden from your profile."
-msgstr "LivePulseは一時停止中です。接続したソースは保存されたままで、アクティビティはプロフィールに表示されません。"
-
-#: src/features/profile/ProfilePage.tsx
-msgid "LivePulse sources"
-msgstr "LivePulseのソース"
 
 #: src/features/feed/HomePage.tsx
 #: src/features/stories/PastStoriesPage.tsx
@@ -4442,7 +4447,7 @@ msgstr "ローカルのみ"
 msgid "locked"
 msgstr "ロック中"
 
-#: src/features/profile/PersonPage.tsx
+#: src/components/ProfileParts.tsx
 #: src/features/profile/ProfileLook.tsx
 msgid "Locked account"
 msgstr "鍵アカウント"
@@ -4579,12 +4584,7 @@ msgstr "{name}の字幕を作成中"
 msgid "Making it…"
 msgstr "作成中…"
 
-#: src/features/profile/ProfilePage.tsx
-msgid "Manage sources"
-msgstr "ソースを管理"
-
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Manual"
 msgstr "手動"
 
@@ -4815,7 +4815,6 @@ msgid "Move link {0} up"
 msgstr "リンク{0}を上に移動"
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 #: src/lib/api/explore.ts
 #: src/lib/i18n/interests.ts
 #: src/lib/i18n/named.ts
@@ -5042,10 +5041,6 @@ msgstr "ニュース"
 msgid "Next"
 msgstr "次へ"
 
-#: src/features/profile/ProfilePage.tsx
-msgid "Next activity →"
-msgstr "次のアクティビティ →"
-
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Next story"
 msgstr "次のストーリー"
@@ -5212,7 +5207,6 @@ msgid "No posts yet."
 msgstr "投稿はまだありません。"
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "No public API — log through Trakt"
 msgstr "公開APIなし。Traktで記録してください"
 
@@ -5221,7 +5215,6 @@ msgid "No public posts about this page were found."
 msgstr "このページについての公開投稿は見つかりませんでした。"
 
 #: src/features/more/MorePages.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "No public presence API — add manually"
 msgstr "公開プレゼンスAPIなし。手動で追加してください"
 
@@ -5648,6 +5641,10 @@ msgstr "このメモは自分にしか見えません。"
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you see this"
 msgstr "自分だけに表示"
+
+#: src/components/ProfileNote.tsx
+msgid "Only you see this. It is kept on this device."
+msgstr "あなただけに表示されます。このデバイスに保存されます。"
 
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Only your devices and your AI can read this. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
@@ -6550,11 +6547,10 @@ msgid "Private note saved"
 msgstr "非公開メモを保存しました"
 
 #: src/components/Drawer.tsx
+#: src/components/ProfileTabs.tsx
 #: src/components/QuickLook.tsx
 #: src/components/TabBar.tsx
 #: src/features/link/LinkPage.tsx
-#: src/features/profile/PersonPage.tsx
-#: src/features/profile/ProfilePage.tsx
 msgid "Profile"
 msgstr "プロフィール"
 
@@ -6951,10 +6947,6 @@ msgstr "リクエストを拒否しました。"
 msgid "Request pending"
 msgstr "承認待ち"
 
-#: src/features/profile/PersonPage.tsx
-msgid "Request sent. {first} approves followers by hand."
-msgstr "リクエストを送りました。{first}さんがフォロワーを手動で承認します。"
-
 #: src/features/profile/ProfileLook.tsx
 msgid "Request sent. They approve followers by hand."
 msgstr "リクエストを送信しました。このアカウントはフォロワーを手動で承認しています。"
@@ -7029,6 +7021,10 @@ msgstr "センシティブなメディアのプレビューを表示"
 msgid "Review on your Pod"
 msgstr "Podで確認"
 
+#: src/features/profile/ProfilePage.tsx
+msgid "Rich presence shares what you’re listening to, playing or watching, and lets friends join in. It stays hidden until you connect a source."
+msgstr "リッチプレゼンスは、聴いているもの、プレイ中のもの、観ているものを共有し、友だちが参加できるようにします。ソースを接続するまでは表示されません。"
+
 #: src/features/more/MorePages.tsx
 msgid "RSS feeds"
 msgstr "RSSフィード"
@@ -7046,6 +7042,7 @@ msgstr "ほかの媒体の同じ話題"
 msgid "Same story in {0}"
 msgstr "{0}の同じ話題"
 
+#: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feed/TodayDeck.tsx
@@ -7271,6 +7268,10 @@ msgstr "ほかの端末で設定済み"
 msgid "Set up"
 msgstr "設定する"
 
+#: src/features/profile/ProfilePage.tsx
+msgid "Set up in Settings"
+msgstr "設定でセットアップ"
+
 #: src/components/Drawer.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Settings"
@@ -7447,8 +7448,8 @@ msgid "Show video"
 msgstr "動画を表示"
 
 #: src/features/profile/ProfilePage.tsx
-msgid "Show what you’re up to. Rich presence shares what you’re listening to, playing or watching, and lets friends join in. It stays hidden until you connect a source."
-msgstr "今していることを見せましょう。リッチプレゼンスは再生中の曲、ゲーム、視聴中の作品を共有し、友達も参加できます。ソースを接続するまで表示されません。"
+msgid "Show what you’re up to"
+msgstr "今していることを見せよう"
 
 #: src/features/more/MorePages.tsx
 msgid "Show your name and a follow button on links to pages you made"
@@ -8295,6 +8296,10 @@ msgstr "このラベラーのモデレーターがこのコンテンツを非表
 #: src/lib/api/contentLabels.ts
 msgid "The moderators of this labeler put a general warning on this content."
 msgstr "このラベラーのモデレーターがこのコンテンツに一般的な警告を付けました。"
+
+#: src/components/ProfileNote.tsx
+msgid "The note couldn’t be saved on this device."
+msgstr "このデバイスにメモを保存できませんでした。"
 
 #: src/lib/api/starterPacks.ts
 msgid "The pack came back empty."
@@ -9221,6 +9226,10 @@ msgstr "動画は{0} MBまでです"
 msgid "Videos from"
 msgstr "動画の表示元:"
 
+#: src/features/profile/PersonPage.tsx
+msgid "View Note"
+msgstr "メモを見る"
+
 #: src/lib/api/contentLabels.ts
 msgid "Violent or bloody imagery."
 msgstr "暴力的または流血を含む画像。"
@@ -9868,6 +9877,10 @@ msgstr "メッセージはこのデバイスで暗号化され、読めるのは
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your name"
 msgstr "名前"
+
+#: src/components/ProfileNote.tsx
+msgid "Your note · only you see this"
+msgstr "あなたのメモ · あなただけに表示"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your notification choices didn’t save. You can set them again in Settings."

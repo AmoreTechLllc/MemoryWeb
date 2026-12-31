@@ -61,11 +61,11 @@ function PictureWithStories({ who, own = false, name, handle, src }: Props) {
   }, [own, author, newest]);
   const close = useCallback(() => setOpen(null), []);
 
-  const picture = <Avatar name={name} src={src} size={88} />;
+  const picture = <Avatar name={name} src={src} size={82} />;
   const ring = own || stories?.fresh ? "var(--accent)" : "var(--rule)";
   return (
     <>
-      {frames.length === 0 ? picture : <button type="button" onClick={() => setOpen({ id: author ?? key, own, name, handle, avatar: src, fresh: false, frames })} aria-haspopup="dialog" aria-label={own ? t`Your story` : t`${name}'s story`} className="block rounded-full" style={{ boxShadow: `0 0 0 3px var(--surface), 0 0 0 5.5px ${ring}` }}>
+      {frames.length === 0 ? picture : <button type="button" onClick={() => setOpen({ id: author ?? key, own, name, handle, avatar: src, fresh: false, frames })} aria-haspopup="dialog" aria-label={own ? t`Your story` : t`${name}'s story`} className="block rounded-full" style={{ boxShadow: `0 0 0 3px var(--bg), 0 0 0 5.5px ${ring}` }}>
         {picture}
       </button>}
       {open && <StoryViewer mates={[open]} startIndex={0} onSeen={seen} onClose={close} />}

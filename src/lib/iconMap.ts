@@ -20,6 +20,8 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   "user-check": ["person_crop_circle_badge_checkmark", null, "person_check"],
   "lock-key": ["lock", "lock_fill", "lock"],
   "lock-key-open": ["lock_open", "lock_open_fill", "lock_open"],
+  "note-pencil": ["square_pencil", "square_pencil_fill", "edit_note"],
+  "bell-ringing": ["bell", "bell_fill", "notifications_active"],
   prohibit: ["nosign", "nosign", "block"],
   "push-pin": ["pin", "pin_fill", "push_pin"],
   "paper-plane-right": ["paperplane", "paperplane_fill", "send"],
