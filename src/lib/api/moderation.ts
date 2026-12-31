@@ -104,10 +104,11 @@ export const PRIVATE_BLOCK_UNSUPPORTED = t`Your Pod can’t keep a block private
 export const isPrivateBlockUnsupported = (error: unknown) =>
   error instanceof MemoryApiRequestError && error.status === 409;
 
-export function addModeration(action: ModerationAction, account: Pick<ModeratedAccount, "subjectId" | "protocol" | "private">) {
+type Subject = Pick<ModeratedAccount, "subjectId" | "protocol" | "private">;
+
+function askModeration(action: ModerationAction, account: Subject) {
   forgetReadInFlight();
-  const by = leavingFor();
-  const added = apiRequest<unknown>("at/moderation/author", {
+  return apiRequest<unknown>("at/moderation/author", {
     method: "POST",
     body: JSON.stringify({
       action,
@@ -116,8 +117,30 @@ export function addModeration(action: ModerationAction, account: Pick<ModeratedA
       ...(action === "block" && account.private ? { private: true } : {}),
     }),
   });
-  return added.then((answer) => { leavePeople(action, [account.subjectId], by); return answer; });
 }
+
+/**
+ * Blocks or mutes a person, under each of `accounts` in turn. Their posts, under any of `ids`, leave the lists at once,
+ * before the Pod answers; those it then doesn't block or mute come back, and the error is passed on.
+ */
+export async function moderatePerson(action: ModerationAction, accounts: Subject[], ids = accounts.map(({ subjectId }) => subjectId)) {
+  const by = leavingFor();
+  const went = leavePeople(action, ids, by);
+  const done: string[] = [];
+  try {
+    for (const account of accounts) {
+      // Another account signed in meanwhile: the rest was not asked for in its name.
+      if (leavingFor() !== by) return;
+      await askModeration(action, account);
+      done.push(account.subjectId);
+    }
+  } catch (error) {
+    returnPeople(action, went.filter((id) => !done.includes(id)), by);
+    throw error;
+  }
+}
+
+export const addModeration = (action: ModerationAction, account: Subject) => moderatePerson(action, [account]);
 
 // stale: put back on the Pod, but its new entry not read yet (an Unmute or Unblock needs that entry).
 type Row = ModeratedAccount & { on: boolean; stale?: boolean };

@@ -70,19 +70,26 @@ export function leaveDeleted(uri: string) {
   changed();
 }
 
+/** It could not be deleted. */
+export function returnDeleted(uri: string) {
+  if (!deleted.has(uri)) return;
+  deleted = new Set([...deleted].filter((one) => one !== uri));
+  changed();
+}
+
 /** Who is signed in, to say later for whom a mute or block was asked. */
 export const leavingFor = () => readApiSession()?.user.id;
 
 /**
  * Muted or blocked: their posts leave every list but their own profile. `by` is who asked for it: another account may be
- * signed in once it is answered. Says whether anyone wasn't away for this reason already.
+ * signed in once it is answered. Gives those who weren't away for this reason already.
  */
-export function leavePeople(reason: Reason, ids: Ids, by = leavingFor()): boolean {
+export function leavePeople(reason: Reason, ids: Ids, by = leavingFor()): string[] {
   const added = ids.filter((id): id is string => Boolean(id) && !people[reason].has(id!));
-  if (by !== leavingFor() || !added.length) return false;
+  if (by !== leavingFor() || !added.length) return [];
   people = { ...people, [reason]: new Set([...people[reason], ...added]) };
   changed();
-  return true;
+  return added;
 }
 
 /** Unmuted or unblocked, or it could not be done. Someone both muted and blocked stays away until neither holds. */

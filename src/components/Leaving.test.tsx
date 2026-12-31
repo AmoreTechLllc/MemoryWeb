@@ -95,7 +95,7 @@ it("keeps someone away who is still blocked after an unmute", () => {
 
 it("changes nothing for another account that signed in before the answer came", () => {
   signIn(9);
-  expect(leavePeople("block", ["did:plc:1"], 7)).toBe(false);
+  expect(leavePeople("block", ["did:plc:1"], 7)).toEqual([]);
   expect(leaves(post(1), "list")).toBe(false);
   leavePeople("block", ["did:plc:1"]);
   returnPeople("block", ["did:plc:1"], 7);

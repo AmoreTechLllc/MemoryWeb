@@ -2,11 +2,10 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "../lib/api/client";
-import { addModeration, isPrivateBlockUnsupported, PRIVATE_BLOCK_UNSUPPORTED, type ModerationAction } from "../lib/api/moderation";
+import { isPrivateBlockUnsupported, moderatePerson, PRIVATE_BLOCK_UNSUPPORTED, type ModerationAction } from "../lib/api/moderation";
 import { REPORT_CATEGORIES, sendReport, type ReportCategory, type SentReport } from "../lib/api/reports";
 import { readApiSession, useSignedInUserId } from "../lib/api/session";
 import type { BlockReach } from "../lib/blockReach";
-import { leavePeople, leavingFor } from "../lib/leaving";
 import { closeMediaOf } from "../lib/miniPlayer";
 import { categoryText, closeReport, noteReported, otherPlace, placeName, placeState, SUPPORT_MAIL, useReportTarget, type ReportedPerson, type ReportTarget } from "../lib/report";
 import { toast } from "../lib/toast";
@@ -46,7 +45,6 @@ function Report({ target }: { target: ReportTarget }) {
   const [sent, setSent] = useState<{ report: SentReport; duplicate: boolean } | null>(null);
   const [blocking, setBlocking] = useState(false);
   const [reach, setReach] = useState<BlockReach>("everywhere");
-  const [moderating, setModerating] = useState(false);
 
   const label = target.what === "post" ? t`Report post` : target.what === "comment" ? t`Report comment` : target.what === "story" ? t`Report story` : t`Report account`;
   const address = target.uri ?? person?.ids[0];
@@ -90,23 +88,19 @@ function Report({ target }: { target: ReportTarget }) {
   };
 
   const moderate = async (action: ModerationAction) => {
-    if (!person || moderating) return;
-    const by = leavingFor();
-    setModerating(true);
-    setError(null);
+    if (!person) return;
+    // Their posts go and the sheet closes at once, before the Pod answers.
+    closeReport();
+    closeMediaOf({ authors: person.ids });
     try {
       // As on a profile: a mute goes to both sides of a person, a block once, and the Pod blocks the linked account.
-      for (const id of action === "mute" ? person.ids : person.ids.slice(0, 1)) {
-        await addModeration(action, { subjectId: id, protocol: id.startsWith("did:") ? "atproto" : "activitypub", private: action === "block" && reach === "private" });
-      }
-      closeMediaOf({ authors: person.ids });
-      closeReport();
-      leavePeople(action, person.ids, by);
+      await moderatePerson(action, (action === "mute" ? person.ids : person.ids.slice(0, 1)).map((id) => (
+        { subjectId: id, protocol: id.startsWith("did:") ? "atproto" : "activitypub", private: action === "block" && reach === "private" }
+      )), person.ids);
       toast(action === "mute" ? t`Muted ${person.name}` : reach === "private" ? t`Blocked ${person.name} privately` : t`Blocked ${person.name}`);
     } catch (cause) {
-      setError(action === "block" && isPrivateBlockUnsupported(cause) ? PRIVATE_BLOCK_UNSUPPORTED
+      toast(action === "block" && isPrivateBlockUnsupported(cause) ? PRIVATE_BLOCK_UNSUPPORTED
         : action === "block" ? t`Couldn’t block ${person.name}. Try again.` : t`Couldn’t mute ${person.name}. Try again.`);
-      setModerating(false);
     }
   };
 
@@ -118,10 +112,10 @@ function Report({ target }: { target: ReportTarget }) {
   const problem = error && <p role="alert" className="mt-3 text-[13px] leading-[1.45] text-[#c8412a]">{error}</p>;
 
   if (sent && person && blocking) return (
-    <QuickSheet label={t`Block ${person.name}?`} onClose={closeReport} open={<button type="button" disabled={moderating} onClick={() => void moderate("block")} className="min-h-11 flex-1 rounded-full bg-red-600 text-[13px] font-semibold text-white disabled:opacity-60"><Trans>Block</Trans></button>}>
+    <QuickSheet label={t`Block ${person.name}?`} onClose={closeReport} open={<button type="button" onClick={() => void moderate("block")} className="min-h-11 flex-1 rounded-full bg-red-600 text-[13px] font-semibold text-white disabled:opacity-60"><Trans>Block</Trans></button>}>
       {back(() => setBlocking(false))}
       <div className="px-5 pb-5">
-        <BlockReachChoice value={reach} onChange={setReach} network={person.ids.length > 1 ? "both" : person.ids[0]?.startsWith("did:") ? "atproto" : "activitypub"} disabled={moderating} />
+        <BlockReachChoice value={reach} onChange={setReach} network={person.ids.length > 1 ? "both" : person.ids[0]?.startsWith("did:") ? "atproto" : "activitypub"} />
         {problem}
       </div>
     </QuickSheet>
@@ -143,8 +137,8 @@ function Report({ target }: { target: ReportTarget }) {
         {person && person.ids.length > 0 && <>
           <p className="mt-5 text-[14.5px] font-semibold"><Trans>Want to see less of {person.name}?</Trans></p>
           <div className="mt-2.5 flex flex-col gap-2">
-            <button type="button" disabled={moderating} onClick={() => void moderate("mute")} className="min-h-11 truncate rounded-full bg-chip px-4 text-[13px] font-semibold disabled:opacity-60">{t`Mute ${person.name}`}</button>
-            <button type="button" disabled={moderating} onClick={() => { setError(null); setBlocking(true); }} className="min-h-11 truncate rounded-full bg-chip px-4 text-[13px] font-semibold text-[#c8412a] disabled:opacity-60">{t`Block ${person.name}`}</button>
+            <button type="button" onClick={() => void moderate("mute")} className="min-h-11 truncate rounded-full bg-chip px-4 text-[13px] font-semibold disabled:opacity-60">{t`Mute ${person.name}`}</button>
+            <button type="button" onClick={() => { setError(null); setBlocking(true); }} className="min-h-11 truncate rounded-full bg-chip px-4 text-[13px] font-semibold text-[#c8412a] disabled:opacity-60">{t`Block ${person.name}`}</button>
           </div>
         </>}
         {problem}

@@ -2744,7 +2744,6 @@ msgstr "この投稿をすべての場所から削除しますか？この操作
 msgid "Delete this story?"
 msgstr "このストーリーを削除しますか？"
 
-#: src/components/PostMenu.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Deleting…"
