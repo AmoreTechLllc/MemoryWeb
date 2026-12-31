@@ -57,7 +57,7 @@ export default function AddToList({ person, onClose }: { person: Pick<Author, "i
           <ListPicture people={list.people} className="h-11 w-11 shrink-0 rounded-xl" iconSize={18}/>
           <span className="min-w-0 flex-1">
             <span className="block truncate">{list.name}</span>
-            <span className="flex items-center gap-1.5 text-[13px] font-normal text-ink2">{saving === list.id ? t`Saving…` : <><Icon name={list.isPublic ? "globe-simple" : "lock-key"} size={13}/>{list.isPublic ? t`Everyone` : t`Only you`}<span aria-hidden="true">·</span>{memberCount(list.memberCount)}</>}</span>
+            <span className="flex flex-wrap items-center gap-x-2.5 whitespace-nowrap text-[13px] font-normal text-ink2">{saving === list.id ? t`Saving…` : <><span className="inline-flex items-center gap-1"><Icon name={list.isPublic ? "globe-simple" : "lock-key"} size={13}/>{list.isPublic ? t`Everyone` : t`Only you`}</span><span>{memberCount(list.memberCount)}</span></>}</span>
           </span>
           <span aria-hidden="true" className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${list.hasMember ? "bg-ink text-bg" : "border border-rule text-ink2"}`}><Icon name={list.hasMember ? "check" : "plus"} size={15}/></span>
         </button>
