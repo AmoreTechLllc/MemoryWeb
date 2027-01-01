@@ -125,11 +125,14 @@ export function ownKeyStore<Own, Shown>({ database, label, item: ITEM, inUse }: 
     await run("readwrite", (store) => store.put({ actor, key, sealed } satisfies Kept));
   }
 
-  /** On signing out: a shared computer keeps nobody's key. The vault still has it for the person's devices. */
-  async function forget(): Promise<void> {
+  /**
+   * On signing out: a shared computer keeps nobody's key. With `actor`, only that account's goes, as others are still
+   * signed in here. The vault still has it for the person's devices.
+   */
+  async function forget(actor?: string): Promise<void> {
     show(null);
     clearTimeout(again);
-    const clear = () => run("readwrite", (store) => store.clear()).then(() => undefined, () => undefined);
+    const clear = () => run<undefined>("readwrite", (store) => (actor ? store.delete(actor) : store.clear())).then(() => undefined, () => undefined);
     await clear();
     // Once more after what was under way.
     await inTurn(clear);
