@@ -121,6 +121,12 @@ export function scores(posts: readonly Orderable[], taste: Taste, now = Date.now
 
 /** Whether these are all about one thing: the same item, hashtag, interest or category. */
 const sameTopic = ([first, ...others]: readonly Orderable[]) => Boolean(first.taste?.about.some((name) => others.every(({ taste }) => taste?.about.includes(name))));
+const alike = (all: readonly Orderable[]) => all.every(({ author }) => author === all[0].author) || sameTopic(all);
+/** Whether these would be one too many in a row by one person or about one thing. */
+const tooAlike = (run: readonly (Orderable | undefined)[]) => {
+  const all = run.filter((one) => one !== undefined);
+  return all.length > MOST_IN_A_ROW && alike(all);
+};
 
 /** The posts in the order to read them, after those in `before`, of which the last decide how many of a kind can follow. */
 export function inOrder<T extends Orderable>(posts: readonly T[], taste: Taste | null, before: readonly Orderable[] = [], now = Date.now()): T[] {
@@ -131,9 +137,7 @@ export function inOrder<T extends Orderable>(posts: readonly T[], taste: Taste |
   const out: T[] = [];
   const last: Orderable[] = before.slice(-MOST_IN_A_ROW);
   while (left.length) {
-    const tooMany = (post: Orderable) => last.length === MOST_IN_A_ROW
-      && (last.every(({ author }) => author === post.author) || sameTopic([post, ...last]));
-    const next = left.splice(Math.max(0, left.findIndex((post) => !tooMany(post))), 1)[0];
+    const next = left.splice(Math.max(0, left.findIndex((post) => !tooAlike([...last, post]))), 1)[0];
     out.push(next);
     last.push(next);
     if (last.length > MOST_IN_A_ROW) last.shift();
@@ -141,12 +145,24 @@ export function inOrder<T extends Orderable>(posts: readonly T[], taste: Taste |
   return out;
 }
 
-/** Newer posts put into a list being read, whose own order stays: on top, or further down the less they are wanted. */
+/** Newer posts put into a list being read, whose own order stays: on top, or further down the less they are wanted
+ * or the more alike they are. */
 export function withNewer<T extends Orderable>(rows: readonly T[], newer: readonly T[], taste: Taste | null, now = Date.now()): T[] {
   const listed = new Set(rows.map(({ id }) => id));
   const fresh = newer.filter(({ id }) => !listed.has(id)).sort((a, b) => b.at - a.at);
-  const score = taste ? scores([...fresh, ...rows], taste, now) : [];
-  const placed = fresh.map((post, index) => ({ post, before: Math.min(rows.length, Math.max(0, Math.round(-(score[index] ?? 0) * REACH))), score: score[index] ?? 0 }))
-    .sort((a, b) => b.score - a.score || b.post.at - a.post.at);
-  return [...rows, null].flatMap((row, index) => [...placed.filter(({ before }) => before === index).map(({ post }) => post), ...(row ? [row] : [])]);
+  if (!taste) return [...fresh, ...rows];
+  const score = scores([...fresh, ...rows], taste, now);
+  const placed = fresh.map((post, index) => ({ post, before: Math.min(rows.length, Math.max(0, Math.round(-score[index] * REACH))), score: score[index] }))
+    .sort((a, b) => a.before - b.before || b.score - a.score || b.post.at - a.post.at);
+  const out = [...rows];
+  placed.forEach(({ post, before }, index) => {
+    // After those like it that went in already, so they stay in their order.
+    const own = Math.max(before < rows.length ? out.indexOf(rows[before]) : out.length, ...placed.slice(0, index).filter((one) => alike([one.post, post])).map((one) => out.indexOf(one.post) + 1));
+    const fits = (at: number) => !tooAlike([out[at - 2], out[at - 1], post]) && !tooAlike([out[at - 1], post, out[at]]) && !tooAlike([post, out[at], out[at + 1]]);
+    let at = own;
+    while (at < out.length && at < own + REACH && !fits(at)) at += 1;
+    // Nowhere near has others around it: then it is as alike here as further down.
+    out.splice(fits(at) ? at : own, 0, post);
+  });
+  return out;
 }

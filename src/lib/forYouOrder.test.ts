@@ -79,6 +79,22 @@ it("puts newer posts on top of a list being read, and unwanted ones further down
   expect(ids(withNewer([], [post("n1", 1, 0), post("n2", 2, 0)], null, NOW))).toBe("n2 n1");
 });
 
+it("has at most two newer ones in a row by one person or about one thing too, as far as there are others", () => {
+  const taste = tasteFrom([], ["cycling"], 90, NOW);
+  const rows = Array.from({ length: 6 }, (_, i) => post(`r${i}`, 50 - i, 1));
+  const alike = (count: number, more: object) => Array.from({ length: count }, (_, i) => post(`n${i}`, 200 - i, 0, more));
+  for (const more of [{ author: "did:plc:n" }, { about: ["interest:cycling"] }]) {
+    expect(ids(withNewer(rows, alike(4, more), taste, NOW))).toBe("n0 n1 r0 n2 n3 r1 r2 r3 r4 r5");
+    // With nothing else to put between, they are on top as ever; and newest first is left alone.
+    const same = rows.map((row) => ({ ...row, author: "did:plc:n", taste: { numbers: null, about: ["interest:cycling"] } }));
+    expect(ids(withNewer(same, alike(3, more), taste, NOW)).startsWith("n0 n1 n2 r0")).toBe(true);
+    expect(ids(withNewer(rows, alike(4, more), null, NOW))).toBe("n0 n1 n2 n3 r0 r1 r2 r3 r4 r5");
+  }
+  // One that would make three with two already listed goes past them.
+  const two = [post("r0", 50, 1, { author: "did:plc:n" }), post("r1", 49, 1, { author: "did:plc:n" }), ...rows.slice(2)];
+  expect(ids(withNewer(two, alike(1, { author: "did:plc:n" }), taste, NOW))).toBe("r0 r1 r2 n0 r3 r4 r5");
+});
+
 it("does without numbers that aren't numbers", () => {
   const taste = tasteFrom([choice("more", 0), choice("more", 1, { numbers: "???" }), choice("more", 2, { numbers: "AAAA", at: "yesterday" })], [], 90, NOW)!;
   expect(taste.more).toHaveLength(1);
