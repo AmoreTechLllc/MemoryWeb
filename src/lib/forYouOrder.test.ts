@@ -79,6 +79,14 @@ it("puts newer posts on top of a list being read, and unwanted ones further down
   expect(ids(withNewer([], [post("n1", 1, 0), post("n2", 2, 0)], null, NOW))).toBe("n2 n1");
 });
 
+it("doesn't bring one from far down to break up a long run", () => {
+  const taste = tasteFrom([], ["cycling"], 90, NOW);
+  const run = Array.from({ length: 59 }, (_, i) => post(`x${i}`, 100 - i, 0, { author: "did:plc:x", place: i }));
+  const order = inOrder([...run, post("y", 1, 1, { place: 59 })], taste, [], NOW).map(({ id }) => id);
+  expect(order.indexOf("y")).toBeGreaterThanOrEqual(39);
+  expect(order.indexOf("y")).toBeLessThan(59);
+});
+
 it("has at most two newer ones in a row by one person or about one thing too, as far as there are others", () => {
   const taste = tasteFrom([], ["cycling"], 90, NOW);
   const rows = Array.from({ length: 6 }, (_, i) => post(`r${i}`, 50 - i, 1));

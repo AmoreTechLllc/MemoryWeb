@@ -4,8 +4,8 @@ import type { TasteEvent, TasteReason } from "./api/taste";
 /**
  * Orders For You on this device by what the reader wants more and less like. Nothing of it is sent anywhere.
  *
- * Posts come newest first, and taste moves each up or down from its place there by REACH at most. So a post is never
- * hidden, only later: no more than twice REACH older ones, those moved up as far, can come before it. How much depends on
+ * Posts come newest first, and taste moves each up or down from its place there by REACH at most, and keeping
+ * alike ones apart by REACH at most again. So a post is never hidden, only later. How much depends on
  *  - how close its meaning is to the closest posts marked "more", against those marked "less";
  *  - what it is about (Wikidata items, hashtags, interests, categories), learned by Open Interest Clusters;
  *  - who wrote it, when a choice was about the person.
@@ -133,11 +133,14 @@ export function inOrder<T extends Orderable>(posts: readonly T[], taste: Taste |
   const newest = [...posts].sort((a, b) => b.at - a.at);
   if (!taste) return newest;
   const score = scores(newest, taste, now);
-  const left = newest.map((post, index) => ({ post, place: (post.place ?? index) - score[index] * REACH })).sort((a, b) => a.place - b.place).map(({ post }) => post);
+  const left = newest.map((post, index) => ({ post, place: (post.place ?? index) - score[index] * REACH })).sort((a, b) => a.place - b.place);
   const out: T[] = [];
   const last: Orderable[] = before.slice(-MOST_IN_A_ROW);
   while (left.length) {
-    const next = left.splice(Math.max(0, left.findIndex((post) => !tooAlike([...last, post]))), 1)[0];
+    // Another is only sought near: after a long run of alike ones, more of them come before one from far down.
+    const other = left.findIndex(({ post, place }) => place > left[0].place + REACH || !tooAlike([...last, post]));
+    const near = other >= 0 && left[other].place <= left[0].place + REACH;
+    const next = left.splice(near ? other : 0, 1)[0].post;
     out.push(next);
     last.push(next);
     if (last.length > MOST_IN_A_ROW) last.shift();
