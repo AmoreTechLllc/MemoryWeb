@@ -452,6 +452,10 @@ msgstr "{0}h"
 msgid "{0}m"
 msgstr "{0}min"
 
+#: src/components/Drawer.tsx
+msgid "{accountName}, {accountHandle}. Change account"
+msgstr "{accountName}, {accountHandle}. Trocar de conta"
+
 #: src/components/Picture.tsx
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt} (não foi possível carregar esta imagem)"
@@ -1005,6 +1009,7 @@ msgstr "Rótulo da conta"
 msgid "Account: {handle}"
 msgstr "Conta: {handle}"
 
+#: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
 msgid "Accounts"
 msgstr "Contas"
@@ -1136,6 +1141,10 @@ msgstr "Adicionar texto alternativo a {name}"
 #: src/features/profile/ProfilePage.tsx
 msgid "Add an address to each link, or remove it."
 msgstr "Adicione um endereço a cada link ou remova-o."
+
+#: src/components/Drawer.tsx
+msgid "Add another account"
+msgstr "Adicionar outra conta"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Add another passkey"
@@ -1443,6 +1452,10 @@ msgstr "Uma organização"
 msgid "And when a follow request you sent is accepted"
 msgstr "E quando um pedido seu para seguir for aceito"
 
+#: src/lib/api/client.ts
+msgid "Another account is open in Paper now. Go back to this one to carry on."
+msgstr "Outra conta está aberta no Paper agora. Volte a esta para continuar."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Another device already turned on encrypted Chat for this account. Unlock this one instead."
 msgstr "Outro dispositivo já ativou o Chat criptografado para esta conta. Desbloqueie este."
@@ -1675,6 +1688,10 @@ msgstr "Voltar"
 #: src/components/MiniPlayer.tsx
 msgid "Back {0} seconds"
 msgstr "Voltar {0} segundos"
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Back to {shownName}"
+msgstr "Voltar para {shownName}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Back to camera"
@@ -2042,6 +2059,7 @@ msgstr "Não foi possível carregar seu feed"
 msgid "Can't open this pack"
 msgstr "Não foi possível abrir este pacote"
 
+#: src/components/Drawer.tsx
 #: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
@@ -2109,6 +2127,14 @@ msgstr "Carros e elétricos"
 #: src/features/search/LiveExplore.tsx
 msgid "Category"
 msgstr "Categoria"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts"
+msgstr "Trocar de conta"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts?"
+msgstr "Trocar de conta?"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Change alerts"
@@ -2485,6 +2511,10 @@ msgstr "Avisos de conteúdo"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue"
 msgstr "Continuar"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Continue as {name}"
+msgstr "Continuar como {name}"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue to your Pod"
@@ -3727,6 +3757,10 @@ msgstr "Dê um nome ao grupo."
 #: src/features/more/MorePages.tsx
 msgid "Glow"
 msgstr "Brilho"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Go back to the account before"
+msgstr "Voltar para a conta anterior"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Go to your timeline"
@@ -6346,6 +6380,12 @@ msgstr "Frase de recuperação do Chat do Paper"
 msgid "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
 msgstr "O Paper procura um link de volta no próprio domínio. Fontes confiáveis podem atestar as contas que hospedam."
 
+#: src/components/AccountChangedNotice.tsx
+#: src/components/Drawer.tsx
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Paper couldn’t change accounts. This device may be out of space."
+msgstr "O Paper não conseguiu trocar de conta. Este dispositivo pode estar sem espaço."
+
 #: src/components/LinkReaderSheet.tsx
 msgid "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
 msgstr "O Paper não conseguiu verificar este endereço. Ele pode não ser seguro ou não existir, então abra só se confiar nele."
@@ -6353,6 +6393,10 @@ msgstr "O Paper não conseguiu verificar este endereço. Ele pode não ser segur
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper couldn't reach your Pod, so these are the filters on this device."
 msgstr "O Paper não conseguiu acessar seu Pod, então estes são os filtros deste dispositivo."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Paper is open as {name} in another tab. Anything unfinished here belongs to the account before it."
+msgstr "O Paper está aberto como {name} em outra aba. O que ficou por terminar aqui é da conta anterior."
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper keeps your filters encrypted on your Pod and also shares a readable copy with your other apps, which your host can read."
@@ -8090,9 +8134,25 @@ msgstr "Entre para usar o Chat criptografado"
 msgid "Sign out"
 msgstr "Sair"
 
+#: src/components/Drawer.tsx
+msgid "Sign out of {accountName}"
+msgstr "Sair de {accountName}"
+
+#: src/components/Drawer.tsx
+msgid "Sign out of all accounts"
+msgstr "Sair de todas as contas"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signed in as {handle}. Your timeline is ready."
 msgstr "Você entrou como {handle}. Sua linha do tempo está pronta."
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Signed in on this device"
+msgstr "Conectadas neste dispositivo"
+
+#: src/components/AccountRow.tsx
+msgid "Signed out. Tap to sign in again."
+msgstr "Desconectada. Toque para entrar de novo."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signing in…"
@@ -8637,6 +8697,10 @@ msgstr "Não foi possível silenciar essa conta. Tente de novo."
 #: src/features/profile/PersonPage.tsx
 msgid "That account couldn’t be found."
 msgstr "Não foi possível encontrar essa conta."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "That account is signed out here."
+msgstr "Essa conta está desconectada aqui."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "That code didn’t work. Check it, or send a new one."
@@ -10112,6 +10176,10 @@ msgstr "O que isto faz para você"
 msgid "What this list is for"
 msgstr "Para que serve esta lista"
 
+#: src/components/Drawer.tsx
+msgid "What you’re writing here isn’t saved and will be lost."
+msgstr "O que você está escrevendo aqui não foi salvo e será perdido."
+
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
 msgstr "O que sua capa mostra, para quem não pode vê-la"
@@ -10387,6 +10455,10 @@ msgstr "Você pode assinar no máximo {MAX_LABELERS} rotuladores."
 #: src/lib/api/blueskyChat.ts
 msgid "You can't add someone you've blocked or who has blocked you."
 msgstr "Não é possível adicionar alguém que você bloqueou ou que bloqueou você."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "You changed accounts"
+msgstr "Você trocou de conta"
 
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
