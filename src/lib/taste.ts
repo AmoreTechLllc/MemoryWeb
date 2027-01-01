@@ -4,7 +4,7 @@ import { MemoryApiRequestError } from "./api/client";
 import { sendFeedFeedback } from "./api/feeds";
 import { removeTaste, saveTaste, type TasteEvent, type TasteReason } from "./api/taste";
 import type { Post } from "./api/types";
-import { isLess, leaveLess, leavingFor, returnLess } from "./leaving";
+import { isLess, leaveLess, leavingFor, lessUris, returnLess } from "./leaving";
 import { toast } from "./toast";
 
 /** What was just said of a post: shown for a moment, with Undo and what about it (components/TasteNotice.tsx). */
@@ -38,23 +38,42 @@ function inTurn(by: number | undefined, work: () => Promise<void>): Promise<void
 export const tasteError = (cause: unknown, otherwise: string) =>
   cause instanceof MemoryApiRequestError && cause.code !== "API_ERROR" && cause.code !== "API_UNREACHABLE" ? cause.message : otherwise;
 
-/** Taken back in Settings, after whatever was still being sent. */
-export const takeBack = (which: { post: string } | { all: true }) => inTurn(leavingFor(), () => removeTaste(which));
-
 /** What is under way for a post: its latest action, and whether the last one kept took it away. */
 type Course = { latest: object; away: boolean };
 const courses = new Map<string, Course>();
+
+function begin(uri: string, by: number | undefined) {
+  const key = `${by} ${uri}`;
+  const course = courses.get(key) ?? { latest: {}, away: isLess(uri) };
+  courses.set(key, course);
+  const mine = {};
+  course.latest = mine;
+  const isLatest = () => course.latest === mine;
+  return { uri, course, isLatest, end: () => { if (isLatest()) courses.delete(key); } };
+}
+
+/** Taken back in Settings, after whatever was still being sent. What is said of a post meanwhile is newer, and stands. */
+export async function takeBack(which: { post: string } | { all: true }): Promise<void> {
+  const by = leavingFor();
+  const under = [...courses.keys()].filter((key) => key.startsWith(`${by} `)).map((key) => key.slice(`${by} `.length));
+  const taken = ("post" in which ? [which.post] : [...new Set([...lessUris(), ...under])]).map((uri) => begin(uri, by));
+  try {
+    await inTurn(by, () => removeTaste(which));
+    taken.forEach(({ course }) => { course.away = false; });
+  } finally {
+    const settled = leavingFor() === by ? taken.filter(({ isLatest }) => isLatest()) : [];
+    returnLess(...settled.filter(({ course }) => !course.away).map(({ uri }) => uri));
+    settled.filter(({ course }) => course.away).forEach(({ uri }) => leaveLess(uri));
+    taken.forEach(({ end }) => end());
+  }
+}
 
 /**
  * Shows an action on a post at once and sends it in turn. Should it fail, the post is put back to what was last kept,
  * unless something else was said of it meanwhile: only the latest action settles it. Gives whether it was kept.
  */
 async function act(uri: string, by: number | undefined, away: boolean, work: () => Promise<void>, failed: string, toldFeed?: Promise<string> | null): Promise<boolean> {
-  const key = `${by} ${uri}`;
-  const course = courses.get(key) ?? { latest: {}, away: isLess(uri) };
-  courses.set(key, course);
-  const mine = {};
-  course.latest = mine;
+  const { course, isLatest, end } = begin(uri, by);
   const put = away ? leaveLess : returnLess;
   put(uri);
   try {
@@ -64,14 +83,14 @@ async function act(uri: string, by: number | undefined, away: boolean, work: () 
   } catch (cause) {
     // The feed has it, so the post stays away.
     if (away && (await toldFeed) === "sent") course.away = true;
-    if (course.latest !== mine || leavingFor() !== by) return false;
+    if (!isLatest() || leavingFor() !== by) return false;
     if (said?.uri === uri) closeSaid();
     if (course.away) leaveLess(uri);
     else returnLess(uri);
     toast(tasteError(cause, failed));
     return false;
   } finally {
-    if (course.latest === mine) courses.delete(key);
+    end();
   }
 }
 

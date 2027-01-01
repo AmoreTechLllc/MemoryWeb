@@ -18,7 +18,8 @@ vi.mock("../lib/api/client", async (original) => ({
   },
 }));
 const { toPost } = await import("../lib/api/feed");
-const { leaves, returnAllLess } = await import("../lib/leaving");
+const { leaveLess, leaves, lessUris, returnLess } = await import("../lib/leaving");
+const { sayTaste } = await import("../lib/taste");
 const { closeSaid } = await import("../lib/taste");
 const { FeedTakingFeedback } = await import("../lib/feedFeedback");
 const { default: PostMenu } = await import("./PostMenu");
@@ -52,7 +53,7 @@ beforeEach(async () => {
   vi.stubGlobal("matchMedia", (media: string) => ({ media, matches: false, addEventListener() {}, removeEventListener() {} }));
   localStorage.clear();
   signIn(1);
-  returnAllLess();
+  returnLess(...lessUris());
   asked.length = toasts.length = 0;
   answer = () => ({});
   root = createRoot(document.body.appendChild(document.createElement("div")));
@@ -115,7 +116,7 @@ it("goes by the reason's answer when the first save fails behind it", async () =
     expect([leaves(far, "list"), toasts.length]).toEqual([true, 0]);
     await act(async () => settle[1]!(works));
     expect([leaves(far, "list"), toasts.length]).toEqual([works, 1]);
-    returnAllLess();
+    returnLess(...lessUris());
     toasts.length = 0;
   }
 });
@@ -175,6 +176,21 @@ it("takes all back in Settings only after a choice still being sent", async () =
   await act(async () => settle());
   expect(asked.at(-1)).toEqual(["DELETE", "feeds/choices", { all: true }]);
   expect(leaves(far, "list")).toBe(false);
+});
+
+it.each(["Take back: Less like this", "Take all back"])("keeps a newer choice when “%s” in Settings is answered after it", async (name) => {
+  const at = "2027-01-01T03:00:00Z";
+  const uri = far.live!.uri;
+  let settle!: () => void;
+  answer = (_, method) => (method === "DELETE" ? new Promise<object>((yes) => { settle = () => yes({}); }) : method === "GET" ? { data: { total: 1, max: 500, days: 90, nextOffset: null, posts: [], choices: [{ post: uri, event: "less", reason: null, at }] } } : {});
+  leaveLess(uri);
+  await act(async () => root.render(<I18nProvider i18n={i18n}><TasteChoices /></I18nProvider>));
+  await tap(name);
+  if (name === "Take all back") await tap(name);
+  await act(async () => void sayTaste(far, "less", null));
+  await act(async () => settle());
+  expect(asked.at(-1)?.[0]).toBe("POST");
+  expect(leaves(far, "list")).toBe(true);
 });
 
 it("goes by itself, and isn't there for one's own post", async () => {

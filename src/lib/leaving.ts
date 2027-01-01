@@ -63,6 +63,7 @@ function keepLess(uris: string[]) {
 }
 
 export const isLess = (uri: string) => lessLiked().has(uri);
+export const lessUris = () => [...lessLiked()];
 
 /** The reader wants less like this post: it leaves the lists. */
 export function leaveLess(uri: string) {
@@ -71,13 +72,10 @@ export function leaveLess(uri: string) {
 }
 
 /** Taken back, or it could not be kept. */
-export function returnLess(uri: string) {
+export function returnLess(...back: string[]) {
   const uris = lessLiked();
-  if (uris.has(uri)) keepLess([...uris].filter((one) => one !== uri));
-}
-
-export function returnAllLess() {
-  if (lessLiked().size) keepLess([]);
+  const taken = new Set(back);
+  if (back.some((uri) => uris.has(uri))) keepLess([...uris].filter((uri) => !taken.has(uri)));
 }
 
 export function leaveDeleted(uri: string) {

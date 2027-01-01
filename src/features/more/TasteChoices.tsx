@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchTaste, type TasteChoice, type TastePage } from "../../lib/api/taste";
 import { useSignedInUserId } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
-import { leavingFor, returnAllLess, returnLess } from "../../lib/leaving";
+import { leavingFor } from "../../lib/leaving";
 import { go, postPage } from "../../lib/nav";
 import { takeBack, tasteError } from "../../lib/taste";
 import { toast } from "../../lib/toast";
@@ -47,11 +47,9 @@ function Choices() {
       await takeBack(which);
       if (leavingFor() !== by) return;
       if ("all" in which) {
-        returnAllLess();
         setClearing(false);
         setPage((now) => now && { ...now, total: 0, choices: [], nextOffset: null });
       } else {
-        returnLess(which.post);
         // What comes next has moved up by one.
         setPage((now) => now && { ...now, total: now.total - 1, choices: now.choices.filter(({ post }) => post !== which.post), nextOffset: now.nextOffset && now.nextOffset - 1 });
       }
