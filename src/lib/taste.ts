@@ -4,7 +4,7 @@ import { MemoryApiRequestError } from "./api/client";
 import { sendFeedFeedback } from "./api/feeds";
 import { removeTaste, saveTaste, type TasteEvent, type TasteReason } from "./api/taste";
 import type { Post } from "./api/types";
-import { leaveLess, leavingFor, returnLess } from "./leaving";
+import { isLess, leaveLess, leavingFor, returnLess } from "./leaving";
 import { toast } from "./toast";
 
 /** What was just said of a post: shown for a moment, with Undo and what about it (components/TasteNotice.tsx). */
@@ -37,58 +37,59 @@ function inTurn(by: number | undefined, work: () => Promise<void>): Promise<void
 export const tasteError = (cause: unknown, otherwise: string) =>
   cause instanceof MemoryApiRequestError && cause.code !== "API_ERROR" && cause.code !== "API_UNREACHABLE" ? cause.message : otherwise;
 
+/** What is under way for a post: its latest action, and whether the last one kept took it away. */
+type Course = { latest: object; away: boolean };
+const courses = new Map<string, Course>();
+
+/**
+ * Shows an action on a post at once and sends it in turn. Should it fail, the post is put back to what was last kept,
+ * unless something else was said of it meanwhile: only the latest action settles it. Gives whether it was kept.
+ */
+async function act(uri: string, by: number | undefined, away: boolean, work: () => Promise<void>, failed: string, toldFeed?: Promise<string> | null): Promise<boolean> {
+  const key = `${by} ${uri}`;
+  const course = courses.get(key) ?? { latest: {}, away: isLess(uri) };
+  courses.set(key, course);
+  const mine = {};
+  course.latest = mine;
+  const put = away ? leaveLess : returnLess;
+  put(uri);
+  try {
+    await inTurn(by, work);
+    course.away = away;
+    return true;
+  } catch (cause) {
+    // The feed has it, so the post stays away.
+    if (away && (await toldFeed) === "sent") course.away = true;
+    if (course.latest !== mine || leavingFor() !== by) return false;
+    if (said?.uri === uri) closeSaid();
+    if (course.away) leaveLess(uri);
+    else returnLess(uri);
+    toast(tasteError(cause, failed));
+    return false;
+  } finally {
+    if (course.latest === mine) courses.delete(key);
+  }
+}
+
 /** More or less like a post. It is kept in the person's Pod, and the custom feed it was read in is told, if it takes that. */
 export async function sayTaste(post: Post, event: TasteEvent, feed: string | null) {
   const uri = post.live?.uri;
   if (!uri) return;
-  const mine: Said = { uri, author: post.author.name, event, by: leavingFor() };
-  // Less goes at once, and comes back should it not be kept.
-  if (event === "less") leaveLess(uri);
-  else returnLess(uri);
-  show(mine);
-  const told = feed ? sendFeedFeedback(feed, post, event).catch(() => "unavailable" as const) : null;
-  try {
-    await inTurn(mine.by, () => saveTaste(uri, event));
-    kept.add(mine);
-  } catch (cause) {
-    // Undone, said otherwise or signed out meanwhile: no longer of interest.
-    if (said?.uri === uri && said !== mine) return;
-    // With a reason since, it is sent again: explainTaste settles it.
-    if (settledLater.has(mine) || leavingFor() !== mine.by) return;
-    if (said === mine) closeSaid();
-    if (event === "less" && (await told) !== "sent") returnLess(uri);
-    toast(tasteError(cause, t`That couldn’t be saved. Try again.`));
-  }
+  const by = leavingFor();
+  show({ uri, author: post.author.name, event, by });
+  const told = feed ? sendFeedFeedback(feed, post, event).catch(() => "unavailable") : null;
+  await act(uri, by, event === "less", () => saveTaste(uri, event), t`That couldn’t be saved. Try again.`, told);
 }
 
-/** Undone or explained since. */
-const settledLater = new WeakSet<Said>();
-const kept = new WeakSet<Said>();
-
 /** Takes back what the notice is about. A feed that was told can't be told otherwise. */
-export async function undoTaste(what: Said) {
-  settledLater.add(what);
+export async function undoTaste({ uri, by }: Said) {
   closeSaid();
-  if (what.event === "less") returnLess(what.uri);
-  try {
-    await inTurn(what.by, () => removeTaste({ post: what.uri }));
-  } catch (cause) {
-    if (leavingFor() !== what.by) return;
-    if (what.event === "less") leaveLess(what.uri);
-    toast(tasteError(cause, t`That couldn’t be undone. Try again in Settings, under Feeds.`));
-  }
+  await act(uri, by, false, () => removeTaste({ post: uri }), t`That couldn’t be undone. Try again in Settings, under Feeds.`);
 }
 
 /** What about the post it was. */
-export async function explainTaste(what: Said, reason: TasteReason) {
-  settledLater.add(what);
+export async function explainTaste({ uri, by, event }: Said, reason: TasteReason) {
   closeSaid();
-  try {
-    await inTurn(what.by, () => saveTaste(what.uri, what.event, reason));
-    if (leavingFor() === what.by) toast(t`Noted`);
-  } catch (cause) {
-    if (leavingFor() !== what.by) return;
-    if (what.event === "less" && !kept.has(what)) returnLess(what.uri);
-    toast(tasteError(cause, t`That couldn’t be saved. Try again.`));
-  }
+  const kept = await act(uri, by, event === "less", () => saveTaste(uri, event, reason), t`That couldn’t be saved. Try again.`);
+  if (kept && leavingFor() === by) toast(t`Noted`);
 }

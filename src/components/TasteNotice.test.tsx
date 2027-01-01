@@ -120,6 +120,22 @@ it("goes by the reason's answer when the first save fails behind it", async () =
   }
 });
 
+it("keeps to the latest thing said of a post when an earlier one fails", async () => {
+  const settle: ((ok: boolean) => void)[] = [];
+  answer = () => new Promise((yes, no) => settle.push((ok) => (ok ? yes({}) : no(new Error("no answer")))));
+  const answered = (n: number, ok: boolean) => act(async () => settle[n]!(ok));
+  await menu(far);
+  await say("Less like this");
+  await answered(0, true);
+  await tap("Undo");
+  await say("More like this");
+  await answered(1, false);
+  expect([leaves(far, "list"), toasts.length]).toEqual([false, 0]);
+  // And back to what was last kept: the Undo failed, so less it is.
+  await answered(2, false);
+  expect([leaves(far, "list"), toasts.length]).toEqual([true, 1]);
+});
+
 it("sends an Undo only after what it undoes, and not for another account", async () => {
   let settle!: () => void;
   answer = (_, method) => (method === "POST" ? new Promise<object>((yes) => { settle = () => yes({}); }) : {});

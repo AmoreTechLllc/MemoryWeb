@@ -62,6 +62,8 @@ function keepLess(uris: string[]) {
   changed();
 }
 
+export const isLess = (uri: string) => lessLiked().has(uri);
+
 /** The reader wants less like this post: it leaves the lists. */
 export function leaveLess(uri: string) {
   const uris = lessLiked();
