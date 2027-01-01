@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import type { KeyboardEvent, MouseEvent } from "react";
+import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import PostText from "./PostText";
 import { openTapped } from "../lib/postLinks";
 import { linkedHtml, type TextLink } from "../lib/textLinks";
@@ -28,6 +28,20 @@ export function AdultContentWebNote({ className = "", tone = "page" }: { classNa
   return <p className={`text-[12.5px] leading-[1.45] ${colors[0]} [text-wrap:pretty] ${className}`}>
     <Trans>Adult content can only be turned on from the web</Trans>{host ? <> <Trans>at <a href={url ?? undefined} target="_blank" rel="noopener noreferrer" onClick={stop} className={`font-medium ${colors[1]}`}>{host}</a></Trans></> : t`, on your Pod’s settings page`}<Trans>. Once it’s on, it applies here too.</Trans>
   </p>;
+}
+
+/**
+ * Under a search that left results for adults out: what is hidden (children), and where that is changed. Adult content
+ * is turned on at the Pod; someone who turned it on and hides it all the same changes that in Settings.
+ */
+export function AdultLeftOut({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const { settings } = useContentLabelSettings();
+  return <div role="status" className={`text-[12.5px] leading-[1.45] text-ink2 ${className}`}>
+    <p className="font-medium text-ink">{children}</p>
+    {settings?.adultContentEnabled
+      ? <p className="mt-0.5"><Trans>Your content filters hide them. <button type="button" onClick={() => go("/settings/")} className="font-medium text-accent-ico">Open Settings</button>, then Moderation, to change that.</Trans></p>
+      : <AdultContentWebNote className="mt-0.5"/>}
+  </div>;
 }
 
 /** The design's label cover: the label, what it means, who applied it, Show post and Why?. */

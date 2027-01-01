@@ -3221,6 +3221,11 @@ msgstr "Les vignettes des fils font défiler les hashtags tendance et les public
 msgid "Feeds"
 msgstr "Fils"
 
+#: src/features/feeds/LiveFeeds.tsx
+#: src/features/search/Results.tsx
+msgid "Feeds for adults are hidden."
+msgstr "Les fils pour adultes sont masqués."
+
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds gather people, publications, podcasts and channels around one subject."
 msgstr "Les fils réunissent des personnes, des publications, des podcasts et des chaînes autour d’un sujet."
@@ -8237,6 +8242,10 @@ msgstr "Kits de démarrage"
 msgid "Starter Packs"
 msgstr "Kits de démarrage"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Starter packs for adults are hidden."
+msgstr "Les kits de démarrage pour adultes sont masqués."
+
 #: src/features/search/LiveExplore.tsx
 msgid "Starter packs."
 msgstr "Kits de démarrage."
@@ -10408,6 +10417,10 @@ msgstr "Vos choix n’ont pas été chargés. Réessayer"
 #: src/features/more/MorePages.tsx
 msgid "your content filters"
 msgstr "vos filtres de contenu"
+
+#: src/components/ContentLabels.tsx
+msgid "Your content filters hide them. <0>Open Settings</0>, then Moderation, to change that."
+msgstr "Vos filtres de contenu les masquent. Pour changer cela, <0>ouvrez les Paramètres</0>, puis Modération."
 
 #: src/features/more/MorePages.tsx
 msgid "your device"

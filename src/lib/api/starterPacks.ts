@@ -118,10 +118,10 @@ export async function fetchPackSuggestions(interests: string[] = []) {
   return Array.isArray(result.packs) ? result.packs : [];
 }
 
-/** Public starter packs, starter kits and collections of every network that have all these words, best first. */
-export async function searchStarterPacks(words: string) {
-  const result = await apiRequest<{ packs: PackSuggestion[] }>(`starter-packs/search?${new URLSearchParams({ q: words })}`);
-  return Array.isArray(result.packs) ? result.packs : [];
+/** Public starter packs, starter kits and collections of every network that have all these words, best first; adultLeftOut: packs for adults matched too and are hidden from this account. */
+export async function searchStarterPacks(words: string): Promise<{ packs: PackSuggestion[]; adultLeftOut: boolean }> {
+  const result = await apiRequest<{ packs: PackSuggestion[]; adultLeftOut?: boolean }>(`starter-packs/search?${new URLSearchParams({ q: words })}`);
+  return { packs: Array.isArray(result.packs) ? result.packs : [], adultLeftOut: result.adultLeftOut === true };
 }
 
 export async function fetchOwnStarterPacks() {

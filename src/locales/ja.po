@@ -3221,6 +3221,11 @@ msgstr "フィードのタイルに、トレンドのタグと最近の投稿が
 msgid "Feeds"
 msgstr "フィード"
 
+#: src/features/feeds/LiveFeeds.tsx
+#: src/features/search/Results.tsx
+msgid "Feeds for adults are hidden."
+msgstr "成人向けのフィードは表示されていません。"
+
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds gather people, publications, podcasts and channels around one subject."
 msgstr "フィードは、ひとつのテーマについて人、発行元、ポッドキャスト、チャンネルをまとめたものです。"
@@ -8237,6 +8242,10 @@ msgstr "スターターパック"
 msgid "Starter Packs"
 msgstr "スターターパック"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Starter packs for adults are hidden."
+msgstr "成人向けのスターターパックは表示されていません。"
+
 #: src/features/search/LiveExplore.tsx
 msgid "Starter packs."
 msgstr "スターターパック"
@@ -10408,6 +10417,10 @@ msgstr "設定を読み込めませんでした。もう一度お試しくださ
 #: src/features/more/MorePages.tsx
 msgid "your content filters"
 msgstr "コンテンツフィルター"
+
+#: src/components/ContentLabels.tsx
+msgid "Your content filters hide them. <0>Open Settings</0>, then Moderation, to change that."
+msgstr "コンテンツフィルターで非表示になっています。変更するには、<0>「設定」を開き</0>、「モデレーション」に進んでください。"
 
 #: src/features/more/MorePages.tsx
 msgid "your device"

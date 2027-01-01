@@ -10,6 +10,7 @@ import { entityLoads, shownNews } from "../../lib/api/entities";
 import type { ExplorePerson } from "../../lib/api/explore";
 import { exploreLoads } from "../../lib/api/exploreLoads";
 import type { PostScope } from "../../lib/api/feed";
+import { AdultLeftOut } from "../../components/ContentLabels";
 import { searchFeeds } from "../../lib/api/feeds";
 import { loadKept } from "../../lib/api/kept";
 import { asTag } from "../../lib/hashtags";
@@ -132,7 +133,8 @@ function Feeds({ query }: { query: string }) {
     <div className="px-4">{error && <p role="alert" className="mb-4 text-[13px] text-danger">{error}</p>}<div className={LIST}>
       {found.error ? <Note onRetry={found.retry}>{found.error}</Note>
         : feeds.length ? feeds.map((feed) => <FeedRow key={feed.uri} feed={feed} following={{ uris: followed, pending, toggle: (uri, on) => void follow(uri, on) }}/>)
-        : <Note>{found.value ? t`No feeds found.` : t`Searching feeds…`}</Note>}
+        : !found.value?.adultLeftOut && <Note>{found.value ? t`No feeds found.` : t`Searching feeds…`}</Note>}
+      {found.value?.adultLeftOut && <AdultLeftOut className="px-4 py-4"><Trans>Feeds for adults are hidden.</Trans></AdultLeftOut>}
     </div></div>
   );
 }

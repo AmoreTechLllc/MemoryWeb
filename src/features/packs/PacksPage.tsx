@@ -34,6 +34,7 @@ import {
 import { accountCount, feedCount } from "../../lib/i18n/counts";
 import { named } from "../../lib/i18n/named";
 import { toast } from "../../lib/toast";
+import { AdultLeftOut } from "../../components/ContentLabels";
 import PackEditor from "./PackEditor";
 import PackPosts from "./PackPosts";
 import { packPostsKey } from "../../lib/api/feed";
@@ -364,7 +365,7 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
   const [openUri, setOpenUri] = useState<string | null>(linked);
   const [suggested, setSuggested] = useState<PackSuggestion[] | null>(null);
   /** What the last search of every network found, and for which words. */
-  const [found, setFound] = useState<{ words: string; packs: PackSuggestion[]; problem?: string } | null>(null);
+  const [found, setFound] = useState<{ words: string; packs: PackSuggestion[]; adultLeftOut?: boolean; problem?: string } | null>(null);
   const [own, setOwn] = useState<OwnStarterPack[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -387,7 +388,7 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
     let live = true;
     const timer = setTimeout(() => {
       searchStarterPacks(words)
-        .then((packs) => { if (live) setFound({ words, packs }); })
+        .then((answer) => { if (live) setFound({ words, ...answer }); })
         .catch((error) => { if (live) setFound({ words, packs: [], problem: errorText(error) }); });
     }, SEARCH_AFTER_MS);
     return () => { live = false; clearTimeout(timer); };
@@ -445,6 +446,7 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
   if (openUri) return <PackDetail key={`${openUri}|${saves}`} uri={openUri} onEdit={mine?.id ? () => void edit(mine) : undefined} onBack={() => (linked && openUri === linked ? goBack("/starter-packs/") : setOpenUri(null))} />;
 
   const loading = suggested === null || own === null;
+  const adultLeftOut = words.length >= 2 && found?.words === words && found.adultLeftOut === true;
   const pasted = linkedPack(query);
   return (
     <Screen ownHeader>
@@ -465,7 +467,8 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
         <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2">{query ? t`Results` : t`For your interests`}</h2>
         {lists.others.length
           ? <div>{lists.others.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
-          : <p className="px-5 py-6 text-center text-sm text-ink2">{searching ? t`Searching…` : (query ? found?.words === words && found.problem : problem) || (query ? t`No starter packs match that search.` : t`No packs match your interests yet. Packs show up here as people publish them.`)}</p>}
+          : !adultLeftOut && <p className="px-5 py-6 text-center text-sm text-ink2">{searching ? t`Searching…` : (query ? found?.words === words && found.problem : problem) || (query ? t`No starter packs match that search.` : t`No packs match your interests yet. Packs show up here as people publish them.`)}</p>}
+        {adultLeftOut && <AdultLeftOut className="px-5 py-5"><Trans>Starter packs for adults are hidden.</Trans></AdultLeftOut>}
       </>}
     </Screen>
   );

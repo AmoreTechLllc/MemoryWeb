@@ -4,7 +4,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import Icon from "../../components/ui/Icon";
 import Screen from "../../components/Screen";
 import { EXPLORE_CATEGORIES, type ExploreCategory } from "../../lib/api/explore";
-import { feedLoads, isFeedUri, searchFeeds, type CustomFeed } from "../../lib/api/feeds";
+import { AdultLeftOut } from "../../components/ContentLabels";
+import { feedLoads, isFeedUri, searchFeeds, type CustomFeed, type FoundFeeds } from "../../lib/api/feeds";
 import { prefetchKept } from "../../lib/api/kept";
 import { featuredFeeds, feedRise } from "../../lib/feedText";
 import { useKept, useLoaded } from "../../lib/useKept";
@@ -137,7 +138,7 @@ function Browse({ following, loaded, onReload }: { following: Following; loaded:
 
 function Results({ query, following }: { query: string; following: Following }) {
   const first = useLoaded(query, (signal) => searchFeeds(query, null, signal));
-  const [grown, setGrown] = useState<{ feeds: CustomFeed[]; nextCursor: string | null } | null>(null);
+  const [grown, setGrown] = useState<FoundFeeds | null>(null);
   const [more, setMore] = useState<"idle" | "busy" | "failed">("idle");
   const found = grown ?? first.value;
   const loadMore = async () => {
@@ -146,7 +147,7 @@ function Results({ query, following }: { query: string; following: Following }) 
     try {
       const next = await searchFeeds(query, found.nextCursor);
       const known = new Set(found.feeds.map((feed) => feed.uri));
-      setGrown({ feeds: [...found.feeds, ...next.feeds.filter((feed) => !known.has(feed.uri))], nextCursor: next.nextCursor });
+      setGrown({ feeds: [...found.feeds, ...next.feeds.filter((feed) => !known.has(feed.uri))], nextCursor: next.nextCursor, adultLeftOut: found.adultLeftOut || next.adultLeftOut });
       setMore("idle");
     } catch {
       setMore("failed");
@@ -155,7 +156,8 @@ function Results({ query, following }: { query: string; following: Following }) 
   if (!found) return <Note onRetry={first.error ? first.retry : undefined}>{first.error ?? t`Searching feeds…`}</Note>;
   return (
     <>
-      {found.feeds.length ? <Rows feeds={found.feeds} following={following}/> : !found.nextCursor && <Note><Trans>No feeds match that. Try a topic, such as gardening, or the name of a feed.</Trans></Note>}
+      {found.feeds.length ? <Rows feeds={found.feeds} following={following}/> : !found.nextCursor && !found.adultLeftOut && <Note><Trans>No feeds match that. Try a topic, such as gardening, or the name of a feed.</Trans></Note>}
+      {found.adultLeftOut && <AdultLeftOut className="px-4 py-5"><Trans>Feeds for adults are hidden.</Trans></AdultLeftOut>}
       {found.nextCursor && <div className="py-4 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : more === "failed" ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </>
   );
