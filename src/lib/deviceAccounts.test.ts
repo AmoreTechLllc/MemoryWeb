@@ -62,6 +62,20 @@ describe("several accounts on one device", () => {
     expect(Object.fromEntries(store)).toEqual(Object.fromEntries(before));
   });
 
+  it("saves a draft for the account that wrote it, though another one is shown by then", async () => {
+    const { changeEntry, savingFor, showAccount, waitingSession } = await import("./deviceAccounts");
+    showAccount(session(1));
+    const writer = savingFor();
+    const add = (before: string | null) => JSON.stringify(["new", ...JSON.parse(before ?? "[]")]);
+    changeEntry(writer, DRAFTS, add);
+    expect(store.get(DRAFTS)).toBe('["new"]');
+    showAccount(session(2));
+    changeEntry(writer, DRAFTS, add);
+    expect(store.has(DRAFTS)).toBe(false);
+    showAccount(waitingSession(1)!);
+    expect(store.get(DRAFTS)).toBe('["new","new"]');
+  });
+
   it("gives a device's drafts to nobody else after a sign-out", async () => {
     const { showAccount } = await import("./deviceAccounts");
     const { clearApiSession } = await import("./api/session");

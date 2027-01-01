@@ -1,4 +1,4 @@
-import { readApiSession, saveApiSession, subscribeToSession } from "./api/session";
+import { accountShownHere, readApiSession, saveApiSession, subscribeToSession } from "./api/session";
 import type { MemoryApiSession } from "./api/types";
 
 /**
@@ -148,6 +148,23 @@ function handOver(to: number) {
     if (typeof value === "string") localStorage.setItem(key, value);
   }
   localStorage.setItem(OWNER_KEY, String(to));
+}
+
+/** Whose entries this tab works with, to say later for whom something was being saved. */
+export const savingFor = () => accountShownHere() ?? ownerNow();
+
+/**
+ * Changes one of ACCOUNT_KEYS for the account that asked for it, also when another tab has put that account's away by
+ * the time there is something to save.
+ */
+export function changeEntry(account: number | null, key: (typeof ACCOUNT_KEYS)[number], change: (before: string | null) => string) {
+  const owner = ownerNow();
+  if (account === null || owner === null || owner === account) {
+    localStorage.setItem(key, change(localStorage.getItem(key)));
+    return;
+  }
+  const away = readJson<Record<string, string>>(putAwayKey(account)) ?? {};
+  localStorage.setItem(putAwayKey(account), JSON.stringify({ ...away, [key]: change(away[key] ?? null) }));
 }
 
 /** Once at start: what is on the device belongs to the account that is signed in. */
