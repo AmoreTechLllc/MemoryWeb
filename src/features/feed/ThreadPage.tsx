@@ -8,6 +8,7 @@ import Icon from "../../components/ui/Icon";
 import PostAbove from "../../components/PostAbove";
 import { useAnswered } from "../../lib/useAnswered";
 import RepostButton from "../../components/ui/RepostButton";
+import Leaving from "../../components/Leaving";
 import PostMenu from "../../components/PostMenu";
 import ReplyElsewhere from "../../components/ReplyElsewhere";
 import { useEngagement } from "../../lib/engagement";
@@ -28,6 +29,7 @@ import { keepPlace, useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedErrorText } from "./useLiveFeed";
 import { commentCount, replyCount } from "../../lib/i18n/counts";
 import { go, goBack, goBackToOpener, postPage } from "../../lib/nav";
+import { useProfileAhead } from "../../lib/profileAhead";
 import { lookData } from "../../lib/quickLook";
 import { actorImageUrl, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useSavedPost } from "../../lib/savedPosts";
@@ -53,6 +55,7 @@ import Picture from "../../components/Picture";
 import { useLinkPreview } from "../../lib/api/linkPreview";
 import { blursAuthor } from "../../lib/moderationView";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { hasLeft, leaves, useLeavingVersion } from "../../lib/leaving";
 import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
 import { coversPost, useKeywordFilter } from "../../lib/useKeywordFilter";
 import { KeywordFilterCover, KeywordFilterTag } from "../../components/KeywordFilterCover";
@@ -115,6 +118,15 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
   const shown = short.filter((branch) => !(branch in opened));
   if (shown.length) setOpened({ ...opened, ...Object.fromEntries(shown.map((branch) => [branch, true])) });
   const someFolded = folds.some((branch) => !opened[branch]);
+  // Blocked or muted from here: the page closes, as it does once the post is deleted.
+  useLeavingVersion();
+  const authorLeft = hasLeft(post.author.id);
+  const [openedLeft] = useState(authorLeft);
+  const closes = useRef(onDeleted);
+  useEffect(() => { closes.current = onDeleted; });
+  useEffect(() => {
+    if (authorLeft && !openedLeft && !article.current?.closest(".page-previous")) closes.current();
+  }, [authorLeft, openedLeft]);
   const [newSince] = useState(() => Date.now() - NEW_MS);
   const me = readApiSession()?.user;
   const isNew = ({ post: reply }: Reply) => Boolean(reply?.live) && reply!.author.id !== me?.webId && reply!.author.id !== me?.atprotoDid && (Date.parse(reply!.live!.createdAt ?? "") || 0) > newSince;
@@ -130,6 +142,8 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
 
   const totalReactions = likes + (mine ? 1 : 0);
   const person = post.author.id;
+  // The author is who a reader most often opens from here.
+  useProfileAhead(post.live && onPage ? person : null);
   const openPerson = () => { if (person) go(personPath(person)); };
   const look = person && lookData({ kind: "person", id: person });
 
@@ -371,7 +385,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
               if (r.id) return (
                 // A folded reply keeps its place, which is how the page knows where new ones go.
                 <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row>
-                  {!item.folded && <LiveReply reply={r} row={row} wrote={wrotePage(post, r.post?.author.id)} fresh={isNew(r)} byPoster={Boolean(post.author.id) && r.post?.author.id === post.author.id} part={item.part ? { part: item.part, of: parts } : undefined} />}
+                  {!item.folded && <Leaving left={r.post ? leaves(r.post, "list") : false}><LiveReply reply={r} row={row} wrote={wrotePage(post, r.post?.author.id)} fresh={isNew(r)} byPoster={Boolean(post.author.id) && r.post?.author.id === post.author.id} part={item.part ? { part: item.part, of: parts } : undefined} /></Leaving>}
                 </div>
               );
               return (

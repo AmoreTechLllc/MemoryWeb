@@ -18,8 +18,13 @@ function measure(list: HTMLElement, scroller: HTMLElement): (OnScreen & { rows: 
   if (!view.height || !list.isConnected) return null;
   const rows = [...list.querySelectorAll<HTMLElement>("[data-post-row]")];
   if (!rows.length) return null;
-  const inView = rows.map((row) => row.getBoundingClientRect()).map(({ top, bottom }) => bottom > view.top && top < view.bottom);
-  const box = { top: rows[0]!.getBoundingClientRect().top, bottom: rows.at(-1)!.getBoundingClientRect().bottom };
+  const boxes = rows.map((row) => row.getBoundingClientRect());
+  const inView = boxes.map(({ top, bottom }) => bottom > view.top && top < view.bottom);
+  // A post that left keeps its row, which isn't laid out. A folded reply's is, without a height.
+  const sized = boxes.filter(({ width }) => width > 0);
+  // All of them left: there is nothing to hold in place, so what is new can go anywhere.
+  if (!sized.length) return { rows, first: rows.length, last: -1, startInView: false, endInView: false };
+  const box = { top: sized[0]!.top, bottom: sized.at(-1)!.bottom };
   const below = box.top >= view.bottom;
   const first = inView.indexOf(true);
   const last = inView.lastIndexOf(true);
@@ -117,7 +122,11 @@ function useQuietInsert<T extends Row>(list: RefObject<HTMLDivElement | null>, r
     scroller.addEventListener("scroll", whenStill, { passive: true });
     for (const type of ["touchstart", "touchend", "touchcancel"] as const) scroller.addEventListener(type, onTouch, { passive: true });
     whenStill();
+    // A post that leaves makes room without a scroll, and a list all gone can't be scrolled.
+    const sized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(whenStill);
+    if (list.current) sized?.observe(list.current);
     return () => {
+      sized?.disconnect();
       window.clearTimeout(timer);
       scroller.style.setProperty("overflow-anchor", browserAnchor);
       scroller.removeEventListener("scroll", whenStill);

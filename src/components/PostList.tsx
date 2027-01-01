@@ -13,7 +13,7 @@ export default function PostList({ children, flat = false }: PostListProps) {
   const style = flat ? "flat" : chosen;
   return (
     <PostListStyle.Provider value={style}>
-      <div className={style === "cards" ? "flex flex-col gap-3 pb-4 pt-1" : "flex flex-col gap-px border-y border-rule bg-rule"}>
+      <div className={style === "cards" ? "flex flex-col gap-3 pb-4 pt-1 [&>:empty]:hidden" : "flex flex-col gap-px border-y border-rule bg-rule [&>:empty]:hidden"}>
         {children}
       </div>
     </PostListStyle.Provider>

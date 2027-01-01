@@ -9,9 +9,9 @@ import Screen from "../../components/Screen";
 import Avatar from "../../components/ui/Avatar";
 import { personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { feedLoads, fetchFeedPosts, isFeedUri, type FeedPosts, type FeedStatus } from "../../lib/api/feeds";
+import { feedLoads, fetchFeedPosts, isFeedUri, unnamed, type FeedPosts, type FeedStatus } from "../../lib/api/feeds";
 import { buildOnPath, ownFeedPath, publishedFeed, useOwnFeeds } from "../../lib/api/ownFeeds";
-import { loadKept } from "../../lib/api/kept";
+import { loadKept, peekKept } from "../../lib/api/kept";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
@@ -24,6 +24,7 @@ import { useKnownToFeeds } from "../../lib/knownToFeeds";
 import { takeOver } from "../../lib/quietInsert";
 import { FILTERED_AS } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
+import { useProfileAhead } from "../../lib/profileAhead";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { FeedPicture, Note } from "./FeedParts";
@@ -45,12 +46,17 @@ export type FeedPostsHandle = { loadMore: () => void; refresh: (done?: () => voi
 
 /** A followed feed's posts in its own order, on its page and on Home. */
 export function Posts({ uri, personal, timely, ref }: { uri: string; personal: boolean; timely?: boolean; ref?: Ref<FeedPostsHandle> }) {
-  return <SourcePosts loads={feedLoads.posts(uri, personal)} next={(cursor) => fetchFeedPosts(uri, personal, cursor)} timely={timely} empty={(status, onRetry) => <StatusNote status={status} personal={personal} onRetry={onRetry}/>} ref={ref}/>;
+  // A preview read the feed without naming anyone: that shows at once, until the feed has answered who opened it.
+  const standIn = () => {
+    const read = personal ? peekKept<FeedPosts>(feedLoads.posts(uri, false).key)?.value : null;
+    return read?.status === "ok" && read.posts.length ? unnamed(read) : null;
+  };
+  return <SourcePosts loads={{ ...feedLoads.posts(uri, personal), standIn }} next={(cursor) => fetchFeedPosts(uri, personal, cursor)} timely={timely} empty={(status, onRetry) => <StatusNote status={status} personal={personal} onRetry={onRetry}/>} ref={ref}/>;
 }
 
 type SourceProps = {
   /** The first page, as it is kept. Another key is another feed: give the component that key too. */
-  loads: { key: string; load: () => Promise<FeedPosts> };
+  loads: { key: string; load: () => Promise<FeedPosts>; standIn?: () => FeedPosts | null };
   /** The page that follows. */
   next: (cursor: string) => Promise<FeedPosts>;
   /** What stands in the place of a feed without posts. */
@@ -76,7 +82,8 @@ export function SourcePosts({ loads, next: nextPage, empty, timely = true, ref }
     window.addEventListener(KEYWORD_FILTERS_CHANGE, refresh);
     return () => window.removeEventListener(KEYWORD_FILTERS_CHANGE, refresh);
   }, []);
-  const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.value.nextCursor });
+  // Once the feed has answered the reader, what follows a stand-in is what follows that answer.
+  const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.stoodIn && first.newer?.status === "ok" ? first.newer.nextCursor : first.value.nextCursor });
 
   const loading = useRef(false);
   const loadMore = async () => {
@@ -234,6 +241,7 @@ function OpenFeed({ uri }: { uri: string }) {
   const { rules, people, bannerUrl } = useKept(publishedFeed(uri)).value ?? NOT_OURS;
   const [tab, setTab] = useState<"posts" | "rules">("posts");
   const own = useOwnFeeds().feeds?.find(({ publishedAs }) => publishedAs === uri);
+  useProfileAhead(feed?.creator.did);
   return (
     <>
       <Header title={feed?.name ?? t`Feed`}/>

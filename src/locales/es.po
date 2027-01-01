@@ -88,6 +88,11 @@ msgstr "{0, plural, one {{1}, {2} y # persona más que sigues compartieron esto}
 msgid "{0, plural, one {# person couldn't be loaded.} other {# people couldn't be loaded.}}"
 msgstr "{0, plural, one {No se pudo cargar a # persona.} other {No se pudo cargar a # personas.}}"
 
+#. placeholder {0}: page.days
+#: src/features/more/TasteChoices.tsx
+msgid "{0, plural, one {Each goes away after # day.} other {Each goes away after # days.}}"
+msgstr "{0, plural, one {Cada una desaparece después de # día.} other {Cada una desaparece después de # días.}}"
+
 #. placeholder {0}: person.followedByCount
 #. placeholder {1}: compact.format(person.followedByCount)
 #. placeholder {2}: compact.format(person.followedByCount)
@@ -125,6 +130,11 @@ msgstr "{0, plural, one {Lo compartió {1} persona hoy} other {Lo compartieron {
 #: src/components/Entities.tsx
 msgid "{0, plural, one {Shared by {1} person} other {Shared by {2} people}}"
 msgstr "{0, plural, one {Compartido por {1} persona} other {Compartido por {2} personas}}"
+
+#. placeholder {0}: page.total
+#: src/features/more/TasteChoices.tsx
+msgid "{0, plural, one {Take back your # choice? This can’t be undone.} other {Take back all # choices? This can’t be undone.}}"
+msgstr "{0, plural, one {¿Retirar tu # elección? No se puede deshacer.} other {¿Retirar tus # elecciones? No se puede deshacer.}}"
 
 #. placeholder {0}: feed.by
 #. placeholder {1}: feed.likes
@@ -2948,7 +2958,6 @@ msgstr "¿Eliminar esta publicación en todas partes? No se puede deshacer."
 msgid "Delete this story?"
 msgstr "¿Eliminar esta historia?"
 
-#: src/components/PostMenu.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/lists/ListPage.tsx
 #: src/features/packs/PackEditor.tsx
@@ -3495,6 +3504,10 @@ msgstr "Feeds."
 msgid "Fewer controls"
 msgstr "Menos controles"
 
+#: src/components/TasteNotice.tsx
+msgid "Fewer posts on this topic"
+msgstr "Menos publicaciones sobre este tema"
+
 #: src/features/more/MorePages.tsx
 msgid "Files"
 msgstr "Archivos"
@@ -3778,6 +3791,10 @@ msgstr "Para ver en diferido. Cubre los anuncios, las publicaciones con resultad
 #: src/lib/i18n/named.ts
 msgid "For You"
 msgstr "Para ti"
+
+#: src/features/more/TasteChoices.tsx
+msgid "For You isn’t ordered by them yet."
+msgstr "Para ti todavía no se ordena según ellas."
 
 #: src/features/packs/PacksPage.tsx
 msgid "For your interests"
@@ -4335,6 +4352,10 @@ msgstr "Guarda tu cuenta y pone las normas. Puedes seguir a cualquiera en cualqu
 msgid "It may have been deleted, or it's hidden by your filters."
 msgstr "Puede que se haya eliminado o que tus filtros la oculten."
 
+#: src/components/TasteNotice.tsx
+msgid "It says nothing about other posts"
+msgstr "No dice nada de otras publicaciones"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "It starts with only people you follow, and you approve each one. You can change both after."
 msgstr "Al principio solo admite a personas que sigues, y tú apruebas a cada una. Después puedes cambiar ambas cosas."
@@ -4387,6 +4408,11 @@ msgstr "Te uniste"
 msgid "Joined {0}"
 msgstr "Se unió en {0}"
 
+#: src/components/TasteNotice.tsx
+#: src/features/more/TasteChoices.tsx
+msgid "Just this post"
+msgstr "Solo esta publicación"
+
 #: src/features/more/MorePages.tsx
 msgid "Keep an Activity tab"
 msgstr "Conservar una pestaña Actividad"
@@ -4418,6 +4444,10 @@ msgstr "Dejar fuera"
 #: src/features/more/MorePages.tsx
 msgid "Keep read posts in a feed"
 msgstr "Conservar en el feed lo ya leído"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Keep them"
+msgstr "Conservarlas"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Keep unsent posts"
@@ -4632,7 +4662,13 @@ msgstr "dejó este pack o dijo que no"
 msgid "Leisure & Travel"
 msgstr "Ocio y viajes"
 
+#: src/components/TasteNotice.tsx
+msgid "Less from this person. You still see them where you follow them."
+msgstr "Menos de esta persona. La seguirás viendo donde la sigues."
+
 #: src/components/PostMenu.tsx
+#: src/components/TasteNotice.tsx
+#: src/features/more/TasteChoices.tsx
 msgid "Less like this"
 msgstr "Menos como esto"
 
@@ -4954,6 +4990,7 @@ msgstr "Cargando tus packs…"
 #: src/features/lists/ListsPage.tsx
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/SentReports.tsx
+#: src/features/more/TasteChoices.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
@@ -5340,18 +5377,36 @@ msgstr "Más"
 msgid "MORE"
 msgstr "MÁS"
 
+#: src/features/more/MorePages.tsx
+msgid "More and less like this"
+msgstr "Más y menos como esto"
+
+#: src/features/more/MorePages.tsx
+msgid "More and less like this."
+msgstr "Más y menos como esto."
+
 #. placeholder {0}: author.name
 #: src/features/link/LinkPage.tsx
 msgid "More from {0}"
 msgstr "Más de {0}"
 
+#: src/components/TasteNotice.tsx
+msgid "More from this person"
+msgstr "Más de esta persona"
+
 #: src/components/PostMenu.tsx
+#: src/components/TasteNotice.tsx
+#: src/features/more/TasteChoices.tsx
 msgid "More like this"
 msgstr "Más como esto"
 
 #: src/components/Entities.tsx
 msgid "More on Wikipedia"
 msgstr "Más en Wikipedia"
+
+#: src/components/TasteNotice.tsx
+msgid "More posts on this topic"
+msgstr "Más publicaciones sobre este tema"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Most liked"
@@ -6024,6 +6079,18 @@ msgstr "No enviada: tu cuenta tendría que estar también en Bluesky."
 msgid "Not set"
 msgstr "Sin indicar"
 
+#: src/lib/taste.ts
+msgid "Noted"
+msgstr "Anotado"
+
+#: src/components/TasteNotice.tsx
+msgid "Noted: less like this"
+msgstr "Anotado: menos como esto"
+
+#: src/components/TasteNotice.tsx
+msgid "Noted: more like this"
+msgstr "Anotado: más como esto"
+
 #: src/features/more/MorePages.tsx
 msgid "Nothing connected"
 msgstr "Nada conectado"
@@ -6092,6 +6159,10 @@ msgstr "Nada conocido se llama así, así que entran todas las publicaciones con
 #: src/features/activity/ActivityPage.tsx
 msgid "Nothing yet"
 msgstr "Nada por ahora"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Nothing yet. Choose “More like this” or “Less like this” in the ⋯ menu of a post."
+msgstr "Todavía nada. Elige “Más como esto” o “Menos como esto” en el menú ⋯ de una publicación."
 
 #: src/features/more/TranslationSettings.tsx
 msgid "Nothing you read leaves it. Each language downloads once."
@@ -6321,6 +6392,10 @@ msgstr "Solo tú puedes ver las publicaciones que guardas."
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Only you can see these. Deleting one deletes it for good."
 msgstr "Solo tú puedes verlas. Si eliminas una, se elimina para siempre."
+
+#: src/features/more/TasteChoices.tsx
+msgid "Only you can see these. They are kept in your Pod, and nobody is told that you asked for less of their posts. The custom feed you were in is told, if it takes that."
+msgstr "Solo tú puedes ver esto. Se guarda en tu Pod, y no se avisa a nadie de que pediste menos publicaciones suyas. Se avisa al feed personalizado en el que estabas, si lo admite."
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you can see this note."
@@ -7586,7 +7661,7 @@ msgstr "Quitar avatar"
 #: src/features/feeds/FeedPictures.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Remove banner"
-msgstr "Quitar la portada"
+msgstr "Quitar banner"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Remove from saved"
@@ -8288,6 +8363,10 @@ msgstr "Mostrar más"
 msgid "Show notes on profiles"
 msgstr "Mostrar notas en los perfiles"
 
+#: src/features/more/TasteChoices.tsx
+msgid "Show older choices"
+msgstr "Mostrar elecciones anteriores"
+
 #: src/features/more/SentReports.tsx
 msgid "Show older reports"
 msgstr "Mostrar denuncias anteriores"
@@ -8877,6 +8956,23 @@ msgstr "Hashtags que sigues"
 msgid "Take {0} off the list"
 msgstr "Quitar a {0} de la lista"
 
+#: src/features/more/TasteChoices.tsx
+msgid "Take all back"
+msgstr "Retirar todas"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Take back"
+msgstr "Retirar"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Take back: {name}"
+msgstr "Retirar: {name}"
+
+#. placeholder {0}: post.author.name
+#: src/features/more/TasteChoices.tsx
+msgid "Take back: {name}, {0}"
+msgstr "Retirar: {name}, {0}"
+
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "Tap right to read the posts"
 msgstr "Toca a la derecha para leer las publicaciones"
@@ -8989,6 +9085,18 @@ msgstr "No se pudo quitar de tus feeds. Inténtalo de nuevo en un momento."
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be saved. Try again in a moment."
 msgstr "No se pudo guardar. Inténtalo de nuevo en un momento."
+
+#: src/lib/taste.ts
+msgid "That couldn’t be saved. Try again."
+msgstr "No se pudo guardar. Inténtalo de nuevo."
+
+#: src/lib/taste.ts
+msgid "That couldn’t be undone. Try again in Settings, under Feeds."
+msgstr "No se pudo deshacer. Inténtalo de nuevo en Ajustes, en Feeds."
+
+#: src/features/more/TasteChoices.tsx
+msgid "That couldn’t be undone. Try again."
+msgstr "No se pudo deshacer. Inténtalo de nuevo."
 
 #: src/components/LinkAuthors.tsx
 msgid "That didn't go through. Try again."
@@ -9137,25 +9245,9 @@ msgstr "El crédito de esta clave se ha agotado."
 msgid "The credit of your translation key is used up."
 msgstr "El crédito de tu clave de traducción se ha agotado."
 
-#: src/components/PostMenu.tsx
-msgid "The feed could not be told. Try again."
-msgstr "No se pudo avisar al feed. Inténtalo de nuevo."
-
-#: src/components/PostMenu.tsx
-msgid "The feed didn’t answer. Try again."
-msgstr "El feed no respondió. Inténtalo de nuevo."
-
 #: src/components/SharedFeed.tsx
 msgid "The feed didn’t load."
 msgstr "El feed no se cargó."
-
-#: src/components/PostMenu.tsx
-msgid "The feed knows you want less like this"
-msgstr "El feed sabe que quieres menos como esto"
-
-#: src/components/PostMenu.tsx
-msgid "The feed knows you want more like this"
-msgstr "El feed sabe que quieres más como esto"
 
 #: src/features/feeds/FeedSources.tsx
 msgid "The feed takes in everyone in it, and keeps up when people join or leave."
@@ -9288,6 +9380,10 @@ msgstr "El pack está guardado, pero no se pudo añadir o quitar a todas las per
 msgid "The people in it often post things some don’t want to see."
 msgstr "Quienes están en él suelen publicar cosas que algunas personas no quieren ver."
 
+#: src/features/more/TasteChoices.tsx
+msgid "The person"
+msgstr "La persona"
+
 #: src/components/PostMenu.tsx
 msgid "The pin couldn’t be changed. Try again."
 msgstr "No se pudo cambiar la publicación fijada. Inténtalo de nuevo."
@@ -9340,6 +9436,10 @@ msgstr "La publicación a la que responde está oculta por tu filtro de palabras
 #: src/components/PostAbove.tsx
 msgid "The post this answers isn’t available"
 msgstr "La publicación a la que responde no está disponible"
+
+#: src/features/more/MorePages.tsx
+msgid "The posts you asked for more or less like, and taking that back"
+msgstr "Las publicaciones de las que pediste más o menos, y cómo retirarlo"
 
 #: src/components/QuotedPost.tsx
 msgid "The quoted post isn’t available"
@@ -9603,10 +9703,6 @@ msgstr "Este feed no se puede fijar."
 msgid "This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up."
 msgstr "Este feed no reconoció tu cuenta. Necesita que la parte de Bluesky de tu cuenta esté configurada."
 
-#: src/components/PostMenu.tsx
-msgid "This feed doesn’t take feedback from your account"
-msgstr "Este feed no acepta opiniones de tu cuenta"
-
 #: src/features/feeds/FeedSources.tsx
 msgid "This feed is full. Take something out to add more."
 msgstr "Este feed está lleno. Quita algo para añadir más."
@@ -9744,6 +9840,10 @@ msgstr "Esta foto puede mostrar"
 #: src/components/Picture.tsx
 msgid "This picture couldn’t be loaded"
 msgstr "No se pudo cargar esta imagen"
+
+#: src/features/more/TasteChoices.tsx
+msgid "This post can’t be shown any more."
+msgstr "Esta publicación ya no se puede mostrar."
 
 #: src/components/PostCard.tsx
 msgid "This post couldn’t be shown."
@@ -10010,6 +10110,7 @@ msgstr "Verificador de confianza"
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/more/SentReports.tsx
+#: src/features/more/TasteChoices.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Try again"
@@ -10103,6 +10204,7 @@ msgstr "Desbloquear lista"
 msgid "Unblocked {first}"
 msgstr "Has desbloqueado a {first}"
 
+#: src/components/TasteNotice.tsx
 #: src/features/activity/RequestsPage.tsx
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/LeftOut.tsx
@@ -10467,6 +10569,10 @@ msgstr "¿Qué te interesa?"
 msgid "What comes of it is in Settings, under Moderation, Your reports."
 msgstr "Verás el resultado en Ajustes, en Moderación, Tus denuncias."
 
+#: src/components/TasteNotice.tsx
+msgid "What do you like about it?"
+msgstr "¿Qué te gusta de ella?"
+
 #: src/features/composer/ComposePage.tsx
 msgid "What does this spoil?"
 msgstr "¿De qué es el spoiler?"
@@ -10479,6 +10585,10 @@ msgstr "¿Qué no encaja?"
 msgid "What happens to a match?"
 msgstr "¿Qué pasa si hay coincidencia?"
 
+#: src/components/TasteNotice.tsx
+msgid "What is it about this post?"
+msgstr "¿Qué pasa con esta publicación?"
+
 #: src/components/ReportSheet.tsx
 msgid "What is wrong?"
 msgstr "¿Qué ocurre?"
@@ -10487,7 +10597,9 @@ msgstr "¿Qué ocurre?"
 msgid "What it shows, for people who can’t see it"
 msgstr "Lo que muestra, para quienes no pueden verlo"
 
+#: src/components/TasteNotice.tsx
 #: src/features/feeds/FeedStart.tsx
+#: src/features/more/TasteChoices.tsx
 msgid "What it’s about"
 msgstr "De qué trata"
 
@@ -10667,6 +10779,7 @@ msgstr "Por qué está etiquetada esta publicación"
 
 #: src/components/ContentLabels.tsx
 #: src/components/MediaCover.tsx
+#: src/components/TasteNotice.tsx
 msgid "Why?"
 msgstr "¿Por qué?"
 
@@ -11012,6 +11125,10 @@ msgstr "tu etiquetador integrado"
 #: src/features/more/NotificationSettings.tsx
 msgid "Your choice didn’t save. Try again in a moment."
 msgstr "No se guardó tu elección. Inténtalo de nuevo en un momento."
+
+#: src/features/more/TasteChoices.tsx
+msgid "Your choices couldn’t be loaded."
+msgstr "No se pudieron cargar tus elecciones."
 
 #: src/features/more/NotificationSettings.tsx
 msgid "Your choices didn’t load. Try again"
