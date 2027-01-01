@@ -110,3 +110,10 @@ export async function writeFilterRecord(record: FilterRecord): Promise<void> {
 export async function deleteFilterRecord(actor: string): Promise<void> {
   await run("readwrite", s => s.delete(actor), FILTERS_STORE);
 }
+
+/** Whose pushes this device gets, kept beside the filters for the service worker. */
+export const PUSH_ACTOR = "push-account";
+
+export async function writePushActor(webId: string | null): Promise<void> {
+  await run("readwrite", s => (webId ? s.put({ actor: PUSH_ACTOR, webId }) : s.delete(PUSH_ACTOR)) as IDBRequest, FILTERS_STORE);
+}

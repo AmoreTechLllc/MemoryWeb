@@ -452,6 +452,10 @@ msgstr "{0}h"
 msgid "{0}m"
 msgstr "{0}min"
 
+#: src/components/Drawer.tsx
+msgid "{accountName}, {accountHandle}. Change account"
+msgstr "{accountName}, {accountHandle}. Trocar de conta"
+
 #: src/components/Picture.tsx
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt} (não foi possível carregar esta imagem)"
@@ -1021,6 +1025,7 @@ msgstr "Rótulo da conta"
 msgid "Account: {handle}"
 msgstr "Conta: {handle}"
 
+#: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
 msgid "Accounts"
 msgstr "Contas"
@@ -1108,10 +1113,6 @@ msgstr "Adicionar uma hashtag"
 msgid "Add a header"
 msgstr "Adicionar uma capa"
 
-#: src/features/more/ContentLabelSettings.tsx
-msgid "Add a labeler"
-msgstr "Adicionar um rotulador"
-
 #: src/features/more/TranslationSettings.tsx
 msgid "Add a language"
 msgstr "Adicionar um idioma"
@@ -1157,6 +1158,10 @@ msgstr "Adicionar texto alternativo a {name}"
 msgid "Add an address to each link, or remove it."
 msgstr "Adicione um endereço a cada link ou remova-o."
 
+#: src/components/Drawer.tsx
+msgid "Add another account"
+msgstr "Adicionar outra conta"
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Add another passkey"
 msgstr "Adicionar outra chave de acesso"
@@ -1168,6 +1173,10 @@ msgstr "Adicione primeiro pelo menos um nome ou uma pessoa."
 #: src/components/FriendsSheet.tsx
 msgid "Add below"
 msgstr "Adicione abaixo"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Add by handle"
+msgstr "Adicionar pelo identificador"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Add captions for {name}"
@@ -1459,6 +1468,10 @@ msgstr "Uma organização"
 msgid "And when a follow request you sent is accepted"
 msgstr "E quando um pedido seu para seguir for aceito"
 
+#: src/lib/api/client.ts
+msgid "Another account is open in Paper now. Go back to this one to carry on."
+msgstr "Outra conta está aberta no Paper agora. Volte a esta para continuar."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Another device already turned on encrypted Chat for this account. Unlock this one instead."
 msgstr "Outro dispositivo já ativou o Chat criptografado para esta conta. Desbloqueie este."
@@ -1691,6 +1704,10 @@ msgstr "Voltar"
 #: src/components/MiniPlayer.tsx
 msgid "Back {0} seconds"
 msgstr "Voltar {0} segundos"
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Back to {shownName}"
+msgstr "Voltar para {shownName}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Back to camera"
@@ -2058,6 +2075,7 @@ msgstr "Não foi possível carregar seu feed"
 msgid "Can't open this pack"
 msgstr "Não foi possível abrir este pacote"
 
+#: src/components/Drawer.tsx
 #: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
@@ -2125,6 +2143,14 @@ msgstr "Carros e elétricos"
 #: src/features/search/LiveExplore.tsx
 msgid "Category"
 msgstr "Categoria"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts"
+msgstr "Trocar de conta"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts?"
+msgstr "Trocar de conta?"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Change alerts"
@@ -2501,6 +2527,10 @@ msgstr "Avisos de conteúdo"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue"
 msgstr "Continuar"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Continue as {name}"
+msgstr "Continuar como {name}"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue to your Pod"
@@ -3201,6 +3231,10 @@ msgstr "Imagens sexuais explícitas."
 msgid "Explore"
 msgstr "Explorar"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Explore labelers"
+msgstr "Explorar rotuladores"
+
 #: src/features/more/MorePages.tsx
 msgid "Export OPML…"
 msgstr "Exportar OPML…"
@@ -3388,6 +3422,10 @@ msgstr "Encontre alguém para conversar"
 #: src/features/packs/PackEditor.tsx
 msgid "Finding feeds…"
 msgstr "Buscando feeds…"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Finding labelers…"
+msgstr "Procurando rotuladores…"
 
 #: src/features/link/LinkPage.tsx
 msgid "Finding more posts…"
@@ -3735,6 +3773,10 @@ msgstr "Dê um nome ao grupo."
 #: src/features/more/MorePages.tsx
 msgid "Glow"
 msgstr "Brilho"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Go back to the account before"
+msgstr "Voltar para a conta anterior"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Go to your timeline"
@@ -4338,6 +4380,10 @@ msgstr "Rotuladores"
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labelers annotate posts and accounts. You choose which ones apply to your feed, and what each of their labels does. Who you subscribe to stays private."
 msgstr "Rotuladores anotam posts e contas. Você escolhe quais valem para seu feed e o que cada rótulo faz. Quais você assina fica privado."
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Labelers couldn’t be read just now."
+msgstr "Não foi possível ler os rotuladores agora."
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labelers."
@@ -5149,6 +5195,10 @@ msgstr "Mais posts sobre este assunto"
 msgid "Most liked"
 msgstr "Mais curtidos"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Most liked on Bluesky first. Open one to see its labels before you subscribe."
+msgstr "Primeiro os mais curtidos no Bluesky. Abra um para ver os rótulos antes de assinar."
+
 #: src/features/more/MorePages.tsx
 msgid "Most subscribed this month"
 msgstr "Mais assinados do mês"
@@ -5476,6 +5526,10 @@ msgstr "Nenhum GIF encontrado"
 msgid "No groups found. Try a group’s full address, such as @name@server."
 msgstr "Nenhum grupo encontrado. Tente o endereço completo de um grupo, como @name@server."
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "No labeler matches “{search}”."
+msgstr "Nenhum rotulador corresponde a “{search}”."
+
 #: src/features/search/LiveExplore.tsx
 msgid "No links are trending right now."
 msgstr "Nenhum link está em alta agora."
@@ -5714,6 +5768,10 @@ msgstr "Nenhum"
 #: src/features/search/Results.tsx
 msgid "None of the links people share now are about this."
 msgstr "Nenhum dos links compartilhados agora fala disso."
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "None yet. Explore below to find some."
+msgstr "Nenhum ainda. Explore abaixo para encontrar alguns."
 
 #: src/features/more/MorePages.tsx
 msgid "Normal"
@@ -6344,6 +6402,12 @@ msgstr "Frase de recuperação do Chat do Paper"
 msgid "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
 msgstr "O Paper procura um link de volta no próprio domínio. Fontes confiáveis podem atestar as contas que hospedam."
 
+#: src/components/AccountChangedNotice.tsx
+#: src/components/Drawer.tsx
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Paper couldn’t change accounts. This device may be out of space."
+msgstr "O Paper não conseguiu trocar de conta. Este dispositivo pode estar sem espaço."
+
 #: src/components/LinkReaderSheet.tsx
 msgid "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
 msgstr "O Paper não conseguiu verificar este endereço. Ele pode não ser seguro ou não existir, então abra só se confiar nele."
@@ -6351,6 +6415,10 @@ msgstr "O Paper não conseguiu verificar este endereço. Ele pode não ser segur
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper couldn't reach your Pod, so these are the filters on this device."
 msgstr "O Paper não conseguiu acessar seu Pod, então estes são os filtros deste dispositivo."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Paper is open as {name} in another tab. Anything unfinished here belongs to the account before it."
+msgstr "O Paper está aberto como {name} em outra aba. O que ficou por terminar aqui é da conta anterior."
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper keeps your filters encrypted on your Pod and also shares a readable copy with your other apps, which your host can read."
@@ -7677,9 +7745,17 @@ msgstr "Buscar no KLIPY"
 msgid "Search KLIPY for a GIF"
 msgstr "Buscar um GIF no KLIPY"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search labelers"
+msgstr "Buscar rotuladores"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Search messages"
 msgstr "Buscar mensagens"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search names and labels"
+msgstr "Busque nomes e rótulos"
 
 #: src/features/packs/PacksPage.tsx
 msgid "Search packs, or paste a link to one"
@@ -7958,6 +8034,7 @@ msgstr "Mostrar link"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Show more"
@@ -7974,6 +8051,10 @@ msgstr "Mostrar escolhas mais antigas"
 #: src/features/more/SentReports.tsx
 msgid "Show older reports"
 msgstr "Mostrar denúncias mais antigas"
+
+#: src/components/PostBody.tsx
+msgid "Show original"
+msgstr "Ver original"
 
 #: src/lib/warningCover.ts
 msgid "Show photo"
@@ -8103,9 +8184,25 @@ msgstr "Entre para usar o Chat criptografado"
 msgid "Sign out"
 msgstr "Sair"
 
+#: src/components/Drawer.tsx
+msgid "Sign out of {accountName}"
+msgstr "Sair de {accountName}"
+
+#: src/components/Drawer.tsx
+msgid "Sign out of all accounts"
+msgstr "Sair de todas as contas"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signed in as {handle}. Your timeline is ready."
 msgstr "Você entrou como {handle}. Sua linha do tempo está pronta."
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Signed in on this device"
+msgstr "Conectadas neste dispositivo"
+
+#: src/components/AccountRow.tsx
+msgid "Signed out. Tap to sign in again."
+msgstr "Desconectada. Toque para entrar de novo."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signing in…"
@@ -8449,6 +8546,7 @@ msgid "Subscribe"
 msgstr "Assinar"
 
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/MorePages.tsx
 msgid "Subscribed"
 msgstr "Assinado"
@@ -8649,6 +8747,10 @@ msgstr "Não foi possível silenciar essa conta. Tente de novo."
 #: src/features/profile/PersonPage.tsx
 msgid "That account couldn’t be found."
 msgstr "Não foi possível encontrar essa conta."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "That account is signed out here."
+msgstr "Essa conta está desconectada aqui."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "That code didn’t work. Check it, or send a new one."
@@ -9543,13 +9645,17 @@ msgstr "Traduzir para"
 msgid "Translate posts"
 msgstr "Traduzir posts"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts by themselves"
+msgstr "Traduzir posts automaticamente"
+
 #: src/features/more/MorePages.tsx
 msgid "Translate posts, the languages you read, and your own translation key"
 msgstr "Traduzir posts, os idiomas que você lê e sua própria chave de tradução"
 
-#: src/features/more/TranslationSettings.tsx
-msgid "Translate short posts by themselves"
-msgstr "Traduzir posts curtos automaticamente"
+#: src/components/InYourLanguage.tsx
+msgid "Translated from {from}"
+msgstr "Traduzido de: {from}"
 
 #: src/components/PostBody.tsx
 msgid "Translating…"
@@ -9634,6 +9740,7 @@ msgstr "Verificador confiável"
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/ModerationInbox.tsx
 #: src/features/more/MorePages.tsx
@@ -9827,8 +9934,8 @@ msgid "Unwanted ads, repeated posts, fake engagement"
 msgstr "Anúncios indesejados, posts repetidos, engajamento falso"
 
 #: src/features/more/TranslationSettings.tsx
-msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
-msgstr "Até 140 caracteres, sem aviso. Os mais longos esperam um toque."
+msgid "Up to 500 characters, without a warning. Longer ones wait for a tap."
+msgstr "Até 500 caracteres, sem aviso. Os mais longos esperam um toque."
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
@@ -10135,6 +10242,10 @@ msgstr "O que isto faz para você"
 msgid "What this list is for"
 msgstr "Para que serve esta lista"
 
+#: src/components/Drawer.tsx
+msgid "What you’re writing here isn’t saved and will be lost."
+msgstr "O que você está escrevendo aqui não foi salvo e será perdido."
+
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
 msgstr "O que sua capa mostra, para quem não pode vê-la"
@@ -10279,10 +10390,6 @@ msgstr "Com {who} de {0}"
 msgid "With a warning, it also goes to Spark only."
 msgstr "Com um aviso, além daqui ele só vai para o Spark."
 
-#: src/features/more/TranslationSettings.tsx
-msgid "With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
-msgstr "Com a sua própria chave, as publicações que você traduz vão deste aparelho para esse serviço, na sua conta lá. Quem administra o seu Pod não consegue abrir a chave, nem o servidor do Paper."
-
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
 msgstr "Cinza-lobo"
@@ -10410,6 +10517,10 @@ msgstr "Você pode assinar no máximo {MAX_LABELERS} rotuladores."
 #: src/lib/api/blueskyChat.ts
 msgid "You can't add someone you've blocked or who has blocked you."
 msgstr "Não é possível adicionar alguém que você bloqueou ou que bloqueou você."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "You changed accounts"
+msgstr "Você trocou de conta"
 
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
@@ -10682,6 +10793,10 @@ msgid "your labelers"
 msgstr "seus rotuladores"
 
 #: src/features/more/ContentLabelSettings.tsx
+msgid "Your labelers"
+msgstr "Seus rotuladores"
+
+#: src/features/more/ContentLabelSettings.tsx
 msgid "your labelers and content filters"
 msgstr "seus rotuladores e filtros de conteúdo"
 
@@ -10725,6 +10840,10 @@ msgstr "Seus próprios filtros"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "Seu próprio servidor ouve e escreve o que é dito. Você confere antes de publicar."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your own service comes first. Posts go to it from this device and count on your account there, also those that are translated by themselves, unless you turn that off above. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "O seu próprio serviço vem primeiro. Os posts vão para ele a partir deste aparelho e contam na sua conta lá, também os que são traduzidos automaticamente, a menos que você desative isso acima. Quem administra o seu Pod não consegue abrir a chave, nem o servidor do Paper."
 
 #: src/features/more/MorePages.tsx
 msgid "Your own stories after their 24 hours. Only you can see them."

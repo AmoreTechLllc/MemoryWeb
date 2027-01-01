@@ -74,7 +74,9 @@ export function settingsOf(input: unknown): ContentLabelSettings | null {
   for (const entry of objects(data.labelers)) {
     const did = text(entry.did);
     if (!isLabelerDid(did) || labelers.some((item) => item.did === did)) continue;
-    labelers.push({ did, name: text(entry.name) || null, enabled: entry.enabled !== false, builtin: entry.default === true });
+    // The Pod writes "ATProto labeler did:plc:..." when nobody gave a name: the labeler's own profile says it better.
+    const name = text(entry.name);
+    labelers.push({ did, name: name && !name.includes(did) ? name : null, enabled: entry.enabled !== false, builtin: entry.default === true });
   }
   const labels: LabelPreference[] = [];
   for (const entry of objects(data.labels)) {
@@ -437,13 +439,26 @@ function definitionsKey(dids: readonly string[]) {
   return [...new Set(dids)].sort().join(",");
 }
 
+/** What other lists already told of these, so a list that gains or loses one keeps its names while it is read. */
+function alreadyRead(dids: readonly string[], session: string) {
+  const known = new Map<string, LabelerDefinitions>();
+  for (const entry of definitionsCache.values()) {
+    if (entry.session !== session) continue;
+    for (const did of dids) {
+      const found = entry.byDid.get(did);
+      if (found) known.set(did, found);
+    }
+  }
+  return known;
+}
+
 function loadDefinitions(dids: readonly string[]) {
   const session = token();
   const key = definitionsKey(dids);
   if (!session || !key) return;
   const cached = definitionsCache.get(key);
   if (cached && cached.session === session && (cached.status === "loading" || Date.now() - cached.at < (cached.status === "error" ? RETRY_AFTER_MS : DEFINITIONS_FRESH_MS))) return;
-  definitionsCache.set(key, { session, at: Date.now(), status: "loading", byDid: cached?.session === session ? cached.byDid : new Map() });
+  definitionsCache.set(key, { session, at: Date.now(), status: "loading", byDid: cached?.session === session ? cached.byDid : alreadyRead(dids, session) });
   const notify = () => { for (const listener of definitionListeners) listener(); };
   notify();
   void apiRequest<unknown>(`at/moderation/labelers?${new URLSearchParams({ dids: key })}`).then(

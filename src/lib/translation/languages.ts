@@ -29,6 +29,16 @@ export const wordsOf = (text: string): string =>
   textRuns(text).map((run) => (run.link ? " " : run.text)).join("")
     .replace(/@[\w.-]+/g, " ").replace(/\|\|/g, " ").replace(/\p{Extended_Pictographic}/gu, " ").replace(/\s+/g, " ").trim();
 
+const lettersIn = (words: string): number => {
+  const letters = words.match(/\p{L}/gu)?.length ?? 0;
+  // Three characters of Chinese, Japanese or Korean say as much as twelve letters.
+  const dense = words.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu)?.length ?? 0;
+  return letters + dense * 3;
+};
+
+/** A word or two, such as "Tja", comes back as nonsense: that waits for a tap. */
+export const enoughToTranslate = (text: string): boolean => lettersIn(wordsOf(text)) >= 12;
+
 const guesses = new Map<string, string | null>();
 
 /** What was guessed before for this text, at once. */
@@ -40,10 +50,8 @@ export const guessedBefore = (text: string): string | null => guesses.get(wordsO
  */
 export async function guessLanguage(text: string): Promise<string | null> {
   const words = wordsOf(text).slice(0, 500);
-  // Too little to go by. Three characters of Chinese, Japanese or Korean say as much as twelve letters.
-  const letters = words.match(/\p{L}/gu)?.length ?? 0;
-  const dense = words.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu)?.length ?? 0;
-  if (letters + dense * 3 < 12) return null;
+  // Too little to go by.
+  if (lettersIn(words) < 12) return null;
   const known = guesses.get(words);
   if (known !== undefined) return known;
   try {

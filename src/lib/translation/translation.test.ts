@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { guessLanguage, sameLanguage, wordsOf } from "./languages";
-import { parseChoice, presumedReads } from "./settings";
+import { enoughToTranslate, guessLanguage, sameLanguage, wordsOf } from "./languages";
+import { byItself, parseChoice, presumedReads } from "./settings";
 import { joinPieces, piecesOf, relink } from "./text";
 import { DeviceCannotError, forgetTranslations, PassedError, translate, translatedBefore, waysOf } from "./translate";
 import { MemoryApiRequestError } from "../api/client";
@@ -51,14 +51,32 @@ describe("languages", () => {
     expect(await guessLanguage("https://example.com/une/page/en/francais")).toBeNull();
   });
 
+  test("a word or two isn't translated without a tap", () => {
+    expect(enoughToTranslate("Tja🤷 #montag @ana@m.example")).toBe(false);
+    expect(enoughToTranslate("Das ist ja schön")).toBe(true);
+    expect(enoughToTranslate("寒いね")).toBe(true);
+  });
+
   test("the languages someone reads, until they say so", () => {
     expect(presumedReads("en", ["en-US", "fr-CA", "fr", "not a tag"])).toEqual(["en", "fr-CA"]);
   });
 
   test("kept choices that make no sense are as if not made", () => {
-    expect(parseChoice("{oops")).toEqual({ on: true, auto: false, target: null, reads: null, using: null });
+    expect(parseChoice("{oops")).toEqual({ on: true, auto: null, target: null, reads: null, using: null });
     expect(parseChoice("null").on).toBe(true);
-    expect(parseChoice(JSON.stringify({ on: false, target: "!!", reads: ["fr", 3], using: "x" }))).toEqual({ on: false, auto: false, target: null, reads: ["fr"], using: null });
+    expect(parseChoice(JSON.stringify({ on: false, target: "!!", reads: ["fr", 3], using: "x" }))).toEqual({ on: false, auto: null, target: null, reads: ["fr"], using: null });
+  });
+
+  test("posts are translated by themselves from the start, but not by an outside company or someone's own key", () => {
+    const deepl = { id: "deepl", name: "DeepL", url: "https://www.deepl.com" };
+    expect(byItself(null, null)).toBe(true);
+    expect(byItself(null, status())).toBe(true);
+    expect(byItself(null, status({ service: deepl }))).toBe(false);
+    expect(byItself(null, status({ own: { service: LIBRE, url: null, free: false, kept: "device" } }))).toBe(true);
+    expect(byItself(null, status({ service: deepl, own: { service: deepl, url: null, free: false, kept: "device" } }))).toBe(true);
+    expect(byItself(false, status({ own: { service: deepl, url: null, free: false, kept: "device" } }))).toBe(false);
+    expect(byItself(true, status({ service: deepl }))).toBe(true);
+    expect(byItself(false, status())).toBe(false);
   });
 });
 
@@ -167,6 +185,16 @@ describe("who translates", () => {
       expect(kept.status).toBe("fulfilled");
       expect(server.mock.calls.map(([texts]) => texts)).toEqual([["dos"]]);
       expect((await near("uno")).text).toBe("uno!");
+    });
+
+    test("what is on the screen goes first, and a long text on its own", async () => {
+      const long = "palabra ".repeat(70);
+      const here = Object.assign(() => true, { now: () => true });
+      await Promise.all([near("uno"), near(long), near("dos", { wanted: here })]);
+      expect(server.mock.calls.map(([texts]) => texts)).toEqual([["dos", "uno", long]]);
+      server.mockClear();
+      await Promise.all([near(`${long}a`), near(`${long}b`, { wanted: here })]);
+      expect(server.mock.calls.map(([texts]) => texts)).toEqual([[`${long}b`], [`${long}a`]]);
     });
 
     test("a busy service is left alone, but still answers a tap", async () => {

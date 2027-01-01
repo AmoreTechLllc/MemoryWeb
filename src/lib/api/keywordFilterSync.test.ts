@@ -360,5 +360,11 @@ describe("the service worker", () => {
     expect(await push({ kind: "quote", title: "@bob quoted your post", body: "big news #spoilers" })).toEqual({ title: "New activity", body: "", silent: true });
     // A like carries no words of theirs.
     expect(await push({ kind: "favourite", title: "@bob liked your post", body: "" })).toEqual({ title: "@bob liked your post", body: "", silent: false });
+    // Pushes for another account on this device aren't checked against this one's filters.
+    const { writePushActor } = await import("../e2ee/store");
+    await writePushActor("https://pod.test/someone-else");
+    expect(await push({ kind: "reply", title: "@bob replied to you", body: "That finale twist!" })).toMatchObject({ body: "That finale twist!", silent: false });
+    await writePushActor(ACTOR);
+    expect(await push({ kind: "reply", title: "@bob replied to you", body: "That finale twist!" })).toMatchObject({ title: "New activity", silent: true });
   });
 });
