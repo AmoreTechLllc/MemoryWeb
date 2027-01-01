@@ -2,6 +2,7 @@ import { apiRequest } from "./client";
 import { refreshSavedPost } from "./bookmarks";
 import { markFeedsStale, rereadPost } from "./feed";
 import type { TextStyle } from "../postText";
+import type { QuoteLimit, ReplyLimit } from "../postLimits";
 
 export type Audience = "public" | "followers" | "mentioned";
 
@@ -18,6 +19,9 @@ export type OutgoingPost = {
   /** The post being answered or quoted, by its own address on either network. */
   replyTo?: string;
   quoteOf?: string;
+  /** Who may reply and quote, when that is limited. */
+  canReply?: ReplyLimit;
+  canQuote?: QuoteLimit;
   /** The same for every try of one post, so a second try never posts twice. */
   idempotencyKey: string;
 };

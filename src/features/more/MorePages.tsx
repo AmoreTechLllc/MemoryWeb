@@ -39,6 +39,7 @@ import { useTheme } from "../../theme/themeContext";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource, toggleLivePulseSourceVisibility } from "../../lib/livePulse";
 import { notifySettingsChanged, storeSetting } from "../../lib/settings";
 import { accountCount } from "../../lib/i18n/counts";
+import { knownLimit, QUOTE_LIMITS, REPLY_LIMITS } from "../../lib/postLimits";
 import { named } from "../../lib/i18n/named";
 
 function PageFrame({ title, children, onBack }: { title: string; children: ReactNode; onBack?: () => void }) {
@@ -491,7 +492,8 @@ export function SettingsPage() {
   const [font, setFont] = useState(() => localStorage.getItem("paper-interface-font") ?? "system");
   const [postStyle, setPostStyle] = usePostStyle();
   const [relationshipHighlight, setRelationshipHighlight] = useState(() => localStorage.getItem("paper-relationship-highlight") ?? "border");
-  const [replyDefault, setReplyDefault] = useState(() => localStorage.getItem("paper-reply-default") ?? "Anyone");
+  const [replyDefault, setReplyDefault] = useState(() => knownLimit(REPLY_LIMITS, localStorage.getItem("paper-reply-default") ?? "Anyone"));
+  const [quoteDefault, setQuoteDefault] = useState(() => knownLimit(QUOTE_LIMITS, localStorage.getItem("paper-quote-default") ?? "Anyone"));
   const [moderationLists, setModerationLists] = useState(() => readStoredStringSet("paper-moderation-lists", ["Bad-faith replies", "Crypto spam ring"]));
   const [selectedModerationList, setSelectedModerationList] = useState<string | null>(null);
   const podLists = usePodModerationLists();
@@ -567,9 +569,10 @@ export function SettingsPage() {
   const moderationDetailTitle = moderationDetail ? moderationTitles[moderationDetail] : t`Moderation`;
   const moderationActionRow = (name: string, detail: string, on: boolean, onClick: () => void, onLabel: string, offLabel: string) => <div key={name} className="flex items-center gap-3.5 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{name}</div><div className="mt-0.5 text-[11px] text-ink2">{detail}</div></div><button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold ${on ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>{on ? onLabel : offLabel}</button></div>;
 
+  const limitRow = (name: string, detail: string, on: boolean, onClick: () => void) => <button key={name} type="button" aria-pressed={on} onClick={onClick} className="flex w-full items-center gap-4 border-t border-hair px-5 py-3.5 text-left"><span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium">{named(name)}</span><span className="mt-0.5 block text-[11.5px] text-ink2">{detail}</span></span><span className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-wider ${on ? "border-accent bg-accent text-white" : "border-rule text-ink2"}`}>{on ? t`Default` : t`Use`}</span></button>;
+
   const moderationTools = [
-    // Signed in, a default would hold back every new post: posts can't limit who replies yet.
-    ...(podLists.signedIn ? [] : [{ id: "interaction" as const, icon: "chat-teardrop-text", label: t`Reply and quote defaults`, hint: t`Who can reply to a new post before you change it`, count: replyDefault }]),
+    { id: "interaction", icon: "chat-teardrop-text", label: t`Reply and quote defaults`, hint: t`Who can reply to a new post before you change it`, count: named(replyDefault) },
     { id: "words", icon: "sliders", label: t`Keyword filters`, hint: t`Hide, warn, blur, dim or tag posts by word, phrase or #Tag`, count: String(keywordFilterCount) },
     { id: "lists", icon: "users-three", label: t`Moderation lists`, hint: t`Lists other people keep, applied as mutes or blocks`, count: String(podLists.signedIn ? podLists.subscriptions.filter((row) => row.on).length : moderationLists.length) },
     { id: "mutes", icon: "user", label: t`Muted accounts`, hint: t`Still there, just never in front of you. They are not told.`, count: String(podMutes.signedIn ? podMutes.count : mutedAccounts.length) },
@@ -642,10 +645,9 @@ export function SettingsPage() {
       </>}
       {page === "moderation" && moderationDetail && <>
         {moderationDetail === "interaction" && <>
-          <div className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2"><Trans>The setting every new post starts with. You can still change it per post in the composer, and after it is out.</Trans></div>
-          {section(t`Default replies`, [
-            ...[["Anyone", t`No restriction`], ["People you follow", t`Plus anyone you mention`], ["Mentioned only", t`Nobody else can reply`], ["Nobody", t`Quotes still allowed`]].map(([name, detail]) => <button key={name} type="button" aria-pressed={replyDefault === name} onClick={() => updateChoice("paper-reply-default", name, setReplyDefault)} className="flex w-full items-center gap-4 border-t border-hair px-5 py-3.5 text-left"><span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium">{named(name)}</span><span className="mt-0.5 block text-[11.5px] text-ink2">{detail}</span></span><span className={`rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-wider ${replyDefault === name ? "border-accent bg-accent text-white" : "border-rule text-ink2"}`}>{replyDefault === name ? t`Default` : t`Use`}</span></button>),
-          ])}
+          <div className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2"><Trans>The setting every new post starts with. You can still change it per post in the composer, until it is out.</Trans></div>
+          {section(t`Default replies`, [["Anyone", t`No restriction`], ["Your followers", t`Plus anyone you mention`], ["People you follow", t`Plus anyone you mention`], ["Mentioned only", t`Nobody else can reply`], ["Nobody", t`Quotes still allowed`]].map(([name, detail]) => limitRow(name, detail, replyDefault === name, () => updateChoice("paper-reply-default", name, setReplyDefault))))}
+          {section(t`Default quotes`, [["Anyone", t`No restriction`], ["Your followers", t`On Bluesky, nobody can`], ["Nobody", t`Replies still allowed`]].map(([name, detail]) => limitRow(name, detail, quoteDefault === name, () => updateChoice("paper-quote-default", name, setQuoteDefault))))}
         </>}
         {moderationDetail === "lists" && podLists.signedIn && !selectedModerationList && <PodModerationListsOverview lists={podLists} onOpen={setSelectedModerationList}/>}
         {moderationDetail === "lists" && podLists.signedIn && selectedModerationList && <PodModerationListEditor key={selectedModerationList} lists={podLists} id={selectedModerationList} onDone={() => setSelectedModerationList(null)}/>}

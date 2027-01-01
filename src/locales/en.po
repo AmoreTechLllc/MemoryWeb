@@ -2284,10 +2284,6 @@ msgstr "Choose which labelers apply to your feed and what their labels do"
 msgid "Choose which model to use."
 msgstr "Choose which model to use."
 
-#: src/features/composer/ComposePage.tsx
-msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
-msgstr "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
-
 #: src/components/ProfileFeatured.tsx
 msgid "Clear"
 msgstr "Clear"
@@ -2699,10 +2695,6 @@ msgstr "Custom feeds from Bluesky and Surf. You assemble these. Nothing enters H
 msgid "Custom feeds made by people, on Bluesky’s network and with Paper. Nothing enters Home that you did not choose."
 msgstr "Custom feeds made by people, on Bluesky’s network and with Paper. Nothing enters Home that you did not choose."
 
-#: src/features/composer/ComposePage.tsx
-msgid "Cycle through the reply permissions for this post"
-msgstr "Cycle through the reply permissions for this post"
-
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Dark"
@@ -2737,6 +2729,10 @@ msgstr "Decline {0}'s follow request"
 #: src/features/more/MorePages.tsx
 msgid "Default"
 msgstr "Default"
+
+#: src/features/more/MorePages.tsx
+msgid "Default quotes"
+msgstr "Default quotes"
 
 #: src/features/more/MorePages.tsx
 msgid "Default replies"
@@ -5599,6 +5595,7 @@ msgstr "No requests right now."
 msgid "No requests."
 msgstr "No requests."
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "No restriction"
 msgstr "No restriction"
@@ -5652,6 +5649,7 @@ msgstr "Nobody"
 msgid "Nobody by that name was found."
 msgstr "Nobody by that name was found."
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Nobody else can reply"
 msgstr "Nobody else can reply"
@@ -5921,6 +5919,11 @@ msgstr "On Bluesky anyone can add you without asking. You can leave a pack there
 msgid "On Bluesky, anyone can see the block."
 msgstr "On Bluesky, anyone can see the block."
 
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "On Bluesky, nobody can"
+msgstr "On Bluesky, nobody can"
+
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "On Home"
@@ -5933,6 +5936,10 @@ msgstr "On iPhone and iPad, add Paper to your Home Screen and open it from there
 #: src/lib/report.ts
 msgid "On its way"
 msgstr "On its way"
+
+#: src/features/composer/ComposePage.tsx
+msgid "On the fediverse, people you mention still can"
+msgstr "On the fediverse, people you mention still can"
 
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
@@ -6699,6 +6706,7 @@ msgstr "Plays muted inline as you scroll. Off shows a play button and waits for 
 msgid "Plex, Jellyfin and Trakt report live sessions. Letterboxd and YouTube report after the fact. Netflix, Prime and Disney+ have no public playback API — those can be logged through Trakt instead."
 msgstr "Plex, Jellyfin and Trakt report live sessions. Letterboxd and YouTube report after the fact. Netflix, Prime and Disney+ have no public playback API — those can be logged through Trakt instead."
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Plus anyone you mention"
 msgstr "Plus anyone you mention"
@@ -7308,6 +7316,11 @@ msgstr "Replies and mentions"
 #: src/lib/i18n/named.ts
 msgid "Replies and threads"
 msgstr "Replies and threads"
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "Replies still allowed"
+msgstr "Replies still allowed"
 
 #: src/components/PostCard.tsx
 #: src/features/clips/ClipsPage.tsx
@@ -8961,8 +8974,8 @@ msgid "The server that keeps your account, stores your posts and sets the rules 
 msgstr "The server that keeps your account, stores your posts and sets the rules you sign up to. Whichever you pick, you can follow and reply to people on any other server."
 
 #: src/features/more/MorePages.tsx
-msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
-msgstr "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
+msgid "The setting every new post starts with. You can still change it per post in the composer, until it is out."
+msgstr "The setting every new post starts with. You can still change it per post in the composer, until it is out."
 
 #: src/components/MediaCover.tsx
 msgid "The transcript couldn’t be opened. Try again."
@@ -10130,6 +10143,10 @@ msgstr "Who can"
 msgid "Who can join with it"
 msgstr "Who can join with it"
 
+#: src/features/composer/ComposePage.tsx
+msgid "Who can quote"
+msgstr "Who can quote"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Who can reach you"
 msgstr "Who can reach you"
@@ -10600,6 +10617,7 @@ msgid "Your filters stay on this device for now. Unlock Chat encryption on this 
 msgstr "Your filters stay on this device for now. Unlock Chat encryption on this device in Settings to get the filters from your other devices."
 
 #: src/features/more/AlertsSettings.tsx
+#: src/lib/i18n/named.ts
 msgid "Your followers"
 msgstr "Your followers"
 

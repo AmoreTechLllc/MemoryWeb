@@ -33,6 +33,7 @@ import { toast as shellToast } from "../../lib/toast";
 import { claimPlayback, hushPlayback } from "../../lib/videoSource";
 import { bottomBar } from "../../lib/bottomBar";
 import { named } from "../../lib/i18n/named";
+import { knownLimit, nextLimit, outgoingLimits, QUOTE_LIMITS, REPLY_LIMITS } from "../../lib/postLimits";
 
 const audiences: Array<{ label: string; icon: string; value: Audience }> = [
   { label: t`Public`, icon: "globe", value: "public" },
@@ -310,15 +311,20 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [audienceIndex, setAudienceIndex] = useState(0);
   const [previewOpened, setPreviewOpened] = useState(false);
   const [dismissedLink, setDismissedLink] = useState("");
-  // Not a real post's default until posts can limit who replies: one chosen earlier would hold back every post.
-  const storedReplyDefault = useStoredSetting("paper-reply-default", "Anyone");
+  const replyDefault = knownLimit(REPLY_LIMITS, useStoredSetting("paper-reply-default", "Anyone"));
+  const quoteDefault = knownLimit(QUOTE_LIMITS, useStoredSetting("paper-quote-default", "Anyone"));
   const { session, profile } = useCurrentProfile();
-  const replyDefault = session ? "Anyone" : storedReplyDefault;
   const [canReply, setCanReply] = useState(replyDefault);
   const [lastReplyDefault, setLastReplyDefault] = useState(replyDefault);
   if (replyDefault !== lastReplyDefault) {
     setLastReplyDefault(replyDefault);
     setCanReply(replyDefault);
+  }
+  const [canQuote, setCanQuote] = useState(quoteDefault);
+  const [lastQuoteDefault, setLastQuoteDefault] = useState(quoteDefault);
+  if (quoteDefault !== lastQuoteDefault) {
+    setLastQuoteDefault(quoteDefault);
+    setCanQuote(quoteDefault);
   }
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [livePreview, setLivePreview] = useState(true);
@@ -367,8 +373,6 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     else if (underBlueskyPost) showToast(isQuote ? t`A quote of a Bluesky post is always public` : t`A reply to a Bluesky post is always public`);
     else setAudienceIndex((current) => (current + 1) % audiences.length);
   };
-  const replyOptions = ["Anyone", "People you follow", "Mentioned only", "Nobody"];
-  const cycleReplyScope = () => setCanReply((current) => replyOptions[(replyOptions.indexOf(current) + 1) % replyOptions.length]);
   const missingAltCount = media.filter((item) => !item.alt.trim()).length;
   const hashtagDraft = hashtagInsights ? text.match(/#[\w]*$/)?.[0] : undefined;
   const hashtagOptions = hashtagDraft ? ["#filmphotography", "#dungeness", "#35mm"].filter((tag) => tag.toLowerCase().startsWith(hashtagDraft.toLowerCase()) && tag.toLowerCase() !== hashtagDraft.toLowerCase()) : [];
@@ -400,7 +404,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     };
   };
   useEffect(() => {
-    standing.current = () => JSON.stringify([text, formatRanges, audienceIndex, postLanguage, warningOpen, warningText, warningKind, sensitive, media.map(({ url, alt }) => [url, alt]), voiceClip?.url, leavePrompt]);
+    standing.current = () => JSON.stringify([text, formatRanges, audienceIndex, canReply, canQuote, postLanguage, warningOpen, warningText, warningKind, sensitive, media.map(({ url, alt }) => [url, alt]), voiceClip?.url, leavePrompt]);
   });
   useEffect(() => () => { standing.current = null; }, []);
   // The first post shouldn't wait for the tunnel to arrive.
@@ -423,7 +427,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       // Only pictures: a video or a song is far larger than a browser keeps here.
       const pictures = await Promise.all(media.filter((item) => item.kind === "picture").map(async ({ file, klipy, name, alt }) => klipy ? { klipy, name, alt } : { dataUrl: await readDataUrl(file), name, alt }));
       const drafts = JSON.parse(localStorage.getItem("paper:composer-drafts") || "[]") as Array<Record<string, unknown>>;
-      drafts.unshift({ text, media: pictures, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, language: postLanguage, audienceIndex, canReply, activeFormat, formatRanges, savedAt: new Date().toISOString() });
+      drafts.unshift({ text, media: pictures, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, language: postLanguage, audienceIndex, canReply, canQuote, activeFormat, formatRanges, savedAt: new Date().toISOString() });
       localStorage.setItem("paper:composer-drafts", JSON.stringify(drafts.slice(0, 20)));
       setLeavePrompt(false);
       if (pictures.length < media.length || voiceClip) shellToast(t`Draft saved without its video or audio`);
@@ -804,6 +808,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
         replyTo: isReply ? parent?.live?.uri : undefined,
         quoteOf: isQuote ? parent?.live?.uri : undefined,
+        ...outgoingLimits(canReply, canQuote, isReply),
       };
       const content = JSON.stringify(post);
       if (attempt.current?.content !== content) attempt.current = { content, key: crypto.randomUUID() };
@@ -851,7 +856,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       return;
     }
     // Not connected yet: said here, rather than posting without them.
-    const missing = editUri ? "" : pollOpen ? t`Polls aren’t connected yet. Remove it to post` : selectedTrack ? t`Songs aren’t connected yet. Remove it to post` : canReply !== "Anyone" ? t`Choosing who can reply isn’t connected yet. Set it to Anyone to post` : "";
+    const missing = editUri ? "" : pollOpen ? t`Polls aren’t connected yet. Remove it to post` : selectedTrack ? t`Songs aren’t connected yet. Remove it to post` : "";
     if (missing) {
       showToast(missing);
       return;
@@ -1082,10 +1087,16 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Audience</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Who this post reaches</Trans></span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{audience.label}</span>
             </button>
-            <button type="button" onClick={cycleReplyScope} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
+            {/* On a reply, whoever started the conversation decides who may answer. */}
+            {!isReply && <button type="button" onClick={() => setCanReply((current) => nextLimit(REPLY_LIMITS, current))} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
               <Icon name="chat-teardrop-text" phosphor size={17} className="text-ink2" />
-              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can reply</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Cycle through the reply permissions for this post</Trans></span></span>
+              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can reply</Trans></span><span className="text-[11.5px] text-ink2">{canReply === "Anyone" ? <Trans>No restriction</Trans> : canReply === "Nobody" ? <Trans>On the fediverse, people you mention still can</Trans> : canReply === "Mentioned only" ? <Trans>Nobody else can reply</Trans> : <Trans>Plus anyone you mention</Trans>}</span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{named(canReply)}</span>
+            </button>}
+            <button type="button" onClick={() => setCanQuote((current) => nextLimit(QUOTE_LIMITS, current))} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
+              <Icon name="quotes" phosphor size={17} className="text-ink2" />
+              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can quote</Trans></span><span className="text-[11.5px] text-ink2">{canQuote === "Anyone" ? <Trans>No restriction</Trans> : canQuote === "Nobody" ? <Trans>Replies still allowed</Trans> : <Trans>On Bluesky, nobody can</Trans>}</span></span>
+              <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{named(canQuote)}</span>
             </button>
             <label className="relative flex items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
               <Icon name="translate" phosphor size={17} className="text-ink2" />
