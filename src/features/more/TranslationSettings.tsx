@@ -98,6 +98,7 @@ const KEY_PAGES: Partial<Record<TranslationServiceId, string>> = {
 };
 
 function OwnKey({ status, section }: { status: TranslationStatus | null; section: (title: string, rows: ReactNode[]) => ReactNode }) {
+  const choice = useTranslationChoice();
   const [service, setService] = useState<TranslationServiceId>("deepl");
   const [key, setKey] = useState("");
   const [url, setUrl] = useState("");
@@ -124,7 +125,11 @@ function OwnKey({ status, section }: { status: TranslationStatus | null; section
   };
   const save = (event: FormEvent) => {
     event.preventDefault();
-    void attempt(() => saveOwnService({ service, key, ...(libre ? { url } : {}) }));
+    void attempt(async () => {
+      await saveOwnService({ service, key, ...(libre ? { url } : {}) });
+      // Whoever enters a key wants it used, also after they once picked this device alone.
+      if (choice.using === "device") choice.change({ using: null });
+    });
   };
   const place = own && {
     everywhere: t`Locked on your devices, with a sealed copy on your Pod for your other ones`,
@@ -161,7 +166,7 @@ function OwnKey({ status, section }: { status: TranslationStatus | null; section
     {error && <p role="alert" className="px-5 pt-2.5 text-[12.5px] text-[#a2571f] dark:text-[#d9a468]">{error}</p>}
     <p className="px-5 pt-3 text-[12px] leading-[1.5] text-ink2">
       {status?.providerService && !own ? t`Optional: your Pod already translates with ${status.providerService.name}.` : null}{" "}
-      <Trans>With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server.</Trans>{" "}
+      <Trans>Your own service comes first. Posts go to it from this device and count on your account there, also those that are translated by themselves, unless you turn that off above. Whoever runs your Pod can’t open the key, and neither can Paper’s server.</Trans>{" "}
       <Trans>Signing out removes the key from this device.</Trans>
     </p>
   </>;

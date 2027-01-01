@@ -10264,10 +10264,6 @@ msgstr "Con {who} de {0}"
 msgid "With a warning, it also goes to Spark only."
 msgstr "Con una advertencia, además solo va a Spark."
 
-#: src/features/more/TranslationSettings.tsx
-msgid "With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
-msgstr "Con tu propia clave, las publicaciones que traduces van de este dispositivo a ese servicio, con tu cuenta allí. Quien administra tu Pod no puede abrir la clave, y el servidor de Paper tampoco."
-
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
 msgstr "Gris lobo"
@@ -10714,6 +10710,10 @@ msgstr "Tus propios filtros"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "Tu propio servidor escucha y escribe lo que se dice. Lo revisas antes de publicarlo."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your own service comes first. Posts go to it from this device and count on your account there, also those that are translated by themselves, unless you turn that off above. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "Tu propio servicio va primero. Las publicaciones van a él desde este dispositivo y cuentan en tu cuenta allí, también las que se traducen solas, si no lo desactivas arriba. Quien administra tu Pod no puede abrir la clave, y el servidor de Paper tampoco."
 
 #: src/features/more/MorePages.tsx
 msgid "Your own stories after their 24 hours. Only you can see them."

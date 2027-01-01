@@ -44,11 +44,11 @@ export function parseChoice(stored: string): TranslationChoice {
 }
 
 /**
- * Whether posts are translated without a tap. Until someone says so, only on this device or by the Pod's own server: an
- * outside company sees no text, and a person's own key pays for nothing, that nobody asked for.
+ * Whether posts are translated without a tap. Until someone says so: on this device, by the Pod's own server, or by the
+ * service whose key they entered themselves. An outside company that only the Pod's host chose sees no text unasked.
  */
 export const byItself = (auto: boolean | null, status: Pick<TranslationStatus, "service" | "own"> | null): boolean =>
-  auto ?? (!status?.own && (!status?.service || status.service.id === "libretranslate"));
+  auto ?? (Boolean(status?.own) || !status?.service || status.service.id === "libretranslate");
 
 /** The languages someone reads, before they say so. */
 export function presumedReads(own: string, browser: readonly string[]): string[] {

@@ -72,7 +72,9 @@ describe("languages", () => {
     expect(byItself(null, null)).toBe(true);
     expect(byItself(null, status())).toBe(true);
     expect(byItself(null, status({ service: deepl }))).toBe(false);
-    expect(byItself(null, status({ own: { service: LIBRE, url: null, free: false, kept: "device" } }))).toBe(false);
+    expect(byItself(null, status({ own: { service: LIBRE, url: null, free: false, kept: "device" } }))).toBe(true);
+    expect(byItself(null, status({ service: deepl, own: { service: deepl, url: null, free: false, kept: "device" } }))).toBe(true);
+    expect(byItself(false, status({ own: { service: deepl, url: null, free: false, kept: "device" } }))).toBe(false);
     expect(byItself(true, status({ service: deepl }))).toBe(true);
     expect(byItself(false, status())).toBe(false);
   });
