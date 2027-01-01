@@ -28,7 +28,6 @@ function announce() {
  * Turning push on, off and refreshing it run one after another, so a refresh that started before the switch was
  * turned off can't subscribe this device again after it: each step checks what is wanted when its turn comes.
  */
-const LEAVE_MS = 4_000;
 let work: Promise<unknown> = Promise.resolve();
 function inTurn<T>(step: () => Promise<T>): Promise<T> {
   const next = work.catch(() => undefined).then(step);
@@ -168,6 +167,8 @@ async function unsubscribeWithMemory(): Promise<void> {
   await apiRequest("activity/push", { method: "DELETE", body: JSON.stringify({ endpoint: subscription.endpoint }) }).catch(() => undefined);
   await subscription.unsubscribe().catch(() => false);
 }
+
+const LEAVE_MS = 4_000;
 
 /**
  * Another account is about to be shown: this device stops getting the pushes of the one that leaves. Its own switch
