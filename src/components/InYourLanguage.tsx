@@ -54,5 +54,5 @@ function Line({ text, hint }: { text: string; hint: string | null }) {
 
   if (!result) return <span ref={line} lang={source ?? undefined}>{text}</span>;
   const from = languageName(result.source ?? source!);
-  return <span lang={into}>{result.text}<span role="img" aria-label={t`Translated from ${from}`} title={t`Translated from ${from}`} className="ml-1.5 inline-block align-[-0.05em] text-ink2"><Icon name="globe-simple" size={12}/></span></span>;
+  return <span lang={into}>{result.text}{"\u00a0"}<span role="img" aria-label={t`Translated from ${from}`} title={t`Translated from ${from}`} className="inline-block align-[-0.05em] text-ink2"><Icon name="globe-simple" size={12}/></span></span>;
 }
