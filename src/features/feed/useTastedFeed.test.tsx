@@ -127,6 +127,17 @@ it("puts in newer posts where they belong, and doesn't take those kept ready for
   expect(new Set(ids()).size).toBe(ids().length);
 });
 
+it("keeps arrivals newest first underneath, for when the reader switches to that", async () => {
+  const { result, settle, ids, rerender } = await open();
+  await settle();
+  const rows = result.current.state!.posts;
+  const grown = result.current.arrange!(rows, [post(202), post(201), post(200), rows[0]]);
+  expect(grown[0].id).toBe("p201");
+  act(() => result.current.insert(grown));
+  rerender({ on: false });
+  expect(ids().slice(0, 4)).toEqual([202, 201, 200, 0]);
+});
+
 it("tells of a failure to read ahead only once the reader gets there", async () => {
   pages.ask.mockImplementation(async (_: unknown, cursor = "start") => { if (cursor !== "start") throw new Error("gone"); return page(0, "a"); });
   const { result, settle, ids } = await open();

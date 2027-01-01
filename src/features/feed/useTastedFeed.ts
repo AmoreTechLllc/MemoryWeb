@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Post } from "../../lib/api/types";
 import { inOrder, withNewer, type Orderable } from "../../lib/forYouOrder";
 import { currentTaste, readTaste, useTaste } from "../../lib/forYouTaste";
@@ -73,15 +73,19 @@ export function useTastedFeed(on: boolean, feed: { state: LiveFeedState | null; 
     }
   }, [begun, pool.length, more, failed, take, readMore]);
 
+  /** The newer posts as the feed gave them last, newest first. */
+  const arrived = useRef<string[]>([]);
   const insert = useCallback((rows: Post[]) => {
     const known = new Set(posts.map(({ id }) => id));
-    const fresh = rows.filter(({ id }) => !known.has(id));
+    // In the feed's order, not the reader's: that is what "Newest first" shows, and what places are counted in.
+    const fresh = rows.filter(({ id }) => !known.has(id)).sort((a, b) => arrived.current.indexOf(a.id) - arrived.current.indexOf(b.id));
     // Underneath, new posts are the newest.
     if (fresh.length) insertBelow([...fresh, ...posts.slice(0, 1)]);
     setShown({ turn, ids: rows.map(({ id }) => id) });
   }, [posts, turn, insertBelow]);
 
   const arrange = useCallback((rows: Post[], newer: Post[]) => {
+    arrived.current = newer.map(({ id }) => id);
     const all = rowsOf([...newer.filter(({ id }) => !rows.some((row) => row.id === id)), ...rows]);
     const listed = new Set(rows.map(({ id }) => id));
     return withNewer(all.filter(({ id }) => listed.has(id)), all.filter(({ id }) => !listed.has(id)), currentTaste()).map(({ post }) => post);
