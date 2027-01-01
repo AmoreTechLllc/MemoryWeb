@@ -1,5 +1,7 @@
 import { apiRequest } from "./client";
 import { sessionGeneration, toPosts } from "./feed";
+import type { KnownChoice } from "../forYouOrder";
+import { tasteOf } from "./feed";
 import type { Post } from "./types";
 
 /** "More like this" and "Less like this", kept privately in the account's Pod: see Memory's routes/tasteChoices. */
@@ -16,6 +18,12 @@ export async function saveTaste(post: string, event: TasteEvent, reason: TasteRe
 
 export async function removeTaste(which: { post: string } | { all: true }): Promise<void> {
   await apiRequest("feeds/choices", { method: "DELETE", body: JSON.stringify(which) });
+}
+
+/** All the choices with what For You is ordered by, which this device does (lib/forYouOrder). */
+export async function fetchForYouTaste(): Promise<{ choices: KnownChoice[]; interests: string[]; days: number; complete: boolean }> {
+  const { data } = await apiRequest<{ data: { choices: (Omit<KnownChoice, "numbers" | "about"> & { numbers?: unknown; about?: unknown })[]; interests: string[]; days: number; complete: boolean } }>("feeds/choices/taste");
+  return { ...data, choices: data.choices.map((choice) => ({ ...choice, ...(tasteOf(choice) ?? { numbers: null, about: [] }) })) };
 }
 
 export async function fetchTaste(offset: number, signal?: AbortSignal): Promise<TastePage> {

@@ -1,6 +1,7 @@
 import { shownName } from "../shownName";
 import { t } from "@lingui/core/macro";
 import { isFeedUri } from "../feedUri";
+import type { PostTaste } from "../forYouOrder";
 import { apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
@@ -135,6 +136,13 @@ function reposterOf(actor: Raw): Author {
   const protocol = str(actor.sourceProtocol) === "atproto" || actorId.startsWith("did:") ? "atproto" : "activitypub";
   const author = authorOf({ authorName: str(actor.displayName), authorWebId: actorId, authorAvatar: actor.avatar, authorHandle: actor.handle }, protocol);
   return { ...author, name: author.name || t`Someone` };
+}
+
+/** What For You is ordered by, of a post: see lib/forYouOrder. */
+export function tasteOf(value: unknown): PostTaste | null {
+  const taste = record(value);
+  if (!taste) return null;
+  return { numbers: str(taste.numbers) || null, about: Array.isArray(taste.about) ? taste.about.filter((name): name is string => typeof name === "string") : [] };
 }
 
 /** Only paths of Memory's own: a link to the server that a post came from is never followed. */
@@ -454,6 +462,7 @@ export function toPost(input: unknown): Post | null {
       likedByYou: item.viewerHasLiked === true,
       repostedByYou,
       feedToken: str(item.feedToken) || undefined,
+      ...(item.taste ? { taste: tasteOf(item.taste) ?? undefined } : {}),
       byFollowed: item.viewerFollowsAuthor === true || undefined,
       article: str(item.postType) === "article" || undefined,
       remote: source === "activitypub" && item.authorId == null,
@@ -535,6 +544,7 @@ export type FeedPage = {
 export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE) });
   if (tab.mode) query.set("mode", tab.mode);
+  if (tab.mode === "foryou") query.set("taste", "true");
   if (tab.source) query.set("source", tab.source);
   return readPage(query, signal);
 }

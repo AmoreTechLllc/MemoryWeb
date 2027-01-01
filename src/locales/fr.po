@@ -3587,8 +3587,12 @@ msgid "For You"
 msgstr "Pour vous"
 
 #: src/features/more/TasteChoices.tsx
-msgid "For You isn’t ordered by them yet."
-msgstr "Pour vous n’est pas encore classé selon ces choix."
+msgid "For You is ordered by them, on this device."
+msgstr "Pour vous est classé selon ces choix, sur cet appareil."
+
+#: src/features/more/TasteChoices.tsx
+#~ msgid "For You isn’t ordered by them yet."
+#~ msgstr "Pour vous n’est pas encore classé selon ces choix."
 
 #: src/features/packs/PacksPage.tsx
 msgid "For your interests"
@@ -5385,6 +5389,10 @@ msgstr "nouvelle story."
 #: src/features/feeds/FeedPage.tsx
 msgid "Newer posts didn’t load."
 msgstr "Les publications plus récentes ne se sont pas chargées."
+
+#: src/features/feed/HomePage.tsx
+msgid "Newest first"
+msgstr "Les plus récents d’abord"
 
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx

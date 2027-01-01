@@ -3587,8 +3587,12 @@ msgid "For You"
 msgstr "おすすめ"
 
 #: src/features/more/TasteChoices.tsx
-msgid "For You isn’t ordered by them yet."
-msgstr "おすすめの並び順にはまだ使われていません。"
+msgid "For You is ordered by them, on this device."
+msgstr "おすすめは、この端末で、これらに合わせて並べ替えられます。"
+
+#: src/features/more/TasteChoices.tsx
+#~ msgid "For You isn’t ordered by them yet."
+#~ msgstr "おすすめの並び順にはまだ使われていません。"
 
 #: src/features/packs/PacksPage.tsx
 msgid "For your interests"
@@ -5385,6 +5389,10 @@ msgstr "新しいストーリー"
 #: src/features/feeds/FeedPage.tsx
 msgid "Newer posts didn’t load."
 msgstr "新しい投稿を読み込めませんでした。"
+
+#: src/features/feed/HomePage.tsx
+msgid "Newest first"
+msgstr "新しい順"
 
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx

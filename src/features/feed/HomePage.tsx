@@ -23,7 +23,8 @@ import StoryViewer from "./StoryViewer";
 import TodayDeck from "./TodayDeck";
 import { todayPosts } from "./todayPosts";
 import ComposeFab from "../../components/ComposeFab";
-import { useSettingEnabled } from "../../lib/settings";
+import { readTaste } from "../../lib/forYouTaste";
+import { storeSetting, useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { useSignedInUserId } from "../../lib/api/session";
 import { LIVE_FEED_TABS } from "../../lib/api/feed";
@@ -38,6 +39,7 @@ import { useOnScreen } from "../../lib/useOnScreen";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { useHeroSlides } from "./useHeroSlides";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
+import { useTastedFeed } from "./useTastedFeed";
 import { useLiveStories } from "./useLiveStories";
 import { Posts as FeedPosts, type FeedPostsHandle } from "../feeds/FeedPage";
 import { useKnownToFeeds } from "../../lib/knownToFeeds";
@@ -92,6 +94,9 @@ function PinnedFeed({ feed, ref }: { feed: CustomFeed; ref: Ref<FeedPostsHandle>
   return <div className="pt-3.5"><FeedTakingFeedback value={known && feed.takesFeedback ? feed.uri : null}><FeedPosts key={String(known)} uri={feed.uri} personal={known} ref={ref}/></FeedTakingFeedback></div>;
 }
 
+/** How For You is ordered on this device: "taste" or "newest". */
+const FOR_YOU_ORDER = "paper-for-you-order";
+
 /** A feed the account made has an id of its own kind, never that of another tab. */
 const ownTab = (id: string) => `own:${id}`;
 
@@ -127,12 +132,18 @@ export default function HomePage() {
   const ownFeed = liveAccount ? ownFeeds.find(({ id }) => ownTab(id) === tab.id) ?? null : null;
   const feedPosts = useRef<FeedPostsHandle>(null);
   const liveTab = liveAccount && !pinnedFeed && !ownFeed ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
-  const { state: liveState, loadMore, refresh, insert } = useLiveFeed(liveTab, accountId);
+  const byTaste = useStoredSetting(FOR_YOU_ORDER, "taste") !== "newest";
+  const { refresh, ...newestFirst } = useLiveFeed(liveTab, accountId);
+  const { state: liveState, loadMore, insert, arrange, waits } = useTastedFeed(liveTab?.id === "foryou" && byTaste, newestFirst);
   // Once Home has its posts, Explore's first lists are loaded too, so it opens with them.
   const homeReady = liveAccount && liveState?.status === "ready";
   useEffect(() => {
     if (!homeReady) return;
-    const timer = window.setTimeout(prefetchExplore, 1500);
+    const timer = window.setTimeout(() => {
+      prefetchExplore();
+      // So that For You opens in its order.
+      void readTaste();
+    }, 1500);
     return () => window.clearTimeout(timer);
   }, [homeReady, accountId]);
   // Today draws on everything the account reads, whichever tab is open; signed out, on the samples.
@@ -199,7 +210,8 @@ export default function HomePage() {
     key: liveTab && liveState?.status === "ready" ? `${accountId}:${liveTab.id}` : null,
     rows: liveAccount ? list.map(({ post }) => post) : [],
     load: (cursor) => (liveTab ? fetchFeedPage(liveTab, cursor) : Promise.resolve({ posts: [], nextCursor: null })),
-    hides: (post) => matchedKeywordFilter(post, filterContext)?.action === "drop",
+    hides: (post) => matchedKeywordFilter(post, filterContext)?.action === "drop" || waits?.has(post.id) === true,
+    arrange,
     news: liveTab && !liveTab.comingSoon ? { feed: liveTab.id as "following" | "foryou" | "everything" | "fediverse" | "bluesky" } : undefined,
     onInsert: insert,
   });
@@ -267,7 +279,11 @@ export default function HomePage() {
         <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
           {liveTab ? `${liveTab.label} · ${liveTab.description}` : feedLabel(tab)}
         </span>
-        {(!liveTab || list.length > 0) && (
+        {liveTab?.id === "foryou" ? (
+          <button type="button" aria-pressed={!byTaste} onClick={() => storeSetting(FOR_YOU_ORDER, byTaste ? "newest" : "taste")} className={`-my-2 min-h-11 shrink-0 whitespace-nowrap rounded-full px-3 text-[12.5px] font-semibold ${byTaste ? "text-ink2" : "bg-chip text-ink"}`}>
+            <Trans>Newest first</Trans>
+          </button>
+        ) : (!liveTab || list.length > 0) && (
           <span className="whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.036em] text-ink2">
             <Trans>{list.length} posts</Trans>
           </span>

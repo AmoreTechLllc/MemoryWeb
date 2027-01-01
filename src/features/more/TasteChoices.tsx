@@ -67,7 +67,7 @@ function Choices() {
   const day = (at: string) => i18n.date(new Date(at), { day: "numeric", month: "short", year: "numeric" });
 
   return <>
-    <p className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2"><Trans>Only you can see these. They are kept in your Pod, and nobody is told that you asked for less of their posts. The custom feed you were in is told, if it takes that.</Trans>{page && <> <Plural value={page.days} one="Each goes away after # day." other="Each goes away after # days." /></>} <Trans>For You isn’t ordered by them yet.</Trans></p>
+    <p className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2"><Trans>Only you can see these. They are kept in your Pod, and nobody is told that you asked for less of their posts. The custom feed you were in is told, if it takes that.</Trans>{page && <> <Plural value={page.days} one="Each goes away after # day." other="Each goes away after # days." /></>} <Trans>For You is ordered by them, on this device.</Trans></p>
     {page && page.choices.length > 0 && <div className="border-y border-rule bg-surface">
       {page.choices.map((choice) => {
         const post = posts.get(choice.post);
