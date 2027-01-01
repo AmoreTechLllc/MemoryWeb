@@ -896,8 +896,16 @@ msgid "A post can carry up to {ATTACHMENT_LIMIT} files. Remove one to add a voic
 msgstr "A post can carry up to {ATTACHMENT_LIMIT} files. Remove one to add a voice note."
 
 #: src/features/composer/ComposePage.tsx
+msgid "A quote of a Bluesky post can’t limit who replies"
+msgstr "A quote of a Bluesky post can’t limit who replies"
+
+#: src/features/composer/ComposePage.tsx
 msgid "A quote of a Bluesky post is always public"
 msgstr "A quote of a Bluesky post is always public"
+
+#: src/features/composer/ComposePage.tsx
+msgid "A reply can’t limit who answers it"
+msgstr "A reply can’t limit who answers it"
 
 #: src/features/composer/ComposePage.tsx
 msgid "A reply to a Bluesky post is always public"
@@ -2285,8 +2293,8 @@ msgid "Choose which model to use."
 msgstr "Choose which model to use."
 
 #: src/features/composer/ComposePage.tsx
-msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
-msgstr "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
+#~ msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
+#~ msgstr "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
 
 #: src/components/ProfileFeatured.tsx
 msgid "Clear"
@@ -3159,6 +3167,10 @@ msgstr "Everywhere"
 #: src/lib/i18n/named.ts
 msgid "Exact wording"
 msgstr "Exact wording"
+
+#: src/features/more/MorePages.tsx
+msgid "Except people you mention. Quotes still allowed"
+msgstr "Except people you mention. Quotes still allowed"
 
 #: src/features/feed/ThreadPage.tsx
 msgid "Expand all"
@@ -6524,6 +6536,10 @@ msgstr "People you follow back"
 msgid "People you follow, newest first"
 msgstr "People you follow, newest first"
 
+#: src/features/composer/ComposePage.tsx
+msgid "People you mention can always reply"
+msgstr "People you mention can always reply"
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "People you put in it, and people with posts in it lately."
 msgstr "People you put in it, and people with posts in it lately."
@@ -7080,8 +7096,8 @@ msgid "Quotes and messages too"
 msgstr "Quotes and messages too"
 
 #: src/features/more/MorePages.tsx
-msgid "Quotes still allowed"
-msgstr "Quotes still allowed"
+#~ msgid "Quotes still allowed"
+#~ msgstr "Quotes still allowed"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Quoting"
@@ -8995,8 +9011,12 @@ msgid "The server that keeps your account, stores your posts and sets the rules 
 msgstr "The server that keeps your account, stores your posts and sets the rules you sign up to. Whichever you pick, you can follow and reply to people on any other server."
 
 #: src/features/more/MorePages.tsx
-msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
-msgstr "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
+#~ msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
+#~ msgstr "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
+
+#: src/features/more/MorePages.tsx
+msgid "The setting every new post starts with. You can still change it per post in the composer, until it is out."
+msgstr "The setting every new post starts with. You can still change it per post in the composer, until it is out."
 
 #: src/components/MediaCover.tsx
 msgid "The transcript couldn’t be opened. Try again."

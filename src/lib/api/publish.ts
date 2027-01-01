@@ -5,6 +5,15 @@ import type { TextStyle } from "../postText";
 
 export type Audience = "public" | "followers" | "mentioned";
 
+/** Who may answer a post. People it mentions always can. */
+export type ReplyLimit = "everyone" | "following" | "mentioned" | "nobody";
+
+/** The composer's choices, which are kept in settings and drafts as they are shown in English. */
+const REPLY_LIMITS: Record<string, ReplyLimit> = { Anyone: "everyone", "People you follow": "following", "Mentioned only": "mentioned", Nobody: "nobody" };
+export const REPLY_CHOICES = Object.keys(REPLY_LIMITS);
+/** A kept choice this app doesn't know is the strictest one: better too few answers than a limit that is silently gone. */
+export const replyLimit = (choice: string): ReplyLimit => (Object.hasOwn(REPLY_LIMITS, choice) ? REPLY_LIMITS[choice] : "nobody");
+
 export type OutgoingPost = {
   content: string;
   formats?: TextStyle[];
@@ -18,6 +27,8 @@ export type OutgoingPost = {
   /** The post being answered or quoted, by its own address on either network. */
   replyTo?: string;
   quoteOf?: string;
+  /** Who may answer it; left out, everyone. Not for a reply, or a quote of a Bluesky post. */
+  canReply?: ReplyLimit;
   /** The same for every try of one post, so a second try never posts twice. */
   idempotencyKey: string;
 };

@@ -14,7 +14,7 @@ import { getPlatform } from "../../lib/platform";
 import { posts } from "../../mocks/posts";
 import { rememberedPost } from "../../lib/api/feed";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
-import { editPost, fetchPostSource, publishPost, attachGif, describeUpload, uploadMedia, type Audience, type PostSource } from "../../lib/api/publish";
+import { editPost, fetchPostSource, publishPost, attachGif, describeUpload, uploadMedia, replyLimit, REPLY_CHOICES, type Audience, type PostSource } from "../../lib/api/publish";
 import PostedMedia from "./PostedMedia";
 import { AttachmentPreview } from "./AttachmentPreview";
 import { ATTACHMENT_LIMIT, blueskyLeavesOut, isGif, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
@@ -310,10 +310,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [audienceIndex, setAudienceIndex] = useState(0);
   const [previewOpened, setPreviewOpened] = useState(false);
   const [dismissedLink, setDismissedLink] = useState("");
-  // Not a real post's default until posts can limit who replies: one chosen earlier would hold back every post.
-  const storedReplyDefault = useStoredSetting("paper-reply-default", "Anyone");
+  const replyDefault = useStoredSetting("paper-reply-default", "Anyone");
   const { session, profile } = useCurrentProfile();
-  const replyDefault = session ? "Anyone" : storedReplyDefault;
   const [canReply, setCanReply] = useState(replyDefault);
   const [lastReplyDefault, setLastReplyDefault] = useState(replyDefault);
   if (replyDefault !== lastReplyDefault) {
@@ -367,8 +365,14 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     else if (underBlueskyPost) showToast(isQuote ? t`A quote of a Bluesky post is always public` : t`A reply to a Bluesky post is always public`);
     else setAudienceIndex((current) => (current + 1) % audiences.length);
   };
-  const replyOptions = ["Anyone", "People you follow", "Mentioned only", "Nobody"];
-  const cycleReplyScope = () => setCanReply((current) => replyOptions[(replyOptions.indexOf(current) + 1) % replyOptions.length]);
+  // Bluesky keeps a limit for a whole conversation, by its first post: an answer can't have one, nor what is written there.
+  const limitsReplies = !isReply && !underBlueskyPost;
+  const replyScope = limitsReplies ? canReply : "Anyone";
+  const cycleReplyScope = () => {
+    if (isReply) showToast(t`A reply can’t limit who answers it`);
+    else if (!limitsReplies) showToast(t`A quote of a Bluesky post can’t limit who replies`);
+    else setCanReply((current) => REPLY_CHOICES[(REPLY_CHOICES.indexOf(current) + 1) % REPLY_CHOICES.length]);
+  };
   const missingAltCount = media.filter((item) => !item.alt.trim()).length;
   const hashtagDraft = hashtagInsights ? text.match(/#[\w]*$/)?.[0] : undefined;
   const hashtagOptions = hashtagDraft ? ["#filmphotography", "#dungeness", "#35mm"].filter((tag) => tag.toLowerCase().startsWith(hashtagDraft.toLowerCase()) && tag.toLowerCase() !== hashtagDraft.toLowerCase()) : [];
@@ -804,6 +808,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
         replyTo: isReply ? parent?.live?.uri : undefined,
         quoteOf: isQuote ? parent?.live?.uri : undefined,
+        canReply: replyScope === "Anyone" ? undefined : replyLimit(replyScope),
       };
       const content = JSON.stringify(post);
       if (attempt.current?.content !== content) attempt.current = { content, key: crypto.randomUUID() };
@@ -851,7 +856,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       return;
     }
     // Not connected yet: said here, rather than posting without them.
-    const missing = editUri ? "" : pollOpen ? t`Polls aren’t connected yet. Remove it to post` : selectedTrack ? t`Songs aren’t connected yet. Remove it to post` : canReply !== "Anyone" ? t`Choosing who can reply isn’t connected yet. Set it to Anyone to post` : "";
+    const missing = editUri ? "" : pollOpen ? t`Polls aren’t connected yet. Remove it to post` : selectedTrack ? t`Songs aren’t connected yet. Remove it to post` : "";
     if (missing) {
       showToast(missing);
       return;
@@ -1082,11 +1087,11 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Audience</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Who this post reaches</Trans></span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{audience.label}</span>
             </button>
-            <button type="button" onClick={cycleReplyScope} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
+            {!editUri && <button type="button" onClick={cycleReplyScope} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
               <Icon name="chat-teardrop-text" phosphor size={17} className="text-ink2" />
-              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can reply</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Cycle through the reply permissions for this post</Trans></span></span>
-              <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{named(canReply)}</span>
-            </button>
+              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can reply</Trans></span><span className="text-[11.5px] text-ink2">{replyScope === "Anyone" ? t`Cycle through the reply permissions for this post` : t`People you mention can always reply`}</span></span>
+              <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{named(replyScope)}</span>
+            </button>}
             <label className="relative flex items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
               <Icon name="translate" phosphor size={17} className="text-ink2" />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Language</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Helps filters and translation</Trans></span></span>

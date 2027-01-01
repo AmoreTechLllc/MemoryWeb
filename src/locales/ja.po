@@ -896,8 +896,16 @@ msgid "A post can carry up to {ATTACHMENT_LIMIT} files. Remove one to add a voic
 msgstr "1つの投稿に添付できるファイルは{ATTACHMENT_LIMIT}件までです。ボイスメモを追加するには1件削除してください。"
 
 #: src/features/composer/ComposePage.tsx
+msgid "A quote of a Bluesky post can’t limit who replies"
+msgstr "Blueskyの投稿の引用では、返信できる人を制限できません"
+
+#: src/features/composer/ComposePage.tsx
 msgid "A quote of a Bluesky post is always public"
 msgstr "Blueskyの投稿の引用は常に公開されます"
+
+#: src/features/composer/ComposePage.tsx
+msgid "A reply can’t limit who answers it"
+msgstr "返信では、返信できる人を制限できません"
 
 #: src/features/composer/ComposePage.tsx
 msgid "A reply to a Bluesky post is always public"
@@ -2285,8 +2293,8 @@ msgid "Choose which model to use."
 msgstr "使うモデルを選んでください。"
 
 #: src/features/composer/ComposePage.tsx
-msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
-msgstr "返信できる人の選択はまだ利用できません。投稿するには「誰でも」にしてください"
+#~ msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
+#~ msgstr "返信できる人の選択はまだ利用できません。投稿するには「誰でも」にしてください"
 
 #: src/components/ProfileFeatured.tsx
 msgid "Clear"
@@ -3159,6 +3167,10 @@ msgstr "すべての場所"
 #: src/lib/i18n/named.ts
 msgid "Exact wording"
 msgstr "完全一致"
+
+#: src/features/more/MorePages.tsx
+msgid "Except people you mention. Quotes still allowed"
+msgstr "メンションした人を除きます。引用は可能です"
 
 #: src/features/feed/ThreadPage.tsx
 msgid "Expand all"
@@ -6524,6 +6536,10 @@ msgstr "フォローバックした人"
 msgid "People you follow, newest first"
 msgstr "フォロー中の人、新しい順"
 
+#: src/features/composer/ComposePage.tsx
+msgid "People you mention can always reply"
+msgstr "メンションした人はいつでも返信できます"
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "People you put in it, and people with posts in it lately."
 msgstr "追加した人と、最近このフィードに投稿がある人です。"
@@ -7080,8 +7096,8 @@ msgid "Quotes and messages too"
 msgstr "引用とメッセージも"
 
 #: src/features/more/MorePages.tsx
-msgid "Quotes still allowed"
-msgstr "引用は許可されています"
+#~ msgid "Quotes still allowed"
+#~ msgstr "引用は許可されています"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Quoting"
@@ -8995,8 +9011,12 @@ msgid "The server that keeps your account, stores your posts and sets the rules 
 msgstr "アカウントと投稿を保管し、利用規約を定めるサーバーです。どれを選んでも、ほかのサーバーの人をフォローしたり返信したりできます。"
 
 #: src/features/more/MorePages.tsx
-msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
-msgstr "新しい投稿の初期設定です。投稿ごとに作成画面でも、投稿後でも変更できます。"
+#~ msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
+#~ msgstr "新しい投稿の初期設定です。投稿ごとに作成画面でも、投稿後でも変更できます。"
+
+#: src/features/more/MorePages.tsx
+msgid "The setting every new post starts with. You can still change it per post in the composer, until it is out."
+msgstr "新しい投稿の初期設定です。投稿するまでは、作成画面で投稿ごとに変更できます。"
 
 #: src/components/MediaCover.tsx
 msgid "The transcript couldn’t be opened. Try again."

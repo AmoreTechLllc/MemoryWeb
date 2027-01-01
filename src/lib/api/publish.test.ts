@@ -31,3 +31,9 @@ it("takes a sensitive mark off kept media, and puts one on, as the edit said", a
   expect(await rereadPost(uri, false)).toMatchObject({ images: [{ src: "https://pod.example/p.jpg" }], sensitive: undefined, sensitiveVeiled: undefined, moderation: undefined });
   expect(await rereadPost(uri, true)).toMatchObject({ sensitive: true, sensitiveVeiled: true });
 });
+
+it("says who may answer in the API's words, and never loosens a choice it doesn't know", async () => {
+  const { REPLY_CHOICES, replyLimit } = await import("./publish");
+  expect(REPLY_CHOICES.map(replyLimit)).toEqual(["everyone", "following", "mentioned", "nobody"]);
+  for (const unknown of ["", "Followers", "constructor"]) expect(replyLimit(unknown)).toBe("nobody");
+});
