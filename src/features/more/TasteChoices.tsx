@@ -1,12 +1,12 @@
 import { t } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useCallback, useEffect, useState } from "react";
-import { fetchTaste, removeTaste, type TasteChoice, type TastePage } from "../../lib/api/taste";
+import { fetchTaste, type TasteChoice, type TastePage } from "../../lib/api/taste";
 import { useSignedInUserId } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
 import { leavingFor, returnAllLess, returnLess } from "../../lib/leaving";
 import { go, postPage } from "../../lib/nav";
-import { tasteError } from "../../lib/taste";
+import { takeBack, tasteError } from "../../lib/taste";
 import { toast } from "../../lib/toast";
 
 const BUTTON = "min-h-11 rounded-full border border-rule px-4 text-[13px] font-semibold disabled:opacity-60";
@@ -44,7 +44,7 @@ function Choices() {
     const by = leavingFor();
     setBusy(true);
     try {
-      await removeTaste(which);
+      await takeBack(which);
       if (leavingFor() !== by) return;
       if ("all" in which) {
         returnAllLess();

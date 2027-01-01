@@ -8,9 +8,10 @@ import { isLess, leaveLess, leavingFor, returnLess } from "./leaving";
 import { toast } from "./toast";
 
 /** What was just said of a post: shown for a moment, with Undo and what about it (components/TasteNotice.tsx). */
-export type Said = { uri: string; author: string; event: TasteEvent; by: number | undefined };
+export type Said = { uri: string; author: string; event: TasteEvent; by: number | undefined; turn: number };
 
 let said: Said | null = null;
+let turns = 0;
 const listeners = new Set<() => void>();
 const show = (next: Said | null) => {
   said = next;
@@ -36,6 +37,9 @@ function inTurn(by: number | undefined, work: () => Promise<void>): Promise<void
 
 export const tasteError = (cause: unknown, otherwise: string) =>
   cause instanceof MemoryApiRequestError && cause.code !== "API_ERROR" && cause.code !== "API_UNREACHABLE" ? cause.message : otherwise;
+
+/** Taken back in Settings, after whatever was still being sent. */
+export const takeBack = (which: { post: string } | { all: true }) => inTurn(leavingFor(), () => removeTaste(which));
 
 /** What is under way for a post: its latest action, and whether the last one kept took it away. */
 type Course = { latest: object; away: boolean };
@@ -76,7 +80,7 @@ export async function sayTaste(post: Post, event: TasteEvent, feed: string | nul
   const uri = post.live?.uri;
   if (!uri) return;
   const by = leavingFor();
-  show({ uri, author: post.author.name, event, by });
+  show({ uri, author: post.author.name, event, by, turn: ++turns });
   const told = feed ? sendFeedFeedback(feed, post, event).catch(() => "unavailable") : null;
   await act(uri, by, event === "less", () => saveTaste(uri, event), t`That couldn’t be saved. Try again.`, told);
 }

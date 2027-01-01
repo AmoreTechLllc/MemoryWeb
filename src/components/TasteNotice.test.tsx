@@ -152,6 +152,31 @@ it("sends an Undo only after what it undoes, and not for another account", async
   expect(asked.map(([method]) => method)).toEqual(["POST", "DELETE", "POST"]);
 });
 
+it("stays its whole time for a second choice on the same post", async () => {
+  vi.useFakeTimers();
+  await menu(far);
+  await say("More like this");
+  await act(async () => vi.advanceTimersByTime(6000));
+  await say("More like this");
+  await act(async () => vi.advanceTimersByTime(3000));
+  expect(button("Undo")).toBeDefined();
+});
+
+it("takes all back in Settings only after a choice still being sent", async () => {
+  let settle!: () => void;
+  const at = "2027-01-01T03:00:00Z";
+  answer = (_, method) => (method === "POST" ? new Promise<object>((yes) => { settle = () => yes({}); }) : method === "GET" ? { data: { total: 1, max: 500, days: 90, nextOffset: null, posts: [], choices: [{ post: "https://far.example/posts/2", event: "more", reason: null, at }] } } : {});
+  await menu(far);
+  await say("Less like this");
+  await act(async () => root.render(<I18nProvider i18n={i18n}><TasteChoices /></I18nProvider>));
+  await tap("Take all back");
+  await tap("Take all back");
+  expect(asked.map(([method]) => method)).toEqual(["POST", "GET"]);
+  await act(async () => settle());
+  expect(asked.at(-1)).toEqual(["DELETE", "feeds/choices", { all: true }]);
+  expect(leaves(far, "list")).toBe(false);
+});
+
 it("goes by itself, and isn't there for one's own post", async () => {
   vi.useFakeTimers();
   await menu(far);

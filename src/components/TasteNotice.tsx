@@ -14,7 +14,7 @@ const ACTION = "min-h-11 px-2.5 text-[12.5px] font-semibold underline-offset-2 h
 export default function TasteNotice() {
   const said = useSaid();
   const user = useSignedInUserId();
-  return said && said.by === user ? <Notice key={`${said.event} ${said.uri}`} said={said} /> : null;
+  return said && said.by === user ? <Notice key={said.turn} said={said} /> : null;
 }
 
 function Notice({ said }: { said: Said }) {
