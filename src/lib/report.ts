@@ -17,8 +17,8 @@ export type ReportedPerson = {
 };
 
 export type ReportTarget = {
-  what: "post" | "comment" | "story" | "account";
-  /** The address of the post or comment. A story has none that others know, so its author is reported. */
+  what: "post" | "comment" | "story" | "feed" | "list" | "pack" | "account";
+  /** The address of what is reported, unless that is an account. A story has none that others know, so its author is reported. */
   uri?: string;
   /** What is covered for the reporter once it is sent: the post's address or the story's id. */
   hides?: string;
@@ -49,6 +49,14 @@ export function openReport(target: ReportTarget) {
   show(target);
 }
 
+/** A feed, list or starter pack for the report sheet; null when it is the account's own. */
+export function madeReport(what: "feed" | "list" | "pack", uri: string, maker: ReportedPerson): ReportTarget | null {
+  const me = readApiSession()?.user;
+  const mine = [me?.webId, me?.atprotoDid].filter(Boolean);
+  if (maker.ids.some((id) => mine.includes(id)) || (me?.atprotoDid && uri.startsWith(`at://${me.atprotoDid}/`))) return null;
+  return { what, uri, people: [maker] };
+}
+
 export const postReport = (post: Post): ReportTarget | null => post.live ? {
   what: post.live.parentUri ? "comment" : "post",
   uri: post.live.uri,
@@ -67,6 +75,12 @@ export function otherPlace(address: string | undefined): { kind: "server" | "blu
   } catch {
     return null;
   }
+}
+
+/** The fediverse server someone is on, when it can be reported: not this one, and not the bridge that carries Bluesky accounts. */
+export function serverOf(addresses: (string | undefined)[]): string | null {
+  const host = addresses.map(otherPlace).find((place) => place?.kind === "server")?.host ?? null;
+  return host === "bsky.brid.gy" ? null : host;
 }
 
 export function placeName({ kind, host }: Pick<ReportPlace, "kind" | "host">): string {

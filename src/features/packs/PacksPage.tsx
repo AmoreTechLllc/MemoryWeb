@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { Router } from "framework7/types";
 import InYourLanguage from "../../components/InYourLanguage";
 import PostBody from "../../components/PostBody";
+import ReportMenu from "../../components/ReportMenu";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
@@ -41,6 +42,7 @@ import { packPostsKey } from "../../lib/api/feed";
 import { dropKept } from "../../lib/api/kept";
 import PacksWithMe from "./PacksWithMe";
 import { shownName } from "../../lib/shownName";
+import { madeReport } from "../../lib/report";
 
 type Tab = "Posts" | "People" | "Feeds";
 type ListedPack = { uri: string; name: string; description: string | null; avatar: string | null; by: string | null; members: number | null; tags: string[] };
@@ -210,6 +212,7 @@ function PackDetail({ uri, onBack, onEdit }: { uri: string; onBack: () => void; 
   if (!pack) return <Screen ownHeader><Header onBack={onBack} /><p className="px-5 py-10 text-center text-sm text-ink2"><Trans>Loading the pack…</Trans></p></Screen>;
 
   const curatorHandle = handleText(curator?.handle ?? null);
+  const report = pack.viewer.isCurator ? null : madeReport("pack", pack.uri, { name: curator ? personName(curator, pack.curator) : t`The person who made it`, handle: curatorHandle ?? undefined, ids: [pack.curator] });
   return (
     <Screen ownHeader>
       <Header
@@ -225,6 +228,7 @@ function PackDetail({ uri, onBack, onEdit }: { uri: string; onBack: () => void; 
           >
             {followedAll ? t`Following all` : followAllBusy ? t`Following…` : t`Follow all`}
           </button>}
+          {report && <ReportMenu target={report} />}
         </>}
       />
       {pack.banner && <div className="mx-3.5 h-28 rounded-[14px] border border-rule bg-cover bg-center" style={{ backgroundImage: cssImage(pack.banner) }} role="img" aria-label={t`Pack banner`} />}

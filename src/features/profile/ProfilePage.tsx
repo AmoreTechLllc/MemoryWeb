@@ -59,7 +59,7 @@ type ProfileTab = (typeof profileTabs)[number];
 const COLLECTIONS: Partial<Record<ProfileTab, { kind: ProfileCollectionKind; icon: string; empty: string }>> = {
   Feeds: { kind: "feeds", icon: "rss", empty: t`No feeds yet.` },
   "Starter Packs": { kind: "starter-packs", icon: "users-three", empty: t`No starter packs yet.` },
-  Lists: { kind: "lists", icon: "list-dashes", empty: t`No lists yet.` },
+  Lists: { kind: "lists", icon: "list-bullets", empty: t`No lists yet.` },
 };
 
 const demoProfileHandle = "@dame.papersns.social";
@@ -430,7 +430,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
           { name: "Film lab people", meta: t`List by you · 14 members`, description: "Labs and darkroom folk worth asking before you send a roll off." },
           { name: "Swim group", meta: t`List by you · 11 members`, description: "Saturday west steps crowd." },
         ].map((list) => <div key={list.name} className="flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px]">
-          <span className="grid h-11 w-11 flex-none place-items-center rounded-[11px] bg-chip text-ink2"><Icon name="list-dashes" size={20}/></span>
+          <span className="grid h-11 w-11 flex-none place-items-center rounded-[11px] bg-chip text-ink2"><Icon name="list-bullets" size={20}/></span>
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold tracking-[-0.01em]">{list.name}</span>
             <span className="block text-[12.5px] text-ink2">{list.meta}</span>

@@ -854,6 +854,10 @@ msgstr "Um laboratório de fotografia em um apartamento alugado, cinco anos depo
 msgid "A false identity, as a person or an organisation"
 msgstr "Uma identidade falsa, de pessoa ou organização"
 
+#: src/features/more/SentReports.tsx
+msgid "A feed by {who}"
+msgstr "Um feed de {who}"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "A filter matches what you typed and what it means, so wording you did not think of can still be caught."
 msgstr "Um filtro busca o que você digitou e o que isso significa, então também pode pegar formas de dizer em que você não pensou."
@@ -869,6 +873,10 @@ msgstr "Uma hashtag é uma única palavra, com letras e números."
 #: src/lib/contentLabelHooks.ts
 msgid "a labeler"
 msgstr "um rotulador"
+
+#: src/features/more/SentReports.tsx
+msgid "A list by {who}"
+msgstr "Uma lista de {who}"
 
 #: src/features/more/MorePages.tsx
 msgid "A list you created."
@@ -915,6 +923,10 @@ msgstr "Um segundo olhar nas suas publicações antes de saírem, e a sua própr
 msgid "A second look before you post"
 msgstr "Um segundo olhar antes de publicar"
 
+#: src/features/more/SentReports.tsx
+msgid "A server"
+msgstr "Um servidor"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "A server you run"
 msgstr "Um servidor seu"
@@ -930,6 +942,10 @@ msgstr "Uma lista curta, feita à mão, de feeds que combinam com quem usa o Pap
 #: src/features/more/MorePages.tsx
 msgid "A small pulse line under your name in the timeline"
 msgstr "Uma pequena linha de pulso sob seu nome na linha do tempo"
+
+#: src/features/more/SentReports.tsx
+msgid "A starter pack by {who}"
+msgstr "Um pacote inicial de {who}"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "A story is a photo or a video"
@@ -5130,6 +5146,7 @@ msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You c
 msgstr "Os moderadores de {host} cuidam de spam, abuso e bloqueio de servidores inteiros. Você pode denunciar qualquer post ou conta pelo menu ⋯ e silenciar ou bloquear qualquer pessoa pelo perfil dela."
 
 #: src/components/PostMenu.tsx
+#: src/components/ReportMenu.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "More"
 msgstr "Mais"
@@ -5137,6 +5154,11 @@ msgstr "Mais"
 #: src/components/PostCard.tsx
 msgid "MORE"
 msgstr "MAIS"
+
+#. placeholder {0}: row.name
+#: src/features/profile/PersonPage.tsx
+msgid "More about {0}"
+msgstr "Mais sobre {0}"
 
 #: src/features/more/MorePages.tsx
 msgid "More and less like this"
@@ -7429,6 +7451,7 @@ msgstr "resposta."
 msgid "Replying to"
 msgstr "Respondendo a"
 
+#: src/components/ReportMenu.tsx
 #: src/features/messages/SampleChat.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Report"
@@ -7443,6 +7466,16 @@ msgstr "Denunciar conta"
 msgid "Report comment"
 msgstr "Denunciar comentário"
 
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report feed"
+msgstr "Denunciar feed"
+
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report list"
+msgstr "Denunciar lista"
+
 #: src/components/PostMenu.tsx
 #: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
@@ -7450,9 +7483,22 @@ msgid "Report post"
 msgstr "Denunciar post"
 
 #: src/components/ReportSheet.tsx
+msgid "Report server"
+msgstr "Denunciar servidor"
+
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report starter pack"
+msgstr "Denunciar pacote inicial"
+
+#: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
 msgid "Report story"
 msgstr "Denunciar story"
+
+#: src/components/ReportSheet.tsx
+msgid "Report the whole server"
+msgstr "Denunciar o servidor inteiro"
 
 #: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
@@ -8998,6 +9044,10 @@ msgstr "As pessoas nele costumam publicar coisas que algumas pessoas não querem
 msgid "The person"
 msgstr "A pessoa"
 
+#: src/features/packs/PacksPage.tsx
+msgid "The person who made it"
+msgstr "A pessoa que o criou"
+
 #: src/components/PostMenu.tsx
 msgid "The pin couldn’t be changed. Try again."
 msgstr "Não foi possível mudar a fixação. Tente de novo."
@@ -9357,6 +9407,10 @@ msgstr "Este é um pedido de mensagem. A pessoa não sabe que você viu até voc
 #: src/features/composer/ComposePage.tsx
 msgid "This is a sample post, so it can’t be answered"
 msgstr "Este é um post de exemplo, então não dá para responder"
+
+#: src/components/ReportSheet.tsx
+msgid "This is about the whole server, not one person. Only Paper’s moderators get it, and they see where you came from. The people who run {server} aren’t told."
+msgstr "É sobre o servidor inteiro, não sobre uma pessoa. Só os moderadores do Paper a recebem, e veem de onde você partiu. Quem administra {server} não é avisado."
 
 #: src/lib/translation/ownService.ts
 msgid "This is too long to translate."
@@ -10153,6 +10207,10 @@ msgstr "O que há com este post?"
 #: src/features/more/MorePages.tsx
 msgid "What is this list for?"
 msgstr "Para que serve esta lista?"
+
+#: src/components/ReportSheet.tsx
+msgid "What is wrong with {server}?"
+msgstr "Qual é o problema com {server}?"
 
 #: src/components/ReportSheet.tsx
 msgid "What is wrong?"

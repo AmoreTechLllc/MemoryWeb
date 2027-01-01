@@ -18,9 +18,10 @@ vi.mock("../lib/api/client", async (original) => ({
 const { MemoryApiRequestError } = await import("../lib/api/client");
 const { toPost } = await import("../lib/api/feed");
 const { matchedKeywordFilter, isReportCover } = await import("../lib/keywordFilters");
-const { closeReport, isReported, noteReported, openReport, otherPlace, postReport } = await import("../lib/report");
+const { closeReport, isReported, madeReport, noteReported, openReport, otherPlace, postReport, serverOf } = await import("../lib/report");
 const { default: ReportSheet } = await import("./ReportSheet");
 const { default: PostMenu } = await import("./PostMenu");
+const { default: ReportMenu } = await import("./ReportMenu");
 const { leaves, returnPeople } = await import("../lib/leaving");
 
 const post = toPost({ source: "activitypods", objectUri: "https://far.example/posts/1", content: "<p>Buy now</p>", authorName: "Bo", authorHandle: "@bo@far.example", authorWebId: "https://far.example/bo" })!;
@@ -146,6 +147,21 @@ describe("reporting a post", () => {
     expect(isReported("https://far.example/posts/1")).toBe(true);
   });
 
+  it("reports the whole server to Paper alone, and covers nothing", async () => {
+    answer = () => report();
+    await act(async () => openReport(postReport(post)!));
+    await tap("Report the whole server");
+    expect(document.body.textContent).toContain("What is wrong with far.example?");
+    expect(button("Copyright or trademark")).toBeUndefined();
+    await tap("Hate");
+    expect(document.querySelector("[role=switch]")).toBeNull();
+    await write("It is run for this");
+    await tap("Send report");
+    expect(asked[0]!.body).toEqual({ kind: "server", uri: "https://far.example", category: "hate", comment: "https://far.example/posts/1\n\nIt is run for this", forward: false });
+    expect(isReported("https://far.example/posts/1")).toBe(false);
+    expect(button("Mute Bo")).toBeUndefined();
+  });
+
   it("asks for words when nothing on the list fits", async () => {
     await act(async () => openReport(postReport(post)!));
     await tap("Something else");
@@ -185,11 +201,38 @@ describe("reporting a person", () => {
   });
 });
 
+describe("reporting a feed, list or starter pack", () => {
+  it.each([
+    ["feed", "Report feed", "at://did:plc:cy/app.bsky.feed.generator/coins"],
+    ["list", "Report list", "at://did:plc:cy/app.bsky.graph.list/3k"],
+    ["pack", "Report starter pack", "at://did:plc:cy/app.bsky.graph.starterpack/3k"],
+  ] as const)("a %s goes from its menu, by its own address", async (what, words, uri) => {
+    await act(async () => root.render(<I18nProvider i18n={i18n}><ReportMenu target={madeReport(what, uri, { name: "Cy", ids: ["did:plc:cy"] })!} label="Its menu" /><ReportSheet /></I18nProvider>));
+    await tap("Its menu");
+    await tap(words);
+    await tap("Spam");
+    await tap("Send report");
+    expect(asked[0]!.body).toEqual({ kind: what, uri, account: "did:plc:cy", category: "spam", comment: "", forward: true });
+    expect(button("Block Cy")).toBeTruthy();
+  });
+
+  it("isn't offered for the account's own", () => {
+    expect(madeReport("list", "https://pod.example/me/data/people-lists/1", { name: "Me", ids: ["https://pod.example/me"] })).toBeNull();
+    expect(madeReport("list", "https://pod.example/cy/data/people-lists/1", { name: "Cy", ids: ["https://pod.example/cy"] })).toMatchObject({ what: "list" });
+  });
+});
+
 it("only offers another place when there is one", () => {
   expect(otherPlace("https://pod.example/ann")).toBeNull();
   expect(otherPlace("https://far.example/ann")).toEqual({ kind: "server", host: "far.example" });
   expect(otherPlace("at://did:plc:x/app.bsky.feed.post/1")).toEqual({ kind: "bluesky", host: null });
   expect(otherPlace("nonsense")).toBeNull();
+});
+
+it("offers a server only where there is another one", () => {
+  expect(serverOf(["did:plc:x", "https://far.example/ann"])).toBe("far.example");
+  expect(serverOf(["https://pod.example/ann"])).toBeNull();
+  expect(serverOf(["https://bsky.brid.gy/ap/did:plc:x", "did:plc:x"])).toBeNull();
 });
 
 it("covers what an account reported for that account only", () => {

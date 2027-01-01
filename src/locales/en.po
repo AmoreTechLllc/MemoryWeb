@@ -854,6 +854,10 @@ msgstr "A darkroom in a rented flat, five years in"
 msgid "A false identity, as a person or an organisation"
 msgstr "A false identity, as a person or an organisation"
 
+#: src/features/more/SentReports.tsx
+msgid "A feed by {who}"
+msgstr "A feed by {who}"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "A filter matches what you typed and what it means, so wording you did not think of can still be caught."
 msgstr "A filter matches what you typed and what it means, so wording you did not think of can still be caught."
@@ -869,6 +873,10 @@ msgstr "A hashtag is a single word, with letters and numbers."
 #: src/lib/contentLabelHooks.ts
 msgid "a labeler"
 msgstr "a labeler"
+
+#: src/features/more/SentReports.tsx
+msgid "A list by {who}"
+msgstr "A list by {who}"
 
 #: src/features/more/MorePages.tsx
 msgid "A list you created."
@@ -915,6 +923,10 @@ msgstr "A second look at your posts before they go out, and your own AI key"
 msgid "A second look before you post"
 msgstr "A second look before you post"
 
+#: src/features/more/SentReports.tsx
+msgid "A server"
+msgstr "A server"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "A server you run"
 msgstr "A server you run"
@@ -930,6 +942,10 @@ msgstr "A short, hand-kept list of feeds that suit the people on Paper. Nobody p
 #: src/features/more/MorePages.tsx
 msgid "A small pulse line under your name in the timeline"
 msgstr "A small pulse line under your name in the timeline"
+
+#: src/features/more/SentReports.tsx
+msgid "A starter pack by {who}"
+msgstr "A starter pack by {who}"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "A story is a photo or a video"
@@ -5130,6 +5146,7 @@ msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You c
 msgstr "Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account from its ⋯ menu, and mute or block anyone from their profile."
 
 #: src/components/PostMenu.tsx
+#: src/components/ReportMenu.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "More"
 msgstr "More"
@@ -5137,6 +5154,11 @@ msgstr "More"
 #: src/components/PostCard.tsx
 msgid "MORE"
 msgstr "MORE"
+
+#. placeholder {0}: row.name
+#: src/features/profile/PersonPage.tsx
+msgid "More about {0}"
+msgstr "More about {0}"
 
 #: src/features/more/MorePages.tsx
 msgid "More and less like this"
@@ -7429,6 +7451,7 @@ msgstr "reply."
 msgid "Replying to"
 msgstr "Replying to"
 
+#: src/components/ReportMenu.tsx
 #: src/features/messages/SampleChat.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Report"
@@ -7443,6 +7466,16 @@ msgstr "Report account"
 msgid "Report comment"
 msgstr "Report comment"
 
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report feed"
+msgstr "Report feed"
+
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report list"
+msgstr "Report list"
+
 #: src/components/PostMenu.tsx
 #: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
@@ -7450,9 +7483,22 @@ msgid "Report post"
 msgstr "Report post"
 
 #: src/components/ReportSheet.tsx
+msgid "Report server"
+msgstr "Report server"
+
+#: src/components/ReportMenu.tsx
+#: src/components/ReportSheet.tsx
+msgid "Report starter pack"
+msgstr "Report starter pack"
+
+#: src/components/ReportSheet.tsx
 #: src/features/feed/StoryViewer.tsx
 msgid "Report story"
 msgstr "Report story"
+
+#: src/components/ReportSheet.tsx
+msgid "Report the whole server"
+msgstr "Report the whole server"
 
 #: src/components/PostMenu.tsx
 #: src/components/ui/RepostButton.tsx
@@ -8998,6 +9044,10 @@ msgstr "The people in it often post things some don’t want to see."
 msgid "The person"
 msgstr "The person"
 
+#: src/features/packs/PacksPage.tsx
+msgid "The person who made it"
+msgstr "The person who made it"
+
 #: src/components/PostMenu.tsx
 msgid "The pin couldn’t be changed. Try again."
 msgstr "The pin couldn’t be changed. Try again."
@@ -9357,6 +9407,10 @@ msgstr "This is a message request. They won't know you've seen it until you acce
 #: src/features/composer/ComposePage.tsx
 msgid "This is a sample post, so it can’t be answered"
 msgstr "This is a sample post, so it can’t be answered"
+
+#: src/components/ReportSheet.tsx
+msgid "This is about the whole server, not one person. Only Paper’s moderators get it, and they see where you came from. The people who run {server} aren’t told."
+msgstr "This is about the whole server, not one person. Only Paper’s moderators get it, and they see where you came from. The people who run {server} aren’t told."
 
 #: src/lib/translation/ownService.ts
 msgid "This is too long to translate."
@@ -10153,6 +10207,10 @@ msgstr "What is it about this post?"
 #: src/features/more/MorePages.tsx
 msgid "What is this list for?"
 msgstr "What is this list for?"
+
+#: src/components/ReportSheet.tsx
+msgid "What is wrong with {server}?"
+msgstr "What is wrong with {server}?"
 
 #: src/components/ReportSheet.tsx
 msgid "What is wrong?"

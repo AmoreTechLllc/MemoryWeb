@@ -3,11 +3,11 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { isPrivateBlockUnsupported, moderatePerson, PRIVATE_BLOCK_UNSUPPORTED, type ModerationAction } from "../lib/api/moderation";
-import { REPORT_CATEGORIES, sendReport, type ReportCategory, type SentReport } from "../lib/api/reports";
+import { REPORT_CATEGORIES, SERVER_CATEGORIES, sendReport, type ReportCategory, type SentReport } from "../lib/api/reports";
 import { readApiSession, useSignedInUserId } from "../lib/api/session";
 import type { BlockReach } from "../lib/blockReach";
 import { closeMediaOf } from "../lib/miniPlayer";
-import { categoryText, closeReport, noteReported, otherPlace, placeName, placeState, SUPPORT_MAIL, useReportTarget, type ReportedPerson, type ReportTarget } from "../lib/report";
+import { categoryText, closeReport, noteReported, otherPlace, placeName, placeState, serverOf, SUPPORT_MAIL, useReportTarget, type ReportedPerson, type ReportTarget } from "../lib/report";
 import { toast } from "../lib/toast";
 import { BlockReachChoice } from "./BlockReachChoice";
 import QuickSheet from "./QuickSheet";
@@ -38,6 +38,8 @@ function Report({ target }: { target: ReportTarget }) {
   const [person, setPerson] = useState<ReportedPerson | null>(target.people.length === 1 ? target.people[0]! : null);
   const [category, setCategory] = useState<ReportCategory | null>(null);
   const [comment, setComment] = useState("");
+  /** The whole server is reported instead: its own admins are who that is about, so only Paper's moderators get it. */
+  const [server, setServer] = useState<string | null>(null);
   // Only the people in a private chat know what was said in it: a report of one tells another server who wrote it.
   const [forward, setForward] = useState(!target.encrypted);
   const [sending, setSending] = useState(false);
@@ -46,13 +48,14 @@ function Report({ target }: { target: ReportTarget }) {
   const [blocking, setBlocking] = useState(false);
   const [reach, setReach] = useState<BlockReach>("everywhere");
 
-  const label = target.what === "post" ? t`Report post` : target.what === "comment" ? t`Report comment` : target.what === "story" ? t`Report story` : t`Report account`;
+  const label = server ? t`Report server` : target.what === "post" ? t`Report post` : target.what === "comment" ? t`Report comment` : target.what === "story" ? t`Report story` : target.what === "feed" ? t`Report feed` : target.what === "list" ? t`Report list` : target.what === "pack" ? t`Report starter pack` : t`Report account`;
   const address = target.uri ?? person?.ids[0];
-  const elsewhere = otherPlace(address);
+  const elsewhere = server ? null : otherPlace(address);
+  const theirServer = serverOf([target.uri, ...(person?.ids ?? [])]);
   const wordsNeeded = category === "other" && !comment.trim();
 
   // Each step starts at its top, with the focus in the sheet: the button that led here is gone.
-  const step = sent ? (blocking ? "block" : "sent") : category ? "details" : person || target.people.length < 2 ? "category" : "who";
+  const step = sent ? (blocking ? "block" : "sent") : category ? "details" : server ? "server" : person || target.people.length < 2 ? "category" : "who";
   const last = useRef(step);
   useEffect(() => {
     if (last.current === step) return;
@@ -68,17 +71,24 @@ function Report({ target }: { target: ReportTarget }) {
     setSending(true);
     setError(null);
     try {
-      const { data, duplicate } = await sendReport({
-        kind: target.uri ? "post" : "account",
+      const { data, duplicate } = await sendReport(server ? {
+        kind: "server",
+        uri: `https://${server}`,
+        category,
+        // Where it was noticed, for the moderators to start from.
+        comment: [address, comment.trim()].filter(Boolean).join("\n\n"),
+        forward: false,
+      } : {
+        kind: !target.uri ? "account" : target.what === "feed" || target.what === "list" || target.what === "pack" ? target.what : "post",
         uri: address,
         ...(target.uri && person?.ids[0] ? { account: person.ids[0] } : {}),
         category,
         comment: [target.about, comment.trim()].filter(Boolean).join("\n\n"),
         forward: Boolean(elsewhere) && forward,
       });
-      if (target.hides) noteReported([target.hides], reporter);
+      if (target.hides && !server) noteReported([target.hides], reporter);
       if (readApiSession()?.user.id !== reporter) return;
-      if (target.uri) closeMediaOf({ page: `/thread/?uri=${encodeURIComponent(target.uri)}` });
+      if (target.uri && !server) closeMediaOf({ page: `/thread/?uri=${encodeURIComponent(target.uri)}` });
       setSent({ report: data, duplicate });
     } catch (cause) {
       setError(cause instanceof MemoryApiRequestError && cause.code !== "API_ERROR" && cause.code !== "API_UNREACHABLE" ? cause.message : t`The report couldn’t be sent. Try again.`);
@@ -134,7 +144,7 @@ function Report({ target }: { target: ReportTarget }) {
           ))}
         </ul>
         <p className="mt-3 text-[12.5px] leading-[1.5] text-ink2"><Trans>What comes of it is in Settings, under Moderation, Moderation inbox.</Trans></p>
-        {person && person.ids.length > 0 && <>
+        {!server && person && person.ids.length > 0 && <>
           <p className="mt-5 text-[14.5px] font-semibold"><Trans>Want to see less of {person.name}?</Trans></p>
           <div className="mt-2.5 flex flex-col gap-2">
             <button type="button" onClick={() => void moderate("mute")} className="min-h-11 truncate rounded-full bg-chip px-4 text-[13px] font-semibold disabled:opacity-60">{t`Mute ${person.name}`}</button>
@@ -161,10 +171,16 @@ function Report({ target }: { target: ReportTarget }) {
 
   if (!category) return (
     <QuickSheet label={label} onClose={closeReport} open={null}>
-      {target.people.length > 1 && back(() => setPerson(null))}
-      <h2 className="px-5 pt-4 font-serif text-[20px] font-semibold tracking-[-0.01em]"><Trans>What is wrong?</Trans></h2>
-      <p className="px-5 pb-2 pt-1 text-[12.5px] leading-[1.45] text-ink2">{person ? <Trans>{person.name} isn’t told that you reported this.</Trans> : <Trans>The author isn’t told that you reported this.</Trans>}</p>
-      {REPORT_CATEGORIES.map((one) => {
+      {server ? back(() => setServer(null)) : target.people.length > 1 && back(() => setPerson(null))}
+      <h2 className="px-5 pt-4 font-serif text-[20px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">{server ? <Trans>What is wrong with {server}?</Trans> : <Trans>What is wrong?</Trans>}</h2>
+      <p className="px-5 pb-2 pt-1 text-[12.5px] leading-[1.45] text-ink2">{server ? <Trans>This is about the whole server, not one person. Only Paper’s moderators get it, and they see where you came from. The people who run {server} aren’t told.</Trans> : person ? <Trans>{person.name} isn’t told that you reported this.</Trans> : <Trans>The author isn’t told that you reported this.</Trans>}</p>
+      {theirServer && !server && (
+        <button type="button" onClick={() => setServer(theirServer)} className="mx-5 mb-3 mt-1.5 flex w-[calc(100%-40px)] items-center gap-3 rounded-[14px] border border-rule px-3.5 py-2.5 text-left">
+          <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-medium"><Trans>Report the whole server</Trans></span><span className="mt-0.5 block truncate text-[12px] leading-[1.4] text-ink2">{theirServer}</span></span>
+          <Icon name="caret-right" size={14} className="shrink-0 text-ink2" />
+        </button>
+      )}
+      {(server ? SERVER_CATEGORIES : REPORT_CATEGORIES).map((one) => {
         const { name, hint } = categoryText(one);
         return (
           <button key={one} type="button" onClick={() => setCategory(one)} className={ROW}>

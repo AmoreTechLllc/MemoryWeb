@@ -1,4 +1,4 @@
-import { openReport } from "../../lib/report";
+import { madeReport, openReport } from "../../lib/report";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
@@ -54,6 +54,7 @@ import { authorOfId, LOOK_AGAIN_MS, LOOKS_AGAIN, profileLoads } from "../../lib/
 import type { Post } from "../../lib/api/types";
 import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { savedFeedType } from "../../lib/api/savedFeeds";
+import ReportMenu from "../../components/ReportMenu";
 import { fetchModeratedAccounts, isPrivateBlockUnsupported, moderatePerson, moderationEntries, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
@@ -486,6 +487,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     { value: profile.counts.following, label: t`following` },
   ].flatMap(({ value, label }) => (value === null ? [] : [{ value, label }]));
 
+  const reported = { name: profile.name, handle: profile.handle, ids: (profile.protocol === "atproto" ? [profile.did, profile.uri] : [profile.uri, profile.did]).filter((one): one is string => Boolean(one)) };
+
   return (
     <Screen ownHeader edgeToEdge onBackground contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]" onReachEnd={loadMore}>
       <ProfileBanner src={profile.bannerUrl}>
@@ -607,6 +610,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             const isPack = tab === "Starter Packs";
             const canPin = !isPack && row.purpose !== "moderation" && savedFeedType(row.uri) !== null;
             const isPinned = pinned.includes(row.uri);
+            // A feed and a starter pack have a page of their own, with Report on it.
+            const listReport = tab === "Lists" && !profile.isSelf ? madeReport("list", row.uri, reported) : null;
             const meta = isPack
               ? [t`Starter pack by ${first}`, row.members !== null ? peopleCount(row.members) : null, row.feeds ? feedCount(row.feeds) : null]
               : tab === "Feeds"
@@ -616,7 +621,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
               <>
                 {row.avatarUrl
                   ? <span className="h-11 w-11 flex-none rounded-[11px] bg-chip bg-cover bg-center" style={{ backgroundImage: cssImage(row.avatarUrl) }} />
-                  : <span className="grid h-11 w-11 flex-none place-items-center rounded-[11px] bg-chip text-ink2"><Icon name={isPack ? "users-three" : tab === "Feeds" ? "rss" : "list-dashes"} size={20} /></span>}
+                  : <span className="grid h-11 w-11 flex-none place-items-center rounded-[11px] bg-chip text-ink2"><Icon name={isPack ? "users-three" : tab === "Feeds" ? "rss" : "list-bullets"} size={20} /></span>}
                 <span className="min-w-0 flex-1 text-left">
                   <span className="block text-[15px] font-semibold tracking-[-0.01em]">{row.name}</span>
                   <span className="block text-[12.5px] text-ink2">{meta.filter(Boolean).join(" · ")}</span>
@@ -634,6 +639,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                     <Icon name="push-pin" size={13} />{isPinned ? t`Unpin` : t`Pin`}
                   </button>
                 )}
+                {listReport && <ReportMenu target={listReport} label={t`More about ${row.name}`} className="h-8 w-8 self-center text-ink2" />}
               </div>
             );
           })}
@@ -699,7 +705,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 ...(profile.repostsHidden === undefined || profile.isSelf ? [] : [{ label: profile.repostsHidden ? t`Show reposts` : t`Hide reposts`, icon: "repeat", tap: () => void toggleReposts(), danger: false, off: hidingReposts }]),
                 { label: muted ? t`Unmute` : t`Mute`, icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating !== null || !modLists },
                 { label: blocked ? t`Unblock` : t`Block`, icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating !== null || !modLists },
-                ...(profile.isSelf ? [] : [{ label: t`Report`, icon: "flag", tap: () => { setMenuOpen(false); openReport({ what: "account", people: [{ name: profile.name, handle: profile.handle, ids: (profile.protocol === "atproto" ? [profile.did, profile.uri] : [profile.uri, profile.did]).filter((one): one is string => Boolean(one)) }] }); }, danger: true, off: false }]),
+                ...(profile.isSelf ? [] : [{ label: t`Report`, icon: "flag", tap: () => { setMenuOpen(false); openReport({ what: "account", people: [reported] }); }, danger: true, off: false }]),
               ],
             ].map((group, index) => (
               <div key={index} className={`flex flex-col py-1.5 ${index ? "border-t border-rule" : ""}`}>
