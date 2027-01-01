@@ -14,7 +14,7 @@ type Shown = { turn: number; ids: string[] };
 type Row = Orderable & { post: Post };
 
 /** As the feed has them: the later in it, the older. */
-const rowsOf = (posts: readonly Post[]): Row[] => posts.map((post, index) => ({ id: post.id, at: -index, author: post.author.id ?? post.author.handle, taste: post.live?.taste ?? null, post }));
+const rowsOf = (posts: readonly Post[]): Row[] => posts.map((post, index) => ({ id: post.id, at: -index, place: index, author: post.author.id ?? post.author.handle, taste: post.live?.taste ?? null, post }));
 
 /**
  * For You in the order of the reader's taste, from the newest-first feed underneath. What is in the list stays where it

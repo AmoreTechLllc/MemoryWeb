@@ -4,8 +4,8 @@ import type { TasteEvent, TasteReason } from "./api/taste";
 /**
  * Orders For You on this device by what the reader wants more and less like. Nothing of it is sent anywhere.
  *
- * Posts come newest first, and taste moves each up or down from there by REACH places at most, so a post is never
- * hidden, only later. How much depends on
+ * Posts come newest first, and taste moves each up or down from its place there by REACH at most. So a post is never
+ * hidden, only later: no more than twice REACH older ones, those moved up as far, can come before it. How much depends on
  *  - how close its meaning is to the closest posts marked "more", against those marked "less";
  *  - what it is about (Wikidata items, hashtags, interests, categories), learned by Open Interest Clusters;
  *  - who wrote it, when a choice was about the person.
@@ -15,7 +15,7 @@ import type { TasteEvent, TasteReason } from "./api/taste";
 /** What is known of a post: see Memory's services/postMeanings. */
 export type PostTaste = { numbers: string | null; about: string[] };
 export type KnownChoice = PostTaste & { post: string; event: TasteEvent; reason: TasteReason | null; at: string; author: string };
-export type Orderable = { id: string; /** ms */ at: number; author: string; taste: PostTaste | null };
+export type Orderable = { id: string; /** ms */ at: number; author: string; taste: PostTaste | null; /** Its place in the whole feed, from 0 for the newest, when these are only some of it. */ place?: number };
 
 /** How many places taste can move a post. */
 const REACH = 20;
@@ -127,7 +127,7 @@ export function inOrder<T extends Orderable>(posts: readonly T[], taste: Taste |
   const newest = [...posts].sort((a, b) => b.at - a.at);
   if (!taste) return newest;
   const score = scores(newest, taste, now);
-  const left = newest.map((post, index) => ({ post, place: index - score[index] * REACH })).sort((a, b) => a.place - b.place).map(({ post }) => post);
+  const left = newest.map((post, index) => ({ post, place: (post.place ?? index) - score[index] * REACH })).sort((a, b) => a.place - b.place).map(({ post }) => post);
   const out: T[] = [];
   const last: Orderable[] = before.slice(-MOST_IN_A_ROW);
   while (left.length) {

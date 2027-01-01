@@ -87,6 +87,16 @@ it("counts a choice from the next posts on", async () => {
   expect(ids().slice(10).filter((n) => n % 2 === 0).length).toBeGreaterThan(5);
 });
 
+it("keeps nobody's post waiting for good, however little it is wanted", async () => {
+  const about = (i: number) => ({ post: `x${i}`, event: "less", reason: "person", at: new Date().toISOString(), author: "did:plc:0", numbers: null, about: [] });
+  pages.taste.mockResolvedValue({ ...wants, choices: [1, 2, 3].map(about) });
+  pages.ask.mockImplementation(async (_: unknown, cursor = "0") => { const from = cursor === "start" ? 0 : Number(cursor); return page(from, String(from + 20)); });
+  const { result, settle, ids } = await open();
+  for (let i = 0; i < 5; i += 1) { await settle(); act(() => result.current.loadMore()); }
+  expect(ids().indexOf(0)).toBeGreaterThanOrEqual(15);
+  expect(ids().indexOf(0)).toBeLessThanOrEqual(21);
+});
+
 it("starts over on a refresh without an empty list in between, and can be newest first", async () => {
   const { result, settle, ids, rerender } = await open();
   await settle();
