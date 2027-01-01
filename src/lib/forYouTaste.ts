@@ -20,8 +20,10 @@ let reading: Promise<void> | null = null;
 let readAt = 0;
 let again = 0;
 let timer = 0;
-/** Counts what was said here, so that an answer from before it doesn't undo it. */
+/** Counts what was said here and what of it was settled, so that an answer from before either doesn't undo it. */
 let said = 0;
+/** What the Pod is still being told. */
+let saving = new Set<object>();
 const listeners = new Set<() => void>();
 
 function hold(next: Partial<Held>) {
@@ -36,6 +38,7 @@ export function forgetTaste() {
   reading = null;
   readAt = 0;
   again = 0;
+  saving = new Set();
   listeners.forEach((listener) => listener());
 }
 if (typeof window !== "undefined") subscribeToSession(() => { if (readApiSession()?.user.id !== held.user) forgetTaste(); });
@@ -50,8 +53,8 @@ export function readTaste(fresh = false): Promise<void> {
   const mine = fetchForYouTaste().then(({ choices, interests, days, complete }) => {
     if (held.user !== user || reading !== mine) return;
     readAt = Date.now();
-    // Something was said meanwhile: this may not have it yet.
-    if (said !== before) later(2000);
+    // Something was being kept meanwhile: this may not have it yet.
+    if (said !== before || saving.size) later(2000);
     else hold({ choices, interests, days });
     if (complete) again = 0;
     else if (again < MOST_AGAIN) {
@@ -89,8 +92,16 @@ export function dropChoices(uris: readonly string[] | "all", kept: Promise<boole
 }
 
 function settle(kept: Promise<boolean>, incomplete: boolean) {
-  const { user } = held;
-  void kept.catch(() => false).then((done) => { if (held.user === user && (!done || incomplete)) later(1500); });
+  const mine = {};
+  const all = saving;
+  all.add(mine);
+  void kept.catch(() => false).then((done) => {
+    all.delete(mine);
+    // Not when another account signed in since.
+    if (all !== saving) return;
+    said += 1;
+    if (!done || incomplete) later(1500);
+  });
 }
 
 const subscribe = (listener: () => void) => {
