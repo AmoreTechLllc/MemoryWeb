@@ -107,9 +107,28 @@ export function subscribeToAccounts(onChange: () => void) {
   };
 }
 
-/** What is kept on the device changes hands. Throws, with everything as it was, when the device has no room. */
+/** Runs a change of these entries whole or not at all: when the device has no room they are put back as they were. */
+function whole(keys: string[], change: () => void) {
+  const before = keys.map((key) => [key, localStorage.getItem(key)] as const);
+  try {
+    change();
+  } catch (error) {
+    // All gone first: what was there fits again.
+    for (const key of keys) localStorage.removeItem(key);
+    for (const [key, value] of before) if (value !== null) localStorage.setItem(key, value);
+    throw error;
+  }
+}
+
+const ownerNow = () => Number(localStorage.getItem(OWNER_KEY)) || null;
+const handedOver = (to: number) => {
+  const owner = ownerNow();
+  return [...ACCOUNT_KEYS, OWNER_KEY, putAwayKey(to), ...(owner === null ? [] : [putAwayKey(owner)])];
+};
+
+/** What is kept on the device changes hands. Called within `whole`. */
 function handOver(to: number) {
-  const owner = Number(localStorage.getItem(OWNER_KEY)) || null;
+  const owner = ownerNow();
   if (owner === to) return;
   // Without an owner, what is there is from before Paper kept several accounts: it stays with who signs in, as it did.
   if (owner !== null) {
@@ -135,17 +154,20 @@ function handOver(to: number) {
 export function claimDevice() {
   const id = readApiSession()?.user.id;
   try {
-    if (id !== undefined) handOver(id);
+    if (id !== undefined) whole(handedOver(id), () => handOver(id));
   } catch {
     // Storage is full or closed: nothing moved.
   }
 }
 
-/** Shows this account; the one shown until now waits with the others. Says whether another one's place was taken. */
+/**
+ * Shows this account; the one shown until now waits with the others. Says whether another one's place was taken.
+ * Throws, with everything as it was, when the device has no room.
+ */
 export function showAccount(session: MemoryApiSession): boolean {
   const before = readApiSession();
   const id = session.user.id;
-  const owner = Number(localStorage.getItem(OWNER_KEY)) || null;
+  const owner = ownerNow();
   const kept = readKept();
   const rest = kept.filter((one) => one.session.user.id !== id);
   if (before && before.user.id !== id) {
@@ -154,16 +176,13 @@ export function showAccount(session: MemoryApiSession): boolean {
     if (at >= 0) rest[at] = waiting;
     else rest.push(waiting);
   }
-  writeKept(rest);
-  try {
-    handOver(id);
-  } catch (error) {
-    writeKept(kept);
-    throw error;
-  }
   const face = kept.find((one) => one.session.user.id === id)?.face;
-  if (face) rememberFace(id, face);
-  saveApiSession(session);
+  whole([...handedOver(id), KEPT_KEY, FACE_KEY], () => {
+    writeKept(rest);
+    handOver(id);
+    if (face) rememberFace(id, face);
+    saveApiSession(session);
+  });
   return (before !== null && before.user.id !== id) || (owner !== null && owner !== id);
 }
 

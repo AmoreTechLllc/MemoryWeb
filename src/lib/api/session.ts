@@ -40,11 +40,18 @@ export function changedElsewhere(): MemoryApiSession | null {
   return session.user.id === shownHere ? null : session;
 }
 
+let leaving = false;
+/** Set while this page is about to open afresh as another account: its screens are still the one before's. */
+export function setLeaving(now: boolean) {
+  leaving = now;
+}
+export const isLeaving = () => leaving;
+
 export const accountShownHere = () => shownHere;
 
 export function saveApiSession(session: MemoryApiSession) {
-  shownHere = session.user.id;
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  shownHere = session.user.id;
   announceSessionChange();
 }
 

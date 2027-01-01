@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { beginPodSignIn, signOut } from "./api/auth";
 import { changesSent } from "./api/client";
-import { accountShownHere, changedElsewhere, readApiSession, subscribeToSession } from "./api/session";
+import { accountShownHere, changedElsewhere, readApiSession, setLeaving, subscribeToSession } from "./api/session";
 import type { MemoryApiSession } from "./api/types";
 import { nextAccount, otherAccounts, showAccount, subscribeToAccounts, waitingSession, type DeviceAccount } from "./deviceAccounts";
 import { dropHere, leavePush } from "./push";
@@ -11,17 +11,33 @@ const SENDING_MS = 8_000;
 const ENDING_MS = 1_500;
 const after = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Shows the account and opens Paper afresh. From here on the page sends nothing new: an upload that ends now, or a tap on
+ * Post, would go out as the other account. What was sent already is answered first.
+ */
+async function openAs(pick: () => MemoryApiSession | null, waitFor: () => Promise<unknown>): Promise<boolean> {
+  setLeaving(true);
+  try {
+    await waitFor();
+    const session = pick();
+    if (!session) {
+      setLeaving(false);
+      return false;
+    }
+    showAccount(session);
+  } catch (error) {
+    setLeaving(false);
+    throw error;
+  }
+  reopen();
+  return true;
+}
+
 /** Shows another account that is signed in on this device. False when its sign-in has run out. */
 export async function switchAccount(id: number): Promise<boolean> {
   if (!waitingSession(id)) return false;
-  // What is being saved or posted is the account's that asked for it, and goes out first.
-  await changesSent(SENDING_MS);
   await leavePush();
-  const session = waitingSession(id);
-  if (!session) return false;
-  showAccount(session);
-  reopen();
-  return true;
+  return openAs(() => waitingSession(id), () => changesSent(SENDING_MS));
 }
 
 /** The person picks the account at their Pod. The one shown now stays signed in. */
@@ -33,9 +49,12 @@ export const addAccount = () => beginPodSignIn({ add: true });
  */
 export async function enterAccount(session: MemoryApiSession, { signup = false }: { signup?: boolean } = {}): Promise<boolean> {
   const before = readApiSession()?.user.id;
-  if (before !== undefined && before !== session.user.id) await leavePush();
-  const changed = showAccount(session);
-  if (!changed || signup) return false;
+  if (before !== undefined && before !== session.user.id) {
+    await leavePush();
+    if (!signup) return openAs(() => session, () => changesSent(SENDING_MS));
+  }
+  // Nobody was shown, so nothing of theirs is open; but what the device keeps may have changed hands.
+  if (!showAccount(session) || signup) return false;
   reopen();
   return true;
 }
@@ -43,15 +62,11 @@ export async function enterAccount(session: MemoryApiSession, { signup = false }
 /** Signs the account shown out, or all of them. True when another account is shown next, and Paper opens afresh. */
 export async function signOutHere({ all = false }: { all?: boolean } = {}): Promise<boolean> {
   const next = all ? null : nextAccount();
+  if (next) setLeaving(true);
   const ended = Promise.allSettled([dropHere(), signOut({ all })]);
-  if (!next) {
-    localStorage.removeItem(ONBOARDED_KEY);
-    return false;
-  }
-  showAccount(next);
-  await Promise.race([ended, after(ENDING_MS)]);
-  reopen();
-  return true;
+  if (next) return openAs(() => next, () => Promise.race([ended, after(ENDING_MS)]));
+  localStorage.removeItem(ONBOARDED_KEY);
+  return false;
 }
 
 let listed: DeviceAccount[] = [];

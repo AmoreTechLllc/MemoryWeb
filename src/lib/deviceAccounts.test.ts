@@ -5,17 +5,12 @@ const session = (id: number, left = 3_600_000, token = `tok-${id}`) => ({ token,
 const DRAFTS = "paper:composer-drafts";
 
 let store: Map<string, string>;
-let full = false;
 beforeEach(() => {
   vi.resetModules();
   store = new Map();
-  full = false;
   vi.stubGlobal("localStorage", {
     getItem: (k: string) => store.get(k) ?? null,
-    setItem: (k: string, v: string) => {
-      if (full && k.startsWith("paper-account-data:")) throw new DOMException("full", "QuotaExceededError");
-      store.set(k, v);
-    },
+    setItem: (k: string, v: string) => void store.set(k, v),
     removeItem: (k: string) => void store.delete(k),
   });
   vi.stubGlobal("window", { dispatchEvent: () => true, addEventListener: () => undefined, removeEventListener: () => undefined });
@@ -44,16 +39,27 @@ describe("several accounts on one device", () => {
     expect(otherAccounts().map(({ id }) => id)).toEqual([2]);
   });
 
-  it("changes nothing when the device has no room", async () => {
-    const { otherAccounts, showAccount } = await import("./deviceAccounts");
-    const { readApiSession } = await import("./api/session");
+  it.each(["paper-account-data:", "paper-accounts", "paper-local-owner", "paper-api-session"])("changes nothing when the device has no room for %s", async (key) => {
+    const { otherAccounts, showAccount, waitingSession } = await import("./deviceAccounts");
+    const { accountShownHere, readApiSession } = await import("./api/session");
+    showAccount(session(2));
+    store.set(DRAFTS, "[2]");
     showAccount(session(1));
     store.set(DRAFTS, "[1]");
-    full = true;
-    expect(() => showAccount(session(2))).toThrow();
+    const before = new Map(store);
+    const next = waitingSession(2)!;
+    const set = localStorage.setItem;
+    // Full for this one write; putting things back has the room they had.
+    let once = true;
+    localStorage.setItem = (k: string, v: string) => {
+      if (once && k.startsWith(key)) { once = false; throw new DOMException("full", "QuotaExceededError"); }
+      set(k, v);
+    };
+    expect(() => showAccount(next)).toThrow();
     expect(readApiSession()?.user.id).toBe(1);
-    expect(store.get(DRAFTS)).toBe("[1]");
-    expect(otherAccounts()).toEqual([]);
+    expect(accountShownHere()).toBe(1);
+    expect(otherAccounts().map(({ id }) => id)).toEqual([2]);
+    expect(Object.fromEntries(store)).toEqual(Object.fromEntries(before));
   });
 
   it("gives a device's drafts to nobody else after a sign-out", async () => {
@@ -111,6 +117,20 @@ describe("requests while accounts change", () => {
     showAccount(session(1));
     await beginPodSignIn({ add: true });
     expect(new Headers(fetch.mock.calls[0][1].headers).has("Authorization")).toBe(false);
+  });
+
+  it("sends nothing more from a page that is about to open as another account", async () => {
+    const fetch = vi.fn(async () => answer(200));
+    vi.stubGlobal("fetch", fetch);
+    const { apiRequest } = await import("./api/client");
+    const { setLeaving } = await import("./api/session");
+    const { showAccount } = await import("./deviceAccounts");
+    showAccount(session(2));
+    setLeaving(true);
+    await expect(apiRequest("posts", { method: "POST", body: "{}" })).rejects.toMatchObject({ code: "ACCOUNT_CHANGED" });
+    setLeaving(false);
+    await apiRequest("posts", { method: "POST", body: "{}" });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it("waits for a change under way before the page is left", async () => {

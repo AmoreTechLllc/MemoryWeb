@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { acceptLanguage } from "../i18n/language";
 import { noteSent } from "./ownChanges";
-import { changedElsewhere, clearApiSession, readApiSession } from "./session";
+import { changedElsewhere, clearApiSession, isLeaving, readApiSession } from "./session";
 import type { MemoryApiError } from "./types";
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8794").replace(/\/+$/, "");
@@ -58,7 +58,7 @@ async function send<T>(path: string, init: RequestInit, { signedOut = false }: O
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
 
   const session = signedOut ? null : readApiSession();
-  if (session && changedElsewhere()) {
+  if (!signedOut && (isLeaving() || (session && changedElsewhere()))) {
     throw new MemoryApiRequestError(t`Another account is open in Paper now. Go back to this one to carry on.`, 409, "ACCOUNT_CHANGED");
   }
   if (session) headers.set("Authorization", `Bearer ${session.token}`);
