@@ -13,12 +13,13 @@ import { packPath } from "../../lib/api/accounts";
 import { entityLoads, shownNews } from "../../lib/api/entities";
 import { cardOfTrend, EXPLORE_CATEGORIES, type ExploreCategory, type ExploreTrend } from "../../lib/api/explore";
 import type { FeedPage } from "../../lib/api/feed";
-import { feedLoads, feedPath } from "../../lib/api/feeds";
+import { feedPath } from "../../lib/api/feeds";
 import { useFollowedHashtags } from "../../lib/api/followedHashtags";
 import { exploreLoads } from "../../lib/api/exploreLoads";
 import { prefetchKept } from "../../lib/api/kept";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { mediaTiles } from "../../lib/trendStory";
+import { readAsPressed } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
 import { useFeedsNamed } from "../../lib/useFeedsNamed";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
@@ -110,7 +111,7 @@ function Yours() {
       <div className="no-scrollbar flex gap-2 overflow-x-auto px-4">
         {tags.map((tag, index) => <YourTag key={tag} tag={tag} told={index < TOLD_TAGS}/>)}
         {feeds.map((feed) => (
-          <button key={feed.uri} type="button" aria-label={t`Open the feed ${feed.name}`} onPointerDown={() => prefetchKept([feedLoads.posts(feed.uri, false)])} onClick={() => go(feedPath(feed.uri))} className={YOURS}>
+          <button key={feed.uri} type="button" aria-label={t`Open the feed ${feed.name}`} onPointerDown={() => readAsPressed(feed.uri)} onClick={() => go(feedPath(feed.uri))} className={YOURS}>
             <FeedPicture feed={feed} iconSize={17} className="h-10 w-10 flex-none rounded-[12px]"/>
             <span className="min-w-0"><span className="block truncate text-[14px] font-bold">{feed.name}</span><span className="block truncate font-mono text-[11px] text-ink2"><Trans>Feed</Trans></span></span>
           </button>

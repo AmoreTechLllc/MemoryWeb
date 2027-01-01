@@ -1,12 +1,14 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
 import Contained from "./Contained";
+import Leaving from "./Leaving";
 import PostMenu from "./PostMenu";
 import SharedFeed from "./SharedFeed";
 import { useEngagement } from "../lib/engagement";
+import { KeepsPosts, leaves, useLeavingVersion } from "../lib/leaving";
 import Icon from "./ui/Icon";
 import LinkAuthors, { TalkRow } from "./LinkAuthors";
 import LinkReaderSheet from "./LinkReaderSheet";
@@ -72,8 +74,18 @@ type Props = {
 export default function PostCard(props: Props) {
   return (
     <Contained fallback={<p role="status" className="px-5 py-4 text-[13px] text-ink2"><Trans>This post couldn’t be shown.</Trans></p>}>
-      <Card {...props} />
+      <ListedCard {...props} />
     </Contained>
+  );
+}
+
+function ListedCard(props: Props) {
+  useLeavingVersion();
+  const keeps = useContext(KeepsPosts) || props.filterContext === "Profiles";
+  return (
+    <Leaving left={leaves(props.post, keeps ? "kept" : "list")}>
+      <Card {...props} />
+    </Leaving>
   );
 }
 

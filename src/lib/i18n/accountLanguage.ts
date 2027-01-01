@@ -36,13 +36,18 @@ export function podKeptItsLanguage(): boolean {
   }
 }
 
-/** On a device where nobody picked a language yet, the account's own one counts, over the browser's. */
-export async function followAccountLanguage(signal: AbortSignal): Promise<void> {
+/**
+ * On a device where nobody picked a language yet, the account's own one counts, over the browser's. `beforeReopening`
+ * runs when Paper is about to open again for it.
+ */
+export async function followAccountLanguage(signal: AbortSignal, beforeReopening?: () => void): Promise<void> {
   if (chosenLanguage() || !readApiSession()) return;
   try {
     const { data } = await apiRequest<{ data: { language: string | null } }>("profile/language", { signal });
     const language = supported(data.language);
-    if (language && !signal.aborted && !chosenLanguage()) openIn(language);
+    if (!language || signal.aborted || chosenLanguage()) return;
+    if (language !== currentLanguage()) beforeReopening?.();
+    openIn(language);
   } catch {
     // The browser's language stays, and the next start asks again.
   }
