@@ -4,8 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { Router } from "framework7/types";
 import InYourLanguage from "../../components/InYourLanguage";
-import { Translation } from "../../components/PostBody";
-import PostText from "../../components/PostText";
+import PostBody from "../../components/PostBody";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
@@ -240,8 +239,7 @@ function PackDetail({ uri, onBack, onEdit }: { uri: string; onBack: () => void; 
           <Avatar name={personName(curator, pack.curator)} src={curator?.avatarUrl ?? undefined} size={22} />
           <span className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.041em] text-ink2"><Trans>Starter pack by {curatorHandle ?? personName(curator, pack.curator)}</Trans></span>
         </div>
-        {pack.description && <p className="mt-3 whitespace-pre-line text-[13.5px] leading-normal text-ink/90"><PostText text={pack.description} /></p>}
-        {pack.description && <Translation text={pack.description} brief inset="mx-0" className="text-[13.5px] leading-normal text-ink/90" />}
+        {pack.description && <PostBody text={pack.description} translatable brief inset="mx-0" className="mt-3 whitespace-pre-line text-[13.5px] leading-normal text-ink/90"/>}
         {(pack.viewer.isMember || leaving) && !pack.viewer.isCurator && (
           <div className="mt-3 rounded-xl border border-rule bg-surface px-3.5 py-3 text-[13px]">
             {leaving === "left"
@@ -282,8 +280,7 @@ function PackDetail({ uri, onBack, onEdit }: { uri: string; onBack: () => void; 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-semibold">{personName(person, id)}</p>
                     {person?.handle && <p className="truncate text-[12.5px] text-ink2">{handleText(person.handle)}</p>}
-                    {person?.summary && <p className="mt-1.5 line-clamp-3 text-[13px] leading-snug text-ink/90">{person.summary}</p>}
-                    {person?.summary && <Translation text={person.summary} brief inset="mx-0" className="text-[13px] leading-snug text-ink/90" />}
+                    {person?.summary && <PostBody text={person.summary} translatable brief inset="mx-0" className="mt-1.5 line-clamp-3 text-[13px] leading-snug text-ink/90"/>}
                   </div>
                   {/* The single follow button goes away for everyone Follow all followed. */}
                   {canFollow && !(followAllDone && isFollowed) && (

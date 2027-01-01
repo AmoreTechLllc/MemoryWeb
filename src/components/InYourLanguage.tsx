@@ -6,6 +6,9 @@ import { guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/l
 import { whenNear } from "../lib/translation/near";
 import { byItself, useTranslationChoice } from "../lib/translation/settings";
 import { PassedError, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
+import { spoilerRuns } from "../lib/moderationView";
+import type { TextLink } from "../lib/textLinks";
+import PostText from "./PostText";
 import Icon from "./ui/Icon";
 
 /** A name or a description, not a page of text. */
@@ -16,16 +19,16 @@ const LONGEST = 500;
  * itself on, the translation takes its place and a globe says so; the original is where the row leads. `hint` is a longer
  * text by the same author, to tell the language of a few words by.
  */
-export default function InYourLanguage({ text, hint }: { text: string; hint?: string | null }) {
-  return <Line key={text} text={text} hint={hint ?? null}/>;
+export default function InYourLanguage({ text, hint, lang, links }: { text: string; hint?: string | null; /** What its author said. */ lang?: string; links?: TextLink[] }) {
+  return <Line key={text} text={text} hint={hint ?? null} lang={lang ?? null} links={links}/>;
 }
 
-function Line({ text, hint }: { text: string; hint: string | null }) {
+function Line({ text, hint, lang, links }: { text: string; hint: string | null; lang: string | null; links?: TextLink[] }) {
   const choice = useTranslationChoice();
   const status = useTranslationStatus(choice.on);
   const ways = waysOf(choice.using, status);
-  const able = choice.on && byItself(choice.auto, status) && ways.length > 0 && text.length <= LONGEST && /\p{L}/u.test(text);
-  const [source, setSource] = useState<string | null>(() => guessedBefore(text) ?? (hint ? guessedBefore(hint) : null));
+  const able = choice.on && byItself(choice.auto, status) && ways.length > 0 && text.length <= LONGEST && /\p{L}/u.test(text) && !spoilerRuns(text);
+  const [source, setSource] = useState<string | null>(() => lang ?? guessedBefore(text) ?? (hint ? guessedBefore(hint) : null));
   const [shown, setShown] = useState<Translated | null>(null);
   const line = useRef<HTMLSpanElement>(null);
 
@@ -39,20 +42,20 @@ function Line({ text, hint }: { text: string; hint: string | null }) {
   const into = choice.into;
   const foreign = source !== null && !sameLanguage(source, into) && !choice.reading.some((each) => sameLanguage(each, source));
   const wayList = ways.join();
-  const before = able && foreign ? translatedBefore({ text, source, target: into, ways }) : null;
+  const before = able && foreign ? translatedBefore({ text, links, source, target: into, ways }) : null;
   const result = able && foreign ? (shown && sameLanguage(shown.target, into) ? shown : before) : null;
   const wanted = able && foreign && !result;
 
   useEffect(() => {
     if (!wanted || !line.current) return;
-    return whenNear(line.current, (near) => translate({ text, source, target: into, ways: wayList.split(",") as typeof ways, tapped: false, wanted: near }).then(
+    return whenNear(line.current, (near) => translate({ text, links, source, target: into, ways: wayList.split(",") as typeof ways, tapped: false, wanted: near }).then(
       (made) => { setShown(made); return true; },
       // Nobody asked, so a failure stays quiet and the original stays.
       (error) => !(error instanceof PassedError),
     ));
-  }, [wanted, text, source, into, wayList]);
+  }, [wanted, text, links, source, into, wayList]);
 
-  if (!result) return <span ref={line} lang={source ?? undefined}>{text}</span>;
+  if (!result) return <span ref={line} lang={source ?? undefined}>{links ? <PostText text={text} links={links}/> : text}</span>;
   const from = languageName(result.source ?? source!);
-  return <span lang={into}>{result.text}{"\u00a0"}<span role="img" aria-label={t`Translated from ${from}`} title={t`Translated from ${from}`} className="inline-block align-[-0.05em] text-ink2"><Icon name="globe-simple" size={12}/></span></span>;
+  return <span lang={into}>{links ? <PostText text={result.text} links={result.links}/> : result.text}{"\u00a0"}<span role="img" aria-label={t`Translated from ${from}`} title={t`Translated from ${from}`} className="inline-block align-[-0.05em] text-ink2"><Icon name="globe-simple" size={12}/></span></span>;
 }

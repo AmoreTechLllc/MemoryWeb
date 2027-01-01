@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { guessLanguage, sameLanguage, wordsOf } from "./languages";
+import { enoughToTranslate, guessLanguage, sameLanguage, wordsOf } from "./languages";
 import { byItself, parseChoice, presumedReads } from "./settings";
 import { joinPieces, piecesOf, relink } from "./text";
 import { DeviceCannotError, forgetTranslations, PassedError, translate, translatedBefore, waysOf } from "./translate";
@@ -49,6 +49,12 @@ describe("languages", () => {
     expect(await guessLanguage("今日はとても寒いですね")).toBe("ja");
     expect(await guessLanguage("omg yes")).toBeNull();
     expect(await guessLanguage("https://example.com/une/page/en/francais")).toBeNull();
+  });
+
+  test("a word or two isn't translated without a tap", () => {
+    expect(enoughToTranslate("Tja🤷 #montag @ana@m.example")).toBe(false);
+    expect(enoughToTranslate("Das ist ja schön")).toBe(true);
+    expect(enoughToTranslate("寒いね")).toBe(true);
   });
 
   test("the languages someone reads, until they say so", () => {
@@ -177,6 +183,16 @@ describe("who translates", () => {
       expect(kept.status).toBe("fulfilled");
       expect(server.mock.calls.map(([texts]) => texts)).toEqual([["dos"]]);
       expect((await near("uno")).text).toBe("uno!");
+    });
+
+    test("what is on the screen goes first, and a long text on its own", async () => {
+      const long = "palabra ".repeat(70);
+      const here = Object.assign(() => true, { now: () => true });
+      await Promise.all([near("uno"), near(long), near("dos", { wanted: here })]);
+      expect(server.mock.calls.map(([texts]) => texts)).toEqual([["dos", "uno", long]]);
+      server.mockClear();
+      await Promise.all([near(`${long}a`), near(`${long}b`, { wanted: here })]);
+      expect(server.mock.calls.map(([texts]) => texts)).toEqual([[`${long}b`], [`${long}a`]]);
     });
 
     test("a busy service is left alone, but still answers a tap", async () => {

@@ -23,6 +23,9 @@ export function waysOf(using: TranslationChoice["using"], status: TranslationSta
   return ways.filter((way) => (way === "device" ? device : service));
 }
 
+/** Whether a text is still near the screen, and whether it is on it: those go first. */
+export type Wanted = (() => boolean) & { now?: () => boolean };
+
 type Request = {
   text: string;
   links?: TextLink[];
@@ -32,7 +35,7 @@ type Request = {
   /** A tap: only then may the browser download a language. */
   tapped: boolean;
   /** For a text nobody tapped: whether it is still near the screen. Such texts go to the service together. */
-  wanted?: () => boolean;
+  wanted?: Wanted;
   onProgress?: (done: number) => void;
 };
 
@@ -44,11 +47,12 @@ const made = new Map<string, Translated>();
 export class PassedError extends Error {}
 
 type Sent = Awaited<ReturnType<typeof translateTexts>>;
-type Waiting = { texts: string[]; target: string; source: string | null; wanted: () => boolean; done: (sent: Sent) => void; fail: (error: unknown) => void };
+type Waiting = { texts: string[]; target: string; source: string | null; wanted: Wanted; done: (sent: Sent) => void; fail: (error: unknown) => void };
 
 const TOGETHER_MS = 40;
 /** Few, so that the first ones needn't wait for the last. */
 const MOST_TEXTS = 8;
+const MOST_LETTERS = 600;
 const REST_MS = 60_000;
 let waiting: Waiting[] = [];
 let sending = false;
@@ -61,14 +65,19 @@ async function sendWaiting() {
   while (waiting.length) {
     for (const each of waiting) if (!each.wanted()) each.fail(new PassedError());
     waiting = waiting.filter((each) => each.wanted());
+    // What is on the screen first, in its order.
+    const now = new Set(waiting.filter((each) => each.wanted.now?.()));
+    waiting = [...now, ...waiting.filter((each) => !now.has(each))];
     const [first] = waiting;
     if (!first) break;
     const batch: Waiting[] = [];
     let count = 0;
+    let letters = 0;
     for (const each of waiting) {
-      if (each.target !== first.target || each.source !== first.source || (batch.length && count + each.texts.length > MOST_TEXTS)) continue;
+      if (each.target !== first.target || each.source !== first.source || (batch.length && (count + each.texts.length > MOST_TEXTS || letters + each.texts.join("").length > MOST_LETTERS))) continue;
       batch.push(each);
       count += each.texts.length;
+      letters += each.texts.join("").length;
     }
     waiting = waiting.filter((each) => !batch.includes(each));
     try {
@@ -85,7 +94,7 @@ async function sendWaiting() {
   sending = false;
 }
 
-const translateTogether = (texts: string[], target: string, source: string | null, wanted: () => boolean) =>
+const translateTogether = (texts: string[], target: string, source: string | null, wanted: Wanted) =>
   new Promise<Sent>((done, fail) => {
     waiting.push({ texts, target, source, wanted, done, fail });
     if (!sending) void sendWaiting();

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react
 import { MemoryApiRequestError } from "../lib/api/client";
 import { useTranslationStatus } from "../lib/api/translation";
 import { languageName, postLanguages } from "../lib/i18n/postLanguage";
-import { guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
+import { enoughToTranslate, guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
 import { whenNear } from "../lib/translation/near";
 import { byItself as startsByItself, useTranslationChoice } from "../lib/translation/settings";
 import { DeviceCannotError, PassedError, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
@@ -77,7 +77,7 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
   const source = corrected ?? lang ?? null;
   const into = choice.into;
   const foreign = source !== null && !sameLanguage(source, into) && !choice.reading.some((each) => sameLanguage(each, source));
-  const auto = able && foreign && startsByItself(choice.auto, status) && brief && !away && text.length <= LONGEST && !spoilerRuns(text);
+  const auto = able && foreign && startsByItself(choice.auto, status) && brief && !away && text.length <= LONGEST && enoughToTranslate(text) && !spoilerRuns(text);
   const before = auto && !shown ? translatedBefore({ text, links, source, target: into, ways }) : null;
   const result = shown && sameLanguage(shown.target, into) ? shown : before;
   /** There from the first moment, so nothing has to make room for it. */
