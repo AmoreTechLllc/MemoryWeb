@@ -87,7 +87,7 @@ it("shows a labeler by its picture, handle and words, and its labels with the ch
   const label = (identifier: string, severity: string) => ({ identifier, severity, blurs: "none", defaultSetting: "warn", adultOnly: false, locales: [{ lang: "en", name: identifier, description: "" }] });
   answer = (path) => (path.startsWith("at/moderation/labelers")
     ? { labelers: [{ did, status: "ok", labelValues: ["porn"], definitions: [label("artisan", "inform"), label("scam", "alert"), label("quiet", "none")], profile: { name: "The Yard Crow", handle: "@crow.example", avatar: "https://cdn.example/crow.jpg", description: "Handcrafted labels" } }] }
-    : { labelers: [{ did, name: null, enabled: true }], labels: [], globalLabels: [], adultContentEnabled: false });
+    : { labelers: [{ did, name: `ATProto labeler ${did}`, enabled: true }], labels: [], globalLabels: [], adultContentEnabled: false });
   localStorage.setItem("paper-api-session", JSON.stringify({ token: "t2", expiresAt: "2999-01-01T00:00:00Z", user: { id: 2, webId: "https://pod.example/you" } }));
   await show(<LabelersPage/>);
   await vi.waitFor(() => expect(text()).toContain("@crow.example"));
@@ -123,7 +123,7 @@ it("adds a labeler by its handle, and says why when there is none", async () => 
     return { labelers: method === "PATCH" ? [{ did, name: "Crow", enabled: true }] : [], labels: [], globalLabels: [], adultContentEnabled: false };
   };
   const type = (words: string) => act(async () => {
-    const field = document.querySelector("input")!;
+    const field = document.querySelector<HTMLInputElement>('input[placeholder="@moderation.bsky.app"]')!;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, words);
     field.dispatchEvent(new Event("input", { bubbles: true }));
   });
@@ -148,4 +148,42 @@ it("adds a labeler by its handle, and says why when there is none", async () => 
   await tap("Subscribe");
   await vi.waitFor(() => expect(patched()).toEqual([{ labelers: { add: [did] } }]));
   expect(asked.filter(({ path }) => path.includes("/find")).every(({ path }) => path.endsWith("find?handle=crow.example"))).toBe(true);
+});
+
+it("explores labelers, searches them, and subscribes only from the sheet that shows their labels", async () => {
+  const did = "did:plc:newone";
+  const item = { did, profile: { name: "Spoiler Droid", handle: "@droid.example", avatar: null, description: "Flags spoilers" }, likeCount: 245, labelCount: 1, labels: ["Spoiler"] };
+  const patched = () => asked.filter(({ method }) => method === "PATCH").map(({ body }) => body);
+  let down = true;
+  answer = (path, method) => {
+    if (path.startsWith("at/moderation/labelers/directory")) {
+      if (down) throw new MemoryApiRequestError("down", 503, "LABELERS_UNAVAILABLE");
+      return path.includes("q=zzz") ? { items: [], total: 0, cursor: null } : { items: [item], total: 1, cursor: null };
+    }
+    if (path.startsWith("at/moderation/labelers")) return { labelers: [{ did, status: "ok", labelValues: ["spoiler"], definitions: [], profile: item.profile }] };
+    return { labelers: method === "PATCH" ? [{ did, name: null, enabled: true }] : [], labels: [], globalLabels: [], adultContentEnabled: false };
+  };
+  localStorage.setItem("paper-api-session", JSON.stringify({ token: "t3", expiresAt: "2999-01-01T00:00:00Z", user: { id: 3, webId: "https://pod.example/third" } }));
+  await show(<LabelersPage/>);
+  await vi.waitFor(() => expect(text()).toContain("Labelers couldn’t be read just now."));
+  down = false;
+  await tap("Try again");
+  await vi.waitFor(() => expect(text()).toContain("245 likes · 1 label"));
+  expect(text()).toContain("None yet.");
+  const search = document.querySelector<HTMLInputElement>("input[type=search]")!;
+  const type = (words: string) => act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(search, words);
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await type("zzz");
+  await vi.waitFor(() => expect(text()).toContain("No labeler matches “zzz”."));
+  await type("");
+  await vi.waitFor(() => expect(text()).toContain("Spoiler Droid"));
+  await act(async () => [...document.querySelectorAll("button")].find((one) => one.textContent?.includes("Spoiler Droid"))!.click());
+  await vi.waitFor(() => expect(document.querySelector("[role=dialog]")!.textContent).toContain("Flags spoilers"));
+  expect(patched()).toEqual([]);
+  expect(text()).toContain("None yet.");
+  await act(async () => [...document.querySelectorAll<HTMLButtonElement>("[role=dialog] button")].find((one) => one.textContent === "Subscribe")!.click());
+  await vi.waitFor(() => expect(patched()).toEqual([{ labelers: { add: [did] } }]));
+  await vi.waitFor(() => expect(text()).not.toContain("None yet."));
 });
