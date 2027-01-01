@@ -41,7 +41,7 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.restoreAllMocks()
 
 function List({ posts }: { posts: Post[] }) {
   useLeavingVersion();
-  return posts.map((one) => <div key={one.id} data-post-row><Leaving left={leaves(one, "feed")}>{one.id}</Leaving></div>);
+  return posts.map((one) => <div key={one.id} data-post-row><Leaving left={leaves(one, "list")}>{one.id}</Leaving></div>);
 }
 const shown = () => host.textContent;
 
@@ -74,14 +74,14 @@ it("brings a person's posts back when a mute fails or is undone, also midway", (
 it("keeps to its place and its account", () => {
   const { uri } = post(1).live!;
   leaveLess(uri);
-  expect([leaves(post(1), "feed"), leaves(post(1), "list"), leaves(post(1), "kept")]).toEqual([true, false, false]);
+  expect([leaves(post(1), "list"), leaves(post(1), "kept")]).toEqual([true, false]);
   leavePeople("mute", ["did:plc:2"]);
   expect([leaves(post(2), "list"), leaves(post(2), "kept")]).toEqual([true, false]);
   expect(leaves({ ...post(3), repostBy: post(2).author }, "list")).toBe(true);
   signIn(9);
-  expect([leaves(post(1), "feed"), leaves(post(2), "list")]).toEqual([false, false]);
+  expect([leaves(post(1), "list"), leaves(post(2), "list")]).toEqual([false, false]);
   signIn(7);
-  expect(leaves(post(1), "feed")).toBe(true);
+  expect(leaves(post(1), "list")).toBe(true);
 });
 
 it("keeps someone away who is still blocked after an unmute", () => {
