@@ -8,7 +8,7 @@ import { languageName, postLanguages } from "../../lib/i18n/postLanguage";
 import { deviceTranslates } from "../../lib/translation/device";
 import { sameLanguage } from "../../lib/translation/languages";
 import { TRANSLATION_SERVICES, type TranslationServiceId } from "../../lib/translation/ownService";
-import { useTranslationChoice } from "../../lib/translation/settings";
+import { byItself, useTranslationChoice } from "../../lib/translation/settings";
 import { forgetTranslations, waysOf } from "../../lib/translation/translate";
 
 const SELECT = "h-10 max-w-[45%] shrink-0 rounded-xl border border-rule bg-bg px-3 text-[13px] text-ink disabled:opacity-50";
@@ -55,7 +55,7 @@ export default function TranslationSettings({ section, signedIn }: { section: (t
     {!device && !service && !status?.held && <p className="px-5 pb-1 pt-[15px] text-[12.5px] leading-[1.5] text-ink2">{unread ? t`Your Pod’s translation service couldn’t be reached. Try again later.` : signedIn ? t`Neither this browser nor your Pod can translate yet. Your own key, below, turns it on.` : t`This browser can’t translate by itself. Sign in to translate through your Pod.`}</p>}
     {section(t`Posts`, [
       <Switch key="on" title={t`Translate posts`} hint={t`Shows Translate under posts in languages you don’t read`} on={choice.on} onChange={(on) => choice.change({ on })}/>,
-      <Switch key="auto" title={t`Translate short posts by themselves`} hint={t`Up to 140 characters, without a warning. Longer ones wait for a tap.`} on={choice.auto} onChange={(auto) => choice.change({ auto })}/>,
+      <Switch key="auto" title={t`Translate posts by themselves`} hint={t`Up to 500 characters, without a warning. Longer ones wait for a tap.`} on={byItself(choice.auto, status)} onChange={(auto) => choice.change({ auto })}/>,
       <label key="into" className={ROW}>
         <Words title={t`Translate into`} hint={t`Follows Paper’s language until you pick another`}/>
         <select value={targets.find(({ tag }) => sameLanguage(tag, choice.into))?.tag ?? choice.into} onChange={(event) => choice.change({ target: event.target.value })} className={SELECT}>

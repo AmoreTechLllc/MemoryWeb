@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { guessLanguage, sameLanguage, wordsOf } from "./languages";
-import { parseChoice, presumedReads } from "./settings";
+import { byItself, parseChoice, presumedReads } from "./settings";
 import { joinPieces, piecesOf, relink } from "./text";
 import { DeviceCannotError, forgetTranslations, PassedError, translate, translatedBefore, waysOf } from "./translate";
 import { MemoryApiRequestError } from "../api/client";
@@ -56,9 +56,19 @@ describe("languages", () => {
   });
 
   test("kept choices that make no sense are as if not made", () => {
-    expect(parseChoice("{oops")).toEqual({ on: true, auto: false, target: null, reads: null, using: null });
+    expect(parseChoice("{oops")).toEqual({ on: true, auto: null, target: null, reads: null, using: null });
     expect(parseChoice("null").on).toBe(true);
-    expect(parseChoice(JSON.stringify({ on: false, target: "!!", reads: ["fr", 3], using: "x" }))).toEqual({ on: false, auto: false, target: null, reads: ["fr"], using: null });
+    expect(parseChoice(JSON.stringify({ on: false, target: "!!", reads: ["fr", 3], using: "x" }))).toEqual({ on: false, auto: null, target: null, reads: ["fr"], using: null });
+  });
+
+  test("posts are translated by themselves from the start, but not by an outside company or someone's own key", () => {
+    const deepl = { id: "deepl", name: "DeepL", url: "https://www.deepl.com" };
+    expect(byItself(null, null)).toBe(true);
+    expect(byItself(null, status())).toBe(true);
+    expect(byItself(null, status({ service: deepl }))).toBe(false);
+    expect(byItself(null, status({ own: { service: LIBRE, url: null, free: false, kept: "device" } }))).toBe(false);
+    expect(byItself(true, status({ service: deepl }))).toBe(true);
+    expect(byItself(false, status())).toBe(false);
   });
 });
 

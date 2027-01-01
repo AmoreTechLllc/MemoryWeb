@@ -4,7 +4,7 @@ import { useTranslationStatus } from "../lib/api/translation";
 import { languageName } from "../lib/i18n/postLanguage";
 import { guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
 import { whenNear } from "../lib/translation/near";
-import { useTranslationChoice } from "../lib/translation/settings";
+import { byItself, useTranslationChoice } from "../lib/translation/settings";
 import { PassedError, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
 import Icon from "./ui/Icon";
 
@@ -24,7 +24,7 @@ function Line({ text, hint }: { text: string; hint: string | null }) {
   const choice = useTranslationChoice();
   const status = useTranslationStatus(choice.on);
   const ways = waysOf(choice.using, status);
-  const able = choice.on && choice.auto && ways.length > 0 && text.length <= LONGEST && /\p{L}/u.test(text);
+  const able = choice.on && byItself(choice.auto, status) && ways.length > 0 && text.length <= LONGEST && /\p{L}/u.test(text);
   const [source, setSource] = useState<string | null>(() => guessedBefore(text) ?? (hint ? guessedBefore(hint) : null));
   const [shown, setShown] = useState<Translated | null>(null);
   const line = useRef<HTMLSpanElement>(null);

@@ -7962,6 +7962,10 @@ msgstr "Mostrar escolhas mais antigas"
 msgid "Show older reports"
 msgstr "Mostrar denúncias mais antigas"
 
+#: src/components/PostBody.tsx
+msgid "Show original"
+msgstr "Ver original"
+
 #: src/lib/warningCover.ts
 msgid "Show photo"
 msgstr "Mostrar foto"
@@ -9523,13 +9527,13 @@ msgstr "Traduzir para"
 msgid "Translate posts"
 msgstr "Traduzir posts"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts by themselves"
+msgstr "Traduzir posts automaticamente"
+
 #: src/features/more/MorePages.tsx
 msgid "Translate posts, the languages you read, and your own translation key"
 msgstr "Traduzir posts, os idiomas que você lê e sua própria chave de tradução"
-
-#: src/features/more/TranslationSettings.tsx
-msgid "Translate short posts by themselves"
-msgstr "Traduzir posts curtos automaticamente"
 
 #: src/components/InYourLanguage.tsx
 msgid "Translated from {from}"
@@ -9812,8 +9816,8 @@ msgid "Unwanted ads, repeated posts, fake engagement"
 msgstr "Anúncios indesejados, posts repetidos, engajamento falso"
 
 #: src/features/more/TranslationSettings.tsx
-msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
-msgstr "Até 140 caracteres, sem aviso. Os mais longos esperam um toque."
+msgid "Up to 500 characters, without a warning. Longer ones wait for a tap."
+msgstr "Até 500 caracteres, sem aviso. Os mais longos esperam um toque."
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"

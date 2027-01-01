@@ -7962,6 +7962,10 @@ msgstr "以前の選択を表示"
 msgid "Show older reports"
 msgstr "以前の報告を表示"
 
+#: src/components/PostBody.tsx
+msgid "Show original"
+msgstr "原文を表示"
+
 #: src/lib/warningCover.ts
 msgid "Show photo"
 msgstr "写真を表示"
@@ -9523,13 +9527,13 @@ msgstr "翻訳先の言語"
 msgid "Translate posts"
 msgstr "投稿を翻訳"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts by themselves"
+msgstr "投稿を自動で翻訳"
+
 #: src/features/more/MorePages.tsx
 msgid "Translate posts, the languages you read, and your own translation key"
 msgstr "投稿の翻訳、読める言語、ご自身の翻訳キー"
-
-#: src/features/more/TranslationSettings.tsx
-msgid "Translate short posts by themselves"
-msgstr "短い投稿を自動で翻訳"
 
 #: src/components/InYourLanguage.tsx
 msgid "Translated from {from}"
@@ -9812,8 +9816,8 @@ msgid "Unwanted ads, repeated posts, fake engagement"
 msgstr "迷惑な広告、繰り返しの投稿、偽の反応"
 
 #: src/features/more/TranslationSettings.tsx
-msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
-msgstr "警告のない140文字までの投稿が対象です。長い投稿はタップすると翻訳されます。"
+msgid "Up to 500 characters, without a warning. Longer ones wait for a tap."
+msgstr "警告のない500文字までの投稿が対象です。長い投稿はタップすると翻訳されます。"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
