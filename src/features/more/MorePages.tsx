@@ -10,6 +10,7 @@ import Icon from "../../components/ui/Icon";
 import PageHeader from "../../components/Pageheader";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import { KeepsPosts } from "../../lib/leaving";
 import { usePostStyle } from "../../lib/postStyle";
 import Screen from "../../components/Screen";
 import { go, openPost } from "../../lib/nav";
@@ -350,9 +351,11 @@ export function SavedPage() {
         <p className="mt-1 text-sm text-ink2"><Trans>Only you can see the posts you save.</Trans></p>
       </div>
       {savedPosts.length ? (
+        <KeepsPosts.Provider value>
         <PostList>
           {savedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => openPost(post)} />)}
         </PostList>
+        </KeepsPosts.Provider>
       ) : signedIn && live.loading ? (
         <p className="px-5 py-6 text-sm text-ink2"><Trans>Loading saved posts…</Trans></p>
       ) : (

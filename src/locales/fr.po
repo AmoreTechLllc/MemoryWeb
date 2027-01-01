@@ -2760,7 +2760,6 @@ msgstr "Supprimer cette publication partout ? C’est irréversible."
 msgid "Delete this story?"
 msgstr "Supprimer cette story ?"
 
-#: src/components/PostMenu.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Deleting…"

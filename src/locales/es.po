@@ -2760,7 +2760,6 @@ msgstr "¿Eliminar esta publicación en todas partes? No se puede deshacer."
 msgid "Delete this story?"
 msgstr "¿Eliminar esta historia?"
 
-#: src/components/PostMenu.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Deleting…"

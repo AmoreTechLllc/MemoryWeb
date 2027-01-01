@@ -2760,7 +2760,6 @@ msgstr "Excluir este post em todos os lugares? Isso não pode ser desfeito."
 msgid "Delete this story?"
 msgstr "Excluir este story?"
 
-#: src/components/PostMenu.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Deleting…"

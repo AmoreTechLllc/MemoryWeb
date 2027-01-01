@@ -9,6 +9,7 @@ import { fetchFeatured, setPinned } from "../lib/api/featured";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
 import { FeedTakingFeedback } from "../lib/feedFeedback";
+import { leaveDeleted, leaveLess, leavingFor, returnDeleted } from "../lib/leaving";
 import { closeMediaOf } from "../lib/miniPlayer";
 import { go, postPage } from "../lib/nav";
 import { openLook, postLook } from "../lib/quickLook";
@@ -32,7 +33,6 @@ const DANGER = "text-[#c8412a]";
 export default function PostMenu({ post, size, className, quickLook = false, onDeleted, repost }: { post: Post; size: number; className: string; quickLook?: boolean; onDeleted?: () => void; repost?: { reposted: boolean; onRepost: () => void; onQuote: () => void } }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
   const { live } = post;
   const feed = useContext(FeedTakingFeedback);
   const author = post.author.id;
@@ -52,6 +52,8 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
   };
   const tellFeed = async (uri: string, event: "more" | "less") => {
     close();
+    // It goes at once, and stays away should the feed not answer: the reader has said so.
+    if (event === "less" && live) leaveLess(live.uri);
     try {
       const status = await sendFeedFeedback(uri, post, event);
       toast(status === "refused" ? t`This feed doesn’t take feedback from your account` : status !== "sent" ? t`The feed didn’t answer. Try again.` : event === "more" ? t`The feed knows you want more like this` : t`The feed knows you want less like this`);
@@ -98,17 +100,18 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
     }
   };
   const remove = async (uri: string) => {
-    setBusy(true);
+    const by = leavingFor();
+    close();
+    closeMediaOf({ page: postPage(post) });
+    // It goes at once, and comes back should the Pod not delete it.
+    leaveDeleted(uri);
+    onDeleted?.();
     try {
       await deletePost(uri);
-      close();
-      closeMediaOf({ page: postPage(post) });
       toast(t`Post deleted`);
-      onDeleted?.();
     } catch {
+      if (leavingFor() === by) returnDeleted(uri);
       toast(t`The post could not be deleted. Try again.`);
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -134,7 +137,7 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
           className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/30 md:items-center md:px-4 md:bg-black/40"
           onClick={(event) => {
             event.stopPropagation();
-            if (!busy) close();
+            close();
           }}
         >
           <div
@@ -146,11 +149,11 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
             {confirming ? (
               <>
                 <p className="px-3 pb-1 pt-2.5 text-[13px] leading-[1.45] text-ink2"><Trans>Delete this post everywhere? This can’t be undone.</Trans></p>
-                <button type="button" role="menuitem" disabled={busy} onClick={() => void remove(live.uri)} className={`${ROW} ${DANGER} disabled:opacity-60`}>
+                <button type="button" role="menuitem" onClick={() => void remove(live.uri)} className={`${ROW} ${DANGER}`}>
                   <Icon name="trash" size={17} />
-                  {busy ? t`Deleting…` : t`Delete post`}
+                  <Trans>Delete post</Trans>
                 </button>
-                <button type="button" role="menuitem" disabled={busy} onClick={close} className={ROW}>
+                <button type="button" role="menuitem" onClick={close} className={ROW}>
                   <Icon name="x" size={17} />
                   <Trans>Keep it</Trans>
                 </button>
