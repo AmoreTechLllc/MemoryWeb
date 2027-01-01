@@ -5,17 +5,11 @@ import { accountShownHere, changedElsewhere, readApiSession, subscribeToSession 
 import type { MemoryApiSession } from "./api/types";
 import { nextAccount, otherAccounts, showAccount, subscribeToAccounts, waitingSession, type DeviceAccount } from "./deviceAccounts";
 import { dropHere, leavePush } from "./push";
+import { ONBOARDED_KEY, reopen } from "./reopen";
 
-const ONBOARDED_KEY = "paper-onboarding-complete";
 const SENDING_MS = 8_000;
 const ENDING_MS = 1_500;
 const after = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
-
-/** Opens Paper afresh as the account now signed in, so nothing read for the one before it is left on screen. */
-function reopen() {
-  localStorage.setItem(ONBOARDED_KEY, "yes");
-  window.location.replace("/");
-}
 
 /** Shows another account that is signed in on this device. False when its sign-in has run out. */
 export async function switchAccount(id: number): Promise<boolean> {

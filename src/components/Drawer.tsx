@@ -1,9 +1,11 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { f7 } from "framework7-react";
 import AccountRow from "./AccountRow";
 import Avatar from "./ui/Avatar";
+import ChoiceDialog, { type Choice } from "./ui/ChoiceDialog";
 import Icon from "./ui/Icon";
 import type { TabId } from "./TabBar";
 import { designAvatar } from "../lib/designAssets";
@@ -16,7 +18,7 @@ import { MemoryApiRequestError } from "../lib/api/client";
 import { useActivityBadge } from "../lib/api/activity";
 import { useChatBadge } from "../lib/chatUnread";
 import { actorCount, actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../lib/api/profile";
-import { isBusy } from "../lib/appUpdate";
+import { isWriting } from "../lib/appUpdate";
 import { rememberFace, type DeviceAccount } from "../lib/deviceAccounts";
 import { formatLocale } from "../lib/i18n/format";
 import { addAccount, switchAccount, useOtherAccounts } from "../lib/switchAccount";
@@ -80,6 +82,7 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
   const others = useOtherAccounts();
   const [accountsOpen, setAccountsOpen] = useState(false);
   const [changing, setChanging] = useState(false);
+  const [asking, setAsking] = useState<{ title: string; text?: string; choices: Choice[] } | null>(null);
   const accountId = session?.user.id;
   const faceLoaded = Boolean(profile);
   useEffect(() => {
@@ -94,23 +97,25 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
         .finally(() => setChanging(false));
     };
     // On a wide screen the menu stays beside what is being written.
-    if (isBusy(document)) f7.dialog.confirm(t`What you’re writing here isn’t saved and will be lost.`, t`Change accounts?`, go);
-    else go();
+    if (!isWriting(document)) return go();
+    setAsking({
+      title: t`Change accounts?`,
+      text: t`What you’re writing here isn’t saved and will be lost.`,
+      choices: [{ label: t`Change accounts`, onPick: go, look: "danger" }],
+    });
   };
   const pick = (account: DeviceAccount) => change(async () => {
     if (account.ended || !(await switchAccount(account.id))) await addAccount();
   });
   const askSignOut = () => {
     if (!session || !others.length) return onSignOut(false);
-    f7.actions.create({
-      buttons: [
-        [
-          { text: t`Sign out of ${accountName}`, onClick: () => onSignOut(false) },
-          { text: t`Sign out of all accounts`, color: "red", onClick: () => onSignOut(true) },
-        ],
-        [{ text: t`Cancel`, strong: true }],
+    setAsking({
+      title: t`Sign out`,
+      choices: [
+        { label: t`Sign out of ${accountName}`, onPick: () => onSignOut(false), look: "main" },
+        { label: t`Sign out of all accounts`, onPick: () => onSignOut(true), look: "danger" },
       ],
-    }).open();
+    });
   };
 
   const navigate = (to: string) => {
@@ -255,6 +260,14 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
           <span className="font-mono text-[11px] tracking-[0.041em] text-ink2">v1.4</span>
         </div>
       </aside>
+      {asking && createPortal(
+        <ChoiceDialog
+          {...asking}
+          choices={[...asking.choices.map((choice) => ({ ...choice, onPick: () => { setAsking(null); choice.onPick(); } })), { label: t`Cancel`, onPick: () => setAsking(null) }]}
+          onDismiss={() => setAsking(null)}
+        />,
+        document.body,
+      )}
     </div>
   );
 }

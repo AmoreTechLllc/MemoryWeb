@@ -102,7 +102,7 @@ describe("requests while accounts change", () => {
   });
 
   it("another account's sign-in doesn't carry the one that is signed in", async () => {
-    const fetch = vi.fn(async (_url: string, _init: RequestInit) => answer(200, { authorizationUrl: "https://pod.example/.oidc/auth", clientId: "c" }));
+    const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => answer(200, { authorizationUrl: "https://pod.example/.oidc/auth", clientId: "c" }));
     vi.stubGlobal("fetch", fetch);
     vi.stubGlobal("sessionStorage", { setItem: () => undefined });
     vi.stubGlobal("window", { dispatchEvent: () => true, addEventListener: () => undefined, removeEventListener: () => undefined, location: { origin: "https://paper.example", assign: () => undefined } });

@@ -181,6 +181,7 @@ export function nextAccount(): MemoryApiSession | null {
 
 /** Takes every waiting account off this device and gives the sign-ins to end. */
 export function dropWaiting(): MemoryApiSession[] {
+  localStorage.removeItem(FACE_KEY);
   const sessions = readKept().map(({ session }) => session).filter(isLive);
   writeKept([]);
   return sessions;

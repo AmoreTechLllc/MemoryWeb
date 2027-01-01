@@ -12,7 +12,7 @@ import TasteNotice from "./components/TasteNotice";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
-import { isPodLaunch, isPodSignInCallback, leavePodSignInCallback, POD_LAUNCH_PATH, POD_SIGN_IN_CALLBACK_PATH, refreshSignedInUser, signOut } from "./lib/api/auth";
+import { isPodLaunch, isPodSignInCallback, leavePodSignInCallback, POD_LAUNCH_PATH, POD_SIGN_IN_CALLBACK_PATH, refreshSignedInUser } from "./lib/api/auth";
 import { followAccountChanges } from "./lib/api/accountSync";
 import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memoryApp";
 import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
