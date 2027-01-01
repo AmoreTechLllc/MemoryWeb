@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { f7ready } from "framework7-react";
 import { apiRequest } from "./api/client";
 import { readApiSession, subscribeToSession } from "./api/session";
+import { writePushActor } from "./e2ee/store";
 import { go } from "./nav";
 
 /**
@@ -15,6 +16,8 @@ export type NotificationChoices = { replies: boolean; followers: boolean; reques
 const WANTED_KEY = "paper-push";
 /** The account push was turned on for: another account signing in here starts with push off. */
 const ACCOUNT_KEY = "paper-push-account";
+/** The account this browser's subscription was made for: another one never takes it over. */
+const SUBSCRIBED_KEY = "paper-push-subscribed";
 const CHANGE_EVENT = "paper:push-change";
 
 function announce() {
@@ -25,6 +28,7 @@ function announce() {
  * Turning push on, off and refreshing it run one after another, so a refresh that started before the switch was
  * turned off can't subscribe this device again after it: each step checks what is wanted when its turn comes.
  */
+const LEAVE_MS = 4_000;
 let work: Promise<unknown> = Promise.resolve();
 function inTurn<T>(step: () => Promise<T>): Promise<T> {
   const next = work.catch(() => undefined).then(step);
@@ -95,12 +99,17 @@ async function subscribeHere(): Promise<boolean> {
   const { data } = await apiRequest<{ data: { publicKey: string } }>("activity/push/key");
   const key = keyBytes(data.publicKey);
   let subscription = await registration.pushManager.getSubscription();
-  // A subscription made with another key (another Pod, or keys that changed) can't receive this Pod's pushes.
-  if (subscription && !sameKey(subscription, key)) {
+  const madeFor = localStorage.getItem(SUBSCRIBED_KEY);
+  // A subscription made with another key (another Pod, or keys that changed) can't receive this Pod's pushes, and one
+  // made for another account still receives that account's.
+  if (subscription && (!sameKey(subscription, key) || (madeFor !== null && madeFor !== String(account)))) {
     await subscription.unsubscribe().catch(() => false);
     subscription = null;
   }
   subscription ??= await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  localStorage.setItem(SUBSCRIBED_KEY, String(account));
+  // The service worker checks pushes against this account's keyword filters only.
+  await writePushActor(readApiSession()?.user.webId ?? null).catch(() => undefined);
   const json = subscription.toJSON();
   await apiRequest("activity/push", {
     method: "POST",
@@ -158,6 +167,16 @@ async function unsubscribeWithMemory(): Promise<void> {
   if (!subscription) return;
   await apiRequest("activity/push", { method: "DELETE", body: JSON.stringify({ endpoint: subscription.endpoint }) }).catch(() => undefined);
   await subscription.unsubscribe().catch(() => false);
+}
+
+/**
+ * Another account is about to be shown: this device stops getting the pushes of the one that leaves. Its own switch
+ * stays as it was, so they come back with it.
+ */
+export async function leavePush(): Promise<void> {
+  void (navigator as Navigator & { clearAppBadge?: () => Promise<void> }).clearAppBadge?.().catch(() => undefined);
+  if (pushState() !== "on") return;
+  await Promise.race([inTurn(unsubscribeWithMemory).catch(() => undefined), new Promise((resolve) => setTimeout(resolve, LEAVE_MS))]);
 }
 
 /** Sends this device's subscription again, so its pushes follow the account's choices (and a lost one comes back). */

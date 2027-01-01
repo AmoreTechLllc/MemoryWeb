@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { acceptLanguage } from "../i18n/language";
 import { noteSent } from "./ownChanges";
-import { clearApiSession, readApiSession } from "./session";
+import { changedElsewhere, clearApiSession, readApiSession } from "./session";
 import type { MemoryApiError } from "./types";
 
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8794").replace(/\/+$/, "");
@@ -27,13 +27,40 @@ export class MemoryApiRequestError extends Error {
   }
 }
 
-export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+/** Changes still on their way to Memory: leaving the page would cut them off. */
+const underWay = new Set<Promise<unknown>>();
+
+/** Resolves once the changes under way are answered, or after `ms`. */
+export async function changesSent(ms: number): Promise<void> {
+  if (!underWay.size) return;
+  await Promise.race([Promise.allSettled([...underWay]), new Promise((resolve) => setTimeout(resolve, ms))]);
+}
+
+type Options = {
+  /** Sent without the signed-in account, as for another account's sign-in. */
+  signedOut?: boolean;
+};
+
+export function apiRequest<T>(path: string, init: RequestInit = {}, options: Options = {}): Promise<T> {
+  const request = send<T>(path, init, options);
+  if ((init.method ?? "GET").toUpperCase() !== "GET") {
+    underWay.add(request);
+    const done = () => void underWay.delete(request);
+    request.then(done, done);
+  }
+  return request;
+}
+
+async function send<T>(path: string, init: RequestInit, { signedOut = false }: Options): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   headers.set("Accept-Language", acceptLanguage());
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
 
-  const session = readApiSession();
+  const session = signedOut ? null : readApiSession();
+  if (session && changedElsewhere()) {
+    throw new MemoryApiRequestError(t`Another account is open in Paper now. Go back to this one to carry on.`, 409, "ACCOUNT_CHANGED");
+  }
   if (session) headers.set("Authorization", `Bearer ${session.token}`);
 
   noteSent(path, init);
@@ -58,7 +85,8 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
   if (!response.ok) {
     const error = (body as { error?: MemoryApiError } | null)?.error;
-    if (response.status === 401 && session && path !== "signin" && path !== "signup") clearApiSession();
+    // Only the session it was sent with: another account may be shown by the time this is answered.
+    if (response.status === 401 && session && path !== "signin" && path !== "signup" && readApiSession()?.token === session.token) clearApiSession();
     if (error?.code === RIGHT_MISSING && typeof window !== "undefined") window.dispatchEvent(new Event(RIGHT_MISSING_EVENT));
     throw new MemoryApiRequestError(
       error?.message ?? t`The Memory API returned an error (${response.status}).`,
