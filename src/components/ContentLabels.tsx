@@ -9,7 +9,7 @@ import { linkedHtml, type TextLink } from "../lib/textLinks";
 import Icon from "./ui/Icon";
 import { go } from "../lib/nav";
 import { useSettingEnabled } from "../lib/settings";
-import { labelChange, labelSetting, useContentLabelSettings, type LabelVisibility } from "../lib/api/contentLabels";
+import { labelChange, labelSetting, labelWarns, useContentLabelSettings, type LabelDefinition, type LabelVisibility } from "../lib/api/contentLabels";
 import { useLabelText } from "../lib/contentLabelHooks";
 import type { ModerationReason, PostLabel } from "../lib/api/types";
 import { spoilerHtml, spoilerRuns, type LabelView } from "../lib/moderationView";
@@ -66,11 +66,13 @@ export function HideAgain({ label, onClick, inset = "mx-5" }: { label: string; o
   </button>;
 }
 
-const SEGMENTS: [LabelVisibility, string][] = [["ignore", t`Off`], ["warn", t`Warn`], ["hide", t`Hide`]];
-
-export function LabelSegments({ value, locked, disabled, label, onPick }: { value: LabelVisibility; locked: boolean; disabled?: boolean; label: string; onPick: (value: LabelVisibility) => void }) {
+/** Off, Warn, Hide. A label that only informs shows its badge instead of warning, and one that does neither has no middle. */
+export function LabelSegments({ value, locked, disabled, label, definition, onPick }: { value: LabelVisibility; locked: boolean; disabled?: boolean; label: string; definition?: LabelDefinition | null; onPick: (value: LabelVisibility) => void }) {
+  const warns = labelWarns(definition);
+  const segments: [LabelVisibility, string][] = [["ignore", t`Off`], ...(warns === "nothing" ? [] : [["warn", warns === "badge" ? t`Badge` : t`Warn`] as [LabelVisibility, string]]), ["hide", t`Hide`]];
+  const shown = warns === "nothing" && value === "warn" ? "ignore" : value;
   return <div role="radiogroup" aria-label={label} className="flex shrink-0 rounded-[10px] bg-chip p-[3px]">
-    {SEGMENTS.map(([option, text]) => <button key={option} type="button" role="radio" aria-checked={value === option} disabled={locked || disabled} onClick={(event) => { event.stopPropagation(); onPick(option); }} className={`rounded-lg px-[11px] py-1.5 font-mono text-[11px] uppercase tracking-[0.036em] ${locked ? "opacity-40" : ""} ${value === option ? "bg-surface text-ink shadow-sm" : "text-ink2"}`}>{text}</button>)}
+    {segments.map(([option, text]) => <button key={option} type="button" role="radio" aria-checked={shown === option} disabled={locked || disabled} onClick={(event) => { event.stopPropagation(); onPick(option); }} className={`rounded-lg px-[11px] py-1.5 font-mono text-[11px] uppercase tracking-[0.036em] ${locked ? "opacity-40" : ""} ${shown === option ? "bg-surface text-ink shadow-sm" : "text-ink2"}`}>{text}</button>)}
   </div>;
 }
 
@@ -98,7 +100,7 @@ function WhyEntry({ reason, labels, onDone }: { reason: ModerationReason; labels
     {pod.signedIn && !fixed && <>
       <div className="flex items-center gap-3.5 border-t border-hair px-[18px] pb-1 pt-3">
         <div className="min-w-0 flex-1 text-[13.5px] font-medium text-ink"><Trans>What this does for you</Trans></div>
-        <LabelSegments value={setting?.value ?? "warn"} locked={locked} disabled={!pod.settings || pod.saving} label={t`${text.name}: what this does for you`} onPick={(next) => { if (pod.settings) void pod.change(labelChange(pod.settings, text.labeler, value, next, text.definition ?? (reason.adultOnly ? { adultOnly: true } : null))); }}/>
+        <LabelSegments value={setting?.value ?? "warn"} locked={locked} disabled={!pod.settings || pod.saving} label={t`${text.name}: what this does for you`} definition={text.definition} onPick={(next) => { if (pod.settings) void pod.change(labelChange(pod.settings, text.labeler, value, next, text.definition ?? (reason.adultOnly ? { adultOnly: true } : null))); }}/>
       </div>
       {locked && <div className="px-[18px] pt-1.5 text-[11px] leading-[1.45] text-ink2"><Trans>Adult content is off, so this label stays hidden.</Trans></div>}
       {locked && <AdultContentWebNote className="px-[18px] pt-1.5 !text-[11px]"/>}

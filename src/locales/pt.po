@@ -1705,6 +1705,10 @@ msgstr "Link de volta encontrado · {0}"
 msgid "Backspace"
 msgstr "Apagar"
 
+#: src/components/ContentLabels.tsx
+msgid "Badge"
+msgstr "Selo"
+
 #: src/components/ProfileAlt.tsx
 msgid "Banner"
 msgstr "Banner"

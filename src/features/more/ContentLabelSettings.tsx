@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 import type { Router } from "framework7/types";
 import Icon from "../../components/ui/Icon";
@@ -20,6 +21,7 @@ import {
   useContentLabelSettings,
   useLabelerDefinitions,
   type LabelDefinition,
+  type LabelerDefinitions,
   type PodLabeler,
 } from "../../lib/api/contentLabels";
 import { labelCount } from "../../lib/i18n/counts";
@@ -113,19 +115,31 @@ export function ContentFilterRows() {
 }
 
 type LabelerRow = PodLabeler & { on: boolean };
+type Profile = LabelerDefinitions["profile"];
 
-function LabelerSheet({ row, pod, gone, definitions, status, onClose, onToggle }: { row: LabelerRow; pod: Pod; gone: boolean; definitions: LabelDefinition[] | null; status: string; onClose: () => void; onToggle: () => void }) {
+/** The labeler's own picture, or its first letter when it has none or it doesn't load. */
+function LabelerFace({ name, src }: { name: string; src?: string | null }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const look = "h-8.5 w-8.5 shrink-0 rounded-[10px] border border-rule bg-chip";
+  if (src && src !== failed) return <img src={src} alt="" width={34} height={34} loading="lazy" onError={() => setFailed(src)} className={`${look} object-cover`}/>;
+  return <span aria-hidden="true" className={`grid ${look} place-items-center font-serif text-[17px] font-semibold text-ink2`}>{name.replace(/^the\s+/i, "").charAt(0).toUpperCase()}</span>;
+}
+
+function LabelerSheet({ row, profile, pod, gone, definitions, status, onClose, onToggle }: { row: LabelerRow; profile: Profile; pod: Pod; gone: boolean; definitions: LabelDefinition[] | null; status: string; onClose: () => void; onToggle: () => void }) {
   const settings = pod.settings;
-  const name = row.name ?? shortDid(row.did);
+  const name = row.name ?? profile?.name ?? profile?.handle ?? shortDid(row.did);
   // System labels (!hide, !warn) are the labeler's moderators' and can't be set.
   const values = (definitions ?? []).filter((item) => !item.identifier.startsWith("!"));
-  return <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-[rgba(12,11,9,.42)] p-3.5 backdrop-blur-[3px]" onClick={onClose}>
+  // On the page itself it would sit under the tab bar, which covered Done.
+  return createPortal(<div className="fixed inset-0 z-[10000] flex items-end justify-center bg-[rgba(12,11,9,.42)] p-3.5 backdrop-blur-[3px]" onClick={onClose}>
     <section role="dialog" aria-modal="true" aria-label={t`${name} details`} onClick={(event) => event.stopPropagation()} className="max-h-[88dvh] w-full max-w-md overflow-hidden rounded-[28px] border border-rule bg-surface shadow-2xl">
       <div className="px-4.5 pb-1 pt-3.5 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2"><Trans>Labeler</Trans></div>
       <div className="flex items-center gap-3 px-4.5 pb-3">
-        <div className="min-w-0 flex-1"><h2 className="text-[15px] font-semibold tracking-[-0.01em]">{name}</h2><p className="mt-0.75 truncate font-mono text-[11px] tracking-[0.023em] text-ink2">{row.did}</p></div>
+        <LabelerFace name={name} src={profile?.avatar}/>
+        <div className="min-w-0 flex-1"><h2 className="text-[15px] font-semibold tracking-[-0.01em]">{name}</h2><p className="mt-0.75 truncate font-mono text-[11px] tracking-[0.023em] text-ink2">{profile?.handle ?? row.did}</p></div>
         {!row.builtin && <button type="button" disabled={pod.saving || !settings} onClick={onToggle} className={`rounded-full border px-3.5 py-1.75 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] disabled:opacity-60 ${row.on ? "border-rule bg-transparent text-ink2" : "border-accent bg-accent text-white"}`}>{row.on ? t`Subscribed` : t`Subscribe`}</button>}
       </div>
+      {profile?.description && <p className="line-clamp-4 whitespace-pre-line px-4.5 pb-3 text-[12.5px] leading-[1.45] text-ink2 [overflow-wrap:anywhere]">{profile.description}</p>}
       {row.builtin && <p className="px-4.5 pb-3 text-[11.5px] leading-normal text-ink2"><Trans>Built in. This one cannot be switched off.</Trans></p>}
       <div className="border-t border-hair px-4.5 pb-0.75 pt-2.75 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2"><Trans>Labels it applies</Trans></div>
       <div className="max-h-[min(44vh,290px)] overflow-y-auto">
@@ -136,7 +150,7 @@ function LabelerSheet({ row, pod, gone, definitions, status, onClose, onToggle }
           return <article key={definition.identifier} className="border-t border-hair px-4.5 py-3">
             <div className="flex items-center gap-3.5">
               <div className="min-w-0 flex-1"><h3 className="text-[13.5px] font-semibold">{labelTitle}</h3>{labelDescription(definition.identifier, definition) && <p className="mt-0.75 text-[11px] leading-[1.45] text-ink2 [text-wrap:pretty]">{labelDescription(definition.identifier, definition)}</p>}</div>
-              <LabelSegments value={setting.value} locked={setting.locked} disabled={!settings || !row.on || pod.saving} label={labelTitle} onPick={(next) => { if (settings) void pod.change(labelChange(settings, row.did, definition.identifier, next, definition)); }}/>
+              <LabelSegments value={setting.value} locked={setting.locked} disabled={!settings || !row.on || pod.saving} label={labelTitle} definition={definition} onPick={(next) => { if (settings) void pod.change(labelChange(settings, row.did, definition.identifier, next, definition)); }}/>
             </div>
             {setting.locked && <p className="mt-1.75 font-mono text-[11px] uppercase tracking-[0.041em] text-ink2"><Trans>Needs adult content on</Trans></p>}
           </article>;
@@ -146,7 +160,7 @@ function LabelerSheet({ row, pod, gone, definitions, status, onClose, onToggle }
       <div className="border-t border-hair px-4.5 pb-4 pt-3"><button type="button" onClick={onClose} className="text-[12.5px] font-semibold text-accent-ico"><Trans>Done</Trans></button></div>
       <div className="h-[env(safe-area-inset-bottom)]"/>
     </section>
-  </div>;
+  </div>, document.body);
 }
 
 export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
@@ -220,12 +234,13 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
         </div>}
         {rows.length > 0 && <div className="mt-1 border-y border-rule bg-surface">
           {rows.map((row) => {
-            const name = row.name ?? shortDid(row.did);
+            const profile = byDid.get(row.did)?.profile ?? null;
+            const name = row.name ?? profile?.name ?? profile?.handle ?? shortDid(row.did);
             const count = byDid.get(row.did)?.definitions.filter((item) => !item.identifier.startsWith("!")).length;
             const state = row.builtin ? t`Always on` : isGone(row.did) ? t`Gone` : row.on ? t`Subscribed` : t`Off`;
             return <button key={row.did} type="button" onClick={() => setSelected(row.did)} className="flex w-full items-center gap-3.25 border-t border-hair px-5 py-3.5 text-left first:border-t-0">
-              <span aria-hidden="true" className="grid h-8.5 w-8.5 shrink-0 place-items-center rounded-[10px] border border-rule bg-chip font-serif text-[17px] font-semibold text-ink2">{name.replace(/^the\s+/i, "").charAt(0).toUpperCase()}</span>
-              <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium">{name}</span><span className="mt-0.5 block truncate font-mono text-[11px] text-ink2">{shortDid(row.did)}{count !== undefined ? ` · ${labelCount(count)}` : ""}</span></span>
+              <LabelerFace name={name} src={profile?.avatar}/>
+              <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium">{name}</span><span className="mt-0.5 block truncate font-mono text-[11px] text-ink2">{profile?.handle ?? shortDid(row.did)}{count !== undefined ? ` · ${labelCount(count)}` : ""}</span></span>
               <span className={`shrink-0 font-mono text-[11px] uppercase tracking-[0.027em] ${row.on && !row.builtin && !isGone(row.did) ? "text-accent" : "text-ink2"}`}>{state}</span>
               <Icon name="arrow-right" size={13} className="shrink-0 text-ink2" />
             </button>;
@@ -243,7 +258,7 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
         <div className="h-10"/>
       </>}
 
-      {open && pod.signedIn && <LabelerSheet row={open} pod={pod} gone={isGone(open.did)} definitions={byDid.get(open.did)?.definitions ?? (status === "loading" ? [] : null)} status={status} onClose={() => setSelected(null)} onToggle={() => toggle(open)}/>}
+      {open && pod.signedIn && <LabelerSheet row={open} profile={byDid.get(open.did)?.profile ?? null} pod={pod} gone={isGone(open.did)} definitions={byDid.get(open.did)?.definitions ?? (status === "loading" ? [] : null)} status={status} onClose={() => setSelected(null)} onToggle={() => toggle(open)}/>}
     </Screen>
   );
 }

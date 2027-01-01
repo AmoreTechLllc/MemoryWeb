@@ -363,7 +363,35 @@ export type LabelerDefinitions = {
   /** ok, or why the labeler couldn't be read (unavailable, backoff, timeout). */
   status: string;
   definitions: LabelDefinition[];
+  /** What the labeler's own account says about it, where Bluesky gives it. */
+  profile: { name: string | null; handle: string | null; avatar: string | null; description: string | null } | null;
 };
+
+/** What a label does once it isn't off or hidden: covers or warns, shows its badge only, or nothing at all. */
+export function labelWarns(definition?: Pick<LabelDefinition, "severity" | "blurs"> | null): "warn" | "badge" | "nothing" {
+  if (!definition || definition.blurs !== "none" || definition.severity === "alert") return "warn";
+  return definition.severity === "inform" ? "badge" : "nothing";
+}
+
+/** A value a labeler names without defining it: one of Bluesky's global labels keeps its own rules, adult ones included. */
+function undeclared(identifier: string): LabelDefinition {
+  const global = GLOBAL_LABEL_DEFAULTS.find((item) => item.label === identifier);
+  return {
+    identifier,
+    severity: global ? "none" : "inform",
+    blurs: global ? "media" : "none",
+    defaultSetting: global?.defaultVisibility ?? "warn",
+    adultOnly: global?.adultOnly ?? false,
+    name: null,
+    description: null,
+  };
+}
+
+function profileOf(raw: unknown): LabelerDefinitions["profile"] {
+  if (!raw || typeof raw !== "object") return null;
+  const { name, handle, avatar, description } = raw as Raw;
+  return { name: text(name) || null, handle: text(handle) || null, avatar: text(avatar).startsWith("https://") ? text(avatar) : null, description: text(description) || null };
+}
 
 function definitionOf(raw: Raw): LabelDefinition | null {
   const identifier = text(raw.identifier);
@@ -394,7 +422,8 @@ export function labelerDefinitionsOf(answer: unknown): LabelerDefinitions[] {
     return [{
       did,
       status: text(entry.status) || "ok",
-      definitions: [...definitions, ...values.map((identifier) => ({ identifier, severity: "inform" as const, blurs: "none" as const, defaultSetting: "warn" as const, adultOnly: false, name: null, description: null }))],
+      definitions: [...definitions, ...values.map(undeclared)],
+      profile: profileOf(entry.profile),
     }];
   });
 }

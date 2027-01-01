@@ -82,6 +82,27 @@ it("sends an appeal once, in the person's words, and shows it waiting", async ()
   expect(button("Appeal")).toBeUndefined();
 });
 
+it("shows a labeler by its picture, handle and words, and its labels with the choices they really have", async () => {
+  const did = "did:plc:crow";
+  const label = (identifier: string, severity: string) => ({ identifier, severity, blurs: "none", defaultSetting: "warn", adultOnly: false, locales: [{ lang: "en", name: identifier, description: "" }] });
+  answer = (path) => (path.startsWith("at/moderation/labelers")
+    ? { labelers: [{ did, status: "ok", labelValues: ["porn"], definitions: [label("artisan", "inform"), label("scam", "alert"), label("quiet", "none")], profile: { name: "The Yard Crow", handle: "@crow.example", avatar: "https://cdn.example/crow.jpg", description: "Handcrafted labels" } }] }
+    : { labelers: [{ did, name: null, enabled: true }], labels: [], globalLabels: [], adultContentEnabled: false });
+  localStorage.setItem("paper-api-session", JSON.stringify({ token: "t2", expiresAt: "2999-01-01T00:00:00Z", user: { id: 2, webId: "https://pod.example/you" } }));
+  await show(<LabelersPage/>);
+  await vi.waitFor(() => expect(text()).toContain("@crow.example"));
+  expect(document.querySelector("img")!.getAttribute("src")).toBe("https://cdn.example/crow.jpg");
+  await act(async () => [...document.querySelectorAll("button")].find((one) => one.textContent?.includes("The Yard Crow"))!.click());
+  expect(text()).toContain("Handcrafted labels");
+  const choices = [...document.querySelectorAll("[role=radiogroup]")].map((group) => [group.getAttribute("aria-label"), [...group.querySelectorAll("button")].map((one) => `${one.textContent}${one.ariaChecked === "true" || one.getAttribute("aria-checked") === "true" ? "*" : ""}${one.disabled ? " locked" : ""}`).join(" ")]);
+  expect(choices).toEqual([
+    ["artisan", "Off Badge* Hide"],
+    ["scam", "Off Warn* Hide"],
+    ["quiet", "Off* Hide"],
+    ["Adult content", "Off locked Warn locked Hide* locked"],
+  ]);
+});
+
 it("offers to remove labelers that are gone, and only those", async () => {
   const labelers = ["builtin", "gone", "down", "fine"].map((name) => ({ did: `did:plc:${name}`, name, enabled: true, default: name === "builtin" }));
   answer = (path) => (path.startsWith("at/moderation/labelers")
