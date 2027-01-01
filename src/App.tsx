@@ -7,6 +7,7 @@ import Drawer from "./components/Drawer";
 import MiniPlayer from "./components/MiniPlayer";
 import QuickLook from "./components/QuickLook";
 import ReportSheet from "./components/ReportSheet";
+import TasteNotice from "./components/TasteNotice";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
@@ -222,6 +223,7 @@ export default function App() {
           {onboarded && memoryApproval.needed && <MemoryAppApprovalBanner {...memoryApproval.needed} onDismiss={memoryApproval.dismiss} />}
           {onboarded && <QuickLook />}
           {onboarded && <ReportSheet />}
+          {onboarded && <TasteNotice />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
         </F7App>
       </ShellProvider>

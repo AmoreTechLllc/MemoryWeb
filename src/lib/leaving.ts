@@ -5,8 +5,8 @@ import { keepPlace } from "./useQuietTimeline";
 
 /**
  * Posts that leave the lists on screen because of what the reader just did: "Less like this", a mute or block of
- * their author, or deleting them. The next read of a list has them left out already, except those a feed was told to
- * show less of, which it can send again: these are remembered on this device, per account.
+ * their author, or deleting them. The next read of a list has them left out already, except those the reader
+ * wants less like, which can be sent again: these are remembered on this device, per account.
  */
 
 const MOST_KEPT = 500;
@@ -51,18 +51,31 @@ if (typeof window !== "undefined") subscribeToSession(() => {
   changed();
 });
 
-/** The reader wants less like this post: it leaves the feeds. */
-export function leaveLess(uri: string) {
-  const uris = lessLiked();
-  if (uris.has(uri)) return;
+function keepLess(uris: string[]) {
   const user = less!.user;
-  less = { user, uris: new Set([...uris, uri].slice(-MOST_KEPT)) };
+  less = { user, uris: new Set(uris.slice(-MOST_KEPT)) };
   try {
     if (user !== undefined) localStorage.setItem(keyOf(user), JSON.stringify([...less.uris]));
   } catch {
     // Left out for this visit only.
   }
   changed();
+}
+
+export const isLess = (uri: string) => lessLiked().has(uri);
+export const lessUris = () => [...lessLiked()];
+
+/** The reader wants less like this post: it leaves the lists. */
+export function leaveLess(uri: string) {
+  const uris = lessLiked();
+  if (!uris.has(uri)) keepLess([...uris, uri]);
+}
+
+/** Taken back, or it could not be kept. */
+export function returnLess(...back: string[]) {
+  const uris = lessLiked();
+  const taken = new Set(back);
+  if (back.some((uri) => uris.has(uri))) keepLess([...uris].filter((uri) => !taken.has(uri)));
 }
 
 export function leaveDeleted(uri: string) {
@@ -101,14 +114,14 @@ export function returnPeople(reason: Reason, ids: Ids, by = leavingFor()) {
 
 export const hasLeft = (id: string | undefined) => id !== undefined && (people.mute.has(id) || people.block.has(id));
 
-/** Where a post is listed: a person's own profile and the reader's saved posts keep it, a feed also drops what the reader wants less of. */
-export type ListedIn = "feed" | "list" | "kept";
+/** Where a post is listed: a person's own profile and the reader's saved posts keep it, whoever wrote it. */
+export type ListedIn = "list" | "kept";
 
 export function leaves(post: Pick<Post, "live" | "author" | "repostBy">, where: ListedIn): boolean {
   const uri = post.live?.uri;
   if (uri && deleted.has(uri)) return true;
   if (where === "kept") return false;
-  return hasLeft(post.author.id) || hasLeft(post.repostBy?.id) || (where === "feed" && Boolean(uri) && lessLiked().has(uri!));
+  return hasLeft(post.author.id) || hasLeft(post.repostBy?.id) || (Boolean(uri) && lessLiked().has(uri!));
 }
 
 const subscribe = (listener: () => void) => {
