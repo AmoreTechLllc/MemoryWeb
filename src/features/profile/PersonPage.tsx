@@ -697,7 +697,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 { label: t`Share Profile`, icon: "share-network", tap: () => void share(), danger: false, off: false },
                 { label: !note ? t`Add Note` : showNotes ? t`Edit Note` : t`View Note`, icon: "note-pencil", tap: () => { setMenuOpen(false); setNoteOpen(true); }, danger: false, off: false },
                 { label: t`Add to Starter Packs`, icon: "users-three", tap: openPacks, danger: false, off: blocked },
-                { label: t`Add to a feed`, icon: "plus", tap: () => { setMenuOpen(false); openFeedSheet({ kind: "add", person: { id: profile.id, name: profile.name, handle: profile.handle }, tags: [] }); }, danger: false, off: blocked },
+                { label: t`Add to a feed`, icon: "rss", tap: () => { setMenuOpen(false); openFeedSheet({ kind: "add", person: { id: profile.id, name: profile.name, handle: profile.handle }, tags: [] }); }, danger: false, off: blocked },
               ],
               [
                 ...(profile.repostsHidden === undefined || profile.isSelf ? [] : [{ label: profile.repostsHidden ? t`Show reposts` : t`Hide reposts`, icon: "repeat", tap: () => void toggleReposts(), danger: false, off: hidingReposts }]),
