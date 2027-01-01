@@ -53,7 +53,7 @@ function Notice({ said }: { said: Said }) {
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
       onClick={(event) => event.stopPropagation()}
-      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+92px)] z-[9000] mx-auto flex w-fit max-w-[calc(100%-40px)] items-center rounded-full bg-ink pl-4 pr-1.5 text-[12px] text-bg shadow-[0_12px_28px_rgba(20,16,12,.24)]"
+      className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+92px)] z-[10010] mx-auto flex w-fit max-w-[calc(100%-40px)] items-center rounded-full bg-ink pl-4 pr-1.5 text-[12px] text-bg shadow-[0_12px_28px_rgba(20,16,12,.24)]"
     >
       <span role="status" className="mr-1.5 min-w-0 truncate">{said.event === "more" ? t`Noted: more like this` : t`Noted: less like this`}</span>
       <button type="button" onClick={() => setAsking(true)} className={ACTION}><Trans>Why?</Trans></button>
