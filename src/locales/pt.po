@@ -1161,10 +1161,6 @@ msgstr "Adicionar uma hashtag"
 msgid "Add a header"
 msgstr "Adicionar uma capa"
 
-#: src/features/more/ContentLabelSettings.tsx
-msgid "Add a labeler"
-msgstr "Adicionar um rotulador"
-
 #: src/features/more/TranslationSettings.tsx
 msgid "Add a language"
 msgstr "Adicionar um idioma"
@@ -1229,6 +1225,10 @@ msgstr "Adicione primeiro pelo menos um nome ou uma pessoa."
 #: src/components/FriendsSheet.tsx
 msgid "Add below"
 msgstr "Adicione abaixo"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Add by handle"
+msgstr "Adicionar pelo identificador"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Add captions for {name}"
@@ -3335,6 +3335,10 @@ msgstr "Imagens sexuais explícitas."
 msgid "Explore"
 msgstr "Explorar"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Explore labelers"
+msgstr "Explorar rotuladores"
+
 #: src/features/more/MorePages.tsx
 msgid "Export OPML…"
 msgstr "Exportar OPML…"
@@ -3522,6 +3526,10 @@ msgstr "Encontre alguém para conversar"
 #: src/features/packs/PackEditor.tsx
 msgid "Finding feeds…"
 msgstr "Buscando feeds…"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Finding labelers…"
+msgstr "Procurando rotuladores…"
 
 #: src/features/link/LinkPage.tsx
 msgid "Finding more posts…"
@@ -4482,6 +4490,10 @@ msgstr "Rotuladores"
 msgid "Labelers annotate posts and accounts. You choose which ones apply to your feed, and what each of their labels does. Who you subscribe to stays private."
 msgstr "Rotuladores anotam posts e contas. Você escolhe quais valem para seu feed e o que cada rótulo faz. Quais você assina fica privado."
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Labelers couldn’t be read just now."
+msgstr "Não foi possível ler os rotuladores agora."
+
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labelers."
 msgstr "Rotuladores."
@@ -5311,6 +5323,10 @@ msgstr "Mais posts sobre este assunto"
 msgid "Most liked"
 msgstr "Mais curtidos"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Most liked on Bluesky first. Open one to see its labels before you subscribe."
+msgstr "Primeiro os mais curtidos no Bluesky. Abra um para ver os rótulos antes de assinar."
+
 #: src/features/feeds/FeedNow.tsx
 msgid "Most likes, reposts and replies first, from both networks together."
 msgstr "Primeiro os que têm mais curtidas, reposts e respostas, somando as duas redes."
@@ -5666,6 +5682,10 @@ msgstr "Nenhum GIF encontrado"
 msgid "No groups found. Try a group’s full address, such as @name@server."
 msgstr "Nenhum grupo encontrado. Tente o endereço completo de um grupo, como @name@server."
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "No labeler matches “{search}”."
+msgstr "Nenhum rotulador corresponde a “{search}”."
+
 #: src/features/search/LiveExplore.tsx
 msgid "No links are trending right now."
 msgstr "Nenhum link está em alta agora."
@@ -5916,6 +5936,10 @@ msgstr "Nenhum dos links compartilhados agora fala disso."
 #: src/features/feeds/FeedSources.tsx
 msgid "None of your lists has that name. For someone else’s, type their @account or paste the link."
 msgstr "Nenhuma das suas listas tem esse nome. Para a de outra pessoa, digite a @conta ou cole o link."
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "None yet. Explore below to find some."
+msgstr "Nenhum ainda. Explore abaixo para encontrar alguns."
 
 #: src/features/more/MorePages.tsx
 msgid "Normal"
@@ -7946,9 +7970,17 @@ msgstr "Buscar no KLIPY"
 msgid "Search KLIPY for a GIF"
 msgstr "Buscar um GIF no KLIPY"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search labelers"
+msgstr "Buscar rotuladores"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Search messages"
 msgstr "Buscar mensagens"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search names and labels"
+msgstr "Busque nomes e rótulos"
 
 #: src/features/packs/PacksPage.tsx
 msgid "Search packs, or paste a link to one"
@@ -8237,6 +8269,7 @@ msgstr "Mostrar link"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Show more"
@@ -8742,6 +8775,7 @@ msgid "Subscribe"
 msgstr "Assinar"
 
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/MorePages.tsx
 msgid "Subscribed"
 msgstr "Assinado"
@@ -9955,6 +9989,7 @@ msgstr "Verificador confiável"
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/ModerationInbox.tsx
 #: src/features/more/MorePages.tsx
@@ -11060,6 +11095,10 @@ msgstr "Seu servidor de origem"
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your labelers"
 msgstr "seus rotuladores"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Your labelers"
+msgstr "Seus rotuladores"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your labelers and content filters"
