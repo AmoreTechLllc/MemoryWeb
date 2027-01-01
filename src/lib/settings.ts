@@ -9,9 +9,11 @@ const OBSERVED_KEYS = [
   "paper-profile-private-note",
   "paper-alert-accounts",
   "paper-alert-audience",
+  "paper-story-people",
   "paper-reply-default",
   "paper-video-captions",
   "paper-translation",
+  "paper-known-to-feeds",
 ];
 
 function readSettings(): string[] | null {
@@ -76,11 +78,15 @@ export function storeSetting(key: string, value: string) {
   notifySettingsChanged();
 }
 
-export function useStoredSetting(key: string, defaultValue: string): string {
-  useSyncExternalStore(subscribeSettings, getSnapshot, () => "");
+export function readStoredSetting(key: string, defaultValue: string): string {
   try {
     return localStorage.getItem(key) ?? defaultValue;
   } catch {
     return defaultValue;
   }
+}
+
+export function useStoredSetting(key: string, defaultValue: string): string {
+  useSyncExternalStore(subscribeSettings, getSnapshot, () => "");
+  return readStoredSetting(key, defaultValue);
 }

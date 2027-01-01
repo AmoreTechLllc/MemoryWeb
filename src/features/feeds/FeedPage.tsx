@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import type { Router } from "framework7/types";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
@@ -9,23 +9,26 @@ import Screen from "../../components/Screen";
 import Avatar from "../../components/ui/Avatar";
 import { personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
-import { feedLoads, fetchFeedPosts, isFeedUri, type FeedStatus } from "../../lib/api/feeds";
-import { loadKept } from "../../lib/api/kept";
+import { feedLoads, fetchFeedPosts, isFeedUri, unnamed, type FeedPosts, type FeedStatus } from "../../lib/api/feeds";
+import { loadKept, peekKept } from "../../lib/api/kept";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
 import type { Post } from "../../lib/api/types";
+import { FeedTakingFeedback } from "../../lib/feedFeedback";
 import { feedMaker, feedReach } from "../../lib/feedText";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
-import { usePersonalFeed } from "../../lib/personalFeeds";
+import { useKnownToFeeds } from "../../lib/knownToFeeds";
 import { takeOver } from "../../lib/quietInsert";
+import { FILTERED_AS } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
+import { useProfileAhead } from "../../lib/profileAhead";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { FeedPicture, Note } from "./FeedParts";
+import WholeHandle from "./WholeHandle";
 
-const FILTERED_AS = "Subscribed feeds";
 /** Posts on their way to Memory are looked for again this many times, waiting longer each time. */
 const LOOKS_AGAIN = 3;
 const LOOK_AGAIN_MS = 4000;
@@ -34,11 +37,38 @@ const EMPTY_PAGES = 4;
 
 const drops = (post: Post) => matchedKeywordFilter(post, FILTERED_AS)?.action === "drop";
 
-function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; onStatus: (status: FeedStatus) => void }) {
-  const loads = feedLoads.posts(uri, personal);
+type Grown = { posts: Post[]; cursor: string | null };
+
+/** What the page around a feed's posts can ask of them: scrolling to its end, or pulling it down. */
+export type FeedPostsHandle = { loadMore: () => void; refresh: (done?: () => void) => void };
+
+/** A followed feed's posts in its own order, on its page and on Home. */
+export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; ref?: Ref<FeedPostsHandle> }) {
+  // A preview read the feed without naming anyone: that shows at once, until the feed has answered who opened it.
+  const standIn = () => {
+    const read = personal ? peekKept<FeedPosts>(feedLoads.posts(uri, false).key)?.value : null;
+    return read?.status === "ok" && read.posts.length ? unnamed(read) : null;
+  };
+  return <SourcePosts loads={{ ...feedLoads.posts(uri, personal), standIn }} next={(cursor) => fetchFeedPosts(uri, personal, cursor)} empty={(status, onRetry) => <StatusNote status={status} personal={personal} onRetry={onRetry}/>} ref={ref}/>;
+}
+
+type SourceProps = {
+  /** The first page, as it is kept. Another key is another feed: give the component that key too. */
+  loads: { key: string; load: () => Promise<FeedPosts>; standIn?: () => FeedPosts | null };
+  /** The page that follows. */
+  next: (cursor: string) => Promise<FeedPosts>;
+  /** What stands in the place of a feed without posts. */
+  empty: (status: FeedStatus, onRetry: () => void) => ReactNode;
+  ref?: Ref<FeedPostsHandle>;
+};
+
+/** The posts of any feed, page by page, in the order they come. */
+export function SourcePosts({ loads, next: nextPage, empty, ref }: SourceProps) {
   const first = useKept(loads);
   // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
-  const [grown, setGrown] = useState<{ posts: Post[]; cursor: string | null } | null>(null);
+  const [grown, setGrown] = useState<Grown | null>(null);
+  /** What the feed's server said last, once it was asked again: why an empty feed is empty. */
+  const [latest, setLatest] = useState<FeedStatus | null>(null);
   const [more, setMore] = useState<"idle" | "busy" | "failed">("idle");
   const [looks, setLooks] = useState(0);
   const [arriving, setArriving] = useState<number | null>(null);
@@ -48,20 +78,22 @@ function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; on
     window.addEventListener(KEYWORD_FILTERS_CHANGE, refresh);
     return () => window.removeEventListener(KEYWORD_FILTERS_CHANGE, refresh);
   }, []);
-  const status = first.value?.status;
-  useEffect(() => { if (status) onStatus(status); }, [status, onStatus]);
-  const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.value.nextCursor });
+  // Once the feed has answered the reader, what follows a stand-in is what follows that answer.
+  const page = grown ?? (first.value && { posts: first.value.posts, cursor: first.stoodIn && first.newer?.status === "ok" ? first.newer.nextCursor : first.value.nextCursor });
 
   const loading = useRef(false);
   const loadMore = async () => {
     if (!page?.cursor || loading.current) return;
     loading.current = true;
     setMore("busy");
+    const from = page.cursor;
+    // The list may be read anew meanwhile: what follows the old one then says nothing about it.
+    const unlessNew = (now: Grown | null, next: Grown) => ((now ?? page).cursor === from ? next : now);
     try {
-      let cursor: string | null = page.cursor;
+      let cursor: string | null = from;
       const found: Post[] = [];
       for (let pages = 0; pages < EMPTY_PAGES && cursor && !found.some((post) => !drops(post)); pages++) {
-        const next = await fetchFeedPosts(uri, personal, cursor);
+        const next = await nextPage(cursor);
         if (next.status !== "ok") throw new Error(next.status);
         found.push(...next.posts);
         cursor = next.nextCursor;
@@ -69,17 +101,55 @@ function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; on
       setGrown((now) => {
         const posts = now?.posts ?? page.posts;
         const known = new Set(posts.map((post) => post.id));
-        return { posts: [...posts, ...found.filter((post) => !known.has(post.id))], cursor };
+        return unlessNew(now, { posts: [...posts, ...found.filter((post) => !known.has(post.id))], cursor });
       });
       setMore("idle");
     } catch (error) {
       // The place in the feed is no longer known: the list ends here until the feed is opened again.
-      if (error instanceof MemoryApiRequestError && error.status === 400) setGrown((now) => ({ posts: now?.posts ?? page.posts, cursor: null }));
+      if (error instanceof MemoryApiRequestError && error.status === 400) setGrown((now) => unlessNew(now, { posts: now?.posts ?? page.posts, cursor: null }));
       setMore("failed");
     } finally {
       loading.current = false;
     }
   };
+
+  const [stale, setStale] = useState(false);
+  /** Starts over: what an earlier refresh found, such as nothing, would hide the new answer. */
+  const retry = () => {
+    setGrown(null);
+    setLatest(null);
+    setStale(false);
+    first.retry();
+  };
+
+  const refresh = async (done?: () => void) => {
+    if (!first.value) {
+      retry();
+      done?.();
+      return;
+    }
+    try {
+      const newest = await loadKept(loads.key, loads.load);
+      // A server that doesn't answer takes nothing off the page.
+      const failed = newest.status !== "ok" && Boolean(page?.posts.length);
+      setStale(failed);
+      setLatest(newest.status);
+      if (!failed) {
+        setGrown({ posts: newest.posts, cursor: newest.nextCursor });
+        setArriving(newest.arriving);
+        setMore("idle");
+      }
+    } catch {
+      setStale(true);
+    } finally {
+      done?.();
+    }
+  };
+  useImperativeHandle(ref, () => ({
+    // After a page that didn't load, the button asks again, not every touch of the scroll.
+    loadMore: () => { if (more === "idle") void loadMore(); },
+    refresh: (done) => void refresh(done),
+  }));
 
   const seen = new Set<string>();
   const posts = (page?.posts ?? [])
@@ -91,9 +161,10 @@ function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; on
     key: first.value ? loads.key : null,
     rows: posts.map(({ post }) => post),
     load: async (cursor) => {
-      if (cursor) return fetchFeedPosts(uri, personal, cursor);
+      if (cursor) return nextPage(cursor);
       const newest = await loadKept(loads.key, loads.load);
       setLooks((count) => count + 1);
+      setLatest(newest.status);
       setArriving(newest.arriving);
       return newest;
     },
@@ -109,15 +180,17 @@ function Posts({ uri, personal, onStatus }: { uri: string; personal: boolean; on
 
   if (posts.length) return (
     <>
+      {stale && <Note onRetry={() => void refresh()}><Trans>Newer posts didn’t load.</Trans></Note>}
       <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} filterContext={FILTERED_AS} onOpen={() => openPost(post)}/></div>)}</PostList></div>
       {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : more === "failed" ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </>
   );
-  if (first.error) return <Note onRetry={first.retry}>{first.error}</Note>;
+  if (first.error) return <Note onRetry={retry}>{first.error}</Note>;
   if (!first.value) return <Note><Trans>Opening the feed…</Trans></Note>;
   if (onTheirWay > 0 && looks < LOOKS_AGAIN) return <Note><Trans>Bringing in this feed’s posts…</Trans></Note>;
   if (page?.cursor) return <div className="py-6 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : t`Look further back`}</button></div>;
-  return <StatusNote status={first.value.status} personal={personal} onRetry={first.retry}/>;
+  if (stale) return <Note onRetry={() => void refresh()}><Trans>Newer posts didn’t load.</Trans></Note>;
+  return empty(latest ?? first.value.status, retry);
 }
 
 /** Why a feed shows nothing. */
@@ -126,19 +199,8 @@ function StatusNote({ status, personal, onRetry }: { status: FeedStatus; persona
   if (status === "unavailable") return <Note onRetry={onRetry}><Trans>This feed’s server didn’t answer.</Trans></Note>;
   if (status === "sign-in") return personal
     ? <Note onRetry={onRetry}><Trans>This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up.</Trans></Note>
-    : <Note><Trans>This feed picks posts for each reader, so it shows nothing until it knows who you are.</Trans></Note>;
+    : <Note><Trans>This feed picks posts for each reader, and you chose not to let feeds know it’s you.</Trans> <button type="button" onClick={() => go("/settings/")} className="font-semibold text-accent"><Trans>Open Settings</Trans></button></Note>;
   return <Note onRetry={onRetry}><Trans>Nothing in this feed right now.</Trans></Note>;
-}
-
-function KnownReader({ service, known, onChange }: { service: string | null; known: boolean; onChange: (known: boolean) => void }) {
-  return (
-    <div className="mt-4 rounded-[14px] border border-rule bg-chip px-3.5 py-3">
-      <p className="text-[13px] leading-relaxed text-ink2">{known
-        ? <><Trans>This feed knows it’s you, so it can pick posts for you. {service ?? t`Its operator`} sees when your account opens it.</Trans></>
-        : <><Trans>This feed can pick posts for you if it knows who you are. {service ?? t`Its operator`} would then see when your account opens it. Until you allow that, Paper reads it without naming you.</Trans></>}</p>
-      <button type="button" onClick={() => onChange(!known)} className="mt-2 min-h-[36px] text-[13px] font-semibold text-accent">{known ? t`Stop sharing who I am` : t`Let this feed know it’s me`}</button>
-    </div>
-  );
 }
 
 /** One custom feed: what it is, who made it, following it, and its posts in the feed's own order. */
@@ -149,31 +211,34 @@ export default function FeedPage({ f7route }: { f7route?: Router.Route }) {
     <Screen ownHeader contentClassName="pb-[calc(68px+env(safe-area-inset-bottom))]">
       {!isFeedUri(uri) ? <><Header title={t`Feed`}/><Note><Trans>This isn’t the address of a feed.</Trans></Note></>
         : accountId === null ? <><Header title={t`Feed`}/><Note><Trans>Sign in to open feeds.</Trans></Note></>
-        : <OpenFeed key={`${accountId} ${uri}`} uri={uri} accountId={accountId}/>}
+        : <OpenFeed key={`${accountId} ${uri}`} uri={uri}/>}
     </Screen>
   );
 }
 
-function Header({ title }: { title: string }) {
+export function Header({ title }: { title: string }) {
   return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/feeds/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span></header>;
 }
 
-function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
+function OpenFeed({ uri }: { uri: string }) {
   const info = useKept(feedLoads.info([uri]));
   const feed = info.value?.[0] ?? null;
-  const { pinned, pending, error, toggle } = usePinnedFeeds();
-  const followed = pinned.includes(uri);
-  const [known, setKnown] = usePersonalFeed(accountId, uri);
-  // The feed's own answer says it too, for one that isn't marked as personal.
-  const [status, setStatus] = useState<FeedStatus | null>(null);
-  const asksWho = known || feed?.personal || status === "sign-in" || status === "unavailable";
+  const { followed: feeds, pinned, pending, error, follow, pin } = usePinnedFeeds();
+  const followed = feeds.includes(uri);
+  const onHome = pinned.includes(uri);
+  const saving = pending.includes(uri);
+  const known = useKnownToFeeds();
+  useProfileAhead(feed?.creator.did);
   return (
     <>
       <Header title={feed?.name ?? t`Feed`}/>
       <section className="border-b border-rule px-5 pb-4 pt-5">
         <div className="flex items-end justify-between gap-3">
           <FeedPicture feed={feed} iconSize={26} className="h-17 w-17 shrink-0 rounded-2xl"/>
-          <button type="button" aria-pressed={followed} disabled={pending.includes(uri)} onClick={() => void toggle(uri, !followed)} className={`mb-1 rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60 ${followed ? "border-rule bg-chip text-ink2" : "border-accent bg-accent text-white"}`}>{followed ? t`Following` : t`Follow feed`}</button>
+          <div className="mb-1 flex flex-wrap justify-end gap-2">
+          {followed && <button type="button" aria-pressed={onHome} disabled={saving} onClick={() => void pin(uri, !onHome)} className={`flex items-center gap-1.5 rounded-full border border-rule px-3.5 py-2 text-xs font-semibold disabled:opacity-60 ${onHome ? "bg-chip text-ink2" : "bg-surface text-ink"}`}><Icon name={onHome ? "check" : "plus"} size={14}/>{onHome ? t`On Home` : t`Add to Home`}</button>}
+          <button type="button" aria-pressed={followed} disabled={saving} onClick={() => void follow(uri, !followed)} className={`rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60 ${followed ? "border-rule bg-chip text-ink2" : "border-accent bg-accent text-white"}`}>{followed ? t`Following` : t`Follow feed`}</button>
+          </div>
         </div>
         {error && <p role="alert" className="mt-2 text-[13px] text-danger">{error}</p>}
         <h1 className="mt-3 font-serif text-[27px] font-semibold tracking-tight">{feed?.name ?? (info.value ? t`Unknown feed` : info.error ? t`Feed` : t`Loading…`)}</h1>
@@ -183,14 +248,13 @@ function OpenFeed({ uri, accountId }: { uri: string; accountId: number }) {
           <button type="button" onClick={() => go(personPath(feed.creator.did))} data-look={lookData({ kind: "person", id: feed.creator.did })} className="mt-3.5 flex w-full min-w-0 items-center gap-2.5 text-left">
             <Avatar name={feedMaker(feed)} src={feed.creator.avatarUrl ?? undefined} size={36}/>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[13px] text-ink2"><Trans>Created by <span className="font-semibold text-ink">{feedMaker(feed)}</span></Trans></span>
-              {feed.creator.name && feed.creator.handle && <span className="block truncate text-xs text-ink2">@{feed.creator.handle}</span>}
+              <span className={`block text-[13px] text-ink2 ${feed.creator.name ? "truncate" : "[overflow-wrap:anywhere]"}`}><Trans>Created by <span className="font-semibold text-ink">{feedMaker(feed)}</span></Trans></span>
+              {feed.creator.name && feed.creator.handle && <WholeHandle handle={`@${feed.creator.handle}`} className="block text-xs text-ink2"/>}
             </span>
           </button>
         </>}
-        {asksWho && <KnownReader service={feed?.service ?? null} known={known} onChange={setKnown}/>}
       </section>
-      <Posts key={String(known)} uri={uri} personal={known} onStatus={setStatus}/>
+      <FeedTakingFeedback value={known && feed?.takesFeedback ? uri : null}><Posts key={String(known)} uri={uri} personal={known}/></FeedTakingFeedback>
     </>
   );
 }

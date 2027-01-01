@@ -1,27 +1,29 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
+import type { Post } from "./types";
 import { featuredFeeds, feedRise } from "../feedText";
-import { readPersonalFeeds, writePersonalFeed } from "../personalFeeds";
 
 const asked: string[] = [];
 let answer: unknown = {};
+let posts: ((path: string) => unknown) | null = null;
+let request: ((path: string, init?: RequestInit) => Promise<unknown>) | null = null;
 vi.mock("./client", () => ({
   MemoryApiRequestError: class extends Error { constructor(message: string, readonly status: number, readonly code: string) { super(message); } },
-  apiRequest: async (path: string) => { asked.push(path); return answer; },
+  apiRequest: async (path: string, init?: RequestInit) => { asked.push(path); return request ? request(path, init) : answer; },
 }));
 vi.mock("./feed", () => ({
   FEED_PAGE_SIZE: 20,
-  requestPosts: async (path: string) => { asked.push(path); return answer; },
+  requestPosts: async (path: string) => { asked.push(path); return posts ? posts(path) : answer; },
   sessionGeneration: () => 0,
   toPosts: (items: { id?: string }[]) => items.map((item) => (item.id ? item : null)),
 }));
-const { FEEDS_GATHERING, feedPath, fetchFeedInfo, fetchFeedPosts, fetchFeedsExplore, isFeedUri, toFeed } = await import("./feeds");
+const { FEEDS_GATHERING, feedPath, fetchFeedInfo, fetchFeedPosts, fetchFeedsExplore, isFeedUri, sendFeedFeedback, toFeed } = await import("./feeds");
 
 const uri = (name: string) => `at://did:plc:maker/app.bsky.feed.generator/${name}`;
 const raw = (name: string, extra = {}) => ({ uri: uri(name), protocol: "at", name, description: "About it", avatarUrl: "https://img.example/a.jpg", creator: { did: "did:plc:maker", handle: "@maker.example" }, likes: 5, ...extra });
 const feed = (name: string, extra = {}) => toFeed(raw(name, extra))!;
 
-beforeEach(() => { asked.length = 0; });
+beforeEach(() => { asked.length = 0; posts = null; });
 
 it("reads a feed, and leaves out one without a name or with an unsafe picture address", () => {
   expect(feed("a")).toMatchObject({ name: "a", madeWith: null, likesToday: null, personal: false, creator: { handle: "maker.example", name: null } });
@@ -79,16 +81,35 @@ it("features what is made with Paper, then one feed of each subject, another eac
 });
 
 it("says how many people took to a feed today, when that is counted", () => {
-  expect(feedRise(feed("a", { likesToday: 1 }))).toBe("Liked by 1 person today");
+  expect(feedRise(feed("a", { likesToday: 1 }))).toBe("Liked or followed by 1 person today");
   expect(feedRise(feed("a"))).toBe("5 likes");
 });
 
-it("keeps for each account which feeds may know it", () => {
-  const stored = new Map<string, string>();
-  vi.stubGlobal("localStorage", { getItem: (key: string) => stored.get(key) ?? null, setItem: (key: string, value: string) => stored.set(key, value) });
-  writePersonalFeed(1, uri("a"), true);
-  writePersonalFeed(1, uri("b"), true);
-  writePersonalFeed(1, uri("a"), false);
-  expect(readPersonalFeeds(1)).toEqual([uri("b")]);
-  expect(readPersonalFeeds(2)).toEqual([]);
+it("reads a feed without naming the reader where naming them doesn't work, and goes on that way", async () => {
+  const named = (path: string) => new URLSearchParams(path.split("?")[1]).get("personal") === "1";
+  posts = (path) => (named(path) ? { status: "sign-in" } : { status: "ok", items: [{ id: "1" }], hasMore: true, nextCursor: "c" });
+  const first = await fetchFeedPosts(uri("a"), true);
+  expect(first).toMatchObject({ status: "ok", posts: [{ id: "1" }] });
+  await fetchFeedPosts(uri("a"), true, first.nextCursor!);
+  expect(asked.map(named)).toEqual([true, false, false]);
+  expect(new URLSearchParams(asked[2]!.split("?")[1]).get("cursor")).toBe("c");
+  // One that is made for each reader has nothing to show without them.
+  posts = () => ({ status: "sign-in" });
+  expect(await fetchFeedPosts(uri("a"), true)).toMatchObject({ status: "sign-in", posts: [] });
+});
+
+it("sends a reader's feedback with what the feed gave for the post, and trusts only answers it knows", async () => {
+  const sent = vi.fn<(path: string, init?: RequestInit) => Promise<unknown>>(async () => answer);
+  const post = { id: "at://did:plc:a/app.bsky.feed.post/1", live: { uri: "at://did:plc:a/app.bsky.feed.post/1", feedToken: "{\"reqId\":\"r\"}" } } as Post;
+  request = sent;
+  answer = { status: "sent" };
+  expect(await sendFeedFeedback(uri("a"), post, "less")).toBe("sent");
+  expect(sent.mock.calls[0]![0]).toBe("feeds/feedback");
+  expect(JSON.parse(sent.mock.calls[0]![1]!.body as string)).toEqual({ uri: uri("a"), post: post.id, event: "less", token: "{\"reqId\":\"r\"}" });
+  answer = { status: "whatever" };
+  expect(await sendFeedFeedback(uri("a"), { ...post, live: { ...post.live!, feedToken: undefined } }, "more")).toBe("unavailable");
+  expect(JSON.parse(sent.mock.calls[1]![1]!.body as string)).not.toHaveProperty("token");
+  request = null;
+  expect(feed("a", { takesFeedback: true }).takesFeedback).toBe(true);
+  expect(feed("a").takesFeedback).toBe(false);
 });

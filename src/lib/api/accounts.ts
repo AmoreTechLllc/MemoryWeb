@@ -1,3 +1,4 @@
+import { shownName } from "../shownName";
 import type { ProfileFact, ProfileLink } from "./profileLinks";
 import { apiRequest } from "./client";
 import type { AlertAllow } from "./alerts";
@@ -8,6 +9,8 @@ import { noteFollow } from "./follows";
  * with this account's follow and bell. An account on both networks is one profile with both ids.
  */
 export type AccountProtocol = "activitypub" | "atproto" | "both";
+/** Who verified an account on Bluesky: Bluesky itself, or an organization it trusts to (`trusted`). */
+export type Verifier = { did: string; name: string | null; trusted: boolean; at: string | null };
 export type AccountProfile = {
   id: string;
   protocol: AccountProtocol;
@@ -21,6 +24,8 @@ export type AccountProfile = {
   avatarAlt?: string | null;
   bannerAlt?: string | null;
   bio: string;
+  /** The bio's own HTML when it has links; remote, so only used through bioText. */
+  bioHtml?: string;
   /** Left out by a Memory from before 2026-12-27. */
   links?: ProfileLink[];
   facts?: ProfileFact[];
@@ -33,10 +38,16 @@ export type AccountProfile = {
   requested: boolean;
   alertsAllow: AlertAllow;
   alerts: { posts: boolean; replies: boolean };
+  /** Null when not verified; empty for an account that is itself trusted to verify others. Left out by a Memory from before 2026-12-31. */
+  verifiedBy?: Verifier[] | null;
+  /** What they repost stays out of your feeds. Left out by a Memory from before 2026-12-31. */
+  repostsHidden?: boolean;
 };
 
 export async function fetchAccount(id: string, signal?: AbortSignal): Promise<AccountProfile> {
-  return (await apiRequest<{ data: AccountProfile }>(`accounts/profile?${new URLSearchParams({ id })}`, { signal })).data;
+  const { data } = await apiRequest<{ data: AccountProfile }>(`accounts/profile?${new URLSearchParams({ id })}`, { signal });
+  // Your own keeps the codes, so that editing it doesn't lose them.
+  return data.isSelf ? data : { ...data, name: shownName(data.name) };
 }
 
 /** `also`: the other addresses of the same person, whose buttons change too. */
@@ -52,6 +63,11 @@ export async function followAccount(id: string, also: (string | null)[] = []): P
 export async function unfollowAccount(id: string, also: (string | null)[] = []): Promise<void> {
   await apiRequest("accounts/unfollow", { method: "POST", body: JSON.stringify({ id }) });
   for (const one of new Set([id, ...also])) if (one) noteFollow(one, { following: false, requested: false });
+}
+
+/** Keeps what someone reposts out of your feeds, or lets it back in. Their own posts stay. */
+export async function hideReposts(id: string, hidden: boolean): Promise<void> {
+  await apiRequest("accounts/reposts", { method: "PUT", body: JSON.stringify({ id, hidden }) });
 }
 
 /** A row of another account's Feeds, Starter Packs or Lists tab (Memory's ProfileCollectionItem). */

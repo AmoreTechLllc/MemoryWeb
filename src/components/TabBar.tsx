@@ -9,7 +9,7 @@ import { designAvatar } from "../lib/designAssets";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
 import type { Platform } from "../lib/platform";
-import type { SideRail } from "../lib/sideRail";
+import { useStripButton, type SideRail } from "../lib/sideRail";
 import { actorImageUrl, currentProfileName, useCurrentProfile } from "../lib/api/profile";
 import { useChatBadge } from "../lib/chatUnread";
 
@@ -56,10 +56,12 @@ export default function TabBar({
   const keepClipsPlaying = useSettingEnabled("clip-pip", true);
   const accountName = session ? currentProfileName(profile, session) : "Damon Outlaw";
   const accountAvatar = session ? actorImageUrl(profile?.icon) : profileAvatar;
-  // Settings and the composer use the bottom of the screen themselves, in whichever tab they were opened.
+  // Settings, the composer and a conversation use the bottom of the screen themselves, in whichever tab they were opened.
   const [path, setPath] = useState("");
   const composing = path.startsWith("/compose/");
-  const routeHides = path.startsWith("/settings/") || composing;
+  const makingFeed = /^\/feeds\/(new|edit)\//.test(path);
+  const stripButton = useStripButton();
+  const routeHides = path.startsWith("/settings/") || makingFeed || /^\/(thread|post|activity\/post)\//.test(path) || composing;
 
   useEffect(() => {
     const syncRoute = () => {
@@ -148,6 +150,15 @@ export default function TabBar({
       </button>
     );
   });
+
+  if (rail && makingFeed && stripButton)
+    return (
+      <div className="app-rail app-rail-one">
+        <button type="button" aria-label={stripButton.label} onClick={stripButton.onClick} className="app-rail-item grid w-11 shrink-0 place-items-center rounded-full bg-chip text-ink">
+          <Icon name={stripButton.icon} size={20} />
+        </button>
+      </div>
+    );
 
   if (rail)
     return (

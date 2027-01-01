@@ -7,6 +7,7 @@ import type { Post, Reply } from "../lib/api/types";
 import { picturesOf } from "../lib/shownMedia";
 import { playsHere } from "../lib/videoLinks";
 import { AltBadge, AltList } from "./AltText";
+import LinkEmbed from "./LinkEmbed";
 import LinkPlayButton from "./LinkPlayButton";
 import { mediaLanguage } from "../lib/translation/mediaLanguage";
 import LinkPreviewImage from "./LinkPreviewImage";
@@ -37,6 +38,7 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
     {item.linkCard && (
       <div className="relative mt-2.5 overflow-hidden rounded-xl border border-rule bg-chip/50">
         <LinkPlayButton link={item.linkCard} by={from.name} page={from.page} author={from.author} className="h-full w-[132px]" />
+        <LinkEmbed link={item.linkCard} />
         <a href={item.linkCard.url} target="_blank" rel="noopener noreferrer" className="flex min-h-[64px] items-stretch">
           {/* A video's still is wide enough for its play button. */}
           {item.linkCard.image && <LinkPreviewImage src={item.linkCard.image} className={`shrink-0 object-cover ${playsHere(item.linkCard) ? "min-h-[84px] w-[132px]" : "w-[84px]"}`}/>}

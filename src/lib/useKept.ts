@@ -1,5 +1,5 @@
 import { t } from "@lingui/core/macro";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { MemoryApiRequestError } from "./api/client";
 import { FEEDS_GATHERING } from "./api/feeds";
 import { dropKept, loadKept, peekKept } from "./api/kept";
@@ -34,16 +34,18 @@ export function useLoaded<T>(key: string | null, load: (signal: AbortSignal) => 
 /**
  * As useLoaded, for what is kept (api/kept): shown at once when it was loaded before. When that is a while ago it is asked
  * for again without changing what is on screen: the answer is in `newer`, and is what the next visit shows.
+ * `standIn` gives something close to it that is there already, shown in the same way until it is loaded.
  */
-export function useKept<T>({ key, load }: { key: string; load: () => Promise<T> }) {
+export function useKept<T>({ key, load, standIn }: { key: string; load: () => Promise<T>; standIn?: () => T | null }) {
   const [attempt, setAttempt] = useState(0);
   const askedKey = `${key}|${attempt}`;
-  const [state, setState] = useState<Loaded<T> & { newer: T | null } | null>(null);
+  const [state, setState] = useState<Loaded<T> & { newer: T | null; stoodIn?: boolean } | null>(null);
   let current = state?.key === askedKey ? state : null;
   if (!current) {
-    const before = peekKept<T>(key);
-    if (before) {
-      current = { key: askedKey, value: before.value, error: null, newer: null };
+    const kept = peekKept<T>(key);
+    const before = kept ? kept.value : standIn?.() ?? null;
+    if (before !== null) {
+      current = { key: askedKey, value: before, error: null, newer: null, stoodIn: !kept };
       setState(current);
     }
   }
@@ -62,11 +64,17 @@ export function useKept<T>({ key, load }: { key: string; load: () => Promise<T> 
     // What load reads is all in the key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [askedKey]);
+  // An answer can say that something didn't work, so the one that is kept isn't shown again.
+  const retry = useCallback(() => {
+    dropKept(key);
+    setAttempt((count) => count + 1);
+  }, [key]);
   return {
     value: current?.value ?? null,
     error: current?.error ?? null,
     newer: current?.newer ?? null,
-    // An answer can say that something didn't work, so the one that is kept isn't shown again.
-    retry: () => { dropKept(key); setAttempt((count) => count + 1); },
+    /** The value is what stood in for it. */
+    stoodIn: current?.stoodIn === true,
+    retry,
   };
 }

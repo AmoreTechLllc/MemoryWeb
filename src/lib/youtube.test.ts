@@ -15,6 +15,7 @@ it("starts where the link says", () => {
   expect(youtubeVideo(`https://youtu.be/${id}?t=90s`)?.start).toBe(90);
   expect(youtubeVideo(`https://www.youtube.com/watch?v=${id}&t=1h2m3s`)?.start).toBe(3723);
   expect(youtubePlayerUrl({ id, start: 90, tall: false }, "https://paper.example")).toBe(`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=https%3A%2F%2Fpaper.example&start=90`);
+  expect(youtubePlayerUrl({ id, start: 0, tall: false }, "https://paper.example", "pt-BR")).toMatch(/&cc_load_policy=1&cc_lang_pref=pt$/);
 });
 
 it("leaves everything else alone", () => {

@@ -2,8 +2,10 @@ import { t } from "@lingui/core/macro";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import type { ExploreCategory } from "./explore";
 import { FEED_PAGE_SIZE, requestPosts, sessionGeneration, toPosts } from "./feed";
+import { isFeedUri } from "../feedUri";
 import { isHttpUrl } from "../sanitizeHtml";
 import type { Post } from "./types";
+import { shownName } from "../shownName";
 
 /** A custom feed someone made: today on ATProto; "ap" is for ActivityPub once it has a standard for feeds. */
 export type CustomFeed = {
@@ -24,6 +26,8 @@ export type CustomFeed = {
   video: boolean;
   /** It only works when it knows who reads. */
   personal: boolean;
+  /** Its maker takes "more like this" and "less like this". */
+  takesFeedback: boolean;
   lastPostAt: string | null;
 };
 
@@ -42,8 +46,7 @@ export type FeedsExplore = {
 /** Code of the error that stands for a directory with nothing in it. */
 export const FEEDS_GATHERING = "FEEDS_GATHERING";
 
-const FEED_URI = /^at:\/\/did:[a-z]+:[A-Za-z0-9._:%-]+\/app\.bsky\.feed\.generator\/[A-Za-z0-9._:~-]+$/;
-export const isFeedUri = (uri: string) => FEED_URI.test(uri);
+export { isFeedUri };
 
 /** Where a feed opens. */
 export const feedPath = (uri: string) => `/feed/?${new URLSearchParams({ uri })}`;
@@ -68,13 +71,14 @@ export function toFeed(value: unknown): CustomFeed | null {
     name,
     description: text(raw.description),
     avatarUrl: picture(raw.avatarUrl),
-    creator: { did, handle: text(creator.handle)?.replace(/^@/, "") ?? null, name: text(creator.name), avatarUrl: picture(creator.avatarUrl) },
+    creator: { did, handle: text(creator.handle)?.replace(/^@/, "") ?? null, name: shownName(text(creator.name) ?? "") || null, avatarUrl: picture(creator.avatarUrl) },
     service: text(raw.service),
     likes: number(raw.likes) ?? 0,
     likesToday: number(raw.likesToday),
     category: text(raw.category) as ExploreCategory | null,
     video: raw.video === true,
     personal: raw.personal === true,
+    takesFeedback: raw.takesFeedback === true,
     lastPostAt: text(raw.lastPostAt),
   };
 }
@@ -127,8 +131,27 @@ export type FeedPosts = { status: FeedStatus; posts: Post[]; nextCursor: string 
 
 const STATUSES: ReadonlySet<unknown> = new Set<FeedStatus>(["ok", "sign-in", "gone", "unavailable"]);
 
-/** One page of a feed, in the feed's own order. `personal` tells the feed's operator which account reads it. */
+/** Marks the place in a feed that was read without naming the reader although they may be named. */
+const UNNAMED = "unnamed:";
+
+/**
+ * One page of a feed, in the feed's own order. `personal` tells the feed's operator which account reads it. Where that
+ * doesn't work, as for an account without an ATProto identity, a feed that is the same for everyone is read without it.
+ */
 export async function fetchFeedPosts(uri: string, personal: boolean, cursor?: string): Promise<FeedPosts> {
+  if (!personal) return readFeedPosts(uri, false, cursor);
+  // A place in the feed only holds for the way it was read.
+  if (cursor?.startsWith(UNNAMED)) return unnamed(await readFeedPosts(uri, false, cursor.slice(UNNAMED.length)));
+  const named = await readFeedPosts(uri, true, cursor);
+  if (cursor || (named.status !== "sign-in" && named.status !== "unavailable")) return named;
+  const open = await readFeedPosts(uri, false).catch(() => null);
+  return open?.status === "ok" ? unnamed(open) : named;
+}
+
+/** A page that was read without naming the reader, for one whom feeds know: the pages after it are read the same way. */
+export const unnamed = (page: FeedPosts): FeedPosts => ({ ...page, nextCursor: page.nextCursor && UNNAMED + page.nextCursor });
+
+async function readFeedPosts(uri: string, personal: boolean, cursor?: string): Promise<FeedPosts> {
   const query = new URLSearchParams({ uri, limit: String(FEED_PAGE_SIZE), ...(cursor ? { cursor } : {}), ...(personal ? { personal: "1" } : {}) });
   const askedIn = sessionGeneration();
   const answer = (await requestPosts(`feeds/posts?${query}`)) as Record<string, unknown> | null;
@@ -141,9 +164,18 @@ export async function fetchFeedPosts(uri: string, personal: boolean, cursor?: st
   };
 }
 
+/** Tells a feed what the reader wants of its posts, as their account. Only for a reader who lets feeds know them. */
+export async function sendFeedFeedback(uri: string, post: Post, event: "more" | "less"): Promise<"sent" | "refused" | "unavailable"> {
+  const token = post.live?.feedToken;
+  const { status } = await apiRequest<{ status?: unknown }>("feeds/feedback", { method: "POST", body: JSON.stringify({ uri, post: post.live?.uri ?? post.id, event, ...(token ? { token } : {}) }) });
+  return status === "sent" || status === "refused" ? status : "unavailable";
+}
+
 /** What the Feeds screens keep: the key each is kept under and how it is loaded. */
 export const feedLoads = {
   explore: () => ({ key: "feeds", load: fetchFeedsExplore }),
   info: (uris: string[]) => ({ key: `feed-info:${uris.join(" ")}`, load: () => fetchFeedInfo(uris) }),
+  /** The page after the first, for choosing what a preview shows. */
+  morePosts: (uri: string, cursor: string) => ({ key: `feed-more:${uri}`, load: () => fetchFeedPosts(uri, false, cursor) }),
   posts: (uri: string, personal: boolean) => ({ key: `feed:${personal ? "me:" : ""}${uri}`, load: () => fetchFeedPosts(uri, personal) }),
 };

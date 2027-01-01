@@ -27,6 +27,8 @@ export type ContentLabelSettings = {
   labels: LabelPreference[];
   globalLabels: GlobalLabelSetting[];
   adultContentEnabled: boolean;
+  /** Whether the owner told the Pod they are 18 or over, which adult content needs; never the birth date. Left out by an older Pod. */
+  adultAge?: "over" | "under" | "unknown";
   sensitiveMedia: SensitiveMediaSetting;
   expandContentWarnings: boolean;
   /** The Pod's own page where the owner turns adult content on, or null when the Pod didn't give one. */
@@ -72,7 +74,9 @@ export function settingsOf(input: unknown): ContentLabelSettings | null {
   for (const entry of objects(data.labelers)) {
     const did = text(entry.did);
     if (!isLabelerDid(did) || labelers.some((item) => item.did === did)) continue;
-    labelers.push({ did, name: text(entry.name) || null, enabled: entry.enabled !== false, builtin: entry.default === true });
+    // The Pod writes "ATProto labeler did:plc:..." when nobody gave a name: the labeler's own profile says it better.
+    const name = text(entry.name);
+    labelers.push({ did, name: name && !name.includes(did) ? name : null, enabled: entry.enabled !== false, builtin: entry.default === true });
   }
   const labels: LabelPreference[] = [];
   for (const entry of objects(data.labels)) {
@@ -96,6 +100,7 @@ export function settingsOf(input: unknown): ContentLabelSettings | null {
     globalLabels: globalLabels.length > 0 ? globalLabels : GLOBAL_LABEL_DEFAULTS,
     // Only an explicit true: adult content stays off otherwise.
     adultContentEnabled: data.adultContentEnabled === true,
+    ...(data.adultAge === "over" || data.adultAge === "under" || data.adultAge === "unknown" ? { adultAge: data.adultAge } : {}),
     sensitiveMedia: typeof data.sensitiveMedia === "string" && SENSITIVE.has(data.sensitiveMedia) ? (data.sensitiveMedia as SensitiveMediaSetting) : "warn",
     expandContentWarnings: data.expandContentWarnings === true,
     settingsUrl: safeApprovalUrl(root?.settingsUrl ?? data.settingsUrl),
@@ -360,7 +365,35 @@ export type LabelerDefinitions = {
   /** ok, or why the labeler couldn't be read (unavailable, backoff, timeout). */
   status: string;
   definitions: LabelDefinition[];
+  /** What the labeler's own account says about it, where Bluesky gives it. */
+  profile: { name: string | null; handle: string | null; avatar: string | null; description: string | null } | null;
 };
+
+/** What a label does once it isn't off or hidden: covers or warns, shows its badge only, or nothing at all. */
+export function labelWarns(definition?: Pick<LabelDefinition, "severity" | "blurs"> | null): "warn" | "badge" | "nothing" {
+  if (!definition || definition.blurs !== "none" || definition.severity === "alert") return "warn";
+  return definition.severity === "inform" ? "badge" : "nothing";
+}
+
+/** A value a labeler names without defining it: one of Bluesky's global labels keeps its own rules, adult ones included. */
+function undeclared(identifier: string): LabelDefinition {
+  const global = GLOBAL_LABEL_DEFAULTS.find((item) => item.label === identifier);
+  return {
+    identifier,
+    severity: global ? "none" : "inform",
+    blurs: global ? "media" : "none",
+    defaultSetting: global?.defaultVisibility ?? "warn",
+    adultOnly: global?.adultOnly ?? false,
+    name: null,
+    description: null,
+  };
+}
+
+function profileOf(raw: unknown): LabelerDefinitions["profile"] {
+  if (!raw || typeof raw !== "object") return null;
+  const { name, handle, avatar, description } = raw as Raw;
+  return { name: text(name) || null, handle: text(handle) || null, avatar: text(avatar).startsWith("https://") ? text(avatar) : null, description: text(description) || null };
+}
 
 function definitionOf(raw: Raw): LabelDefinition | null {
   const identifier = text(raw.identifier);
@@ -391,7 +424,8 @@ export function labelerDefinitionsOf(answer: unknown): LabelerDefinitions[] {
     return [{
       did,
       status: text(entry.status) || "ok",
-      definitions: [...definitions, ...values.map((identifier) => ({ identifier, severity: "inform" as const, blurs: "none" as const, defaultSetting: "warn" as const, adultOnly: false, name: null, description: null }))],
+      definitions: [...definitions, ...values.map(undeclared)],
+      profile: profileOf(entry.profile),
     }];
   });
 }
@@ -405,13 +439,26 @@ function definitionsKey(dids: readonly string[]) {
   return [...new Set(dids)].sort().join(",");
 }
 
+/** What other lists already told of these, so a list that gains or loses one keeps its names while it is read. */
+function alreadyRead(dids: readonly string[], session: string) {
+  const known = new Map<string, LabelerDefinitions>();
+  for (const entry of definitionsCache.values()) {
+    if (entry.session !== session) continue;
+    for (const did of dids) {
+      const found = entry.byDid.get(did);
+      if (found) known.set(did, found);
+    }
+  }
+  return known;
+}
+
 function loadDefinitions(dids: readonly string[]) {
   const session = token();
   const key = definitionsKey(dids);
   if (!session || !key) return;
   const cached = definitionsCache.get(key);
   if (cached && cached.session === session && (cached.status === "loading" || Date.now() - cached.at < (cached.status === "error" ? RETRY_AFTER_MS : DEFINITIONS_FRESH_MS))) return;
-  definitionsCache.set(key, { session, at: Date.now(), status: "loading", byDid: cached?.session === session ? cached.byDid : new Map() });
+  definitionsCache.set(key, { session, at: Date.now(), status: "loading", byDid: cached?.session === session ? cached.byDid : alreadyRead(dids, session) });
   const notify = () => { for (const listener of definitionListeners) listener(); };
   notify();
   void apiRequest<unknown>(`at/moderation/labelers?${new URLSearchParams({ dids: key })}`).then(
@@ -481,4 +528,24 @@ export function labelerDisplayName(did: string, settings?: ContentLabelSettings 
 
 export function shortDid(did: string) {
   return did.length > 26 ? `${did.slice(0, 24)}…` : did;
+}
+
+/** What someone typed to name a labeler: its DID, its handle or a link to its Bluesky profile. Null when it's none of them. */
+export function labelerTyped(written: string): { did: string } | { handle: string } | null {
+  const name = written.trim().replace(/^https?:\/\/(?:www\.)?bsky\.app\/profile\//i, "").replace(/[/?#].*$/, "").replace(/^@/, "");
+  if (isLabelerDid(name)) return { did: name };
+  return /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*$/i.test(name) ? { handle: name.toLowerCase() } : null;
+}
+
+/** The DID of the labeler with this handle, or why there is none to subscribe to. */
+export async function labelerByHandle(handle: string): Promise<{ did: string } | "nobody" | "no-labeler" | "failed"> {
+  const session = token();
+  try {
+    const answer = await apiRequest<{ did?: unknown }>(`at/moderation/labelers/find?${new URLSearchParams({ handle })}`);
+    // Another account may have signed in meanwhile: this one's choice is not theirs.
+    return token() === session && typeof answer?.did === "string" && isLabelerDid(answer.did) ? { did: answer.did } : "failed";
+  } catch (error) {
+    const code = error instanceof MemoryApiRequestError ? error.code : "";
+    return code === "HANDLE_NOT_FOUND" ? "nobody" : code === "NOT_A_LABELER" ? "no-labeler" : "failed";
+  }
 }

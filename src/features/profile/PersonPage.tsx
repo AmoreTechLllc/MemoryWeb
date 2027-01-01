@@ -1,23 +1,33 @@
+import { openReport } from "../../lib/report";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
 import { Translation } from "../../components/PostBody";
-import ProfileAlt from "../../components/ProfileAlt";
-import Avatar from "../../components/ui/Avatar";
+import { ProfileAlt, ProfileAltText, type AltOf } from "../../components/ProfileAlt";
+import { ProfileNoteCard, ProfileNoteSheet } from "../../components/ProfileNote";
+import { PictureFrame, ProfileBanner, ProfileCounts } from "../../components/ProfileParts";
+import ProfileTabs from "../../components/ProfileTabs";
 import { cssImage } from "../../lib/cssImage";
+import { useProfileNote } from "../../lib/profileNotes";
+import { bannerButton, bannerButtonTop, PROFILE_BUTTON } from "../../lib/profileStyle";
 import FollowButton from "../../components/FollowButton";
 import Icon from "../../components/ui/Icon";
+import { KnownAsRow } from "../../components/Entities";
 import ArticleList from "../../components/ArticleList";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import PostText from "../../components/PostText";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
+import ProfileFriends from "../../components/ProfileFriends";
 import ProfileLinks from "../../components/ProfileLinks";
+import VerifiedBadge from "../../components/VerifiedBadge";
 import Screen from "../../components/Screen";
 import { closeMediaOf } from "../../lib/miniPlayer";
-import { go, goBack, openPost } from "../../lib/nav";
+import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
+import { bioText } from "../../lib/textLinks";
 import { useSettingEnabled } from "../../lib/settings";
 import { useSignedInUserId } from "../../lib/api/session";
 import { MemoryApiRequestError, RIGHT_MISSING } from "../../lib/api/client";
@@ -26,6 +36,7 @@ import type { BlockReach } from "../../lib/blockReach";
 import {
   fetchAccountCollections,
   followAccount,
+  hideReposts,
   packPath,
   unfollowAccount,
   type AccountProfile,
@@ -34,18 +45,20 @@ import {
 } from "../../lib/api/accounts";
 import { setAlert } from "../../lib/api/alerts";
 import { useAuthorTagPosts, useFeatured } from "../../lib/api/featured";
+import { useFriends } from "../../lib/api/friends";
 import { linkLoads } from "../../lib/api/linkConversation";
 import type { AuthorArticle } from "../../lib/api/linkConversation";
 import { onFollowChange } from "../../lib/api/follows";
 import { fetchAuthorPage, markFeedsStale, type FeedPage } from "../../lib/api/feed";
-import { loadKept, peekKept } from "../../lib/api/kept";
+import { dropKept, loadKept, peekKept } from "../../lib/api/kept";
 import { authorOfId, LOOK_AGAIN_MS, LOOKS_AGAIN, profileLoads } from "../../lib/api/profileLoads";
 import type { Post } from "../../lib/api/types";
 import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { savedFeedType } from "../../lib/api/savedFeeds";
-import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, moderationEntries, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
+import { fetchModeratedAccounts, isPrivateBlockUnsupported, moderatePerson, moderationEntries, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { leavingFor, returnPeople } from "../../lib/leaving";
 import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
 import { moderationView } from "../../lib/moderationView";
 import { takeOver } from "../../lib/quietInsert";
@@ -53,8 +66,8 @@ import { coversPost } from "../../lib/useKeywordFilter";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedCount, memberCount, peopleCount } from "../../lib/i18n/counts";
-import { formatLocale, number } from "../../lib/i18n/format";
-import { named } from "../../lib/i18n/named";
+import { number } from "../../lib/i18n/format";
+import ProfilePicture from "../stories/ProfilePicture";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
 // Articles, for people who write them, is Paper's own.
@@ -71,8 +84,8 @@ type Collection = { key: string; items: ProfileCollectionItem[]; cursor: string 
 
 /**
  * Another account's profile, from Paper's design: banner, picture, name, handle, the lock for accounts that approve
- * followers, the bell beside Follow, the bio, counts and their posts, read from where the account lives. The bell opens the Activity
- * alerts sheet (New posts, Replies); it shows once you follow them, unless they turned off alerts about them.
+ * followers, Follow, the bell and Message, the counts, the bio, your note and their posts, read from where the account lives. The bell opens the Activity
+ * alerts sheet (New posts, Replies), which works once you follow them; it isn’t there if they turned off alerts about them.
  * The tabs follow the design: their posts, a grid of the posts with pictures, and their feeds, starter packs and
  * lists, read from where the account lives (a feed or curation list can be pinned, a starter pack opens).
  * The ⋯ menu (the design's profile menu) shares the profile, adds them to one of your starter packs, and mutes or
@@ -85,6 +98,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const session = useSignedInUserId();
   const storiesOn = useSettingEnabled("story-home", true);
   const showProfileAlt = useSettingEnabled("alt-profile", false);
+  const showNotes = useSettingEnabled("show-notes", true);
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [altOpen, setAltOpen] = useState<AltOf | null>(null);
+  const toggleAlt = (of: AltOf) => setAltOpen((open) => (open === of ? null : of));
   const key = `${session ?? ""}|${id}`;
   // Results are kept with the id (and account) they were read for, so a late answer never shows on another profile.
   // Opened again soon after, the page has them from the start.
@@ -105,14 +122,16 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const [looks, setLooks] = useState<number | null>(null);
   const [tab, setTab] = useState<PersonTab>("Posts");
   const [collection, setCollection] = useState<Collection | null>(null);
-  const { pinned, pending: pinPending, error: pinError, toggle: togglePin } = usePinnedFeeds();
+  const { pinned, pending: pinPending, error: pinError, pin: togglePin } = usePinnedFeeds();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmBlock, setConfirmBlock] = useState(false);
   const [blockReach, setBlockReach] = useState<BlockReach>("everywhere");
   const [packsOpen, setPacksOpen] = useState<{ packs: OwnStarterPack[] | null; added: Record<string, PackAddResult> } | null>(null);
   // The Pod's blocks and mutes, read once per account; null until read, "error" when they couldn't be.
   const [moderation, setModeration] = useState<{ key: string; blocks: ModeratedAccount[]; mutes: ModeratedAccount[] } | "error" | null>(null);
-  const [moderating, setModerating] = useState(false);
+  /** The block or mute being asked for or taken back, a new one shown as done until the Pod says otherwise. */
+  const [moderating, setModerating] = useState<{ action: ModerationAction; on: boolean } | null>(null);
+  const [hidingReposts, setHidingReposts] = useState(false);
   const profile = loaded?.key === key ? loaded.profile : null;
   const failed = loaded?.key === key ? loaded.failed : null;
 
@@ -169,10 +188,12 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     return () => { live = false; };
   }, [session]);
   const modLists = moderation && moderation !== "error" && moderation.key === String(session) ? moderation : null;
+  const note = useProfileNote(session, profile?.id ?? null);
   const blockedEntries = profile && modLists ? moderationEntries(modLists.blocks, profile) : [];
   const mutedEntries = profile && modLists ? moderationEntries(modLists.mutes, profile) : [];
-  const blocked = blockedEntries.length > 0;
-  const muted = mutedEntries.length > 0;
+  const asked = (action: ModerationAction) => (moderating?.action === action && moderating.on ? true : undefined);
+  const blocked = asked("block") ?? blockedEntries.length > 0;
+  const muted = asked("mute") ?? mutedEntries.length > 0;
 
   const postsKey = profile && !blocked && (!profile.locked || profile.following) ? key : null;
   const authorUri = profile?.uri ?? null;
@@ -209,6 +230,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   }, [postsKey, authorUri, authorDid]);
   // Read once the profile shows, and only when its posts may be seen.
   const featured = useFeatured(postsKey && profile ? profile.id : null, session);
+  const friends = useFriends(profile?.id ?? null, profile && !profile.isSelf ? session : null);
   const [picked, setPicked] = useState<{ key: string; tag: string } | null>(null);
   const pickedTag = picked?.key === key ? picked.tag : null;
   const tagged = useAuthorTagPosts({ uri: authorUri, did: authorDid }, postsKey ? pickedTag : null);
@@ -314,7 +336,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const requested = !profile.following && profile.requested === true;
   const first = profile.name.split(/\s+/)[0] || profile.name;
   const bellOn = profile.alerts.posts || profile.alerts.replies;
-  const bellShown = profile.following && profile.alertsAllow !== "none";
+  const bellShown = profile.alertsAllow !== "none";
   const showPosts = !profile.locked || profile.following;
 
   const toggleFollow = async () => {
@@ -348,7 +370,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   /** Mutes both sides of a person on both networks; a block goes once, and the Pod blocks the linked account. */
   const setModerated = async (action: ModerationAction, on: boolean, reach: BlockReach = "everywhere") => {
     if (moderating) return;
-    setModerating(true);
+    const by = leavingFor();
+    setModerating({ action, on });
     setMenuOpen(false);
     setConfirmBlock(false);
     try {
@@ -356,8 +379,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         const subjects = action === "mute"
           ? [profile.uri && { subjectId: profile.uri, protocol: "activitypub" as const }, profile.did && { subjectId: profile.did, protocol: "atproto" as const }]
           : [profile.uri ? { subjectId: profile.uri, protocol: "activitypub" as const } : profile.did ? { subjectId: profile.did, protocol: "atproto" as const } : null];
-        for (const subject of subjects) if (subject) await addModeration(action, { ...subject, private: action === "block" && reach === "private" });
         closeMediaOf({ authors: [profile.uri, profile.did] });
+        await moderatePerson(action,
+          subjects.flatMap((subject) => (subject ? [{ ...subject, private: action === "block" && reach === "private" }] : [])),
+          [profile.uri, profile.did].filter((one): one is string => Boolean(one)));
         if (action === "block") {
           // The Pod ends a fediverse follow with the block; one made on Bluesky stays in the account's repository.
           setProfile({ ...profile, following: profile.protocol === "atproto" && profile.following, requested: false, alerts: { posts: false, replies: false } });
@@ -369,6 +394,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             if (!(error instanceof MemoryApiRequestError && error.status === 404)) throw error;
           });
         }
+        returnPeople(action, [profile.uri, profile.did], by);
       }
       await reloadModeration();
       showNotice(on ? (action === "block" ? reach === "private" ? t`Blocked ${first} privately` : t`Blocked ${first}` : t`Muted ${first}`) : (action === "block" ? t`Unblocked ${first}` : t`Unmuted ${first}`));
@@ -382,7 +408,24 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           ? on ? t`Couldn’t block ${first}. Try again.` : t`Couldn’t unblock ${first}. Try again.`
           : on ? t`Couldn’t mute ${first}. Try again.` : t`Couldn’t unmute ${first}. Try again.`);
     } finally {
-      setModerating(false);
+      setModerating(null);
+    }
+  };
+
+  const toggleReposts = async () => {
+    const hidden = !profile.repostsHidden;
+    setMenuOpen(false);
+    setHidingReposts(true);
+    try {
+      await hideReposts(profile.id, hidden);
+      dropKept(profileLoads.account(id).key);
+      setLoaded((current) => (current?.key === key && current.profile ? { ...current, profile: { ...current.profile, repostsHidden: hidden } } : current));
+      markFeedsStale();
+      showNotice(hidden ? t`${first}’s reposts stay out of your feeds` : t`${first}’s reposts are back in your feeds`);
+    } catch {
+      showNotice(hidden ? t`Couldn’t hide reposts. Try again.` : t`Couldn’t show reposts. Try again.`);
+    } finally {
+      setHidingReposts(false);
     }
   };
 
@@ -442,74 +485,68 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     { value: profile.counts.posts, label: t`posts` },
     { value: profile.counts.followers, label: t`followers` },
     { value: profile.counts.following, label: t`following` },
-  ].filter((item) => item.value !== null);
+  ].flatMap(({ value, label }) => (value === null ? [] : [{ value, label }]));
 
   return (
-    <Screen ownHeader edgeToEdge contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]" onReachEnd={loadMore}>
-      <div className={`relative h-[186px] bg-cover bg-center ${profile.bannerUrl ? "" : "bg-chip"}`} style={{ backgroundImage: cssImage(profile.bannerUrl) }}>
-        {profile.bannerUrl && <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25" />}
-        {showProfileAlt && profile.bannerUrl && <ProfileAlt of="banner" alt={profile.bannerAlt} />}
-        <button type="button" aria-label={t`Back`} onClick={() => goBack("/")} className="absolute left-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
+    <Screen ownHeader edgeToEdge onBackground contentClassName="p-0 pb-[calc(68px+env(safe-area-inset-bottom))]" onReachEnd={loadMore}>
+      <ProfileBanner src={profile.bannerUrl}>
+        {showProfileAlt && profile.bannerUrl && <ProfileAlt of="banner" alt={profile.bannerAlt} open={altOpen === "banner"} onToggle={() => toggleAlt("banner")} />}
+        <button type="button" aria-label={t`Back`} onClick={() => goBackToOpener()} className={`absolute left-4 ${bannerButton()}`} style={{ top: bannerButtonTop() }}>
           <Icon name="caret-left" size={18} />
         </button>
-        <button type="button" aria-label={t`More`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className="absolute right-4 grid h-9 w-9 place-items-center rounded-full bg-black/25 text-white drop-shadow" style={{ top: ios ? "calc(env(safe-area-inset-top) + 54px)" : "calc(env(safe-area-inset-top) + 38px)" }}>
-          <Icon name="dots-three" size={18} />
+        <button type="button" aria-label={t`More`} aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} className={`absolute right-4 ${bannerButton()}`} style={{ top: bannerButtonTop() }}>
+          <Icon name="dots-three" size={17} filled />
         </button>
-      </div>
+      </ProfileBanner>
 
       <section className="relative px-5">
         <div className="-mt-[42px] flex items-end justify-between">
-          <span className="relative block">
-            <Avatar name={profile.name} src={profile.avatarUrl ?? undefined} size={88} />
-            {showProfileAlt && profile.avatarUrl && <ProfileAlt of="avatar" alt={profile.avatarAlt} />}
-          </span>
-          <div className="mb-1 flex items-center gap-2.5">
-            {bellShown && !blocked && (
-              <button type="button" aria-label={bellOn ? t`Change alerts` : t`Turn on alerts`} aria-haspopup="dialog" onClick={() => setBellOpen(true)} className={`grid h-[38px] w-[38px] place-items-center rounded-full ${bellOn ? "bg-accent text-white" : "bg-chip text-ink"}`}>
-                <Icon name="bell" size={18} filled={bellOn} />
-              </button>
-            )}
-            {!blocked && !profile.isSelf && (profile.uri || profile.did) && (
-              // A fediverse address gets encrypted Chat (people on both networks too); Bluesky only gets Bluesky chat.
-              <button type="button" aria-label={t`Message ${profile.name || profile.handle}`} onClick={() => go(`/messages/?${new URLSearchParams({ with: (profile.uri || profile.did)! })}`)} className="grid h-[38px] w-[38px] place-items-center rounded-full bg-chip text-ink">
-                <Icon name="chat-teardrop-dots" size={18} />
-              </button>
-            )}
+          <PictureFrame locked={profile.locked}>
+            <ProfilePicture who={blocked ? null : profile} name={profile.name} handle={profile.handle} src={profile.avatarUrl ?? undefined} />
+            {showProfileAlt && profile.avatarUrl && <ProfileAlt of="avatar" alt={profile.avatarAlt} open={altOpen === "avatar"} onToggle={() => toggleAlt("avatar")} />}
+          </PictureFrame>
+          <div className="mb-[5px] flex items-center gap-2">
             {blocked ? (
-              <button type="button" disabled={moderating} onClick={() => void setModerated("block", false)} className="flex h-[38px] items-center gap-1.5 rounded-full bg-chip px-4 text-[14px] font-semibold text-ink disabled:opacity-60">
+              <button type="button" disabled={moderating !== null} onClick={() => void setModerated("block", false)} className="flex h-[38px] items-center gap-1.5 rounded-full border border-rule bg-surface px-4 text-[14px] font-semibold text-ink disabled:opacity-60">
                 <Icon name="prohibit" size={15} /><Trans>Unblock</Trans>
               </button>
             ) : (
               <FollowButton name={profile.name || profile.handle} state={{ following: profile.following, requested }} busy={busy} onPress={() => void toggleFollow()}/>
             )}
+            {bellShown && !blocked && (
+              <button type="button" aria-label={bellOn ? t`Change alerts` : t`Turn on alerts`} aria-haspopup="dialog" onClick={() => setBellOpen(true)} className={bellOn ? "grid h-[38px] w-[38px] flex-none place-items-center rounded-full border border-accent-ico bg-accent/12 text-accent-ico dark:bg-accent/25" : PROFILE_BUTTON}>
+                <Icon name={bellOn ? "bell-ringing" : "bell"} size={16} filled={bellOn} />
+              </button>
+            )}
+            {!blocked && !profile.isSelf && (profile.uri || profile.did) && (
+              // A fediverse address gets encrypted Chat (people on both networks too); Bluesky only gets Bluesky chat.
+              <button type="button" aria-label={t`Message ${profile.name || profile.handle}`} onClick={() => go(`/messages/?${new URLSearchParams({ with: (profile.uri || profile.did)! })}`)} className={PROFILE_BUTTON}>
+                <Icon name="envelope-simple" size={16} />
+              </button>
+            )}
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2">
-          <h1 className="font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em]">{profile.name}</h1>
-          {profile.locked && <span aria-label={t`Locked account`} className="text-ink2"><Icon name="lock" size={17} /></span>}
+        <div className="mt-[13px] flex items-center gap-2">
+          <h1 className="min-w-0 font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.022em] [overflow-wrap:anywhere]">{profile.name}</h1>
+          <VerifiedBadge by={profile.verifiedBy} />
         </div>
-        <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2">{profile.handle}</div>
-        {counts.length > 0 && (
-          <div className="mt-[14px] flex flex-wrap gap-x-[22px] gap-y-1">
-            {counts.map((item) => (
-              <span key={item.label}>
-                <span className="text-[15px] font-bold tabular-nums text-accent">{item.value!.toLocaleString(formatLocale())}</span>
-                <span className="ml-1.5 font-mono text-[11px] uppercase tracking-[0.041em] text-ink">{item.label}</span>
-              </span>
-            ))}
-          </div>
+        <div className="mt-[5px] font-mono text-[11px] tracking-[0.023em] text-ink2 [overflow-wrap:anywhere]">{profile.handle}</div>
+        <ProfileCounts counts={counts} />
+        {requested && (
+          <p className="mt-[9px] inline-flex items-center gap-[7px] rounded-full border border-pending/45 bg-pending-bg px-[11px] py-[5px] text-pending">
+            <Icon name="hourglass" size={12} /><span className="font-mono text-[11px] uppercase tracking-[0.041em]"><Trans>Follow request pending</Trans></span>
+          </p>
         )}
-        {requested && <p className="mt-1 text-[13.5px] font-semibold text-amber-600"><Trans>Request sent. {first} approves followers by hand.</Trans></p>}
         {muted && !blocked && (
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-ink2"><Icon name="speaker-simple-x" size={14} /><Trans>Muted. Their posts stay out of your feeds.</Trans></p>
         )}
-        {bellOn && profile.following && (
-          <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-accent"><Icon name="bell" size={14} filled /><Trans>Alerts on for {first}</Trans></p>
-        )}
-        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90">{profile.bio}</p>}
+        {showProfileAlt && altOpen && <ProfileAltText of={altOpen} alt={altOpen === "banner" ? profile.bannerAlt : profile.avatarAlt} onClose={() => setAltOpen(null)} />}
+        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText {...bioText(profile)}/></p>}
         {profile.bio && <Translation text={profile.bio} brief inset="mx-0" className="font-serif text-[16.5px] leading-[1.52] text-ink/90" />}
+        {note && showNotes && <ProfileNoteCard note={note} onEdit={() => setNoteOpen(true)} />}
         <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
+        {session && !blocked && <KnownAsRow key={`${session} ${profile.id}`} account={profile.id} />}
       </section>
 
       {blocked ? (
@@ -523,13 +560,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         {/* Filtered to a hashtag, its posts come right below, where the tap can be seen to have done something. */}
         {!pickedTag && <PinnedPosts posts={pinnedPosts} />}
       </>}
-      <div role="tablist" aria-label={t`Profile`} className={`mt-6 flex gap-2 overflow-x-auto scrollbar-none ${ios ? "mx-4 bg-chip p-[3px]" : "border-b border-rule px-4"}`} style={ios ? { borderRadius: 11 } : undefined}>
-        {PERSON_TABS.filter((label) => label !== "Articles" || articles.length > 0).map((label) => (
-          <button key={label} role="tab" aria-selected={shownTab === label} type="button" onClick={() => setTab(label)} className={ios
-            ? `min-h-[38px] shrink-0 rounded-[9px] px-3 text-[13px] font-medium ${shownTab === label ? "bg-surface text-ink shadow-sm" : "text-ink2"}`
-            : `shrink-0 border-b-[3px] px-1 pb-[11px] pt-3 text-[14px] ${shownTab === label ? "border-accent font-bold text-ink" : "border-transparent font-medium text-ink2"}`}>{named(label)}</button>
-        ))}
-      </div>
+      {!pickedTag && <ProfileFriends key={profile.id} page={blocked ? null : friends} account={profile.id} first={first} />}
+      <ProfileTabs tabs={PERSON_TABS.filter((label) => label !== "Articles" || articles.length > 0)} active={shownTab} onPick={setTab} />
 
       {(shownTab === "Posts" || tab === "Media") && !showPosts ? (
         <div className="mx-5 mt-4 rounded-[16px] bg-chip px-4 py-4">
@@ -620,6 +652,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
       )}
       </>)}
 
+      {noteOpen && <ProfileNoteSheet account={profile.id} first={first} note={note} onClose={() => setNoteOpen(false)} />}
       {bellOpen && createPortal(
         <div className="fixed inset-0 z-[10000] flex items-end bg-black/45" onClick={() => setBellOpen(false)}>
           <section role="dialog" aria-modal="true" aria-label={t`Activity alerts`} onClick={(event) => event.stopPropagation()} className={`mx-auto w-full max-w-[480px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-4 text-ink ${ios ? "rounded-t-[30px]" : "rounded-t-[28px]"}`}>
@@ -661,11 +694,14 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             {[
               [
                 { label: t`Share Profile`, icon: "share-network", tap: () => void share(), danger: false, off: false },
+                { label: !note ? t`Add Note` : showNotes ? t`Edit Note` : t`View Note`, icon: "note-pencil", tap: () => { setMenuOpen(false); setNoteOpen(true); }, danger: false, off: false },
                 { label: t`Add to Starter Packs`, icon: "users-three", tap: openPacks, danger: false, off: blocked },
               ],
               [
-                { label: muted ? t`Unmute` : t`Mute`, icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating || !modLists },
-                { label: blocked ? t`Unblock` : t`Block`, icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating || !modLists },
+                ...(profile.repostsHidden === undefined || profile.isSelf ? [] : [{ label: profile.repostsHidden ? t`Show reposts` : t`Hide reposts`, icon: "repeat", tap: () => void toggleReposts(), danger: false, off: hidingReposts }]),
+                { label: muted ? t`Unmute` : t`Mute`, icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating !== null || !modLists },
+                { label: blocked ? t`Unblock` : t`Block`, icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating !== null || !modLists },
+                ...(profile.isSelf ? [] : [{ label: t`Report`, icon: "flag", tap: () => { setMenuOpen(false); openReport({ what: "account", people: [{ name: profile.name, handle: profile.handle, ids: (profile.protocol === "atproto" ? [profile.did, profile.uri] : [profile.uri, profile.did]).filter((one): one is string => Boolean(one)) }] }); }, danger: true, off: false }]),
               ],
             ].map((group, index) => (
               <div key={index} className={`flex flex-col py-1.5 ${index ? "border-t border-rule" : ""}`}>
@@ -684,10 +720,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <section role="alertdialog" aria-modal="true" aria-label={t`Block ${first}?`} onClick={(event) => event.stopPropagation()} className={`mx-auto w-full max-w-[480px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 ${ios ? "rounded-t-[28px]" : "rounded-t-[20px]"}`}>
             <h2 className="text-[17px] font-semibold"><Trans>Block {first}?</Trans></h2>
             <p className="mt-2 text-[14px] leading-[1.45] text-ink2"><Trans>{profile.protocol === "atproto" ? t`Neither of you will see the other’s posts in Paper.` : t`You stop following each other, and neither of you will see the other’s posts in Paper.`} You can unblock any time.</Trans></p>
-            <BlockReachChoice value={blockReach} onChange={setBlockReach} network={profile.protocol} disabled={moderating}/>
+            <BlockReachChoice value={blockReach} onChange={setBlockReach} network={profile.protocol} disabled={moderating !== null}/>
             <div className="mt-5 flex gap-3">
               <button type="button" onClick={() => setConfirmBlock(false)} className="h-11 flex-1 rounded-full bg-chip text-[15px] font-semibold"><Trans>Cancel</Trans></button>
-              <button type="button" disabled={moderating} onClick={() => void setModerated("block", true, blockReach)} className="h-11 flex-1 rounded-full bg-red-600 text-[15px] font-semibold text-white disabled:opacity-60"><Trans>Block</Trans></button>
+              <button type="button" disabled={moderating !== null} onClick={() => void setModerated("block", true, blockReach)} className="h-11 flex-1 rounded-full bg-red-600 text-[15px] font-semibold text-white disabled:opacity-60"><Trans>Block</Trans></button>
             </div>
           </section>
         </div>,
@@ -702,6 +738,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             </div>
             {packsOpen.packs === null && <p role="status" className="py-6 text-center text-[13.5px] text-ink2"><Trans>Loading your packs…</Trans></p>}
             {packsOpen.packs?.length === 0 && <p className="py-6 text-center text-[13.5px] text-ink2"><Trans>You haven’t made any starter packs yet.</Trans></p>}
+            {packsOpen.packs?.length === 0 && <button type="button" onClick={() => { setPacksOpen(null); go("/starter-packs/?new=1"); }} className="mb-3 min-h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white"><Trans>Make one</Trans></button>}
             {packsOpen.packs?.filter((pack) => pack.id).map((pack) => {
               const added = packsOpen.added[pack.id as string];
               const label = added === "accepted" || added === "already_member" ? t`Added` : added === "pending" ? t`Asked` : added === "refused" ? t`Couldn’t add` : t`Add`;

@@ -12,6 +12,12 @@ describe("handles", () => {
     expect(post.author).toMatchObject({ name: "Demilente", handle });
     expect(post.repostBy?.handle).toBe(handle);
   });
+  it("stand under the name the author chose, on both networks", () => {
+    const ada = { authorDisplayName: "Ada :verified:", authorHandle: "@ada.example" };
+    expect(item({ ...ada, source: "atproto", authorName: "ada.example", authorWebId: "did:plc:a" }).author).toMatchObject({ name: "Ada", handle: "@ada.example" });
+    expect(item({ ...ada, authorName: "ada@s.example", authorHandle: "@ada@s.example" }).author).toMatchObject({ name: "Ada", handle: "@ada@s.example" });
+    expect(item({ ...ada, authorDisplayName: null, source: "atproto", authorName: "ada.example", authorWebId: "did:plc:a" }).author.name).toBe("ada.example");
+  });
   it("never show a DID as a username when the account's own isn't known", () => {
     expect(item().author.handle).toBe("bsky.brid.gy");
     expect(item({ authorHandle: "@did:plc:x@bsky.brid.gy" }).author.handle).toBe("bsky.brid.gy");

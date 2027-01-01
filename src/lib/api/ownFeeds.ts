@@ -1,0 +1,207 @@
+import { t } from "@lingui/core/macro";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import type { FeedEntry, FeedRules } from "../feedRules";
+import { isHttpUrl } from "../sanitizeHtml";
+import { shownName } from "../shownName";
+import { apiRequest, MemoryApiRequestError } from "./client";
+import { FEED_PAGE_SIZE, requestPosts, sessionGeneration, toPosts } from "./feed";
+import type { FeedPosts } from "./feeds";
+import { readApiSession, subscribeToSession, useSignedInUserId } from "./session";
+import type { Post } from "./types";
+
+/**
+ * The feeds the signed-in account made, kept privately on its Pod. One copy for the whole app, so Home, the Feeds page
+ * and a feed's own page always agree. Memory finds their posts, on both networks.
+ */
+export type OwnFeed = FeedRules & { id: string; name: string; description: string | null; onHome: boolean };
+export type FeedPerson = { name: string; handle: string | null; avatarUrl: string | null };
+export type OwnFeedInput = FeedRules & { name: string; description: string; onHome: boolean };
+
+const FRESH_MS = 60_000;
+
+type State = {
+  /** Null until they are known. */
+  feeds: OwnFeed[] | null;
+  /** The accounts in their rules, by address. */
+  people: ReadonlyMap<string, FeedPerson>;
+  /** Why they couldn't be read, when they couldn't. */
+  problem: string | null;
+};
+const EMPTY: State = { feeds: null, people: new Map(), problem: null };
+
+let state = EMPTY;
+let account: number | null = null;
+let readAt = -Infinity;
+let reading = false;
+/** Goes up with every save, so a list read before one never replaces the answer to it. */
+let saves = 0;
+const listeners = new Set<() => void>();
+
+function set(next: Partial<State>) {
+  state = { ...state, ...next };
+  for (const listener of listeners) listener();
+}
+
+function forAccount() {
+  const now = readApiSession()?.user.id ?? null;
+  if (now === account) return;
+  account = now;
+  readAt = -Infinity;
+  reading = false;
+  saves += 1;
+  set(EMPTY);
+}
+if (typeof window !== "undefined") subscribeToSession(forAccount);
+
+type Raw = Record<string, unknown>;
+const record = (value: unknown): Raw => (value && typeof value === "object" && !Array.isArray(value) ? (value as Raw) : {});
+const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+
+function entriesOf(value: unknown): FeedEntry[] {
+  return (Array.isArray(value) ? value : []).flatMap((entry): FeedEntry[] => {
+    const { type, value: its, handle } = record(entry);
+    const said = text(its);
+    if (!said) return [];
+    if (type === "word") return [{ type, value: said }];
+    const at = text(handle);
+    return type === "account" ? [{ type, value: said, ...(at ? { handle: at } : {}) }] : [];
+  });
+}
+
+function toOwnFeed(value: unknown): OwnFeed | null {
+  const raw = record(value);
+  const [id, name] = [text(raw.id), text(raw.name)];
+  return id && name ? { id, name, description: text(raw.description), onHome: raw.onHome === true, include: entriesOf(raw.include), exclude: entriesOf(raw.exclude) } : null;
+}
+
+const bareHandle = (handle: string | null) => handle?.replace(/^@/, "") ?? null;
+
+function peopleOf(value: unknown): [string, FeedPerson][] {
+  return Object.entries(record(value)).map(([id, person]) => {
+    const raw = record(person);
+    const handle = bareHandle(text(raw.handle));
+    return [id, { name: shownName(text(raw.name) ?? "") || handle || id, handle, avatarUrl: isHttpUrl(raw.avatar) ? raw.avatar : null }];
+  });
+}
+
+/** Reads the account's feeds unless they were read a moment ago. */
+export async function loadOwnFeeds(): Promise<void> {
+  forAccount();
+  if (account === null || reading || Date.now() - readAt < FRESH_MS) return;
+  const askedFor = account;
+  const savesBefore = saves;
+  let again = false;
+  reading = true;
+  try {
+    const data = record(record(await apiRequest("feeds/mine")).data);
+    if (!Array.isArray(data.feeds)) throw new Error("Not a list of feeds");
+    if (account !== askedFor) return;
+    // One was saved meanwhile, so this list may lack it.
+    again = saves !== savesBefore;
+    if (again) return;
+    readAt = Date.now();
+    set({ feeds: data.feeds.map(toOwnFeed).filter((feed): feed is OwnFeed => feed !== null), people: new Map([...state.people, ...peopleOf(data.accounts)]), problem: null });
+  } catch (error) {
+    // Memory says what to do about a permission that is missing.
+    if (account === askedFor) set({ problem: error instanceof MemoryApiRequestError && error.code === "FEEDS_ACCESS_REQUIRED" ? error.message : t`The feeds you made couldn’t be loaded.` });
+  } finally {
+    if (account === askedFor) {
+      reading = false;
+      if (again) void loadOwnFeeds();
+    }
+  }
+}
+
+/** Each request goes out as whoever is signed in by then: a change is only for the account whose feeds are shown. */
+async function save<T>(request: () => Promise<T>, take: (answer: T) => void): Promise<T> {
+  forAccount();
+  const askedFor = account;
+  saves += 1;
+  const answer = await request();
+  if (account !== askedFor) throw new Error("Another account signed in");
+  saves += 1;
+  take(answer);
+  return answer;
+}
+
+const feedFrom = async (path: string, method: "POST" | "PATCH", body: object) => {
+  const data = record(record(await apiRequest(path, { method, body: JSON.stringify(body) })).data);
+  const feed = toOwnFeed(data.feed);
+  if (!feed) throw new Error("Not a feed");
+  return { feed, people: peopleOf(data.accounts) };
+};
+
+const takeFeed = ({ feed, people }: { feed: OwnFeed; people: [string, FeedPerson][] }) => {
+  // Without the list, one feed isn't all of them: the next screen that shows them reads it.
+  if (!state.feeds) readAt = -Infinity;
+  const known = state.feeds?.some(({ id }) => id === feed.id);
+  set({
+    ...(state.feeds ? { feeds: known ? state.feeds.map((other) => (other.id === feed.id ? feed : other)) : [...state.feeds, feed] } : {}),
+    people: new Map([...state.people, ...people]),
+  });
+};
+
+export const createOwnFeed = async (input: OwnFeedInput): Promise<OwnFeed> => (await save(() => feedFrom("feeds/mine", "POST", input), takeFeed)).feed;
+
+export const updateOwnFeed = async (id: string, change: Partial<OwnFeedInput>): Promise<OwnFeed> =>
+  (await save(() => feedFrom(`feeds/mine/${encodeURIComponent(id)}`, "PATCH", change), takeFeed)).feed;
+
+export async function deleteOwnFeed(id: string): Promise<void> {
+  const forget = () => set({ feeds: state.feeds?.filter((feed) => feed.id !== id) ?? null });
+  try {
+    await save(() => apiRequest(`feeds/mine/${encodeURIComponent(id)}`, { method: "DELETE" }), forget);
+  } catch (error) {
+    // Deleted on another device already.
+    if (!(error instanceof MemoryApiRequestError && error.status === 404)) throw error;
+    forget();
+  }
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+
+/** The feeds the account made: null while they are being read, `problem` when that didn't work. */
+export function useOwnFeeds() {
+  const { feeds, people, problem } = useSyncExternalStore(subscribe, () => state);
+  const accountId = useSignedInUserId();
+  useEffect(() => { void loadOwnFeeds(); }, [accountId]);
+  const reload = useCallback(() => {
+    readAt = -Infinity;
+    void loadOwnFeeds();
+  }, []);
+  return { feeds, people, problem: feeds ? null : problem, reload };
+}
+
+/** Where a feed the account made opens, and where it is changed. */
+export const ownFeedPath = (id: string) => `/feeds/mine/?${new URLSearchParams({ id })}`;
+export const editFeedPath = (id: string) => `/feeds/edit/?${new URLSearchParams({ id })}`;
+export const newFeedPath = (about?: string) => `/feeds/new/${about ? `?${new URLSearchParams({ about })}` : ""}`;
+
+export type OwnFeedPosts = FeedPosts & { /** Posts that fit but are kept out, on the way to these. */ leftOut: number };
+
+/** One page of the posts that rules let in, newest first. `why` says with each post what it is there for. */
+export async function fetchOwnFeedPosts({ include, exclude }: FeedRules, cursor?: string, why = false): Promise<OwnFeedPosts> {
+  const askedIn = sessionGeneration();
+  const answer = record(await requestPosts("feeds/mine/posts", { method: "POST", body: JSON.stringify({ include, exclude, limit: FEED_PAGE_SIZE, ...(cursor ? { cursor } : {}) }) }));
+  const items = Array.isArray(answer.items) ? answer.items : [];
+  const posts = toPosts(items, askedIn).flatMap((post, index): Post[] => {
+    if (!post) return [];
+    const [because] = why ? entriesOf([record(items[index]).because]) : [];
+    return [because ? { ...post, because: because.type === "account" ? post.author.name : because.value } : post];
+  });
+  return {
+    status: "ok",
+    posts,
+    nextCursor: answer.hasMore === true ? text(answer.nextCursor) : null,
+    arriving: answer.arriving === true ? 1 : 0,
+    leftOut: typeof answer.leftOut === "number" && answer.leftOut > 0 ? Math.floor(answer.leftOut) : 0,
+  };
+}
+
+/** What is kept of a feed's posts. Changed rules have other posts, so they are part of the key. */
+export const ownFeedPosts = ({ id, include, exclude }: OwnFeed) => ({
+  key: `own-feed:${id}:${JSON.stringify([include, exclude])}`,
+  load: () => fetchOwnFeedPosts({ include, exclude }),
+});

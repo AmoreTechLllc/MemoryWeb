@@ -1,5 +1,5 @@
 import { fetchPopularPosts, fetchSuggestedPeople, searchPeople, fetchTrendingLinks, fetchTrends, type ExploreCategory } from "./explore";
-import { fetchTagActivity, fetchTagPage } from "./feed";
+import { fetchTagActivity, fetchTagPage, type PostScope } from "./feed";
 import { prefetchKept } from "./kept";
 import { fetchPackSuggestions } from "./starterPacks";
 
@@ -12,7 +12,10 @@ export const exploreLoads = {
   suggested: () => ({ key: "suggested", load: () => fetchSuggestedPeople() }),
   people: (query: string) => ({ key: `people:${query.toLocaleLowerCase()}`, load: () => searchPeople(query) }),
   packs: () => ({ key: "packs", load: () => fetchPackSuggestions() }),
-  tag: (tag: string, words = tag) => ({ key: `tag:${tag}:${words}`, load: () => fetchTagPage(tag, "start", { words }) }),
+  tag: (tag: string, words = tag, scope: PostScope = {}) => ({
+    key: `tag:${tag}:${words}${Object.values(scope).some(Boolean) ? `:${scope.network ?? ""}:${scope.within ?? ""}:${scope.following ? "following" : ""}` : ""}`,
+    load: () => fetchTagPage(tag, "start", { words, scope }),
+  }),
   tagActivity: (tag: string, words = tag) => ({ key: `tag-activity:${tag}:${words}`, load: () => fetchTagActivity(tag, words) }),
 };
 

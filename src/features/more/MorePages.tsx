@@ -1,13 +1,16 @@
 import { LanguageRow } from "./LanguageRow";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import { STORY_PEOPLE_SETTING, useStoryPeople } from "../../lib/api/stories";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import Avatar from "../../components/ui/Avatar";
+import { setKnownToFeeds, useKnownToFeeds } from "../../lib/knownToFeeds";
 import Icon from "../../components/ui/Icon";
 import PageHeader from "../../components/Pageheader";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
+import { KeepsPosts } from "../../lib/leaving";
 import { usePostStyle } from "../../lib/postStyle";
 import Screen from "../../components/Screen";
 import { go, openPost } from "../../lib/nav";
@@ -16,10 +19,14 @@ import { useLiveSavedPosts } from "../../lib/api/bookmarks";
 import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import AlertsSettings from "./AlertsSettings";
 import AuthorCreditSettings from "./AuthorCreditSettings";
+import IntelligenceSettings from "./IntelligenceSettings";
 import TranslationSettings from "./TranslationSettings";
 import ChatEncryptionSettings from "./ChatEncryptionSettings";
 import { readKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { usePodModeration } from "../../lib/api/moderation";
+import { useInboxNews } from "../../lib/moderationInbox";
+import ModerationInbox from "./ModerationInbox";
+import TasteChoices from "./TasteChoices";
 import { usePodModerationLists } from "../../lib/api/moderationLists";
 import { PodModerationListEditor, PodModerationListsOverview } from "./PodModerationLists";
 import { ContentFilterRows, PodLabelsNotice, WarningsMediaRows } from "./ContentLabelSettings";
@@ -30,7 +37,7 @@ import { designAvatar, designFavicon } from "../../lib/designAssets";
 import { getPlatform } from "../../lib/platform";
 import { useTheme } from "../../theme/themeContext";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource, toggleLivePulseSourceVisibility } from "../../lib/livePulse";
-import { notifySettingsChanged } from "../../lib/settings";
+import { notifySettingsChanged, storeSetting } from "../../lib/settings";
 import { accountCount } from "../../lib/i18n/counts";
 import { named } from "../../lib/i18n/named";
 
@@ -346,9 +353,11 @@ export function SavedPage() {
         <p className="mt-1 text-sm text-ink2"><Trans>Only you can see the posts you save.</Trans></p>
       </div>
       {savedPosts.length ? (
+        <KeepsPosts.Provider value>
         <PostList>
           {savedPosts.map((post) => <PostCard key={post.id} post={post} filterContext="Subscribed feeds" onOpen={() => openPost(post)} />)}
         </PostList>
+        </KeepsPosts.Provider>
       ) : signedIn && live.loading ? (
         <p className="px-5 py-6 text-sm text-ink2"><Trans>Loading saved posts…</Trans></p>
       ) : (
@@ -462,10 +471,11 @@ export function ListsPage() {
 
 export function SettingsPage() {
   const settingsSignedIn = useSignedInUserId() !== null;
+  const knownToFeeds = useKnownToFeeds();
   const { pick, setPick } = useTheme();
   const { values: enabled, toggle } = useStoredSet("paper-settings-toggles", ["hide-tab-bar", "show-notes", "story-home", "story-feeds", "autoplay-video", "clip-pip", "alerts-opt-in", "alt-nag", "thread-summaries", "reader-mark-read", "reader-images", "approve-followers", "live-event-banners"]);
-  const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation" | "chat" | "credit" | "translation">("settings");
-  const [moderationDetail, setModerationDetail] = useState<"interaction" | "lists" | "mutes" | "blocks" | "verification" | null>(null);
+  const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation" | "chat" | "credit" | "translation" | "intelligence" | "taste">("settings");
+  const [moderationDetail, setModerationDetail] = useState<"interaction" | "lists" | "mutes" | "blocks" | "reports" | "verification" | null>(null);
   const [keywordFilterCount, setKeywordFilterCount] = useState(countKeywordFilters);
   const [alertAudience, setAlertAudience] = useState(() => localStorage.getItem("paper-alert-audience") ?? "anyone");
   const [alertAccounts, setAlertAccounts] = useState<Record<string, boolean>>(() => {
@@ -491,6 +501,8 @@ export function SettingsPage() {
   // Signed in, blocks and mutes are the account's own, on its Pod; signed out, the screens keep their samples.
   const podMutes = usePodModeration("mute");
   const podBlocks = usePodModeration("block");
+  const inboxNews = useInboxNews(page === "moderation");
+  const inboxCount = inboxNews.reports + inboxNews.account;
   // Read the list again on opening it: another app or the Pod's Settings may have changed it meanwhile.
   const openMutes = podMutes.open, openBlocks = podBlocks.open;
   useEffect(() => {
@@ -517,6 +529,7 @@ export function SettingsPage() {
     try { localStorage.setItem("paper-setting-accent", value); } catch { /* Keep this session usable. */ }
     document.documentElement.style.setProperty("--accent", value);
   };
+  const storyPeople = useStoryPeople();
   const updateChoice = (key: string, value: string, setter: (value: string) => void) => {
     setter(value);
     try { localStorage.setItem(key, value); } catch { /* Keep this session usable. */ }
@@ -539,9 +552,8 @@ export function SettingsPage() {
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Keep this session usable. */ }
     notifySettingsChanged();
   };
-  const switchRow = (id: string, title: string, hint: string) => {
-    const on = enabled.includes(id);
-    return <div key={id} className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{title}</div><div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2">{hint}</div></div><button type="button" role="switch" aria-checked={on} aria-label={title} onClick={() => toggle(id)} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${on ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm"/></button></div>;
+  const switchRow = (id: string, title: string, hint: string, on = enabled.includes(id), change = () => toggle(id)) => {
+    return <div key={id} className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{title}</div><div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2">{hint}</div></div><button type="button" role="switch" aria-checked={on} aria-label={title} onClick={change} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${on ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm"/></button></div>;
   };
   const segmentedRow = (title: string, hint: string, options: { id: string; label: string }[], selected: string, onSelect: (value: string) => void, disabled = false) => <div className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{title}</div>{hint && <div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2">{hint}</div>}</div><div role="radiogroup" aria-label={title} className={`flex shrink-0 rounded-[10px] bg-chip p-[3px] ${disabled ? "opacity-40" : ""}`}>{options.map((option) => <button key={option.id} type="button" role="radio" aria-checked={selected === option.id} disabled={disabled} onClick={() => onSelect(option.id)} className={`rounded-lg px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.036em] ${selected === option.id ? "bg-surface text-ink shadow-sm" : "text-ink2"}`}>{option.label}</button>)}</div></div>;
   const section = (title: string, rows: ReactNode[]) => <section key={title} className="mt-[18px]"><h2 className="px-5 pb-[9px] font-mono text-[11px] uppercase tracking-[0.054em] text-ink2">{title}</h2><div className="border-y border-rule bg-surface">{rows}</div></section>;
@@ -552,8 +564,8 @@ export function SettingsPage() {
   const themeOptions = [{ id: "system", label: t`System` }, { id: "light", label: t`Light` }, { id: "dim", label: t`Dim` }, { id: "dark", label: t`Dark` }];
   const selectTheme = (value: string) => setPick(value as typeof pick);
   const selectRelationship = (value: string) => persistChoice("paper-relationship-highlight", value, setRelationshipHighlight);
-  const moderationTitles = { interaction: t`Reply and quote defaults`, lists: t`Moderation lists`, mutes: t`Muted accounts`, blocks: t`Blocked accounts`, verification: t`Verification` } as const;
-  const moderationDetailTitle = moderationDetail ? moderationTitles[moderationDetail] : t`Moderation.`;
+  const moderationTitles = { interaction: t`Reply and quote defaults`, lists: t`Moderation lists`, mutes: t`Muted accounts`, blocks: t`Blocked accounts`, reports: t`Moderation inbox`, verification: t`Verification` } as const;
+  const moderationDetailTitle = moderationDetail ? moderationTitles[moderationDetail] : t`Moderation`;
   const moderationActionRow = (name: string, detail: string, on: boolean, onClick: () => void, onLabel: string, offLabel: string) => <div key={name} className="flex items-center gap-3.5 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{name}</div><div className="mt-0.5 text-[11px] text-ink2">{detail}</div></div><button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold ${on ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>{on ? onLabel : offLabel}</button></div>;
 
   const moderationTools = [
@@ -563,6 +575,7 @@ export function SettingsPage() {
     { id: "lists", icon: "users-three", label: t`Moderation lists`, hint: t`Lists other people keep, applied as mutes or blocks`, count: String(podLists.signedIn ? podLists.subscriptions.filter((row) => row.on).length : moderationLists.length) },
     { id: "mutes", icon: "user", label: t`Muted accounts`, hint: t`Still there, just never in front of you. They are not told.`, count: String(podMutes.signedIn ? podMutes.count : mutedAccounts.length) },
     { id: "blocks", icon: "prohibit", label: t`Blocked accounts`, hint: t`No replies, no mentions, no reading each other`, count: String(podBlocks.signedIn ? podBlocks.count : blockedAccounts.length) },
+    ...(settingsSignedIn ? [{ id: "reports" as const, icon: "flag", label: t`Moderation inbox`, hint: t`What came of your reports, and decisions about your own posts`, count: inboxCount > 0 ? t`${inboxCount} new` : "" }] : []),
     { id: "verification", icon: "shield-check", label: t`Verification`, hint: t`Which sources you trust to vouch for an identity`, count: t`${trustedSources.length} trusted` },
   ] as const;
   const accountDetails = {
@@ -578,15 +591,17 @@ export function SettingsPage() {
 
   if (page === "reader") return <ReaderSettingsPage onBack={() => setPage("settings")} settings={enabled} toggleSetting={toggle} />;
 
-  return <SettingsOverlay title={page === "chat" ? t`Chat encryption.` : page === "credit" ? t`Author credit.` : page === "translation" ? t`Translation.` : page === "appearance" ? t`Appearance.` : page === "moderation" ? `${selectedModerationList ? podLists.signedIn ? selectedModerationList === "new" ? t`New list` : t`Edit list` : MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : t`Settings.`} onBack={backSettingsPage}>
+  return <SettingsOverlay title={page === "chat" ? t`Chat encryption.` : page === "credit" ? t`Author credit.` : page === "translation" ? t`Translation.` : page === "taste" ? t`More and less like this.` : page === "intelligence" ? t`Intelligence.` : page === "appearance" ? t`Appearance.` : page === "moderation" ? `${selectedModerationList ? podLists.signedIn ? selectedModerationList === "new" ? t`New list` : t`Edit list` : MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : t`Settings.`} onBack={backSettingsPage}>
     <div className="min-h-0 flex-1 overflow-y-auto">
       {page === "settings" && <>
       {section(t`Language`, [<LanguageRow key="language"/>, openRow(t`Translation`, t`Translate posts, the languages you read, and your own translation key`, () => setPage("translation"))])}
+      {settingsSignedIn && section(t`Intelligence`, [openRow(t`Intelligence`, t`A second look at your posts before they go out, and your own AI key`, () => setPage("intelligence"))])}
       {section(t`Appearance`, [openRow(t`Appearance`, t`Theme, accent, relationship highlight, typeface and display options`, () => setPage("appearance"))])}
       {section(t`Moderation`, [openRow(t`Moderation`, t`Keyword filters, muted and blocked accounts, warnings and media, content filters and labelers`, () => setPage("moderation"))])}
       {settingsSignedIn && section(t`Chat`, [openRow(t`Chat encryption`, t`Encrypted messages on this device, your recovery passkey and recovery phrase`, () => setPage("chat"))])}
-      {section(t`Stories`, [switchRow("story-home", t`Story previews on Home`, t`A row of the five people you read most, with a ring when they post`), switchRow("story-feeds", t`Feed previews`, t`Feed tiles cycle through trending tags and recent posts. Tap a tile to preview the feed.`)])}
+      {section(t`Stories`, [switchRow("story-home", t`Story previews on Home`, t`The row at the top of Home. Off, new posts from people whose bell is on come as notifications. A story can still be seen on its author’s profile.`), ...(settingsSignedIn ? [segmentedRow(t`Who is on Home`, storyPeople === "close" ? t`People whose bell is on, and those you interact with most. They aren’t told.` : t`Everyone you follow who has a story up, and new posts from people whose bell is on.`, [{ id: "close", label: t`Closest` }, { id: "following", label: t`Following` }], storyPeople, (value) => storeSetting(STORY_PEOPLE_SETTING, value), !enabled.includes("story-home")), openRow(t`Past stories`, t`Your own stories after their 24 hours. Only you can see them.`, () => go("/stories/past/"))] : []), switchRow("story-feeds", t`Feed previews`, t`Feed tiles cycle through trending tags and recent posts. Tap a tile to preview the feed.`)])}
       {section(t`Posts`, [switchRow("autoplay-video", t`Autoplay video`, t`Plays muted inline as you scroll. Off shows a play button and waits for you.`), switchRow("clip-pip", t`Keep videos playing`, t`Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere.`)])}
+      {settingsSignedIn && section(t`Feeds`, [switchRow("known-to-feeds", t`Let feeds know it’s you`, t`Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty.`, knownToFeeds, () => setKnownToFeeds(!knownToFeeds)), openRow(t`More and less like this`, t`The posts you asked for more or less like, and taking that back`, () => setPage("taste"))])}
       {section(t`Requests`, [switchRow("approve-followers", t`Approve new followers`, t`Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open.`)])}
       {section(t`Notifications`, [<NotificationRows key="notification-rows" />])}
       {settingsSignedIn ? <AlertsSettings key="alerts-settings" /> : <>
@@ -603,8 +618,10 @@ export function SettingsPage() {
       ])}
       <div className="px-5 pb-10 pt-[22px] font-mono text-[11px] tracking-[0.041em] text-ink2"><Trans>Paper · built on ATProto</Trans></div>
       </>}
+      {page === "taste" && settingsSignedIn && <TasteChoices />}
       {page === "credit" && <AuthorCreditSettings section={section} />}
       {page === "translation" && <TranslationSettings section={section} signedIn={settingsSignedIn} />}
+      {page === "intelligence" && settingsSignedIn && <IntelligenceSettings section={section} />}
       {page === "chat" && <ChatEncryptionSettings section={section} />}
       {page === "appearance" && <>
       {section(t`Theme and type`, [
@@ -696,6 +713,7 @@ export function SettingsPage() {
             return moderationActionRow(name, handle, active, () => toggleStoredValue(key, values, setter, handle), moderationDetail === "mutes" ? t`Unmute` : t`Unblock`, moderationDetail === "mutes" ? t`Mute` : t`Block`);
           }))}
         </>}
+        {moderationDetail === "reports" && <ModerationInbox news={inboxNews}/>}
         {moderationDetail === "verification" && <>
           <div className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2"><Trans>Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host.</Trans></div>
           {section(t`Trusted sources`, [moderationActionRow("The Longshore Review", t`thelongshore.org · vouches for 9 accounts`, trustedSources.includes("The Longshore Review"), () => toggleStoredValue("paper-trusted-verification-sources", trustedSources, setTrustedSources, "The Longshore Review"), t`Trusted`, t`Trust`), moderationActionRow("Harbour Review", t`harbourreview.org · vouches for 4 accounts`, trustedSources.includes("Harbour Review"), () => toggleStoredValue("paper-trusted-verification-sources", trustedSources, setTrustedSources, "Harbour Review"), t`Trusted`, t`Trust`), moderationActionRow("Photog Social", t`photog.social · not trusted`, trustedSources.includes("Photog Social"), () => toggleStoredValue("paper-trusted-verification-sources", trustedSources, setTrustedSources, "Photog Social"), t`Trusted`, t`Trust`)])}

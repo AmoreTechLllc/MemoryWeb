@@ -22,9 +22,9 @@ type Props = {
   contain?: boolean;
   /**
    * A clip: plays like a GIF does (looping, a tap pauses), but with sound the page turns on and off. `onMuted` tells
-   * the page when the sound was turned on or off in the mini player.
+   * the page when the sound was turned on or off in the mini player, `onLength` how long the video is once that is known.
    */
-  clip?: { muted: boolean; onMuted: (muted: boolean) => void };
+  clip?: { muted: boolean; onMuted: (muted: boolean) => void; onLength?: (seconds: number) => void };
   /** Whose it is and its post's page, for the mini player. Without it, the video stays in its place. */
   from?: { title: string; by?: string; page?: string; author?: string };
 };
@@ -263,6 +263,7 @@ function Player({ video, className = "", contain = false, clip, from }: Props) {
         playsInline
         preload="none"
         aria-label={video.alt || (video.loop ? "GIF" : t`Video`)}
+        onLoadedMetadata={(event) => clip?.onLength?.(event.currentTarget.duration)}
         onPlaying={() => { failures.current = 0; setFetching(false); }}
         onPlay={(event) => { stopped.current = false; setPaused(false); claimPlayback(event.currentTarget); }}
         onPause={() => setPaused(true)}

@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { go, openPost } from "../../lib/nav";
 import PostCard from "../../components/PostCard";
@@ -18,6 +18,7 @@ import { posts } from "../../mocks/posts";
 import FeedTabs from "./FeedTabs";
 import HeroCarousel from "./HeroCarousel";
 import StoryRings from "./StoryRings";
+import { seenKey } from "./seenKey";
 import StoryViewer from "./StoryViewer";
 import TodayDeck from "./TodayDeck";
 import { todayPosts } from "./todayPosts";
@@ -30,13 +31,22 @@ import Icon from "../../components/ui/Icon";
 import { prefetchExplore } from "../../lib/api/exploreLoads";
 import { MODERATION_CHANGED_EVENT } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchFeedPage } from "../../lib/api/feed";
-import type { Post } from "../../lib/api/types";
+import type { Mate, Post } from "../../lib/api/types";
+import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useNews } from "../../lib/useNews";
 import { useOnScreen } from "../../lib/useOnScreen";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { useHeroSlides } from "./useHeroSlides";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
 import { useLiveStories } from "./useLiveStories";
+import { Posts as FeedPosts, type FeedPostsHandle } from "../feeds/FeedPage";
+import { useKnownToFeeds } from "../../lib/knownToFeeds";
+import { useFeedsNamed } from "../../lib/useFeedsNamed";
+import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
+import { useOwnFeeds } from "../../lib/api/ownFeeds";
+import { OwnFeedPosts } from "../feeds/OwnFeedPage";
+import { FeedTakingFeedback } from "../../lib/feedFeedback";
+import { isFeedUri, type CustomFeed } from "../../lib/api/feeds";
 
 const TODAY_FEED = LIVE_FEED_TABS.find((tab) => tab.id === "everything") ?? null;
 /** Whole networks always have something new: Today is read again this often at most. */
@@ -73,23 +83,50 @@ function LiveFeedStatus({ tabId, comingSoon, state, onRetry }: { tabId: string; 
   return null;
 }
 
+/** The tabs before the feeds an account put on Home; whole networks come after them. */
+const TABS_BEFORE_FEEDS = 2;
+
+/** A feed put on Home: only its posts. What it is and who made it are on its own page, in Feeds. */
+function PinnedFeed({ feed, ref }: { feed: CustomFeed; ref: Ref<FeedPostsHandle> }) {
+  const known = useKnownToFeeds();
+  return <div className="pt-3.5"><FeedTakingFeedback value={known && feed.takesFeedback ? feed.uri : null}><FeedPosts key={String(known)} uri={feed.uri} personal={known} ref={ref}/></FeedTakingFeedback></div>;
+}
+
+/** A feed the account made has an id of its own kind, never that of another tab. */
+const ownTab = (id: string) => `own:${id}`;
+
+const NONE_SEEN: ReadonlySet<string> = new Set();
+
 export default function HomePage() {
   const showStoryPreviews = useSettingEnabled("story-home", true);
   const { platform, openDrawer } = useShell();
   // Signed in, Home shows the account's live feed; signed out, it shows Paper's sample posts (as Profile does).
   const accountId = useSignedInUserId();
   const liveAccount = accountId !== null;
-  const tabs = liveAccount ? LIVE_FEED_TABS : feedTabs;
+  const { pinned, unread: pinnedUnread, reload: reloadPinned } = usePinnedFeeds();
+  const { feeds: pinnedFeeds, error: namesUnread, retry: retryNames } = useFeedsNamed(pinned.filter(isFeedUri));
+  const { feeds: madeFeeds, reload: reloadOwn } = useOwnFeeds();
+  const ownFeeds = madeFeeds?.filter(({ onHome }) => onHome) ?? [];
+  const tabs = liveAccount
+    ? [...LIVE_FEED_TABS.slice(0, TABS_BEFORE_FEEDS), ...ownFeeds.map(({ id, name }) => ({ id: ownTab(id), label: name, topic: false })), ...pinnedFeeds.map(({ uri, name }) => ({ id: uri, label: name, topic: false })), ...LIVE_FEED_TABS.slice(TABS_BEFORE_FEEDS)]
+    : feedTabs;
   const [feed, setFeed] = useState(liveAccount ? "following" : "friends");
-  const [seen, setSeen] = useState<Set<string>>(() => new Set());
-  const [viewer, setViewer] = useState<number | null>(null);
+  // Both are only for the account they were for: another one can sign in while this page is open.
+  const [seenBy, setSeenBy] = useState<{ account: number | null; keys: ReadonlySet<string> }>({ account: accountId, keys: new Set() });
+  const seen = seenBy.account === accountId ? seenBy.keys : NONE_SEEN;
+  // The people as they were when it opened: the row can be read again meanwhile.
+  const [opened, setViewer] = useState<{ account: number | null; index: number; mates: Mate[] } | null>(null);
+  const viewer = opened?.account === accountId ? opened : null;
   const [, setFilterRevision] = useState(0);
   useEffect(() => { const refresh = () => setFilterRevision((value) => value + 1); window.addEventListener("paper-keyword-filters-change", refresh); return () => window.removeEventListener("paper-keyword-filters-change", refresh); }, []);
 
   const radius = platform === "ios" ? 34 : 32;
   // After signing in or out, a tab of the other set of tabs falls back to the first tab.
   const tab = tabs.find((t) => t.id === feed) ?? tabs[0];
-  const liveTab = liveAccount ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
+  const pinnedFeed = liveAccount ? pinnedFeeds.find(({ uri }) => uri === tab.id) ?? null : null;
+  const ownFeed = liveAccount ? ownFeeds.find(({ id }) => ownTab(id) === tab.id) ?? null : null;
+  const feedPosts = useRef<FeedPostsHandle>(null);
+  const liveTab = liveAccount && !pinnedFeed && !ownFeed ? LIVE_FEED_TABS.find((t) => t.id === tab.id) ?? LIVE_FEED_TABS[0] : null;
   const { state: liveState, loadMore, refresh, insert } = useLiveFeed(liveTab, accountId);
   // Once Home has its posts, Explore's first lists are loaded too, so it opens with them.
   const homeReady = liveAccount && liveState?.status === "ready";
@@ -137,11 +174,23 @@ export default function HomePage() {
   const heroOnScreen = useOnScreen(hero);
   const [heroPlaying, setHeroPlaying] = useState(false);
   const { slides, revision: slidesRevision, refresh: refreshSlides } = useHeroSlides(accountId, hero, heroOnScreen || topOnScreen || belowOnScreen, heroOnScreen, heroPlaying);
+  // Signed in, the row is what useLiveStories reads (anyone else's stories are on their profile); signed out, it is
+  // Paper's sample row.
+  const { mates: liveMates, own: ownStories, seen: markLiveSeen, refresh: refreshStories } = useLiveStories(accountId, showStoryPreviews);
+  const { session, profile } = useCurrentProfile();
+  const me = session && ownStories ? { name: currentProfileName(profile, session), avatar: actorImageUrl(profile?.icon), handle: currentProfileHandle(profile, session) } : undefined;
   const refreshAll = useCallback((done?: () => void) => {
+    refreshStories();
     refreshToday();
     refreshSlides();
-    refresh(done);
-  }, [refresh, refreshToday, refreshSlides]);
+    // Without these an account's feeds have no tab, and nothing else asks for them again.
+    if (pinnedUnread) reloadPinned();
+    if (namesUnread) retryNames();
+    // One may have been made or changed on another device.
+    reloadOwn();
+    if (feedPosts.current) feedPosts.current.refresh(done);
+    else refresh(done);
+  }, [refresh, refreshToday, refreshSlides, refreshStories, pinnedUnread, reloadPinned, namesUnread, retryNames, reloadOwn]);
   const filterContext = tab.id === "friends" || tab.id === "following" || tab.id === "foryou" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
   const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
@@ -155,14 +204,19 @@ export default function HomePage() {
     onInsert: insert,
   });
 
-  // Signed in, the row is the people the account turned the bell on for; signed out, Paper's sample row.
-  const { mates: liveMates, seen: markLiveSeen } = useLiveStories(accountId, showStoryPreviews);
-  const storyMates = liveAccount ? liveMates ?? [] : mates;
+  const storyMates = !liveAccount ? mates : [
+    ...(me && ownStories?.length ? [{ ...me, id: "own", own: true, fresh: false, frames: ownStories }] : []),
+    ...(liveMates ?? []),
+  ];
   const markSeen = useCallback((id: string) => {
-    setSeen((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
-    const mate = liveMates?.find((m) => m.id === id);
-    if (mate) markLiveSeen(mate);
-  }, [liveMates, markLiveSeen]);
+    const mate = viewer?.mates.find((m) => m.id === id);
+    if (!mate || mate.own) return;
+    setSeenBy((prev) => {
+      const keys = prev.account === accountId ? prev.keys : NONE_SEEN;
+      return keys.has(seenKey(mate)) ? prev : { account: accountId, keys: new Set(keys).add(seenKey(mate)) };
+    });
+    if (liveAccount) markLiveSeen(mate);
+  }, [viewer, accountId, liveAccount, markLiveSeen]);
   const closeViewer = useCallback(() => setViewer(null), []);
 
   return (
@@ -173,7 +227,7 @@ export default function HomePage() {
       // Always on: Framework7 sets these up once when the page opens, and signing in can come later.
       // Both do nothing while signed out.
       onPullRefresh={refreshAll}
-      onReachEnd={loadMore}
+      onReachEnd={() => (feedPosts.current ? feedPosts.current.loadMore() : loadMore())}
     >
       <div ref={hero} className="relative z-[2]">
         <HeroCarousel
@@ -194,7 +248,7 @@ export default function HomePage() {
         className="relative z-[1] bg-surface"
         style={{ marginTop: -radius, paddingTop: radius }}
       >
-        {showStoryPreviews && storyMates.length > 0 && <StoryRings mates={storyMates} seen={seen} onOpen={setViewer} />}
+        {showStoryPreviews && (me || storyMates.length > 0) && <StoryRings mates={storyMates} seen={seen} onOpen={(index) => setViewer({ account: accountId, index, mates: storyMates })} me={me} onNew={() => go("/story/new/")} />}
         {today.length > 0 && <TodayDeck posts={today} onOpen={openPost} />}
       </div>
 
@@ -209,7 +263,7 @@ export default function HomePage() {
         </div>
       )}
 
-      <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-[15px]">
+      {pinnedFeed && accountId !== null ? <PinnedFeed key={`${accountId} ${pinnedFeed.uri}`} feed={pinnedFeed} ref={feedPosts}/> : ownFeed ? <div className="pt-3.5"><OwnFeedPosts key={`${accountId} ${ownFeed.id}`} feed={ownFeed} ref={feedPosts}/></div> : <div className="flex items-baseline justify-between gap-3 px-5 pb-2 pt-[15px]">
         <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
           {liveTab ? `${liveTab.label} · ${liveTab.description}` : feedLabel(tab)}
         </span>
@@ -218,7 +272,7 @@ export default function HomePage() {
             <Trans>{list.length} posts</Trans>
           </span>
         )}
-      </div>
+      </div>}
 
       {liveTab && <LiveFeedStatus tabId={liveTab.id} comingSoon={liveTab.comingSoon} state={liveState} onRetry={() => refresh()} />}
 
@@ -258,8 +312,8 @@ export default function HomePage() {
       {viewer !== null &&
         createPortal(
           <StoryViewer
-            mates={storyMates}
-            startIndex={viewer}
+            mates={viewer.mates}
+            startIndex={viewer.index}
             onSeen={markSeen}
             onClose={closeViewer}
           />,

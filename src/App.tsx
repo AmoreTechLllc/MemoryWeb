@@ -1,11 +1,13 @@
 import { followAccountLanguage } from "./lib/i18n/accountLanguage";
-import { useEffect, useMemo, useState } from "react";
-import { App as F7App, Views, View } from "framework7-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { App as F7App, f7ready, Views, View } from "framework7-react";
 import ThemeProvider from "./theme/ThemeProvider";
 import TabBar, { type TabId } from "./components/TabBar";
 import Drawer from "./components/Drawer";
 import MiniPlayer from "./components/MiniPlayer";
 import QuickLook from "./components/QuickLook";
+import ReportSheet from "./components/ReportSheet";
+import TasteNotice from "./components/TasteNotice";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
@@ -16,6 +18,8 @@ import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
 import { clearApiSession, readApiSession, useSignedInUserId } from "./lib/api/session";
 import { dropHere, startPush } from "./lib/push";
 import { closeMiniPlayer } from "./lib/miniPlayer";
+import { go } from "./lib/nav";
+import { keepForReopening, keepOpenedLink, takeOpenedLink } from "./lib/openLink";
 import { useSideRail } from "./lib/sideRail";
 import routes from "./routes";
 
@@ -78,14 +82,29 @@ export default function App() {
 
   // Pushes: a tapped one opens its screen, and this device's subscription follows the account's choices.
   useEffect(() => startPush(), []);
+  // A link to a pack opens that pack, after signing in when that comes first.
+  useEffect(() => keepOpenedLink(), []);
+  const linkedPage = useRef<string | null>(null);
+  useEffect(() => {
+    if (!onboarded) return;
+    const page = takeOpenedLink();
+    if (!page) return;
+    linkedPage.current = page;
+    // Once Framework7 has made the views.
+    f7ready(() => setTimeout(() => go(page), 0));
+  }, [onboarded]);
   // A filter, mute, follow or bookmark made on another device shows here too.
   useEffect(() => followAccountChanges(), []);
-  // On a new device Paper speaks the account's language.
+  // On a new device Paper speaks the account's language. Asked once Paper is entered: the answer can open it again,
+  // which would interrupt a sign-in or sign-up.
   useEffect(() => {
+    if (!onboarded) return;
     const controller = new AbortController();
-    void followAccountLanguage(controller.signal);
+    void followAccountLanguage(controller.signal, () => {
+      if (linkedPage.current) keepForReopening(linkedPage.current);
+    });
     return () => controller.abort();
-  }, []);
+  }, [onboarded]);
   // The account's Bluesky identity is often linked after sign-in: pick it up once Paper opens.
   useEffect(() => void refreshSignedInUser({ force: true }), []);
 
@@ -203,6 +222,8 @@ export default function App() {
           {onboarded && <MiniPlayer />}
           {onboarded && memoryApproval.needed && <MemoryAppApprovalBanner {...memoryApproval.needed} onDismiss={memoryApproval.dismiss} />}
           {onboarded && <QuickLook />}
+          {onboarded && <ReportSheet />}
+          {onboarded && <TasteNotice />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
         </F7App>
       </ShellProvider>

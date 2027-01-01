@@ -5,28 +5,36 @@ import type { Router } from "framework7/types";
 import ActionButton from "../../components/ui/ActionButton";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
+import PostAbove from "../../components/PostAbove";
+import { useAnswered } from "../../lib/useAnswered";
 import RepostButton from "../../components/ui/RepostButton";
+import Leaving from "../../components/Leaving";
 import PostMenu from "../../components/PostMenu";
 import { useEngagement } from "../../lib/engagement";
 import LinkAuthors, { AuthorTag, TalkRow } from "../../components/LinkAuthors";
 import { wrotePage } from "../../lib/api/pageAuthors";
 import LinkReaderSheet from "../../components/LinkReaderSheet";
+import PageHeader from "../../components/Pageheader";
 import Screen from "../../components/Screen";
 import { posts } from "../../mocks/posts";
 import type { Post, Reply } from "../../lib/api/types";
 import { personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { FEEDS_STALE_EVENT, fetchThreadPage, rememberedPost, type ThreadPage as ThreadPageData } from "../../lib/api/feed";
-import { useSignedInUserId } from "../../lib/api/session";
+import { readApiSession, useSignedInUserId } from "../../lib/api/session";
 import { takeOver } from "../../lib/quietInsert";
-import { placeReplies, threadRows, type ThreadRow } from "../../lib/threadOrder";
+import { placeReplies, threadLayout, threadRows, type ThreadItem, type ThreadRow } from "../../lib/threadOrder";
 import { keepPlace, useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedErrorText } from "./useLiveFeed";
-import { go, goBack, postPage } from "../../lib/nav";
+import { commentCount, replyCount } from "../../lib/i18n/counts";
+import { go, goBack, goBackToOpener, postPage } from "../../lib/nav";
+import { useProfileAhead } from "../../lib/profileAhead";
 import { lookData } from "../../lib/quickLook";
+import { actorImageUrl, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useSavedPost } from "../../lib/savedPosts";
 import { useSettingEnabled, useStoredSetting } from "../../lib/settings";
 import { HideAgain, LabelChip, LabelCover, LabelWhySheet } from "../../components/ContentLabels";
+import LinkEmbed from "../../components/LinkEmbed";
 import LinkPlayButton from "../../components/LinkPlayButton";
 import PostBody from "../../components/PostBody";
 import VideoPlayer, { AnimatedImage } from "../../components/VideoPlayer";
@@ -37,6 +45,7 @@ import { wordsOf } from "../../lib/replyContext";
 import ReplyTo from "../../components/ReplyTo";
 import { hasPictures } from "../../lib/shownMedia";
 import QuotedPost from "../../components/QuotedPost";
+import SharedFeed from "../../components/SharedFeed";
 import MediaSlides from "../../components/MediaSlides";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "../../components/MediaCover";
 import { usePostWarnings } from "../../lib/usePostWarnings";
@@ -45,6 +54,7 @@ import Picture from "../../components/Picture";
 import { useLinkPreview } from "../../lib/api/linkPreview";
 import { blursAuthor } from "../../lib/moderationView";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { hasLeft, leaves, useLeavingVersion } from "../../lib/leaving";
 import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
 import { coversPost, useKeywordFilter } from "../../lib/useKeywordFilter";
 import { KeywordFilterCover, KeywordFilterTag } from "../../components/KeywordFilterCover";
@@ -65,8 +75,18 @@ type MoreReplies = {
 /** Where a keyword filter must apply for a thread. */
 const THREAD_CONTEXT = "Replies and threads";
 
-/** `onDeleted`: what happens once the person deletes the post; without it, the page goes back. */
-function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }: { post: Post; moreReplies?: MoreReplies; onDeleted?: () => void }) {
+/** Answers written this long before the thread was opened, or later, count as new. */
+const NEW_MS = 45 * 60_000;
+const PILL = "flex items-center rounded-full border border-rule font-semibold text-ink transition-opacity active:opacity-60";
+/** At least as tall as the screen, so that the field at the end of a short conversation is at the bottom too. */
+const PAGE = "flex min-h-full flex-col";
+const composeReply = (id: string) => go(`/compose/?replyTo=${encodeURIComponent(id)}`);
+
+/**
+ * `onDeleted`: what happens once the person deletes the post; without it, the page goes back.
+ * `onPage`: the thread has the screen to itself, so the field to answer stays at its bottom.
+ */
+function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), onPage = false, continuation }: { post: Post; moreReplies?: MoreReplies; onDeleted?: () => void; onPage?: boolean; continuation?: string[] | null }) {
   const article = useRef<HTMLElement>(null);
   const post = useLinkPreview(given, article, THREAD_CONTEXT);
   // Opened directly, what would hide the post in a list covers it instead (Memory decides it for the thread).
@@ -91,21 +111,51 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
   const { saved, toggleSaved } = useSavedPost(post.id, post);
   const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
   const rows = useMemo(() => threadRows(given.thread, given), [given]);
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+  const { items, parts, folds, short } = useMemo(() => threadLayout(rows, { ...given, continuation }, opened), [rows, given, continuation, opened]);
+  // A branch that showed stays open when more answers join it: what is being read doesn't fold away.
+  const shown = short.filter((branch) => !(branch in opened));
+  if (shown.length) setOpened({ ...opened, ...Object.fromEntries(shown.map((branch) => [branch, true])) });
+  const someFolded = folds.some((branch) => !opened[branch]);
+  // Blocked or muted from here: the page closes, as it does once the post is deleted.
+  useLeavingVersion();
+  const authorLeft = hasLeft(post.author.id);
+  const [openedLeft] = useState(authorLeft);
+  const closes = useRef(onDeleted);
+  useEffect(() => { closes.current = onDeleted; });
+  useEffect(() => {
+    if (authorLeft && !openedLeft && !article.current?.closest(".page-previous")) closes.current();
+  }, [authorLeft, openedLeft]);
+  const [newSince] = useState(() => Date.now() - NEW_MS);
+  const me = readApiSession()?.user;
+  const isNew = ({ post: reply }: Reply) => Boolean(reply?.live) && reply!.author.id !== me?.webId && reply!.author.id !== me?.atprotoDid && (Date.parse(reply!.live!.createdAt ?? "") || 0) > newSince;
+  const newReplies = rows.filter(({ reply }) => isNew(reply)).length;
+  // The branch the field at the bottom answers in, for as long as it is on the page.
+  const [joined, setJoined] = useState<string | null>(null);
+  const joinedReply = joined === null ? undefined : rows.find(({ reply }) => reply.id === joined)?.reply;
+  const answer = () => composeReply(joinedReply?.id ?? post.id);
+  const above = useAnswered(post.live);
   const [mine, setMine] = useState<string | null>(null);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [replyRelationships, setReplyRelationships] = useState<Record<string, "mutual" | "following" | "none">>(() => Object.fromEntries(Object.entries(REPLY_RELATIONSHIPS)));
 
   const totalReactions = likes + (mine ? 1 : 0);
+  const person = post.author.id;
+  // The author is who a reader most often opens from here.
+  useProfileAhead(post.live && onPage ? person : null);
+  const openPerson = () => { if (person) go(personPath(person)); };
+  const look = person && lookData({ kind: "person", id: person });
 
   return (
     <>
+      {above && <PostAbove answered={above} context={THREAD_CONTEXT} place="page" />}
       <article ref={article} className="bg-surface px-5 pb-4 pt-4">
         {/* Author */}
         <div className="flex items-center gap-2.5">
-          <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
+          <button type="button" tabIndex={-1} aria-hidden disabled={!person} onClick={openPerson} data-look={look} className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(post) ? "[&>img]:blur-[6px]" : ""}`}>
             <Avatar name={post.author.name} src={post.author.avatar} size={40} />
-          </span>
-          <div className="min-w-0 flex-1">
+          </button>
+          <button type="button" aria-label={t`Open ${post.author.name}'s profile`} disabled={!person} onClick={openPerson} data-look={look} className="min-w-0 flex-1 text-left">
             <div className="flex items-center gap-1">
               <span className="truncate text-[13px] font-bold">
                 {post.author.name}
@@ -122,10 +172,11 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
             <div className="truncate font-mono text-[11px] font-medium text-accent">
               {post.author.handle}
             </div>
-          </div>
+          </button>
+          {parts > 0 && <ThreadPart part={1} of={parts} source={post.live?.source} />}
           <span className="font-mono text-[11px] text-ink2">{post.when}</span>
         </div>
-        {!covered && post.live?.parentUri && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="mt-2" />}
+        {!covered && post.live?.parentUri && !above && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" className="mt-2" />}
 
         {covered && labelView.cover && <LabelCover view={labelView.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} />}
         {!covered && (labelView.cover ? [labelView.cover.reason, ...labelView.chips] : labelView.chips).map((reason) => (
@@ -229,7 +280,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
               </div>
             )}
 
-            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} author={post.author.id} className="aspect-[1.91/1] w-full"/><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block">{post.linkCard.image && <LinkPreviewImage src={post.linkCard.image} className="aspect-[1.91/1] w-full object-cover"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" />{!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-4" />}</div>}
+            {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} author={post.author.id} className="aspect-[1.91/1] w-full"/><LinkEmbed link={post.linkCard} className="aspect-[1.91/1] w-full"/><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block peer-data-[open]:[&_[data-preview]]:hidden">{post.linkCard.image && <LinkPreviewImage wide src={post.linkCard.image} className="aspect-[1.91/1] w-full"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" />{!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-4" />}</div>}
 
             {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className="mt-4" />)}
 
@@ -239,6 +290,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
             {!coverOn && <AltList lang={mediaLanguage(post)} images={videoAlone ? undefined : post.live ? post.images : post.images?.map((image, index) => ({ ...image, alt: image.alt ?? (index === 0 ? post.alt : undefined) }))} video={post.video} slides={post.slides} />}
 
             {!cwHidden && post.quoted && <QuotedPost quoted={post.quoted} context={THREAD_CONTEXT} className="mt-4" />}
+            {!cwHidden && post.sharedFeedUri && <SharedFeed uri={post.sharedFeedUri} className="mt-4 w-full" />}
 
             {!cwHidden && post.reactions.length > 0 && (
               <div className="mt-4 flex flex-wrap gap-1.5">
@@ -299,10 +351,14 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
 
       {/* Replies */}
       <section ref={moreReplies?.list}>
-        <div className="flex flex-col gap-1.5 px-5 pb-3.5 pt-4">
-          <span className="font-mono text-[11px] uppercase tracking-[0.05em] text-ink2">
-            <Trans>Replies · {post.replies}</Trans>
-          </span>
+        <div className="flex flex-col gap-1.5 px-5 pb-1 pt-5">
+          <div className="flex min-h-8 items-center justify-between gap-2.5">
+            <h2 className="min-w-0 truncate font-serif text-[20px] font-semibold tracking-[-0.015em]">{commentCount(post.replies)}</h2>
+            <div className="flex shrink-0 items-center gap-2.5">
+              {newReplies > 0 && <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.04em] text-accent-ico"><Trans>{newReplies} new</Trans></span>}
+              {folds.length > 0 && <button type="button" onClick={() => setOpened((now) => ({ ...now, ...Object.fromEntries(folds.map((branch) => [branch, someFolded])) }))} className={`${PILL} h-8 px-[13px] text-[13px]`}>{someFolded ? t`Expand all` : t`Collapse all`}</button>}
+            </div>
+          </div>
           {summariesEnabled && post.summary && (
             <p className="text-[13px] leading-[1.55] opacity-85 [text-wrap:pretty]">
               {post.summary}
@@ -311,8 +367,25 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
         </div>
 
         {post.thread.length > 0 ? (
-          <div className="flex flex-col gap-px border-y border-rule bg-rule">
-            {rows.map(({ reply: r, ...row }, i) => r.id ? <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row className={row.nested ? "-mt-px bg-surface pl-[34px] pr-5" : undefined}><LiveReply reply={r} row={row} wrote={wrotePage(post, r.post?.author.id)} /></div> : (
+          <div className="flex flex-col pb-2">
+            {items.map((item, i) => {
+              if (item.kind === "fold") return <BranchFold key={`fold:${item.branch}`} {...item} news={item.answers.filter(isNew).length} onToggle={() => setOpened((now) => ({ ...now, [item.branch]: !item.open }))} />;
+              if (item.kind === "join") return (
+                <div key={`join:${item.to}`} className="pb-2.5 pl-[55px] pr-3 pt-1">
+                  <button type="button" onClick={() => (onPage ? setJoined(item.to) : composeReply(item.to))} className={`${PILL} h-[30px] max-w-full gap-1.5 px-[11px] text-[12.5px]`}>
+                    <Icon name="chat-teardrop-text" size={13} className="shrink-0" />
+                    <span className="truncate"><Trans>Reply in {item.who}’s branch</Trans></span>
+                  </button>
+                </div>
+              );
+              const { reply: r, ...row } = item.row;
+              if (r.id) return (
+                // A folded reply keeps its place, which is how the page knows where new ones go.
+                <div key={`${r.id}:${r.cwKind ?? ""}:${r.cw ?? ""}:${r.sensitive ? "s" : ""}`} data-post-row>
+                  {!item.folded && <Leaving left={r.post ? leaves(r.post, "list") : false}><LiveReply reply={r} row={row} wrote={wrotePage(post, r.post?.author.id)} fresh={isNew(r)} byPoster={Boolean(post.author.id) && r.post?.author.id === post.author.id} part={item.part ? { part: item.part, of: parts } : undefined} /></Leaving>}
+                </div>
+              );
+              return (
               (() => { const relationship = replyRelationships[r.who] ?? "none"; const followed = relationship !== "none"; const mutual = relationship === "mutual"; const highlightStyle = relationshipHighlight === "glow" && followed ? { filter: `drop-shadow(0 0 5px ${mutual ? "#4d79d8" : "var(--follow)"})` } : undefined; const highlightClass = relationshipHighlight === "border" ? (mutual ? "ring-[2px] ring-offset-2 ring-offset-surface ring-[#4d79d8]" : followed ? "ring-[2px] ring-offset-2 ring-offset-surface ring-follow" : "") : ""; return <div key={i} className="bg-surface px-5 py-3.5">
                 <div className="flex items-center gap-[9px]">
                   <Avatar name={r.who} size={30} className={highlightClass} style={highlightStyle} />
@@ -334,19 +407,14 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
                   {r.text}
                 </p>
               </div>; })()
-            ))}
+              );
+            })}
           </div>
         ) : moreReplies?.loading || moreReplies?.error ? null : (
-          <p className="px-5 pb-2 text-sm text-ink2"><Trans>No replies yet.</Trans></p>
+          <p className="px-5 pb-2 text-sm text-ink2"><Trans>No comments yet.</Trans></p>
         )}
 
-        <button type="button" onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)} className="mx-5 mt-4 flex w-[calc(100%-40px)] items-center gap-3 rounded-full border border-rule bg-surface px-4 py-3 text-left">
-          <Avatar name="You" size={28} />
-          <span className="flex-1 font-serif text-[15.5px] text-ink2">
-            <Trans>Reply in this thread</Trans>
-          </span>
-          <Icon name="pencil-simple-line" size={18} className="text-ink2" />
-        </button>
+        {!onPage && <div className="px-5 pt-3"><CommentField onClick={answer} /></div>}
 
         {moreReplies && (moreReplies.loading || moreReplies.error || moreReplies.hasMore) && (
           <div className="flex flex-col items-center gap-2 px-5 pt-4">
@@ -367,31 +435,78 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/") }:
           <Trans>Showing {post.thread.length} of {Math.max(post.replies, post.thread.length)} replies</Trans>
         </p>
       </section>
+      {onPage && (
+        <div className="sticky bottom-0 z-20 mt-auto border-t border-hair bg-bg">
+          {joinedReply && (
+            <div className="flex items-center gap-2 border-b border-hair py-1 pl-5 pr-2.5 text-[13px] text-ink2">
+              <Icon name="chat-teardrop-text" size={13} className="shrink-0" />
+              <span className="min-w-0 flex-1 truncate"><Trans>In <span className="font-semibold text-ink">{joinedReply.who}</span>’s branch</Trans></span>
+              <button type="button" aria-label={t`Reply to the whole thread instead`} onClick={() => setJoined(null)} className="grid h-9 w-9 shrink-0 place-items-center rounded-full"><Icon name="x" size={13} /></button>
+            </div>
+          )}
+          <div className="px-3.5 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2.5"><CommentField to={joinedReply?.who} onClick={answer} /></div>
+        </div>
+      )}
       {readerOpen && post.linkCard && <LinkReaderSheet link={post.linkCard} onClose={() => setReaderOpen(false)} />}
       {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={post.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </>
   );
 }
 
-/** Reply, repost and like under a reply; the counts show once there are any. */
-function ReplyActions({ post }: { post: Post }) {
-  const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
-  const compose = (as: "replyTo" | "quoteTo") => go(`/compose/?${as}=${encodeURIComponent(post.id)}`);
-  const button = "flex min-h-9 items-center gap-1.5 font-mono text-[11px] transition-opacity active:opacity-60";
+/** Opens the composer to answer: the post, or `to` when a branch was picked. */
+function CommentField({ to, onClick }: { to?: string; onClick: () => void }) {
+  const { session, profile } = useCurrentProfile();
   return (
-    <div className="-mb-1.5 mt-1.5 flex items-center gap-6">
-      <button type="button" aria-label={t`Reply`} onClick={() => compose("replyTo")} className={`${button} text-ink2`}><Icon name="chat-teardrop-text" size={16} /></button>
-      <RepostButton count={reposts || undefined} reposted={reposted} onRepost={toggleRepost} onQuote={() => compose("quoteTo")} className={`${button} text-ink2`} />
-      <button type="button" aria-label={liked ? t`Unlike` : t`Like`} aria-pressed={liked} onClick={toggleLike} className={`${button} ${liked ? "text-[#e2503f]" : "text-ink2"}`}><Icon name="hand-heart" size={16} filled={liked} />{likes > 0 && likes}</button>
+    <div className="flex items-center gap-2.5">
+      <Avatar name={session ? currentProfileName(profile, session) : "You"} src={session ? actorImageUrl(profile?.icon) : undefined} size={32} />
+      <button type="button" onClick={onClick} className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-chip px-4 text-left text-[15px] text-ink2">
+        <span className="min-w-0 flex-1 truncate">{to ? <Trans>Reply to {to}…</Trans> : <Trans>Write a comment…</Trans>}</span>
+        <Icon name="image" size={19} className="shrink-0" />
+      </button>
+    </div>
+  );
+}
+
+/** Where a post stands in its author's own thread, as each network's people know it. */
+function ThreadPart({ part, of, source }: { part: number; of: number; source?: string }) {
+  return <span className="flex h-[18px] shrink-0 items-center rounded-full bg-chip px-1.5 font-mono text-[9.5px] tracking-[0.05em] text-ink">{source === "atproto" ? `${part}/${of}` : <Trans>Thread {part}/{of}</Trans>}</span>;
+}
+
+/** Opens and closes a long branch: who answered, and how many. */
+function BranchFold({ answers, open, news, onToggle }: Extract<ThreadItem, { kind: "fold" }> & { news: number; onToggle: () => void }) {
+  const people = [...new Map(answers.map((reply) => [reply.post?.author.id ?? reply.who, reply])).values()].slice(0, 3);
+  return (
+    <div className="pb-2 pl-[66px] pr-3 pt-0.5">
+      <button type="button" aria-expanded={open} onClick={onToggle} className={`${PILL} h-[34px] max-w-full gap-2 bg-surface pl-1.5 pr-3 text-[13px]`}>
+        <span className="flex shrink-0">
+          {people.map((reply, i) => <span key={reply.id} className={`overflow-hidden rounded-full ring-2 ring-surface ${i ? "-ml-[7px]" : ""} ${blursAuthor(reply) ? "[&>img]:blur-[4px]" : ""}`}><Avatar name={reply.who} src={reply.avatar} size={22} /></span>)}
+        </span>
+        <span className="truncate">{open ? t`Hide replies` : news ? t`${replyCount(answers.length)} · ${news} new` : replyCount(answers.length)}</span>
+        <Icon name="caret-down" size={12} className={`shrink-0 text-ink2 ${open ? "rotate-180" : ""}`} />
+      </button>
+    </div>
+  );
+}
+
+/** Reply and like under a reply, the like's count once there is one; repost and quote are in its menu. */
+function ReplyActions({ post }: { post: Post }) {
+  const { liked, likes, toggleLike, reposted, toggleRepost } = useEngagement(post);
+  const button = "flex min-h-9 items-center gap-1.5 transition-opacity active:opacity-60";
+  return (
+    <div className="flex items-center gap-5">
+      <button type="button" onClick={() => composeReply(post.id)} className={`${button} text-[13px] font-semibold text-ink2`}><Trans>Reply</Trans></button>
+      <button type="button" aria-label={liked ? t`Unlike` : t`Like`} aria-pressed={liked} onClick={toggleLike} className={`${button} font-mono text-[11px] ${liked ? "text-[#e2503f]" : "text-ink2"}`}><Icon name="hand-heart" size={16} filled={liked} />{likes > 0 && likes}</button>
+      <PostMenu post={post} size={18} repost={{ reposted, onRepost: toggleRepost, onQuote: () => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`) }} className={`${button} -mr-2 ml-auto px-2 text-ink2`} />
     </div>
   );
 }
 
 /**
  * A reply from the Memory API: its author, time and (sanitized) text, behind its content warning if it has one.
- * `wrote`: its author made the page the post links to.
+ * `wrote`: its author made the page the post links to. `byPoster`: they wrote the post, and `part` says which piece of
+ * their own thread this is. `fresh`: it is new.
  */
-function LiveReply({ reply: given, row: { nested, answers, html }, wrote }: { reply: Reply; row: Omit<ThreadRow, "reply">; wrote: boolean }) {
+function LiveReply({ reply: given, row: { nested, answers, html }, wrote, byPoster, part, fresh }: { reply: Reply; row: Omit<ThreadRow, "reply">; wrote: boolean; byPoster: boolean; part?: { part: number; of: number }; fresh: boolean }) {
   const row = useRef<HTMLDivElement>(null);
   const reply = useLinkPreview(given, row, THREAD_CONTEXT);
   const filter = useKeywordFilter(reply, THREAD_CONTEXT);
@@ -404,20 +519,25 @@ function LiveReply({ reply: given, row: { nested, answers, html }, wrote }: { re
   const cwOnCover = Boolean(reply.cw) && warnings.kind !== null;
   const [whyOpen, setWhyOpen] = useState(false);
   const shown = !covered && !cwHidden;
+  const person = reply.post?.author.id;
+  const openPerson = () => { if (person) go(personPath(person)); };
+  const look = person && lookData({ kind: "person", id: person });
   return (
-    <div ref={row} className={`bg-surface ${nested ? "border-l-2 border-rule pb-3 pl-4 pt-1.5" : "px-5 py-3.5"} ${filter?.action === "dim" ? "opacity-50" : ""}`}>
-      <div className="flex items-center gap-[9px]">
-        <button type="button" aria-label={t`Open ${reply.who}'s profile`} disabled={!reply.post?.author.id} onClick={() => go(personPath(reply.post!.author.id!))} data-look={reply.post?.author.id && lookData({ kind: "person", id: reply.post.author.id })} className="flex min-w-0 flex-1 items-center gap-[9px] text-left">
-          <span className={`shrink-0 overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
-            <Avatar name={reply.who} src={reply.avatar} size={nested ? 26 : 30} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex min-w-0 items-center gap-[5px]"><span className="truncate text-[12.5px] font-bold">{reply.who}</span>{wrote && <AuthorTag />}</span>
-            {reply.handle && <span className="block truncate font-mono text-[11px] leading-[1.35] text-ink2">{reply.handle}</span>}
-          </span>
-        </button>
-        <span className="font-mono text-[11px] text-ink2">{reply.when}</span>
+    <div ref={row} className={`flex gap-2.5 ${nested ? "ml-[37px] mr-3 border-l-2 border-rule pb-1 pl-4 pt-1.5" : "pb-1 pl-5 pr-3 pt-3"} ${filter?.action === "dim" ? "opacity-50" : ""}`}>
+      <button type="button" tabIndex={-1} aria-hidden disabled={!person} onClick={openPerson} data-look={look} className={`shrink-0 self-start overflow-hidden rounded-full ${blursAuthor(reply) ? "[&>img]:blur-[5px]" : ""}`}>
+        <Avatar name={reply.who} src={reply.avatar} size={nested ? 28 : 36} />
+      </button>
+      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <button type="button" aria-label={t`Open ${reply.who}'s profile`} disabled={!person} onClick={openPerson} data-look={look} className="min-w-0 truncate text-left text-[14px] font-bold tracking-[-0.005em]">{reply.who}</button>
+        {byPoster && <span title={t`Wrote the post`} className="flex h-[18px] shrink-0 items-center rounded-full bg-surface px-1.5 font-mono text-[9.5px] tracking-[0.05em] text-ink outline outline-1 outline-accent-ico"><Trans comment="Original poster: this person wrote the post">OP</Trans></span>}
+        {wrote && <AuthorTag />}
+        {part && <ThreadPart {...part} source={reply.post?.live?.source} />}
+        <span className="ml-auto shrink-0 pl-1 font-mono text-[11px] text-ink2">{reply.when}</span>
+        {fresh && <span role="img" aria-label={t`New`} className="h-[7px] w-[7px] shrink-0 rounded-full bg-accent" />}
       </div>
+      {reply.handle && <span className="block truncate font-mono text-[11px] leading-[1.35] text-ink2">{reply.handle}</span>}
+      {part && <span className="mt-[3px] block text-[12px] font-semibold text-ink2"><Trans>Continues the post</Trans></span>}
       {answers && <ReplyTo name={answers === "missing" ? undefined : answers.who} id={answers === "missing" ? undefined : answers.post?.author.id} className="mt-[5px]" />}
       {!warnings.covered && filter?.action === "tag" && <KeywordFilterTag filter={filter} className="mt-2.5" />}
       {!warnings.covered && filter && filterCovers && <KeywordFilterCover filter={filter} locked={labelView.locked} noun="reply" className="mt-2.5 w-full" onShow={() => setFilterOpened(true)} />}
@@ -433,18 +553,20 @@ function LiveReply({ reply: given, row: { nested, answers, html }, wrote }: { re
           </button>}
         </div>
       )}
-      {!covered && cwHidden && cwOnCover && <CoveredText text={reply.text} onReveal={warnings.reveal} className="mt-2.5 font-serif text-base leading-[1.48]" />}
+      {!covered && cwHidden && cwOnCover && <CoveredText text={reply.text} onReveal={warnings.reveal} className="mt-[3px] text-[15px] leading-[1.45]" />}
       {!shown ? null : reply.html ? (
         // Sanitized by sanitizePostHtml (allow-listed tags, http(s) links only) before it reaches here.
-        <PostBody translatable={Boolean(reply.post?.live)} brief={!reply.cw} lang={reply.language} text={reply.text} html={html ?? reply.html} inset="mx-0" className="post-html mt-2.5 font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <PostBody translatable={Boolean(reply.post?.live)} brief={!reply.cw} lang={reply.language} text={reply.text} html={html ?? reply.html} inset="mx-0" className="post-html mt-[3px] text-[15px] leading-[1.45] [text-wrap:pretty]" />
       ) : (
-        <PostBody translatable={Boolean(reply.post?.live)} brief={!reply.cw} lang={reply.language} text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-2.5 whitespace-pre-line font-serif text-base leading-[1.48] opacity-90 [text-wrap:pretty]" />
+        <PostBody translatable={Boolean(reply.post?.live)} brief={!reply.cw} lang={reply.language} text={reply.text} links={reply.textLinks} inset="mx-0" className="mt-[3px] whitespace-pre-line text-[15px] leading-[1.45] [text-wrap:pretty]" />
       )}
       {!covered && <CompactMedia item={reply} warnings={warnings} keyword={filter?.word} onWhy={() => setWhyOpen(true)} />}
       {shown && reply.quoted && <QuotedPost quoted={reply.quoted} context={THREAD_CONTEXT} className="mt-2.5" />}
+      {shown && reply.sharedFeedUri && <SharedFeed uri={reply.sharedFeedUri} className="mt-2.5 w-full" />}
       {!covered && ((warnings.canCover && !hasPictures(reply)) || warnings.onlyWordsOpen) && <HideAgain inset="mx-0" label={t`Hide reply again`} onClick={warnings.cover} />}
       {!covered && reply.post && <ReplyActions post={reply.post} />}
       {labelOpen && <HideAgain inset="mx-0" label={t`Hide reply again`} onClick={warnings.closeLabel} />}
+      </div>
       {whyOpen && <LabelWhySheet reasons={labelView.labels} labels={reply.labels} unavailable={labelView.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
     </div>
   );
@@ -461,6 +583,8 @@ type LiveThreadState = {
   status: "loading" | "ready" | "error" | "signed-out";
   root: Post | null;
   replies: Reply[];
+  /** The replies in which the post's author goes on, as the last first page named them; null while that isn't known. */
+  continuation: string[] | null;
   replyCount: number;
   cursor: string | null;
   pages: number;
@@ -472,6 +596,8 @@ type LiveThreadState = {
   /** Which request moreError came from, so Try again repeats that one: a first-page read, or older replies. */
   moreErrorFrom?: "refresh" | "more";
 };
+
+const rootOf = ({ root, continuation }: LiveThreadState) => root && { ...root, continuation };
 
 function mergeReplies(first: Reply[], rest: Reply[]) {
   const seen = new Set(first.map((reply) => reply.id));
@@ -489,12 +615,14 @@ function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThread
   // A fresh page with no cursor is the whole thread: it replaces what was loaded, so deleted replies go.
   const reachesLoaded = Boolean(page.nextCursor) && page.replies.some((reply) => loaded.has(reply.id));
   const keepOlder = state.pages > 1 && reachesLoaded;
+  const root = page.root ?? state.root;
   return {
     ...state,
     status: "ready",
-    root: page.root ?? state.root,
-    replies: placeReplies(mergeReplies([...page.replies, ...page.parents], keepOlder ? state.replies : [])),
-    replyCount: Math.max(page.replyCount, state.pages > 0 ? 0 : state.replyCount),
+    root,
+    replies: placeReplies(mergeReplies([...page.replies, ...page.parents], keepOlder ? state.replies : []), [], "after", root && { ...root, continuation: page.continuation }),
+    continuation: page.continuation,
+    replyCount: Math.max(page.replyCount, state.pages > 0 || page.replyCountExact ? 0 : state.replyCount),
     cursor: keepOlder ? state.cursor : page.nextCursor,
     pages: keepOlder ? state.pages : 1,
     refreshing: page.refreshing,
@@ -514,6 +642,7 @@ function withLatest(state: LiveThreadState, page: ThreadPageData): LiveThreadSta
     ...state,
     root: page.root ?? state.root,
     replyCount: Math.max(page.replyCount, state.replies.length),
+    continuation: page.continuation ?? state.continuation,
     replies: state.replies.map((reply) => latest.get(reply.id) ?? reply),
   };
 }
@@ -525,7 +654,7 @@ function threadError(state: LiveThreadState, error: unknown, from: "refresh" | "
 
 function initialThreadState(uri: string): LiveThreadState {
   const cached = rememberedPost(uri);
-  return { status: "loading", root: cached ?? null, replies: [], replyCount: cached?.replies ?? 0, cursor: null, pages: 0, refreshing: false, loadingMore: false };
+  return { status: "loading", root: cached ?? null, replies: [], continuation: null, replyCount: cached?.replies ?? 0, cursor: null, pages: 0, refreshing: false, loadingMore: false };
 }
 
 function ThreadNotice({ title, detail, action }: { title: string; detail: string; action?: { label: string; onClick: () => void } }) {
@@ -590,7 +719,7 @@ function useLiveThread(uri: string, accountId: number | null) {
         // An older answer goes under what it answers, which can be above what is read.
         keepPlace(listOf.current?.current ?? null, () => setState((current) => current.cursor !== cursor ? { ...current, loadingMore: false } : {
           ...current,
-          replies: placeReplies(mergeReplies(current.replies, [...page.replies, ...page.parents]), current.replies),
+          replies: placeReplies(mergeReplies(current.replies, [...page.replies, ...page.parents]), current.replies, "after", rootOf(current)),
           cursor: page.nextCursor,
           pages: current.pages + 1,
           loadingMore: false,
@@ -649,7 +778,7 @@ function useLiveThread(uri: string, accountId: number | null) {
           parents.push(up);
         }
       }
-      return placeReplies([...rows, ...newer.filter((reply) => !rows.some((row) => row.id === reply.id)), ...parents], rows, "before");
+      return placeReplies([...rows, ...newer.filter((reply) => !rows.some((row) => row.id === reply.id)), ...parents], rows, "before", rootOf(state));
     },
     // The API asked the origin server for this thread: look again to show what came back.
     soonMs: state.refreshing ? ORIGIN_REFRESH_DELAY_MS : undefined,
@@ -663,15 +792,15 @@ function useLiveThread(uri: string, accountId: number | null) {
 function LiveThread({ uri, accountId }: { uri: string; accountId: number }) {
   const thread = useLiveThread(uri, accountId);
   return (
-    <Screen ownHeader onPullRefresh={thread.refresh} onReachEnd={thread.loadMore}>
-      <CloseButton />
-      <LiveThreadBody thread={thread} />
+    <Screen ownHeader contentClassName={PAGE} onPullRefresh={thread.refresh} onReachEnd={thread.loadMore}>
+      <PageHeader title={t`Conversation`} onBack={goBackToOpener} />
+      <LiveThreadBody thread={thread} onPage />
     </Screen>
   );
 }
 
-/** `onDeleted` as in ThreadBody. */
-function LiveThreadBody({ thread, onDeleted }: { thread: ReturnType<typeof useLiveThread>; onDeleted?: () => void }) {
+/** `onDeleted` and `onPage` as in ThreadBody. */
+function LiveThreadBody({ thread, onDeleted, onPage }: { thread: ReturnType<typeof useLiveThread>; onDeleted?: () => void; onPage?: boolean }) {
   const { state, replies, loadMore, refresh, list } = thread;
   const { root } = state;
   // As Memory does with the filters it knows: a hide filter leaves the post out opened directly, too.
@@ -691,6 +820,8 @@ function LiveThreadBody({ thread, onDeleted }: { thread: ReturnType<typeof useLi
           key={`${root.id}:${root.cw ?? ""}:${root.sensitive ? 1 : 0}:${root.moderation?.action ?? ""}`}
           post={{ ...root, thread: replies, replies: Math.max(state.replyCount, replies.length) }}
           onDeleted={onDeleted}
+          onPage={onPage}
+          continuation={state.continuation}
           moreReplies={{
             list,
             hasMore: Boolean(state.cursor),
@@ -737,22 +868,6 @@ function SignedOut() {
   return <ThreadNotice title={t`You're signed out`} detail={t`Sign in to read this thread.`} action={{ label: t`Sign in`, onClick: () => window.dispatchEvent(new Event("paper:sign-in")) }} />;
 }
 
-function CloseButton() {
-  // If opened directly (nothing to go back to), return Home.
-  return (
-    <div className="app-main-pane-anchor pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto h-0 max-w-[480px]">
-      <button
-        type="button"
-        onClick={() => goBack("/")}
-        aria-label={t`Close post`}
-        className="pointer-events-auto absolute right-4 top-[calc(env(safe-area-inset-top)+14px)] grid h-[30px] w-[30px] place-items-center rounded-full bg-chip text-ink transition-opacity active:opacity-70"
-      >
-        <Icon name="x" size={14} />
-      </button>
-    </div>
-  );
-}
-
 type ThreadPageProps = {
   f7route: Router.Route;
 };
@@ -768,8 +883,8 @@ export default function ThreadPage({ f7route }: ThreadPageProps) {
     return accountId !== null ? (
       <LiveThread key={`${accountId}:${uri}`} uri={uri} accountId={accountId} />
     ) : (
-      <Screen ownHeader>
-        <CloseButton />
+      <Screen ownHeader contentClassName={PAGE}>
+        <PageHeader title={t`Conversation`} onBack={goBackToOpener} />
         <SignedOut />
       </Screen>
     );
@@ -778,10 +893,10 @@ export default function ThreadPage({ f7route }: ThreadPageProps) {
   const post = posts.find((p) => p.id === f7route.params.id);
 
   return (
-    <Screen ownHeader>
-      <CloseButton />
+    <Screen ownHeader contentClassName={PAGE}>
+      <PageHeader title={t`Conversation`} onBack={goBackToOpener} />
       {post ? (
-        <ThreadBody key={post.id} post={post} />
+        <ThreadBody key={post.id} post={post} onPage />
       ) : (
         <p className="px-5 py-10 text-ink2"><Trans>That post could not be found.</Trans></p>
       )}

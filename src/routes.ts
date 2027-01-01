@@ -6,15 +6,21 @@ import ClipsPage from "./features/clips/ClipsPage";
 import FeedsPage from "./features/feeds/FeedsPage";
 import LinkPage from "./features/link/LinkPage";
 import FeedPage from "./features/feeds/FeedPage";
+import MakeFeedPage from "./features/feeds/MakeFeedPage";
+import OwnFeedPage from "./features/feeds/OwnFeedPage";
 import ActivityPage from "./features/activity/ActivityPage";
 import RequestsPage from "./features/activity/RequestsPage";
 import MessagesPage from "./features/messages/MessagesPage";
 import ComposePage from "./features/composer/ComposePage";
+import NewStoryPage from "./features/stories/NewStoryPage";
+import PastStoriesPage from "./features/stories/PastStoriesPage";
 import ProfilePage from "./features/profile/ProfilePage";
 import PersonPage from "./features/profile/PersonPage";
 import { ConnectionsPage, LabelersPage, ListsPage, SettingsPage } from "./features/more/MorePages";
 import { PacksPage } from "./features/packs/PacksPage";
 import KeywordFiltersPage from "./features/more/KeywordFiltersPage";
+import EntityPage from "./features/entity/EntityPage";
+import TrendPage from "./features/search/TrendPage";
 import TagPage from "./features/tags/TagPage";
 import SearchPage from "./features/search/SearchPage";
 
@@ -26,9 +32,14 @@ const routes: Router.RouteParameters[] = [
   { path: "/clips/", component: ClipsPage },
   { path: "/feeds/", component: FeedsPage },
   { path: "/feed/", component: FeedPage },
+  { path: "/feeds/new/", component: MakeFeedPage },
+  { path: "/feeds/edit/", component: MakeFeedPage },
+  { path: "/feeds/mine/", component: OwnFeedPage },
   { path: "/link/", component: LinkPage },
   { path: "/search/", component: SearchPage },
   { path: "/tag/", component: TagPage },
+  { path: "/trend/", component: TrendPage },
+  { path: "/about/", component: EntityPage },
   { path: "/messages/", component: MessagesPage },
   { path: "/profile/", component: ProfilePage },
   { path: "/activity/profile/", component: ProfilePage },
@@ -39,6 +50,8 @@ const routes: Router.RouteParameters[] = [
   { path: "/activity/", component: ActivityPage },
   { path: "/requests/", component: RequestsPage },
   { path: "/compose/", component: ComposePage },
+  { path: "/story/new/", component: NewStoryPage },
+  { path: "/stories/past/", component: PastStoriesPage },
   { path: "/saved/", component: ProfilePage },
   { path: "/lists/", component: ListsPage },
   { path: "/starter-packs/", component: PacksPage },
