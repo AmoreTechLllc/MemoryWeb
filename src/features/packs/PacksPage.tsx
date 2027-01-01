@@ -1,4 +1,6 @@
 import { plural, t } from "@lingui/core/macro";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { allowedPacks } from "../../lib/recommended";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -394,6 +396,7 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
   }, [words]);
   const searching = words.length >= 2 && found?.words !== words;
 
+  const filters = useKeywordFiltersVersion();
   const lists = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const matches = (pack: ListedPack) => !needle || `${pack.name} ${pack.description ?? ""} ${pack.by ?? ""} ${pack.tags.join(" ")}`.toLowerCase().includes(needle);
@@ -404,14 +407,16 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
     const listed = (packs: PackSuggestion[] | null): ListedPack[] => (packs ?? []).map((pack) => ({
       uri: pack.uri, name: pack.name, description: pack.description, avatar: pack.avatar ?? null, by: handleText(pack.curatorHandle), members: pack.members, tags: pack.tags,
     }));
-    const forYou = listed(suggested).filter(matches);
+    const forYou = listed(suggested && allowedPacks(suggested)).filter(matches);
     const known = new Set([...yours, ...forYou].map(({ uri }) => uri));
     const answered = needle && found?.words === words ? listed(found.packs) : [];
     const others = answered.filter((pack) => !known.has(pack.uri));
     // The search also finds packs by words apart or in tags, so one of yours it found stays under yours.
     const foundUris = new Set(answered.map(({ uri }) => uri));
     return { yours: yours.filter((pack) => matches(pack) || foundUris.has(pack.uri)), others: [...forYou, ...others] };
-  }, [own, suggested, found, words, query]);
+    // A word filter that changes, changes what is suggested.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [own, suggested, found, words, query, filters]);
 
   if (editing) {
     return (
