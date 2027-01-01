@@ -78,11 +78,15 @@ export function storeSetting(key: string, value: string) {
   notifySettingsChanged();
 }
 
-export function useStoredSetting(key: string, defaultValue: string): string {
-  useSyncExternalStore(subscribeSettings, getSnapshot, () => "");
+export function readStoredSetting(key: string, defaultValue: string): string {
   try {
     return localStorage.getItem(key) ?? defaultValue;
   } catch {
     return defaultValue;
   }
+}
+
+export function useStoredSetting(key: string, defaultValue: string): string {
+  useSyncExternalStore(subscribeSettings, getSnapshot, () => "");
+  return readStoredSetting(key, defaultValue);
 }

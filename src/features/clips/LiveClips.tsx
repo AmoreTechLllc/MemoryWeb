@@ -11,6 +11,7 @@ import { type ClipSource, LIVE_FEED_TABS } from "../../lib/api/feed";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
 import type { Post } from "../../lib/api/types";
 import { useEngagement } from "../../lib/engagement";
+import { leaves, useLeavingVersion } from "../../lib/leaving";
 import { dropsPost } from "../../lib/keywordFilters";
 import { blursAuthor, spoilerRuns } from "../../lib/moderationView";
 import { go, goBackToOpener, openPost, postPage } from "../../lib/nav";
@@ -71,10 +72,11 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
 
   // A post a keyword filter hides is left out; one behind a warning stays, under its cover.
   useKeywordFiltersVersion();
+  useLeavingVersion();
   // One that proved too long is left out too, mostly before the reader comes to it.
   const [, setLong] = useState(0);
   const onLength = (src: string, seconds: number) => { if (noteLength(src, seconds)) setLong((count) => count + 1); };
-  const clips = posts.filter((post) => !dropsPost(post, context) && fitsClips(tab, post));
+  const clips = posts.filter((post) => !dropsPost(post, context) && !leaves(post, "list") && fitsClips(tab, post));
   const found = at ? clips.findIndex((post) => post.id === at.id) : 0;
   const index = Math.max(0, found >= 0 ? found : Math.min(at?.index ?? 0, clips.length - 1));
   const clip = clips[index];

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest, MemoryApiRequestError } from "./client";
 import { readApiSession, useSignedInUserId } from "./session";
 import { shownName } from "../shownName";
+import { leavePeople, leavingFor, returnPeople } from "../leaving";
 
 /**
  * The account's blocks and mutes, kept on its Pod and read through the Memory API, so a block or mute made in any
@@ -103,7 +104,9 @@ export const PRIVATE_BLOCK_UNSUPPORTED = t`Your Pod can’t keep a block private
 export const isPrivateBlockUnsupported = (error: unknown) =>
   error instanceof MemoryApiRequestError && error.status === 409;
 
-export function addModeration(action: ModerationAction, account: Pick<ModeratedAccount, "subjectId" | "protocol" | "private">) {
+type Subject = Pick<ModeratedAccount, "subjectId" | "protocol" | "private">;
+
+function askModeration(action: ModerationAction, account: Subject) {
   forgetReadInFlight();
   return apiRequest<unknown>("at/moderation/author", {
     method: "POST",
@@ -115,6 +118,35 @@ export function addModeration(action: ModerationAction, account: Pick<ModeratedA
     }),
   });
 }
+
+/** Who is known, from a block, to be one person on both networks: the Pod blocks and unblocks both sides together. */
+const sides = new Map<string, string[]>();
+/** Everyone a block or mute of this entry is about. A mute is kept for each side by itself. */
+export const sidesOf = (action: ModerationAction, id: string) => (action === "block" ? sides.get(id) : undefined) ?? [id];
+
+/**
+ * Blocks or mutes a person, under each of `accounts` in turn. Their posts, under any of `ids`, leave the lists at once,
+ * before the Pod answers; those it then doesn't block or mute come back, and the error is passed on.
+ */
+export async function moderatePerson(action: ModerationAction, accounts: Subject[], ids = accounts.flatMap(({ subjectId }) => sidesOf(action, subjectId))) {
+  if (action === "block" && ids.length > 1) for (const id of ids) sides.set(id, ids);
+  const by = leavingFor();
+  const went = leavePeople(action, ids, by);
+  const done: string[] = [];
+  try {
+    for (const account of accounts) {
+      // Another account signed in meanwhile: the rest was not asked for in its name.
+      if (leavingFor() !== by) return;
+      await askModeration(action, account);
+      done.push(account.subjectId);
+    }
+  } catch (error) {
+    returnPeople(action, went.filter((id) => !done.includes(id)), by);
+    throw error;
+  }
+}
+
+export const addModeration = (action: ModerationAction, account: Subject) => moderatePerson(action, [account]);
 
 // stale: put back on the Pod, but its new entry not read yet (an Unmute or Unblock needs that entry).
 type Row = ModeratedAccount & { on: boolean; stale?: boolean };
@@ -203,6 +235,7 @@ export function usePodModeration(action: ModerationAction) {
       if (row.on) {
         await removeModeration(action, row.id);
         if (!stillSame()) return;
+        returnPeople(action, sidesOf(action, row.subjectId));
         forgetReadInFlight();
         setRows((current) => current.map((item) => (item.subjectId === row.subjectId ? { ...item, on: false } : item)));
       } else {

@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { cssImage } from "../../lib/cssImage";
-import { answerPackRequest, fetchPackApproval, fetchPacksWithMe, setPackApproval, viewStarterPack, type PackOfMine } from "../../lib/api/starterPacks";
+import { answerPackRequest, fetchPackApproval, fetchPacksWithMe, setPackApproval, viewStarterPack, type OwnStarterPack, type PackOfMine } from "../../lib/api/starterPacks";
 
 /** Packs from elsewhere whose name is read from their own server; each one opened counts against a limit. */
 const NAMES_READ = 8;
@@ -12,8 +12,8 @@ const HEADING = "mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054e
 const hostOf = (uri: string) => { try { return new URL(uri).hostname; } catch { return uri; } };
 
 /** Packs of others the account is asked to be in, or is in, and whether it wants to be asked. */
-export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void }) {
-  const [packs, setPacks] = useState<PackOfMine[]>([]);
+export default function PacksWithMe({ onOpen, own }: { onOpen: (uri: string) => void; /** The account is in its own packs too; those have their own list. */ own: OwnStarterPack[] | null }) {
+  const [all, setPacks] = useState<PackOfMine[]>([]);
   const [ask, setAsk] = useState<boolean | null>(null);
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [savingAsk, setSavingAsk] = useState(false);
@@ -72,6 +72,7 @@ export default function PacksWithMe({ onOpen }: { onOpen: (uri: string) => void 
       <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{pack.name ?? t`Starter pack`}</span><span className="block truncate text-[12px] text-ink2">{hostOf(pack.uri)}</span></span>
     </button>
   );
+  const packs = all.filter(({ uri, state }) => state === "pending" || (own !== null && !own.some((pack) => pack.uri === uri)));
   const asked = packs.filter(({ state }) => state === "pending");
   const inside = packs.filter(({ state }) => state === "accepted");
   return (

@@ -1,4 +1,4 @@
-import { storeSetting, useStoredSetting } from "./settings";
+import { readStoredSetting, storeSetting, useStoredSetting } from "./settings";
 
 /**
  * Whether feeds are told which account opens them, as every ATProto app does: feeds that pick posts for each reader
@@ -8,4 +8,5 @@ import { storeSetting, useStoredSetting } from "./settings";
 export const KNOWN_TO_FEEDS_KEY = "paper-known-to-feeds";
 
 export const useKnownToFeeds = () => useStoredSetting(KNOWN_TO_FEEDS_KEY, "on") !== "off";
+export const isKnownToFeeds = () => readStoredSetting(KNOWN_TO_FEEDS_KEY, "on") !== "off";
 export const setKnownToFeeds = (known: boolean) => storeSetting(KNOWN_TO_FEEDS_KEY, known ? "on" : "off");
