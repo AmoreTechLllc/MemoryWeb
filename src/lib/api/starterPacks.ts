@@ -118,9 +118,9 @@ export async function fetchPackSuggestions(interests: string[] = []) {
   return Array.isArray(result.packs) ? result.packs : [];
 }
 
-/** Popular starter kits on Loops. */
-export async function fetchPopularKits() {
-  const result = await apiRequest<{ packs: PackSuggestion[] }>("starter-packs/popular");
+/** Public starter packs, starter kits and collections of every network that have all these words, best first. */
+export async function searchStarterPacks(words: string) {
+  const result = await apiRequest<{ packs: PackSuggestion[] }>(`starter-packs/search?${new URLSearchParams({ q: words })}`);
   return Array.isArray(result.packs) ? result.packs : [];
 }
 
@@ -291,6 +291,23 @@ export async function setPackApproval(ask: boolean) {
 export function packShareUrl(uri: string): string {
   const [, did, key] = /^at:\/\/(did:[^/]+)\/app\.bsky\.graph\.starterpack\/([^/]+)$/.exec(uri) ?? [];
   return did && key ? `https://bsky.app/starter-pack/${did}/${key}` : `${window.location.origin}/starter-packs/?${new URLSearchParams({ uri })}`;
+}
+
+const PACK_PAGES = [/^\/starter-kits\/[\w-]{4,64}\/[^/]+\/?$/, /^\/kits\/\d{15,24}\/?$/, /^\/collections\/\d{15,24}\/?$/];
+
+/**
+ * The pack a link in a post is to, by its address: a Bluesky starter pack, a Loops or Pixelfed starter kit, a Mastodon
+ * collection, or Paper's own link to a pack. Null for any other link.
+ */
+export function packOfLink(href: string | null | undefined): string | null {
+  const address = linkedPack(href);
+  if (!address || !href || address !== href.trim()) return address;
+  if (address.startsWith("at://")) return address;
+  const { hostname, pathname } = new URL(address);
+  const known = hostname === "bsky.app" ? /^\/starter-pack\/[^/]+\/[^/]+\/?$/.test(pathname)
+    : hostname === "go.bsky.app" ? /^\/[\w-]+\/?$/.test(pathname)
+    : PACK_PAGES.some((page) => page.test(pathname));
+  return known ? address : null;
 }
 
 /** A pack address that may be opened from a link: an at:// starter pack, or an https collection or web page of a pack. */

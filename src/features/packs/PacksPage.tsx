@@ -21,11 +21,11 @@ import {
   feedLabel,
   fetchOwnStarterPacks,
   fetchPackSuggestions,
-  fetchPopularKits,
   leaveStarterPack,
   linkedPack,
   packPeople,
   packShareUrl,
+  searchStarterPacks,
   viewStarterPack,
   type OwnStarterPack,
   type PackPerson,
@@ -48,6 +48,7 @@ type ListedPack = { uri: string; name: string; description: string | null; avata
 
 // Pins were kept on the device before they were saved with the account.
 const FOLLOW_CONCURRENCY = 4;
+const SEARCH_AFTER_MS = 350;
 
 function errorText(error: unknown) {
   if (error instanceof MemoryApiRequestError) {
@@ -206,7 +207,7 @@ function PackDetail({ uri, onBack, onEdit }: { uri: string; onBack: () => void; 
     }
   };
 
-  if (error) return <Screen ownHeader><Header onBack={onBack} /><Notice icon="warning" title={t`Can't open this pack`} detail={error} /></Screen>;
+  if (error) return <Screen ownHeader><Header onBack={onBack} /><Notice icon="warning" title={t`Can't open this pack`} detail={error} action={uri.startsWith("https:") && <a href={uri} target="_blank" rel="noopener noreferrer" className="mt-4 font-semibold text-accent"><Trans>Open its web page</Trans></a>} /></Screen>;
   if (!pack) return <Screen ownHeader><Header onBack={onBack} /><p className="px-5 py-10 text-center text-sm text-ink2"><Trans>Loading the pack…</Trans></p></Screen>;
 
   const curatorHandle = handleText(curator?.handle ?? null);
@@ -366,7 +367,8 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
   const linked = linkedPack(f7route?.query?.uri);
   const [openUri, setOpenUri] = useState<string | null>(linked);
   const [suggested, setSuggested] = useState<PackSuggestion[] | null>(null);
-  const [kits, setKits] = useState<PackSuggestion[] | null>(null);
+  /** What the last search of every network found, and for which words. */
+  const [found, setFound] = useState<{ words: string; packs: PackSuggestion[]; problem?: string } | null>(null);
   const [own, setOwn] = useState<OwnStarterPack[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -378,11 +380,23 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
   useEffect(() => {
     let live = true;
     fetchPackSuggestions().then((packs) => { if (live) setSuggested(packs); }).catch((error) => { if (live) { setSuggested([]); setProblem(errorText(error)); } });
-    // Loops not answering leaves only its own list out.
-    fetchPopularKits().then((packs) => { if (live) setKits(packs); }).catch(() => undefined);
     fetchOwnStarterPacks().then((packs) => { if (live) setOwn(packs); }).catch(() => { if (live) setOwn([]); });
     return () => { live = false; };
   }, []);
+
+  // Every network is searched once typing rests; what is already listed is narrowed at once.
+  const words = linkedPack(query) ? "" : query.trim();
+  useEffect(() => {
+    if (words.length < 2) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      searchStarterPacks(words)
+        .then((packs) => { if (live) setFound({ words, packs }); })
+        .catch((error) => { if (live) setFound({ words, packs: [], problem: errorText(error) }); });
+    }, SEARCH_AFTER_MS);
+    return () => { live = false; clearTimeout(timer); };
+  }, [words]);
+  const searching = words.length >= 2 && found?.words !== words;
 
   const lists = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -394,10 +408,14 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
     const listed = (packs: PackSuggestion[] | null): ListedPack[] => (packs ?? []).map((pack) => ({
       uri: pack.uri, name: pack.name, description: pack.description, avatar: pack.avatar ?? null, by: handleText(pack.curatorHandle), members: pack.members, tags: pack.tags,
     }));
-    const forYou = listed(suggested);
-    const known = new Set(forYou.map(({ uri }) => uri));
-    return { yours: yours.filter(matches), forYou: forYou.filter(matches), loops: listed(kits).filter((pack) => !known.has(pack.uri) && matches(pack)) };
-  }, [own, suggested, kits, query]);
+    const forYou = listed(suggested).filter(matches);
+    const known = new Set([...yours, ...forYou].map(({ uri }) => uri));
+    const answered = needle && found?.words === words ? listed(found.packs) : [];
+    const others = answered.filter((pack) => !known.has(pack.uri));
+    // The search also finds packs by words apart or in tags, so one of yours it found stays under yours.
+    const foundUris = new Set(answered.map(({ uri }) => uri));
+    return { yours: yours.filter((pack) => matches(pack) || foundUris.has(pack.uri)), others: [...forYou, ...others] };
+  }, [own, suggested, found, words, query]);
 
   if (editing) {
     return (
@@ -448,14 +466,10 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
         <div>{lists.yours.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
       </>}
       {!loading && <>
-        <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>For your interests</Trans></h2>
-        {lists.forYou.length
-          ? <div>{lists.forYou.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
-          : <p className="px-5 py-6 text-center text-sm text-ink2">{problem ?? (query ? t`No starter packs match that search.` : t`No packs match your interests yet. Packs show up here as people publish them.`)}</p>}
-        {lists.loops.length > 0 && <>
-          <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>Popular on Loops</Trans></h2>
-          <div>{lists.loops.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
-        </>}
+        <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2">{query ? t`Results` : t`For your interests`}</h2>
+        {lists.others.length
+          ? <div>{lists.others.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
+          : <p className="px-5 py-6 text-center text-sm text-ink2">{searching ? t`Searching…` : (query ? found?.words === words && found.problem : problem) || (query ? t`No starter packs match that search.` : t`No packs match your interests yet. Packs show up here as people publish them.`)}</p>}
       </>}
     </Screen>
   );
