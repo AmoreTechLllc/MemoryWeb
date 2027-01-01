@@ -9531,6 +9531,10 @@ msgstr "Traduire les publications, les langues que vous lisez et votre propre cl
 msgid "Translate short posts by themselves"
 msgstr "Traduire automatiquement les publications courtes"
 
+#: src/components/InYourLanguage.tsx
+msgid "Translated from {from}"
+msgstr "Traduit de : {from}"
+
 #: src/components/PostBody.tsx
 msgid "Translating…"
 msgstr "Traduction…"

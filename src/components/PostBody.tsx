@@ -5,6 +5,7 @@ import { MemoryApiRequestError } from "../lib/api/client";
 import { useTranslationStatus } from "../lib/api/translation";
 import { languageName, postLanguages } from "../lib/i18n/postLanguage";
 import { guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
+import { whenNear } from "../lib/translation/near";
 import { useTranslationChoice } from "../lib/translation/settings";
 import { DeviceCannotError, PassedError, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
 import { spoilerRuns } from "../lib/moderationView";
@@ -19,8 +20,6 @@ const LINE = "flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px
 const TAP = "min-h-6 cursor-pointer border-0 bg-transparent p-0 font-mono text-[11px] uppercase tracking-[0.054em]";
 /** Longer posts are not translated by themselves. */
 const SHORT = 140;
-/** How far ahead short posts are translated, so that they are ready when they come on screen. */
-const AHEAD = "200% 0px 600% 0px";
 /** Translations put away with Hide, which don't come back by themselves. */
 const putAway = new Set<string>();
 
@@ -111,28 +110,16 @@ function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps &
     const element = line.current;
     if (!byItself || !element) return;
     let here = true;
-    let near = false;
-    let under = false;
-    const start = () => {
-      if (under) return;
-      under = true;
-      translate({ text, links, source, target: into, ways: wayList.split(",") as typeof ways, tapped: false, wanted: () => here && near }).then(
-        (made) => { if (here) setShown(made); },
-        (error) => {
-          under = false;
-          if (!here) return;
-          // Nobody asked, so a failure stays quiet: Translate is there to tap.
-          if (!(error instanceof PassedError)) setQuiet(true);
-          else if (near) start();
-        },
-      );
-    };
-    const watch = new IntersectionObserver((entries) => {
-      near = entries.at(-1)!.isIntersecting;
-      if (near) start();
-    }, { root: element.closest(".page-content"), rootMargin: AHEAD });
-    watch.observe(element);
-    return () => { here = false; watch.disconnect(); };
+    const stop = whenNear(element, (near) => translate({ text, links, source, target: into, ways: wayList.split(",") as typeof ways, tapped: false, wanted: near }).then(
+      (made) => { if (here) setShown(made); return true; },
+      (error) => {
+        if (error instanceof PassedError) return false;
+        // Nobody asked, so a failure stays quiet: Translate is there to tap.
+        if (here) setQuiet(true);
+        return true;
+      },
+    ));
+    return () => { here = false; stop(); };
   }, [byItself, text, links, source, into, wayList]);
 
   if (!result && !(able && foreign)) return null;
