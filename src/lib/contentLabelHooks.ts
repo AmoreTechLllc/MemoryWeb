@@ -34,7 +34,7 @@ export function useLabelText(reason: ModerationReason, labels?: PostLabel[]) {
   const value = reason.label ?? "";
   const definition = labeler ? byDid.get(labeler)?.definitions.find((item) => item.identifier === value) ?? null : null;
   const given = labels?.find((item) => item.val === value && (!labeler || item.src === labeler));
-  const by = reason.kind === "self-label" ? t`the author` : labeler ? labelerDisplayName(labeler, settings, reason.labelerName ?? given?.labelerName) : t`a labeler`;
+  const by = reason.kind === "self-label" ? t`the author` : labeler ? labelerDisplayName(labeler, settings, reason.labelerName ?? given?.labelerName ?? byDid.get(labeler)?.profile?.name) : t`a labeler`;
   return {
     name: labelName(value, definition, given?.name),
     description: labelDescription(value, definition),
