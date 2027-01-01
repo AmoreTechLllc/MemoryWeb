@@ -21,6 +21,7 @@ const { matchedKeywordFilter, isReportCover } = await import("../lib/keywordFilt
 const { closeReport, isReported, noteReported, openReport, otherPlace, postReport } = await import("../lib/report");
 const { default: ReportSheet } = await import("./ReportSheet");
 const { default: PostMenu } = await import("./PostMenu");
+const { leaves, returnPeople } = await import("../lib/leaving");
 
 const post = toPost({ source: "activitypods", objectUri: "https://far.example/posts/1", content: "<p>Buy now</p>", authorName: "Bo", authorHandle: "@bo@far.example", authorWebId: "https://far.example/bo" })!;
 const mine = toPost({ source: "activitypods", objectUri: "https://pod.example/me/posts/1", content: "<p>Hi</p>", authorName: "Me", authorWebId: "https://pod.example/me" })!;
@@ -55,6 +56,47 @@ afterEach(async () => {
   document.body.innerHTML = "";
 });
 
+describe("before the Pod answers", () => {
+  const waitFor = () => {
+    let settle!: { yes: (value: object) => void; no: (error: Error) => void };
+    const pending = new Promise((yes, no) => { settle = { yes, no }; });
+    answer = () => pending;
+    return settle;
+  };
+
+  it("takes a blocked person's posts away and closes the sheet, and brings them back if the block fails", async () => {
+    for (const works of [false, true]) {
+      answer = () => report();
+      await act(async () => openReport(postReport(post)!));
+      await tap("Spam");
+      await tap("Send report");
+      await tap("Block Bo");
+      const pod = waitFor();
+      await tap("Block");
+      expect(leaves(post, "list")).toBe(true);
+      expect(document.querySelector("[role=dialog]")).toBeNull();
+      await act(async () => (works ? pod.yes({}) : pod.no(new Error("no answer"))));
+      expect(leaves(post, "list")).toBe(works);
+    }
+    returnPeople("block", [post.author.id]);
+  });
+
+  it("takes a deleted post away, and brings it back if it isn't deleted", async () => {
+    const onDeleted = vi.fn();
+    for (const works of [false, true]) {
+      await act(async () => root.render(<I18nProvider i18n={i18n}><PostMenu post={mine} size={18} className="" onDeleted={onDeleted} /></I18nProvider>));
+      await tap("More");
+      await tap("Delete post");
+      const pod = waitFor();
+      await tap("Delete post");
+      expect(leaves(mine, "kept")).toBe(true);
+      expect(onDeleted).toHaveBeenCalled();
+      await act(async () => (works ? pod.yes({}) : pod.no(new Error("no answer"))));
+      expect(leaves(mine, "kept")).toBe(works);
+    }
+  });
+});
+
 describe("reporting a post", () => {
   it("goes from the post's menu to Paper and the other server, and covers the post", async () => {
     await tap("More");
@@ -71,6 +113,7 @@ describe("reporting a post", () => {
     await tap("Mute Bo");
     expect(asked.find(({ path }) => path === "at/moderation/author")!.body).toMatchObject({ action: "mute", authorWebId: "https://far.example/bo" });
     expect(document.querySelector("[role=dialog]")).toBeNull();
+    expect(leaves(post, "list")).toBe(true);
   });
 
   it("stays with Paper when the person says so", async () => {

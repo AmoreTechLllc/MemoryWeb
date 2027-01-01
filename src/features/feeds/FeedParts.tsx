@@ -4,14 +4,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { feedLoads, feedPath, type CustomFeed } from "../../lib/api/feeds";
-import { prefetchKept } from "../../lib/api/kept";
 import { cssImage } from "../../lib/cssImage";
 import { previewSteps, type FeedPreview, type PreviewStep } from "../../lib/feedPreview";
 import { feedMaker, feedMakerHandle, feedReach } from "../../lib/feedText";
 import { go } from "../../lib/nav";
 import { lineOf } from "../../lib/replyContext";
 import { smallPicture } from "../../lib/smallPicture";
-import { keptPreview, onHiddenChange, useFeedPreview, usePostPicture } from "../../lib/useFeedPreview";
+import { keptPreview, onHiddenChange, readAsPressed, useFeedPreview, usePostPicture, useReadAhead } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
 import FeedPreviewViewer from "./FeedPreviewViewer";
 import Slides from "./Slides";
@@ -20,8 +19,6 @@ import WholeHandle from "./WholeHandle";
 export type Following = { uris: string[]; pending: string[]; toggle: (uri: string, follow: boolean) => void };
 
 const open = (feed: CustomFeed) => go(feedPath(feed.uri));
-/** Its posts are asked for as the finger goes down, so it opens to them. That names nobody: it may only be a scroll. */
-const ahead = (feed: CustomFeed) => prefetchKept([feedLoads.posts(feed.uri, false)]);
 
 export function Note({ children, onRetry }: { children: ReactNode; onRetry?: () => void }) {
   return (
@@ -62,10 +59,12 @@ function Maker({ feed, size, stacked = false, className = "" }: { feed: CustomFe
 }
 
 export function FeedRow({ feed, place, detail, following }: { feed: CustomFeed; place?: number; detail?: string; following: Following }) {
+  const row = useRef<HTMLDivElement>(null);
+  useReadAhead(feed, row);
   return (
-    <div className="flex min-h-16 items-center gap-3 px-4 py-2.5">
+    <div ref={row} className="flex min-h-16 items-center gap-3 px-4 py-2.5">
       {place !== undefined && <span className="w-4 shrink-0 text-center font-mono text-xs text-ink2">{place}</span>}
-      <button type="button" onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+      <button type="button" onPointerDown={() => readAsPressed(feed.uri)} onClick={() => open(feed)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
         <FeedPicture feed={feed} className="h-13 w-13 shrink-0 rounded-xl"/>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{feed.name}</span>
@@ -125,10 +124,10 @@ function FeedTile({ feed, following, place, onPreview }: TileProps) {
   return (
     <article className="flex w-[132px] shrink-0 snap-start flex-col gap-2">
       <div ref={tile} className="relative aspect-square overflow-hidden rounded-[17px]">
-        <button type="button" aria-label={preview ? t`Preview ${feed.name}` : t`Open ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0"><FeedPicture feed={feed} iconSize={34} className="h-full w-full"/>{preview && <PreviewFace feed={feed} preview={preview} step={step} place={place}/>}</button>
+        <button type="button" aria-label={preview ? t`Preview ${feed.name}` : t`Open ${feed.name}`} onPointerDown={() => readAsPressed(feed.uri)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0"><FeedPicture feed={feed} iconSize={34} className="h-full w-full"/>{preview && <PreviewFace feed={feed} preview={preview} step={step} place={place}/>}</button>
         <FollowFeedButton feed={feed} following={following} size={15} className="absolute right-2 top-2 h-8 w-8 bg-black/45 text-white backdrop-blur"/>
       </div>
-      <button type="button" onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="px-0.5 text-left"><span className="line-clamp-2 block text-[14px] font-semibold leading-tight">{feed.name}</span><Maker feed={feed} size={24} stacked className="mt-1.5 text-[12px] text-ink2"/></button>
+      <button type="button" onPointerDown={() => readAsPressed(feed.uri)} onClick={() => open(feed)} className="px-0.5 text-left"><span className="line-clamp-2 block text-[14px] font-semibold leading-tight">{feed.name}</span><Maker feed={feed} size={24} stacked className="mt-1.5 text-[12px] text-ink2"/></button>
     </article>
   );
 }
@@ -140,9 +139,9 @@ function FeedCard({ feed, following, place, onPreview, label }: TileProps & { la
   const image = cssImage(feed.avatarUrl);
   return (
     <article ref={card} className="relative flex h-[348px] w-[276px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-[22px] bg-[#3a3733] bg-cover bg-center text-white shadow-lg" style={{ backgroundImage: `linear-gradient(180deg,rgba(12,11,9,.05) 20%,rgba(12,11,9,.9) 78%)${image ? `,${image}` : ""}` }}>
-      <button type="button" aria-label={preview ? t`Preview ${feed.name}` : t`Open ${feed.name}`} onPointerDown={() => ahead(feed)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0">{preview && <PreviewFace feed={feed} preview={preview} step={step} place={place} large/>}</button>
+      <button type="button" aria-label={preview ? t`Preview ${feed.name}` : t`Open ${feed.name}`} onPointerDown={() => readAsPressed(feed.uri)} onClick={() => (preview ? onPreview(preview) : open(feed))} className="absolute inset-0">{preview && <PreviewFace feed={feed} preview={preview} step={step} place={place} large/>}</button>
       <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/45 px-2 py-1 font-mono text-[9px] uppercase tracking-wider">{label}</span>
-      <button type="button" onPointerDown={() => ahead(feed)} onClick={() => open(feed)} className="relative flex w-full flex-col text-left">
+      <button type="button" onPointerDown={() => readAsPressed(feed.uri)} onClick={() => open(feed)} className="relative flex w-full flex-col text-left">
         <span className="px-4 font-mono text-[10px] uppercase tracking-wider text-white/85">{feedReach(feed)}</span>
         <span className="mt-2 line-clamp-2 px-4 font-serif text-[26px] font-semibold leading-tight">{feed.name}</span>
         {feed.description && onCover && <span className="mt-2 line-clamp-3 px-4 text-[13px] leading-snug text-white/85">{feed.description}</span>}
