@@ -34,16 +34,18 @@ export function useLoaded<T>(key: string | null, load: (signal: AbortSignal) => 
 /**
  * As useLoaded, for what is kept (api/kept): shown at once when it was loaded before. When that is a while ago it is asked
  * for again without changing what is on screen: the answer is in `newer`, and is what the next visit shows.
+ * `standIn` gives something close to it that is there already, shown in the same way until it is loaded.
  */
-export function useKept<T>({ key, load }: { key: string; load: () => Promise<T> }) {
+export function useKept<T>({ key, load, standIn }: { key: string; load: () => Promise<T>; standIn?: () => T | null }) {
   const [attempt, setAttempt] = useState(0);
   const askedKey = `${key}|${attempt}`;
-  const [state, setState] = useState<Loaded<T> & { newer: T | null } | null>(null);
+  const [state, setState] = useState<Loaded<T> & { newer: T | null; stoodIn?: boolean } | null>(null);
   let current = state?.key === askedKey ? state : null;
   if (!current) {
-    const before = peekKept<T>(key);
-    if (before) {
-      current = { key: askedKey, value: before.value, error: null, newer: null };
+    const kept = peekKept<T>(key);
+    const before = kept ? kept.value : standIn?.() ?? null;
+    if (before !== null) {
+      current = { key: askedKey, value: before, error: null, newer: null, stoodIn: !kept };
       setState(current);
     }
   }
@@ -71,6 +73,8 @@ export function useKept<T>({ key, load }: { key: string; load: () => Promise<T> 
     value: current?.value ?? null,
     error: current?.error ?? null,
     newer: current?.newer ?? null,
+    /** The value is what stood in for it. */
+    stoodIn: current?.stoodIn === true,
     retry,
   };
 }

@@ -4,11 +4,12 @@ import { FEEDS_STALE_EVENT } from "./api/feed";
 import type { ExploreTrend } from "./api/explore";
 import { exploreLoads } from "./api/exploreLoads";
 import { feedLoads, type CustomFeed, type FeedPosts } from "./api/feeds";
-import { loadKept, peekKept } from "./api/kept";
+import { loadKept, peekKept, prefetchKept } from "./api/kept";
 import { loadPreview } from "./api/linkPreview";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "./api/keywordFilterSync";
 import type { LinkCard, Post } from "./api/types";
 import { feedPreviewOf, pageShowable, pictureOf, stillOfPage, type FeedPreview } from "./feedPreview";
+import { isKnownToFeeds } from "./knownToFeeds";
 import { useSettingEnabled } from "./settings";
 
 export const FILTERED_AS = "Subscribed feeds";
@@ -95,6 +96,32 @@ async function readFeed(uri: string, wanted: () => boolean, tell: (read: Read) =
   if (!first.nextCursor) return;
   const second = await readInTurn(feedLoads.morePosts(uri, first.nextCursor), wanted).catch(() => ({ posts: [] }));
   if (wanted() && second) tell({ ...known, posts: [...first.posts, ...second.posts], whole: true });
+}
+
+/**
+ * A feed's posts are asked for as the finger goes down, so it opens to them. That names nobody: it may only be a scroll.
+ * Not when feeds are told who opens them: the page then asks in its own way right after, and this would be a second time.
+ */
+export function readAsPressed(uri: string) {
+  if (!isKnownToFeeds()) prefetchKept([feedLoads.posts(uri, false)]);
+}
+
+/** Reads a feed listed without a preview once its row stays on screen, naming nobody, so that it opens to its posts. */
+export function useReadAhead(feed: CustomFeed, element: RefObject<Element | null>) {
+  const { uri, personal } = feed;
+  useEffect(() => {
+    if (personal || !element.current || savesData()) return;
+    let settled = 0;
+    let seen = false;
+    const observer = new IntersectionObserver((entries) => {
+      seen = entries.at(-1)!.isIntersecting;
+      window.clearTimeout(settled);
+      // One that doesn't answer says so when it is opened.
+      if (seen) settled = window.setTimeout(() => { readInTurn(feedLoads.posts(uri, false), () => seen).catch(() => undefined); }, SETTLED_MS);
+    }, { threshold: 0.5 });
+    observer.observe(element.current);
+    return () => { seen = false; window.clearTimeout(settled); observer.disconnect(); };
+  }, [uri, personal, element]);
 }
 
 /** The preview of a feed that was already read, for the feeds next to the one being previewed. */

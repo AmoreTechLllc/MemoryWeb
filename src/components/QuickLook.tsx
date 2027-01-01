@@ -8,6 +8,7 @@ import { linkHost } from "../lib/api/profileLinks";
 import type { LinkCard } from "../lib/api/types";
 import { matchedKeywordFilter } from "../lib/keywordFilters";
 import { go } from "../lib/nav";
+import { followPresses } from "../lib/profileAhead";
 import { closeLook, followHolds, lookPath, useLook, type Look } from "../lib/quickLook";
 import Contained from "./Contained";
 import LinkReaderSheet from "./LinkReaderSheet";
@@ -19,7 +20,8 @@ export default function QuickLook() {
   const look = useLook();
   useEffect(() => {
     const stop = followHolds();
-    return () => { stop(); closeLook(); };
+    const stopPresses = followPresses();
+    return () => { stop(); stopPresses(); closeLook(); };
   }, []);
   if (!look) return null;
   const key = JSON.stringify(look);

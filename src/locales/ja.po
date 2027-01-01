@@ -84,6 +84,11 @@ msgstr "{0, plural, one {フォロー中の{1}さん、{2}さん、ほか#人が
 msgid "{0, plural, one {# person couldn't be loaded.} other {# people couldn't be loaded.}}"
 msgstr "{0, plural, other {#人を読み込めませんでした。}}"
 
+#. placeholder {0}: page.days
+#: src/features/more/TasteChoices.tsx
+msgid "{0, plural, one {Each goes away after # day.} other {Each goes away after # days.}}"
+msgstr "{0, plural, other {それぞれ#日後に消えます。}}"
+
 #. placeholder {0}: person.followedByCount
 #. placeholder {1}: compact.format(person.followedByCount)
 #. placeholder {2}: compact.format(person.followedByCount)
@@ -121,6 +126,11 @@ msgstr "{0, plural, one {今日{1}人がシェア} other {今日{2}人がシェ�
 #: src/components/Entities.tsx
 msgid "{0, plural, one {Shared by {1} person} other {Shared by {2} people}}"
 msgstr "{0, plural, one {{1}人が共有} other {{2}人が共有}}"
+
+#. placeholder {0}: page.total
+#: src/features/more/TasteChoices.tsx
+msgid "{0, plural, one {Take back your # choice? This can’t be undone.} other {Take back all # choices? This can’t be undone.}}"
+msgstr "{0, plural, other {#件の選択をすべて取り消しますか？元に戻せません。}}"
 
 #. placeholder {0}: feed.by
 #. placeholder {1}: feed.likes
@@ -2877,7 +2887,6 @@ msgstr "この投稿をすべての場所から削除しますか？この操作
 msgid "Delete this story?"
 msgstr "このストーリーを削除しますか？"
 
-#: src/components/PostMenu.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Deleting…"
@@ -3399,6 +3408,10 @@ msgstr "フィード。"
 msgid "Fewer controls"
 msgstr "操作ボタンを減らす"
 
+#: src/components/TasteNotice.tsx
+msgid "Fewer posts on this topic"
+msgstr "この話題の投稿を減らす"
+
 #: src/features/more/MorePages.tsx
 msgid "Files"
 msgstr "ファイル"
@@ -3673,6 +3686,10 @@ msgstr "後から視聴する人向けです。バナー、スコアの投稿、
 #: src/lib/i18n/named.ts
 msgid "For You"
 msgstr "おすすめ"
+
+#: src/features/more/TasteChoices.tsx
+msgid "For You isn’t ordered by them yet."
+msgstr "おすすめの並び順にはまだ使われていません。"
 
 #: src/features/packs/PacksPage.tsx
 msgid "For your interests"
@@ -4214,6 +4231,10 @@ msgstr "アカウントを保管し、ルールを決めるサーバーです。
 msgid "It may have been deleted, or it's hidden by your filters."
 msgstr "削除されたか、フィルターで非表示になっている可能性があります。"
 
+#: src/components/TasteNotice.tsx
+msgid "It says nothing about other posts"
+msgstr "ほかの投稿には影響しません"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "It starts with only people you follow, and you approve each one. You can change both after."
 msgstr "最初はフォロー中の人だけが対象で、一人ずつ承認します。どちらも後から変更できます。"
@@ -4253,6 +4274,11 @@ msgstr "参加中"
 msgid "Joined {0}"
 msgstr "{0}に参加"
 
+#: src/components/TasteNotice.tsx
+#: src/features/more/TasteChoices.tsx
+msgid "Just this post"
+msgstr "この投稿だけ"
+
 #: src/features/more/MorePages.tsx
 msgid "Keep an Activity tab"
 msgstr "「アクティビティ」タブを表示する"
@@ -4279,6 +4305,10 @@ msgstr "除外する"
 #: src/features/more/MorePages.tsx
 msgid "Keep read posts in a feed"
 msgstr "既読の投稿をフィードに残す"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Keep them"
+msgstr "残す"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Keep unsent posts"
@@ -4493,7 +4523,13 @@ msgstr "このパックを抜けたか、参加を断りました"
 msgid "Leisure & Travel"
 msgstr "レジャー・旅行"
 
+#: src/components/TasteNotice.tsx
+msgid "Less from this person. You still see them where you follow them."
+msgstr "この人の投稿を減らす。フォローしている場所では引き続き表示されます。"
+
 #: src/components/PostMenu.tsx
+#: src/components/TasteNotice.tsx
+#: src/features/more/TasteChoices.tsx
 msgid "Less like this"
 msgstr "こういう投稿を減らす"
 
@@ -4801,6 +4837,7 @@ msgstr "パックを読み込み中…"
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/SentReports.tsx
+#: src/features/more/TasteChoices.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
@@ -5172,18 +5209,36 @@ msgstr "もっと見る"
 msgid "MORE"
 msgstr "もっと見る"
 
+#: src/features/more/MorePages.tsx
+msgid "More and less like this"
+msgstr "増やす・減らす投稿"
+
+#: src/features/more/MorePages.tsx
+msgid "More and less like this."
+msgstr "増やす・減らす投稿。"
+
 #. placeholder {0}: author.name
 #: src/features/link/LinkPage.tsx
 msgid "More from {0}"
 msgstr "{0}の他の投稿"
 
+#: src/components/TasteNotice.tsx
+msgid "More from this person"
+msgstr "この人の投稿を増やす"
+
 #: src/components/PostMenu.tsx
+#: src/components/TasteNotice.tsx
+#: src/features/more/TasteChoices.tsx
 msgid "More like this"
 msgstr "こういう投稿を増やす"
 
 #: src/components/Entities.tsx
 msgid "More on Wikipedia"
 msgstr "ウィキペディアで詳しく"
+
+#: src/components/TasteNotice.tsx
+msgid "More posts on this topic"
+msgstr "この話題の投稿を増やす"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Most liked"
@@ -5841,6 +5896,18 @@ msgstr "未送信：アカウントがBlueskyにも対応している必要が�
 msgid "Not set"
 msgstr "未設定"
 
+#: src/lib/taste.ts
+msgid "Noted"
+msgstr "記録しました"
+
+#: src/components/TasteNotice.tsx
+msgid "Noted: less like this"
+msgstr "記録しました：こういう投稿を減らす"
+
+#: src/components/TasteNotice.tsx
+msgid "Noted: more like this"
+msgstr "記録しました：こういう投稿を増やす"
+
 #: src/features/more/MorePages.tsx
 msgid "Nothing connected"
 msgstr "接続なし"
@@ -5909,6 +5976,10 @@ msgstr "この名前で広く知られているものがないため、この言
 #: src/features/activity/ActivityPage.tsx
 msgid "Nothing yet"
 msgstr "まだありません"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Nothing yet. Choose “More like this” or “Less like this” in the ⋯ menu of a post."
+msgstr "まだありません。投稿の⋯メニューで「こういう投稿を増やす」か「こういう投稿を減らす」を選んでください。"
 
 #: src/features/more/TranslationSettings.tsx
 msgid "Nothing you read leaves it. Each language downloads once."
@@ -6134,6 +6205,10 @@ msgstr "ブックマークした投稿は自分にしか見えません。"
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Only you can see these. Deleting one deletes it for good."
 msgstr "自分だけが見られます。削除すると元に戻せません。"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Only you can see these. They are kept in your Pod, and nobody is told that you asked for less of their posts. The custom feed you were in is told, if it takes that."
+msgstr "これはあなただけが見られます。あなたのPodに保存され、投稿を減らしたことは相手に通知されません。見ていたカスタムフィードが対応している場合は、そのフィードに伝えられます。"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you can see this note."
@@ -8080,6 +8155,10 @@ msgstr "もっと見る"
 msgid "Show notes on profiles"
 msgstr "プロフィールにメモを表示"
 
+#: src/features/more/TasteChoices.tsx
+msgid "Show older choices"
+msgstr "以前の選択を表示"
+
 #: src/features/more/SentReports.tsx
 msgid "Show older reports"
 msgstr "以前の報告を表示"
@@ -8656,6 +8735,23 @@ msgstr "一緒に使われているタグ"
 msgid "Tags you follow"
 msgstr "フォロー中のタグ"
 
+#: src/features/more/TasteChoices.tsx
+msgid "Take all back"
+msgstr "すべて取り消す"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Take back"
+msgstr "取り消す"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Take back: {name}"
+msgstr "取り消す：{name}"
+
+#. placeholder {0}: post.author.name
+#: src/features/more/TasteChoices.tsx
+msgid "Take back: {name}, {0}"
+msgstr "取り消す：{name}、{0}"
+
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "Tap right to read the posts"
 msgstr "右側をタップして投稿を読む"
@@ -8766,6 +8862,18 @@ msgstr "フィードから削除できませんでした。しばらくしてか
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be saved. Try again in a moment."
 msgstr "保存できませんでした。しばらくしてからもう一度お試しください。"
+
+#: src/lib/taste.ts
+msgid "That couldn’t be saved. Try again."
+msgstr "保存できませんでした。もう一度お試しください。"
+
+#: src/lib/taste.ts
+msgid "That couldn’t be undone. Try again in Settings, under Feeds."
+msgstr "元に戻せませんでした。「設定」の「フィード」からもう一度お試しください。"
+
+#: src/features/more/TasteChoices.tsx
+msgid "That couldn’t be undone. Try again."
+msgstr "元に戻せませんでした。もう一度お試しください。"
 
 #: src/components/LinkAuthors.tsx
 msgid "That didn't go through. Try again."
@@ -8914,25 +9022,9 @@ msgstr "このキーの利用枠を使い切りました。"
 msgid "The credit of your translation key is used up."
 msgstr "翻訳キーのクレジットを使い切りました。"
 
-#: src/components/PostMenu.tsx
-msgid "The feed could not be told. Try again."
-msgstr "フィードに伝えられませんでした。もう一度お試しください。"
-
-#: src/components/PostMenu.tsx
-msgid "The feed didn’t answer. Try again."
-msgstr "フィードが応答しませんでした。もう一度お試しください。"
-
 #: src/components/SharedFeed.tsx
 msgid "The feed didn’t load."
 msgstr "フィードを読み込めませんでした。"
-
-#: src/components/PostMenu.tsx
-msgid "The feed knows you want less like this"
-msgstr "こういう投稿を減らしたいとフィードに伝えました"
-
-#: src/components/PostMenu.tsx
-msgid "The feed knows you want more like this"
-msgstr "こういう投稿を増やしたいとフィードに伝えました"
 
 #: src/features/feeds/FeedSources.tsx
 msgid "The feed takes in everyone in it, and keeps up when people join or leave."
@@ -9061,6 +9153,10 @@ msgstr "パックは保存されましたが、一部の人を追加または削
 msgid "The people in it often post things some don’t want to see."
 msgstr "見たくない人もいる内容をよく投稿する人が含まれています。"
 
+#: src/features/more/TasteChoices.tsx
+msgid "The person"
+msgstr "投稿した人"
+
 #: src/components/PostMenu.tsx
 msgid "The pin couldn’t be changed. Try again."
 msgstr "ピン留めを変更できませんでした。もう一度お試しください。"
@@ -9104,6 +9200,10 @@ msgstr "返信先の投稿はキーワードフィルター「{title}」によ�
 #: src/components/PostAbove.tsx
 msgid "The post this answers isn’t available"
 msgstr "返信先の投稿は利用できません"
+
+#: src/features/more/MorePages.tsx
+msgid "The posts you asked for more or less like, and taking that back"
+msgstr "増やしたい、または減らしたいと選んだ投稿と、その取り消し"
 
 #: src/components/QuotedPost.tsx
 msgid "The quoted post isn’t available"
@@ -9355,10 +9455,6 @@ msgstr "このフィードはピン留めできません。"
 msgid "This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up."
 msgstr "このフィードはあなたのアカウントを認識できませんでした。アカウントのBluesky側の設定が必要です。"
 
-#: src/components/PostMenu.tsx
-msgid "This feed doesn’t take feedback from your account"
-msgstr "このフィードは、あなたのアカウントからのフィードバックを受け付けていません"
-
 #: src/features/feeds/FeedSources.tsx
 msgid "This feed is full. Take something out to add more."
 msgstr "このフィードはいっぱいです。追加するには何かを外してください。"
@@ -9488,6 +9584,10 @@ msgstr "この写真に含まれる可能性があるもの:"
 #: src/components/Picture.tsx
 msgid "This picture couldn’t be loaded"
 msgstr "この画像を読み込めませんでした"
+
+#: src/features/more/TasteChoices.tsx
+msgid "This post can’t be shown any more."
+msgstr "この投稿は表示できなくなりました。"
 
 #: src/components/PostCard.tsx
 msgid "This post couldn’t be shown."
@@ -9753,6 +9853,7 @@ msgstr "信頼できる認証者"
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/more/SentReports.tsx
+#: src/features/more/TasteChoices.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Try again"
@@ -9841,6 +9942,7 @@ msgstr "リストのブロックを解除"
 msgid "Unblocked {first}"
 msgstr "{first}さんのブロックを解除しました"
 
+#: src/components/TasteNotice.tsx
 #: src/features/activity/RequestsPage.tsx
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/LeftOut.tsx
@@ -10200,6 +10302,10 @@ msgstr "何に興味がありますか？"
 msgid "What comes of it is in Settings, under Moderation, Your reports."
 msgstr "結果は「設定」の「モデレーション」にある「自分の報告」で確認できます。"
 
+#: src/components/TasteNotice.tsx
+msgid "What do you like about it?"
+msgstr "どこが気に入りましたか？"
+
 #: src/features/composer/ComposePage.tsx
 msgid "What does this spoil?"
 msgstr "何のネタバレですか？"
@@ -10207,6 +10313,10 @@ msgstr "何のネタバレですか？"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "What happens to a match?"
 msgstr "一致したらどうしますか？"
+
+#: src/components/TasteNotice.tsx
+msgid "What is it about this post?"
+msgstr "この投稿のどこが気になりましたか？"
 
 #: src/features/more/MorePages.tsx
 msgid "What is this list for?"
@@ -10220,7 +10330,9 @@ msgstr "何が問題ですか？"
 msgid "What it shows, for people who can’t see it"
 msgstr "見えない人のための内容の説明"
 
+#: src/components/TasteNotice.tsx
 #: src/features/feeds/FeedStart.tsx
+#: src/features/more/TasteChoices.tsx
 msgid "What it’s about"
 msgstr "何についてのフィードか"
 
@@ -10386,6 +10498,7 @@ msgstr "この投稿にラベルが付いている理由"
 
 #: src/components/ContentLabels.tsx
 #: src/components/MediaCover.tsx
+#: src/components/TasteNotice.tsx
 msgid "Why?"
 msgstr "理由"
 
@@ -10711,6 +10824,10 @@ msgstr "標準のラベラー"
 #: src/features/more/NotificationSettings.tsx
 msgid "Your choice didn’t save. Try again in a moment."
 msgstr "選択を保存できませんでした。しばらくしてからもう一度お試しください。"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Your choices couldn’t be loaded."
+msgstr "選択を読み込めませんでした。"
 
 #: src/features/more/NotificationSettings.tsx
 msgid "Your choices didn’t load. Try again"

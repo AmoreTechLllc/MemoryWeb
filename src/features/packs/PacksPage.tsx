@@ -418,7 +418,13 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
     );
   }
   const mine = own?.find(({ uri }) => uri === openUri);
-  if (openUri) return <PackDetail key={`${openUri}|${saves}`} uri={openUri} onEdit={mine?.id ? () => setEditing(mine) : undefined} onBack={() => (linked && openUri === linked ? goBack("/starter-packs/") : setOpenUri(null))} />;
+  // Someone who was asked may have answered since the packs were read.
+  const edit = async (pack: OwnStarterPack) => {
+    const now = await fetchOwnStarterPacks().catch(() => null);
+    if (now) setOwn(now);
+    setEditing(now?.find(({ uri }) => uri === pack.uri) ?? pack);
+  };
+  if (openUri) return <PackDetail key={`${openUri}|${saves}`} uri={openUri} onEdit={mine?.id ? () => void edit(mine) : undefined} onBack={() => (linked && openUri === linked ? goBack("/starter-packs/") : setOpenUri(null))} />;
 
   const loading = suggested === null || own === null;
   const pasted = linkedPack(query);
@@ -432,7 +438,7 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
         {pasted && <button type="button" onClick={() => { setQuery(""); setOpenUri(pasted); }} className="mt-3 min-h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white"><Trans>Open this pack</Trans></button>}
       </div>
       {loading && <p className="px-5 py-10 text-center text-sm text-ink2"><Trans>Loading packs…</Trans></p>}
-      {!query && <PacksWithMe onOpen={setOpenUri} />}
+      {!query && <PacksWithMe onOpen={setOpenUri} own={own} />}
       {!loading && lists.yours.length > 0 && <>
         <h2 className="mt-5 px-5 pb-2 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>Your packs</Trans></h2>
         <div>{lists.yours.map((pack) => <PackRow key={pack.uri} pack={pack} onOpen={() => setOpenUri(pack.uri)} />)}</div>
