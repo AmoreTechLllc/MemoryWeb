@@ -151,3 +151,17 @@ it("tells of a failure to read ahead only once the reader gets there", async () 
   expect(result.current.state!.moreError).toBe("gone");
   expect(pages.ask.mock.calls.length).toBe(asked + 1);
 });
+
+it("shows the last few it has when reading on fails, and only then asks again", async () => {
+  pages.ask.mockImplementation(async (_: unknown, cursor = "start") => { if (cursor !== "start") throw new Error("gone"); return { ...page(0, "a"), posts: page(0, "a").posts.slice(0, 15) }; });
+  const { result, settle, ids } = await open();
+  await settle();
+  const asked = pages.ask.mock.calls.length;
+  act(() => result.current.loadMore());
+  expect(ids()).toHaveLength(15);
+  expect(pages.ask.mock.calls.length).toBe(asked);
+  act(() => result.current.loadMore());
+  await settle();
+  expect(pages.ask.mock.calls.length).toBe(asked + 1);
+  expect(result.current.state!.moreError).toBe("gone");
+});

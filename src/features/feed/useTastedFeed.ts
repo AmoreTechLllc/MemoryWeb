@@ -45,6 +45,9 @@ export function useTastedFeed(on: boolean, feed: { state: LiveFeedState | null; 
     return { list: (ids ?? []).flatMap((id) => byId.get(id) ?? []), pool: posts.filter(({ id }) => !listed.has(id)) };
   }, [posts, ids]);
   const more = Boolean(state?.cursor);
+  const failed = Boolean(state?.moreError);
+  /** Enough to choose the next ones from, or all there will be for now. */
+  const enough = pool.length >= STEP || (pool.length > 0 && (!more || failed));
 
   const take = useCallback(() => {
     // The place of each among all that was read, listed ones too, is what taste moves it from.
@@ -55,23 +58,22 @@ export function useTastedFeed(on: boolean, feed: { state: LiveFeedState | null; 
   }, [posts, pool, list, ids, turn]);
 
   // The first posts, as soon as they and the choices are there; and those asked for before there were enough to choose from.
-  const due = turn > 0 && (begun ? wanted && (pool.length >= STEP || !more) : settled || waitedFor === turn);
+  const due = turn > 0 && (begun ? wanted && (enough || !more) : settled || waitedFor === turn);
   // While rendering, so a refresh shows no empty list in between.
   if (due) take();
   // Read ahead, so the next ones are there at once. After a failure only the reader asks again.
-  const failed = Boolean(state?.moreError);
   useEffect(() => {
     if (ready && begun && more && !failed && !state.loadingMore && pool.length < READY) readMore();
   }, [ready, begun, more, failed, state, pool.length, readMore]);
 
   const loadMore = useCallback(() => {
     if (!begun) return;
-    if (pool.length >= STEP || (!more && pool.length)) take();
+    if (enough) take();
     else if (more) {
       setWanted(true);
       if (failed) readMore();
     }
-  }, [begun, pool.length, more, failed, take, readMore]);
+  }, [begun, enough, more, failed, take, readMore]);
 
   /** The newer posts as the feed gave them last, newest first. */
   const arrived = useRef<string[]>([]);
