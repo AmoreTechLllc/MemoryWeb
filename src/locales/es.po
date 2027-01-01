@@ -6042,6 +6042,10 @@ msgstr "Abrir la publicación oculta de {0}"
 msgid "Open its page"
 msgstr "Abrir su página"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Open its web page"
+msgstr "Abrir su página web"
+
 #: src/features/more/MorePages.tsx
 msgid "Open links in the Reader"
 msgstr "Abrir enlaces en el Lector"
@@ -6683,10 +6687,6 @@ msgstr "Popular aquí"
 #: src/features/feeds/FeedParts.tsx
 msgid "Popular in this feed"
 msgstr "Popular en este feed"
-
-#: src/features/packs/PacksPage.tsx
-msgid "Popular on Loops"
-msgstr "Popular en Loops"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Popular posts."
@@ -7358,6 +7358,7 @@ msgstr "Reiniciar"
 msgid "Restart live events"
 msgstr "Reiniciar eventos en directo"
 
+#: src/features/packs/PacksPage.tsx
 #: src/features/search/Results.tsx
 msgid "Results"
 msgstr "Resultados"
@@ -7598,6 +7599,7 @@ msgstr "Buscando feeds…"
 msgid "Searching the fediverse and Bluesky…"
 msgstr "Buscando en el fediverso y en Bluesky…"
 
+#: src/features/packs/PacksPage.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Searching…"
 msgstr "Buscando…"
