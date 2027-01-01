@@ -114,7 +114,7 @@ export function ContentFilterRows() {
 
 type LabelerRow = PodLabeler & { on: boolean };
 
-function LabelerSheet({ row, pod, definitions, status, onClose, onToggle }: { row: LabelerRow; pod: Pod; definitions: LabelDefinition[] | null; status: string; onClose: () => void; onToggle: () => void }) {
+function LabelerSheet({ row, pod, gone, definitions, status, onClose, onToggle }: { row: LabelerRow; pod: Pod; gone: boolean; definitions: LabelDefinition[] | null; status: string; onClose: () => void; onToggle: () => void }) {
   const settings = pod.settings;
   const name = row.name ?? shortDid(row.did);
   // System labels (!hide, !warn) are the labeler's moderators' and can't be set.
@@ -129,7 +129,7 @@ function LabelerSheet({ row, pod, definitions, status, onClose, onToggle }: { ro
       {row.builtin && <p className="px-4.5 pb-3 text-[11.5px] leading-normal text-ink2"><Trans>Built in. This one cannot be switched off.</Trans></p>}
       <div className="border-t border-hair px-4.5 pb-0.75 pt-2.75 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2"><Trans>Labels it applies</Trans></div>
       <div className="max-h-[min(44vh,290px)] overflow-y-auto">
-        {values.length === 0 && <p className="border-t border-hair px-4.5 py-3 text-[12px] leading-normal text-ink2">{status === "loading" ? t`Reading this labeler’s labels…` : status === "error" || (definitions === null) ? t`This labeler’s labels couldn’t be read just now.` : t`This labeler hasn’t published any labels.`}</p>}
+        {values.length === 0 && <p className="border-t border-hair px-4.5 py-3 text-[12px] leading-normal text-ink2">{gone ? t`This labeler no longer exists.` : status === "loading" ? t`Reading this labeler’s labels…` : status === "error" || (definitions === null) ? t`This labeler’s labels couldn’t be read just now.` : t`This labeler hasn’t published any labels.`}</p>}
         {values.map((definition) => {
           const setting = settings ? labelSetting(settings, definition.identifier, row.did, definition) : { value: definition.adultOnly ? "hide" as const : definition.defaultSetting, locked: definition.adultOnly };
           const labelTitle = labelName(definition.identifier, definition);
@@ -169,6 +169,9 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
   if (selected && !rows.some((row) => row.did === selected)) rows.push({ did: selected, name: null, enabled: false, builtin: false, on: false });
   const { byDid, status } = useLabelerDefinitions(rows.map((row) => row.did));
   const builtin = subscribed.find((item) => item.builtin);
+  // Gone, not just out of reach: its account answered that it has no labeler ("unavailable" and the like may pass).
+  const isGone = (did: string) => byDid.get(did)?.status === "not_found";
+  const gone = subscribed.filter((item) => !item.builtin && isGone(item.did));
   const open = rows.find((row) => row.did === selected) ?? null;
 
   const toggle = (row: LabelerRow) => {
@@ -210,15 +213,20 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
       <p className="px-5 pb-3.5 pt-3.75 text-[12.5px] leading-normal text-ink2"><Trans>Labelers annotate posts and accounts. You choose which ones apply to your feed, and what each of their labels does. Who you subscribe to stays private.</Trans></p>
       <PodLabelsNotice pod={pod} what={t`your labelers`}/>
       {!pod.signedIn ? <p className="px-5 pb-10 pt-2 text-[12.5px] leading-normal text-ink2"><Trans>Sign in to choose your labelers. They’re kept on your Pod, so every app you use follows them.</Trans></p> : !settings && pod.status !== "error" ? <p className="px-5 py-4 text-[12.5px] text-ink2"><Trans>Reading your Pod…</Trans></p> : <>
+        {gone.length > 0 && <div role="status" className="mx-4 mb-3 flex items-center gap-3 rounded-2xl border border-rule bg-surface px-4 py-3">
+          <Icon name="info" size={20} className="shrink-0 text-ink2"/>
+          <p className="min-w-0 flex-1 text-[13px] leading-[1.4]"><Trans>Some labelers in your list no longer exist. They take up slots and label nothing.</Trans></p>
+          <button type="button" disabled={pod.saving} onClick={() => { void pod.change({ labelers: { remove: gone.map((item) => item.did) } }); }} className="shrink-0 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-white disabled:opacity-60"><Trans>Remove</Trans></button>
+        </div>}
         {rows.length > 0 && <div className="mt-1 border-y border-rule bg-surface">
           {rows.map((row) => {
             const name = row.name ?? shortDid(row.did);
             const count = byDid.get(row.did)?.definitions.filter((item) => !item.identifier.startsWith("!")).length;
-            const state = row.builtin ? t`Always on` : row.on ? t`Subscribed` : t`Off`;
+            const state = row.builtin ? t`Always on` : isGone(row.did) ? t`Gone` : row.on ? t`Subscribed` : t`Off`;
             return <button key={row.did} type="button" onClick={() => setSelected(row.did)} className="flex w-full items-center gap-3.25 border-t border-hair px-5 py-3.5 text-left first:border-t-0">
               <span aria-hidden="true" className="grid h-8.5 w-8.5 shrink-0 place-items-center rounded-[10px] border border-rule bg-chip font-serif text-[17px] font-semibold text-ink2">{name.replace(/^the\s+/i, "").charAt(0).toUpperCase()}</span>
               <span className="min-w-0 flex-1"><span className="block truncate text-[14.5px] font-medium">{name}</span><span className="mt-0.5 block truncate font-mono text-[11px] text-ink2">{shortDid(row.did)}{count !== undefined ? ` · ${labelCount(count)}` : ""}</span></span>
-              <span className={`shrink-0 font-mono text-[11px] uppercase tracking-[0.027em] ${row.on && !row.builtin ? "text-accent" : "text-ink2"}`}>{state}</span>
+              <span className={`shrink-0 font-mono text-[11px] uppercase tracking-[0.027em] ${row.on && !row.builtin && !isGone(row.did) ? "text-accent" : "text-ink2"}`}>{state}</span>
               <Icon name="arrow-right" size={13} className="shrink-0 text-ink2" />
             </button>;
           })}
@@ -235,7 +243,7 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
         <div className="h-10"/>
       </>}
 
-      {open && pod.signedIn && <LabelerSheet row={open} pod={pod} definitions={byDid.get(open.did)?.definitions ?? (status === "loading" ? [] : null)} status={status} onClose={() => setSelected(null)} onToggle={() => toggle(open)}/>}
+      {open && pod.signedIn && <LabelerSheet row={open} pod={pod} gone={isGone(open.did)} definitions={byDid.get(open.did)?.definitions ?? (status === "loading" ? [] : null)} status={status} onClose={() => setSelected(null)} onToggle={() => toggle(open)}/>}
     </Screen>
   );
 }

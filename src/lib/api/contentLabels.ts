@@ -27,6 +27,8 @@ export type ContentLabelSettings = {
   labels: LabelPreference[];
   globalLabels: GlobalLabelSetting[];
   adultContentEnabled: boolean;
+  /** Whether the owner told the Pod they are 18 or over, which adult content needs; never the birth date. Left out by an older Pod. */
+  adultAge?: "over" | "under" | "unknown";
   sensitiveMedia: SensitiveMediaSetting;
   expandContentWarnings: boolean;
   /** The Pod's own page where the owner turns adult content on, or null when the Pod didn't give one. */
@@ -96,6 +98,7 @@ export function settingsOf(input: unknown): ContentLabelSettings | null {
     globalLabels: globalLabels.length > 0 ? globalLabels : GLOBAL_LABEL_DEFAULTS,
     // Only an explicit true: adult content stays off otherwise.
     adultContentEnabled: data.adultContentEnabled === true,
+    ...(data.adultAge === "over" || data.adultAge === "under" || data.adultAge === "unknown" ? { adultAge: data.adultAge } : {}),
     sensitiveMedia: typeof data.sensitiveMedia === "string" && SENSITIVE.has(data.sensitiveMedia) ? (data.sensitiveMedia as SensitiveMediaSetting) : "warn",
     expandContentWarnings: data.expandContentWarnings === true,
     settingsUrl: safeApprovalUrl(root?.settingsUrl ?? data.settingsUrl),

@@ -513,6 +513,10 @@ msgstr "{first}さんのリポストがフィードに再び表示されます"
 msgid "{first}’s reposts stay out of your feeds"
 msgstr "{first}さんのリポストはフィードに表示されません"
 
+#: src/features/more/MorePages.tsx
+msgid "{inboxCount} new"
+msgstr "新着{inboxCount}件"
+
 #. placeholder {0}: number(makers)
 #. placeholder {1}: number(makers)
 #: src/features/search/TrendPage.tsx
@@ -963,6 +967,10 @@ msgstr "このフィードについて"
 msgid "About three minutes"
 msgstr "約3分"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Abuse"
+msgstr "不正行為"
+
 #: src/lib/i18n/interests.ts
 msgid "Academia"
 msgstr "学術"
@@ -1267,6 +1275,10 @@ msgstr "成人向けコンテンツはウェブからのみオンにできます
 msgid "Adult content is off, so this label stays hidden."
 msgstr "成人向けコンテンツがオフのため、このラベルの内容は非表示のままです。"
 
+#: src/components/ContentLabels.tsx
+msgid "Adult content is only for people aged 18 or over, so it stays off for your account."
+msgstr "成人向けコンテンツは18歳以上の方のみが対象のため、このアカウントではオフのままです。"
+
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Adult labels behave like any other: off, warn or hide, your choice. It was turned on from the web, and only goes off there too."
 msgstr "成人向けラベルもほかと同じく、オフ、警告、非表示から選べます。ウェブでオンにした設定は、オフにするのもウェブからのみです。"
@@ -1456,6 +1468,10 @@ msgstr "この単語を持つ人は誰でもチャット履歴を読めます。
 #: src/components/ReportSheet.tsx
 msgid "Anything the moderators should know? (optional)"
 msgstr "モデレーターに伝えたいこと（任意）"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Appeal"
+msgstr "異議を申し立てる"
 
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
@@ -2022,6 +2038,7 @@ msgstr "このパックを開けません"
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/ModerationInbox.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
@@ -2499,6 +2516,10 @@ msgstr "タグをコピー"
 msgid "Copying was blocked. Select the tag and copy it by hand."
 msgstr "コピーがブロックされました。タグを選択して手動でコピーしてください。"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Copyright"
+msgstr "著作権"
+
 #: src/lib/report.ts
 msgid "Copyright or trademark"
 msgstr "著作権・商標"
@@ -2682,6 +2703,14 @@ msgstr "日付"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Decide what reaches you and who can reach you."
 msgstr "何が届き、誰があなたに連絡できるかを決めましょう。"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Decisions about your account couldn’t be loaded."
+msgstr "アカウントに関する決定を読み込めませんでした。"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Decisions by Bluesky or by another server’s admins aren’t shown here. They reach you from there."
+msgstr "Blueskyや他のサーバーの管理者による決定はここには表示されません。それぞれのサービスから届きます。"
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/messages/MessagesPage.tsx
@@ -3683,6 +3712,10 @@ msgstr "グロー"
 msgid "Go to your timeline"
 msgstr "タイムラインへ"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Gone"
+msgstr "消滅"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Got it"
 msgstr "OK"
@@ -3731,6 +3764,10 @@ msgstr "参加できるグループ"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "handle"
 msgstr "ハンドル"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Harassment"
+msgstr "嫌がらせ"
 
 #: src/lib/report.ts
 msgid "Harassment or bullying"
@@ -3940,6 +3977,10 @@ msgstr "今まさに危険が迫っている場合は、まず地域の緊急通
 msgid "If this is about you and things are heavy right now, you don’t have to carry it alone. There are people you can talk to, at any hour. Only you see this."
 msgstr "これがあなた自身のことで、今つらい思いをしているなら、ひとりで抱えなくて大丈夫です。いつでも話せる人がいます。これはあなたにしか見えません。"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Illegal content"
+msgstr "違法なコンテンツ"
+
 #: src/lib/report.ts
 msgid "Illegal goods or acts"
 msgstr "違法な商品・行為"
@@ -3951,6 +3992,10 @@ msgstr "画像"
 #: src/components/AltText.tsx
 msgid "Image description"
 msgstr "画像の説明"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Impersonation"
+msgstr "なりすまし"
 
 #: src/features/more/MorePages.tsx
 msgid "Import & export"
@@ -3964,6 +4009,10 @@ msgstr "OPMLを読み込む…"
 #: src/features/feed/ThreadPage.tsx
 msgid "In <0>{0}</0>’s branch"
 msgstr "<0>{0}</0>さんの枝"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "In effect"
+msgstr "適用中"
 
 #: src/components/Entities.tsx
 #: src/features/entity/EntityPage.tsx
@@ -4387,6 +4436,10 @@ msgstr "投稿の引用を許可"
 msgid "Life"
 msgstr "くらし"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Lifted by the moderators"
+msgstr "モデレーターが取り消しました"
+
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Light"
@@ -4666,6 +4719,7 @@ msgstr "パックを読み込み中…"
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
+#: src/features/more/ModerationInbox.tsx
 #: src/features/more/SentReports.tsx
 #: src/features/more/TasteChoices.tsx
 #: src/features/packs/PackPosts.tsx
@@ -4990,6 +5044,11 @@ msgstr "モデル"
 msgid "Moderation"
 msgstr "モデレーション"
 
+#: src/features/more/ModerationInbox.tsx
+#: src/features/more/MorePages.tsx
+msgid "Moderation inbox"
+msgstr "モデレーションの受信箱"
+
 #. placeholder {0}: list.by
 #: src/features/more/MorePages.tsx
 msgid "Moderation list by {0}"
@@ -5007,10 +5066,6 @@ msgstr "あなたのモデレーションリスト"
 #: src/features/more/MorePages.tsx
 msgid "Moderation lists"
 msgstr "モデレーションリスト"
-
-#: src/features/more/MorePages.tsx
-msgid "Moderation."
-msgstr "モデレーション。"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account from its ⋯ menu, and mute or block anyone from their profile."
@@ -5214,6 +5269,7 @@ msgstr "なし"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/ModerationInbox.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "New"
 msgstr "新規"
@@ -5724,6 +5780,10 @@ msgstr "一致する投稿はまだありません。名前や人を追加して
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Nothing matches yet. Posts show here as they come in."
 msgstr "一致する投稿はまだありません。届き次第ここに表示されます。"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Nothing of yours has been removed."
+msgstr "削除されたものはありません。"
 
 #: src/features/more/MorePages.tsx
 msgid "Nothing saved yet"
@@ -6827,6 +6887,10 @@ msgstr "フォロー中の人の投稿がここに表示されます。検索や
 msgid "Posts in these stay as they are, with no Translate"
 msgstr "これらの言語の投稿はそのまま表示され、「翻訳」は出ません"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Posts of yours that Paper’s moderators removed, and spaces they hid. You can appeal each one once, within 20 days."
+msgstr "Paperのモデレーターが削除したあなたの投稿と、非表示にしたスペースです。それぞれ20日以内に1回だけ異議を申し立てられます。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Posts open with the warning shown above them."
 msgstr "警告を上に表示したまま、投稿を開いた状態で表示します。"
@@ -7116,6 +7180,7 @@ msgstr "関係のハイライト"
 #: src/components/FriendsSheet.tsx
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/messages/BlueskyGroup.tsx
+#: src/features/more/ContentLabelSettings.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/stories/NewStoryPage.tsx
@@ -7419,6 +7484,10 @@ msgstr "RSSフィード"
 msgid "Rust"
 msgstr "ラスト"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Safety"
+msgstr "安全"
+
 #: src/features/link/LinkPage.tsx
 msgid "Same story elsewhere"
 msgstr "ほかの媒体の同じ話題"
@@ -7622,6 +7691,10 @@ msgstr "送信"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Send a new code"
 msgstr "新しいコードを送る"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Send appeal"
+msgstr "異議を送信"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Send later instead of now"
@@ -8027,6 +8100,10 @@ msgstr "ソーシャルメディア"
 msgid "Social web"
 msgstr "ソーシャルウェブ"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Some labelers in your list no longer exist. They take up slots and label nothing."
+msgstr "リストにもう存在しないラベラーがあります。枠を使うだけで、ラベルは付けません。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Some of your choices didn’t save. You can set them again in Settings."
 msgstr "一部の選択を保存できませんでした。「設定」でもう一度設定できます。"
@@ -8065,6 +8142,7 @@ msgstr "他人の住所、電話番号、書類などの無断公開"
 msgid "Someone’s work used without permission"
 msgstr "他人の作品の無断使用"
 
+#: src/features/more/ModerationInbox.tsx
 #: src/lib/report.ts
 msgid "Something else"
 msgstr "その他"
@@ -8106,6 +8184,7 @@ msgstr "空白"
 msgid "Space"
 msgstr "空白"
 
+#: src/features/more/ModerationInbox.tsx
 #: src/lib/report.ts
 msgid "Spam"
 msgstr "スパム"
@@ -8776,6 +8855,11 @@ msgstr "このラベラーのモデレーターがこのコンテンツを非表
 msgid "The moderators of this labeler put a general warning on this content."
 msgstr "このラベラーのモデレーターがこのコンテンツに一般的な警告を付けました。"
 
+#. placeholder {0}: strike.reason
+#: src/features/more/ModerationInbox.tsx
+msgid "The moderators wrote: {0}"
+msgstr "モデレーターからのメッセージ：{0}"
+
 #: src/components/ProfileNote.tsx
 msgid "The note couldn’t be saved on this device."
 msgstr "このデバイスにメモを保存できませんでした。"
@@ -9185,6 +9269,10 @@ msgid "This labeler hasn’t published any labels."
 msgstr "このラベラーはまだラベルを公開していません。"
 
 #: src/features/more/ContentLabelSettings.tsx
+msgid "This labeler no longer exists."
+msgstr "このラベラーはもう存在しません。"
+
+#: src/features/more/ContentLabelSettings.tsx
 msgid "This labeler’s labels couldn’t be read just now."
 msgstr "このラベラーのラベルを読み込めませんでした。"
 
@@ -9477,6 +9565,7 @@ msgstr "信頼できる認証者"
 #: src/features/more/ChatEncryptionSettings.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/ModerationInbox.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/more/SentReports.tsx
@@ -9658,6 +9747,10 @@ msgstr "プロフィールのピン留めを解除しました"
 #: src/features/composer/ComposePage.tsx
 msgid "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it."
 msgstr "未送信の投稿は30日間保存されます。添付ファイル、警告、書式も復元されます。"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Until {until}"
+msgstr "{until}まで"
 
 #: src/lib/report.ts
 msgid "Unwanted ads, repeated posts, fake engagement"
@@ -9910,9 +10003,13 @@ msgstr "おかえりなさい"
 msgid "What are you into?"
 msgstr "何に興味がありますか？"
 
+#: src/features/more/MorePages.tsx
+msgid "What came of your reports, and decisions about your own posts"
+msgstr "報告の結果と、自分の投稿に関する決定"
+
 #: src/components/ReportSheet.tsx
-msgid "What comes of it is in Settings, under Moderation, Your reports."
-msgstr "結果は「設定」の「モデレーション」にある「自分の報告」で確認できます。"
+msgid "What comes of it is in Settings, under Moderation, Moderation inbox."
+msgstr "結果は「設定」の「モデレーション」にある「モデレーションの受信箱」で確認できます。"
 
 #: src/components/TasteNotice.tsx
 msgid "What do you like about it?"
@@ -9963,10 +10060,6 @@ msgstr "この設定の働き"
 #: src/features/more/PodModerationLists.tsx
 msgid "What this list is for"
 msgstr "このリストの目的"
-
-#: src/features/more/MorePages.tsx
-msgid "What you reported, where it went and what came of it"
-msgstr "報告した内容、送り先とその結果"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
@@ -10084,6 +10177,10 @@ msgstr "登場人物・団体"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Whole word only"
 msgstr "単語全体のみ"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Why should this be reviewed?"
+msgstr "見直しが必要な理由は？"
 
 #: src/components/ContentLabels.tsx
 msgid "Why this post is labeled"
@@ -10220,6 +10317,14 @@ msgstr "このアカウントをブロックしています。"
 msgid "You can also write to {SUPPORT_MAIL}."
 msgstr "{SUPPORT_MAIL}にメールを送ることもできます。"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "You can appeal only once. A removed post can’t be brought back, but the decision can be lifted."
+msgstr "異議の申し立ては1回だけです。削除された投稿は元に戻せませんが、決定は取り消されることがあります。"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "You can appeal only once. If it’s accepted, your space can be seen again."
+msgstr "異議の申し立ては1回だけです。認められると、スペースは再び表示されます。"
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "You can close this and keep writing."
 msgstr "閉じて書き続けてもかまいません。"
@@ -10310,6 +10415,10 @@ msgstr "お互いの投稿は表示されず、フォローもできません。
 msgid "You: "
 msgstr "あなた: "
 
+#: src/components/ContentLabels.tsx
+msgid "You’ll be asked for your birth date there. Apps see only whether you’re 18 or over."
+msgstr "そこで生年月日を入力します。アプリに伝わるのは18歳以上かどうかだけです。"
+
 #: src/features/packs/PacksPage.tsx
 msgid "You’ll be taken out, and whoever made it is told. They can’t add you again unless you agree."
 msgstr "パックから外れ、作成者に通知されます。あなたが同意しない限り、再び追加されることはありません。"
@@ -10361,6 +10470,10 @@ msgstr "サインアウトしています"
 msgid "You've asked to join. The owner will decide."
 msgstr "参加をリクエストしました。オーナーが判断します。"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Your account"
+msgstr "自分のアカウント"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your account is a Pod on this server, with one identity on both networks. Your posts reach the ATmosphere and the fediverse."
 msgstr "アカウントはこのサーバー上のPodで、両方のネットワークでひとつのIDを使います。投稿はATmosphereとFediverseに届きます。"
@@ -10388,6 +10501,22 @@ msgstr "あなたのAIサーバー"
 #: src/features/packs/PacksWithMe.tsx
 msgid "Your answer didn’t go through. Try again."
 msgstr "返事を送れませんでした。もう一度お試しください。"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your appeal couldn’t be sent. What you wrote is still here."
+msgstr "異議を送信できませんでした。入力した内容は残っています。"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your appeal is waiting for an answer"
+msgstr "異議への回答を待っています"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your appeal was accepted"
+msgstr "異議が認められました"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your appeal was turned down"
+msgstr "異議は認められませんでした"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your built-in labeler"
@@ -10709,6 +10838,10 @@ msgstr "投稿できませんでした。もう一度お試しください。"
 msgid "Your post stays as it was before this edit."
 msgstr "投稿は編集前のままです。"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Your post was removed"
+msgstr "投稿が削除されました"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Your posts"
 msgstr "あなたの投稿"
@@ -10733,7 +10866,7 @@ msgstr "復元用パスキーを保存しました。別のデバイスでこれ
 msgid "Your recovery phrase was downloaded. Keep the file somewhere safe and private, such as your password manager."
 msgstr "リカバリーフレーズをダウンロードしました。パスワードマネージャーなど、安全で人目につかない場所に保管してください。"
 
-#: src/features/more/MorePages.tsx
+#: src/features/more/ModerationInbox.tsx
 msgid "Your reports"
 msgstr "自分の報告"
 
@@ -10780,6 +10913,10 @@ msgstr "セッションが終了しました。フィードを見るには、も
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Your sites couldn't be read."
 msgstr "サイトを読み込めませんでした。"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your space was hidden"
+msgstr "スペースが非表示になりました"
 
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Your stories are kept here after their 24 hours."

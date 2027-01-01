@@ -25,8 +25,10 @@ export function AdultContentWebNote({ className = "", tone = "page" }: { classNa
   const url = settings?.settingsUrl ?? null;
   const host = url ? new URL(url).host : null;
   const colors = tone === "veil" ? ["text-[rgba(255,254,251,.72)]", "text-[#fffefb] underline underline-offset-2"] : ["text-ink2", "text-accent-ico"];
-  return <p className={`text-[12.5px] leading-[1.45] ${colors[0]} [text-wrap:pretty] ${className}`}>
-    <Trans>Adult content can only be turned on from the web</Trans>{host ? <> <Trans>at <a href={url ?? undefined} target="_blank" rel="noopener noreferrer" onClick={stop} className={`font-medium ${colors[1]}`}>{host}</a></Trans></> : t`, on your Pod’s settings page`}<Trans>. Once it’s on, it applies here too.</Trans>
+  const look = `text-[12.5px] leading-[1.45] ${colors[0]} [text-wrap:pretty] ${className}`;
+  if (settings?.adultAge === "under") return <p className={look}><Trans>Adult content is only for people aged 18 or over, so it stays off for your account.</Trans></p>;
+  return <p className={look}>
+    <Trans>Adult content can only be turned on from the web</Trans>{host ? <> <Trans>at <a href={url ?? undefined} target="_blank" rel="noopener noreferrer" onClick={stop} className={`font-medium ${colors[1]}`}>{host}</a></Trans></> : t`, on your Pod’s settings page`}<Trans>. Once it’s on, it applies here too.</Trans>{settings?.adultAge === "unknown" && <> <Trans>You’ll be asked for your birth date there. Apps see only whether you’re 18 or over.</Trans></>}
   </p>;
 }
 
