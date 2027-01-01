@@ -24,7 +24,8 @@ import TranslationSettings from "./TranslationSettings";
 import ChatEncryptionSettings from "./ChatEncryptionSettings";
 import { readKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { usePodModeration } from "../../lib/api/moderation";
-import SentReports from "./SentReports";
+import { useInboxNews } from "../../lib/moderationInbox";
+import ModerationInbox from "./ModerationInbox";
 import TasteChoices from "./TasteChoices";
 import { usePodModerationLists } from "../../lib/api/moderationLists";
 import { PodModerationListEditor, PodModerationListsOverview } from "./PodModerationLists";
@@ -500,6 +501,8 @@ export function SettingsPage() {
   // Signed in, blocks and mutes are the account's own, on its Pod; signed out, the screens keep their samples.
   const podMutes = usePodModeration("mute");
   const podBlocks = usePodModeration("block");
+  const inboxNews = useInboxNews(page === "moderation");
+  const inboxCount = inboxNews.reports + inboxNews.account;
   // Read the list again on opening it: another app or the Pod's Settings may have changed it meanwhile.
   const openMutes = podMutes.open, openBlocks = podBlocks.open;
   useEffect(() => {
@@ -560,8 +563,8 @@ export function SettingsPage() {
   const themeOptions = [{ id: "system", label: t`System` }, { id: "light", label: t`Light` }, { id: "dim", label: t`Dim` }, { id: "dark", label: t`Dark` }];
   const selectTheme = (value: string) => setPick(value as typeof pick);
   const selectRelationship = (value: string) => persistChoice("paper-relationship-highlight", value, setRelationshipHighlight);
-  const moderationTitles = { interaction: t`Reply and quote defaults`, lists: t`Moderation lists`, mutes: t`Muted accounts`, blocks: t`Blocked accounts`, reports: t`Your reports`, verification: t`Verification` } as const;
-  const moderationDetailTitle = moderationDetail ? moderationTitles[moderationDetail] : t`Moderation.`;
+  const moderationTitles = { interaction: t`Reply and quote defaults`, lists: t`Moderation lists`, mutes: t`Muted accounts`, blocks: t`Blocked accounts`, reports: t`Moderation inbox`, verification: t`Verification` } as const;
+  const moderationDetailTitle = moderationDetail ? moderationTitles[moderationDetail] : t`Moderation`;
   const moderationActionRow = (name: string, detail: string, on: boolean, onClick: () => void, onLabel: string, offLabel: string) => <div key={name} className="flex items-center gap-3.5 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{name}</div><div className="mt-0.5 text-[11px] text-ink2">{detail}</div></div><button type="button" onClick={onClick} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold ${on ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>{on ? onLabel : offLabel}</button></div>;
 
   const moderationTools = [
@@ -571,7 +574,7 @@ export function SettingsPage() {
     { id: "lists", icon: "users-three", label: t`Moderation lists`, hint: t`Lists other people keep, applied as mutes or blocks`, count: String(podLists.signedIn ? podLists.subscriptions.filter((row) => row.on).length : moderationLists.length) },
     { id: "mutes", icon: "user", label: t`Muted accounts`, hint: t`Still there, just never in front of you. They are not told.`, count: String(podMutes.signedIn ? podMutes.count : mutedAccounts.length) },
     { id: "blocks", icon: "prohibit", label: t`Blocked accounts`, hint: t`No replies, no mentions, no reading each other`, count: String(podBlocks.signedIn ? podBlocks.count : blockedAccounts.length) },
-    ...(settingsSignedIn ? [{ id: "reports" as const, icon: "flag", label: t`Your reports`, hint: t`What you reported, where it went and what came of it`, count: "" }] : []),
+    ...(settingsSignedIn ? [{ id: "reports" as const, icon: "flag", label: t`Moderation inbox`, hint: t`What came of your reports, and decisions about your own posts`, count: inboxCount > 0 ? t`${inboxCount} new` : "" }] : []),
     { id: "verification", icon: "shield-check", label: t`Verification`, hint: t`Which sources you trust to vouch for an identity`, count: t`${trustedSources.length} trusted` },
   ] as const;
   const accountDetails = {
@@ -704,7 +707,7 @@ export function SettingsPage() {
             return moderationActionRow(name, handle, active, () => toggleStoredValue(key, values, setter, handle), moderationDetail === "mutes" ? t`Unmute` : t`Unblock`, moderationDetail === "mutes" ? t`Mute` : t`Block`);
           }))}
         </>}
-        {moderationDetail === "reports" && <SentReports/>}
+        {moderationDetail === "reports" && <ModerationInbox news={inboxNews}/>}
         {moderationDetail === "verification" && <>
           <div className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2"><Trans>Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host.</Trans></div>
           {section(t`Trusted sources`, [moderationActionRow("The Longshore Review", t`thelongshore.org · vouches for 9 accounts`, trustedSources.includes("The Longshore Review"), () => toggleStoredValue("paper-trusted-verification-sources", trustedSources, setTrustedSources, "The Longshore Review"), t`Trusted`, t`Trust`), moderationActionRow("Harbour Review", t`harbourreview.org · vouches for 4 accounts`, trustedSources.includes("Harbour Review"), () => toggleStoredValue("paper-trusted-verification-sources", trustedSources, setTrustedSources, "Harbour Review"), t`Trusted`, t`Trust`), moderationActionRow("Photog Social", t`photog.social · not trusted`, trustedSources.includes("Photog Social"), () => toggleStoredValue("paper-trusted-verification-sources", trustedSources, setTrustedSources, "Photog Social"), t`Trusted`, t`Trust`)])}
