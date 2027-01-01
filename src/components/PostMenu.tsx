@@ -190,7 +190,7 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
                 </button>
                 {author && readApiSession() && (
                   <button type="button" role="menuitem" onClick={() => { close(); openFeedSheet({ kind: "add", person: post.author, tags: tagsOf(post) }); }} className={ROW}>
-                    <Icon name="plus" size={17} />
+                    <Icon name="rss" size={17} />
                     <Trans>Add to a feed</Trans>
                   </button>
                 )}
