@@ -1147,10 +1147,6 @@ msgstr "ハッシュタグを追加"
 msgid "Add a header"
 msgstr "ヘッダーを追加"
 
-#: src/features/more/ContentLabelSettings.tsx
-msgid "Add a labeler"
-msgstr "ラベラーを追加"
-
 #: src/features/more/TranslationSettings.tsx
 msgid "Add a language"
 msgstr "言語を追加"
@@ -1215,6 +1211,10 @@ msgstr "先に名前か人を1つ以上追加してください。"
 #: src/components/FriendsSheet.tsx
 msgid "Add below"
 msgstr "下から追加"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Add by handle"
+msgstr "ハンドルで追加"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Add captions for {name}"
@@ -3290,6 +3290,10 @@ msgstr "露骨な性的画像。"
 msgid "Explore"
 msgstr "見つける"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Explore labelers"
+msgstr "ラベラーを探す"
+
 #: src/features/more/MorePages.tsx
 msgid "Export OPML…"
 msgstr "OPMLを書き出す…"
@@ -3477,6 +3481,10 @@ msgstr "話せる相手を見つける"
 #: src/features/packs/PackEditor.tsx
 msgid "Finding feeds…"
 msgstr "フィードを探しています…"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Finding labelers…"
+msgstr "ラベラーを探しています…"
 
 #: src/features/link/LinkPage.tsx
 msgid "Finding more posts…"
@@ -4433,6 +4441,10 @@ msgstr "ラベラー"
 msgid "Labelers annotate posts and accounts. You choose which ones apply to your feed, and what each of their labels does. Who you subscribe to stays private."
 msgstr "ラベラーは投稿やアカウントにラベルを付けます。どれをフィードに適用し、各ラベルをどう扱うかは自分で選べます。登録先は公開されません。"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Labelers couldn’t be read just now."
+msgstr "現在ラベラーを読み込めません。"
+
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labelers."
 msgstr "ラベラー。"
@@ -5258,6 +5270,10 @@ msgstr "この話題の投稿を増やす"
 msgid "Most liked"
 msgstr "いいねの多い順"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Most liked on Bluesky first. Open one to see its labels before you subscribe."
+msgstr "Blueskyで「いいね」が多い順です。登録する前に開いてラベルを確認できます。"
+
 #: src/features/feeds/FeedNow.tsx
 msgid "Most likes, reposts and replies first, from both networks together."
 msgstr "両方のネットワークを合わせて、いいね、リポスト、返信が多い投稿から表示します。"
@@ -5613,6 +5629,10 @@ msgstr "GIFが見つかりません"
 msgid "No groups found. Try a group’s full address, such as @name@server."
 msgstr "グループが見つかりません。@name@server のような完全なアドレスで試してください。"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "No labeler matches “{search}”."
+msgstr "「{search}」に一致するラベラーはありません。"
+
 #: src/features/search/LiveExplore.tsx
 msgid "No links are trending right now."
 msgstr "現在トレンドのリンクはありません。"
@@ -5863,6 +5883,10 @@ msgstr "いま共有されているリンクに、これに関するものはあ
 #: src/features/feeds/FeedSources.tsx
 msgid "None of your lists has that name. For someone else’s, type their @account or paste the link."
 msgstr "その名前のリストは持っていません。ほかの人のリストは、@アカウントを入力するかリンクを貼り付けてください。"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "None yet. Explore below to find some."
+msgstr "まだありません。下から探せます。"
 
 #: src/features/more/MorePages.tsx
 msgid "Normal"
@@ -7856,9 +7880,17 @@ msgstr "KLIPYを検索"
 msgid "Search KLIPY for a GIF"
 msgstr "KLIPYでGIFを検索"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search labelers"
+msgstr "ラベラーを検索"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Search messages"
 msgstr "メッセージを検索"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search names and labels"
+msgstr "名前やラベルを検索"
 
 #: src/features/packs/PacksPage.tsx
 msgid "Search packs, or paste a link to one"
@@ -8146,6 +8178,7 @@ msgstr "リンクを表示"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Show more"
@@ -8647,6 +8680,7 @@ msgid "Subscribe"
 msgstr "登録"
 
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/MorePages.tsx
 msgid "Subscribed"
 msgstr "登録済み"
@@ -9860,6 +9894,7 @@ msgstr "信頼できる認証者"
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/ModerationInbox.tsx
 #: src/features/more/MorePages.tsx
@@ -10934,6 +10969,10 @@ msgstr "ホームサーバー"
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your labelers"
 msgstr "ラベラー"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Your labelers"
+msgstr "登録中のラベラー"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your labelers and content filters"
