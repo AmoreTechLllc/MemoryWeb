@@ -513,6 +513,10 @@ msgstr "Os reposts de {first} voltaram aos seus feeds"
 msgid "{first}’s reposts stay out of your feeds"
 msgstr "Os reposts de {first} não aparecem mais nos seus feeds"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "{handle} is an account, but not a labeler."
+msgstr "{handle} é uma conta, mas não um rotulador."
+
 #: src/features/more/MorePages.tsx
 msgid "{inboxCount} new"
 msgstr "{inboxCount} não lidos"
@@ -2592,6 +2596,10 @@ msgstr "Não foi possível ocultar os reposts. Tente novamente."
 msgid "Couldn’t load your stories. Try again"
 msgstr "Não foi possível carregar seus stories. Tentar de novo"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Couldn’t look up that handle. Try again in a moment."
+msgstr "Não foi possível procurar esse identificador. Tente de novo em instantes."
+
 #. placeholder {0}: person.name
 #: src/components/ReportSheet.tsx
 msgid "Couldn’t mute {0}. Try again."
@@ -3108,8 +3116,8 @@ msgid "Enter the https address of your server."
 msgstr "Digite o endereço https do seu servidor."
 
 #: src/features/more/ContentLabelSettings.tsx
-msgid "Enter the labeler’s DID, such as did:plc:ar7c4by46qjdydhdevvrndac."
-msgstr "Digite o DID do rotulador, como did:plc:ar7c4by46qjdydhdevvrndac."
+msgid "Enter the labeler’s handle, such as @moderation.bsky.app, or its DID."
+msgstr "Digite o identificador do rotulador, como @moderation.bsky.app, ou o DID dele."
 
 #: src/lib/api/explore.ts
 #: src/lib/i18n/interests.ts
@@ -4297,14 +4305,14 @@ msgstr "Rotulado por {0}"
 msgid "Labeler"
 msgstr "Rotulador"
 
-#: src/features/more/ContentLabelSettings.tsx
-msgid "Labeler DID"
-msgstr "DID do rotulador"
-
 #. placeholder {0}: subscribed.length
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labeler slots: {0} of {MAX_LABELERS} used."
 msgstr "Vagas de rotuladores: {0} de {MAX_LABELERS} em uso."
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Labeler’s handle"
+msgstr "Identificador do rotulador"
 
 #: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
@@ -5655,6 +5663,10 @@ msgstr "Ninguém encontrado com esse nome ainda."
 #: src/features/packs/PacksPage.tsx
 msgid "Nobody in this pack can be shown to you."
 msgstr "Não é possível mostrar ninguém deste pacote a você."
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Nobody on Bluesky has the handle {handle}."
+msgstr "Ninguém no Bluesky tem o identificador {handle}."
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Nobody yet."

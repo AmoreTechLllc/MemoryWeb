@@ -113,3 +113,39 @@ it("offers to remove labelers that are gone, and only those", async () => {
   await tap("Remove");
   await vi.waitFor(() => expect(asked.find(({ method }) => method === "PATCH")?.body).toEqual({ labelers: { remove: ["did:plc:gone"] } }));
 });
+
+it("adds a labeler by its handle, and says why when there is none", async () => {
+  const did = "did:plc:crow";
+  let found: () => unknown = () => { throw new MemoryApiRequestError("none", 404, "NOT_A_LABELER"); };
+  answer = (path, method) => {
+    if (path.startsWith("at/moderation/labelers/find")) return found();
+    if (path.startsWith("at/moderation/labelers")) return { labelers: [] };
+    return { labelers: method === "PATCH" ? [{ did, name: "Crow", enabled: true }] : [], labels: [], globalLabels: [], adultContentEnabled: false };
+  };
+  const type = (words: string) => act(async () => {
+    const field = document.querySelector("input")!;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, words);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  const patched = () => asked.filter(({ method }) => method === "PATCH").map(({ body }) => body);
+  await show(<LabelersPage/>);
+  await vi.waitFor(() => expect(document.querySelector("input")).toBeTruthy());
+  await type("crow");
+  await tap("Subscribe");
+  expect(text()).toContain("Enter the labeler’s handle");
+  await type("@Crow.Example");
+  await tap("Subscribe");
+  await vi.waitFor(() => expect(text()).toContain("@crow.example is an account, but not a labeler."));
+  found = () => { throw new MemoryApiRequestError("none", 404, "HANDLE_NOT_FOUND"); };
+  await tap("Subscribe");
+  await vi.waitFor(() => expect(text()).toContain("Nobody on Bluesky has the handle"));
+  found = () => { throw new MemoryApiRequestError("down", 503, "LABELERS_UNAVAILABLE"); };
+  await tap("Subscribe");
+  await vi.waitFor(() => expect(text()).toContain("Couldn’t look up that handle"));
+  expect(patched()).toEqual([]);
+  found = () => ({ did, profile: null });
+  await type("https://bsky.app/profile/crow.example?ref=x");
+  await tap("Subscribe");
+  await vi.waitFor(() => expect(patched()).toEqual([{ labelers: { add: [did] } }]));
+  expect(asked.filter(({ path }) => path.includes("/find")).every(({ path }) => path.endsWith("find?handle=crow.example"))).toBe(true);
+});

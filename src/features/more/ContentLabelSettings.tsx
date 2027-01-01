@@ -12,7 +12,7 @@ import { getPlatform } from "../../lib/platform";
 import {
   GLOBAL_LABEL_DEFAULTS,
   MAX_LABELERS,
-  isLabelerDid,
+  isLabelerDid, labelerByHandle, labelerTyped,
   labelDescription,
   labelChange,
   labelName,
@@ -173,6 +173,7 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
   const [left, setLeft] = useState<PodLabeler[]>([]);
   const [adding, setAdding] = useState("");
   const [addError, setAddError] = useState<string | null>(null);
+  const [finding, setFinding] = useState(false);
 
   const subscribed = settings?.labelers ?? [];
   const rows: LabelerRow[] = [
@@ -196,11 +197,26 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
       void pod.change({ labelers: { add: [row.did] } });
     }
   };
-  const add = () => {
-    const did = adding.trim();
-    if (!isLabelerDid(did)) {
-      setAddError(t`Enter the labeler’s DID, such as did:plc:ar7c4by46qjdydhdevvrndac.`);
+  const add = async () => {
+    if (finding || pod.saving || !settings) return;
+    const typed = labelerTyped(adding);
+    if (!typed) {
+      setAddError(t`Enter the labeler’s handle, such as @moderation.bsky.app, or its DID.`);
       return;
+    }
+    setAddError(null);
+    let did: string;
+    if ("did" in typed) did = typed.did;
+    else {
+      setFinding(true);
+      const found = await labelerByHandle(typed.handle);
+      setFinding(false);
+      if (typeof found === "string") {
+        const handle = `@${typed.handle}`;
+        setAddError(found === "nobody" ? t`Nobody on Bluesky has the handle ${handle}.` : found === "no-labeler" ? t`${handle} is an account, but not a labeler.` : t`Couldn’t look up that handle. Try again in a moment.`);
+        return;
+      }
+      did = found.did;
     }
     if (subscribed.some((item) => item.did === did)) {
       setAddError(t`You already subscribe to this labeler.`);
@@ -250,9 +266,9 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
         <section className="mt-[18px]">
           <h2 className="px-5 pb-[9px] font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>Add a labeler</Trans></h2>
           <div className="border-y border-rule bg-surface px-5 py-3.5">
-            <label className="block text-[13px] font-semibold"><Trans>Labeler DID</Trans><input value={adding} onChange={(event) => { setAdding(event.target.value); setAddError(null); }} onKeyDown={(event) => { if (event.key === "Enter") add(); }} placeholder="did:plc:…" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="mt-2 h-11 w-full rounded-xl border border-rule bg-bg px-3 font-mono text-[13px] outline-none"/></label>
+            <label className="block text-[13px] font-semibold"><Trans>Labeler’s handle</Trans><input value={adding} readOnly={finding} onChange={(event) => { setAdding(event.target.value); setAddError(null); }} onKeyDown={(event) => { if (event.key === "Enter") void add(); }} placeholder="@moderation.bsky.app" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="mt-2 h-11 w-full rounded-xl border border-rule bg-bg px-3 font-mono text-[13px] outline-none"/></label>
             {addError && <p role="alert" className="mt-2 text-[12px] text-ink2">{addError}</p>}
-            <button type="button" disabled={pod.saving || !adding.trim() || !settings} onClick={add} className="mt-3 w-full rounded-full border border-accent bg-accent px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-50"><Trans>Subscribe</Trans></button>
+            <button type="button" disabled={finding || pod.saving || !adding.trim() || !settings} onClick={() => void add()} className="mt-3 w-full rounded-full border border-accent bg-accent px-4 py-2.5 text-[13px] font-semibold text-white disabled:opacity-50"><Trans>Subscribe</Trans></button>
           </div>
         </section>
         <div className="h-10"/>

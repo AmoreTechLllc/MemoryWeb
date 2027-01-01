@@ -514,3 +514,23 @@ export function labelerDisplayName(did: string, settings?: ContentLabelSettings 
 export function shortDid(did: string) {
   return did.length > 26 ? `${did.slice(0, 24)}…` : did;
 }
+
+/** What someone typed to name a labeler: its DID, its handle or a link to its Bluesky profile. Null when it's none of them. */
+export function labelerTyped(written: string): { did: string } | { handle: string } | null {
+  const name = written.trim().replace(/^https?:\/\/(?:www\.)?bsky\.app\/profile\//i, "").replace(/[/?#].*$/, "").replace(/^@/, "");
+  if (isLabelerDid(name)) return { did: name };
+  return /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*$/i.test(name) ? { handle: name.toLowerCase() } : null;
+}
+
+/** The DID of the labeler with this handle, or why there is none to subscribe to. */
+export async function labelerByHandle(handle: string): Promise<{ did: string } | "nobody" | "no-labeler" | "failed"> {
+  const session = token();
+  try {
+    const answer = await apiRequest<{ did?: unknown }>(`at/moderation/labelers/find?${new URLSearchParams({ handle })}`);
+    // Another account may have signed in meanwhile: this one's choice is not theirs.
+    return token() === session && typeof answer?.did === "string" && isLabelerDid(answer.did) ? { did: answer.did } : "failed";
+  } catch (error) {
+    const code = error instanceof MemoryApiRequestError ? error.code : "";
+    return code === "HANDLE_NOT_FOUND" ? "nobody" : code === "NOT_A_LABELER" ? "no-labeler" : "failed";
+  }
+}

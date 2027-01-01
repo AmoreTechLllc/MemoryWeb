@@ -513,6 +513,10 @@ msgstr "Lo que republica {first} vuelve a tus feeds"
 msgid "{first}’s reposts stay out of your feeds"
 msgstr "Lo que republica {first} ya no sale en tus feeds"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "{handle} is an account, but not a labeler."
+msgstr "{handle} es una cuenta, pero no un etiquetador."
+
 #: src/features/more/MorePages.tsx
 msgid "{inboxCount} new"
 msgstr "{inboxCount} sin leer"
@@ -2592,6 +2596,10 @@ msgstr "No se pudieron ocultar las republicaciones. Inténtalo de nuevo."
 msgid "Couldn’t load your stories. Try again"
 msgstr "No se pudieron cargar tus historias. Inténtalo de nuevo"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Couldn’t look up that handle. Try again in a moment."
+msgstr "No se pudo buscar ese nombre de usuario. Inténtalo de nuevo en un momento."
+
 #. placeholder {0}: person.name
 #: src/components/ReportSheet.tsx
 msgid "Couldn’t mute {0}. Try again."
@@ -3108,8 +3116,8 @@ msgid "Enter the https address of your server."
 msgstr "Escribe la dirección https de tu servidor."
 
 #: src/features/more/ContentLabelSettings.tsx
-msgid "Enter the labeler’s DID, such as did:plc:ar7c4by46qjdydhdevvrndac."
-msgstr "Escribe el DID del etiquetador, como did:plc:ar7c4by46qjdydhdevvrndac."
+msgid "Enter the labeler’s handle, such as @moderation.bsky.app, or its DID."
+msgstr "Escribe el nombre de usuario del etiquetador, como @moderation.bsky.app, o su DID."
 
 #: src/lib/api/explore.ts
 #: src/lib/i18n/interests.ts
@@ -4297,14 +4305,14 @@ msgstr "Etiquetado por {0}"
 msgid "Labeler"
 msgstr "Etiquetador"
 
-#: src/features/more/ContentLabelSettings.tsx
-msgid "Labeler DID"
-msgstr "DID del etiquetador"
-
 #. placeholder {0}: subscribed.length
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labeler slots: {0} of {MAX_LABELERS} used."
 msgstr "Etiquetadores: {0} de {MAX_LABELERS} en uso."
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Labeler’s handle"
+msgstr "Nombre de usuario del etiquetador"
 
 #: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
@@ -5655,6 +5663,10 @@ msgstr "Aún no se encontró a nadie con ese nombre."
 #: src/features/packs/PacksPage.tsx
 msgid "Nobody in this pack can be shown to you."
 msgstr "No se te puede mostrar a nadie de este pack."
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Nobody on Bluesky has the handle {handle}."
+msgstr "Nadie en Bluesky tiene el nombre de usuario {handle}."
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Nobody yet."

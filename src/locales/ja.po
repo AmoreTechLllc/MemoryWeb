@@ -513,6 +513,10 @@ msgstr "{first}さんのリポストがフィードに再び表示されます"
 msgid "{first}’s reposts stay out of your feeds"
 msgstr "{first}さんのリポストはフィードに表示されません"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "{handle} is an account, but not a labeler."
+msgstr "{handle}はアカウントですが、ラベラーではありません。"
+
 #: src/features/more/MorePages.tsx
 msgid "{inboxCount} new"
 msgstr "新着{inboxCount}件"
@@ -2592,6 +2596,10 @@ msgstr "リポストを非表示にできませんでした。もう一度お試
 msgid "Couldn’t load your stories. Try again"
 msgstr "ストーリーを読み込めませんでした。もう一度試す"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Couldn’t look up that handle. Try again in a moment."
+msgstr "そのハンドルを検索できませんでした。しばらくしてからもう一度お試しください。"
+
 #. placeholder {0}: person.name
 #: src/components/ReportSheet.tsx
 msgid "Couldn’t mute {0}. Try again."
@@ -3108,8 +3116,8 @@ msgid "Enter the https address of your server."
 msgstr "サーバーのhttpsアドレスを入力してください。"
 
 #: src/features/more/ContentLabelSettings.tsx
-msgid "Enter the labeler’s DID, such as did:plc:ar7c4by46qjdydhdevvrndac."
-msgstr "did:plc:ar7c4by46qjdydhdevvrndacのようなラベラーのDIDを入力してください。"
+msgid "Enter the labeler’s handle, such as @moderation.bsky.app, or its DID."
+msgstr "@moderation.bsky.app のようなラベラーのハンドルか、DIDを入力してください。"
 
 #: src/lib/api/explore.ts
 #: src/lib/i18n/interests.ts
@@ -4297,14 +4305,14 @@ msgstr "{0}によるラベル"
 msgid "Labeler"
 msgstr "ラベラー"
 
-#: src/features/more/ContentLabelSettings.tsx
-msgid "Labeler DID"
-msgstr "ラベラーのDID"
-
 #. placeholder {0}: subscribed.length
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labeler slots: {0} of {MAX_LABELERS} used."
 msgstr "ラベラー枠: {MAX_LABELERS}件中{0}件を使用中。"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Labeler’s handle"
+msgstr "ラベラーのハンドル"
 
 #: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
@@ -5655,6 +5663,10 @@ msgstr "その名前の人はまだ見つかりません。"
 #: src/features/packs/PacksPage.tsx
 msgid "Nobody in this pack can be shown to you."
 msgstr "このパックに表示できる人はいません。"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Nobody on Bluesky has the handle {handle}."
+msgstr "Blueskyに{handle}というハンドルの人はいません。"
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Nobody yet."
