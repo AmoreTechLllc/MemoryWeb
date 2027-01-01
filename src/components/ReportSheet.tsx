@@ -133,7 +133,7 @@ function Report({ target }: { target: ReportTarget }) {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[12.5px] leading-[1.5] text-ink2"><Trans>What comes of it is in Settings, under Moderation, Your reports.</Trans></p>
+        <p className="mt-3 text-[12.5px] leading-[1.5] text-ink2"><Trans>What comes of it is in Settings, under Moderation, Moderation inbox.</Trans></p>
         {person && person.ids.length > 0 && <>
           <p className="mt-5 text-[14.5px] font-semibold"><Trans>Want to see less of {person.name}?</Trans></p>
           <div className="mt-2.5 flex flex-col gap-2">

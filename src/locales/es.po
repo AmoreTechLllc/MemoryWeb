@@ -528,6 +528,14 @@ msgstr "Lo que republica {first} vuelve a tus feeds"
 msgid "{first}’s reposts stay out of your feeds"
 msgstr "Lo que republica {first} ya no sale en tus feeds"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "{handle} is an account, but not a labeler."
+msgstr "{handle} es una cuenta, pero no un etiquetador."
+
+#: src/features/more/MorePages.tsx
+msgid "{inboxCount} new"
+msgstr "{inboxCount} sin leer"
+
 #: src/features/feeds/FeedEntries.tsx
 msgid "{label} is back."
 msgstr "{label} ha vuelto."
@@ -1010,6 +1018,10 @@ msgstr "Sobre este feed"
 msgid "About three minutes"
 msgstr "Unos tres minutos"
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Abuse"
+msgstr "Abuso"
+
 #: src/lib/i18n/interests.ts
 msgid "Academia"
 msgstr "Mundo académico"
@@ -1340,6 +1352,10 @@ msgstr "El contenido para adultos solo se puede activar desde la web"
 msgid "Adult content is off, so this label stays hidden."
 msgstr "El contenido para adultos está desactivado, así que esta etiqueta sigue oculta."
 
+#: src/components/ContentLabels.tsx
+msgid "Adult content is only for people aged 18 or over, so it stays off for your account."
+msgstr "El contenido para adultos es solo para mayores de 18 años, así que sigue desactivado en tu cuenta."
+
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Adult labels behave like any other: off, warn or hide, your choice. It was turned on from the web, and only goes off there too."
 msgstr "Las etiquetas para adultos funcionan como las demás: desactivar, avisar u ocultar, tú decides. Se activó desde la web y solo allí se puede desactivar."
@@ -1541,6 +1557,10 @@ msgstr "Cualquiera que las tenga puede leer tu historial de chat. Guárdalas en 
 #: src/components/ReportSheet.tsx
 msgid "Anything the moderators should know? (optional)"
 msgstr "¿Algo que deban saber los moderadores? (opcional)"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Appeal"
+msgstr "Apelar"
 
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
@@ -1773,6 +1793,10 @@ msgstr "Enlace de vuelta encontrado · {0}"
 #: src/features/composer/ComposePage.tsx
 msgid "Backspace"
 msgstr "Retroceso"
+
+#: src/components/ContentLabels.tsx
+msgid "Badge"
+msgstr "Distintivo"
 
 #: src/components/ProfileAlt.tsx
 msgid "Banner"
@@ -2123,6 +2147,7 @@ msgstr "No se puede abrir este pack"
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/ModerationInbox.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
@@ -2615,6 +2640,10 @@ msgstr "Copiar etiqueta"
 msgid "Copying was blocked. Select the tag and copy it by hand."
 msgstr "No se permitió copiar. Selecciona la etiqueta y cópiala a mano."
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Copyright"
+msgstr "Derechos de autor"
+
 #: src/lib/report.ts
 msgid "Copyright or trademark"
 msgstr "Derechos de autor o marca"
@@ -2682,6 +2711,10 @@ msgstr "No se pudieron ocultar las republicaciones. Inténtalo de nuevo."
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Couldn’t load your stories. Try again"
 msgstr "No se pudieron cargar tus historias. Inténtalo de nuevo"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Couldn’t look up that handle. Try again in a moment."
+msgstr "No se pudo buscar ese nombre de usuario. Inténtalo de nuevo en un momento."
 
 #. placeholder {0}: person.name
 #: src/components/ReportSheet.tsx
@@ -2798,6 +2831,14 @@ msgstr "Fecha"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Decide what reaches you and who can reach you."
 msgstr "Decide qué te llega y quién puede llegar a ti."
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Decisions about your account couldn’t be loaded."
+msgstr "No se pudieron cargar las decisiones sobre tu cuenta."
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Decisions by Bluesky or by another server’s admins aren’t shown here. They reach you from there."
+msgstr "Las decisiones de Bluesky o de los administradores de otro servidor no aparecen aquí. Te llegan desde allí."
 
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/messages/MessagesPage.tsx
@@ -3197,8 +3238,8 @@ msgid "Enter the https address of your server."
 msgstr "Escribe la dirección https de tu servidor."
 
 #: src/features/more/ContentLabelSettings.tsx
-msgid "Enter the labeler’s DID, such as did:plc:ar7c4by46qjdydhdevvrndac."
-msgstr "Escribe el DID del etiquetador, como did:plc:ar7c4by46qjdydhdevvrndac."
+msgid "Enter the labeler’s handle, such as @moderation.bsky.app, or its DID."
+msgstr "Escribe el nombre de usuario del etiquetador, como @moderation.bsky.app, o su DID."
 
 #: src/lib/api/explore.ts
 #: src/lib/i18n/interests.ts
@@ -3815,6 +3856,10 @@ msgstr "Brillo"
 msgid "Go to your timeline"
 msgstr "Ir a tu cronología"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Gone"
+msgstr "Ya no existe"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Got it"
 msgstr "Entendido"
@@ -3863,6 +3908,10 @@ msgstr "Grupos a los que puedes unirte"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "handle"
 msgstr "usuario"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Harassment"
+msgstr "Acoso"
 
 #: src/lib/report.ts
 msgid "Harassment or bullying"
@@ -4072,6 +4121,10 @@ msgstr "Si alguien está en peligro ahora, llama primero al número de emergenci
 msgid "If this is about you and things are heavy right now, you don’t have to carry it alone. There are people you can talk to, at any hour. Only you see this."
 msgstr "Si esto va de ti y ahora todo pesa mucho, no tienes que cargarlo a solas. Hay personas con quienes puedes hablar a cualquier hora. Solo tú ves esto."
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Illegal content"
+msgstr "Contenido ilegal"
+
 #: src/lib/report.ts
 msgid "Illegal goods or acts"
 msgstr "Productos o actos ilegales"
@@ -4083,6 +4136,10 @@ msgstr "Imagen"
 #: src/components/AltText.tsx
 msgid "Image description"
 msgstr "Descripción de la imagen"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Impersonation"
+msgstr "Suplantación de identidad"
 
 #: src/features/more/MorePages.tsx
 msgid "Import & export"
@@ -4096,6 +4153,10 @@ msgstr "Importar OPML…"
 #: src/features/feed/ThreadPage.tsx
 msgid "In <0>{0}</0>’s branch"
 msgstr "En la rama de <0>{0}</0>"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "In effect"
+msgstr "En vigor"
 
 #: src/components/Entities.tsx
 #: src/features/entity/EntityPage.tsx
@@ -4385,14 +4446,14 @@ msgstr "Etiquetado por {0}"
 msgid "Labeler"
 msgstr "Etiquetador"
 
-#: src/features/more/ContentLabelSettings.tsx
-msgid "Labeler DID"
-msgstr "DID del etiquetador"
-
 #. placeholder {0}: subscribed.length
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labeler slots: {0} of {MAX_LABELERS} used."
 msgstr "Etiquetadores: {0} de {MAX_LABELERS} en uso."
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Labeler’s handle"
+msgstr "Nombre de usuario del etiquetador"
 
 #: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
@@ -4535,6 +4596,10 @@ msgstr "Dejar que citen tus publicaciones"
 #: src/lib/api/explore.ts
 msgid "Life"
 msgstr "Vida"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Lifted by the moderators"
+msgstr "Anulada por los moderadores"
 
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
@@ -4818,6 +4883,7 @@ msgstr "Cargando tus packs…"
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
+#: src/features/more/ModerationInbox.tsx
 #: src/features/more/SentReports.tsx
 #: src/features/more/TasteChoices.tsx
 #: src/features/packs/PackPosts.tsx
@@ -5152,6 +5218,11 @@ msgstr "Modelo"
 msgid "Moderation"
 msgstr "Moderación"
 
+#: src/features/more/ModerationInbox.tsx
+#: src/features/more/MorePages.tsx
+msgid "Moderation inbox"
+msgstr "Bandeja de moderación"
+
 #. placeholder {0}: list.by
 #: src/features/more/MorePages.tsx
 msgid "Moderation list by {0}"
@@ -5169,10 +5240,6 @@ msgstr "Tu lista de moderación"
 #: src/features/more/MorePages.tsx
 msgid "Moderation lists"
 msgstr "Listas de moderación"
-
-#: src/features/more/MorePages.tsx
-msgid "Moderation."
-msgstr "Moderación."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account from its ⋯ menu, and mute or block anyone from their profile."
@@ -5384,6 +5451,7 @@ msgstr "Nunca"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/ModerationInbox.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "New"
 msgstr "Nuevo"
@@ -5790,6 +5858,10 @@ msgstr "Aún no se encontró a nadie con ese nombre."
 msgid "Nobody in this pack can be shown to you."
 msgstr "No se te puede mostrar a nadie de este pack."
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Nobody on Bluesky has the handle {handle}."
+msgstr "Nadie en Bluesky tiene el nombre de usuario {handle}."
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Nobody yet."
 msgstr "Nadie todavía."
@@ -5934,6 +6006,10 @@ msgstr "Aún no hay nada que coincida. Añade un nombre o una persona."
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Nothing matches yet. Posts show here as they come in."
 msgstr "Aún no hay nada que coincida. Las publicaciones aparecerán aquí según lleguen."
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Nothing of yours has been removed."
+msgstr "No se ha eliminado nada tuyo."
 
 #: src/features/more/MorePages.tsx
 msgid "Nothing saved yet"
@@ -6269,6 +6345,10 @@ msgstr "Abrir la publicación oculta de {0}"
 #: src/components/MiniPlayer.tsx
 msgid "Open its page"
 msgstr "Abrir su página"
+
+#: src/features/packs/PacksPage.tsx
+msgid "Open its web page"
+msgstr "Abrir su página web"
 
 #: src/features/more/MorePages.tsx
 msgid "Open links in the Reader"
@@ -6922,10 +7002,6 @@ msgstr "Popular aquí"
 msgid "Popular in this feed"
 msgstr "Popular en este feed"
 
-#: src/features/packs/PacksPage.tsx
-msgid "Popular on Loops"
-msgstr "Popular en Loops"
-
 #: src/features/search/LiveExplore.tsx
 msgid "Popular posts."
 msgstr "Publicaciones populares."
@@ -7085,6 +7161,10 @@ msgstr "Aquí aparecen las publicaciones de las personas que sigues. Sigue a gen
 #: src/features/more/TranslationSettings.tsx
 msgid "Posts in these stay as they are, with no Translate"
 msgstr "Las publicaciones en estos idiomas se quedan como están, sin Traducir"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Posts of yours that Paper’s moderators removed, and spaces they hid. You can appeal each one once, within 20 days."
+msgstr "Publicaciones tuyas que los moderadores de Paper eliminaron y espacios que ocultaron. Puedes apelar cada decisión una vez, en un plazo de 20 días."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Posts open with the warning shown above them."
@@ -7387,6 +7467,7 @@ msgstr "Resaltado de relaciones"
 #: src/components/FriendsSheet.tsx
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/messages/BlueskyGroup.tsx
+#: src/features/more/ContentLabelSettings.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/stories/NewStoryPage.tsx
@@ -7635,6 +7716,7 @@ msgstr "Reiniciar"
 msgid "Restart live events"
 msgstr "Reiniciar eventos en directo"
 
+#: src/features/packs/PacksPage.tsx
 #: src/features/search/Results.tsx
 msgid "Results"
 msgstr "Resultados"
@@ -7694,6 +7776,10 @@ msgstr "Feeds RSS"
 #: src/features/more/MorePages.tsx
 msgid "Rust"
 msgstr "Óxido"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Safety"
+msgstr "Seguridad"
 
 #: src/features/link/LinkPage.tsx
 msgid "Same story elsewhere"
@@ -7887,6 +7973,7 @@ msgstr "Buscando feeds…"
 msgid "Searching the fediverse and Bluesky…"
 msgstr "Buscando en el fediverso y en Bluesky…"
 
+#: src/features/packs/PacksPage.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Searching…"
 msgstr "Buscando…"
@@ -7909,6 +7996,10 @@ msgstr "Enviar"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Send a new code"
 msgstr "Enviar un código nuevo"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Send appeal"
+msgstr "Enviar apelación"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Send later instead of now"
@@ -8316,6 +8407,10 @@ msgstr "Redes sociales"
 msgid "Social web"
 msgstr "Web social"
 
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Some labelers in your list no longer exist. They take up slots and label nothing."
+msgstr "Algunos etiquetadores de tu lista ya no existen. Ocupan plazas y no etiquetan nada."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Some of your choices didn’t save. You can set them again in Settings."
 msgstr "Algunas de tus elecciones no se guardaron. Puedes volver a elegirlas en Ajustes."
@@ -8354,6 +8449,7 @@ msgstr "Dirección, teléfono o documentos de alguien, compartidos sin su consen
 msgid "Someone’s work used without permission"
 msgstr "Obra de alguien usada sin permiso"
 
+#: src/features/more/ModerationInbox.tsx
 #: src/lib/report.ts
 msgid "Something else"
 msgstr "Otra cosa"
@@ -8395,6 +8491,7 @@ msgstr "espacio"
 msgid "Space"
 msgstr "Espacio"
 
+#: src/features/more/ModerationInbox.tsx
 #: src/lib/report.ts
 msgid "Spam"
 msgstr "Spam"
@@ -9099,6 +9196,11 @@ msgstr "Los moderadores de este etiquetador ocultaron este contenido."
 msgid "The moderators of this labeler put a general warning on this content."
 msgstr "Los moderadores de este etiquetador pusieron una advertencia general a este contenido."
 
+#. placeholder {0}: strike.reason
+#: src/features/more/ModerationInbox.tsx
+msgid "The moderators wrote: {0}"
+msgstr "Los moderadores escribieron: {0}"
+
 #: src/components/ProfileNote.tsx
 msgid "The note couldn’t be saved on this device."
 msgstr "No se pudo guardar la nota en este dispositivo."
@@ -9524,6 +9626,10 @@ msgid "This labeler hasn’t published any labels."
 msgstr "Este etiquetador no ha publicado ninguna etiqueta."
 
 #: src/features/more/ContentLabelSettings.tsx
+msgid "This labeler no longer exists."
+msgstr "Este etiquetador ya no existe."
+
+#: src/features/more/ContentLabelSettings.tsx
 msgid "This labeler’s labels couldn’t be read just now."
 msgstr "Ahora mismo no se pudieron leer las etiquetas de este etiquetador."
 
@@ -9816,6 +9922,7 @@ msgstr "Verificador de confianza"
 #: src/features/more/ChatEncryptionSettings.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
+#: src/features/more/ModerationInbox.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/more/SentReports.tsx
@@ -10003,6 +10110,10 @@ msgstr "Ya no está fijada en tu perfil"
 #: src/features/composer/ComposePage.tsx
 msgid "Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it."
 msgstr "Lo que no publicas se conserva 30 días. Los archivos, las advertencias y el formato vuelven con ello."
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Until {until}"
+msgstr "Hasta el {until}"
 
 #: src/lib/report.ts
 msgid "Unwanted ads, repeated posts, fake engagement"
@@ -10259,9 +10370,13 @@ msgstr "Qué necesita una publicación"
 msgid "What are you into?"
 msgstr "¿Qué te interesa?"
 
+#: src/features/more/MorePages.tsx
+msgid "What came of your reports, and decisions about your own posts"
+msgstr "Qué pasó con tus denuncias y las decisiones sobre tus propias publicaciones"
+
 #: src/components/ReportSheet.tsx
-msgid "What comes of it is in Settings, under Moderation, Your reports."
-msgstr "Verás el resultado en Ajustes, en Moderación, Tus denuncias."
+msgid "What comes of it is in Settings, under Moderation, Moderation inbox."
+msgstr "Verás el resultado en Ajustes, en Moderación, Bandeja de moderación."
 
 #: src/components/TasteNotice.tsx
 msgid "What do you like about it?"
@@ -10317,10 +10432,6 @@ msgstr "Qué hace esto por ti"
 #: src/features/more/PodModerationLists.tsx
 msgid "What this list is for"
 msgstr "Para qué es esta lista"
-
-#: src/features/more/MorePages.tsx
-msgid "What you reported, where it went and what came of it"
-msgstr "Lo que has denunciado, adónde ha ido y en qué ha quedado"
 
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
@@ -10439,6 +10550,10 @@ msgstr "Quién es quién"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Whole word only"
 msgstr "Solo palabras completas"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Why should this be reviewed?"
+msgstr "¿Por qué habría que revisarlo?"
 
 #: src/components/ContentLabels.tsx
 msgid "Why this post is labeled"
@@ -10575,6 +10690,14 @@ msgstr "Bloqueaste esta cuenta."
 msgid "You can also write to {SUPPORT_MAIL}."
 msgstr "También puedes escribir a {SUPPORT_MAIL}."
 
+#: src/features/more/ModerationInbox.tsx
+msgid "You can appeal only once. A removed post can’t be brought back, but the decision can be lifted."
+msgstr "Solo puedes apelar una vez. Una publicación eliminada no se puede recuperar, pero la decisión se puede anular."
+
+#: src/features/more/ModerationInbox.tsx
+msgid "You can appeal only once. If it’s accepted, your space can be seen again."
+msgstr "Solo puedes apelar una vez. Si se acepta, tu espacio volverá a verse."
+
 #: src/features/composer/CaptionsSheet.tsx
 msgid "You can close this and keep writing."
 msgstr "Puedes cerrar esto y seguir escribiendo."
@@ -10686,6 +10809,10 @@ msgstr "Ninguno ve las publicaciones del otro ni puede seguirle. Desbloquea para
 msgid "You: "
 msgstr "Tú: "
 
+#: src/components/ContentLabels.tsx
+msgid "You’ll be asked for your birth date there. Apps see only whether you’re 18 or over."
+msgstr "Allí se te pedirá tu fecha de nacimiento. Las aplicaciones solo ven si tienes 18 años o más."
+
 #: src/features/packs/PacksPage.tsx
 msgid "You’ll be taken out, and whoever made it is told. They can’t add you again unless you agree."
 msgstr "Saldrás de él y se avisará a quien lo creó. No podrá volver a añadirte si no aceptas."
@@ -10737,6 +10864,10 @@ msgstr "No has iniciado sesión"
 msgid "You've asked to join. The owner will decide."
 msgstr "Has pedido entrar. Lo decidirá quien gestiona el grupo."
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Your account"
+msgstr "Tu cuenta"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Your account is a Pod on this server, with one identity on both networks. Your posts reach the ATmosphere and the fediverse."
 msgstr "Tu cuenta es un Pod en este servidor, con una sola identidad en ambas redes. Tus publicaciones llegan a la ATmosphere y al fediverso."
@@ -10764,6 +10895,22 @@ msgstr "Tu servidor de IA"
 #: src/features/packs/PacksWithMe.tsx
 msgid "Your answer didn’t go through. Try again."
 msgstr "Tu respuesta no se envió. Inténtalo de nuevo."
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your appeal couldn’t be sent. What you wrote is still here."
+msgstr "No se pudo enviar tu apelación. Lo que escribiste sigue aquí."
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your appeal is waiting for an answer"
+msgstr "Tu apelación está pendiente de respuesta"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your appeal was accepted"
+msgstr "Se aceptó tu apelación"
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your appeal was turned down"
+msgstr "Se rechazó tu apelación"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your built-in labeler"
@@ -11093,6 +11240,10 @@ msgstr "No se publicó. Inténtalo de nuevo."
 msgid "Your post stays as it was before this edit."
 msgstr "Tu publicación se queda como estaba antes de esta edición."
 
+#: src/features/more/ModerationInbox.tsx
+msgid "Your post was removed"
+msgstr "Se eliminó tu publicación"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Your posts"
 msgstr "Tus publicaciones"
@@ -11117,7 +11268,7 @@ msgstr "Tu clave de acceso de recuperación está guardada. Si inicias sesión c
 msgid "Your recovery phrase was downloaded. Keep the file somewhere safe and private, such as your password manager."
 msgstr "Se descargó tu frase de recuperación. Guarda el archivo en un lugar seguro y privado, como tu gestor de contraseñas."
 
-#: src/features/more/MorePages.tsx
+#: src/features/more/ModerationInbox.tsx
 msgid "Your reports"
 msgstr "Tus denuncias"
 
@@ -11164,6 +11315,10 @@ msgstr "Tu sesión terminó. Inicia sesión de nuevo para ver tu feed."
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Your sites couldn't be read."
 msgstr "No se pudieron leer tus sitios."
+
+#: src/features/more/ModerationInbox.tsx
+msgid "Your space was hidden"
+msgstr "Se ocultó tu espacio"
 
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Your stories are kept here after their 24 hours."
