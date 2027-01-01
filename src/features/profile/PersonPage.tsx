@@ -4,7 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
-import { Translation } from "../../components/PostBody";
+import PostBody from "../../components/PostBody";
 import { ProfileAlt, ProfileAltText, type AltOf } from "../../components/ProfileAlt";
 import { ProfileNoteCard, ProfileNoteSheet } from "../../components/ProfileNote";
 import { PictureFrame, ProfileBanner, ProfileCounts } from "../../components/ProfileParts";
@@ -18,7 +18,6 @@ import { KnownAsRow } from "../../components/Entities";
 import ArticleList from "../../components/ArticleList";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
-import PostText from "../../components/PostText";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
 import ProfileFriends from "../../components/ProfileFriends";
 import ProfileLinks from "../../components/ProfileLinks";
@@ -542,8 +541,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-ink2"><Icon name="speaker-simple-x" size={14} /><Trans>Muted. Their posts stay out of your feeds.</Trans></p>
         )}
         {showProfileAlt && altOpen && <ProfileAltText of={altOpen} alt={altOpen === "banner" ? profile.bannerAlt : profile.avatarAlt} onClose={() => setAltOpen(null)} />}
-        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText {...bioText(profile)}/></p>}
-        {profile.bio && <Translation text={profile.bio} brief inset="mx-0" className="font-serif text-[16.5px] leading-[1.52] text-ink/90" />}
+        {profile.bio && <PostBody {...bioText(profile)} translatable brief inset="mx-0" className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"/>}
         {note && showNotes && <ProfileNoteCard note={note} onEdit={() => setNoteOpen(true)} />}
         <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
         {session && !blocked && <KnownAsRow key={`${session} ${profile.id}`} account={profile.id} />}

@@ -8006,6 +8006,10 @@ msgstr "Mostrar escolhas mais antigas"
 msgid "Show older reports"
 msgstr "Mostrar denúncias mais antigas"
 
+#: src/components/PostBody.tsx
+msgid "Show original"
+msgstr "Ver original"
+
 #: src/lib/warningCover.ts
 msgid "Show photo"
 msgstr "Mostrar foto"
@@ -9587,13 +9591,13 @@ msgstr "Traduzir para"
 msgid "Translate posts"
 msgstr "Traduzir posts"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts by themselves"
+msgstr "Traduzir posts automaticamente"
+
 #: src/features/more/MorePages.tsx
 msgid "Translate posts, the languages you read, and your own translation key"
 msgstr "Traduzir posts, os idiomas que você lê e sua própria chave de tradução"
-
-#: src/features/more/TranslationSettings.tsx
-msgid "Translate short posts by themselves"
-msgstr "Traduzir posts curtos automaticamente"
 
 #: src/components/InYourLanguage.tsx
 msgid "Translated from {from}"
@@ -9876,8 +9880,8 @@ msgid "Unwanted ads, repeated posts, fake engagement"
 msgstr "Anúncios indesejados, posts repetidos, engajamento falso"
 
 #: src/features/more/TranslationSettings.tsx
-msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
-msgstr "Até 140 caracteres, sem aviso. Os mais longos esperam um toque."
+msgid "Up to 500 characters, without a warning. Longer ones wait for a tap."
+msgstr "Até 500 caracteres, sem aviso. Os mais longos esperam um toque."
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
@@ -10327,10 +10331,6 @@ msgstr "Com {who} de {0}"
 #: src/features/stories/NewStoryPage.tsx
 msgid "With a warning, it also goes to Spark only."
 msgstr "Com um aviso, além daqui ele só vai para o Spark."
-
-#: src/features/more/TranslationSettings.tsx
-msgid "With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
-msgstr "Com a sua própria chave, as publicações que você traduz vão deste aparelho para esse serviço, na sua conta lá. Quem administra o seu Pod não consegue abrir a chave, nem o servidor do Paper."
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -10782,6 +10782,10 @@ msgstr "Seus próprios filtros"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "Seu próprio servidor ouve e escreve o que é dito. Você confere antes de publicar."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your own service comes first. Posts go to it from this device and count on your account there, also those that are translated by themselves, unless you turn that off above. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "O seu próprio serviço vem primeiro. Os posts vão para ele a partir deste aparelho e contam na sua conta lá, também os que são traduzidos automaticamente, a menos que você desative isso acima. Quem administra o seu Pod não consegue abrir a chave, nem o servidor do Paper."
 
 #: src/features/more/MorePages.tsx
 msgid "Your own stories after their 24 hours. Only you can see them."

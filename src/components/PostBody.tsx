@@ -4,9 +4,9 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react
 import { MemoryApiRequestError } from "../lib/api/client";
 import { useTranslationStatus } from "../lib/api/translation";
 import { languageName, postLanguages } from "../lib/i18n/postLanguage";
-import { guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
+import { enoughToTranslate, guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
 import { whenNear } from "../lib/translation/near";
-import { useTranslationChoice } from "../lib/translation/settings";
+import { byItself as startsByItself, useTranslationChoice } from "../lib/translation/settings";
 import { DeviceCannotError, PassedError, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
 import { spoilerRuns } from "../lib/moderationView";
 import { htmlToLinkedText } from "../lib/textLinks";
@@ -19,19 +19,20 @@ type BodyProps = ComponentProps<typeof SpoilerBody>;
 const LINE = "flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2";
 const TAP = "min-h-6 cursor-pointer border-0 bg-transparent p-0 font-mono text-[11px] uppercase tracking-[0.054em]";
 /** Longer posts are not translated by themselves. */
-const SHORT = 140;
+const LONGEST = 500;
+/** How long a post on screen may still change its words: after that someone is reading it, and the translation goes under it. */
+const UNREAD_MS = 2000;
 /** Translations put away with Hide, which don't come back by themselves. */
 const putAway = new Set<string>();
 
 /**
- * A post's words, with a translation under them for who doesn't read its language. `translatable` is for posts from the
+ * A post's words, with a translation for who doesn't read its language: in their place when it was made by itself before
+ * anyone read them, else under them. `translatable` is for posts from the
  * networks; `brief` says that no warning comes with the words, so a short one may be translated by itself.
  */
 export default function PostBody({ translatable, brief = false, ...body }: BodyProps & { translatable: boolean; brief?: boolean }) {
-  return <>
-    <SpoilerBody {...body}/>
-    {translatable && <Translation {...body} brief={brief}/>}
-  </>;
+  // Emoji and numbers need no translation.
+  return translatable && /\p{L}/u.test(body.text) ? <TextTranslation key={body.text} {...body} brief={brief} whole/> : <SpoilerBody {...body}/>;
 }
 
 /**
@@ -43,7 +44,8 @@ export function Translation(props: BodyProps & { brief?: boolean; unsure?: boole
   return !/\p{L}/u.test(props.text) ? null : <TextTranslation key={props.text} {...props}/>;
 }
 
-function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps & { brief?: boolean; unsure?: boolean }) {
+/** `whole`: the text itself is shown here too, rather than above. */
+function TextTranslation({ brief = false, unsure = false, whole = false, ...body }: BodyProps & { brief?: boolean; unsure?: boolean; whole?: boolean }) {
   const { text, html, inset = "mx-5" } = body;
   const links = useMemo(() => body.links ?? (html ? htmlToLinkedText(html).links : undefined), [body.links, html]);
   const choice = useTranslationChoice();
@@ -75,16 +77,21 @@ function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps &
   const source = corrected ?? lang ?? null;
   const into = choice.into;
   const foreign = source !== null && !sameLanguage(source, into) && !choice.reading.some((each) => sameLanguage(each, source));
-  const auto = able && foreign && choice.auto && brief && !away && text.length <= SHORT && !spoilerRuns(text);
+  const auto = able && foreign && startsByItself(choice.auto, status) && brief && !away && text.length <= LONGEST && enoughToTranslate(text) && !spoilerRuns(text);
   const before = auto && !shown ? translatedBefore({ text, links, source, target: into, ways }) : null;
   const result = shown && sameLanguage(shown.target, into) ? shown : before;
   /** There from the first moment, so nothing has to make room for it. */
   const [ready] = useState(result !== null);
+  /** The translation stands in the post's place. */
+  const [instead, setInstead] = useState(whole && result !== null);
+  const [since] = useState(() => Date.now());
 
   const run = async (from: string | null, using = ways) => {
     const mine = ++latest.current;
     putAway.delete(text);
     setAway(false);
+    // Asked for by someone who sees the original: it stays.
+    if (!result) setInstead(false);
     setBusy(true);
     setFailure(null);
     setProgress(null);
@@ -111,7 +118,15 @@ function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps &
     if (!byItself || !element) return;
     let here = true;
     const stop = whenNear(element, (near) => translate({ text, links, source, target: into, ways: wayList.split(",") as typeof ways, tapped: false, wanted: near }).then(
-      (made) => { if (here) setShown(made); return true; },
+      (made) => {
+        if (!here) return true;
+        const { top } = (element.previousElementSibling ?? element).getBoundingClientRect();
+        const view = element.closest(".page-content")?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
+        // Not above the screen either, where another height would move what is being read.
+        setInstead(whole && (top >= view.bottom || (top >= view.top && Date.now() - since < UNREAD_MS)));
+        setShown(made);
+        return true;
+      },
       (error) => {
         if (error instanceof PassedError) return false;
         // Nobody asked, so a failure stays quiet: Translate is there to tap.
@@ -120,17 +135,18 @@ function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps &
       },
     ));
     return () => { here = false; stop(); };
-  }, [byItself, text, links, source, into, wayList]);
+  }, [byItself, text, links, source, into, wayList, whole, since]);
 
-  if (!result && !(able && foreign)) return null;
+  const original = whole ? <SpoilerBody {...body}/> : null;
+  if (!result && !(able && foreign)) return original;
 
   // On its way by itself: nothing shows until it is there.
-  if (byItself) return <div ref={line}/>;
+  if (byItself) return <>{original}<div ref={line}/></>;
 
   const name = source ? languageName(source) : "";
   if (!result) {
     const percent = progress !== null && progress < 1 ? Math.round(progress * 100) : null;
-    return <div className={`${inset} mt-[11px]`}>
+    return <>{original}<div className={`${inset} mt-[11px]`}>
       <button type="button" disabled={busy} onClick={(event) => { event.stopPropagation(); void run(source ?? null); }} className={`${LINE} min-h-6 cursor-pointer border-0 bg-transparent p-0 text-left`}>
         <Icon name="globe-simple" size={12}/>
         <span role={busy ? "status" : undefined}>{!busy ? t`Translate from ${name}` : percent === null ? t`Translating…` : t`Getting ${name} for this device · ${percent}%`}</span>
@@ -139,13 +155,15 @@ function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps &
         {failure.message}
         {failure.offerService && status?.service && <> <button type="button" onClick={(event) => { event.stopPropagation(); void run(source ?? null, ["service"]); }} className="font-semibold text-accent-ico"><Trans>Use {status.service.name}</Trans></button></>}
       </p>}
-    </div>;
+    </div></>;
   }
 
   const from = result.source ?? source ?? "";
   const { by } = result;
+  const words = (className: string) => <SpoilerBody text={result.text} links={result.links} lang={into} inset={inset} className={`whitespace-pre-line ${className}`}/>;
   const translation = <div role="group" aria-label={t`Translation`}>
-    <div className={`${inset} mt-[13px] border-t border-hair pt-[9px] ${LINE}`}>
+    {instead && words(body.className.replace(/\b(?:post-html|whitespace-pre-line)/g, ""))}
+    <div className={`${inset} ${instead ? "mt-[11px]" : "mt-[13px] border-t border-hair pt-[9px]"} ${LINE}`}>
       <Icon name="globe-simple" size={12}/>
       {/* The list lies unseen over the name: on its own it would be as wide as the longest language. */}
       <label className="relative flex min-w-0 cursor-pointer items-center gap-1.5">
@@ -159,11 +177,12 @@ function TextTranslation({ brief = false, unsure = false, ...body }: BodyProps &
       <span aria-hidden="true">·</span>
       {by === "device" ? <span><Trans>On this device</Trans></span> : <a href={by.url} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="normal-case underline decoration-dotted underline-offset-2">{by.name}</a>}
       <span aria-hidden="true">·</span>
-      <button type="button" onClick={(event) => { event.stopPropagation(); latest.current += 1; setBusy(false); setShown(null); setCorrected(null); putAway.add(text); setAway(true); }} className={`${TAP} text-ink2`}><Trans>Hide</Trans></button>
+      <button type="button" onClick={(event) => { event.stopPropagation(); latest.current += 1; setBusy(false); setShown(null); setCorrected(null); putAway.add(text); setAway(true); }} className={`${TAP} text-ink2`}>{instead ? t`Show original` : t`Hide`}</button>
     </div>
     {busy ? <p role="status" className={`${inset} mt-1 text-[12.5px] text-ink2`}><Trans>Translating…</Trans></p>
       : failure ? <p role="alert" className={`${inset} mt-1 text-[12.5px] leading-[1.45] text-[#a2571f] dark:text-[#d9a468]`}>{failure.message}</p>
-        : <SpoilerBody text={result.text} links={result.links} lang={into} inset={inset} className={`whitespace-pre-line ${body.className.replace(/\b(?:post-html|whitespace-pre-line|mt-\S+)/g, "")}`}/>}
+        : !instead && words(body.className.replace(/\b(?:post-html|whitespace-pre-line|mt-\S+)/g, ""))}
   </div>;
-  return ready ? translation : <Reveal>{translation}</Reveal>;
+  if (instead) return translation;
+  return <>{original}{ready ? translation : <Reveal>{translation}</Reveal>}</>;
 }

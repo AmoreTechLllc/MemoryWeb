@@ -1,3 +1,5 @@
+import InYourLanguage from "../../components/InYourLanguage";
+import { enoughToTranslate } from "../../lib/translation/languages";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -241,7 +243,7 @@ function Clip({ post, context, onLength, muted, onMuted, ios, onNotice }: { post
       </button>
       {words && post.live?.answered && <PostAbove answered={post.live.answered} context={context} place="dark" />}
       {words && post.live?.parentUri && !post.live.answered && <ReplyTo name={post.live.replyTo?.name} id={post.live.replyTo?.id} missing="another" tone="text-white/80 drop-shadow" />}
-      {words && caption && <button type="button" onClick={() => openPost(post)} className="line-clamp-2 text-left text-[13.5px] leading-[1.45] text-white/95 drop-shadow">{caption}</button>}
+      {words && caption && <button type="button" onClick={() => openPost(post)} className="line-clamp-2 text-left text-[13.5px] leading-[1.45] text-white/95 drop-shadow">{post.live && !post.cw && !spoilerRuns(post.text) && enoughToTranslate(caption) ? <InYourLanguage text={caption} lang={post.live.language} /> : caption}</button>}
     </div>
     {whyOpen && <LabelWhySheet reasons={view.labels} labels={post.labels} unavailable={view.labelsUnavailable} onClose={() => setWhyOpen(false)} />}
   </>;
