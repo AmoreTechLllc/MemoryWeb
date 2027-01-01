@@ -9595,6 +9595,10 @@ msgstr "投稿の翻訳、読める言語、ご自身の翻訳キー"
 msgid "Translate short posts by themselves"
 msgstr "短い投稿を自動で翻訳"
 
+#: src/components/InYourLanguage.tsx
+msgid "Translated from {from}"
+msgstr "{from}から翻訳"
+
 #: src/components/PostBody.tsx
 msgid "Translating…"
 msgstr "翻訳中…"
