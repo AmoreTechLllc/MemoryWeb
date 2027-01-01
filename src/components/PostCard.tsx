@@ -11,6 +11,7 @@ import { useEngagement } from "../lib/engagement";
 import { KeepsPosts, leaves, useLeavingVersion } from "../lib/leaving";
 import Icon from "./ui/Icon";
 import LinkAuthors, { TalkRow } from "./LinkAuthors";
+import { openPackLink } from "../lib/postLinks";
 import LinkReaderSheet from "./LinkReaderSheet";
 import ReplyElsewhere from "./ReplyElsewhere";
 import RepostButton from "./ui/RepostButton";
@@ -314,7 +315,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
           {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mx-5 mt-[11px] overflow-hidden rounded-[12px] border border-rule bg-chip/50 text-ink">
             <LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} author={post.author.id} className="h-36 w-full" />
             <LinkEmbed link={post.linkCard} className="h-36 w-full" />
-            <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} data-look={lookData({ kind: "link", url: post.linkCard.url, card: post.linkCard })} className="block peer-data-[open]:[&_[data-preview]]:hidden">
+            <a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (openPackLink(event, post.linkCard?.url)) return; event.stopPropagation(); if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} data-look={lookData({ kind: "link", url: post.linkCard.url, card: post.linkCard })} className="block peer-data-[open]:[&_[data-preview]]:hidden">
               {post.linkCard.image && <LinkPreviewImage wide src={post.linkCard.image} className="h-36 w-full"/>}
               <div className="px-3.5 pt-3"><span className="font-mono text-[10px] uppercase tracking-[0.045em] text-ink2">{post.linkCard.domain}</span><h3 className="mt-1 line-clamp-3 font-serif text-[18px] font-semibold leading-[1.25]">{post.linkCard.title}</h3>
                 {!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-1.5 line-clamp-3 text-[12px] leading-[1.4] text-ink2">{post.linkCard.description}</p>}
