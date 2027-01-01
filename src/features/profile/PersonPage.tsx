@@ -55,9 +55,10 @@ import { authorOfId, LOOK_AGAIN_MS, LOOKS_AGAIN, profileLoads } from "../../lib/
 import type { Post } from "../../lib/api/types";
 import { feedPath, isFeedUri } from "../../lib/api/feeds";
 import { savedFeedType } from "../../lib/api/savedFeeds";
-import { addModeration, fetchModeratedAccounts, isPrivateBlockUnsupported, moderationEntries, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
+import { fetchModeratedAccounts, isPrivateBlockUnsupported, moderatePerson, moderationEntries, PRIVATE_BLOCK_UNSUPPORTED, removeModeration, type ModeratedAccount, type ModerationAction } from "../../lib/api/moderation";
 import { addToStarterPack, fetchOwnStarterPacks, type OwnStarterPack, type PackAddResult } from "../../lib/api/starterPacks";
 import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { leavingFor, returnPeople } from "../../lib/leaving";
 import { dropsPost, matchedKeywordFilter } from "../../lib/keywordFilters";
 import { moderationView } from "../../lib/moderationView";
 import { takeOver } from "../../lib/quietInsert";
@@ -128,7 +129,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const [packsOpen, setPacksOpen] = useState<{ packs: OwnStarterPack[] | null; added: Record<string, PackAddResult> } | null>(null);
   // The Pod's blocks and mutes, read once per account; null until read, "error" when they couldn't be.
   const [moderation, setModeration] = useState<{ key: string; blocks: ModeratedAccount[]; mutes: ModeratedAccount[] } | "error" | null>(null);
-  const [moderating, setModerating] = useState(false);
+  /** The block or mute being asked for or taken back, a new one shown as done until the Pod says otherwise. */
+  const [moderating, setModerating] = useState<{ action: ModerationAction; on: boolean } | null>(null);
   const [hidingReposts, setHidingReposts] = useState(false);
   const profile = loaded?.key === key ? loaded.profile : null;
   const failed = loaded?.key === key ? loaded.failed : null;
@@ -189,8 +191,9 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   const note = useProfileNote(session, profile?.id ?? null);
   const blockedEntries = profile && modLists ? moderationEntries(modLists.blocks, profile) : [];
   const mutedEntries = profile && modLists ? moderationEntries(modLists.mutes, profile) : [];
-  const blocked = blockedEntries.length > 0;
-  const muted = mutedEntries.length > 0;
+  const asked = (action: ModerationAction) => (moderating?.action === action && moderating.on ? true : undefined);
+  const blocked = asked("block") ?? blockedEntries.length > 0;
+  const muted = asked("mute") ?? mutedEntries.length > 0;
 
   const postsKey = profile && !blocked && (!profile.locked || profile.following) ? key : null;
   const authorUri = profile?.uri ?? null;
@@ -367,7 +370,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
   /** Mutes both sides of a person on both networks; a block goes once, and the Pod blocks the linked account. */
   const setModerated = async (action: ModerationAction, on: boolean, reach: BlockReach = "everywhere") => {
     if (moderating) return;
-    setModerating(true);
+    const by = leavingFor();
+    setModerating({ action, on });
     setMenuOpen(false);
     setConfirmBlock(false);
     try {
@@ -375,8 +379,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
         const subjects = action === "mute"
           ? [profile.uri && { subjectId: profile.uri, protocol: "activitypub" as const }, profile.did && { subjectId: profile.did, protocol: "atproto" as const }]
           : [profile.uri ? { subjectId: profile.uri, protocol: "activitypub" as const } : profile.did ? { subjectId: profile.did, protocol: "atproto" as const } : null];
-        for (const subject of subjects) if (subject) await addModeration(action, { ...subject, private: action === "block" && reach === "private" });
         closeMediaOf({ authors: [profile.uri, profile.did] });
+        await moderatePerson(action,
+          subjects.flatMap((subject) => (subject ? [{ ...subject, private: action === "block" && reach === "private" }] : [])),
+          [profile.uri, profile.did].filter((one): one is string => Boolean(one)));
         if (action === "block") {
           // The Pod ends a fediverse follow with the block; one made on Bluesky stays in the account's repository.
           setProfile({ ...profile, following: profile.protocol === "atproto" && profile.following, requested: false, alerts: { posts: false, replies: false } });
@@ -388,6 +394,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             if (!(error instanceof MemoryApiRequestError && error.status === 404)) throw error;
           });
         }
+        returnPeople(action, [profile.uri, profile.did], by);
       }
       await reloadModeration();
       showNotice(on ? (action === "block" ? reach === "private" ? t`Blocked ${first} privately` : t`Blocked ${first}` : t`Muted ${first}`) : (action === "block" ? t`Unblocked ${first}` : t`Unmuted ${first}`));
@@ -401,7 +408,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           ? on ? t`Couldn’t block ${first}. Try again.` : t`Couldn’t unblock ${first}. Try again.`
           : on ? t`Couldn’t mute ${first}. Try again.` : t`Couldn’t unmute ${first}. Try again.`);
     } finally {
-      setModerating(false);
+      setModerating(null);
     }
   };
 
@@ -500,7 +507,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           </PictureFrame>
           <div className="mb-[5px] flex items-center gap-2">
             {blocked ? (
-              <button type="button" disabled={moderating} onClick={() => void setModerated("block", false)} className="flex h-[38px] items-center gap-1.5 rounded-full border border-rule bg-surface px-4 text-[14px] font-semibold text-ink disabled:opacity-60">
+              <button type="button" disabled={moderating !== null} onClick={() => void setModerated("block", false)} className="flex h-[38px] items-center gap-1.5 rounded-full border border-rule bg-surface px-4 text-[14px] font-semibold text-ink disabled:opacity-60">
                 <Icon name="prohibit" size={15} /><Trans>Unblock</Trans>
               </button>
             ) : (
@@ -692,8 +699,8 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
               ],
               [
                 ...(profile.repostsHidden === undefined || profile.isSelf ? [] : [{ label: profile.repostsHidden ? t`Show reposts` : t`Hide reposts`, icon: "repeat", tap: () => void toggleReposts(), danger: false, off: hidingReposts }]),
-                { label: muted ? t`Unmute` : t`Mute`, icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating || !modLists },
-                { label: blocked ? t`Unblock` : t`Block`, icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating || !modLists },
+                { label: muted ? t`Unmute` : t`Mute`, icon: "speaker-simple-x", tap: () => void setModerated("mute", !muted), danger: false, off: moderating !== null || !modLists },
+                { label: blocked ? t`Unblock` : t`Block`, icon: "prohibit", tap: () => (blocked ? void setModerated("block", false) : (setMenuOpen(false), setBlockReach("everywhere"), setConfirmBlock(true))), danger: !blocked, off: moderating !== null || !modLists },
                 ...(profile.isSelf ? [] : [{ label: t`Report`, icon: "flag", tap: () => { setMenuOpen(false); openReport({ what: "account", people: [{ name: profile.name, handle: profile.handle, ids: (profile.protocol === "atproto" ? [profile.did, profile.uri] : [profile.uri, profile.did]).filter((one): one is string => Boolean(one)) }] }); }, danger: true, off: false }]),
               ],
             ].map((group, index) => (
@@ -713,10 +720,10 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <section role="alertdialog" aria-modal="true" aria-label={t`Block ${first}?`} onClick={(event) => event.stopPropagation()} className={`mx-auto w-full max-w-[480px] bg-surface px-5 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 ${ios ? "rounded-t-[28px]" : "rounded-t-[20px]"}`}>
             <h2 className="text-[17px] font-semibold"><Trans>Block {first}?</Trans></h2>
             <p className="mt-2 text-[14px] leading-[1.45] text-ink2"><Trans>{profile.protocol === "atproto" ? t`Neither of you will see the other’s posts in Paper.` : t`You stop following each other, and neither of you will see the other’s posts in Paper.`} You can unblock any time.</Trans></p>
-            <BlockReachChoice value={blockReach} onChange={setBlockReach} network={profile.protocol} disabled={moderating}/>
+            <BlockReachChoice value={blockReach} onChange={setBlockReach} network={profile.protocol} disabled={moderating !== null}/>
             <div className="mt-5 flex gap-3">
               <button type="button" onClick={() => setConfirmBlock(false)} className="h-11 flex-1 rounded-full bg-chip text-[15px] font-semibold"><Trans>Cancel</Trans></button>
-              <button type="button" disabled={moderating} onClick={() => void setModerated("block", true, blockReach)} className="h-11 flex-1 rounded-full bg-red-600 text-[15px] font-semibold text-white disabled:opacity-60"><Trans>Block</Trans></button>
+              <button type="button" disabled={moderating !== null} onClick={() => void setModerated("block", true, blockReach)} className="h-11 flex-1 rounded-full bg-red-600 text-[15px] font-semibold text-white disabled:opacity-60"><Trans>Block</Trans></button>
             </div>
           </section>
         </div>,
