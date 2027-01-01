@@ -675,6 +675,8 @@ export type ThreadPage = {
   /** The replies in which the post's author goes on, in order; null on later pages and when Memory can't say. */
   continuation: string[] | null;
   replyCount: number;
+  /** That the count holds all the replies the author's limits leave, so a larger one is wrong. */
+  replyCountExact: boolean;
   nextCursor: string | null;
 };
 
@@ -721,7 +723,9 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   const replies = postsIn(result?.items);
   const parents = postsIn(result?.parents);
   if (askedIn === rememberedGeneration) remember([...(root && !cached ? [root] : []), ...parents, ...replies]);
-  const replyCount = Math.max(count(result?.replyCount), root?.replies ?? 0);
+  // The author's reply limits leave some out: a count from a feed, which still holds those, is too large.
+  const replyCountExact = result?.replyCountExact === true;
+  const replyCount = Math.max(count(result?.replyCount), replyCountExact ? 0 : root?.replies ?? 0);
   return {
     root: root ? { ...root, replies: replyCount } : null,
     // Of the threads it knows, only one on a post made here that nobody answered has no other place to ask.
@@ -730,6 +734,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
     parents: parents.map(toReply),
     continuation: Array.isArray(result?.continuation) ? result.continuation.filter((uri): uri is string => typeof uri === "string") : null,
     replyCount,
+    replyCountExact,
     nextCursor: result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null,
   };
 }
