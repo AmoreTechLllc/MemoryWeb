@@ -8,7 +8,6 @@ import Leaving from "./Leaving";
 import PostMenu from "./PostMenu";
 import SharedFeed from "./SharedFeed";
 import { useEngagement } from "../lib/engagement";
-import { FeedTakingFeedback } from "../lib/feedFeedback";
 import { KeepsPosts, leaves, useLeavingVersion } from "../lib/leaving";
 import Icon from "./ui/Icon";
 import LinkAuthors, { TalkRow } from "./LinkAuthors";
@@ -83,9 +82,8 @@ export default function PostCard(props: Props) {
 function ListedCard(props: Props) {
   useLeavingVersion();
   const keeps = useContext(KeepsPosts) || props.filterContext === "Profiles";
-  const inFeed = useContext(FeedTakingFeedback) !== null;
   return (
-    <Leaving left={leaves(props.post, keeps ? "kept" : inFeed ? "feed" : "list")}>
+    <Leaving left={leaves(props.post, keeps ? "kept" : "list")}>
       <Card {...props} />
     </Leaving>
   );

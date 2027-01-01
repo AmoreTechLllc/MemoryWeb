@@ -84,6 +84,11 @@ msgstr "{0, plural, one {{1}, {2} and # other you follow shared this} other {{3}
 msgid "{0, plural, one {# person couldn't be loaded.} other {# people couldn't be loaded.}}"
 msgstr "{0, plural, one {# person couldn't be loaded.} other {# people couldn't be loaded.}}"
 
+#. placeholder {0}: page.days
+#: src/features/more/TasteChoices.tsx
+msgid "{0, plural, one {Each goes away after # day.} other {Each goes away after # days.}}"
+msgstr "{0, plural, one {Each goes away after # day.} other {Each goes away after # days.}}"
+
 #. placeholder {0}: person.followedByCount
 #. placeholder {1}: compact.format(person.followedByCount)
 #. placeholder {2}: compact.format(person.followedByCount)
@@ -121,6 +126,11 @@ msgstr "{0, plural, one {Shared by {1} person today} other {Shared by {2} people
 #: src/components/Entities.tsx
 msgid "{0, plural, one {Shared by {1} person} other {Shared by {2} people}}"
 msgstr "{0, plural, one {Shared by {1} person} other {Shared by {2} people}}"
+
+#. placeholder {0}: page.total
+#: src/features/more/TasteChoices.tsx
+msgid "{0, plural, one {Take back your # choice? This can’t be undone.} other {Take back all # choices? This can’t be undone.}}"
+msgstr "{0, plural, one {Take back your # choice? This can’t be undone.} other {Take back all # choices? This can’t be undone.}}"
 
 #. placeholder {0}: feed.by
 #. placeholder {1}: feed.likes
@@ -3264,6 +3274,10 @@ msgstr "Feeds."
 msgid "Fewer controls"
 msgstr "Fewer controls"
 
+#: src/components/TasteNotice.tsx
+msgid "Fewer posts on this topic"
+msgstr "Fewer posts on this topic"
+
 #: src/features/more/MorePages.tsx
 msgid "Files"
 msgstr "Files"
@@ -3538,6 +3552,10 @@ msgstr "For watching on delay. Covers banners, score posts and live event pages.
 #: src/lib/i18n/named.ts
 msgid "For You"
 msgstr "For You"
+
+#: src/features/more/TasteChoices.tsx
+msgid "For You isn’t ordered by them yet."
+msgstr "For You isn’t ordered by them yet."
 
 #: src/features/packs/PacksPage.tsx
 msgid "For your interests"
@@ -4074,6 +4092,10 @@ msgstr "It keeps your account and sets the rules. You can follow anyone on any s
 msgid "It may have been deleted, or it's hidden by your filters."
 msgstr "It may have been deleted, or it's hidden by your filters."
 
+#: src/components/TasteNotice.tsx
+msgid "It says nothing about other posts"
+msgstr "It says nothing about other posts"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "It starts with only people you follow, and you approve each one. You can change both after."
 msgstr "It starts with only people you follow, and you approve each one. You can change both after."
@@ -4113,6 +4135,11 @@ msgstr "Joined"
 msgid "Joined {0}"
 msgstr "Joined {0}"
 
+#: src/components/TasteNotice.tsx
+#: src/features/more/TasteChoices.tsx
+msgid "Just this post"
+msgstr "Just this post"
+
 #: src/features/more/MorePages.tsx
 msgid "Keep an Activity tab"
 msgstr "Keep an Activity tab"
@@ -4139,6 +4166,10 @@ msgstr "Keep out"
 #: src/features/more/MorePages.tsx
 msgid "Keep read posts in a feed"
 msgstr "Keep read posts in a feed"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Keep them"
+msgstr "Keep them"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Keep unsent posts"
@@ -4345,7 +4376,13 @@ msgstr "left this pack or said no to it"
 msgid "Leisure & Travel"
 msgstr "Leisure & Travel"
 
+#: src/components/TasteNotice.tsx
+msgid "Less from this person. You still see them where you follow them."
+msgstr "Less from this person. You still see them where you follow them."
+
 #: src/components/PostMenu.tsx
+#: src/components/TasteNotice.tsx
+#: src/features/more/TasteChoices.tsx
 msgid "Less like this"
 msgstr "Less like this"
 
@@ -4646,6 +4683,7 @@ msgstr "Loading your packs…"
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/SentReports.tsx
+#: src/features/more/TasteChoices.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
@@ -5009,18 +5047,36 @@ msgstr "MORE"
 msgid "More about {0}"
 msgstr "More about {0}"
 
+#: src/features/more/MorePages.tsx
+msgid "More and less like this"
+msgstr "More and less like this"
+
+#: src/features/more/MorePages.tsx
+msgid "More and less like this."
+msgstr "More and less like this."
+
 #. placeholder {0}: author.name
 #: src/features/link/LinkPage.tsx
 msgid "More from {0}"
 msgstr "More from {0}"
 
+#: src/components/TasteNotice.tsx
+msgid "More from this person"
+msgstr "More from this person"
+
 #: src/components/PostMenu.tsx
+#: src/components/TasteNotice.tsx
+#: src/features/more/TasteChoices.tsx
 msgid "More like this"
 msgstr "More like this"
 
 #: src/components/Entities.tsx
 msgid "More on Wikipedia"
 msgstr "More on Wikipedia"
+
+#: src/components/TasteNotice.tsx
+msgid "More posts on this topic"
+msgstr "More posts on this topic"
 
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Most liked"
@@ -5634,6 +5690,18 @@ msgstr "Not sent: this needs a Bluesky side to your account."
 msgid "Not set"
 msgstr "Not set"
 
+#: src/lib/taste.ts
+msgid "Noted"
+msgstr "Noted"
+
+#: src/components/TasteNotice.tsx
+msgid "Noted: less like this"
+msgstr "Noted: less like this"
+
+#: src/components/TasteNotice.tsx
+msgid "Noted: more like this"
+msgstr "Noted: more like this"
+
 #: src/features/more/MorePages.tsx
 msgid "Nothing connected"
 msgstr "Nothing connected"
@@ -5690,6 +5758,10 @@ msgstr "Nothing that fits lately. The feed looks further back."
 #: src/features/activity/ActivityPage.tsx
 msgid "Nothing yet"
 msgstr "Nothing yet"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Nothing yet. Choose “More like this” or “Less like this” in the ⋯ menu of a post."
+msgstr "Nothing yet. Choose “More like this” or “Less like this” in the ⋯ menu of a post."
 
 #: src/features/more/TranslationSettings.tsx
 msgid "Nothing you read leaves it. Each language downloads once."
@@ -5901,6 +5973,10 @@ msgstr "Only you can see the posts you save."
 #: src/features/stories/PastStoriesPage.tsx
 msgid "Only you can see these. Deleting one deletes it for good."
 msgstr "Only you can see these. Deleting one deletes it for good."
+
+#: src/features/more/TasteChoices.tsx
+msgid "Only you can see these. They are kept in your Pod, and nobody is told that you asked for less of their posts. The custom feed you were in is told, if it takes that."
+msgstr "Only you can see these. They are kept in your Pod, and nobody is told that you asked for less of their posts. The custom feed you were in is told, if it takes that."
 
 #: src/features/profile/ProfilePage.tsx
 msgid "Only you can see this note."
@@ -7800,6 +7876,10 @@ msgstr "Show more"
 msgid "Show notes on profiles"
 msgstr "Show notes on profiles"
 
+#: src/features/more/TasteChoices.tsx
+msgid "Show older choices"
+msgstr "Show older choices"
+
 #: src/features/more/SentReports.tsx
 msgid "Show older reports"
 msgstr "Show older reports"
@@ -8362,6 +8442,23 @@ msgstr "Tags people use with this"
 msgid "Tags you follow"
 msgstr "Tags you follow"
 
+#: src/features/more/TasteChoices.tsx
+msgid "Take all back"
+msgstr "Take all back"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Take back"
+msgstr "Take back"
+
+#: src/features/more/TasteChoices.tsx
+msgid "Take back: {name}"
+msgstr "Take back: {name}"
+
+#. placeholder {0}: post.author.name
+#: src/features/more/TasteChoices.tsx
+msgid "Take back: {name}, {0}"
+msgstr "Take back: {name}, {0}"
+
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "Tap right to read the posts"
 msgstr "Tap right to read the posts"
@@ -8472,6 +8569,18 @@ msgstr "That couldn't be removed from your feeds. Try again in a moment."
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be saved. Try again in a moment."
 msgstr "That couldn't be saved. Try again in a moment."
+
+#: src/lib/taste.ts
+msgid "That couldn’t be saved. Try again."
+msgstr "That couldn’t be saved. Try again."
+
+#: src/lib/taste.ts
+msgid "That couldn’t be undone. Try again in Settings, under Feeds."
+msgstr "That couldn’t be undone. Try again in Settings, under Feeds."
+
+#: src/features/more/TasteChoices.tsx
+msgid "That couldn’t be undone. Try again."
+msgstr "That couldn’t be undone. Try again."
 
 #: src/components/LinkAuthors.tsx
 msgid "That didn't go through. Try again."
@@ -8612,25 +8721,9 @@ msgstr "The credit of this key is used up."
 msgid "The credit of your translation key is used up."
 msgstr "The credit of your translation key is used up."
 
-#: src/components/PostMenu.tsx
-msgid "The feed could not be told. Try again."
-msgstr "The feed could not be told. Try again."
-
-#: src/components/PostMenu.tsx
-msgid "The feed didn’t answer. Try again."
-msgstr "The feed didn’t answer. Try again."
-
 #: src/components/SharedFeed.tsx
 msgid "The feed didn’t load."
 msgstr "The feed didn’t load."
-
-#: src/components/PostMenu.tsx
-msgid "The feed knows you want less like this"
-msgstr "The feed knows you want less like this"
-
-#: src/components/PostMenu.tsx
-msgid "The feed knows you want more like this"
-msgstr "The feed knows you want more like this"
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "The feed wasn’t deleted. Try again in a moment."
@@ -8743,6 +8836,10 @@ msgstr "The pack is saved, but not everyone could be added or taken out. Save ag
 msgid "The people in it often post things some don’t want to see."
 msgstr "The people in it often post things some don’t want to see."
 
+#: src/features/more/TasteChoices.tsx
+msgid "The person"
+msgstr "The person"
+
 #: src/features/packs/PacksPage.tsx
 msgid "The person who made it"
 msgstr "The person who made it"
@@ -8790,6 +8887,10 @@ msgstr "The post this answers is hidden by your keyword filter “{title}”"
 #: src/components/PostAbove.tsx
 msgid "The post this answers isn’t available"
 msgstr "The post this answers isn’t available"
+
+#: src/features/more/MorePages.tsx
+msgid "The posts you asked for more or less like, and taking that back"
+msgstr "The posts you asked for more or less like, and taking that back"
 
 #: src/components/QuotedPost.tsx
 msgid "The quoted post isn’t available"
@@ -9033,10 +9134,6 @@ msgstr "This feed can't be pinned."
 msgid "This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up."
 msgstr "This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up."
 
-#: src/components/PostMenu.tsx
-msgid "This feed doesn’t take feedback from your account"
-msgstr "This feed doesn’t take feedback from your account"
-
 #: src/components/SharedFeed.tsx
 msgid "This feed isn’t available"
 msgstr "This feed isn’t available"
@@ -9166,6 +9263,10 @@ msgstr "This photo may show"
 #: src/components/Picture.tsx
 msgid "This picture couldn’t be loaded"
 msgstr "This picture couldn’t be loaded"
+
+#: src/features/more/TasteChoices.tsx
+msgid "This post can’t be shown any more."
+msgstr "This post can’t be shown any more."
 
 #: src/components/PostCard.tsx
 msgid "This post couldn’t be shown."
@@ -9431,6 +9532,7 @@ msgstr "Trusted verifier"
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/more/SentReports.tsx
+#: src/features/more/TasteChoices.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Try again"
@@ -9515,6 +9617,7 @@ msgstr "Unblock list"
 msgid "Unblocked {first}"
 msgstr "Unblocked {first}"
 
+#: src/components/TasteNotice.tsx
 #: src/features/activity/RequestsPage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PacksPage.tsx
@@ -9863,6 +9966,10 @@ msgstr "What are you into?"
 msgid "What comes of it is in Settings, under Moderation, Your reports."
 msgstr "What comes of it is in Settings, under Moderation, Your reports."
 
+#: src/components/TasteNotice.tsx
+msgid "What do you like about it?"
+msgstr "What do you like about it?"
+
 #: src/features/composer/ComposePage.tsx
 msgid "What does this spoil?"
 msgstr "What does this spoil?"
@@ -9870,6 +9977,10 @@ msgstr "What does this spoil?"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "What happens to a match?"
 msgstr "What happens to a match?"
+
+#: src/components/TasteNotice.tsx
+msgid "What is it about this post?"
+msgstr "What is it about this post?"
 
 #: src/features/more/MorePages.tsx
 msgid "What is this list for?"
@@ -9887,7 +9998,9 @@ msgstr "What is wrong?"
 msgid "What it shows, for people who can’t see it"
 msgstr "What it shows, for people who can’t see it"
 
+#: src/components/TasteNotice.tsx
 #: src/features/feeds/FeedStart.tsx
+#: src/features/more/TasteChoices.tsx
 msgid "What it’s about"
 msgstr "What it’s about"
 
@@ -10034,6 +10147,7 @@ msgstr "Why this post is labeled"
 
 #: src/components/ContentLabels.tsx
 #: src/components/MediaCover.tsx
+#: src/components/TasteNotice.tsx
 msgid "Why?"
 msgstr "Why?"
 
@@ -10338,6 +10452,10 @@ msgstr "your built-in labeler"
 #: src/features/more/NotificationSettings.tsx
 msgid "Your choice didn’t save. Try again in a moment."
 msgstr "Your choice didn’t save. Try again in a moment."
+
+#: src/features/more/TasteChoices.tsx
+msgid "Your choices couldn’t be loaded."
+msgstr "Your choices couldn’t be loaded."
 
 #: src/features/more/NotificationSettings.tsx
 msgid "Your choices didn’t load. Try again"

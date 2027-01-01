@@ -25,6 +25,7 @@ import ChatEncryptionSettings from "./ChatEncryptionSettings";
 import { readKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { usePodModeration } from "../../lib/api/moderation";
 import SentReports from "./SentReports";
+import TasteChoices from "./TasteChoices";
 import { usePodModerationLists } from "../../lib/api/moderationLists";
 import { PodModerationListEditor, PodModerationListsOverview } from "./PodModerationLists";
 import { ContentFilterRows, PodLabelsNotice, WarningsMediaRows } from "./ContentLabelSettings";
@@ -472,7 +473,7 @@ export function SettingsPage() {
   const knownToFeeds = useKnownToFeeds();
   const { pick, setPick } = useTheme();
   const { values: enabled, toggle } = useStoredSet("paper-settings-toggles", ["hide-tab-bar", "show-notes", "story-home", "story-feeds", "autoplay-video", "clip-pip", "alerts-opt-in", "alt-nag", "thread-summaries", "reader-mark-read", "reader-images", "approve-followers", "live-event-banners"]);
-  const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation" | "chat" | "credit" | "translation" | "intelligence">("settings");
+  const [page, setPage] = useState<"settings" | "appearance" | "reader" | "moderation" | "chat" | "credit" | "translation" | "intelligence" | "taste">("settings");
   const [moderationDetail, setModerationDetail] = useState<"interaction" | "lists" | "mutes" | "blocks" | "reports" | "verification" | null>(null);
   const [keywordFilterCount, setKeywordFilterCount] = useState(countKeywordFilters);
   const [alertAudience, setAlertAudience] = useState(() => localStorage.getItem("paper-alert-audience") ?? "anyone");
@@ -586,7 +587,7 @@ export function SettingsPage() {
 
   if (page === "reader") return <ReaderSettingsPage onBack={() => setPage("settings")} settings={enabled} toggleSetting={toggle} />;
 
-  return <SettingsOverlay title={page === "chat" ? t`Chat encryption.` : page === "credit" ? t`Author credit.` : page === "translation" ? t`Translation.` : page === "intelligence" ? t`Intelligence.` : page === "appearance" ? t`Appearance.` : page === "moderation" ? `${selectedModerationList ? podLists.signedIn ? selectedModerationList === "new" ? t`New list` : t`Edit list` : MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : t`Settings.`} onBack={backSettingsPage}>
+  return <SettingsOverlay title={page === "chat" ? t`Chat encryption.` : page === "credit" ? t`Author credit.` : page === "translation" ? t`Translation.` : page === "taste" ? t`More and less like this.` : page === "intelligence" ? t`Intelligence.` : page === "appearance" ? t`Appearance.` : page === "moderation" ? `${selectedModerationList ? podLists.signedIn ? selectedModerationList === "new" ? t`New list` : t`Edit list` : MODERATION_LIST_CATALOG.find((item) => item.id === selectedModerationList)?.name ?? moderationDetailTitle : moderationDetailTitle}.` : t`Settings.`} onBack={backSettingsPage}>
     <div className="min-h-0 flex-1 overflow-y-auto">
       {page === "settings" && <>
       {section(t`Language`, [<LanguageRow key="language"/>, openRow(t`Translation`, t`Translate posts, the languages you read, and your own translation key`, () => setPage("translation"))])}
@@ -596,7 +597,7 @@ export function SettingsPage() {
       {settingsSignedIn && section(t`Chat`, [openRow(t`Chat encryption`, t`Encrypted messages on this device, your recovery passkey and recovery phrase`, () => setPage("chat"))])}
       {section(t`Stories`, [switchRow("story-home", t`Story previews on Home`, t`The row at the top of Home. Off, new posts from people whose bell is on come as notifications. A story can still be seen on its author’s profile.`), ...(settingsSignedIn ? [segmentedRow(t`Who is on Home`, storyPeople === "close" ? t`People whose bell is on, and those you interact with most. They aren’t told.` : t`Everyone you follow who has a story up, and new posts from people whose bell is on.`, [{ id: "close", label: t`Closest` }, { id: "following", label: t`Following` }], storyPeople, (value) => storeSetting(STORY_PEOPLE_SETTING, value), !enabled.includes("story-home")), openRow(t`Past stories`, t`Your own stories after their 24 hours. Only you can see them.`, () => go("/stories/past/"))] : []), switchRow("story-feeds", t`Feed previews`, t`Feed tiles cycle through trending tags and recent posts. Tap a tile to preview the feed.`)])}
       {section(t`Posts`, [switchRow("autoplay-video", t`Autoplay video`, t`Plays muted inline as you scroll. Off shows a play button and waits for you.`), switchRow("clip-pip", t`Keep videos playing`, t`Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere.`)])}
-      {settingsSignedIn && section(t`Feeds`, [switchRow("known-to-feeds", t`Let feeds know it’s you`, t`Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty.`, knownToFeeds, () => setKnownToFeeds(!knownToFeeds))])}
+      {settingsSignedIn && section(t`Feeds`, [switchRow("known-to-feeds", t`Let feeds know it’s you`, t`Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty.`, knownToFeeds, () => setKnownToFeeds(!knownToFeeds)), openRow(t`More and less like this`, t`The posts you asked for more or less like, and taking that back`, () => setPage("taste"))])}
       {section(t`Requests`, [switchRow("approve-followers", t`Approve new followers`, t`Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open.`)])}
       {section(t`Notifications`, [<NotificationRows key="notification-rows" />])}
       {settingsSignedIn ? <AlertsSettings key="alerts-settings" /> : <>
@@ -608,6 +609,7 @@ export function SettingsPage() {
       {section(t`Reader`, [openRow(t`Reader`, t`Standard.site, RSS and YouTube sources, text size, and how read posts behave`, () => setPage("reader"))])}
       <div className="px-5 pb-10 pt-[22px] font-mono text-[11px] tracking-[0.041em] text-ink2"><Trans>Paper · built on ATProto</Trans></div>
       </>}
+      {page === "taste" && settingsSignedIn && <TasteChoices />}
       {page === "credit" && <AuthorCreditSettings section={section} />}
       {page === "translation" && <TranslationSettings section={section} signedIn={settingsSignedIn} />}
       {page === "intelligence" && settingsSignedIn && <IntelligenceSettings section={section} />}

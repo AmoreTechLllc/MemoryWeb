@@ -22,7 +22,6 @@ const { closeReport, isReported, madeReport, noteReported, openReport, otherPlac
 const { default: ReportSheet } = await import("./ReportSheet");
 const { default: PostMenu } = await import("./PostMenu");
 const { default: ReportMenu } = await import("./ReportMenu");
-const { FeedTakingFeedback } = await import("../lib/feedFeedback");
 const { leaves, returnPeople } = await import("../lib/leaving");
 
 const post = toPost({ source: "activitypods", objectUri: "https://far.example/posts/1", content: "<p>Buy now</p>", authorName: "Bo", authorHandle: "@bo@far.example", authorWebId: "https://far.example/bo" })!;
@@ -56,23 +55,6 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => { closeReport(); root.unmount(); });
   document.body.innerHTML = "";
-});
-
-describe("a post's menu in a feed", () => {
-  it("takes the post away on “Less like this”, also when the feed doesn't answer, but not on “More like this”", async () => {
-    const [art, more] = ["1", "2"].map((n) => toPost({ source: "atproto", atUri: `at://did:plc:bo/app.bsky.feed.post/${n}`, content: "Art", authorName: "Bo", authorWebId: "did:plc:bo" })!);
-    const menuOf = (one: typeof art) => act(async () => root.render(<I18nProvider i18n={i18n}><FeedTakingFeedback.Provider value="at://did:plc:maker/app.bsky.feed.generator/art"><PostMenu key={one!.id} post={one!} size={18} className="" /></FeedTakingFeedback.Provider></I18nProvider>));
-    answer = () => { throw new Error("no answer"); };
-    await menuOf(art);
-    await tap("More");
-    await tap("Less like this");
-    expect(asked.at(-1)).toMatchObject({ path: "feeds/feedback", body: { post: art!.live!.uri, event: "less" } });
-    expect(leaves(art!, "feed")).toBe(true);
-    await menuOf(more);
-    await tap("More");
-    await tap("More like this");
-    expect(leaves(more!, "feed")).toBe(false);
-  });
 });
 
 describe("before the Pod answers", () => {

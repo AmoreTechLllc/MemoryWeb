@@ -4,12 +4,11 @@ import { useContext, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./ui/Icon";
 import { addModeration } from "../lib/api/moderation";
-import { sendFeedFeedback } from "../lib/api/feeds";
 import { fetchFeatured, setPinned } from "../lib/api/featured";
 import { MemoryApiRequestError } from "../lib/api/client";
 import { deletePost } from "../lib/api/publish";
 import { FeedTakingFeedback } from "../lib/feedFeedback";
-import { leaveDeleted, leaveLess, leavingFor, returnDeleted } from "../lib/leaving";
+import { leaveDeleted, leavingFor, returnDeleted } from "../lib/leaving";
 import { closeMediaOf } from "../lib/miniPlayer";
 import { go, postPage } from "../lib/nav";
 import { openLook, postLook } from "../lib/quickLook";
@@ -17,6 +16,7 @@ import { openReport, postReport } from "../lib/report";
 import { readApiSession } from "../lib/api/session";
 import type { Post } from "../lib/api/types";
 import { webAddress } from "../lib/share";
+import { sayTaste } from "../lib/taste";
 import { toast } from "../lib/toast";
 
 function isOwn(post: Post): boolean {
@@ -29,7 +29,7 @@ function isOwn(post: Post): boolean {
 const ROW = "flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-[14px] font-medium hover:bg-chip";
 const DANGER = "text-[#c8412a]";
 
-/** The ⋯ button of a post and its menu: more or less like it (in a feed that takes that), with `repost` (for a reply, which has no button for it) repost and quote, then share, copy link, mute the author and report it, or edit and delete the person's own post. */
+/** The ⋯ button of a post and its menu: more or less like it (another person's), with `repost` (for a reply, which has no button for it) repost and quote, then share, copy link, mute the author and report it, or edit and delete the person's own post. */
 export default function PostMenu({ post, size, className, quickLook = false, onDeleted, repost }: { post: Post; size: number; className: string; quickLook?: boolean; onDeleted?: () => void; repost?: { reposted: boolean; onRepost: () => void; onQuote: () => void } }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -48,17 +48,6 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
       await navigator.share({ url: webAddress(uri) });
     } catch {
       // Closed without sharing.
-    }
-  };
-  const tellFeed = async (uri: string, event: "more" | "less") => {
-    close();
-    // It goes at once, and stays away should the feed not answer: the reader has said so.
-    if (event === "less" && live) leaveLess(live.uri);
-    try {
-      const status = await sendFeedFeedback(uri, post, event);
-      toast(status === "refused" ? t`This feed doesn’t take feedback from your account` : status !== "sent" ? t`The feed didn’t answer. Try again.` : event === "more" ? t`The feed knows you want more like this` : t`The feed knows you want less like this`);
-    } catch {
-      toast(t`The feed could not be told. Try again.`);
     }
   };
   const copy = async (uri: string) => {
@@ -160,8 +149,8 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
               </>
             ) : (
               <>
-                {feed && live.source === "atproto" && (["more", "less"] as const).map((event) => (
-                  <button key={event} type="button" role="menuitem" onClick={() => void tellFeed(feed, event)} className={ROW}>
+                {readApiSession() && !isOwn(post) && (["more", "less"] as const).map((event) => (
+                  <button key={event} type="button" role="menuitem" onClick={() => { close(); void sayTaste(post, event, live.source === "atproto" ? feed : null); }} className={ROW}>
                     <Icon name={event === "more" ? "plus" : "minus"} size={17} />
                     {event === "more" ? t`More like this` : t`Less like this`}
                   </button>
