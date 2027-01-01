@@ -86,11 +86,11 @@ function Choices() {
         </article>;
       })}
     </div>}
-    {page && !page.choices.length && !busy && !page.nextOffset && <p className="px-5 py-4 text-[12.5px] leading-[1.5] text-ink2"><Trans>Nothing yet. Choose “More like this” or “Less like this” in the ⋯ menu of a post.</Trans></p>}
+    {page && !page.choices.length && !busy && page.nextOffset === null && <p className="px-5 py-4 text-[12.5px] leading-[1.5] text-ink2"><Trans>Nothing yet. Choose “More like this” or “Less like this” in the ⋯ menu of a post.</Trans></p>}
     {error && <p role="alert" className="px-5 pt-3 text-[12.5px] text-ink2">{error}</p>}
     {busy && !page && <p role="status" className="px-5 py-4 text-[12.5px] text-ink2"><Trans>Loading…</Trans></p>}
     <div className="flex flex-wrap gap-2.5 px-5 pb-10 pt-4">
-      {(error || page?.nextOffset) && <button type="button" disabled={busy} onClick={more} className={BUTTON}>{error ? t`Try again` : t`Show older choices`}</button>}
+      {(error || (page && page.nextOffset !== null)) && <button type="button" disabled={busy} onClick={more} className={BUTTON}>{error ? t`Try again` : t`Show older choices`}</button>}
       {page && page.choices.length > 0 && (clearing
         ? <>
           <p className="w-full text-[13px] leading-[1.45] text-ink2"><Plural value={page.total} one="Take back your # choice? This can’t be undone." other="Take back all # choices? This can’t be undone." /></p>

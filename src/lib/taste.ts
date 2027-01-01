@@ -49,21 +49,25 @@ export async function sayTaste(post: Post, event: TasteEvent, feed: string | nul
   const told = feed ? sendFeedFeedback(feed, post, event).catch(() => "unavailable" as const) : null;
   try {
     await inTurn(mine.by, () => saveTaste(uri, event));
+    kept.add(mine);
   } catch (cause) {
     // Undone, said otherwise or signed out meanwhile: no longer of interest.
     if (said?.uri === uri && said !== mine) return;
-    if (undone.has(mine) || leavingFor() !== mine.by) return;
+    // With a reason since, it is sent again: explainTaste settles it.
+    if (settledLater.has(mine) || leavingFor() !== mine.by) return;
     if (said === mine) closeSaid();
     if (event === "less" && (await told) !== "sent") returnLess(uri);
     toast(tasteError(cause, t`That couldn’t be saved. Try again.`));
   }
 }
 
-const undone = new WeakSet<Said>();
+/** Undone or explained since. */
+const settledLater = new WeakSet<Said>();
+const kept = new WeakSet<Said>();
 
 /** Takes back what the notice is about. A feed that was told can't be told otherwise. */
 export async function undoTaste(what: Said) {
-  undone.add(what);
+  settledLater.add(what);
   closeSaid();
   if (what.event === "less") returnLess(what.uri);
   try {
@@ -77,11 +81,14 @@ export async function undoTaste(what: Said) {
 
 /** What about the post it was. */
 export async function explainTaste(what: Said, reason: TasteReason) {
+  settledLater.add(what);
   closeSaid();
   try {
     await inTurn(what.by, () => saveTaste(what.uri, what.event, reason));
     if (leavingFor() === what.by) toast(t`Noted`);
   } catch (cause) {
-    if (leavingFor() === what.by) toast(tasteError(cause, t`That couldn’t be saved. Try again.`));
+    if (leavingFor() !== what.by) return;
+    if (what.event === "less" && !kept.has(what)) returnLess(what.uri);
+    toast(tasteError(cause, t`That couldn’t be saved. Try again.`));
   }
 }

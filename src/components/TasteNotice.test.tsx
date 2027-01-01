@@ -103,6 +103,23 @@ it("brings the post back and says so when it can't be kept, unless the feed has 
   expect(toasts).toHaveLength(2);
 });
 
+it("goes by the reason's answer when the first save fails behind it", async () => {
+  for (const works of [true, false]) {
+    const settle: ((ok: boolean) => void)[] = [];
+    answer = () => new Promise((yes, no) => settle.push((ok) => (ok ? yes({}) : no(new Error("no answer")))));
+    await menu(far);
+    await say("Less like this");
+    await tap("Why?");
+    await tap("Just this post");
+    await act(async () => settle[0]!(false));
+    expect([leaves(far, "list"), toasts.length]).toEqual([true, 0]);
+    await act(async () => settle[1]!(works));
+    expect([leaves(far, "list"), toasts.length]).toEqual([works, 1]);
+    returnAllLess();
+    toasts.length = 0;
+  }
+});
+
 it("sends an Undo only after what it undoes, and not for another account", async () => {
   let settle!: () => void;
   answer = (_, method) => (method === "POST" ? new Promise<object>((yes) => { settle = () => yes({}); }) : {});
@@ -146,4 +163,17 @@ it("lists the choices in Settings, where they can be taken back one by one or al
   await tap("Take all back");
   expect(asked.at(-1)).toEqual(["DELETE", "feeds/choices", { all: true }]);
   expect(document.querySelectorAll("article")).toHaveLength(0);
+});
+
+it("still reaches older choices once all of the first page are taken back", async () => {
+  const at = "2027-01-01T03:00:00Z";
+  const pageOf = (post: string, nextOffset: number | null) => ({ data: { total: 2, max: 500, days: 90, nextOffset, posts: [], choices: [{ post, event: "less", reason: null, at }] } });
+  answer = (_, method) => (method === "GET" ? pageOf("https://far.example/posts/new", 1) : {});
+  await act(async () => root.render(<I18nProvider i18n={i18n}><TasteChoices /></I18nProvider>));
+  await tap("Take back: Less like this");
+  expect(document.body.textContent).not.toContain("Nothing yet");
+  answer = () => pageOf("https://far.example/posts/old", null);
+  await tap("Show older choices");
+  expect(asked.at(-1)).toEqual(["GET", "feeds/choices?offset=0"]);
+  expect(document.querySelectorAll("article")).toHaveLength(1);
 });
