@@ -1152,10 +1152,6 @@ msgstr "Add a hashtag"
 msgid "Add a header"
 msgstr "Add a header"
 
-#: src/features/more/ContentLabelSettings.tsx
-msgid "Add a labeler"
-msgstr "Add a labeler"
-
 #: src/features/more/TranslationSettings.tsx
 msgid "Add a language"
 msgstr "Add a language"
@@ -1220,6 +1216,10 @@ msgstr "Add at least one name or person first."
 #: src/components/FriendsSheet.tsx
 msgid "Add below"
 msgstr "Add below"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Add by handle"
+msgstr "Add by handle"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Add captions for {name}"
@@ -3317,6 +3317,10 @@ msgstr "Explicit sexual images."
 msgid "Explore"
 msgstr "Explore"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Explore labelers"
+msgstr "Explore labelers"
+
 #: src/features/more/MorePages.tsx
 msgid "Export OPML…"
 msgstr "Export OPML…"
@@ -3504,6 +3508,10 @@ msgstr "Find someone to talk to"
 #: src/features/packs/PackEditor.tsx
 msgid "Finding feeds…"
 msgstr "Finding feeds…"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Finding labelers…"
+msgstr "Finding labelers…"
 
 #: src/features/link/LinkPage.tsx
 msgid "Finding more posts…"
@@ -4464,6 +4472,10 @@ msgstr "Labelers"
 msgid "Labelers annotate posts and accounts. You choose which ones apply to your feed, and what each of their labels does. Who you subscribe to stays private."
 msgstr "Labelers annotate posts and accounts. You choose which ones apply to your feed, and what each of their labels does. Who you subscribe to stays private."
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Labelers couldn’t be read just now."
+msgstr "Labelers couldn’t be read just now."
+
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labelers."
 msgstr "Labelers."
@@ -5289,6 +5301,10 @@ msgstr "More posts on this topic"
 msgid "Most liked"
 msgstr "Most liked"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Most liked on Bluesky first. Open one to see its labels before you subscribe."
+msgstr "Most liked on Bluesky first. Open one to see its labels before you subscribe."
+
 #: src/features/feeds/FeedNow.tsx
 msgid "Most likes, reposts and replies first, from both networks together."
 msgstr "Most likes, reposts and replies first, from both networks together."
@@ -5644,6 +5660,10 @@ msgstr "No GIFs found"
 msgid "No groups found. Try a group’s full address, such as @name@server."
 msgstr "No groups found. Try a group’s full address, such as @name@server."
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "No labeler matches “{search}”."
+msgstr "No labeler matches “{search}”."
+
 #: src/features/search/LiveExplore.tsx
 msgid "No links are trending right now."
 msgstr "No links are trending right now."
@@ -5894,6 +5914,10 @@ msgstr "None of the links people share now are about this."
 #: src/features/feeds/FeedSources.tsx
 msgid "None of your lists has that name. For someone else’s, type their @account or paste the link."
 msgstr "None of your lists has that name. For someone else’s, type their @account or paste the link."
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "None yet. Explore below to find some."
+msgstr "None yet. Explore below to find some."
 
 #: src/features/more/MorePages.tsx
 msgid "Normal"
@@ -7912,9 +7936,17 @@ msgstr "Search KLIPY"
 msgid "Search KLIPY for a GIF"
 msgstr "Search KLIPY for a GIF"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search labelers"
+msgstr "Search labelers"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Search messages"
 msgstr "Search messages"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search names and labels"
+msgstr "Search names and labels"
 
 #: src/features/packs/PacksPage.tsx
 msgid "Search packs, or paste a link to one"
@@ -8203,6 +8235,7 @@ msgstr "Show link"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Show more"
@@ -8708,6 +8741,7 @@ msgid "Subscribe"
 msgstr "Subscribe"
 
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/MorePages.tsx
 msgid "Subscribed"
 msgstr "Subscribed"
@@ -9921,6 +9955,7 @@ msgstr "Trusted verifier"
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/ModerationInbox.tsx
 #: src/features/more/MorePages.tsx
@@ -11008,6 +11043,10 @@ msgstr "Your home server"
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your labelers"
 msgstr "your labelers"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Your labelers"
+msgstr "Your labelers"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your labelers and content filters"
