@@ -622,7 +622,7 @@ function withFirstPage(state: LiveThreadState, page: ThreadPageData): LiveThread
     root,
     replies: placeReplies(mergeReplies([...page.replies, ...page.parents], keepOlder ? state.replies : []), [], "after", root && { ...root, continuation: page.continuation }),
     continuation: page.continuation,
-    replyCount: Math.max(page.replyCount, state.pages > 0 ? 0 : state.replyCount),
+    replyCount: Math.max(page.replyCount, state.pages > 0 || page.replyCountExact ? 0 : state.replyCount),
     cursor: keepOlder ? state.cursor : page.nextCursor,
     pages: keepOlder ? state.pages : 1,
     refreshing: page.refreshing,

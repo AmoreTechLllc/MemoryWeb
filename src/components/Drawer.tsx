@@ -1,7 +1,11 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { f7 } from "framework7-react";
+import AccountRow from "./AccountRow";
 import Avatar from "./ui/Avatar";
+import ChoiceDialog, { type Choice } from "./ui/ChoiceDialog";
 import Icon from "./ui/Icon";
 import type { TabId } from "./TabBar";
 import { designAvatar } from "../lib/designAssets";
@@ -10,10 +14,15 @@ import { useSideRail } from "../lib/sideRail";
 import { getPlatform } from "../lib/platform";
 import { useSettingEnabled } from "../lib/settings";
 import { prepareClipTabChange } from "../lib/clipPlayback";
+import { MemoryApiRequestError } from "../lib/api/client";
 import { useActivityBadge } from "../lib/api/activity";
 import { useChatBadge } from "../lib/chatUnread";
 import { actorCount, actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../lib/api/profile";
+import { isWriting } from "../lib/appUpdate";
+import { rememberFace, type DeviceAccount } from "../lib/deviceAccounts";
 import { formatLocale } from "../lib/i18n/format";
+import { addAccount, switchAccount, useOtherAccounts } from "../lib/switchAccount";
+import { toast } from "../lib/toast";
 
 const primaryLinks = [
   { to: "/", icon: "house", label: t`Home`, end: true },
@@ -45,7 +54,8 @@ type DrawerProps = {
   open: boolean;
   persistent?: boolean;
   onClose: () => void;
-  onSignOut: () => void;
+  /** `all`: every account on this device. */
+  onSignOut: (all: boolean) => void;
   activeTab: TabId;
 };
 
@@ -68,6 +78,45 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
   const accountAvatar = session ? actorImageUrl(profile?.icon) : profileAvatar;
   const followers = session ? counts?.followers ?? actorCount(profile?.followers) : 1208;
   const following = session ? counts?.following ?? actorCount(profile?.following) : 412;
+
+  const others = useOtherAccounts();
+  const [accountsOpen, setAccountsOpen] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const [asking, setAsking] = useState<{ title: string; text?: string; choices: Choice[] } | null>(null);
+  const accountId = session?.user.id;
+  const faceLoaded = Boolean(profile);
+  useEffect(() => {
+    if (accountId !== undefined && faceLoaded) rememberFace(accountId, { name: accountName, handle: accountHandle, avatar: accountAvatar });
+  }, [accountId, faceLoaded, accountName, accountHandle, accountAvatar]);
+
+  const change = (start: () => Promise<unknown>) => {
+    const go = () => {
+      setChanging(true);
+      start()
+        .catch((error) => toast(error instanceof MemoryApiRequestError ? error.message : t`Paper couldn’t change accounts. This device may be out of space.`))
+        .finally(() => setChanging(false));
+    };
+    // On a wide screen the menu stays beside what is being written.
+    if (!isWriting(document)) return go();
+    setAsking({
+      title: t`Change accounts?`,
+      text: t`What you’re writing here isn’t saved and will be lost.`,
+      choices: [{ label: t`Change accounts`, onPick: go, look: "danger" }],
+    });
+  };
+  const pick = (account: DeviceAccount) => change(async () => {
+    if (account.ended || !(await switchAccount(account.id))) await addAccount();
+  });
+  const askSignOut = () => {
+    if (!session || !others.length) return onSignOut(false);
+    setAsking({
+      title: t`Sign out`,
+      choices: [
+        { label: t`Sign out of ${accountName}`, onPick: () => onSignOut(false), look: "main" },
+        { label: t`Sign out of all accounts`, onPick: () => onSignOut(true), look: "danger" },
+      ],
+    });
+  };
 
   const navigate = (to: string) => {
     onClose();
@@ -138,10 +187,29 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
               <Icon name="x" size={13} />
             </button>
           </div>
-          <div className={`${compactBrowser ? "mt-2" : "mt-3"} max-w-full truncate font-serif text-[21px] font-semibold leading-tight tracking-[-0.02em]`}>
-            {accountName}
-          </div>
-          <div className="mt-1 truncate font-mono text-[11px] tracking-[0.023em] text-ink2">{accountHandle}</div>
+          <button
+            type="button"
+            disabled={!session}
+            aria-expanded={session ? accountsOpen : undefined}
+            aria-label={session ? t`${accountName}, ${accountHandle}. Change account` : undefined}
+            onClick={() => setAccountsOpen((now) => !now)}
+            className={`${compactBrowser ? "mt-2" : "mt-3"} flex w-full items-center gap-2 border-0 bg-transparent p-0 text-left text-ink`}
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block max-w-full truncate font-serif text-[21px] font-semibold leading-tight tracking-[-0.02em]">{accountName}</span>
+              <span className="mt-1 block truncate font-mono text-[11px] tracking-[0.023em] text-ink2">{accountHandle}</span>
+            </span>
+            {session && <Icon name="caret-down" size={15} className={`shrink-0 text-ink2 transition-transform ${accountsOpen ? "rotate-180" : ""}`} />}
+          </button>
+          {session && accountsOpen && (
+            <div role="group" aria-label={t`Accounts`} className="no-scrollbar mt-2 max-h-[232px] overflow-y-auto rounded-xl border border-rule px-3 py-1">
+              {others.map((account) => <AccountRow key={account.id} account={account} disabled={changing} onPick={() => pick(account)} />)}
+              <button type="button" disabled={changing} onClick={() => change(addAccount)} className="flex min-h-[44px] w-full items-center gap-3 text-left text-[14px] font-medium text-accent disabled:opacity-50">
+                <span className="grid w-[34px] shrink-0 place-items-center"><Icon name="plus" size={18} /></span>
+                <Trans>Add another account</Trans>
+              </button>
+            </div>
+          )}
           <div className={`${compactBrowser ? "mt-[9px]" : "mt-[13px]"} flex items-baseline gap-4 font-mono text-[11px] text-ink2`}>
             <span><Trans><strong className="mr-[5px] text-[13px] font-semibold text-ink">{followers?.toLocaleString(formatLocale()) ?? "–"}</strong>followers</Trans></span>
             <span><Trans><strong className="mr-[5px] text-[13px] font-semibold text-ink">{following?.toLocaleString(formatLocale()) ?? "–"}</strong>following</Trans></span>
@@ -185,13 +253,21 @@ export default function Drawer({ open, persistent = false, onClose, onSignOut, a
         </nav>
 
         <div className="flex flex-none items-center justify-between border-t border-rule bg-surface px-[18px] pb-[calc(env(safe-area-inset-bottom)+18px)] pt-[13px]">
-          <button type="button" onClick={onSignOut} className="flex items-center gap-2 text-left text-[13px] font-medium text-ink2">
+          <button type="button" onClick={askSignOut} className="flex items-center gap-2 text-left text-[13px] font-medium text-ink2">
             <Icon name="sign-out" size={17} />
             <Trans>Sign out</Trans>
           </button>
           <span className="font-mono text-[11px] tracking-[0.041em] text-ink2">v1.4</span>
         </div>
       </aside>
+      {asking && createPortal(
+        <ChoiceDialog
+          {...asking}
+          choices={[...asking.choices.map((choice) => ({ ...choice, onPick: () => { setAsking(null); choice.onPick(); } })), { label: t`Cancel`, onPick: () => setAsking(null) }]}
+          onDismiss={() => setAsking(null)}
+        />,
+        document.body,
+      )}
     </div>
   );
 }

@@ -452,6 +452,10 @@ msgstr "{0}h"
 msgid "{0}m"
 msgstr "{0}m"
 
+#: src/components/Drawer.tsx
+msgid "{accountName}, {accountHandle}. Change account"
+msgstr "{accountName}, {accountHandle}. Change account"
+
 #: src/components/Picture.tsx
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt} (this picture couldn’t be loaded)"
@@ -1005,6 +1009,7 @@ msgstr "Account label"
 msgid "Account: {handle}"
 msgstr "Account: {handle}"
 
+#: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
 msgid "Accounts"
 msgstr "Accounts"
@@ -1092,10 +1097,6 @@ msgstr "Add a hashtag"
 msgid "Add a header"
 msgstr "Add a header"
 
-#: src/features/more/ContentLabelSettings.tsx
-msgid "Add a labeler"
-msgstr "Add a labeler"
-
 #: src/features/more/TranslationSettings.tsx
 msgid "Add a language"
 msgstr "Add a language"
@@ -1141,6 +1142,10 @@ msgstr "Add alt text for {name}"
 msgid "Add an address to each link, or remove it."
 msgstr "Add an address to each link, or remove it."
 
+#: src/components/Drawer.tsx
+msgid "Add another account"
+msgstr "Add another account"
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Add another passkey"
 msgstr "Add another passkey"
@@ -1152,6 +1157,10 @@ msgstr "Add at least one name or person first."
 #: src/components/FriendsSheet.tsx
 msgid "Add below"
 msgstr "Add below"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Add by handle"
+msgstr "Add by handle"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Add captions for {name}"
@@ -1443,6 +1452,10 @@ msgstr "An organization"
 msgid "And when a follow request you sent is accepted"
 msgstr "And when a follow request you sent is accepted"
 
+#: src/lib/api/client.ts
+msgid "Another account is open in Paper now. Go back to this one to carry on."
+msgstr "Another account is open in Paper now. Go back to this one to carry on."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Another device already turned on encrypted Chat for this account. Unlock this one instead."
 msgstr "Another device already turned on encrypted Chat for this account. Unlock this one instead."
@@ -1675,6 +1688,10 @@ msgstr "Back"
 #: src/components/MiniPlayer.tsx
 msgid "Back {0} seconds"
 msgstr "Back {0} seconds"
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Back to {shownName}"
+msgstr "Back to {shownName}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Back to camera"
@@ -2042,6 +2059,7 @@ msgstr "Can't load your feed"
 msgid "Can't open this pack"
 msgstr "Can't open this pack"
 
+#: src/components/Drawer.tsx
 #: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
@@ -2109,6 +2127,14 @@ msgstr "Cars & EVs"
 #: src/features/search/LiveExplore.tsx
 msgid "Category"
 msgstr "Category"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts"
+msgstr "Change accounts"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts?"
+msgstr "Change accounts?"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Change alerts"
@@ -2481,6 +2507,10 @@ msgstr "Content warnings"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue"
 msgstr "Continue"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Continue as {name}"
+msgstr "Continue as {name}"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue to your Pod"
@@ -3181,6 +3211,10 @@ msgstr "Explicit sexual images."
 msgid "Explore"
 msgstr "Explore"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Explore labelers"
+msgstr "Explore labelers"
+
 #: src/features/more/MorePages.tsx
 msgid "Export OPML…"
 msgstr "Export OPML…"
@@ -3368,6 +3402,10 @@ msgstr "Find someone to talk to"
 #: src/features/packs/PackEditor.tsx
 msgid "Finding feeds…"
 msgstr "Finding feeds…"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Finding labelers…"
+msgstr "Finding labelers…"
 
 #: src/features/link/LinkPage.tsx
 msgid "Finding more posts…"
@@ -3715,6 +3753,10 @@ msgstr "Give the group a name."
 #: src/features/more/MorePages.tsx
 msgid "Glow"
 msgstr "Glow"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Go back to the account before"
+msgstr "Go back to the account before"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Go to your timeline"
@@ -4318,6 +4360,10 @@ msgstr "Labelers"
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labelers annotate posts and accounts. You choose which ones apply to your feed, and what each of their labels does. Who you subscribe to stays private."
 msgstr "Labelers annotate posts and accounts. You choose which ones apply to your feed, and what each of their labels does. Who you subscribe to stays private."
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Labelers couldn’t be read just now."
+msgstr "Labelers couldn’t be read just now."
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "Labelers."
@@ -5123,6 +5169,10 @@ msgstr "More posts on this topic"
 msgid "Most liked"
 msgstr "Most liked"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Most liked on Bluesky first. Open one to see its labels before you subscribe."
+msgstr "Most liked on Bluesky first. Open one to see its labels before you subscribe."
+
 #: src/features/more/MorePages.tsx
 msgid "Most subscribed this month"
 msgstr "Most subscribed this month"
@@ -5450,6 +5500,10 @@ msgstr "No GIFs found"
 msgid "No groups found. Try a group’s full address, such as @name@server."
 msgstr "No groups found. Try a group’s full address, such as @name@server."
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "No labeler matches “{search}”."
+msgstr "No labeler matches “{search}”."
+
 #: src/features/search/LiveExplore.tsx
 msgid "No links are trending right now."
 msgstr "No links are trending right now."
@@ -5690,6 +5744,10 @@ msgstr "None"
 #: src/features/search/Results.tsx
 msgid "None of the links people share now are about this."
 msgstr "None of the links people share now are about this."
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "None yet. Explore below to find some."
+msgstr "None yet. Explore below to find some."
 
 #: src/features/more/MorePages.tsx
 msgid "Normal"
@@ -6329,6 +6387,12 @@ msgstr "Paper Chat recovery phrase"
 msgid "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
 msgstr "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
 
+#: src/components/AccountChangedNotice.tsx
+#: src/components/Drawer.tsx
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Paper couldn’t change accounts. This device may be out of space."
+msgstr "Paper couldn’t change accounts. This device may be out of space."
+
 #: src/components/LinkReaderSheet.tsx
 msgid "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
 msgstr "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
@@ -6336,6 +6400,10 @@ msgstr "Paper couldn’t check this address. It may be unsafe or not exist, so o
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper couldn't reach your Pod, so these are the filters on this device."
 msgstr "Paper couldn't reach your Pod, so these are the filters on this device."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Paper is open as {name} in another tab. Anything unfinished here belongs to the account before it."
+msgstr "Paper is open as {name} in another tab. Anything unfinished here belongs to the account before it."
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper keeps your filters encrypted on your Pod and also shares a readable copy with your other apps, which your host can read."
@@ -7644,9 +7712,17 @@ msgstr "Search KLIPY"
 msgid "Search KLIPY for a GIF"
 msgstr "Search KLIPY for a GIF"
 
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search labelers"
+msgstr "Search labelers"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Search messages"
 msgstr "Search messages"
+
+#: src/features/more/ExploreLabelers.tsx
+msgid "Search names and labels"
+msgstr "Search names and labels"
 
 #: src/features/packs/PacksPage.tsx
 msgid "Search packs, or paste a link to one"
@@ -7925,6 +8001,7 @@ msgstr "Show link"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Show more"
@@ -8070,9 +8147,25 @@ msgstr "Sign in to use encrypted Chat"
 msgid "Sign out"
 msgstr "Sign out"
 
+#: src/components/Drawer.tsx
+msgid "Sign out of {accountName}"
+msgstr "Sign out of {accountName}"
+
+#: src/components/Drawer.tsx
+msgid "Sign out of all accounts"
+msgstr "Sign out of all accounts"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signed in as {handle}. Your timeline is ready."
 msgstr "Signed in as {handle}. Your timeline is ready."
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Signed in on this device"
+msgstr "Signed in on this device"
+
+#: src/components/AccountRow.tsx
+msgid "Signed out. Tap to sign in again."
+msgstr "Signed out. Tap to sign in again."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signing in…"
@@ -8416,6 +8509,7 @@ msgid "Subscribe"
 msgstr "Subscribe"
 
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/MorePages.tsx
 msgid "Subscribed"
 msgstr "Subscribed"
@@ -8616,6 +8710,10 @@ msgstr "That account could not be muted. Try again."
 #: src/features/profile/PersonPage.tsx
 msgid "That account couldn’t be found."
 msgstr "That account couldn’t be found."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "That account is signed out here."
+msgstr "That account is signed out here."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "That code didn’t work. Check it, or send a new one."
@@ -9593,6 +9691,7 @@ msgstr "Trusted verifier"
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 #: src/features/more/ContentLabelSettings.tsx
+#: src/features/more/ExploreLabelers.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/ModerationInbox.tsx
 #: src/features/more/MorePages.tsx
@@ -10090,6 +10189,10 @@ msgstr "What this does for you"
 msgid "What this list is for"
 msgstr "What this list is for"
 
+#: src/components/Drawer.tsx
+msgid "What you’re writing here isn’t saved and will be lost."
+msgstr "What you’re writing here isn’t saved and will be lost."
+
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
 msgstr "What your banner shows, for people who can’t see it"
@@ -10370,6 +10473,10 @@ msgstr "You can subscribe to {MAX_LABELERS} labelers at most."
 msgid "You can't add someone you've blocked or who has blocked you."
 msgstr "You can't add someone you've blocked or who has blocked you."
 
+#: src/components/AccountChangedNotice.tsx
+msgid "You changed accounts"
+msgstr "You changed accounts"
+
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
 msgid "You follow"
@@ -10640,6 +10747,10 @@ msgstr "Your home server"
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your labelers"
 msgstr "your labelers"
+
+#: src/features/more/ContentLabelSettings.tsx
+msgid "Your labelers"
+msgstr "Your labelers"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "your labelers and content filters"

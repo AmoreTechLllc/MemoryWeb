@@ -25,6 +25,8 @@ import {
   type PodLabeler,
 } from "../../lib/api/contentLabels";
 import { labelCount } from "../../lib/i18n/counts";
+import { ExploreLabelers } from "./ExploreLabelers";
+import { LabelerFace } from "./LabelerFace";
 
 // The Labelers page and labeler sheet, and the Content filters and Warnings & media rows of Settings, from the
 // account's Pod (Paper v3.dc.html: LABELERS, LABELER, "Content filters", "Warnings & media"). Paper only shows
@@ -117,15 +119,7 @@ export function ContentFilterRows() {
 type LabelerRow = PodLabeler & { on: boolean };
 type Profile = LabelerDefinitions["profile"];
 
-/** The labeler's own picture, or its first letter when it has none or it doesn't load. */
-function LabelerFace({ name, src }: { name: string; src?: string | null }) {
-  const [failed, setFailed] = useState<string | null>(null);
-  const look = "h-8.5 w-8.5 shrink-0 rounded-[10px] border border-rule bg-chip";
-  if (src && src !== failed) return <img src={src} alt="" width={34} height={34} loading="lazy" onError={() => setFailed(src)} className={`${look} object-cover`}/>;
-  return <span aria-hidden="true" className={`grid ${look} place-items-center font-serif text-[17px] font-semibold text-ink2`}>{name.replace(/^the\s+/i, "").charAt(0).toUpperCase()}</span>;
-}
-
-function LabelerSheet({ row, profile, pod, gone, definitions, status, onClose, onToggle }: { row: LabelerRow; profile: Profile; pod: Pod; gone: boolean; definitions: LabelDefinition[] | null; status: string; onClose: () => void; onToggle: () => void }) {
+function LabelerSheet({ row, profile, pod, gone, full, definitions, status, onClose, onToggle }: { row: LabelerRow; profile: Profile; pod: Pod; gone: boolean; full: boolean; definitions: LabelDefinition[] | null; status: string; onClose: () => void; onToggle: () => void }) {
   const settings = pod.settings;
   const name = row.name ?? profile?.name ?? profile?.handle ?? shortDid(row.did);
   // System labels (!hide, !warn) are the labeler's moderators' and can't be set.
@@ -137,9 +131,11 @@ function LabelerSheet({ row, profile, pod, gone, definitions, status, onClose, o
       <div className="flex items-center gap-3 px-4.5 pb-3">
         <LabelerFace name={name} src={profile?.avatar}/>
         <div className="min-w-0 flex-1"><h2 className="text-[15px] font-semibold tracking-[-0.01em]">{name}</h2><p className="mt-0.75 truncate font-mono text-[11px] tracking-[0.023em] text-ink2">{profile?.handle ?? row.did}</p></div>
-        {!row.builtin && <button type="button" disabled={pod.saving || !settings} onClick={onToggle} className={`rounded-full border px-3.5 py-1.75 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] disabled:opacity-60 ${row.on ? "border-rule bg-transparent text-ink2" : "border-accent bg-accent text-white"}`}>{row.on ? t`Subscribed` : t`Subscribe`}</button>}
+        {!row.builtin && <button type="button" disabled={pod.saving || !settings || (full && !row.on)} onClick={onToggle} className={`rounded-full border px-3.5 py-1.75 font-mono text-[11px] font-semibold uppercase tracking-[0.036em] disabled:opacity-60 ${row.on ? "border-rule bg-transparent text-ink2" : "border-accent bg-accent text-white"}`}>{row.on ? t`Subscribed` : t`Subscribe`}</button>}
       </div>
       {profile?.description && <p className="line-clamp-4 whitespace-pre-line px-4.5 pb-3 text-[12.5px] leading-[1.45] text-ink2 [overflow-wrap:anywhere]">{profile.description}</p>}
+      {full && !row.on && <p className="px-4.5 pb-3 text-[11.5px] leading-normal text-ink2"><Trans>You can subscribe to {MAX_LABELERS} labelers at most.</Trans></p>}
+      {pod.error && <p role="alert" className="px-4.5 pb-3 text-[11.5px] leading-normal text-ink2">{pod.error}</p>}
       {row.builtin && <p className="px-4.5 pb-3 text-[11.5px] leading-normal text-ink2"><Trans>Built in. This one cannot be switched off.</Trans></p>}
       <div className="border-t border-hair px-4.5 pb-0.75 pt-2.75 font-mono text-[11px] uppercase tracking-[0.045em] text-ink2"><Trans>Labels it applies</Trans></div>
       <div className="max-h-[min(44vh,290px)] overflow-y-auto">
@@ -180,14 +176,18 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
     ...subscribed.map((item) => ({ ...item, on: true })),
     ...left.filter((item) => !subscribed.some((sub) => sub.did === item.did)).map((item) => ({ ...item, on: false })),
   ];
-  // A labeler opened from a label ("Why?") that the account doesn't subscribe to.
-  if (selected && !rows.some((row) => row.did === selected)) rows.push({ did: selected, name: null, enabled: false, builtin: false, on: false });
+  // A labeler the account doesn't subscribe to, opened from a label ("Why?") or from Explore.
+  // It is only looked at, so it isn't in the list, and the list isn't read again for it.
+  const looked: LabelerRow | null = selected && !rows.some((row) => row.did === selected) ? { did: selected, name: null, enabled: false, builtin: false, on: false } : null;
   const { byDid, status } = useLabelerDefinitions(rows.map((row) => row.did));
+  const other = useLabelerDefinitions(looked ? [looked.did] : []);
   const builtin = subscribed.find((item) => item.builtin);
   // Gone, not just out of reach: its account answered that it has no labeler ("unavailable" and the like may pass).
   const isGone = (did: string) => byDid.get(did)?.status === "not_found";
   const gone = subscribed.filter((item) => !item.builtin && isGone(item.did));
-  const open = rows.find((row) => row.did === selected) ?? null;
+  const open = rows.find((row) => row.did === selected) ?? looked;
+  const opened = open ? (looked ? other : { byDid, status }) : null;
+  const openInfo = open ? opened?.byDid.get(open.did) : undefined;
 
   const toggle = (row: LabelerRow) => {
     if (row.on) {
@@ -248,7 +248,9 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
           <p className="min-w-0 flex-1 text-[13px] leading-[1.4]"><Trans>Some labelers in your list no longer exist. They take up slots and label nothing.</Trans></p>
           <button type="button" disabled={pod.saving} onClick={() => { void pod.change({ labelers: { remove: gone.map((item) => item.did) } }); }} className="shrink-0 rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-semibold text-white disabled:opacity-60"><Trans>Remove</Trans></button>
         </div>}
-        {rows.length > 0 && <div className="mt-1 border-y border-rule bg-surface">
+        <h2 className="px-5 pb-[9px] pt-1 font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>Your labelers</Trans></h2>
+        {rows.length === 0 && <p className="px-5 text-[12.5px] leading-normal text-ink2"><Trans>None yet. Explore below to find some.</Trans></p>}
+        {rows.length > 0 && <div className="border-y border-rule bg-surface">
           {rows.map((row) => {
             const profile = byDid.get(row.did)?.profile ?? null;
             const name = row.name ?? profile?.name ?? profile?.handle ?? shortDid(row.did);
@@ -263,8 +265,9 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
           })}
         </div>}
         <p className="px-5 pt-3.5 text-[11.5px] leading-normal text-ink2"><Trans>Labeler slots: {subscribed.length} of {MAX_LABELERS} used.</Trans>{builtin ? <> <Trans>Subscribing adds their labels to what you already see from {builtin.name ?? t`your built-in labeler`}.</Trans></> : ""}</p>
-        <section className="mt-[18px]">
-          <h2 className="px-5 pb-[9px] font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>Add a labeler</Trans></h2>
+        <ExploreLabelers subscribed={subscribed.map((item) => item.did)} onOpen={setSelected}/>
+        <section className="mt-[22px]">
+          <h2 className="px-5 pb-[9px] font-mono text-[11px] uppercase tracking-[0.054em] text-ink2"><Trans>Add by handle</Trans></h2>
           <div className="border-y border-rule bg-surface px-5 py-3.5">
             <label className="block text-[13px] font-semibold"><Trans>Labeler’s handle</Trans><input value={adding} readOnly={finding} onChange={(event) => { setAdding(event.target.value); setAddError(null); }} onKeyDown={(event) => { if (event.key === "Enter") void add(); }} placeholder="@moderation.bsky.app" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} className="mt-2 h-11 w-full rounded-xl border border-rule bg-bg px-3 font-mono text-[13px] outline-none"/></label>
             {addError && <p role="alert" className="mt-2 text-[12px] text-ink2">{addError}</p>}
@@ -274,7 +277,7 @@ export function LabelersPage({ f7route }: { f7route?: Router.Route }) {
         <div className="h-10"/>
       </>}
 
-      {open && pod.signedIn && <LabelerSheet row={open} profile={byDid.get(open.did)?.profile ?? null} pod={pod} gone={isGone(open.did)} definitions={byDid.get(open.did)?.definitions ?? (status === "loading" ? [] : null)} status={status} onClose={() => setSelected(null)} onToggle={() => toggle(open)}/>}
+      {open && pod.signedIn && <LabelerSheet row={open} profile={openInfo?.profile ?? null} pod={pod} gone={openInfo?.status === "not_found"} full={subscribed.length >= MAX_LABELERS} definitions={openInfo?.definitions ?? (opened?.status === "loading" ? [] : null)} status={opened?.status ?? "ready"} onClose={() => setSelected(null)} onToggle={() => toggle(open)}/>}
     </Screen>
   );
 }

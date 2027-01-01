@@ -1,4 +1,5 @@
 import { currentLanguage } from "../../lib/i18n/language";
+import { changeEntry, savingFor } from "../../lib/deviceAccounts";
 import { languageName, postLanguages, rememberPostLanguage, startingPostLanguage } from "../../lib/i18n/postLanguage";
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -423,12 +424,13 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     goBackToOpener();
   };
   const saveDraft = async () => {
+    const account = savingFor();
     try {
       // Only pictures: a video or a song is far larger than a browser keeps here.
       const pictures = await Promise.all(media.filter((item) => item.kind === "picture").map(async ({ file, klipy, name, alt }) => klipy ? { klipy, name, alt } : { dataUrl: await readDataUrl(file), name, alt }));
-      const drafts = JSON.parse(localStorage.getItem("paper:composer-drafts") || "[]") as Array<Record<string, unknown>>;
-      drafts.unshift({ text, media: pictures, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, language: postLanguage, audienceIndex, canReply, canQuote, activeFormat, formatRanges, savedAt: new Date().toISOString() });
-      localStorage.setItem("paper:composer-drafts", JSON.stringify(drafts.slice(0, 20)));
+      const draft = { text, media: pictures, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, language: postLanguage, audienceIndex, canReply, canQuote, activeFormat, formatRanges, savedAt: new Date().toISOString() };
+      // Reading the pictures takes a moment, in which another tab can have changed accounts.
+      changeEntry(account, "paper:composer-drafts", (before) => JSON.stringify([draft, ...(JSON.parse(before || "[]") as Array<Record<string, unknown>>)].slice(0, 20)));
       setLeavePrompt(false);
       if (pictures.length < media.length || voiceClip) shellToast(t`Draft saved without its video or audio`);
       goBackToOpener();
