@@ -932,6 +932,10 @@ msgstr "Uma lista curta, feita à mão, de canais que combinam com quem usa o Pa
 msgid "A short, hand-kept list of feeds that suit the people on Paper. Nobody pays to be here."
 msgstr "Uma lista curta, feita à mão, de feeds que combinam com quem usa o Paper. Ninguém paga para estar aqui."
 
+#: src/features/composer/AltTextSheet.tsx
+msgid "A small copy goes to another company’s server, which keeps nothing: {modelName}"
+msgstr "Uma cópia pequena vai para o servidor de outra empresa, que não guarda nada: {modelName}"
+
 #: src/features/more/MorePages.tsx
 msgid "A small pulse line under your name in the timeline"
 msgstr "Uma pequena linha de pulso sob seu nome na linha do tempo"
@@ -1403,11 +1407,16 @@ msgstr "Avisar também os administradores de {0}"
 msgid "Also tell their server’s admins"
 msgstr "Avisar também os administradores do servidor da conta"
 
+#: src/features/composer/AltTextSheet.tsx
+msgid "Alt text couldn’t be written. Try again"
+msgstr "Não foi possível escrever o texto alternativo. Tente de novo"
+
 #. placeholder {0}: index + 1
 #: src/components/AltText.tsx
 msgid "Alt {0}"
 msgstr "Alt {0}"
 
+#: src/features/composer/AltTextSheet.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Alt text"
 msgstr "Texto alternativo"
@@ -1417,6 +1426,7 @@ msgstr "Texto alternativo"
 msgid "Alt text for {0}"
 msgstr "Texto alternativo de {0}"
 
+#: src/features/composer/AltTextSheet.tsx
 #: src/features/composer/PostedMedia.tsx
 msgid "Alt text for {name}"
 msgstr "Texto alternativo de {name}"
@@ -2230,6 +2240,10 @@ msgstr "Revisar as legendas de {name}"
 msgid "CHECK CC"
 msgstr "REVISAR CC"
 
+#: src/features/composer/AltTextSheet.tsx
+msgid "Check it: it can be wrong. Add the names of people and places, which it doesn’t know."
+msgstr "Confira: pode haver erros. Acrescente os nomes de pessoas e lugares, que ele não conhece."
+
 #: src/features/composer/ComposePage.tsx
 msgid "Check the captions first, or remove them"
 msgstr "Revise primeiro as legendas ou remova-as"
@@ -2380,6 +2394,10 @@ msgstr "Clips segue o que você curte, salva e desliza lá. Fica neste dispositi
 #: src/features/profile/PersonPage.tsx
 msgid "Close"
 msgstr "Fechar"
+
+#: src/features/composer/AltTextSheet.tsx
+msgid "Close alt text"
+msgstr "Fechar o texto alternativo"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Close camera"
@@ -2843,7 +2861,7 @@ msgstr "Excluindo…"
 msgid "Describe the words to hide"
 msgstr "Descreva as palavras a ocultar"
 
-#: src/features/composer/ComposePage.tsx
+#: src/features/composer/AltTextSheet.tsx
 #: src/features/composer/PostedMedia.tsx
 msgid "Describe this audio…"
 msgstr "Descreva este áudio…"
@@ -2852,12 +2870,12 @@ msgstr "Descreva este áudio…"
 msgid "Describe this GIF…"
 msgstr "Descreva este GIF…"
 
-#: src/features/composer/ComposePage.tsx
+#: src/features/composer/AltTextSheet.tsx
 #: src/features/composer/PostedMedia.tsx
 msgid "Describe this picture…"
 msgstr "Descreva esta imagem…"
 
-#: src/features/composer/ComposePage.tsx
+#: src/features/composer/AltTextSheet.tsx
 #: src/features/composer/PostedMedia.tsx
 msgid "Describe this video…"
 msgstr "Descreva este vídeo…"
@@ -2978,6 +2996,7 @@ msgid "Don’t Allow"
 msgstr "Não Permitir"
 
 #: src/components/ContentLabels.tsx
+#: src/features/composer/AltTextSheet.tsx
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/packs/PackEditor.tsx
@@ -4844,6 +4863,10 @@ msgstr "Ver mais antigos"
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Look up"
 msgstr "Consultar"
+
+#: src/features/composer/AltTextSheet.tsx
+msgid "Looking at it… Tap to stop"
+msgstr "Examinando… Toque para parar"
 
 #: src/features/feeds/FeedStart.tsx
 msgid "Looking for feeds about it…"
@@ -7171,6 +7194,10 @@ msgstr "Reagir"
 msgid "Reactions too"
 msgstr "Reações também"
 
+#: src/features/composer/AltTextSheet.tsx
+msgid "Read aloud to people who can’t see it, and shown when it doesn’t load."
+msgstr "Lido em voz alta para quem não pode ver, e mostrado quando não carrega."
+
 #: src/components/ProfileAlt.tsx
 msgid "Read banner description"
 msgstr "Ler a descrição da capa"
@@ -9347,6 +9374,10 @@ msgstr "Este feed escolhe publicações para cada leitor, e você optou por não
 msgid "This feed’s server didn’t answer."
 msgstr "O servidor deste feed não respondeu."
 
+#: src/features/composer/AltTextSheet.tsx
+msgid "This file can’t be looked at here. Describe it in your own words"
+msgstr "Este arquivo não pode ser examinado aqui. Descreva com suas palavras"
+
 #: src/components/VideoPlayer.tsx
 msgid "This GIF couldn’t be played."
 msgstr "Não foi possível reproduzir este GIF."
@@ -9816,6 +9847,7 @@ msgstr "{first} foi desbloqueado"
 
 #: src/components/TasteNotice.tsx
 #: src/features/activity/RequestsPage.tsx
+#: src/features/composer/AltTextSheet.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Undo"
@@ -10422,6 +10454,14 @@ msgstr "Escrever um comentário…"
 msgid "Write a post for them"
 msgstr "Escreva um post para eles"
 
+#: src/features/composer/AltTextSheet.tsx
+msgid "Write it again"
+msgstr "Escrever de novo"
+
+#: src/features/composer/AltTextSheet.tsx
+msgid "Write it for me"
+msgstr "Escrever para mim"
+
 #: src/lib/api/blueskyChat.ts
 msgid "Write something first."
 msgstr "Escreva algo primeiro."
@@ -10582,6 +10622,10 @@ msgstr "Vocês não verão os posts um do outro, e nenhum pode seguir o outro. D
 #: src/features/messages/MessagesPage.tsx
 msgid "You: "
 msgstr "Você: "
+
+#: src/features/composer/AltTextSheet.tsx
+msgid "Your own Pod server looks at a small copy and keeps nothing. Made with {modelName}"
+msgstr "O servidor do seu Pod examina uma cópia pequena e não guarda nada. Feito com {modelName}"
 
 #: src/components/ContentLabels.tsx
 msgid "You’ll be asked for your birth date there. Apps see only whether you’re 18 or over."
