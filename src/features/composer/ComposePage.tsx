@@ -1089,17 +1089,17 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Audience</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Who this post reaches</Trans></span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{audience.label}</span>
             </button>
-            {/* On a reply, whoever started the conversation decides who may answer. */}
-            {!isReply && <button type="button" onClick={() => setCanReply((current) => nextLimit(REPLY_LIMITS, current))} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
+            {/* On a reply, whoever started the conversation decides who may answer. An edit can't change either limit. */}
+            {!isReply && !editUri && <button type="button" onClick={() => setCanReply((current) => nextLimit(REPLY_LIMITS, current))} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
               <Icon name="chat-teardrop-text" phosphor size={17} className="text-ink2" />
-              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can reply</Trans></span><span className="text-[11.5px] text-ink2">{canReply === "Anyone" ? <Trans>No restriction</Trans> : canReply === "Nobody" ? <Trans>On the fediverse, people you mention still can</Trans> : canReply === "Mentioned only" ? <Trans>Nobody else can reply</Trans> : <Trans>Plus anyone you mention</Trans>}</span></span>
+              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can reply</Trans></span><span className="text-[11.5px] text-ink2">{canReply === "Anyone" ? <Trans>No restriction</Trans> : canReply === "Nobody" ? <Trans>People you mention still can</Trans> : canReply === "Mentioned only" ? <Trans>Nobody else can reply</Trans> : <Trans>Plus anyone you mention</Trans>}</span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{named(canReply)}</span>
             </button>}
-            <button type="button" onClick={() => setCanQuote((current) => nextLimit(QUOTE_LIMITS, current))} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
+            {!editUri && <button type="button" onClick={() => setCanQuote((current) => nextLimit(QUOTE_LIMITS, current))} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
               <Icon name="quotes" phosphor size={17} className="text-ink2" />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can quote</Trans></span><span className="text-[11.5px] text-ink2">{canQuote === "Anyone" ? <Trans>No restriction</Trans> : canQuote === "Nobody" ? <Trans>Replies still allowed</Trans> : <Trans>On Bluesky, nobody can</Trans>}</span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{named(canQuote)}</span>
-            </button>
+            </button>}
             <label className="relative flex items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
               <Icon name="translate" phosphor size={17} className="text-ink2" />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Language</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Helps filters and translation</Trans></span></span>

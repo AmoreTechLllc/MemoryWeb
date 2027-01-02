@@ -5995,10 +5995,6 @@ msgstr "Sur iPhone et iPad, ajoutez d’abord Paper à votre écran d’accueil 
 msgid "On its way"
 msgstr "En cours d’envoi"
 
-#: src/features/composer/ComposePage.tsx
-msgid "On the fediverse, people you mention still can"
-msgstr "Sur le fédivers, les personnes que vous mentionnez le peuvent encore"
-
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
 msgstr "Sur le fédivers, son serveur est prévenu."
@@ -6575,6 +6571,11 @@ msgstr "Les abonnés que vous suivez aussi"
 msgid "People you follow, newest first"
 msgstr "Personnes que vous suivez, les plus récentes d’abord"
 
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "People you mention still can"
+msgstr "Les personnes que vous mentionnez le peuvent encore"
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "People you put in it, and people with posts in it lately."
 msgstr "Les personnes que vous y avez mises et celles qui y ont des publications récentes."
@@ -7132,8 +7133,8 @@ msgid "Quotes and messages too"
 msgstr "Citations et messages aussi"
 
 #: src/features/more/MorePages.tsx
-msgid "Quotes still allowed"
-msgstr "Les citations restent possibles"
+#~ msgid "Quotes still allowed"
+#~ msgstr "Les citations restent possibles"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Quoting"

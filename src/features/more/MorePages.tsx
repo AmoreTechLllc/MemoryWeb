@@ -646,7 +646,7 @@ export function SettingsPage() {
       {page === "moderation" && moderationDetail && <>
         {moderationDetail === "interaction" && <>
           <div className="px-5 pb-3 pt-[15px] text-[12.5px] leading-[1.5] text-ink2"><Trans>The setting every new post starts with. You can still change it per post in the composer, until it is out.</Trans></div>
-          {section(t`Default replies`, [["Anyone", t`No restriction`], ["Your followers", t`Plus anyone you mention`], ["People you follow", t`Plus anyone you mention`], ["Mentioned only", t`Nobody else can reply`], ["Nobody", t`Quotes still allowed`]].map(([name, detail]) => limitRow(name, detail, replyDefault === name, () => updateChoice("paper-reply-default", name, setReplyDefault))))}
+          {section(t`Default replies`, [["Anyone", t`No restriction`], ["Your followers", t`Plus anyone you mention`], ["People you follow", t`Plus anyone you mention`], ["Mentioned only", t`Nobody else can reply`], ["Nobody", t`People you mention still can`]].map(([name, detail]) => limitRow(name, detail, replyDefault === name, () => updateChoice("paper-reply-default", name, setReplyDefault))))}
           {section(t`Default quotes`, [["Anyone", t`No restriction`], ["Your followers", t`On Bluesky, nobody can`], ["Nobody", t`Replies still allowed`]].map(([name, detail]) => limitRow(name, detail, quoteDefault === name, () => updateChoice("paper-quote-default", name, setQuoteDefault))))}
         </>}
         {moderationDetail === "lists" && podLists.signedIn && !selectedModerationList && <PodModerationListsOverview lists={podLists} onOpen={setSelectedModerationList}/>}

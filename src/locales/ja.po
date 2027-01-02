@@ -5995,10 +5995,6 @@ msgstr "iPhoneとiPadでは、先にPaperをホーム画面に追加し、そこ
 msgid "On its way"
 msgstr "送信中"
 
-#: src/features/composer/ComposePage.tsx
-msgid "On the fediverse, people you mention still can"
-msgstr "Fediverseでは、メンションした人は返信できます"
-
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
 msgstr "Fediverseでは、相手のサーバーに通知されます。"
@@ -6575,6 +6571,11 @@ msgstr "フォローバックした人"
 msgid "People you follow, newest first"
 msgstr "フォロー中の人、新しい順"
 
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "People you mention still can"
+msgstr "メンションした人は返信できます"
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "People you put in it, and people with posts in it lately."
 msgstr "追加した人と、最近このフィードに投稿がある人です。"
@@ -7132,8 +7133,8 @@ msgid "Quotes and messages too"
 msgstr "引用とメッセージも"
 
 #: src/features/more/MorePages.tsx
-msgid "Quotes still allowed"
-msgstr "引用は許可されています"
+#~ msgid "Quotes still allowed"
+#~ msgstr "引用は許可されています"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Quoting"
