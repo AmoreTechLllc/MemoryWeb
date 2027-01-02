@@ -2,7 +2,8 @@ import { t } from "@lingui/core/macro";
 import type { FeedPerson } from "./api/ownFeeds";
 import type { Post } from "./api/types";
 import { plain } from "./feedPreview";
-import type { FeedEntry, SourceEntry } from "./feedRules";
+import { entryKey, type FeedEntry, type SourceEntry, type WordEntry } from "./feedRules";
+import { HASHTAG } from "./trendStory";
 
 export const SOURCE_ICON = { list: "list-bullets", pack: "users-three", community: "chat-teardrop-dots" } as const;
 /** What one without a name is called. */
@@ -25,4 +26,17 @@ export function peopleIn(include: readonly FeedEntry[], people: People, posts: r
     if (plain(moderation) && plain(authorModeration) && author.id && !found.has(author.id)) found.set(author.id, { id: author.id, name: author.name, handle: author.handle.replace(/^@/, "") || null, avatarUrl: author.avatar ?? null });
   }
   return [...found.values()];
+}
+
+/** At most this many of a post's hashtags are offered, so that a post full of them doesn't fill the card. */
+const TAGS_MAX = 5;
+
+/** The hashtags someone put in a post, each once, as they wrote them. */
+export function tagsOf(post: Post): WordEntry[] {
+  const found = new Map<string, WordEntry>();
+  for (const [, value] of post.text.matchAll(HASHTAG)) {
+    const entry: WordEntry = { type: "word", value };
+    if (/\p{L}/u.test(value) && !found.has(entryKey(entry))) found.set(entryKey(entry), entry);
+  }
+  return [...found.values()].slice(0, TAGS_MAX);
 }

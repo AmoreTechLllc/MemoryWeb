@@ -62,6 +62,10 @@ msgstr ", aperçu : {0}"
 msgid ". Once it’s on, it applies here too."
 msgstr ". Une fois activé, le réglage s’applique ici aussi."
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "“{label}” is what this feed looks for."
+msgstr "« {label} » est ce que ce fil recherche."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "“Paper” Would Like to Send You Notifications"
 msgstr "« Paper » souhaite vous envoyer des notifications"
@@ -258,10 +262,21 @@ msgstr "{0} h {1} min"
 msgid "{0} in this feed"
 msgstr "{0} dans ce fil"
 
+#. placeholder {0}: nameOf(thing)
+#. placeholder {1}: feed.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{0} is all that is in {1}. Add something else to it first."
+msgstr "{1} ne contient que {0}. Ajoutez d’abord autre chose."
+
 #. placeholder {0}: feed.name
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "{0} is deleted"
 msgstr "{0} est supprimé"
+
+#. placeholder {0}: feed.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{0} is full. Take something out first."
+msgstr "{0} est plein. Retirez d’abord quelque chose."
 
 #. placeholder {0}: saved.name
 #: src/features/feeds/MakeFeedPage.tsx
@@ -480,6 +495,10 @@ msgstr "{accountName}, {accountHandle}. Changer de compte"
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt} (impossible de charger cette image)"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{count, plural, one {# recent post} other {# recent posts}}"
+msgstr "{count, plural, one {# publication récente} other {# publications récentes}}"
+
 #: src/components/SlideTrack.tsx
 msgid "{count} files"
 msgstr "{count} fichiers"
@@ -549,6 +568,11 @@ msgstr "{handle} est un compte, mais pas un étiqueteur."
 msgid "{inboxCount} new"
 msgstr "{inboxCount} non lus"
 
+#. placeholder {0}: feed.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{label} is all that is in {0}. Add something else to it first."
+msgstr "{0} ne contient que {label}. Ajoutez d’abord autre chose."
+
 #: src/features/feeds/FeedEntries.tsx
 msgid "{label} is back."
 msgstr "{label} est de retour."
@@ -556,6 +580,11 @@ msgstr "{label} est de retour."
 #: src/features/feeds/OwnFeedParts.tsx
 msgid "{label} means {about}. Change it"
 msgstr "{label} désigne {about}. Changer"
+
+#. placeholder {0}: feed.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "{label} stays out of {0}"
+msgstr "{label} est écarté de {0}"
 
 #. placeholder {0}: number(makers)
 #. placeholder {1}: number(makers)
@@ -1007,6 +1036,10 @@ msgstr "La vidéo d’une story peut durer jusqu’à {VIDEO_SECONDS} secondes"
 msgid "A topic you follow"
 msgstr "Un sujet que vous suivez"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "A word or phrase"
+msgstr "Un mot ou une expression"
+
 #: src/features/more/MorePages.tsx
 msgid "A written synopsis of the argument above long threads"
 msgstr "Un résumé écrit de la discussion au-dessus des longs fils"
@@ -1296,6 +1329,12 @@ msgstr "Ajouter quelqu’un"
 #: src/features/composer/ComposePage.tsx
 msgid "Add text before saving the edit"
 msgstr "Ajoutez du texte avant d’enregistrer la modification"
+
+#: src/components/PostMenu.tsx
+#: src/features/feeds/PostFeedSheets.tsx
+#: src/features/profile/PersonPage.tsx
+msgid "Add to a feed"
+msgstr "Ajouter à un fil"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Add to group"
@@ -3115,6 +3154,11 @@ msgstr "Affichage"
 msgid "Does not include nudity."
 msgstr "Ne comprend pas la nudité."
 
+#: src/components/PostMenu.tsx
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Doesn’t belong here"
+msgstr "N’a pas sa place ici"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Don’t allow"
 msgstr "Ne pas autoriser"
@@ -3128,6 +3172,7 @@ msgstr "Refuser"
 #: src/features/composer/CaptionsSheet.tsx
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/feeds/MeaningSheet.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Done"
@@ -3232,6 +3277,10 @@ msgstr "Modifier le profil"
 #: src/features/packs/PackEditor.tsx
 msgid "Edit starter pack"
 msgstr "Modifier le kit de démarrage"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Edit what’s in the feed"
+msgstr "Modifier le contenu du fil"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Edit your post"
@@ -3349,6 +3398,16 @@ msgstr "Toutes les personnes que vous suivez et qui ont une story en ligne, et l
 #: src/lib/api/feed.ts
 msgid "Everything"
 msgstr "Tout"
+
+#. placeholder {0}: person.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Everything {0} posts goes into the feeds you choose."
+msgstr "Tout ce que publie {0} va dans les fils que vous choisissez."
+
+#. placeholder {0}: post.author.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Everything from {0}"
+msgstr "Tout ce que publie {0}"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Everything is off. You can turn notifications on later in Settings."
@@ -3930,6 +3989,10 @@ msgstr "Donnez-lui d’abord un nom."
 msgid "Give the group a name."
 msgstr "Donnez un nom au groupe."
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "giveaway"
+msgstr "concours"
+
 #: src/features/more/MorePages.tsx
 msgid "Glow"
 msgstr "Halo"
@@ -4373,6 +4436,19 @@ msgstr "Au départ, seules les personnes que vous suivez peuvent l’utiliser, e
 msgid "It stays on your Pod. You can publish it later."
 msgstr "Il reste sur votre Pod. Vous pourrez le publier plus tard."
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "It stays out, even if someone else in the feed shares it."
+msgstr "Cela reste écarté, même si quelqu’un d’autre du fil le partage."
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "It was posted to this community, which is in the feed."
+msgstr "Elle a été publiée dans cette communauté, qui est dans le fil."
+
+#. placeholder {0}: meant.value
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "It’s about another {0}"
+msgstr "Il s’agit d’un autre sens de {0}"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It’s busy right now. Try again in a moment."
 msgstr "Le service est occupé. Réessayez dans un instant."
@@ -4426,6 +4502,10 @@ msgstr "Continuer la modification"
 #: src/features/packs/PackEditor.tsx
 msgid "Keep it"
 msgstr "La garder"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Keep it out"
+msgstr "Écarter"
 
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/OwnFeedParts.tsx
@@ -4981,6 +5061,7 @@ msgstr "Chargement de vos kits…"
 #: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/ModerationInbox.tsx
 #: src/features/more/SentReports.tsx
@@ -5584,6 +5665,7 @@ msgid "New clip"
 msgstr "Nouveau clip"
 
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 msgid "New feed"
 msgstr "Nouveau fil"
 
@@ -7997,6 +8079,7 @@ msgstr "Enregistrer comme brouillon ?"
 
 #: src/components/Drawer.tsx
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/features/more/MorePages.tsx
 msgid "Saved"
 msgstr "Enregistrés"
@@ -8023,6 +8106,7 @@ msgid "Saving feeds needs the Bluesky side of your account, which isn't set up y
 msgstr "Enregistrer des fils nécessite la partie Bluesky de votre compte, qui n’est pas encore configurée."
 
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/packs/PackEditor.tsx
@@ -9116,6 +9200,7 @@ msgid "That couldn't be removed from your feeds. Try again in a moment."
 msgstr "Impossible de le retirer de vos fils. Réessayez dans un instant."
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be saved. Try again in a moment."
 msgstr "Impossible d’enregistrer. Réessayez dans un instant."
@@ -9435,6 +9520,15 @@ msgstr "Impossible de supprimer la publication. Réessayez."
 msgid "The post couldn’t be opened. Try again."
 msgstr "Impossible d’ouvrir la publication. Réessayez."
 
+#. placeholder {0}: entry.about.name
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "The post has the word in it, and is about {0}."
+msgstr "La publication contient ce mot et parle de : {0}."
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "The post has the word or hashtag in it."
+msgstr "La publication contient ce mot ou ce hashtag."
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "The post is removed before the feed is drawn."
 msgstr "La publication est retirée avant l’affichage du fil."
@@ -9572,6 +9666,14 @@ msgstr "Ces publications contiennent ce que cherche votre fil, mais aussi quelqu
 #: src/features/stories/NewStoryPage.tsx
 msgid "These words don’t fit. Shorten them a little"
 msgstr "Ces mots ne tiennent pas. Raccourcissez-les un peu"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "They are in this starter pack, which is in the feed."
+msgstr "Cette personne est dans ce kit de démarrage, qui est dans le fil."
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "They are on this list, which is in the feed."
+msgstr "Cette personne est sur cette liste, qui est dans le fil."
 
 #: src/components/ReportSheet.tsx
 msgid "They can act on the account itself. They see which account reported it."
@@ -10205,6 +10307,10 @@ msgstr "Tapez ou collez des noms. <0>NieR trouve aussi #NieR.</0>"
 msgid "Type something first."
 msgstr "Tapez d’abord quelque chose."
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Type what to keep out first."
+msgstr "Saisissez d’abord ce qu’il faut écarter."
+
 #: src/features/more/MorePages.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Unblock"
@@ -10599,6 +10705,10 @@ msgstr "Qu’est-ce qui vous plaît ?"
 msgid "What does this spoil?"
 msgstr "Sur quoi porte le spoiler ?"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "What doesn’t belong?"
+msgstr "Qu’est-ce qui n’a pas sa place ?"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "What happens to a match?"
 msgstr "Que se passe-t-il en cas de correspondance ?"
@@ -10645,6 +10755,14 @@ msgstr "Ce que cela fait pour vous"
 #: src/features/more/PodModerationLists.tsx
 msgid "What this list is for"
 msgstr "À quoi sert cette liste"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "What to add"
+msgstr "Que faut-il ajouter"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "What to keep out"
+msgstr "Que faut-il écarter"
 
 #: src/components/Drawer.tsx
 msgid "What you’re writing here isn’t saved and will be lost."
@@ -10785,6 +10903,11 @@ msgstr "Qui est qui"
 msgid "Whole word only"
 msgstr "Mot entier uniquement"
 
+#: src/components/PostMenu.tsx
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Why am I seeing this?"
+msgstr "Pourquoi vois-je cela ?"
+
 #: src/features/more/ModerationInbox.tsx
 msgid "Why should this be reviewed?"
 msgstr "Pourquoi faudrait-il revoir cette décision ?"
@@ -10819,6 +10942,10 @@ msgstr "Gris loup"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Word or phrase"
 msgstr "Mot ou expression"
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Word or phrase to keep out"
+msgstr "Mot ou expression à écarter"
 
 #. placeholder {0}: clockTime(cue.start)
 #: src/features/composer/CaptionsSheet.tsx
@@ -11010,6 +11137,10 @@ msgstr "Vous écartez « {label} »"
 msgid "You keep out {label}"
 msgstr "Vous écartez {label}"
 
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "You keep this out. Tap to let it in."
+msgstr "Vous l’écartez. Touchez pour l’ajouter."
+
 #: src/features/packs/PacksPage.tsx
 msgid "You left this pack."
 msgstr "Vous avez quitté ce kit."
@@ -11017,6 +11148,10 @@ msgstr "Vous avez quitté ce kit."
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."
 msgstr "Vous choisissez ensuite votre nom d’utilisateur et votre mot de passe sur la page d’inscription de votre Pod : Paper ne voit jamais votre mot de passe."
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "You put this person in the feed."
+msgstr "Vous avez ajouté cette personne au fil."
 
 #: src/components/KeywordFilterCover.tsx
 #: src/components/PostAbove.tsx
@@ -11191,12 +11326,17 @@ msgid "your email"
 msgstr "votre e-mail"
 
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/PostFeedSheets.tsx
 msgid "Your feed"
 msgstr "Votre fil"
 
 #: src/features/feeds/MakeFeedPage.tsx
 msgid "Your feed wasn’t saved. Try again."
 msgstr "Votre fil n’a pas été enregistré. Réessayez."
+
+#: src/features/feeds/PostFeedSheets.tsx
+msgid "Your feed, on Home"
+msgstr "Votre fil, sur l’accueil"
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx

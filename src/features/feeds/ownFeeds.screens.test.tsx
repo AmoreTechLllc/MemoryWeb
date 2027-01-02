@@ -70,7 +70,7 @@ vi.mock("../../lib/api/client", async (original) => {
   };
 });
 vi.mock("../../components/Screen", () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
-vi.mock("../../components/PostCard", () => ({ default: ({ post }: { post: Post }) => <article>{post.text}{post.because && ` (${post.because})`}</article> }));
+vi.mock("../../components/PostCard", () => ({ default: ({ post }: { post: Post }) => <article>{post.text}{post.because && ` (${post.because})`}<PostMenu post={post} size={19} className=""/></article> }));
 vi.mock("../../components/ui/Icon", () => ({ default: () => null }));
 const ready = vi.hoisted(() => ({ picture: Promise.resolve() }));
 vi.mock("../../lib/pictureFile", async (original) => ({ ...(await original<object>()), pictureFile: async (file: File) => { await ready.picture; return file.name === "broken.png" ? null : file; } }));
@@ -78,7 +78,9 @@ vi.mock("../../lib/toast", () => ({ toast: vi.fn() }));
 const nav = vi.hoisted(() => ({ go: vi.fn(), goInstead: vi.fn(), goBackToOpener: vi.fn() }));
 vi.mock("../../lib/nav", async (original) => ({ ...(await original<object>()), ...nav }));
 const { clearApiSession, saveApiSession } = await import("../../lib/api/session");
+const { default: PostMenu } = await import("../../components/PostMenu");
 const { default: MakeFeedPage } = await import("./MakeFeedPage");
+const { default: PostFeedSheets } = await import("./PostFeedSheets");
 const { default: OwnFeedPage } = await import("./OwnFeedPage");
 const { default: FeedPage } = await import("./FeedPage");
 
@@ -89,14 +91,14 @@ const at = (path: string, query: Record<string, string> = {}) => ({ f7route: { p
 const show = async (page: ReactNode) => {
   place = document.body.appendChild(document.createElement("div"));
   root = createRoot(place);
-  await act(async () => root.render(<I18nProvider i18n={i18n}>{page}</I18nProvider>));
+  await act(async () => root.render(<I18nProvider i18n={i18n}>{page}<PostFeedSheets/></I18nProvider>));
   await wait(0);
 };
 const button = (name: string) => [...document.querySelectorAll("button")].find((one) => (one.getAttribute("aria-label") ?? one.textContent!.trim()) === name)!;
 const press = async (name: string) => { await act(async () => button(name).click()); await wait(500); };
 const type = async (field: string, text: string) => {
   await act(async () => {
-    const input = place.querySelector<HTMLInputElement | HTMLTextAreaElement>(field)!;
+    const input = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(field)!;
     Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")!.set!.call(input, text);
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
@@ -482,4 +484,53 @@ it("shows others what is in a published feed, and lets them build on it", async 
   await wait(100);
   expect(button("What’s in it")).toBeUndefined();
   expect(place.querySelector("img[src*=sky]")).toBeNull();
+});
+
+const GAMES = { id: "games", name: "Games", description: null, onHome: true, include: [{ type: "word", value: "NieR" }], exclude: [], together: false, order: "newest", publishedAs: null };
+const card = (words: string) => [...place.querySelectorAll("article")].find((one) => one.textContent!.includes(words))!;
+const menuOf = async (words: string) => { await act(async () => card(words).querySelector("button")!.click()); };
+
+it("says why a post is in a feed, and keeps out what doesn't belong", async () => {
+  api.feeds = [GAMES];
+  await show(<OwnFeedPage {...at("/feeds/mine/", { id: "games" })}/>);
+  await wait(500);
+  // Not on the post itself.
+  expect(cards()).toEqual(["NieR music", "GIVEAWAY of a NieR figure"]);
+  await menuOf("GIVEAWAY");
+  await press("Why am I seeing this?");
+  const sheet = () => document.querySelector("[role=dialog]");
+  expect(sheet()!.textContent).toContain("The post has the word or hashtag in it.");
+  await press("Doesn’t belong here");
+  expect(sheet()!.textContent).toContain("Everything from did:plc:lena1 recent post");
+  // What the feed looks for can't be kept out of it from here.
+  await act(async () => { sheet()!.querySelectorAll<HTMLInputElement>("input[type=radio]")[1]!.click(); });
+  await type("[role=dialog] input[type=text]", "#nier");
+  await press("Keep it out");
+  expect(sheet()!.textContent).toContain("“nier” is what this feed looks for.");
+  await type("[role=dialog] input[type=text]", "giveaway");
+  await press("Keep it out");
+  expect(sheet()).toBeNull();
+  expect(api.feeds[0]).toMatchObject({ include: GAMES.include, exclude: [{ type: "word", value: "giveaway" }] });
+  expect(cards()).toEqual(["NieR music"]);
+});
+
+it("adds who wrote a post to a feed, takes them out again, and starts a new feed with them", async () => {
+  // Written by Paper, so it goes on saying what is in the feed.
+  api.feeds = [{ ...GAMES, description: "Posts about NieR." }];
+  await show(<OwnFeedPage {...at("/feeds/mine/", { id: "games" })}/>);
+  await wait(500);
+  await menuOf("NieR music");
+  await press("Add to a feed");
+  const row = () => [...document.querySelectorAll<HTMLButtonElement>("[role=dialog] button[aria-pressed]")].find((one) => one.textContent!.includes("Games"))!;
+  expect(row().getAttribute("aria-pressed")).toBe("false");
+  await act(async () => row().click());
+  await wait(500);
+  expect(api.feeds[0]!.include).toEqual([{ type: "account", value: "did:plc:ines" }, { type: "word", value: "NieR" }]);
+  expect(api.feeds[0]!.description).toBe("Posts about NieR. Also posts by did:plc:ines.");
+  expect(row().getAttribute("aria-pressed")).toBe("true");
+  await act(async () => row().click());
+  await wait(500);
+  expect(api.feeds[0]).toMatchObject({ include: GAMES.include, description: "Posts about NieR." });
+  await press("New feed");
+  expect(nav.go).toHaveBeenCalledWith("/feeds/new/?person=did%3Aplc%3Aines&name=did%3Aplc%3Aines");
 });

@@ -7,6 +7,7 @@ import AccountChangedNotice from "./components/AccountChangedNotice";
 import Drawer from "./components/Drawer";
 import MiniPlayer from "./components/MiniPlayer";
 import QuickLook from "./components/QuickLook";
+import PostFeedSheets from "./features/feeds/PostFeedSheets";
 import ReportSheet from "./components/ReportSheet";
 import TasteNotice from "./components/TasteNotice";
 import ShellProvider from "./components/ShellProvider";
@@ -223,6 +224,7 @@ export default function App() {
           {onboarded && <MiniPlayer />}
           {onboarded && memoryApproval.needed && <MemoryAppApprovalBanner {...memoryApproval.needed} onDismiss={memoryApproval.dismiss} />}
           {onboarded && <QuickLook />}
+          {onboarded && <PostFeedSheets />}
           {onboarded && <ReportSheet />}
           {onboarded && <TasteNotice />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
