@@ -4,7 +4,16 @@ import { noteSent } from "./ownChanges";
 import { changedElsewhere, clearApiSession, isLeaving, readApiSession } from "./session";
 import type { MemoryApiError } from "./types";
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8794").replace(/\/+$/, "");
+/**
+ * Where Memory answers. "/" is Paper's own address, which the Caddyfile passes on to Memory: to any other address a
+ * browser first asks for permission, one more trip before nearly every request.
+ */
+export function apiBaseUrl(configured: string | undefined, own: string | undefined): string {
+  const address = configured?.trim() || "http://localhost:8794";
+  return (address === "/" && own ? own : address).replace(/\/+$/, "");
+}
+
+export const API_BASE_URL = apiBaseUrl(import.meta.env.VITE_API_BASE_URL, globalThis.window?.location?.origin);
 
 /** Sent after a block, mute, filter, list or label setting changed: what was loaded before may show what is hidden now. */
 export const MODERATION_CHANGED_EVENT = "paper:moderation-changed";
