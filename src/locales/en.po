@@ -268,6 +268,11 @@ msgstr "{0} is deleted"
 msgid "{0} is on Home and in Feeds"
 msgstr "{0} is on Home and in Feeds"
 
+#. placeholder {0}: saved.name
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "{0} is published"
+msgstr "{0} is published"
+
 #. placeholder {0}: request.name.split(" ")[0]
 #: src/features/activity/RequestsPage.tsx
 msgid "{0} is your friend now"
@@ -1551,6 +1556,10 @@ msgstr "Any"
 msgid "Anyone"
 msgstr "Anyone"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Anyone can find and follow it, on Paper and in other ATProto apps."
+msgstr "Anyone can find and follow it, on Paper and in other ATProto apps."
+
 #: src/features/packs/PackEditor.tsx
 msgid "Anyone can find it on the fediverse and on Bluesky. Off, it stays in Paper and is taken down from both."
 msgstr "Anyone can find it on the fediverse and on Bluesky. Off, it stays in Paper and is taken down from both."
@@ -1558,6 +1567,10 @@ msgstr "Anyone can find it on the fediverse and on Bluesky. Off, it stays in Pap
 #: src/features/more/MorePages.tsx
 msgid "Anyone can publish a list. Subscribing applies it to your account only, and you can leave at any time."
 msgstr "Anyone can publish a list. Subscribing applies it to your account only, and you can leave at any time."
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Anyone will see its name, description, pictures and what’s in it, and that you made it. What you keep out isn’t shown."
+msgstr "Anyone will see its name, description, pictures and what’s in it, and that you made it. What you keep out isn’t shown."
 
 #: src/lib/e2ee/recovery.ts
 msgid "Anyone with them can read your chat history. Keep them somewhere safe and private."
@@ -2060,6 +2073,10 @@ msgstr "Broader meaning"
 #: src/features/search/SearchPage.tsx
 msgid "Browse feeds"
 msgstr "Browse feeds"
+
+#: src/features/feeds/FeedPage.tsx
+msgid "Build on it"
+msgstr "Build on it"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Build your timeline"
@@ -3294,8 +3311,18 @@ msgid "Every post, as it lands"
 msgstr "Every post, as it lands"
 
 #: src/components/FriendsSheet.tsx
+#: src/features/feeds/LiveFeeds.tsx
+#: src/features/feeds/MakeFeedPage.tsx
 msgid "Everyone"
 msgstr "Everyone"
+
+#: src/features/feeds/OwnFeedParts.tsx
+msgid "Everyone can see it"
+msgstr "Everyone can see it"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Everyone who follows it loses it."
+msgstr "Everyone who follows it loses it."
 
 #: src/features/more/MorePages.tsx
 msgid "Everyone you follow who has a story up, and new posts from people whose bell is on."
@@ -4212,7 +4239,7 @@ msgstr "In the same stories"
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedSources.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "In this feed"
 msgstr "In this feed"
 
@@ -4304,6 +4331,10 @@ msgstr "It goes away here, on the fediverse and on Bluesky. This can’t be undo
 msgid "It goes from your Pod and from Home. The posts in it stay where they are."
 msgstr "It goes from your Pod and from Home. The posts in it stay where they are."
 
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "It goes from your Pod, and everyone who follows it loses it. The posts in it stay where they are."
+msgstr "It goes from your Pod, and everyone who follows it loses it. The posts in it stay where they are."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
 msgstr "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
@@ -4321,8 +4352,8 @@ msgid "It starts with only people you follow, and you approve each one. You can 
 msgstr "It starts with only people you follow, and you approve each one. You can change both after."
 
 #: src/features/feeds/MakeFeedPage.tsx
-msgid "It stays on your Pod."
-msgstr "It stays on your Pod."
+msgid "It stays on your Pod. You can publish it later."
+msgstr "It stays on your Pod. You can publish it later."
 
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It’s busy right now. Try again in a moment."
@@ -4379,7 +4410,7 @@ msgid "Keep it"
 msgstr "Keep it"
 
 #: src/features/feeds/FeedEntries.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Keep out"
 msgstr "Keep out"
 
@@ -5518,7 +5549,7 @@ msgstr "New"
 msgid "New and popular posts together."
 msgstr "New and popular posts together."
 
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "New and popular together"
 msgstr "New and popular together"
 
@@ -5610,7 +5641,7 @@ msgstr "Newer posts didn’t load."
 msgid "Newest"
 msgstr "Newest"
 
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Newest first"
 msgstr "Newest first"
 
@@ -6103,7 +6134,7 @@ msgstr "Nothing you read leaves it. Each language downloads once."
 msgid "Nothing you read leaves it. Each language downloads once. Paper asks before it uses anything else."
 msgstr "Nothing you read leaves it. Each language downloads once. Paper asks before it uses anything else."
 
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Nothing."
 msgstr "Nothing."
 
@@ -6218,6 +6249,10 @@ msgstr "On iPhone and iPad, add Paper to your Home Screen and open it from there
 msgid "On its way"
 msgstr "On its way"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "On Paper it has posts from both networks. Other ATProto apps show only the posts that are on ATProto, and no banner."
+msgstr "On Paper it has posts from both networks. Other ATProto apps show only the posts that are on ATProto, and no banner."
+
 #: src/lib/blockReach.ts
 msgid "On the fediverse, their server is told."
 msgstr "On the fediverse, their server is told."
@@ -6287,12 +6322,12 @@ msgid "Only people you follow can message you"
 msgstr "Only people you follow can message you"
 
 #: src/features/feeds/FeedEntries.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Only posts about these names by these people."
 msgstr "Only posts about these names by these people."
 
 #: src/features/feeds/FeedEntries.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Only posts about these names from these people and communities."
 msgstr "Only posts about these names from these people and communities."
 
@@ -6337,6 +6372,10 @@ msgstr "Only you see this"
 #: src/components/ProfileNote.tsx
 msgid "Only you see this. It is kept on this device."
 msgstr "Only you see this. It is kept on this device."
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Only you see what is kept out."
+msgstr "Only you see what is kept out."
 
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Only your devices and your AI can read this. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
@@ -6585,7 +6624,7 @@ msgid "Or start from"
 msgstr "Or start from"
 
 #: src/features/feeds/FeedNow.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Order"
 msgstr "Order"
 
@@ -7068,7 +7107,7 @@ msgstr "Popular"
 msgid "Popular · {0} likes"
 msgstr "Popular · {0} likes"
 
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 msgid "Popular first"
 msgstr "Popular first"
 
@@ -7193,6 +7232,7 @@ msgid "posts"
 msgstr "posts"
 
 #: src/features/entity/EntityPage.tsx
+#: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/TranslationSettings.tsx
@@ -7369,6 +7409,18 @@ msgstr "Prototype only. Replays both games from where they were when you opened 
 #: src/features/packs/PackEditor.tsx
 msgid "Public"
 msgstr "Public"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Publish"
+msgstr "Publish"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Publish feed"
+msgstr "Publish feed"
+
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Publishing…"
+msgstr "Publishing…"
 
 #: src/features/more/NotificationSettings.tsx
 msgid "Push notifications"
@@ -7924,6 +7976,10 @@ msgstr "Saved on your Pod, but the lists didn't refresh. Try again."
 msgid "Saved posts"
 msgstr "Saved posts"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Saved, but only you can see it. {why}"
+msgstr "Saved, but only you can see it. {why}"
+
 #: src/features/composer/ComposePage.tsx
 msgid "Saving"
 msgstr "Saving"
@@ -8161,6 +8217,7 @@ msgstr "SF on iOS, Roboto on Android"
 
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
+#: src/features/feeds/OwnFeedPage.tsx
 msgid "Share"
 msgstr "Share"
 
@@ -8207,7 +8264,7 @@ msgstr "Shift"
 
 #: src/components/LinkEmbed.tsx
 #: src/components/PostAbove.tsx
-#: src/features/feeds/OwnFeedPage.tsx
+#: src/features/feeds/OwnFeedParts.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Show"
 msgstr "Show"
@@ -8653,6 +8710,10 @@ msgstr "Standard.site subscriptions stay on your ATProto account. RSS, YouTube a
 #: src/features/more/MorePages.tsx
 msgid "Standard.site, RSS and YouTube sources, text size, and how read posts behave"
 msgstr "Standard.site, RSS and YouTube sources, text size, and how read posts behave"
+
+#: src/features/feeds/FeedPage.tsx
+msgid "Start a feed of your own with the same names and people, and change it as you like."
+msgstr "Start a feed of your own with the same names and people, and change it as you like."
 
 #: src/features/feeds/FeedPage.tsx
 msgid "Start again at the top"
@@ -10040,6 +10101,10 @@ msgstr "Trusted verifier"
 msgid "Try again"
 msgstr "Try again"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Try again in a moment."
+msgstr "Try again in a moment."
+
 #: src/features/packs/PacksPage.tsx
 msgid "Trying…"
 msgstr "Trying…"
@@ -10086,8 +10151,8 @@ msgid "Type a channel name or paste its address."
 msgstr "Type a channel name or paste its address."
 
 #: src/features/feeds/LiveFeeds.tsx
-msgid "Type a few names, and get posts about them from the fediverse and Bluesky in one feed. Only you see it."
-msgstr "Type a few names, and get posts about them from the fediverse and Bluesky in one feed. Only you see it."
+msgid "Type a few names, and get posts about them from the fediverse and Bluesky in one feed. Only you see it until you publish it."
+msgstr "Type a few names, and get posts about them from the fediverse and Bluesky in one feed. Only you see it until you publish it."
 
 #: src/features/more/MorePages.tsx
 msgid "Type a website’s address to find its feeds, or a topic to search the directory."
@@ -10562,6 +10627,7 @@ msgstr "What’s a home server?"
 msgid "What’s happening?"
 msgstr "What’s happening?"
 
+#: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "What’s in it"
 msgstr "What’s in it"
@@ -11056,6 +11122,10 @@ msgstr "Your choices didn’t load. Try again"
 msgid "your content filters"
 msgstr "your content filters"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "Your description names something you keep out: {told}."
+msgstr "Your description names something you keep out: {told}."
+
 #: src/features/more/MorePages.tsx
 msgid "your device"
 msgstr "your device"
@@ -11067,6 +11137,10 @@ msgstr "Your edit wasn’t saved. Try again."
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "your email"
 msgstr "your email"
+
+#: src/features/feeds/FeedPage.tsx
+msgid "Your feed"
+msgstr "Your feed"
 
 #: src/features/feeds/MakeFeedPage.tsx
 msgid "Your feed wasn’t saved. Try again."

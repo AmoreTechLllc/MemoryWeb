@@ -102,8 +102,8 @@ export function suggestedName(labels: string[]): string {
   return textLength(two) <= FEED_NAME_MAX ? two : cutText(ordered[0] ?? "", FEED_NAME_MAX).trim();
 }
 
-/** A description to start from, written from what is in the feed. */
-export function suggestedDescription(rules: FeedRules, label: (entry: FeedEntry) => string): string {
+/** A description to start from, written from what is in the feed. `everyone` reads it: then not what stays out, which can be about people. */
+export function suggestedDescription(rules: FeedRules, label: (entry: FeedEntry) => string, everyone = false): string {
   const of = (side: FeedSide, type: FeedEntry["type"]) => rules[side].filter((entry) => entry.type === type).map(label);
   const [words, people, places, out] = [of("include", "word"), rules.include.filter(({ type }) => type !== "word" && type !== "community").map(label), of("include", "community"), [...of("exclude", "account"), ...of("exclude", "word")]];
   const sentences: string[] = [];
@@ -112,6 +112,6 @@ export function suggestedDescription(rules: FeedRules, label: (entry: FeedEntry)
   else if (words.length) sentences.push(t`Posts about ${some(words, 5)}.`);
   if (places.length && !together) sentences.push(t`What people post to ${some(places, 4)}.`);
   if (people.length && !together) sentences.push(words.length || places.length ? t`Also posts by ${some(people, 4)}.` : t`Posts by ${some(people, 4)}.`);
-  if (out.length) sentences.push(t`Keeps out ${some(out, 4)}.`);
+  if (out.length && !everyone) sentences.push(t`Keeps out ${some(out, 4)}.`);
   return cutText(sentences.join(" "), FEED_DESCRIPTION_MAX);
 }

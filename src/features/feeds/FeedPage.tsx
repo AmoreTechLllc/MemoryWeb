@@ -10,6 +10,7 @@ import Avatar from "../../components/ui/Avatar";
 import { personPath } from "../../lib/api/accounts";
 import { MemoryApiRequestError } from "../../lib/api/client";
 import { feedLoads, fetchFeedPosts, isFeedUri, unnamed, type FeedPosts, type FeedStatus } from "../../lib/api/feeds";
+import { buildOnPath, ownFeedPath, publishedFeed, useOwnFeeds } from "../../lib/api/ownFeeds";
 import { loadKept, peekKept } from "../../lib/api/kept";
 import { CHANGE_EVENT as KEYWORD_FILTERS_CHANGE } from "../../lib/api/keywordFilterSync";
 import { useSignedInUserId } from "../../lib/api/session";
@@ -27,6 +28,7 @@ import { useProfileAhead } from "../../lib/profileAhead";
 import { usePinnedFeeds } from "../../lib/usePinnedFeeds";
 import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { FeedPicture, Note } from "./FeedParts";
+import { FEED_ACTION, FeedBanner, FeedTabs, RulesOrder, RulesSide } from "./OwnFeedParts";
 import WholeHandle from "./WholeHandle";
 
 /** Posts on their way to Memory are looked for again this many times, waiting longer each time. */
@@ -43,13 +45,13 @@ type Grown = { posts: Post[]; cursor: string | null };
 export type FeedPostsHandle = { loadMore: () => void; refresh: (done?: () => void) => void };
 
 /** A followed feed's posts in its own order, on its page and on Home. */
-export function Posts({ uri, personal, ref }: { uri: string; personal: boolean; ref?: Ref<FeedPostsHandle> }) {
+export function Posts({ uri, personal, timely, ref }: { uri: string; personal: boolean; timely?: boolean; ref?: Ref<FeedPostsHandle> }) {
   // A preview read the feed without naming anyone: that shows at once, until the feed has answered who opened it.
   const standIn = () => {
     const read = personal ? peekKept<FeedPosts>(feedLoads.posts(uri, false).key)?.value : null;
     return read?.status === "ok" && read.posts.length ? unnamed(read) : null;
   };
-  return <SourcePosts loads={{ ...feedLoads.posts(uri, personal), standIn }} next={(cursor) => fetchFeedPosts(uri, personal, cursor)} empty={(status, onRetry) => <StatusNote status={status} personal={personal} onRetry={onRetry}/>} ref={ref}/>;
+  return <SourcePosts loads={{ ...feedLoads.posts(uri, personal), standIn }} next={(cursor) => fetchFeedPosts(uri, personal, cursor)} timely={timely} empty={(status, onRetry) => <StatusNote status={status} personal={personal} onRetry={onRetry}/>} ref={ref}/>;
 }
 
 type SourceProps = {
@@ -225,6 +227,8 @@ export function Header({ title }: { title: string }) {
   return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/feeds/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span></header>;
 }
 
+const NOT_OURS = { rules: null, people: new Map(), bannerUrl: null } as const;
+
 function OpenFeed({ uri }: { uri: string }) {
   const info = useKept(feedLoads.info([uri]));
   const feed = info.value?.[0] ?? null;
@@ -233,16 +237,22 @@ function OpenFeed({ uri }: { uri: string }) {
   const onHome = pinned.includes(uri);
   const saving = pending.includes(uri);
   const known = useKnownToFeeds();
+  // Its banner and what is in it, which ATProto has no place for: only for a feed made in Paper.
+  const { rules, people, bannerUrl } = useKept(publishedFeed(uri)).value ?? NOT_OURS;
+  const [tab, setTab] = useState<"posts" | "rules">("posts");
+  const own = useOwnFeeds().feeds?.find(({ publishedAs }) => publishedAs === uri);
   useProfileAhead(feed?.creator.did);
   return (
     <>
       <Header title={feed?.name ?? t`Feed`}/>
-      <section className="border-b border-rule px-5 pb-4 pt-5">
+      <FeedBanner src={bannerUrl}>{(banner) => <>
+      <section className={`relative px-5 pb-4 ${banner ? "-mt-9" : "pt-5"} ${rules ? "" : "border-b border-rule"}`}>
         <div className="flex items-end justify-between gap-3">
-          <FeedPicture feed={feed} iconSize={26} className="h-17 w-17 shrink-0 rounded-2xl"/>
+          <FeedPicture feed={feed} iconSize={26} className={`h-17 w-17 shrink-0 rounded-2xl ${banner ? "shadow-[0_0_0_3px_var(--bg)]" : ""}`}/>
           <div className="mb-1 flex flex-wrap justify-end gap-2">
           {followed && <button type="button" aria-pressed={onHome} disabled={saving} onClick={() => void pin(uri, !onHome)} className={`flex items-center gap-1.5 rounded-full border border-rule px-3.5 py-2 text-xs font-semibold disabled:opacity-60 ${onHome ? "bg-chip text-ink2" : "bg-surface text-ink"}`}><Icon name={onHome ? "check" : "plus"} size={14}/>{onHome ? t`On Home` : t`Add to Home`}</button>}
-          <button type="button" aria-pressed={followed} disabled={saving} onClick={() => void follow(uri, !followed)} className={`rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60 ${followed ? "border-rule bg-chip text-ink2" : "border-accent bg-accent text-white"}`}>{followed ? t`Following` : t`Follow feed`}</button>
+          {own && !followed ? <button type="button" onClick={() => go(ownFeedPath(own.id))} className="rounded-full border border-rule bg-surface px-4 py-2 text-xs font-semibold"><Trans>Your feed</Trans></button>
+          : <button type="button" aria-pressed={followed} disabled={saving} onClick={() => void follow(uri, !followed)} className={`rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-60 ${followed ? "border-rule bg-chip text-ink2" : "border-accent bg-accent text-white"}`}>{followed ? t`Following` : t`Follow feed`}</button>}
           </div>
         </div>
         {error && <p role="alert" className="mt-2 text-[13px] text-danger">{error}</p>}
@@ -258,8 +268,17 @@ function OpenFeed({ uri }: { uri: string }) {
             </span>
           </button>
         </>}
+        {rules && <div className="mt-4"><FeedTabs tabs={[["posts", t`Posts`], ["rules", t`What’s in it`]]} tab={tab} onTab={setTab}/></div>}
       </section>
-      <FeedTakingFeedback value={known && feed?.takesFeedback ? uri : null}><Posts key={String(known)} uri={uri} personal={known}/></FeedTakingFeedback>
+      </>}</FeedBanner>
+      {rules && tab === "rules" ? <div className="flex flex-col gap-6 px-5 pb-6">
+        <RulesSide rules={rules} side="include" people={people}/>
+        <RulesOrder order={rules.order}/>
+        {!own && <section className="flex flex-col gap-2.5">
+          <p className="text-[14px] leading-[1.45] text-ink2"><Trans>Start a feed of your own with the same names and people, and change it as you like.</Trans></p>
+          <button type="button" onClick={() => go(buildOnPath(uri))} className={`${FEED_ACTION} max-w-[220px]`}><Icon name="plus" size={15}/><Trans>Build on it</Trans></button>
+        </section>}
+      </div> : <FeedTakingFeedback value={known && feed?.takesFeedback ? uri : null}><Posts key={String(known)} uri={uri} personal={known} timely={!rules || rules.order === "newest"}/></FeedTakingFeedback>}
     </>
   );
 }
