@@ -11,8 +11,8 @@ const { clearApiSession, saveApiSession } = await import("./session");
 const { createOwnFeed, deleteOwnFeed, fetchOwnFeedPosts, loadOwnFeeds, updateOwnFeed, useOwnFeeds } = await import("./ownFeeds");
 
 const signIn = (id: number) => saveApiSession({ token: `t${id}`, expiresAt: new Date(Date.now() + 3_600_000).toISOString(), user: { id } } as unknown as Parameters<typeof saveApiSession>[0]);
-const feed = (id: string, more: object = {}) => ({ id, name: `Feed ${id}`, description: null, onHome: false, include: [{ type: "word", value: "NieR" }], exclude: [], ...more });
-const input = { name: "Games", description: "", onHome: true, include: [{ type: "word" as const, value: "NieR" }], exclude: [] };
+const feed = (id: string, more: object = {}) => ({ id, name: `Feed ${id}`, description: null, onHome: false, include: [{ type: "word", value: "NieR" }], exclude: [], together: false, order: "newest", ...more });
+const input = { name: "Games", description: "", onHome: true, include: [{ type: "word" as const, value: "NieR" }], exclude: [], together: false, order: "newest" };
 const useNames = () => useOwnFeeds().feeds?.map(({ name }) => name);
 
 beforeEach(() => {
@@ -27,7 +27,7 @@ it("reads the feeds once, and keeps up with what is made, changed and deleted", 
   await loadOwnFeeds();
   expect(apiRequest).toHaveBeenCalledTimes(1);
   // What this version doesn't know is left out.
-  expect(useOwnFeeds().feeds).toEqual([feed("a")]);
+  expect(useOwnFeeds().feeds).toEqual([{ ...feed("a"), avatarUrl: null, bannerUrl: null }]);
   expect(useOwnFeeds().people.get("did:plc:theo")).toEqual({ name: "theo.example", handle: "theo.example", avatarUrl: null });
   apiRequest.mockResolvedValueOnce({ data: { feed: feed("b", { name: "Games" }), accounts: {} } });
   await createOwnFeed(input);
@@ -79,6 +79,6 @@ it("says with each post what it is there for, and only when asked", async () => 
   const page = await fetchOwnFeedPosts(input, "from", true);
   expect(page.posts.map(({ because }) => because)).toEqual(["NieR", "Theo"]);
   expect(page).toMatchObject({ nextCursor: "c", leftOut: 3, arriving: 1 });
-  expect(JSON.parse(apiRequest.mock.lastCall![1].body)).toEqual({ include: input.include, exclude: [], limit: 20, cursor: "from" });
+  expect(JSON.parse(apiRequest.mock.lastCall![1].body)).toEqual({ include: input.include, exclude: [], together: false, order: "newest", limit: 20, cursor: "from" });
   expect((await fetchOwnFeedPosts(input)).posts[0]!.because).toBeUndefined();
 });

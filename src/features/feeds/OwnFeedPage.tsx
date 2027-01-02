@@ -9,23 +9,29 @@ import { personPath } from "../../lib/api/accounts";
 import { deleteOwnFeed, editFeedPath, fetchOwnFeedPosts, ownFeedPosts, updateOwnFeed, useOwnFeeds, type OwnFeed } from "../../lib/api/ownFeeds";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useSignedInUserId } from "../../lib/api/session";
-import { peopleIn, type People } from "../../lib/feedPeople";
+import { entryLabel, peopleIn, type People } from "../../lib/feedPeople";
+import { canBeTogether, hasCommunity } from "../../lib/feedRules";
 import { go, goBackToOpener } from "../../lib/nav";
 import { lookData } from "../../lib/quickLook";
 import { toast } from "../../lib/toast";
 import { useKept } from "../../lib/useKept";
 import { Header, SourcePosts, type FeedPostsHandle } from "./FeedPage";
 import { Note } from "./FeedParts";
-import { AskFirst, EntryChip, OnlyYou, OwnFeedPicture } from "./OwnFeedParts";
+import { AskFirst, CantBeRead, EntryChip, OnlyYou, OwnFeedPicture } from "./OwnFeedParts";
 import WholeHandle from "./WholeHandle";
 
 /** The posts of a feed the account made, on its page and on Home. */
 export function OwnFeedPosts({ feed, ref }: { feed: OwnFeed; ref?: Ref<FeedPostsHandle> }) {
   const loads = ownFeedPosts(feed);
+  const unread = useKept(loads).value?.unread ?? [];
+  const missing = feed.include.filter(({ value }) => unread.includes(value));
   return (
-    <SourcePosts key={loads.key} loads={loads} next={(cursor) => fetchOwnFeedPosts(feed, cursor)} ref={ref} empty={(_, onRetry) => (
+    <>
+    {missing.length > 0 && <div className="flex flex-col gap-2 px-[18px] py-3">{missing.map((entry) => <CantBeRead key={entry.value} name={entryLabel(entry, new Map())}/>)}</div>}
+    <SourcePosts key={loads.key} loads={loads} next={(cursor) => fetchOwnFeedPosts(feed, cursor)} timely={feed.order === "newest"} ref={ref} empty={(_, onRetry) => (
       <Note onRetry={onRetry}><Trans>Nothing matches yet. Posts show here as they come in.</Trans> <button type="button" onClick={() => go(editFeedPath(feed.id))} className="font-semibold text-accent"><Trans>Change what’s in it</Trans></button></Note>
     )}/>
+    </>
   );
 }
 
@@ -53,6 +59,8 @@ const ACTION = "flex min-h-11 flex-1 items-center justify-center gap-1.5 whitesp
 function OpenOwnFeed({ feed, people }: { feed: OwnFeed; people: People }) {
   const [tab, setTab] = useState<Tab>("posts");
   const [saving, setSaving] = useState(false);
+  const [broken, setBroken] = useState<string | null>(null);
+  const banner = feed.bannerUrl === broken ? null : feed.bannerUrl;
   const [problem, setProblem] = useState("");
   const { session, profile } = useCurrentProfile();
   const tabs: [Tab, string][] = [["posts", t`Posts`], ["people", t`People`], ["rules", t`What’s in it`]];
@@ -69,9 +77,10 @@ function OpenOwnFeed({ feed, people }: { feed: OwnFeed; people: People }) {
   };
   return (
     <>
-      <section className="flex flex-col gap-[11px] px-[18px] pb-4 pt-5">
-        <div className="flex items-center gap-3.5">
-          <OwnFeedPicture feed={feed} people={people} live className="h-17 w-17 shrink-0 rounded-2xl"/>
+      {banner && <img src={banner} alt="" onError={() => setBroken(banner)} className="block h-[152px] w-full bg-chip object-cover [mask-image:linear-gradient(#000_55%,transparent)]"/>}
+      <section className={`relative flex flex-col gap-[11px] px-[18px] pb-4 ${banner ? "-mt-9" : "pt-5"}`}>
+        <div className={banner ? "flex flex-col items-start gap-3" : "flex items-center gap-3.5"}>
+          <OwnFeedPicture feed={feed} people={people} live className={`h-17 w-17 shrink-0 rounded-2xl ${banner ? "shadow-[0_0_0_3px_var(--bg)]" : ""}`}/>
           <div className="min-w-0 flex-1">
             <h1 className="break-words font-serif text-[25px] font-semibold leading-[1.12] tracking-[-0.3px]">{feed.name}</h1>
             <p className="mt-1.5"><OnlyYou/></p>
@@ -137,8 +146,13 @@ function Rules({ feed, people }: { feed: OwnFeed; people: People }) {
           <h2 className="text-[19px] font-bold tracking-[-0.3px]">{side === "include" ? t`In this feed` : t`Keep out`} <span className="font-normal text-ink2">{feed[side].length}</span></h2>
           {feed[side].length ? <div role="list" className="flex flex-wrap gap-2">{feed[side].map((entry) => <EntryChip key={`${entry.type}:${entry.value}`} entry={entry} side={side} people={people}/>)}</div>
             : <p className="text-[14px] text-ink2"><Trans>Nothing.</Trans></p>}
+          {side === "include" && feed.together && canBeTogether(feed) && <p className="text-[14px] leading-[1.45] text-ink2">{hasCommunity(feed) ? <Trans>Only posts about these names from these people and communities.</Trans> : <Trans>Only posts about these names by these people.</Trans>}</p>}
         </section>
       ))}
+      <section className="flex flex-col gap-1.5">
+        <h2 className="text-[19px] font-bold tracking-[-0.3px]"><Trans>Order</Trans></h2>
+        <p className="text-[14px] leading-[1.45] text-ink2">{feed.order === "popular" ? <Trans>Popular first</Trans> : feed.order === "mixed" ? <Trans>New and popular together</Trans> : <Trans>Newest first</Trans>}</p>
+      </section>
       <button type="button" onClick={() => setAsking(true)} className="flex min-h-11 items-center gap-2 self-start text-[15px] font-semibold text-danger"><Icon name="trash" size={17}/><Trans>Delete this feed</Trans></button>
       {asking && <AskFirst title={t`Delete ${feed.name}?`} detail={t`It goes from your Pod and from Home. The posts in it stay where they are.`} stay={t`Keep it`} leave={busy ? t`Deleting…` : t`Delete feed`} busy={busy} onStay={() => { if (!busy) setAsking(false); }} onLeave={() => void remove()}/>}
     </div>

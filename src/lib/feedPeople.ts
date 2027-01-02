@@ -1,13 +1,18 @@
+import { t } from "@lingui/core/macro";
 import type { FeedPerson } from "./api/ownFeeds";
 import type { Post } from "./api/types";
 import { plain } from "./feedPreview";
-import type { FeedEntry } from "./feedRules";
+import type { FeedEntry, SourceEntry } from "./feedRules";
+
+export const SOURCE_ICON = { list: "list-bullets", pack: "users-three", community: "chat-teardrop-dots" } as const;
+/** What one without a name is called. */
+export const sourceKind = (type: SourceEntry["type"]) => (type === "list" ? t`A list` : type === "pack" ? t`A starter pack` : t`A community`);
 
 export type People = ReadonlyMap<string, FeedPerson>;
 
 /** What an entry is called on screen: an account by its name, once that is known. */
 export const entryLabel = (entry: FeedEntry, people: People): string =>
-  entry.type === "word" ? entry.value : people.get(entry.value)?.name ?? (entry.handle ? `@${entry.handle.replace(/^@/, "")}` : entry.value);
+  entry.type === "word" ? entry.value : entry.type !== "account" ? entry.name ?? sourceKind(entry.type) : people.get(entry.value)?.name ?? (entry.handle ? `@${entry.handle.replace(/^@/, "")}` : entry.value);
 
 /** Who is in a feed: the accounts put in it, then who wrote its posts, each once. */
 export function peopleIn(include: readonly FeedEntry[], people: People, posts: readonly Post[]): (FeedPerson & { id: string })[] {

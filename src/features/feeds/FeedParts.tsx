@@ -111,7 +111,7 @@ function PreviewFace({ feed, preview, step, place, large = false }: { feed: Cust
   return (
     <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-left text-white">
       <Slides at={step}>{(index) => <PreviewPanel feed={feed} preview={preview} shown={steps[(index + steps.length) % steps.length]!} place={place} large={large}/>}</Slides>
-      <span className={`absolute flex gap-[3px] ${large ? "left-1/2 top-[22px] -translate-x-1/2" : "bottom-[9px] left-2.5"}`}>{steps.map((_, index) => <span key={index} className={`h-1 rounded-sm transition-[width] duration-200 ${index === at ? "w-2.5 bg-white" : "w-1 bg-white/45"}`}/>)}</span>
+      <span className={`absolute flex gap-[3px] ${large ? "right-[62px] top-[28px]" : "bottom-[9px] left-2.5"}`}>{steps.map((_, index) => <span key={index} className={`h-1 rounded-sm transition-[width] duration-200 ${index === at ? "w-2.5 bg-white" : "w-1 bg-white/45"}`}/>)}</span>
     </span>
   );
 }

@@ -215,6 +215,11 @@ msgstr "フォロー中の{0}さんと{1}さんがシェアしました"
 msgid "{0} appearance"
 msgstr "外観: {0}"
 
+#. placeholder {0}: entryLabel(allowed.entry, people)
+#: src/features/feeds/LeftOut.tsx
+msgid "{0} can come in again."
+msgstr "{0}の除外をやめました。"
+
 #. placeholder {0}: names.join(", ")
 #: src/features/messages/MessagesPage.tsx
 msgid "{0} can't receive encrypted messages yet: their server doesn't publish encryption keys."
@@ -247,6 +252,11 @@ msgstr "{0}時間"
 #: src/lib/api/highlights.ts
 msgid "{0} hr {1} min"
 msgstr "{0}時間{1}分"
+
+#. placeholder {0}: number(picked)
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "{0} in this feed"
+msgstr "このフィードに{0}件"
 
 #. placeholder {0}: feed.name
 #: src/features/feeds/OwnFeedPage.tsx
@@ -289,7 +299,6 @@ msgstr "メンバー{0}人 · 投稿{1}件"
 msgid "{0} min"
 msgstr "{0}分"
 
-#. placeholder {0}: index + 1
 #. placeholder {0}: number(top.length)
 #. placeholder {1}: number(MAX_TOP_FRIENDS)
 #: src/components/FriendsSheet.tsx
@@ -303,11 +312,6 @@ msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{1}中{0}"
 
-#. placeholder {0}: index + 1
-#: src/components/SlideTrack.tsx
-msgid "{0} of {count}"
-msgstr "{count}件中{0}件目"
-
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
 #. placeholder {1}: group.memberLimit
@@ -315,6 +319,11 @@ msgstr "{count}件中{0}件目"
 #: src/features/messages/BlueskyGroup.tsx
 msgid "{0} of {1} people"
 msgstr "{1}人中{0}人"
+
+#. placeholder {0}: index + 1
+#: src/components/SlideTrack.tsx
+msgid "{0} of {count}"
+msgstr "{count}件中{0}件目"
 
 #. placeholder {0}: textLength(text)
 #: src/features/feeds/MakeFeedPage.tsx
@@ -530,6 +539,10 @@ msgstr "{handle}はアカウントですが、ラベラーではありません�
 msgid "{inboxCount} new"
 msgstr "新着{inboxCount}件"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "{label} is back."
+msgstr "{label}を元に戻しました。"
+
 #. placeholder {0}: number(makers)
 #. placeholder {1}: number(makers)
 #: src/features/search/TrendPage.tsx
@@ -662,6 +675,10 @@ msgstr "{n, plural, other {があなたの投稿をリポストしました}}"
 msgid "{name} alerts"
 msgstr "{name}さんのアラート"
 
+#: src/features/feeds/OwnFeedParts.tsx
+msgid "{name} can’t be read right now, so its posts are missing here."
+msgstr "{name}は現在読み込めないため、その投稿はここに表示されていません。"
+
 #: src/features/more/ContentLabelSettings.tsx
 msgid "{name} details"
 msgstr "{name}の詳細"
@@ -720,6 +737,10 @@ msgstr "{saidNo, plural, other {#人がこのパックを抜けたか、参加�
 msgid "{site} is already on the list."
 msgstr "{site}はすでにリストにあります。"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "{SOURCES_MAX, plural, one {A feed has room for # list, starter pack or community.} other {A feed has room for # lists, starter packs and communities.}}"
+msgstr "{SOURCES_MAX, plural, other {1つのフィードに入れられるリスト、スターターパック、コミュニティは#件までです。}}"
+
 #: src/components/Entities.tsx
 msgid "{stories, plural, one {# recent story} other {# recent stories}}"
 msgstr "{stories, plural, one {最近の記事#件} other {最近の記事#件}}"
@@ -731,6 +752,10 @@ msgstr "{who}が参加しました"
 #: src/lib/api/blueskyChat.ts
 msgid "{who} left"
 msgstr "{who}が退出しました"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "@account, or paste a link"
+msgstr "@アカウント、またはリンクを貼り付け"
 
 #: src/features/more/MorePages.tsx
 msgid "@blog@example.com or a website"
@@ -784,10 +809,6 @@ msgstr "<0>{0}</0>フォロー中"
 #: src/features/composer/ComposePage.tsx
 msgid "<0>{characterCount}</0> of {characterLimit} characters"
 msgstr "<0>{characterCount}</0>/{characterLimit}文字"
-
-#: src/features/feeds/MakeFeedPage.tsx
-msgid "<0>Feed avatar.</0> From the people in it."
-msgstr "<0>フィードの画像。</0>フィードにいる人たちから作られます。"
 
 #: src/features/composer/ComposePage.tsx
 #: src/lib/i18n/named.ts
@@ -851,6 +872,10 @@ msgstr "Blueskyのグループはエンドツーエンドで暗号化されて�
 msgid "A Bluesky list link or a fediverse list address"
 msgstr "Blueskyのリストのリンク、またはFediverseのリストのアドレス"
 
+#: src/lib/feedPeople.ts
+msgid "A community"
+msgstr "コミュニティ"
+
 #: src/features/more/MorePages.tsx
 msgid "A darkroom in a rented flat, five years in"
 msgstr "賃貸の部屋に暗室を作って5年"
@@ -875,9 +900,21 @@ msgstr "ハッシュタグは、文字と数字からなる1つの単語です�
 msgid "a labeler"
 msgstr "ラベラー"
 
+#: src/lib/feedPeople.ts
+msgid "A list"
+msgstr "リスト"
+
 #: src/features/more/MorePages.tsx
 msgid "A list you created."
 msgstr "あなたが作成したリストです。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "A name, an @account or a link to a starter pack"
+msgstr "名前、@アカウント、またはスターターパックのリンク"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "A name, an address or a link to a community"
+msgstr "名前、アドレス、またはコミュニティのリンク"
 
 #: src/features/packs/PackEditor.tsx
 msgid "A pack holds up to {PACK_MEMBERS_MAX} people, you included."
@@ -939,6 +976,10 @@ msgstr "小さなコピーが他社のサーバーに送られますが、保存
 #: src/features/more/MorePages.tsx
 msgid "A small pulse line under your name in the timeline"
 msgstr "タイムラインの名前の下に表示される小さなパルスライン"
+
+#: src/lib/feedPeople.ts
+msgid "A starter pack"
+msgstr "スターターパック"
 
 #: src/features/stories/NewStoryPage.tsx
 msgid "A story is a photo or a video"
@@ -1060,6 +1101,7 @@ msgstr "ActivityPubの投稿、新しい順"
 
 #: src/features/feed/StoryRings.tsx
 #: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/FeedSources.tsx
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/MorePages.tsx
@@ -1074,9 +1116,21 @@ msgstr "追加"
 msgid "Add {first} to a starter pack"
 msgstr "{first}さんをスターターパックに追加"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "Add {name}"
+msgstr "{name}を追加"
+
 #: src/features/profile/TagFields.tsx
 msgid "Add #{tag}"
 msgstr "#{tag}を追加"
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "Add a banner"
+msgstr "バナーを追加"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Add a community."
+msgstr "コミュニティを追加。"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Add a content warning"
@@ -1110,6 +1164,10 @@ msgstr "ヘッダーを追加"
 msgid "Add a language"
 msgstr "言語を追加"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "Add a list."
+msgstr "リストを追加。"
+
 #: src/features/feeds/FeedNow.tsx
 msgid "Add a name or a person, and their posts show here."
 msgstr "名前や人を追加すると、ここに投稿が表示されます。"
@@ -1129,6 +1187,10 @@ msgstr "このアカウントに非公開メモを追加"
 #: src/features/composer/ComposePage.tsx
 msgid "Add a short warning so readers know what to expect"
 msgstr "読む人に内容が伝わる短い警告を付けてください"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Add a starter pack."
+msgstr "スターターパックを追加。"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Add a word or phrase"
@@ -1188,6 +1250,10 @@ msgstr "ハッシュタグを追加"
 msgid "Add link"
 msgstr "リンクを追加"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "Add more from"
+msgstr "ほかから追加"
+
 #: src/features/profile/PersonPage.tsx
 msgid "Add Note"
 msgstr "メモを追加"
@@ -1242,6 +1308,7 @@ msgstr "単語をカンマ区切りで追加"
 msgid "Add your own AI below, and it can tell you when a public post may come across as hateful, threatening or rude."
 msgstr "下で自分のAIを追加すると、公開投稿が憎悪、脅し、失礼に受け取られそうなときに知らせます。"
 
+#: src/features/feeds/FeedSources.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
@@ -1407,10 +1474,6 @@ msgstr "{0}の管理者にも知らせる"
 msgid "Also tell their server’s admins"
 msgstr "相手のサーバーの管理者にも知らせる"
 
-#: src/features/composer/AltTextSheet.tsx
-msgid "Alt text couldn’t be written. Try again"
-msgstr "代替テキストを作成できませんでした。もう一度お試しください"
-
 #. placeholder {0}: index + 1
 #: src/components/AltText.tsx
 msgid "Alt {0}"
@@ -1421,10 +1484,9 @@ msgstr "ALT {0}"
 msgid "Alt text"
 msgstr "代替テキスト"
 
-#. placeholder {0}: item.name
-#: src/features/composer/ComposePage.tsx
-msgid "Alt text for {0}"
-msgstr "{0}の代替テキスト"
+#: src/features/composer/AltTextSheet.tsx
+msgid "Alt text couldn’t be written. Try again"
+msgstr "代替テキストを作成できませんでした。もう一度お試しください"
 
 #: src/features/composer/AltTextSheet.tsx
 #: src/features/composer/PostedMedia.tsx
@@ -1446,6 +1508,10 @@ msgstr "常にオン"
 #: src/features/more/MorePages.tsx
 msgid "Always show alt text"
 msgstr "代替テキストを常に表示"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "An @account or a link to a list"
+msgstr "@アカウントまたはリストのリンク"
 
 #: src/features/more/SentReports.tsx
 msgid "An account"
@@ -1749,9 +1815,17 @@ msgstr "バッジ"
 msgid "Banner"
 msgstr "バナー"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Banner and avatar"
+msgstr "バナーとアイコン"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "Banner description"
 msgstr "バナーの説明"
+
+#: src/features/feeds/FeedPictures.tsx
+msgid "Banner is optional"
+msgstr "バナーは任意"
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
@@ -1963,6 +2037,10 @@ msgstr "本・文学"
 msgid "Border"
 msgstr "枠線"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "Both at once"
+msgstr "両方"
+
 #: src/features/stories/NewStoryPage.tsx
 msgid "Bottom"
 msgstr "下"
@@ -2159,6 +2237,11 @@ msgstr "アカウントを切り替えますか？"
 msgid "Change alerts"
 msgstr "アラートを変更"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Change avatar"
+msgstr "アイコンを変更"
+
+#: src/features/feeds/FeedPictures.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "Change banner"
 msgstr "バナーを変更"
@@ -2300,6 +2383,10 @@ msgstr "アニメーションGIFを選択"
 msgid "Choose an animated GIF from your device. It will stay animated in the post."
 msgstr "デバイスからアニメーションGIFを選んでください。投稿でもアニメーションのまま表示されます。"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Choose an avatar"
+msgstr "アイコンを選ぶ"
+
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
 msgid "Choose clips feed"
@@ -2334,6 +2421,7 @@ msgid "Choose which model to use."
 msgstr "使うモデルを選んでください。"
 
 #: src/components/ProfileFeatured.tsx
+#: src/features/feeds/FeedSources.tsx
 msgid "Clear"
 msgstr "クリア"
 
@@ -2492,6 +2580,11 @@ msgstr "近日公開"
 #: src/features/feed/TodayDeck.tsx
 msgid "Comment"
 msgstr "コメント"
+
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/FeedSources.tsx
+msgid "Communities"
+msgstr "コミュニティ"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "Compare this with the people in this chat. If it matches on every phone, nobody has swapped keys."
@@ -2908,6 +3001,7 @@ msgstr "音声入力"
 
 #: src/components/TagPosts.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/packs/PackPosts.tsx
 msgid "Didn’t load. Try again"
@@ -2998,6 +3092,7 @@ msgstr "許可しない"
 #: src/components/ContentLabels.tsx
 #: src/features/composer/AltTextSheet.tsx
 #: src/features/composer/CaptionsSheet.tsx
+#: src/features/feeds/MakeFeedPage.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Done"
@@ -3110,6 +3205,10 @@ msgstr "投稿を編集"
 #: src/features/composer/ComposePage.tsx
 msgid "Editing"
 msgstr "編集中"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Either one"
+msgstr "どちらか"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Email confirmed"
@@ -4112,6 +4211,7 @@ msgstr "同じニュースに登場"
 
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedParts.tsx
+#: src/features/feeds/FeedSources.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "In this feed"
 msgstr "このフィードの投稿"
@@ -4369,6 +4469,10 @@ msgstr "キーワードフィルター"
 msgid "Keyword filters, muted and blocked accounts, warnings and media, content filters and labelers"
 msgstr "キーワードフィルター、ミュートとブロック、警告とメディア、コンテンツフィルター、ラベラー"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "Kind"
+msgstr "種類"
+
 #. placeholder {0}: label.by
 #. placeholder {0}: text.by
 #: src/components/ContentLabels.tsx
@@ -4500,6 +4604,10 @@ msgstr "保存せずに離れますか？"
 msgid "Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere."
 msgstr "クリップや音声を聞いている動画から離れると、停止せずフローティングプレーヤーに移ります。好きな場所にドラッグできます。"
 
+#: src/features/feeds/LeftOut.tsx
+msgid "Left out."
+msgstr "除外された投稿"
+
 #: src/features/packs/PackEditor.tsx
 msgid "left this pack or said no to it"
 msgstr "このパックを抜けたか、参加を断りました"
@@ -4521,6 +4629,10 @@ msgstr "こういう投稿を減らす"
 #: src/features/more/MorePages.tsx
 msgid "Let feeds know it’s you"
 msgstr "フィードに自分だと知らせる"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Let in"
+msgstr "除外をやめる"
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
@@ -4668,6 +4780,8 @@ msgid "Listening…"
 msgstr "聞き取り中…"
 
 #: src/components/Drawer.tsx
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/FeedSources.tsx
 #: src/features/more/MorePages.tsx
 #: src/lib/i18n/named.ts
 msgid "Lists"
@@ -4815,6 +4929,7 @@ msgstr "パックを読み込み中…"
 #: src/components/TagPosts.tsx
 #: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/more/AlertsSettings.tsx
@@ -4857,6 +4972,7 @@ msgstr "Standard.siteの発行元、RSSフィード、YouTubeチャンネルの�
 
 #: src/features/clips/LiveClips.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 msgid "Look further back"
 msgstr "さらにさかのぼる"
 
@@ -4877,6 +4993,7 @@ msgid "Looking for posts with pictures…"
 msgstr "画像付きの投稿を探しています…"
 
 #: src/features/feeds/FeedNow.tsx
+#: src/features/feeds/LeftOut.tsx
 msgid "Looking for posts…"
 msgstr "投稿を探しています…"
 
@@ -4891,6 +5008,10 @@ msgstr "動画を探しています…"
 #: src/features/search/Results.tsx
 msgid "Looking through the links people share…"
 msgstr "共有されているリンクを調べています…"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Looking…"
+msgstr "検索中…"
 
 #: src/components/PostCard.tsx
 msgid "loops"
@@ -5139,6 +5260,10 @@ msgstr "ミニプレーヤー: {0}"
 msgid "Missing alt text"
 msgstr "代替テキストなし"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "Mixed"
+msgstr "ミックス"
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "Model"
 msgstr "モデル"
@@ -5221,6 +5346,10 @@ msgstr "いいねの多い順"
 #: src/features/more/ExploreLabelers.tsx
 msgid "Most liked on Bluesky first. Open one to see its labels before you subscribe."
 msgstr "Blueskyで「いいね」が多い順です。登録する前に開いてラベルを確認できます。"
+
+#: src/features/feeds/FeedNow.tsx
+msgid "Most likes, reposts and replies first, from both networks together."
+msgstr "両方のネットワークを合わせて、いいね、リポスト、返信が多い投稿から表示します。"
 
 #: src/features/more/MorePages.tsx
 msgid "Most subscribed this month"
@@ -5344,6 +5473,10 @@ msgstr "グループ名を付ける"
 msgid "Named in the same news"
 msgstr "同じニュースに登場"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "Names or people"
+msgstr "名前または人"
+
 #: src/features/search/Results.tsx
 msgid "Narrow the posts"
 msgstr "投稿を絞り込む"
@@ -5380,6 +5513,14 @@ msgstr "なし"
 #: src/features/search/LiveExplore.tsx
 msgid "New"
 msgstr "新規"
+
+#: src/features/feeds/FeedNow.tsx
+msgid "New and popular posts together."
+msgstr "新しい投稿と人気の投稿を一緒に表示します。"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "New and popular together"
+msgstr "新しい投稿と人気の投稿"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "New Bluesky chat"
@@ -5465,6 +5606,14 @@ msgstr "新しいストーリー"
 msgid "Newer posts didn’t load."
 msgstr "新しい投稿を読み込めませんでした。"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "Newest"
+msgstr "新しい順"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Newest first"
+msgstr "新しい順"
+
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
 #: src/features/search/TrendPage.tsx
@@ -5496,6 +5645,10 @@ msgstr "1分待ってもコードが届きませんか？迷惑メールフォ�
 #: src/features/feed/ThreadPage.tsx
 msgid "No comments yet."
 msgstr "コメントはまだありません。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "No community found."
+msgstr "コミュニティが見つかりません。"
 
 #: src/features/messages/MessagesPage.tsx
 msgid "No conversations yet. Start one with the pencil above."
@@ -5715,6 +5868,10 @@ msgstr "スパム、詐欺、なりすましは禁止です。ボットにはラ
 msgid "No speech was found in it."
 msgstr "音声から言葉を検出できませんでした。"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "No starter pack found."
+msgstr "スターターパックが見つかりません。"
+
 #: src/features/packs/PacksPage.tsx
 msgid "No starter packs match that search."
 msgstr "検索に一致するスターターパックはありません。"
@@ -5790,9 +5947,17 @@ msgstr "性的でないヌード"
 msgid "None"
 msgstr "なし"
 
+#: src/features/feeds/MakeFeedPage.tsx
+msgid "None in this feed yet"
+msgstr "このフィードにはまだありません"
+
 #: src/features/search/Results.tsx
 msgid "None of the links people share now are about this."
 msgstr "いま共有されているリンクに、これに関するものはありません。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "None of your lists has that name. For someone else’s, type their @account or paste the link."
+msgstr "その名前のリストは持っていません。ほかの人のリストは、@アカウントを入力するかリンクを貼り付けてください。"
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "None yet. Explore below to find some."
@@ -5882,6 +6047,10 @@ msgstr "{0}で現在トレンドのものはありません。"
 msgid "Nothing in this feed right now."
 msgstr "このフィードには現在何もありません。"
 
+#: src/features/feeds/LeftOut.tsx
+msgid "Nothing is left out."
+msgstr "除外された投稿はありません。"
+
 #: src/components/MediaCover.tsx
 msgid "Nothing is said in it."
 msgstr "言葉は含まれていません。"
@@ -5889,6 +6058,10 @@ msgstr "言葉は含まれていません。"
 #: src/features/search/LiveExplore.tsx
 msgid "Nothing is trending yet."
 msgstr "トレンドはまだありません。"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Nothing left out lately."
+msgstr "最近除外された投稿はありません。"
 
 #: src/features/more/MorePages.tsx
 msgid "Nothing matched “{query}”. Paste the full address and Paper will look for its feed."
@@ -6112,6 +6285,16 @@ msgstr "Blueskyグループに参加できるのはBlueskyの利用者だけで�
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Only people you follow can message you"
 msgstr "フォロー中の人だけがメッセージを送れます"
+
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Only posts about these names by these people."
+msgstr "この人たちによる、これらの名前についての投稿だけ。"
+
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Only posts about these names from these people and communities."
+msgstr "この人たちとコミュニティからの、これらの名前についての投稿だけ。"
 
 #: src/lib/api/blueskyChat.ts
 msgid "Only the group's owner can do that."
@@ -6400,6 +6583,11 @@ msgstr "任意：Podではすでに{0}で翻訳できます。"
 #: src/features/feeds/FeedStart.tsx
 msgid "Or start from"
 msgstr "または次から始める"
+
+#: src/features/feeds/FeedNow.tsx
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Order"
+msgstr "並び順"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "owner"
@@ -6869,6 +7057,7 @@ msgstr "アンケートはまだ利用できません。投稿するには削除
 msgid "Pop out video"
 msgstr "動画をミニプレーヤーで開く"
 
+#: src/features/feeds/FeedNow.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/more/MorePages.tsx
 msgid "Popular"
@@ -6878,6 +7067,10 @@ msgstr "人気"
 #: src/features/feeds/FeedsPage.tsx
 msgid "Popular · {0} likes"
 msgstr "人気 · いいね{0}件"
+
+#: src/features/feeds/OwnFeedPage.tsx
+msgid "Popular first"
+msgstr "人気順"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Popular hashtags."
@@ -7009,9 +7202,29 @@ msgid "Posts"
 msgstr "投稿"
 
 #. placeholder {0}: some(words, 5)
+#. placeholder {1}: some(people, 4)
+#: src/lib/feedRules.ts
+msgid "Posts about {0} by {1}."
+msgstr "{1}による、{0}についての投稿。"
+
+#. placeholder {0}: some(words, 5)
+#. placeholder {1}: some([...places, ...people], 4)
+#: src/lib/feedRules.ts
+msgid "Posts about {0} from {1}."
+msgstr "{1}からの、{0}についての投稿。"
+
+#. placeholder {0}: some(words, 5)
 #: src/lib/feedRules.ts
 msgid "Posts about {0}."
 msgstr "{0}についての投稿。"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Posts about these names by anyone, and everything these people post."
+msgstr "これらの名前についての全員の投稿と、この人たちのすべての投稿。"
+
+#: src/features/feeds/FeedEntries.tsx
+msgid "Posts about these names from anywhere, and everything from these people and communities."
+msgstr "これらの名前についてのあらゆる投稿と、この人たちとコミュニティのすべての投稿。"
 
 #. placeholder {0}: some(people, 4)
 #: src/lib/feedRules.ts
@@ -7343,6 +7556,7 @@ msgstr "{0}を削除"
 msgid "Remove {label}"
 msgstr "{label}を外す"
 
+#: src/features/feeds/FeedSources.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Remove {name}"
 msgstr "{name}を削除"
@@ -7363,6 +7577,11 @@ msgstr "関連表現から「{term}」を削除"
 msgid "Remove #{tag}"
 msgstr "#{tag}を削除"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "Remove avatar"
+msgstr "アイコンを削除"
+
+#: src/features/feeds/FeedPictures.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Remove banner"
 msgstr "バナーを削除"
@@ -7815,6 +8034,14 @@ msgstr "検索結果"
 msgid "Search your subscriptions"
 msgstr "登録先を検索"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "Search, @account or link"
+msgstr "名前、@アカウント、リンク"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Search, or paste a link"
+msgstr "検索、またはリンクを貼り付け"
+
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/search/Results.tsx
 msgid "Searching feeds…"
@@ -8051,6 +8278,7 @@ msgstr "リンクを表示"
 #: src/features/composer/ComposePage.tsx
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedPage.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/more/ExploreLabelers.tsx
 #: src/features/packs/PackPosts.tsx
@@ -8426,6 +8654,10 @@ msgstr "Standard.siteの登録はATProtoアカウントに保存されます。R
 msgid "Standard.site, RSS and YouTube sources, text size, and how read posts behave"
 msgstr "Standard.site、RSS、YouTubeのソース、文字サイズ、既読の投稿の扱い"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Start again at the top"
+msgstr "先頭から見直す"
+
 #: src/features/messages/MessagesPage.tsx
 msgid "Start Bluesky chat"
 msgstr "Blueskyチャットを開始"
@@ -8484,6 +8716,8 @@ msgid "Starter pack deleted"
 msgstr "スターターパックを削除しました"
 
 #: src/components/Drawer.tsx
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/FeedSources.tsx
 #: src/features/packs/PacksPage.tsx
 #: src/features/search/SearchPage.tsx
 msgid "Starter packs"
@@ -8524,6 +8758,10 @@ msgstr "投稿は残りますが、あなたには表示されません。相手
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Stop"
 msgstr "停止"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "Stop keeping out {label}"
+msgstr "{label}の除外をやめる"
 
 #: src/features/more/MorePages.tsx
 msgid "Stories"
@@ -8848,6 +9086,10 @@ msgstr "このパスキーではチャットのロックを解除できません
 msgid "That phrase or passkey doesn't open these chats."
 msgstr "このフレーズまたはパスキーではチャットを開けません。"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "That picture couldn’t be opened. Use a JPEG, PNG or WebP picture."
+msgstr "その画像を開けませんでした。JPEG、PNG、WebPの画像を使ってください。"
+
 #: src/features/feed/ThreadPage.tsx
 msgid "That post could not be found."
 msgstr "投稿が見つかりませんでした。"
@@ -8910,6 +9152,10 @@ msgstr "作者がこの写真をセンシティブに設定しました。"
 msgid "The author marked this video as sensitive."
 msgstr "作者がこの動画をセンシティブに設定しました。"
 
+#: src/features/feeds/FeedPictures.tsx
+msgid "The avatar is made from the people in the feed until you choose one."
+msgstr "アイコンを選ぶまでは、フィードにいる人たちの画像から作られます。"
+
 #: src/features/more/MorePages.tsx
 msgid "The bar slides away as you scroll down and returns on the way up"
 msgstr "下にスクロールするとバーが隠れ、上に戻ると表示されます"
@@ -8941,6 +9187,14 @@ msgstr "翻訳キーのクレジットを使い切りました。"
 #: src/components/SharedFeed.tsx
 msgid "The feed didn’t load."
 msgstr "フィードを読み込めませんでした。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "The feed takes in everyone in it, and keeps up when people join or leave."
+msgstr "含まれる全員の投稿がフィードに入り、メンバーの増減も反映されます。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "The feed takes in what people post to it, on Lemmy, PieFed and other fediverse servers."
+msgstr "Lemmy、PieFedなどのフェディバースのサーバーで、そこに投稿されたものがフィードに入ります。"
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "The feed wasn’t deleted. Try again in a moment."
@@ -9007,6 +9261,10 @@ msgstr "大家さんは遮光カーテンのことを一度も聞かなかった
 msgid "The language of the post"
 msgstr "投稿の言語"
 
+#: src/features/feeds/FeedNow.tsx
+msgid "The latest posts first."
+msgstr "新しい投稿から表示します。"
+
 #: src/features/clips/LiveClips.tsx
 #: src/lib/share.ts
 msgid "The link couldn’t be shared"
@@ -9045,6 +9303,10 @@ msgstr "モデレーターからのメッセージ：{0}"
 #: src/components/ProfileNote.tsx
 msgid "The note couldn’t be saved on this device."
 msgstr "このデバイスにメモを保存できませんでした。"
+
+#: src/features/feeds/FeedPage.tsx
+msgid "The order has changed since you opened this feed."
+msgstr "このフィードを開いてから並び順が変わりました。"
 
 #: src/lib/api/starterPacks.ts
 msgid "The pack came back empty."
@@ -9208,6 +9470,10 @@ msgstr "これらのメッセージは暗号化されているため、モデレ
 msgid "These photos may show"
 msgstr "これらの写真に含まれる可能性があるもの:"
 
+#: src/features/feeds/LeftOut.tsx
+msgid "These posts fit your feed, but something you keep out is in them."
+msgstr "フィードに合う投稿ですが、除外しているものが含まれています。"
+
 #: src/features/stories/NewStoryPage.tsx
 msgid "These words don’t fit. Shorten them a little"
 msgstr "言葉が収まりません。少し短くしてください"
@@ -9231,6 +9497,10 @@ msgstr "この人はBlueskyであなたからのメッセージを受け付け�
 #: src/lib/api/blueskyChat.ts
 msgid "They don't take messages on Bluesky."
 msgstr "この人はBlueskyでメッセージを受け付けていません。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "They have no public lists."
+msgstr "公開リストはありません。"
 
 #: src/components/VerifiedBadge.tsx
 msgid "This account has a check because Bluesky trusts it to verify others."
@@ -9351,6 +9621,10 @@ msgstr "このフィードはピン留めできません。"
 #: src/features/feeds/FeedPage.tsx
 msgid "This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up."
 msgstr "このフィードはあなたのアカウントを認識できませんでした。アカウントのBluesky側の設定が必要です。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "This feed is full. Take something out to add more."
+msgstr "このフィードはいっぱいです。追加するには何かを外してください。"
 
 #: src/components/SharedFeed.tsx
 msgid "This feed isn’t available"
@@ -9848,6 +10122,8 @@ msgstr "{first}さんのブロックを解除しました"
 #: src/components/TasteNotice.tsx
 #: src/features/activity/RequestsPage.tsx
 #: src/features/composer/AltTextSheet.tsx
+#: src/features/feeds/FeedEntries.tsx
+#: src/features/feeds/LeftOut.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Undo"
@@ -10046,6 +10322,10 @@ msgstr "動画 · {0}"
 msgid "Video by {0}"
 msgstr "{0}さんの動画"
 
+#: src/components/MediaSlides.tsx
+msgid "Video by {name}"
+msgstr ""
+
 #: src/lib/api/linkPreview.ts
 msgid "Video on {site}"
 msgstr "{site}の動画"
@@ -10191,6 +10471,10 @@ msgstr "サイト、フィードのアドレス、トピック"
 msgid "Welcome back"
 msgstr "おかえりなさい"
 
+#: src/features/feeds/FeedEntries.tsx
+msgid "What a post needs"
+msgstr "投稿の条件"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "What are you into?"
 msgstr "何に興味がありますか？"
@@ -10240,6 +10524,11 @@ msgstr "何についてのフィードか"
 #: src/features/composer/ComposePage.tsx
 msgid "What people are listening to"
 msgstr "みんなが聴いているもの"
+
+#. placeholder {0}: some(places, 4)
+#: src/lib/feedRules.ts
+msgid "What people post to {0}."
+msgstr "{0}への投稿。"
 
 #: src/features/composer/ComposePage.tsx
 msgid "What should readers know?"
@@ -10547,6 +10836,7 @@ msgstr "アカウントを切り替えました"
 
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
+#: src/features/feeds/FeedSources.tsx
 msgid "You follow"
 msgstr "フォロー中"
 
@@ -10554,9 +10844,21 @@ msgstr "フォロー中"
 msgid "You follow Gus. Accepting makes you friends."
 msgstr "Gusさんをフォローしています。承認すると友達になります。"
 
+#: src/features/feeds/FeedSources.tsx
+msgid "You follow no communities yet. Search for one, or paste a link."
+msgstr "まだどのコミュニティもフォローしていません。検索するか、リンクを貼り付けてください。"
+
 #: src/components/ReportSheet.tsx
 msgid "You had reported this already"
 msgstr "すでに報告済みです"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "You have no public lists yet. Type an @account to see theirs, or paste a link."
+msgstr "公開リストはまだありません。@アカウントを入力してその人のリストを見るか、リンクを貼り付けてください。"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "You have no starter packs yet. Search for one, or paste a link."
+msgstr "スターターパックはまだありません。検索するか、リンクを貼り付けてください。"
 
 #: src/components/MemoryAppApprovalBanner.tsx
 msgid "You haven't allowed this on your Pod. To change that, open Memory's settings in your apps there."
@@ -10581,6 +10883,14 @@ msgstr "まだ何も報告していません。"
 #: src/features/more/MorePages.tsx
 msgid "You haven’t subscribed to any publications yet. Start with the ones people you follow write."
 msgstr "まだ発行元を登録していません。フォロー中の人が書いているものから始めましょう。"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "You keep out “{label}”"
+msgstr "「{label}」を除外しています"
+
+#: src/features/feeds/LeftOut.tsx
+msgid "You keep out {label}"
+msgstr "{label}を除外しています"
 
 #: src/features/packs/PacksPage.tsx
 msgid "You left this pack."
@@ -10622,10 +10932,6 @@ msgstr "お互いの投稿は表示されず、フォローもできません。
 #: src/features/messages/MessagesPage.tsx
 msgid "You: "
 msgstr "あなた: "
-
-#: src/features/composer/AltTextSheet.tsx
-msgid "Your own Pod server looks at a small copy and keeps nothing. Made with {modelName}"
-msgstr "お使いのPodのサーバーが小さなコピーを確認し、何も保存しません。使用モデル：{modelName}"
 
 #: src/components/ContentLabels.tsx
 msgid "You’ll be asked for your birth date there. Apps see only whether you’re 18 or over."
@@ -10864,6 +11170,10 @@ msgstr "自分のAI"
 #: src/features/more/MorePages.tsx
 msgid "Your own filters"
 msgstr "自分のフィルター"
+
+#: src/features/composer/AltTextSheet.tsx
+msgid "Your own Pod server looks at a small copy and keeps nothing. Made with {modelName}"
+msgstr "お使いのPodのサーバーが小さなコピーを確認し、何も保存しません。使用モデル：{modelName}"
 
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
@@ -11196,6 +11506,10 @@ msgstr "翻訳サービスが混み合っています。少し待ってからお
 #: src/features/stories/NewStoryPage.tsx
 msgid "Your video"
 msgstr "あなたの動画"
+
+#: src/features/feeds/FeedSources.tsx
+msgid "Yours"
+msgstr "自分のもの"
 
 #: src/features/search/LiveExplore.tsx
 msgid "Yours."

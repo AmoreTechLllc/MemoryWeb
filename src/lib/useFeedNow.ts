@@ -12,7 +12,7 @@ const LOOK_AGAIN_MS = 4000;
 /** How many pages are read, one after the other, until there is a post to show. */
 const PAGES_MAX = 4;
 
-const rulesKey = ({ include, exclude }: FeedRules) => (include.length ? JSON.stringify([include, exclude]) : null);
+const rulesKey = ({ include, exclude, together, order }: FeedRules) => (include.length ? JSON.stringify([include, exclude, together, order]) : null);
 
 /** The first page with a post that isn't filtered away, or the last one read. */
 async function firstPosts(rules: FeedRules, signal: AbortSignal): Promise<OwnFeedPosts> {
@@ -37,8 +37,8 @@ export function useFeedNow(rules: FeedRules) {
   }, [key]);
   const asked = key === null ? null : settled;
   const { value, error, retry } = useLoaded(asked, (signal) => {
-    const [include, exclude] = JSON.parse(asked!) as [FeedRules["include"], FeedRules["exclude"]];
-    return firstPosts({ include, exclude }, signal);
+    const [include, exclude, together, order] = JSON.parse(asked!) as [FeedRules["include"], FeedRules["exclude"], boolean, FeedRules["order"]];
+    return firstPosts({ include, exclude, together, order }, signal);
   });
   const [last, setLast] = useState<OwnFeedPosts | null>(null);
   if (value && value !== last) setLast(value);

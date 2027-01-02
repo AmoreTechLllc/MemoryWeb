@@ -1,13 +1,13 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { ownFeedPosts, type FeedPerson, type OwnFeed } from "../../lib/api/ownFeeds";
 import { cssImage } from "../../lib/cssImage";
-import { entryLabel, peopleIn, type People } from "../../lib/feedPeople";
-import type { FeedEntry, FeedSide } from "../../lib/feedRules";
+import { entryLabel, peopleIn, SOURCE_ICON, type People } from "../../lib/feedPeople";
+import { isSource, type FeedEntry, type FeedSide } from "../../lib/feedRules";
 import { initialsOf } from "../../lib/initials";
 import { smallPicture } from "../../lib/smallPicture";
 import { useKept } from "../../lib/useKept";
@@ -27,8 +27,11 @@ export function FeedMosaic({ people, className, iconSize = 24 }: { people: reado
   );
 }
 
-/** The picture of a feed the account made. `live` reads its posts for it, which a long row of feeds does for the first few only. */
+/** The picture of a feed the account made: its own, or else one made from people. `live` reads its posts for it, which a long row of feeds does for the first few only. */
 export function OwnFeedPicture({ feed, people, live, ...look }: { feed: OwnFeed; people: People; live: boolean; className: string; iconSize?: number }) {
+  // One that can't be shown any more gives way to the people.
+  const [broken, setBroken] = useState<string | null>(null);
+  if (feed.avatarUrl && feed.avatarUrl !== broken) return <img src={feed.avatarUrl} alt="" onError={() => setBroken(feed.avatarUrl)} className={`bg-chip object-cover ${look.className}`}/>;
   return live ? <LivePicture feed={feed} people={people} {...look}/> : <FeedMosaic people={peopleIn(feed.include, people, [])} {...look}/>;
 }
 
@@ -43,7 +46,7 @@ export function EntryChip({ entry, side, people, onRemove }: { entry: FeedEntry;
   const phrase = entry.type === "word" && side === "exclude" && /\s/.test(entry.value);
   return (
     <span role="listitem" className={`flex min-h-11 max-w-full flex-none items-center gap-[7px] rounded-full pl-3 text-[15px] font-semibold ${onRemove ? "" : "pr-3.5"} ${side === "include" ? "border border-rule bg-surface text-ink" : "bg-danger/13 text-[color-mix(in_oklab,var(--color-danger)_72%,var(--ink))]"}`}>
-      {entry.type === "account" ? <span aria-hidden="true" className="flex"><Avatar name={label} src={people.get(entry.value)?.avatarUrl ?? undefined} size={24}/></span> : <Icon name={phrase ? "chat-teardrop-text" : "hash"} size={15} className="shrink-0"/>}
+      {entry.type === "account" ? <span aria-hidden="true" className="flex"><Avatar name={label} src={people.get(entry.value)?.avatarUrl ?? undefined} size={24}/></span> : <Icon name={isSource(entry) ? SOURCE_ICON[entry.type] : phrase ? "chat-teardrop-text" : "hash"} size={15} className="shrink-0"/>}
       <span className="min-w-0 truncate">{label}</span>
       {onRemove && <button type="button" aria-label={t`Remove ${label}`} onClick={onRemove} className="grid h-11 w-10 shrink-0 place-items-center opacity-80"><Icon name="x" size={14}/></button>}
     </span>
@@ -66,5 +69,8 @@ export function AskFirst({ title, detail, stay, leave, busy = false, onStay, onL
     document.body,
   );
 }
+
+/** Says that a list, starter pack or community of the feed is missing from what is shown. */
+export const CantBeRead = ({ name }: { name: string }) => <p role="status" className="flex items-start gap-2 text-[14px] leading-[1.4] text-ink2"><Icon name="warning" size={17} className="mt-px shrink-0"/><span><Trans>{name} can’t be read right now, so its posts are missing here.</Trans></span></p>;
 
 export const OnlyYou = ({ children }: { children?: ReactNode }) => <span className="inline-flex items-center gap-1.5 text-[14px] leading-tight text-ink2"><Icon name="lock-key" size={15}/>{children ?? <Trans>Only you can see it</Trans>}</span>;

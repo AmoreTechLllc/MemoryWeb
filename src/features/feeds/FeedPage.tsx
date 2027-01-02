@@ -59,17 +59,19 @@ type SourceProps = {
   next: (cursor: string) => Promise<FeedPosts>;
   /** What stands in the place of a feed without posts. */
   empty: (status: FeedStatus, onRetry: () => void) => ReactNode;
+  /** Whether the newest come first, so that new posts go in at the top while it is read. */
+  timely?: boolean;
   ref?: Ref<FeedPostsHandle>;
 };
 
 /** The posts of any feed, page by page, in the order they come. */
-export function SourcePosts({ loads, next: nextPage, empty, ref }: SourceProps) {
+export function SourcePosts({ loads, next: nextPage, empty, timely = true, ref }: SourceProps) {
   const first = useKept(loads);
   // The list once it differs from the first page: pages below it, and newer posts that came in while it was read.
   const [grown, setGrown] = useState<Grown | null>(null);
   /** What the feed's server said last, once it was asked again: why an empty feed is empty. */
   const [latest, setLatest] = useState<FeedStatus | null>(null);
-  const [more, setMore] = useState<"idle" | "busy" | "failed">("idle");
+  const [more, setMore] = useState<"idle" | "busy" | "failed" | "expired">("idle");
   const [looks, setLooks] = useState(0);
   const [arriving, setArriving] = useState<number | null>(null);
   const [, setFilterRevision] = useState(0);
@@ -106,8 +108,10 @@ export function SourcePosts({ loads, next: nextPage, empty, ref }: SourceProps) 
       setMore("idle");
     } catch (error) {
       // The place in the feed is no longer known: the list ends here until the feed is opened again.
-      if (error instanceof MemoryApiRequestError && error.status === 400) setGrown((now) => unlessNew(now, { posts: now?.posts ?? page.posts, cursor: null }));
-      setMore("failed");
+      const lost = error instanceof MemoryApiRequestError && error.status === 400;
+      if (lost) setGrown((now) => unlessNew(now, { posts: now?.posts ?? page.posts, cursor: null }));
+      // A feed by reactions is put in order when it is opened, and that is only kept for a while.
+      setMore(lost && !timely ? "expired" : "failed");
     } finally {
       loading.current = false;
     }
@@ -158,7 +162,7 @@ export function SourcePosts({ loads, next: nextPage, empty, ref }: SourceProps) 
     .filter(({ filter }) => filter?.action !== "drop");
   const onTheirWay = arriving ?? first.value?.arriving ?? 0;
   const list = useQuietTimeline({
-    key: first.value ? loads.key : null,
+    key: first.value && (timely || !posts.length) ? loads.key : null,
     rows: posts.map(({ post }) => post),
     load: async (cursor) => {
       if (cursor) return nextPage(cursor);
@@ -182,6 +186,7 @@ export function SourcePosts({ loads, next: nextPage, empty, ref }: SourceProps) 
     <>
       {stale && <Note onRetry={() => void refresh()}><Trans>Newer posts didn’t load.</Trans></Note>}
       <div ref={list}><PostList>{posts.map(({ post, filter }) => <div key={post.id} data-post-row><PostCard post={post} keywordFilter={filter} filterContext={FILTERED_AS} onOpen={() => openPost(post)}/></div>)}</PostList></div>
+      {more === "expired" && <div className="flex flex-col items-center gap-1 px-5 py-4 text-center text-[13.5px] text-ink2"><Trans>The order has changed since you opened this feed.</Trans><button type="button" onClick={(event) => { event.currentTarget.closest(".page-content")?.scrollTo(0, 0); void refresh(); }} className="min-h-11 px-4 text-[14px] font-semibold text-accent"><Trans>Start again at the top</Trans></button></div>}
       {page?.cursor && <div className="py-4 text-center"><button type="button" disabled={more === "busy"} onClick={() => void loadMore()} className="min-h-[36px] text-[13px] font-semibold text-accent disabled:opacity-60">{more === "busy" ? t`Loading…` : more === "failed" ? t`Didn’t load. Try again` : t`Show more`}</button></div>}
     </>
   );
