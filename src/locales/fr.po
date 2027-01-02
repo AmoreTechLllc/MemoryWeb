@@ -6534,6 +6534,10 @@ msgstr "Seuls les abonnés approuvés voient ses publications."
 msgid "Only me"
 msgstr "Moi seulement"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Only members of this community can see its posts, in the community’s own app."
+msgstr "Seuls les membres de cette communauté peuvent voir ses posts, dans l’application de la communauté."
+
 #: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Only on this device. Turn on Chat encryption to have it on your others too."

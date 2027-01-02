@@ -203,6 +203,7 @@ export function SourcePosts({ loads, next: nextPage, empty, timely = true, ref }
 /** Why a feed shows nothing. */
 function StatusNote({ status, personal, onRetry }: { status: FeedStatus; personal: boolean; onRetry: () => void }) {
   if (status === "gone") return <Note><Trans>This feed no longer exists.</Trans></Note>;
+  if (status === "members") return <Note><Trans>Only members of this community can see its posts, in the community’s own app.</Trans></Note>;
   if (status === "unavailable") return <Note onRetry={onRetry}><Trans>This feed’s server didn’t answer.</Trans></Note>;
   if (status === "sign-in") return personal
     ? <Note onRetry={onRetry}><Trans>This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up.</Trans></Note>

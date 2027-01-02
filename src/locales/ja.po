@@ -6534,6 +6534,10 @@ msgstr "投稿を見られるのは、承認されたフォロワーだけです
 msgid "Only me"
 msgstr "自分だけ"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Only members of this community can see its posts, in the community’s own app."
+msgstr "このコミュニティの投稿は、メンバーだけがコミュニティのアプリで見られます。"
+
 #: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Only on this device. Turn on Chat encryption to have it on your others too."
