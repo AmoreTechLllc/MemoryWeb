@@ -129,6 +129,34 @@ describe("pictures nobody has looked into yet", () => {
     expect(place.textContent).toContain("Graphic media");
   });
 
+  it("aren't asked about any more once nothing shows them, and anew when they come back", async () => {
+    answers = [() => ({ state: "waiting", found: null })];
+    await card();
+    await act(async () => { near.splice(0).forEach((come) => come()); await vi.advanceTimersByTimeAsync(0); });
+    await act(async () => root!.unmount());
+    await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
+    expect(asked).toHaveLength(0);
+
+    // Gone while the answer was on its way.
+    let answer: (value: unknown) => void = () => {};
+    vi.mocked(client.apiRequest).mockImplementationOnce(async (_path, init) => {
+      asked.push((JSON.parse(String(init?.body)) as { uris: string[] }).uris);
+      await new Promise((resolve) => { answer = resolve; });
+      return { checks: [{ uri: "https://a.example/1", state: "waiting", found: null }] } as never;
+    });
+    await card();
+    await comeNear();
+    await act(async () => root!.unmount());
+    await act(async () => { answer(undefined); await vi.advanceTimersByTimeAsync(1_000); });
+    expect(asked).toHaveLength(1);
+
+    answers = [() => ({ state: "ready", found: "nudity" })];
+    const place = await card();
+    await comeNear();
+    expect(asked).toHaveLength(2);
+    expect(place.textContent).toContain("Nudity");
+  });
+
   it("are covered at once when Memory already knows, and the author's own mark keeps its words", async () => {
     const reasons = [{ kind: "sensitive", action: "blur-media" }];
     const moderation = { action: "blur-media", reasons };

@@ -28,6 +28,8 @@ const KEPT = 2_000;
 const known = new Map<string, Checked>();
 const tries = new Map<string, number>();
 const waiting = new Set<string>();
+/** How many parts of the page show each of them, or are about to. */
+const shown = new Map<string, number>();
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 /** Counts sign-ins: an answer for the account before is of no use to the next. */
@@ -48,6 +50,8 @@ async function ask(uris: string[]) {
     const check = checks.get(uri);
     const found = mediaFinding(check?.found);
     if (found || check?.state !== "waiting" || (tries.get(uri) ?? 0) >= TRIES) settle(uri, found);
+    // Swiped or scrolled past: no longer asked about, so that nothing is prepared for nobody, and anew when it comes back.
+    else if (!shown.has(uri)) tries.delete(uri);
     else {
       tries.set(uri, (tries.get(uri) ?? 0) + 1);
       waiting.add(uri);
@@ -61,7 +65,10 @@ function gather() {
   if (timer !== undefined || waiting.size === 0) return;
   timer = setTimeout(() => {
     timer = undefined;
-    const uris = [...waiting];
+    const uris = [...waiting].filter((uri) => {
+      if (!shown.has(uri)) tries.delete(uri);
+      return shown.has(uri);
+    });
     waiting.clear();
     for (let start = 0; start < uris.length; start += BATCH) void ask(uris.slice(start, start + BATCH));
   }, GATHER_MS);
@@ -88,8 +95,22 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
+/** Counts these as shown until the returned function is called. */
+function show(uris: string[]) {
+  for (const uri of uris) shown.set(uri, (shown.get(uri) ?? 0) + 1);
+  return () => {
+    for (const uri of uris) {
+      const left = (shown.get(uri) ?? 1) - 1;
+      if (left > 0) shown.set(uri, left);
+      else shown.delete(uri);
+    }
+  };
+}
+
 /** The post as it is known now, read again when that changes. */
 export function useChecked<T extends Checkable>(post: T): T {
+  const { mediaCheck } = post;
+  useEffect(() => (mediaCheck === undefined ? undefined : show([mediaCheck])), [mediaCheck]);
   useSyncExternalStore(subscribe, () => (post.mediaCheck === undefined ? undefined : known.get(post.mediaCheck)));
   return asChecked(post);
 }
@@ -105,7 +126,11 @@ export function useAllChecked(posts: Post[], limit = Infinity): Post[] {
   const asked = unchecked.slice(0, limit).join("\n");
   useSyncExternalStore(subscribe, () => unchecked.filter((uri) => known.has(uri)).length);
   useEffect(() => {
-    if (asked) asked.split("\n").forEach(checkMedia);
+    if (!asked) return;
+    const uris = asked.split("\n");
+    const hide = show(uris);
+    uris.forEach(checkMedia);
+    return hide;
   }, [asked]);
   return unchecked.length > 0 ? posts.map(asChecked) : posts;
 }
