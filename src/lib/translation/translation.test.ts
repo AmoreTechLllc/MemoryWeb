@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { enoughToTranslate, guessLanguage, saidLanguage, sameLanguage, wordsOf } from "./languages";
 import { byItself, parseChoice, presumedReads } from "./settings";
 import { joinPieces, piecesOf, relink } from "./text";
-import { DeviceCannotError, forgetTranslations, PassedError, saysMore, translate, translatedBefore, waysOf } from "./translate";
+import { DeviceCannotError, forgetTranslations, NotNowError, PassedError, saysMore, translate, translatedBefore, waysOf } from "./translate";
 import { MemoryApiRequestError } from "../api/client";
 import { translateTexts, type TranslationStatus } from "../api/translation";
 
@@ -252,10 +252,18 @@ describe("who translates", () => {
 
     test("a busy service is left alone, but still answers a tap", async () => {
       server.mockRejectedValueOnce(new MemoryApiRequestError("Too many", 429, "RATE_LIMITED"));
-      await expect(near("uno")).rejects.toThrow("Too many");
-      await expect(near("dos")).rejects.toThrow();
+      // Both may be asked for again a little later.
+      await expect(near("uno")).rejects.toBeInstanceOf(NotNowError);
+      await expect(near("dos")).rejects.toBeInstanceOf(NotNowError);
       expect(server).toHaveBeenCalledTimes(1);
       expect((await translate({ ...post, text: "dos", ways })).text).toBe("dos!");
+    });
+
+    test("one that is used up for today isn't asked again a minute later", async () => {
+      server.mockRejectedValueOnce(new MemoryApiRequestError("Limit for today", 429, "TRANSLATION_ACCOUNT_LIMIT"));
+      await expect(near("uno")).rejects.toThrow("Limit for today");
+      await expect(near("dos")).rejects.toThrow("Limit for today");
+      expect(server).toHaveBeenCalledTimes(1);
     });
   });
 });

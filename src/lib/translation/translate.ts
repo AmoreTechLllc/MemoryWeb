@@ -13,7 +13,7 @@ export const saysMore = (made: Translated, text: string): boolean => made.text.t
 /** The person asked for this device alone, and it doesn't have the language. */
 export class DeviceCannotError extends Error {}
 
-/** The service was too busy for it just now and sent it back as it was. */
+/** The service was too busy for it just now, or away: a little later it may do it. */
 export class NotNowError extends Error {}
 
 export type Way = "device" | "service";
@@ -68,6 +68,8 @@ const REST_MS = 60_000;
 let waiting: Waiting[] = [];
 let sending = false;
 let restUntil = 0;
+/** What those who come while it rests are told. */
+let restReason: unknown = null;
 
 /** One request at a time: what comes up while it is under way goes out together in the next. */
 async function sendWaiting() {
@@ -91,15 +93,22 @@ async function sendWaiting() {
       letters += lettersIn(each.texts);
     }
     waiting = waiting.filter((each) => !batch.includes(each));
+    if (Date.now() < restUntil) {
+      for (const each of batch) each.fail(restReason);
+      continue;
+    }
     try {
-      if (Date.now() < restUntil) throw new Error("The service is resting");
       const { service, translations } = await translateTexts(batch.flatMap((each) => each.texts), first.target, first.source);
       let at = 0;
       for (const each of batch) each.done({ service, translations: translations.slice(at, at += each.texts.length) });
     } catch (error) {
       // Busy, out of its daily amount or away, or it doesn't take the key: nobody asked for these, so it is left alone for a while.
-      if (error instanceof MemoryApiRequestError && (error.status === 0 || error.status === 429 || error.status >= 500 || /KEY_(?:REFUSED|USED_UP)$/u.test(error.code))) restUntil = Date.now() + REST_MS;
-      for (const each of batch) each.fail(error);
+      if (error instanceof MemoryApiRequestError && (error.status === 0 || error.status === 429 || error.status >= 500 || /KEY_(?:REFUSED|USED_UP)$/u.test(error.code))) {
+        restUntil = Date.now() + REST_MS;
+        // Too many requests, or away. What is used up for the day, or a key it doesn't take, is no better a minute later.
+        restReason = /(?:_LIMIT|KEY_(?:REFUSED|USED_UP))$/u.test(error.code) ? error : new NotNowError();
+        for (const each of batch) each.fail(restReason);
+      } else for (const each of batch) each.fail(error);
     }
   }
   sending = false;
