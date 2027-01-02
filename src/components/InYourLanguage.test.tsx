@@ -70,3 +70,12 @@ test("the original stays when the service fails", async () => {
   await show("Forscher", ABOUT);
   expect(box.textContent).toBe("Forscher");
 });
+
+test("a text that comes back unchanged stays as it is, without a globe", async () => {
+  storeSetting(TRANSLATION_KEY, JSON.stringify({ auto: true }));
+  server.mockImplementation(async (texts: string[]) => ({ service: LIBRE, translations: texts.map((text) => ({ text, source: "de" })) }));
+  await show("Forscher", ABOUT);
+  expect(server).toHaveBeenCalledTimes(1);
+  expect(box.textContent).toBe("Forscher");
+  expect(box.querySelector("[role=img]")).toBeNull();
+});

@@ -164,15 +164,15 @@ export function SpoilerBody({ text, html, links, lang, className, inset = "mx-5"
     };
     return <>
       {/* Sanitized by sanitizePostHtml before it reaches here; linkedHtml and spoilerHtml only wrap text runs. */}
-      <div lang={lang} className={className} onClick={onPress} onKeyDown={onPress} dangerouslySetInnerHTML={{ __html: marked?.html ?? linked }}/>
+      <div lang={lang} dir="auto" className={className} onClick={onPress} onKeyDown={onPress} dangerouslySetInnerHTML={{ __html: marked?.html ?? linked }}/>
       <SpoilerAllButton hidden={total - open.size} total={total} onClick={all} inset={inset}/>
     </>;
   }
-  if (!runs) return text ? <div lang={lang} className={className}><PostText text={text} links={links}/></div> : null;
+  if (!runs) return text ? <div lang={lang} dir="auto" className={className}><PostText text={text} links={links}/></div> : null;
   // Where each run starts in the text, the || marks included, to move the links with it.
   const starts = runs.map((_, position) => runs.slice(0, position).reduce((at, run) => at + run.text.length + (run.index === null ? 0 : 4), 0));
   return <>
-    <div className={className}>{runs.map((run, position) => {
+    <div lang={lang} dir="auto" className={className}>{runs.map((run, position) => {
       if (run.index === null) return <span key={position}><PostText text={run.text} links={links?.map((link) => ({ ...link, start: link.start - starts[position], end: link.end - starts[position] }))}/></span>;
       const mine = run.index;
       const shown = open.has(mine);

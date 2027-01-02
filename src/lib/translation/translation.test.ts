@@ -2,13 +2,14 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { enoughToTranslate, guessLanguage, sameLanguage, wordsOf } from "./languages";
 import { byItself, parseChoice, presumedReads } from "./settings";
 import { joinPieces, piecesOf, relink } from "./text";
-import { DeviceCannotError, forgetTranslations, PassedError, translate, translatedBefore, waysOf } from "./translate";
+import { DeviceCannotError, forgetTranslations, PassedError, saysMore, translate, translatedBefore, waysOf } from "./translate";
 import { MemoryApiRequestError } from "../api/client";
 import { translateTexts, type TranslationStatus } from "../api/translation";
 
 vi.mock("../api/translation", () => ({ translateTexts: vi.fn() }));
 const server = vi.mocked(translateTexts);
 const LIBRE = { id: "libretranslate", name: "LibreTranslate", url: "https://libretranslate.com" };
+const HYMT = { id: "hymt", name: "Hy-MT3", url: "https://huggingface.co/tencent/Hy-MT3-1.8B" };
 const status = (over: Partial<TranslationStatus> = {}): TranslationStatus => ({ available: true, service: LIBRE, providerService: LIBRE, own: null, onPod: null, held: null, ...over });
 
 describe("the text", () => {
@@ -71,6 +72,7 @@ describe("languages", () => {
     const deepl = { id: "deepl", name: "DeepL", url: "https://www.deepl.com" };
     expect(byItself(null, null)).toBe(true);
     expect(byItself(null, status())).toBe(true);
+    expect(byItself(null, status({ service: HYMT }))).toBe(true);
     expect(byItself(null, status({ service: deepl }))).toBe(false);
     expect(byItself(null, status({ own: { service: LIBRE, url: null, free: false, kept: "device" } }))).toBe(true);
     expect(byItself(null, status({ service: deepl, own: { service: deepl, url: null, free: false, kept: "device" } }))).toBe(true);
@@ -150,6 +152,28 @@ describe("who translates", () => {
     expect(server).toHaveBeenCalledTimes(2);
   });
 
+  test("who stood in for the service is named, and its translation is asked for again later", async () => {
+    vi.useFakeTimers();
+    try {
+      const ways = ["service" as const];
+      server.mockResolvedValue({ service: HYMT, translations: [{ text: "Hello", source: "es", service: LIBRE, passing: true }] });
+      expect(await translate({ ...post, ways })).toMatchObject({ text: "Hello", by: LIBRE, passing: true });
+      await translate({ ...post, ways });
+      expect(server).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      expect(translatedBefore({ ...post, ways })).toBeNull();
+      await translate({ ...post, ways });
+      expect(server).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("a text that comes back as it was says nothing more", async () => {
+    server.mockResolvedValue({ service: HYMT, translations: [{ text: "Hola\n\nmundo ", source: "es" }] });
+    expect(saysMore(await translate({ ...post, ways: ["service"] }), post.text)).toBe(false);
+  });
+
   test("why the service failed is told, not that the device can't", async () => {
     device("unavailable");
     server.mockRejectedValue(new Error("limit"));
@@ -191,10 +215,16 @@ describe("who translates", () => {
       const long = "palabra ".repeat(70);
       const here = Object.assign(() => true, { now: () => true });
       await Promise.all([near("uno"), near(long), near("dos", { wanted: here })]);
-      expect(server.mock.calls.map(([texts]) => texts)).toEqual([["dos", "uno", long]]);
+      expect(server.mock.calls.map(([texts]) => texts)).toEqual([["dos", "uno"], [long]]);
       server.mockClear();
       await Promise.all([near(`${long}a`), near(`${long}b`, { wanted: here })]);
       expect(server.mock.calls.map(([texts]) => texts)).toEqual([[`${long}b`], [`${long}a`]]);
+    });
+
+    test("Japanese counts for three: it takes a model that much longer", async () => {
+      const post = "猫が好きです".repeat(12);
+      await Promise.all([near(post, { source: "ja" }), near(`${post}。`, { source: "ja" })]);
+      expect(server.mock.calls.map(([texts]) => texts.length)).toEqual([1, 1]);
     });
 
     test("a busy service is left alone, but still answers a tap", async () => {
