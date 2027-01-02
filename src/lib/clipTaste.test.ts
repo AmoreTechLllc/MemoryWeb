@@ -110,6 +110,17 @@ it("keeps it under the account, on this device alone, and erases it when it is t
   expect(sent).not.toHaveBeenCalled();
 });
 
+it("doesn't bring back what another tab erased", () => {
+  noteTap(clip("one", 1), "like", true);
+  vi.advanceTimersByTime(2000);
+  noteTap(clip("two", 1), "like", true);
+  localStorage.removeItem("paper-clip-taste:1");
+  window.dispatchEvent(new StorageEvent("storage", { key: "paper-clip-taste:1", newValue: null }));
+  vi.advanceTimersByTime(2000);
+  expect(clipTaste(null)).toBeNull();
+  expect(localStorage.getItem("paper-clip-taste:1")).toBeNull();
+});
+
 it("forgets how clips were watched after 30 days and taps after 90", () => {
   noteWatching(clip("watched", 1), "watch");
   noteTap(clip("liked", 2), "like", true);

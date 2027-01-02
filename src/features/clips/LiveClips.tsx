@@ -89,7 +89,7 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
   const fitting = posts.filter((post) => !dropsPost(post, context) && !leaves(post, "list") && fitsClips(tab, post));
   const learning = useStoredOn(LEARNING);
   const tasted = learning && !lookedUp && TASTED.has(tab.id);
-  const { list: clips, left } = useClipOrder(fitting, tasted, `${accountId} ${tab.id}`, at?.id);
+  const { list: clips, left } = useClipOrder(fitting, tasted, `${accountId} ${tab.id}`, at);
   const found = at ? clips.findIndex((post) => post.id === at.id) : 0;
   const index = Math.max(0, found >= 0 ? found : Math.min(at?.index ?? 0, clips.length - 1));
   const clip = clips[index];

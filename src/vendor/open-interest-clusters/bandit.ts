@@ -1,4 +1,4 @@
-// src/scoring/bandit.ts of github.com/outlaw-dame/open-interest-clusters at 0b8f597ad4daf1cb24885ef79acfd8636b9ef031 (MIT, see LICENSE). Do not edit: change it there and copy it again.
+// src/scoring/bandit.ts of github.com/outlaw-dame/open-interest-clusters at b9c6e9c92876be85af82d2772ecb76e4c29adc86 (MIT, see LICENSE). Do not edit: change it there and copy it again.
 export type FeedbackEventType =
   | "impression"
   | "click"

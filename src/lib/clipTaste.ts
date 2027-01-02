@@ -94,7 +94,16 @@ function write() {
     // No room: it counts for this visit only.
   }
 }
-if (typeof window !== "undefined") window.addEventListener("pagehide", () => { if (timer) write(); });
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => { if (timer) write(); });
+  // Another tab changed it, or erased it: what this one holds is old, and mustn't bring back what was erased.
+  window.addEventListener("storage", ({ key }) => {
+    if (key !== null && key !== held?.key) return;
+    window.clearTimeout(timer);
+    timer = 0;
+    held = null;
+  });
+}
 
 function change(post: Post, by: (kept: Kept, now: number) => void) {
   const uri = post.live?.uri;
