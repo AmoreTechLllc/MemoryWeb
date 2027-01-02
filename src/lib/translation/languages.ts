@@ -46,9 +46,44 @@ export const enoughToTranslate = (text: string): boolean => lettersIn(wordsOf(te
 export function saidLanguage(said: string | null | undefined, text: string): string | null {
   const locale = said ? parsed(said) : null;
   if (!locale) return null;
-  const letters = wordsOf(text).match(/\p{L}/gu) ?? [];
-  const latin = letters.filter((letter) => /\p{Script=Latin}/u.test(letter)).length;
-  return locale.maximize().script === "Latn" && latin * 2 < letters.length ? null : said!;
+  const words = wordsOf(text);
+  const latin = words.match(/\p{Script=Latin}/gu)?.length ?? 0;
+  return locale.maximize().script === "Latn" && latin * 2 < lettersIn(words) ? null : said!;
+}
+
+/** Letters that are written for one language, or nearly so. Japanese goes before Chinese, whose characters it uses too. */
+const LETTERS_OF: [language: string, letters: RegExp][] = [
+  ["ko", /\p{Script=Hangul}/gu],
+  ["ja", /[\p{Script=Hiragana}\p{Script=Katakana}]/gu],
+  ["zh", /\p{Script=Han}/gu],
+  ["th", /\p{Script=Thai}/gu],
+  ["el", /\p{Script=Greek}/gu],
+  ["he", /\p{Script=Hebrew}/gu],
+  ["ka", /\p{Script=Georgian}/gu],
+  ["hy", /\p{Script=Armenian}/gu],
+  ["km", /\p{Script=Khmer}/gu],
+  ["lo", /\p{Script=Lao}/gu],
+  ["my", /\p{Script=Myanmar}/gu],
+  ["ta", /\p{Script=Tamil}/gu],
+  ["te", /\p{Script=Telugu}/gu],
+  ["kn", /\p{Script=Kannada}/gu],
+  ["ml", /\p{Script=Malayalam}/gu],
+  ["gu", /\p{Script=Gujarati}/gu],
+  ["si", /\p{Script=Sinhala}/gu],
+];
+
+/** The language that the letters alone give away: names in Latin letters make a guess by words unsure. */
+function byLetters(words: string): string | null {
+  const latin = words.match(/\p{Script=Latin}/gu)?.length ?? 0;
+  const all = lettersIn(words);
+  if (latin * 2 >= all) return null;
+  const others = (words.match(/\p{L}/gu)?.length ?? 0) - latin;
+  for (const [language, letters] of LETTERS_OF) {
+    const count = words.match(letters)?.length ?? 0;
+    // Japanese mixes its own letters with Chinese characters; a stray one in a Chinese text says nothing.
+    if (count >= others * (language === "ja" ? 0.2 : 0.8)) return language;
+  }
+  return null;
 }
 
 const guesses = new Map<string, string | null>();
@@ -69,7 +104,7 @@ export async function guessLanguage(text: string): Promise<string | null> {
   try {
     const { eld } = await import("eld/extrasmall");
     const found = eld.detect(words);
-    const language = found.language && found.isReliable() ? found.language : null;
+    const language = found.language && found.isReliable() ? found.language : byLetters(words);
     if (guesses.size >= 500) guesses.delete(guesses.keys().next().value!);
     guesses.set(words, language);
     return language;
