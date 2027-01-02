@@ -30,12 +30,19 @@ import { wordsOf } from "../../lib/replyContext";
 import { fitsClips, noteLength } from "./clipLength";
 import NextClip from "./NextClip";
 import { useClipFeed } from "./useClipFeed";
+import { READY, useClipOrder } from "./useClipOrder";
+import { LEARNING, leftSoon, noteSeen, noteTap, noteWatching, setClipLearning, watchedEnough } from "../../lib/clipTaste";
+import { useStoredOn } from "../../lib/settings";
 import { compact } from "../../lib/i18n/format";
 
 const FEEDS = LIVE_FEED_TABS.filter((tab) => !tab.comingSoon);
 /** The next videos are looked for this many before the last one. */
 const AHEAD = 2;
 const PILL = "border border-white/15 bg-black/40 backdrop-blur-md";
+/** The feeds ordered by taste. Following and the networks' own stay newest first. */
+const TASTED = new Set(["foryou", "everything"]);
+/** How long a clip gone back to has to play before that says something for it. */
+const BACK_SECONDS = 2;
 /** Where the feed's keyword filters apply, as on Home. */
 const contextOf = (feed: string) => (feed === "following" || feed === "foryou" ? "Home feed" : "Subscribed feeds");
 
@@ -79,22 +86,46 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
   // One that proved too long is left out too, mostly before the reader comes to it.
   const [, setLong] = useState(0);
   const onLength = (src: string, seconds: number) => { if (noteLength(src, seconds)) setLong((count) => count + 1); };
-  const clips = posts.filter((post) => !dropsPost(post, context) && !leaves(post, "list") && fitsClips(tab, post));
+  const fitting = posts.filter((post) => !dropsPost(post, context) && !leaves(post, "list") && fitsClips(tab, post));
+  const learning = useStoredOn(LEARNING);
+  const tasted = learning && !lookedUp && TASTED.has(tab.id);
+  const { list: clips, left } = useClipOrder(fitting, tasted, `${accountId} ${tab.id}`, at);
   const found = at ? clips.findIndex((post) => post.id === at.id) : 0;
   const index = Math.max(0, found >= 0 ? found : Math.min(at?.index ?? 0, clips.length - 1));
   const clip = clips[index];
   useEffect(() => { watching.current = clip ? { id: clip.id, index } : null; });
   // Someone who follows nobody with videos starts at For You, not at an empty page. A feed they pick themselves stays.
   if (!lookedUp && !picked && feedId === "following" && status === "ready" && clips.length === 0) setFeedId("foryou");
-  const nearEnd = index >= clips.length - AHEAD;
+  // In the order of taste, more are read while there are still enough to choose from.
+  const nearEnd = tasted ? left < READY : index >= clips.length - AHEAD;
 
   useEffect(() => {
     if (status === "ready" && hasMore && nearEnd && clips.length > 0) more();
   }, [status, hasMore, nearEnd, clips.length, more]);
 
+  /** How much of the clip on screen was watched, and whether the reader came back to it. */
+  const played = useRef<Played | null>(null);
   const move = (amount: number) => {
     const next = Math.max(0, Math.min(clips.length - 1, index + amount));
-    if (clips[next]) setAt({ id: clips[next].id, index: next });
+    if (!clips[next] || next === index) return;
+    const was = played.current;
+    // Going back is about the clip before, not about this one.
+    if (clip && amount > 0 && was?.id === clip.id && !was.back && leftSoon(was.watched, was.seconds)) noteWatching(clip, "skip");
+    played.current = { id: clips[next].id, watched: 0, last: null, seconds: NaN, back: amount < 0 };
+    setAt({ id: clips[next].id, index: next });
+  };
+  const onTime = (post: Post, at: number, seconds: number) => {
+    if (played.current?.id !== post.id) played.current = { id: post.id, watched: 0, last: null, seconds, back: false };
+    const now = played.current;
+    const before = now.watched;
+    // A jump, or beginning again, is no watching.
+    const passed = now.last === null ? 0 : at - now.last;
+    if (passed > 0 && passed < 2) now.watched += passed;
+    now.last = at;
+    now.seconds = seconds;
+    if (before === 0 && now.watched > 0) noteSeen(post);
+    const most = (watched: number) => watchedEnough(watched, seconds) || (now.back && watched >= BACK_SECONDS);
+    if (most(now.watched) && !most(before)) noteWatching(post, "watch");
   };
   const step = useRef(move);
   useEffect(() => { step.current = move; });
@@ -142,7 +173,7 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
       }}
     >
       {clip ? (
-        <Clip key={clip.id} post={clip} context={context} onLength={onLength} muted={muted} onMuted={setMuted} ios={ios} onNotice={toast} />
+        <Clip key={clip.id} post={clip} context={context} onLength={onLength} onTime={onTime} muted={muted} onMuted={setMuted} ios={ios} onNotice={toast} />
       ) : (
         <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-10 text-center text-[14.5px] leading-[1.45] text-white/80">
           {status === "loading" ? t`Looking for videos…` : status === "error" ? <>
@@ -175,6 +206,10 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
         <section className="absolute left-[14px] right-[14px] z-[6] flex flex-col rounded-[20px] border border-white/15 bg-[rgba(24,23,20,.94)] px-[14px] pb-2 pt-[13px] shadow-xl backdrop-blur-xl" style={{ top: ios ? 106 : 90 }}>
           <span className="px-1 pb-2 font-mono text-[11px] text-white/55"><Trans>Videos from</Trans></span>
           {FEEDS.map((feed) => <button key={feed.id} type="button" aria-pressed={feedId === feed.id} onClick={() => choose(feed.id)} className="flex items-center gap-3 border-b border-white/10 px-1 py-3 text-left last:border-0"><span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold">{feed.label}</span><span className="mt-0.5 block text-[12px] text-white/60">{feed.description}</span></span>{feedId === feed.id && <Icon name="check" size={16}/>}</button>)}
+          <div className="flex items-center gap-3 border-t border-white/10 px-1 py-3">
+            <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-bold"><Trans>Learn what I like</Trans></span><span className="mt-0.5 block text-[12px] leading-[1.4] text-white/60"><Trans>For You and Everything follow your likes, saves and swipes here. They stay on this device, and turning this off erases them.</Trans></span></span>
+            <button type="button" role="switch" aria-checked={learning} aria-label={t`Learn what I like`} onClick={() => setClipLearning(!learning)} className={`relative flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] after:absolute after:-inset-y-2.5 after:inset-x-0 ${learning ? "justify-end bg-accent" : "justify-start bg-white/25"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm"/></button>
+          </div>
         </section>
       </>}
       {notice && <div role="status" className="absolute left-1/2 top-1/2 z-[6] -translate-x-1/2 rounded-full bg-black/75 px-4 py-2 text-xs">{notice}</div>}
@@ -182,9 +217,11 @@ export default function LiveClips({ accountId, lookedUp }: { accountId: number; 
   );
 }
 
+type Played = { id: string; watched: number; last: number | null; seconds: number; back: boolean };
+
 const ACTION = "flex flex-col items-center gap-[3px] text-[11px] font-bold drop-shadow";
 
-function Clip({ post, context, onLength, muted, onMuted, ios, onNotice }: { post: Post; context: string; onLength: (src: string, seconds: number) => void; muted: boolean; onMuted: (muted: boolean) => void; ios: boolean; onNotice: (message: string) => void }) {
+function Clip({ post, context, onLength, onTime, muted, onMuted, ios, onNotice }: { post: Post; context: string; onLength: (src: string, seconds: number) => void; onTime: (post: Post, at: number, seconds: number) => void; muted: boolean; onMuted: (muted: boolean) => void; ios: boolean; onNotice: (message: string) => void }) {
   const filter = useKeywordFilter(post, context);
   const warnings = usePostWarnings(post, filter?.action === "blur");
   const { view, covered, cwHidden, coverOn } = warnings;
@@ -195,6 +232,7 @@ function Clip({ post, context, onLength, muted, onMuted, ios, onNotice }: { post
   const filterCovers = coversPost(filter) && (!filterOpened || view.locked);
   const { saved, toggleSaved } = useSavedPost(post.id, post);
   const { liked, likes, toggleLike, reposted, reposts, toggleRepost } = useEngagement(post);
+  // How someone watches what has a warning on it isn't noted: only what they tap.
   // The video is only on the page, and so only fetched, once nothing covers it.
   const open = !covered && !filterCovers && !coverOn;
   const words = !covered && !filterCovers && !cwHidden;
@@ -219,7 +257,7 @@ function Clip({ post, context, onLength, muted, onMuted, ios, onNotice }: { post
 
   return <>
     {open ? (
-      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted, onMuted, onLength: (seconds) => onLength(video.src, seconds) }} from={{ title: t`Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} /></div>
+      <div className="absolute inset-0"><VideoPlayer key={video.src} video={video} contain={wide} clip={{ muted, onMuted, onLength: (seconds) => onLength(video.src, seconds), ...(warnings.canCover ? {} : { onTime: (at, seconds) => onTime(post, at, seconds) }) }} from={{ title: t`Clip by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} /></div>
     ) : (
       <div className="absolute inset-x-4 top-1/2 z-[2] -translate-y-1/2 text-ink">
         {covered && view.cover ? <div className="rounded-[20px] bg-surface p-3"><LabelCover view={view.cover} labels={post.labels} inset="mx-0" onShow={warnings.openLabel} onWhy={() => setWhyOpen(true)} /></div>
@@ -231,11 +269,11 @@ function Clip({ post, context, onLength, muted, onMuted, ios, onNotice }: { post
 
     <div className="absolute z-[2] flex flex-col items-center gap-[15px]" style={{ right: 11, bottom: ios ? 98 : 96 }}>
       {open && warnings.canCover && <button type="button" aria-label={t`Hide again`} onClick={warnings.cover} className={ACTION}><Icon name="eye-slash" size={26}/></button>}
-      <button type="button" aria-label={t`Like clip`} aria-pressed={liked} onClick={toggleLike} className={ACTION}><Icon name="hand-heart" size={26} filled={liked} className={liked ? "text-[#e2503f]" : ""}/><span>{compact.format(likes)}</span></button>
+      <button type="button" aria-label={t`Like clip`} aria-pressed={liked} onClick={() => { noteTap(post, "like", !liked); toggleLike(); }} className={ACTION}><Icon name="hand-heart" size={26} filled={liked} className={liked ? "text-[#e2503f]" : ""}/><span>{compact.format(likes)}</span></button>
       <button type="button" aria-label={t`Reply`} onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)} className={ACTION}><Icon name="chat-teardrop-text" size={26}/><span>{compact.format(post.replies)}</span></button>
-      <button type="button" aria-label={reposted ? t`Undo repost` : t`Repost`} aria-pressed={reposted} onClick={toggleRepost} className={ACTION}><Icon name="repeat" size={26} filled={reposted}/><span>{compact.format(reposts)}</span></button>
+      <button type="button" aria-label={reposted ? t`Undo repost` : t`Repost`} aria-pressed={reposted} onClick={() => { noteTap(post, "repost", !reposted); toggleRepost(); }} className={ACTION}><Icon name="repeat" size={26} filled={reposted}/><span>{compact.format(reposts)}</span></button>
       <button type="button" aria-label={t`Share`} onClick={() => void share()} className={ACTION}><Icon name="paper-plane-right" size={26}/></button>
-      <button type="button" aria-label={saved ? t`Remove saved clip` : t`Save clip`} aria-pressed={saved} onClick={toggleSaved} className={ACTION}><Icon name="bookmark-simple" size={26} filled={saved}/></button>
+      <button type="button" aria-label={saved ? t`Remove saved clip` : t`Save clip`} aria-pressed={saved} onClick={() => { noteTap(post, "save", !saved); toggleSaved(); }} className={ACTION}><Icon name="bookmark-simple" size={26} filled={saved}/></button>
       <PostMenu post={post} size={26} className={ACTION} />
     </div>
 

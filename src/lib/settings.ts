@@ -15,6 +15,7 @@ const OBSERVED_KEYS = [
   "paper-video-captions",
   "paper-translation",
   "paper-known-to-feeds",
+  "paper-clip-learning",
 ];
 
 function readSettings(): string[] | null {
@@ -90,4 +91,11 @@ export function readStoredSetting(key: string, defaultValue: string): string {
 export function useStoredSetting(key: string, defaultValue: string): string {
   useSyncExternalStore(subscribeSettings, getSnapshot, () => "");
   return readStoredSetting(key, defaultValue);
+}
+
+/** For a choice kept under its own key as "on" or "off": on until it is turned off. */
+export const isStoredOn = (key: string) => readStoredSetting(key, "on") !== "off";
+
+export function useStoredOn(key: string): boolean {
+  return useStoredSetting(key, "on") !== "off";
 }

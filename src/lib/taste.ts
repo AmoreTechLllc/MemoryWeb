@@ -4,6 +4,7 @@ import { MemoryApiRequestError } from "./api/client";
 import { sendFeedFeedback } from "./api/feeds";
 import { removeTaste, saveTaste, type TasteEvent, type TasteReason } from "./api/taste";
 import type { Post } from "./api/types";
+import { dropChoices, noteChoice } from "./forYouTaste";
 import { isLess, leaveLess, leavingFor, lessUris, returnLess } from "./leaving";
 import { toast } from "./toast";
 
@@ -58,7 +59,9 @@ export async function takeBack(which: { post: string } | { all: true }): Promise
   const under = [...courses.keys()].filter((key) => key.startsWith(`${by} `)).map((key) => key.slice(`${by} `.length));
   const taken = ("post" in which ? [which.post] : [...new Set([...lessUris(), ...under])]).map((uri) => begin(uri, by));
   try {
-    await inTurn(by, () => removeTaste(which));
+    const removed = inTurn(by, () => removeTaste(which));
+    dropChoices("post" in which ? [which.post] : "all", removed.then(() => true));
+    await removed;
     taken.forEach(({ course }) => { course.away = false; });
   } finally {
     const settled = leavingFor() === by ? taken.filter(({ isLatest }) => isLatest()) : [];
@@ -101,18 +104,23 @@ export async function sayTaste(post: Post, event: TasteEvent, feed: string | nul
   const by = leavingFor();
   show({ uri, author: post.author.name, event, by, turn: ++turns });
   const told = feed ? sendFeedFeedback(feed, post, event).catch(() => "unavailable") : null;
-  await act(uri, by, event === "less", () => saveTaste(uri, event), t`That couldn’t be saved. Try again.`, told);
+  const kept = act(uri, by, event === "less", () => saveTaste(uri, event), t`That couldn’t be saved. Try again.`, told);
+  noteChoice(uri, event, null, post, kept);
+  await kept;
 }
 
 /** Takes back what the notice is about. A feed that was told can't be told otherwise. */
 export async function undoTaste({ uri, by }: Said) {
   closeSaid();
-  await act(uri, by, false, () => removeTaste({ post: uri }), t`That couldn’t be undone. Try again in Settings, under Feeds.`);
+  const undone = act(uri, by, false, () => removeTaste({ post: uri }), t`That couldn’t be undone. Try again in Settings, under Feeds.`);
+  dropChoices([uri], undone);
+  await undone;
 }
 
 /** What about the post it was. */
 export async function explainTaste({ uri, by, event }: Said, reason: TasteReason) {
   closeSaid();
-  const kept = await act(uri, by, event === "less", () => saveTaste(uri, event, reason), t`That couldn’t be saved. Try again.`);
-  if (kept && leavingFor() === by) toast(t`Noted`);
+  const saving = act(uri, by, event === "less", () => saveTaste(uri, event, reason), t`That couldn’t be saved. Try again.`);
+  noteChoice(uri, event, reason, null, saving);
+  if (await saving && leavingFor() === by) toast(t`Noted`);
 }
