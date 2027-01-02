@@ -3292,6 +3292,11 @@ msgstr "Os blocos de feeds alternam entre tags em alta e posts recentes. Toque e
 msgid "Feeds"
 msgstr "Feeds"
 
+#: src/features/feeds/LiveFeeds.tsx
+#: src/features/search/Results.tsx
+msgid "Feeds for adults are hidden."
+msgstr "Os feeds para adultos estão ocultos."
+
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds gather people, publications, podcasts and channels around one subject."
 msgstr "Feeds reúnem pessoas, publicações, podcasts e canais em torno de um assunto."
@@ -8443,6 +8448,10 @@ msgstr "Pacotes iniciais"
 msgid "Starter Packs"
 msgstr "Pacotes iniciais"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Starter packs for adults are hidden."
+msgstr "Os pacotes iniciais para adultos estão ocultos."
+
 #: src/features/search/LiveExplore.tsx
 msgid "Starter packs."
 msgstr "Pacotes iniciais."
@@ -10682,6 +10691,10 @@ msgstr "Suas escolhas não carregaram. Tente de novo"
 #: src/features/more/MorePages.tsx
 msgid "your content filters"
 msgstr "seus filtros de conteúdo"
+
+#: src/components/ContentLabels.tsx
+msgid "Your content filters hide them. <0>Open Settings</0>, then Moderation, to change that."
+msgstr "Seus filtros de conteúdo os ocultam. Para mudar isso, <0>abra Configurações</0> e depois Moderação."
 
 #: src/features/more/MorePages.tsx
 msgid "your device"

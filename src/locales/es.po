@@ -3292,6 +3292,11 @@ msgstr "Los recuadros de los feeds muestran hashtags en tendencia y publicacione
 msgid "Feeds"
 msgstr "Feeds"
 
+#: src/features/feeds/LiveFeeds.tsx
+#: src/features/search/Results.tsx
+msgid "Feeds for adults are hidden."
+msgstr "Los feeds para adultos están ocultos."
+
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds gather people, publications, podcasts and channels around one subject."
 msgstr "Los feeds reúnen personas, publicaciones, pódcasts y canales en torno a un tema."
@@ -8443,6 +8448,10 @@ msgstr "Packs de inicio"
 msgid "Starter Packs"
 msgstr "Packs de inicio"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Starter packs for adults are hidden."
+msgstr "Los packs de inicio para adultos están ocultos."
+
 #: src/features/search/LiveExplore.tsx
 msgid "Starter packs."
 msgstr "Packs de inicio."
@@ -10682,6 +10691,10 @@ msgstr "No se cargaron tus elecciones. Reintentar"
 #: src/features/more/MorePages.tsx
 msgid "your content filters"
 msgstr "tus filtros de contenido"
+
+#: src/components/ContentLabels.tsx
+msgid "Your content filters hide them. <0>Open Settings</0>, then Moderation, to change that."
+msgstr "Tus filtros de contenido los ocultan. Para cambiarlo, <0>abre Ajustes</0> y luego Moderación."
 
 #: src/features/more/MorePages.tsx
 msgid "your device"

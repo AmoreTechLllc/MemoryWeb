@@ -3292,6 +3292,11 @@ msgstr "Feed tiles cycle through trending tags and recent posts. Tap a tile to p
 msgid "Feeds"
 msgstr "Feeds"
 
+#: src/features/feeds/LiveFeeds.tsx
+#: src/features/search/Results.tsx
+msgid "Feeds for adults are hidden."
+msgstr "Feeds for adults are hidden."
+
 #: src/features/feeds/FeedsPage.tsx
 msgid "Feeds gather people, publications, podcasts and channels around one subject."
 msgstr "Feeds gather people, publications, podcasts and channels around one subject."
@@ -8443,6 +8448,10 @@ msgstr "Starter packs"
 msgid "Starter Packs"
 msgstr "Starter Packs"
 
+#: src/features/packs/PacksPage.tsx
+msgid "Starter packs for adults are hidden."
+msgstr "Starter packs for adults are hidden."
+
 #: src/features/search/LiveExplore.tsx
 msgid "Starter packs."
 msgstr "Starter packs."
@@ -10682,6 +10691,10 @@ msgstr "Your choices didn’t load. Try again"
 #: src/features/more/MorePages.tsx
 msgid "your content filters"
 msgstr "your content filters"
+
+#: src/components/ContentLabels.tsx
+msgid "Your content filters hide them. <0>Open Settings</0>, then Moderation, to change that."
+msgstr "Your content filters hide them. <0>Open Settings</0>, then Moderation, to change that."
 
 #: src/features/more/MorePages.tsx
 msgid "your device"

@@ -107,10 +107,13 @@ export async function fetchFeedsExplore(): Promise<FeedsExplore> {
   return found;
 }
 
-export async function searchFeeds(q: string, cursor: string | null = null, signal?: AbortSignal): Promise<{ feeds: CustomFeed[]; nextCursor: string | null }> {
+/** What a search for feeds found; adultLeftOut: feeds for adults matched too and are hidden from this account. */
+export interface FoundFeeds { feeds: CustomFeed[]; nextCursor: string | null; adultLeftOut: boolean }
+
+export async function searchFeeds(q: string, cursor: string | null = null, signal?: AbortSignal): Promise<FoundFeeds> {
   const query = new URLSearchParams({ q, ...(cursor ? { cursor } : {}) });
-  const answer = await apiRequest<{ data?: unknown; nextCursor?: unknown }>(`feeds/search?${query}`, { signal });
-  return { feeds: feedsIn(answer.data), nextCursor: text(answer.nextCursor) };
+  const answer = await apiRequest<{ data?: unknown; nextCursor?: unknown; adultLeftOut?: unknown }>(`feeds/search?${query}`, { signal });
+  return { feeds: feedsIn(answer.data), nextCursor: text(answer.nextCursor), adultLeftOut: answer.adultLeftOut === true };
 }
 
 /** Feeds the API tells about at once. */
