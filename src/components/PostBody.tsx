@@ -69,7 +69,8 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
   const [corrected, setCorrected] = useState<string | null>(null);
   const [shown, setShown] = useState<Translated | null>(null);
   const [away, setAway] = useState(() => putAway.has(text));
-  const [quiet, setQuiet] = useState(false);
+  /** What was asked for when it failed or came back unchanged: asked for otherwise (another language, another service), it is tried again. */
+  const [quiet, setQuiet] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [failure, setFailure] = useState<{ message: string; offerService: boolean } | null>(null);
@@ -113,8 +114,9 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
   };
 
   const line = useRef<HTMLDivElement>(null);
-  const byItself = auto && !result && !quiet && !busy;
   const wayList = ways.join();
+  const asking = [source, into, wayList].join(" ");
+  const byItself = auto && !result && quiet !== asking && !busy;
   useEffect(() => {
     const element = line.current;
     if (!byItself || !element) return;
@@ -124,7 +126,7 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
         if (!here) return true;
         // It was in their language all along, or nobody could tell which it is in: Translate stays there to tap.
         if (!saysMore(made, text)) {
-          setQuiet(true);
+          setQuiet(asking);
           return true;
         }
         const { top } = (element.previousElementSibling ?? element).getBoundingClientRect();
@@ -137,12 +139,12 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
       (error) => {
         if (error instanceof PassedError) return false;
         // Nobody asked, so a failure stays quiet: Translate is there to tap.
-        if (here) setQuiet(true);
+        if (here) setQuiet(asking);
         return true;
       },
     ));
     return () => { here = false; stop(); };
-  }, [byItself, text, links, source, into, wayList, whole, since]);
+  }, [byItself, text, links, source, into, wayList, asking, whole, since]);
 
   const original = whole ? <SpoilerBody {...body}/> : null;
   if (!result && !(able && foreign)) return original;
