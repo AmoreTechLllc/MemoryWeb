@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import LinkPreviewImage from "../../components/LinkPreviewImage";
 import TintedPart from "../../components/TintedPart";
 import Note from "../../components/ui/Note";
+import InYourLanguage from "../../components/InYourLanguage";
 import Icon from "../../components/ui/Icon";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
@@ -18,6 +19,8 @@ import { useFollowedHashtags } from "../../lib/api/followedHashtags";
 import { exploreLoads } from "../../lib/api/exploreLoads";
 import { prefetchKept } from "../../lib/api/kept";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { allowedPacks, allowedPeople, allowedTrends } from "../../lib/recommended";
 import { mediaTiles } from "../../lib/trendStory";
 import { readAsPressed } from "../../lib/useFeedPreview";
 import { useKept } from "../../lib/useKept";
@@ -31,6 +34,7 @@ import { PartHeading } from "./SearchField";
 import TrendingLinkRow from "./TrendingLinks";
 import { peopleCount, postCount } from "../../lib/i18n/counts";
 import { compact } from "../../lib/i18n/format";
+import { useAllChecked } from "../../lib/mediaChecks";
 
 const TYPING_PAUSE_MS = 350;
 const INSET_LIST = `mx-4 ${LIST}`;
@@ -91,7 +95,7 @@ function YourTag({ tag, told }: { tag: string; told: boolean }) {
 }
 
 function ToldTag({ tag }: { tag: string }) {
-  const [picture] = mediaTiles(useKept(exploreLoads.tag(tag)).value?.posts ?? []);
+  const [picture] = mediaTiles(useAllChecked(useKept(exploreLoads.tag(tag)).value?.posts ?? [], 1));
   const today = useKept(exploreLoads.tagActivity(tag)).value?.today ?? 0;
   return <>
     <span className={PICTURE}><Icon name="hash" size={17}/>{picture && <LinkPreviewImage src={picture.src} className="absolute inset-0 h-full w-full object-cover"/>}</span>
@@ -149,7 +153,7 @@ function TrendCard({ trend, onQuery }: { trend: ExploreTrend; onQuery: (query: s
   const { name, tag, posts, people, networks, pace } = trend;
   const news = shownNews(useKept(entityLoads.trend(name)).value);
   const found = useKept(tag ? exploreLoads.tag(tag) : NO_POSTS);
-  const [first] = mediaTiles(found.value?.posts ?? []);
+  const [first] = mediaTiles(useAllChecked(found.value?.posts ?? [], 1));
   const picture = first?.src ?? news?.stories.find(({ image }) => image)?.image ?? news?.about?.photo?.url ?? null;
   const line = news?.stories[0]?.title ?? news?.about?.description ?? (trend.category && EXPLORE_CATEGORIES[trend.category]);
   // Bluesky's own list doesn't say how many people that is.
@@ -189,18 +193,22 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
   const [category, setCategory] = useState<ExploreCategory | null>(null);
   const trends = useKept(exploreLoads.trends(category));
   const tags = useKept(exploreLoads.popularTags(category));
+  useKeywordFiltersVersion();
+  const trending = trends.value && allowedTrends(trends.value);
   // What is trending is listed there; the rest is what people use as much as ever.
   const rising = new Set(trends.value?.map((trend) => trend.name.toLocaleLowerCase()));
-  const busy = tags.value?.filter((trend) => !rising.has(trend.name.toLocaleLowerCase())).slice(0, 5) ?? null;
+  const busy = tags.value ? allowedTrends(tags.value).filter((trend) => !rising.has(trend.name.toLocaleLowerCase())).slice(0, 5) : null;
   const people = useKept(exploreLoads.suggested());
   const [all, setAll] = useState(false);
   const packs = useKept(exploreLoads.packs());
+  const suggested = people.value && allowedPeople(people.value);
+  const suggestedPacks = allowedPacks(packs.value ?? []);
   // The posts of what is listed are loaded ahead, a few at a time from the top, so a tapped hashtag opens to them.
-  const ahead = [...(trends.value ?? []), ...(busy ?? [])].flatMap(({ tag }) => (tag ? [tag] : [])).join(" ");
+  const ahead = [...(trending ?? []), ...(busy ?? [])].flatMap(({ tag }) => (tag ? [tag] : [])).join(" ");
   useEffect(() => {
     if (ahead) prefetchKept(ahead.split(" ").map((tag) => exploreLoads.tag(tag)));
   }, [ahead]);
-  const named = trends.value?.flatMap(({ name, tag }) => (tag ? [name] : [])).join("\n") ?? "";
+  const named = trending?.flatMap(({ name, tag }) => (tag ? [name] : [])).join("\n") ?? "";
   useEffect(() => {
     if (named) prefetchKept(named.split("\n").map((name) => entityLoads.trend(name)));
   }, [named]);
@@ -210,10 +218,10 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
       <CategoryChips picked={category} onPick={(next) => { setCategory(next); setAll(false); }}/>
       <section>
         <PartHeading aside={t`Across your networks`}>{t`Trending.`}</PartHeading>
-        {trends.value?.length
-          ? <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 px-3.5">{trends.value.slice(0, all ? undefined : FIRST_TRENDS).map((trend) => <TrendCard key={`${trend.source}:${trend.name}`} trend={trend} onQuery={onQuery}/>)}</div>
-          : <div className="px-4"><div className={LIST}><Note onRetry={trends.error ? trends.retry : undefined}>{trends.error ?? (!trends.value ? t`Loading trends…` : category ? t`Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : t`Nothing is trending yet.`)}</Note></div></div>}
-        {!all && (trends.value?.length ?? 0) > FIRST_TRENDS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more</Trans></button></div>}
+        {trending?.length
+          ? <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,290px),1fr))] gap-3 px-3.5">{trending.slice(0, all ? undefined : FIRST_TRENDS).map((trend) => <TrendCard key={`${trend.source}:${trend.name}`} trend={trend} onQuery={onQuery}/>)}</div>
+          : <div className="px-4"><div className={LIST}><Note onRetry={trends.error ? trends.retry : undefined}>{trends.error ?? (!trending ? t`Loading trends…` : category ? t`Nothing in ${EXPLORE_CATEGORIES[category]} is trending right now.` : t`Nothing is trending yet.`)}</Note></div></div>}
+        {!all && (trending?.length ?? 0) > FIRST_TRENDS && <div className="pt-3 text-center"><button type="button" onClick={() => setAll(true)} className="min-h-[36px] text-[13px] font-semibold text-accent"><Trans>Show more</Trans></button></div>}
       </section>
       {(tags.error || busy === null || busy.length > 0) && <section className="pt-7">
         <PartHeading>{t`Popular hashtags.`}</PartHeading>
@@ -229,18 +237,18 @@ function Browse({ onQuery }: { onQuery: (query: string) => void }) {
         <PartHeading>{t`Suggested for you.`}</PartHeading>
         <div className={INSET_LIST}>
           {people.error ? <Note onRetry={people.retry}>{people.error}</Note>
-            : !people.value ? <Note><Trans>Finding people…</Trans></Note>
-            : people.value.length ? people.value.map((person) => <AccountRow key={person.id} account={person} line={personLine(person)}/>)
+            : !suggested ? <Note><Trans>Finding people…</Trans></Note>
+            : suggested.length ? suggested.map((person) => <AccountRow key={person.id} account={person} line={personLine(person)}/>)
             : <Note><Trans>No suggestions right now.</Trans></Note>}
         </div>
       </section>
-      {packs.value && packs.value.length > 0 && <section className="pt-7">
+      {suggestedPacks.length > 0 && <section className="pt-7">
         <PartHeading aside={<button type="button" onClick={() => go("/starter-packs/")} className="flex-none text-[13px] font-semibold text-accent"><Trans>See all</Trans></button>}>{t`Starter packs.`}</PartHeading>
         <div className={INSET_LIST}>
-          {packs.value.slice(0, 4).map((pack) => (
+          {suggestedPacks.slice(0, 4).map((pack) => (
             <button key={pack.uri} type="button" onClick={() => go(packPath(pack.uri))} className="flex min-h-[58px] w-full items-center gap-3 border-b border-hair px-3.5 text-left last:border-0">
               {pack.avatar ? <span className="h-10 w-10 shrink-0 rounded-[11px] bg-cover bg-center" style={{ backgroundImage: cssImage(pack.avatar) }}/> : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-chip text-ink2"><Icon name="users-three" size={18}/></span>}
-              <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold">{pack.name}</span><span className="block truncate text-[12px] text-ink2">{[pack.members === null ? null : peopleCount(pack.members), pack.curatorHandle && t`by ${pack.curatorHandle}`].filter(Boolean).join(" · ")}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-semibold"><InYourLanguage text={pack.name} hint={pack.description}/></span><span className="block truncate text-[12px] text-ink2">{[pack.members === null ? null : peopleCount(pack.members), pack.curatorHandle && t`by ${pack.curatorHandle}`].filter(Boolean).join(" · ")}</span></span>
             </button>
           ))}
         </div>

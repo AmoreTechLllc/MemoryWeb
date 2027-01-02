@@ -4,7 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Router } from "framework7/types";
-import { Translation } from "../../components/PostBody";
+import PostBody from "../../components/PostBody";
 import { ProfileAlt, ProfileAltText, type AltOf } from "../../components/ProfileAlt";
 import { ProfileNoteCard, ProfileNoteSheet } from "../../components/ProfileNote";
 import { PictureFrame, ProfileBanner, ProfileCounts } from "../../components/ProfileParts";
@@ -18,7 +18,6 @@ import { KnownAsRow } from "../../components/Entities";
 import ArticleList from "../../components/ArticleList";
 import PostCard from "../../components/PostCard";
 import PostList from "../../components/PostList";
-import PostText from "../../components/PostText";
 import { FeaturedTagStrip, PinnedPosts, TagFilterBar } from "../../components/ProfileFeatured";
 import ProfileFriends from "../../components/ProfileFriends";
 import ProfileLinks from "../../components/ProfileLinks";
@@ -69,6 +68,7 @@ import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedCount, memberCount, peopleCount } from "../../lib/i18n/counts";
 import { number } from "../../lib/i18n/format";
 import ProfilePicture from "../stories/ProfilePicture";
+import { useAllChecked } from "../../lib/mediaChecks";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
 // Articles, for people who write them, is Paper's own.
@@ -295,7 +295,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     hides: hidden,
     onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
   });
-  const mediaPosts = posts.filter((post) => post.images?.length || post.video);
+  const mediaPosts = useAllChecked(posts.filter((post) => post.images?.length || post.video), tab === "Media" ? Infinity : 0);
   const loadingPosts = !!postsKey && (feed?.key !== postsKey || feed.loading);
   const unread = feed?.key === postsKey && feed.unread === true;
   const loadMore = () => {
@@ -543,8 +543,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
           <p className="mt-1 flex items-center gap-1.5 text-[13.5px] text-ink2"><Icon name="speaker-simple-x" size={14} /><Trans>Muted. Their posts stay out of your feeds.</Trans></p>
         )}
         {showProfileAlt && altOpen && <ProfileAltText of={altOpen} alt={altOpen === "banner" ? profile.bannerAlt : profile.avatarAlt} onClose={() => setAltOpen(null)} />}
-        {profile.bio && <p className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"><PostText {...bioText(profile)}/></p>}
-        {profile.bio && <Translation text={profile.bio} brief inset="mx-0" className="font-serif text-[16.5px] leading-[1.52] text-ink/90" />}
+        {profile.bio && <PostBody {...bioText(profile)} translatable brief inset="mx-0" className="mt-3 whitespace-pre-line font-serif text-[16.5px] leading-[1.52] text-ink/90"/>}
         {note && showNotes && <ProfileNoteCard note={note} onEdit={() => setNoteOpen(true)} />}
         <ProfileLinks accountId={profile.id} links={profile.links ?? []} facts={profile.facts ?? []} joinedAt={profile.joinedAt ?? null} />
         {session && !blocked && <KnownAsRow key={`${session} ${profile.id}`} account={profile.id} />}
@@ -591,7 +590,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             const view = moderationView(post);
             // A post behind a warning, a label or the sensitive veil shows its veil here, never the picture.
             const filter = matchedKeywordFilter(post, "Profiles");
-            const gated = Boolean(post.cw) || post.sensitive === true || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
+            const gated = Boolean(post.cw) || post.sensitive === true || post.mediaCheck !== undefined || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
             const image = post.images?.[0];
             return (
               <button key={post.id} type="button" aria-label={gated ? t`Open hidden post by ${post.author.name}` : t`Open post by ${post.author.name}`} onClick={() => openPost(post)} className="relative aspect-square overflow-hidden bg-chip">
