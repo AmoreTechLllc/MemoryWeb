@@ -289,7 +289,6 @@ msgstr "メンバー{0}人 · 投稿{1}件"
 msgid "{0} min"
 msgstr "{0}分"
 
-#. placeholder {0}: index + 1
 #. placeholder {0}: number(top.length)
 #. placeholder {1}: number(MAX_TOP_FRIENDS)
 #: src/components/FriendsSheet.tsx
@@ -303,11 +302,6 @@ msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{1}中{0}"
 
-#. placeholder {0}: index + 1
-#: src/components/SlideTrack.tsx
-msgid "{0} of {count}"
-msgstr "{count}件中{0}件目"
-
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
 #. placeholder {1}: group.memberLimit
@@ -315,6 +309,11 @@ msgstr "{count}件中{0}件目"
 #: src/features/messages/BlueskyGroup.tsx
 msgid "{0} of {1} people"
 msgstr "{1}人中{0}人"
+
+#. placeholder {0}: index + 1
+#: src/components/SlideTrack.tsx
+msgid "{0} of {count}"
+msgstr "{count}件中{0}件目"
 
 #. placeholder {0}: textLength(text)
 #: src/features/feeds/MakeFeedPage.tsx
@@ -3684,6 +3683,10 @@ msgstr "デバイスから"
 msgid "From people you follow"
 msgstr "フォロー中の人から"
 
+#: src/features/feed/HomePage.tsx
+msgid "From people you follow, across the hours since you last looked."
+msgstr "フォロー中の人の投稿を、前回見てから今までの時間全体から選んでいます。"
+
 #: src/features/feeds/LiveFeeds.tsx
 msgid "From Surf"
 msgstr "Surfから"
@@ -3917,6 +3920,7 @@ msgstr "隠した言葉"
 
 #: src/components/ContentLabels.tsx
 #: src/components/PostBody.tsx
+#: src/features/feed/HomePage.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Hide"
 msgstr "非表示"
@@ -5441,6 +5445,10 @@ msgstr "新しいストーリー"
 #: src/features/feeds/FeedPage.tsx
 msgid "Newer posts didn’t load."
 msgstr "新しい投稿を読み込めませんでした。"
+
+#: src/features/feed/HomePage.tsx
+msgid "Newest first from here"
+msgstr "ここからは新しい順"
 
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
@@ -10014,6 +10022,10 @@ msgstr "動画 · {0}"
 msgid "Video by {0}"
 msgstr "{0}さんの動画"
 
+#: src/components/MediaSlides.tsx
+msgid "Video by {name}"
+msgstr ""
+
 #: src/lib/api/linkPreview.ts
 msgid "Video on {site}"
 msgstr "{site}の動画"
@@ -10268,6 +10280,10 @@ msgstr "言葉の位置"
 #: src/features/more/MorePages.tsx
 msgid "Which sources you trust to vouch for an identity"
 msgstr "本人であることの保証を任せるソース"
+
+#: src/features/feed/HomePage.tsx
+msgid "While you were away"
+msgstr "見ていなかった間の投稿"
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx

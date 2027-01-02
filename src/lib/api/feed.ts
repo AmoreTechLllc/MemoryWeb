@@ -558,6 +558,17 @@ export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?:
   return readPage(query, signal);
 }
 
+/** Twice what Home shows of them: some are on Following's first page already (see useAwayPosts). */
+const AWAY_ASKED = 10;
+
+/**
+ * What the people the account follows posted since `since` (when it last read Following), a day back at most:
+ * taken evenly from across that time, so a busy last hour isn't all of it. One page, newest first.
+ */
+export async function fetchAwayPage(since: string, signal?: AbortSignal): Promise<FeedPage> {
+  return readPage(new URLSearchParams({ cursor: "start", limit: String(AWAY_ASKED), mode: "following", away: since }), signal);
+}
+
 async function readPage(query: URLSearchParams, signal?: AbortSignal): Promise<FeedPage> {
   const askedIn = rememberedGeneration;
   const result = record(await requestPosts(`at/feed?${query.toString()}`, { signal }));

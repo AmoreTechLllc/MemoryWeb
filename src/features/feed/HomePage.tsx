@@ -35,10 +35,12 @@ import type { Mate, Post } from "../../lib/api/types";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { useNews } from "../../lib/useNews";
 import { useOnScreen } from "../../lib/useOnScreen";
-import { useQuietTimeline } from "../../lib/useQuietTimeline";
+import { keepPlace, useQuietTimeline } from "../../lib/useQuietTimeline";
+import { useAwaySince } from "../../lib/lastLooked";
 import { useHeroSlides } from "./useHeroSlides";
 import { useLiveFeed, type LiveFeedState } from "./useLiveFeed";
 import { useLiveStories } from "./useLiveStories";
+import { useAwayPosts } from "./useAwayPosts";
 import { Posts as FeedPosts, type FeedPostsHandle } from "../feeds/FeedPage";
 import { useKnownToFeeds } from "../../lib/knownToFeeds";
 import { useFeedsNamed } from "../../lib/useFeedsNamed";
@@ -197,7 +199,14 @@ export default function HomePage() {
   }, [refresh, refreshToday, refreshSlides, refreshStories, pinnedUnread, reloadPinned, namesUnread, retryNames, reloadOwn]);
   const filterContext = tab.id === "friends" || tab.id === "following" || tab.id === "foryou" ? "Home feed" : tab.id === "discover" ? "Discover" : "Subscribed feeds";
   const sourcePosts = liveAccount ? (liveState?.status === "ready" ? liveState.posts : []) : postsForFeed(tab.id);
-  const list = sourcePosts.map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
+  // Back on Following after an hour or more: what was posted in between, from across that time, goes above it.
+  const onFollowing = liveTab?.id === "following";
+  const { since: awaySince, close: closeAway } = useAwaySince(accountId, onFollowing);
+  const found = useAwayPosts(accountId, awaySince, onFollowing && liveState?.status === "ready" ? liveState.posts : null, below);
+  const missed = (onFollowing ? found : []).map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
+  // Shown above, they aren't shown a second time further down.
+  const above = new Set(missed.map(({ post }) => post.id));
+  const list = sourcePosts.filter((post) => !above.has(post.id)).map((post) => ({ post, filter: matchedKeywordFilter(post, filterContext) })).filter(({ filter }) => filter?.action !== "drop");
 
   const timeline = useQuietTimeline({
     key: liveTab && liveState?.status === "ready" ? `${accountId}:${liveTab.id}` : null,
@@ -279,6 +288,26 @@ export default function HomePage() {
       </div>}
 
       {liveTab && <LiveFeedStatus tabId={liveTab.id} comingSoon={liveTab.comingSoon} state={liveState} onRetry={() => refresh()} />}
+
+      {missed.length > 0 && (
+        <section aria-label={t`While you were away`} className="pb-1">
+          <div className="flex items-start justify-between gap-3 px-5 pb-2 pt-1">
+            <div className="min-w-0">
+              <h2 className="font-serif text-[17px] font-semibold leading-tight"><Trans>While you were away</Trans></h2>
+              <p className="mt-0.5 text-[12.5px] leading-[1.4] text-ink2"><Trans>From people you follow, across the hours since you last looked.</Trans></p>
+            </div>
+            <button type="button" onClick={() => keepPlace(below.current, closeAway)} className="shrink-0 rounded-full border border-rule px-3 py-1 text-[12px] font-semibold text-ink"><Trans>Hide</Trans></button>
+          </div>
+          <PostList>
+            {missed.map(({ post: p, filter }) => (
+              <div key={`${p.id}:${p.cw ?? ""}:${p.sensitive ? 1 : 0}:${p.moderation?.action ?? ""}`}>
+                <PostCard post={p} keywordFilter={filter} onOpen={() => openPost(p)} />
+              </div>
+            ))}
+          </PostList>
+          <p className="px-5 pb-1 pt-3 font-mono text-[11px] uppercase tracking-[0.05em] text-ink2"><Trans>Newest first from here</Trans></p>
+        </section>
+      )}
 
       {list.length > 0 && (
         <div ref={timeline}>

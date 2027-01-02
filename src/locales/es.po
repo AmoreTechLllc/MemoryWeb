@@ -289,7 +289,6 @@ msgstr "{0} miembros · {1} publicaciones"
 msgid "{0} min"
 msgstr "{0} min"
 
-#. placeholder {0}: index + 1
 #. placeholder {0}: number(top.length)
 #. placeholder {1}: number(MAX_TOP_FRIENDS)
 #: src/components/FriendsSheet.tsx
@@ -303,11 +302,6 @@ msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{0} de {1}"
 
-#. placeholder {0}: index + 1
-#: src/components/SlideTrack.tsx
-msgid "{0} of {count}"
-msgstr "{0} de {count}"
-
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
 #. placeholder {1}: group.memberLimit
@@ -315,6 +309,11 @@ msgstr "{0} de {count}"
 #: src/features/messages/BlueskyGroup.tsx
 msgid "{0} of {1} people"
 msgstr "{0} de {1} personas"
+
+#. placeholder {0}: index + 1
+#: src/components/SlideTrack.tsx
+msgid "{0} of {count}"
+msgstr "{0} de {count}"
 
 #. placeholder {0}: textLength(text)
 #: src/features/feeds/MakeFeedPage.tsx
@@ -3684,6 +3683,10 @@ msgstr "Del dispositivo"
 msgid "From people you follow"
 msgstr "De personas que sigues"
 
+#: src/features/feed/HomePage.tsx
+msgid "From people you follow, across the hours since you last looked."
+msgstr "De personas que sigues, a lo largo de las horas desde tu última visita."
+
 #: src/features/feeds/LiveFeeds.tsx
 msgid "From Surf"
 msgstr "De Surf"
@@ -3917,6 +3920,7 @@ msgstr "Palabras ocultas"
 
 #: src/components/ContentLabels.tsx
 #: src/components/PostBody.tsx
+#: src/features/feed/HomePage.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Hide"
 msgstr "Ocultar"
@@ -5441,6 +5445,10 @@ msgstr "nueva historia."
 #: src/features/feeds/FeedPage.tsx
 msgid "Newer posts didn’t load."
 msgstr "Las publicaciones más nuevas no se cargaron."
+
+#: src/features/feed/HomePage.tsx
+msgid "Newest first from here"
+msgstr "Desde aquí, lo más nuevo primero"
 
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
@@ -10014,6 +10022,10 @@ msgstr "Vídeo · {0}"
 msgid "Video by {0}"
 msgstr "Vídeo de {0}"
 
+#: src/components/MediaSlides.tsx
+msgid "Video by {name}"
+msgstr ""
+
 #: src/lib/api/linkPreview.ts
 msgid "Video on {site}"
 msgstr "Vídeo en {site}"
@@ -10268,6 +10280,10 @@ msgstr "Dónde van las palabras"
 #: src/features/more/MorePages.tsx
 msgid "Which sources you trust to vouch for an identity"
 msgstr "En qué fuentes confías para responder por una identidad"
+
+#: src/features/feed/HomePage.tsx
+msgid "While you were away"
+msgstr "Mientras no estabas"
 
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/MorePages.tsx
