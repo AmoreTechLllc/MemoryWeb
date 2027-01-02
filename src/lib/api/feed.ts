@@ -1,3 +1,4 @@
+import { isInCommunity } from "../community";
 import { shownName } from "../shownName";
 import { t } from "@lingui/core/macro";
 import { isFeedUri } from "../feedUri";
@@ -386,9 +387,6 @@ export const answeredBy = (above: RawReplyTo): Author =>
   authorOf({ authorName: above.authorName, authorWebId: above.authorId, authorHandle: above.authorHandle }, above.authorId.startsWith("did:") ? "atproto" : "activitypub");
 
 /** One API feed or thread item as a Paper Post, or null when it has no address to open it by. */
-/** A post in a community on ATProto, which Coves keeps the comments and votes of. */
-const COVES_POST = /^at:\/\/[^/]+\/social\.coves\.community\.postv2\//;
-
 export function toPost(input: unknown): Post | null {
   const item = record(input);
   if (!item) return null;
@@ -467,7 +465,7 @@ export function toPost(input: unknown): Post | null {
     live: {
       uri,
       source,
-      ...(COVES_POST.test(uri) && isHttpUrl(item.canonicalUrl) ? { elsewhere: item.canonicalUrl } : {}),
+      ...(isInCommunity(uri) && isHttpUrl(item.canonicalUrl) ? { page: item.canonicalUrl } : {}),
       parentUri: str(item.replyParentUri) || undefined,
       replyTo: answered ? { name: answered.name, id: answered.id } : undefined,
       answered: isReply ? answeredOf(item) : undefined,
@@ -748,7 +746,9 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         live: cached.live && { ...cached.live, html: fetchedRoot.live?.html, textLinks: fetchedRoot.live?.textLinks, parentUri: fetchedRoot.live?.parentUri, replyTo: fetchedRoot.live?.replyTo, answered: fetchedRoot.live?.answered ?? cached.live.answered, shown: fetchedRoot.live?.shown },
       }
     : cached ?? fetchedRoot;
-  const postsIn = (items: unknown) => (Array.isArray(items) ? items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri) : []);
+  // A comment in a community has no page of its own: it is on that of the post.
+  const onPage = (post: Post): Post => (root?.live?.page && post.live && !post.live.page && isInCommunity(post.live.uri) ? { ...post, live: { ...post.live, page: root.live.page } } : post);
+  const postsIn = (items: unknown) => (Array.isArray(items) ? items.map(toPost).filter((post): post is Post => post !== null && post.live?.uri !== rootUri).map(onPage) : []);
   const replies = postsIn(result?.items);
   const parents = postsIn(result?.parents);
   if (askedIn === rememberedGeneration) remember([...(root && !cached ? [root] : []), ...parents, ...replies]);

@@ -1,3 +1,4 @@
+import { isInCommunity } from "../../lib/community";
 import InYourLanguage from "../../components/InYourLanguage";
 import { enoughToTranslate } from "../../lib/translation/languages";
 import { t } from "@lingui/core/macro";
@@ -271,7 +272,7 @@ function Clip({ post, context, onLength, onTime, muted, onMuted, ios, onNotice }
       {open && warnings.canCover && <button type="button" aria-label={t`Hide again`} onClick={warnings.cover} className={ACTION}><Icon name="eye-slash" size={26}/></button>}
       <button type="button" aria-label={t`Like clip`} aria-pressed={liked} onClick={() => { noteTap(post, "like", !liked); toggleLike(); }} className={ACTION}><Icon name="hand-heart" size={26} filled={liked} className={liked ? "text-[#e2503f]" : ""}/><span>{compact.format(likes)}</span></button>
       <button type="button" aria-label={t`Reply`} onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)} className={ACTION}><Icon name="chat-teardrop-text" size={26}/><span>{compact.format(post.replies)}</span></button>
-      <button type="button" aria-label={reposted ? t`Undo repost` : t`Repost`} aria-pressed={reposted} onClick={() => { noteTap(post, "repost", !reposted); toggleRepost(); }} className={ACTION}><Icon name="repeat" size={26} filled={reposted}/><span>{compact.format(reposts)}</span></button>
+      {!isInCommunity(post.live?.uri) && <button type="button" aria-label={reposted ? t`Undo repost` : t`Repost`} aria-pressed={reposted} onClick={() => { noteTap(post, "repost", !reposted); toggleRepost(); }} className={ACTION}><Icon name="repeat" size={26} filled={reposted}/><span>{compact.format(reposts)}</span></button>}
       <button type="button" aria-label={t`Share`} onClick={() => void share()} className={ACTION}><Icon name="paper-plane-right" size={26}/></button>
       <button type="button" aria-label={saved ? t`Remove saved clip` : t`Save clip`} aria-pressed={saved} onClick={() => { noteTap(post, "save", !saved); toggleSaved(); }} className={ACTION}><Icon name="bookmark-simple" size={26} filled={saved}/></button>
       <PostMenu post={post} size={26} className={ACTION} />

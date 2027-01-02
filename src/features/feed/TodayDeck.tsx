@@ -1,3 +1,4 @@
+import { isInCommunity } from "../../lib/community"
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useRef, useState } from 'react'
@@ -144,7 +145,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
           <Icon name="chat-teardrop-text" size={17} />
           <span className="font-mono text-[11px] tabular-nums">{post.replies}</span>
         </button>
-        <button
+        {!isInCommunity(post.live?.uri) && <button
           type="button"
           aria-label={reposted ? t`Undo repost` : t`Repost`}
           aria-pressed={reposted}
@@ -152,7 +153,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
           className={reposted ? 'text-accent' : 'text-ink2'}
         >
           <Icon name="repeat" size={17} />
-        </button>
+        </button>}
         <button aria-label={t`Like`} aria-pressed={liked} onClick={(e) => action(e, toggleLike)} className={`flex items-center gap-1 ${liked ? "text-[#d74355]" : ""}`}>
           <Icon name="hand-heart" size={17} filled={liked} />
           <span className="font-mono text-[11px] tabular-nums">{compact.format(likes)}</span>

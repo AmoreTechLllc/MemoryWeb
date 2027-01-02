@@ -926,6 +926,14 @@ msgstr "A Bluesky group isn't end-to-end encrypted. Everyone you add gets a requ
 msgid "A Bluesky list link or a fediverse list address"
 msgstr "A Bluesky list link or a fediverse list address"
 
+#: src/features/composer/attachments.ts
+msgid "A comment here can have up to {pictures} pictures"
+msgstr "A comment here can have up to {pictures} pictures"
+
+#: src/features/composer/ComposePage.tsx
+msgid "A comment in a community is always public"
+msgstr "A comment in a community is always public"
+
 #: src/lib/feedPeople.ts
 msgid "A community"
 msgstr "A community"
@@ -2680,9 +2688,13 @@ msgstr "Coming soon"
 msgid "Comment"
 msgstr "Comment"
 
-#: src/components/ReplyElsewhere.tsx
-msgid "Comment on Coves"
-msgstr "Comment on Coves"
+#: src/features/composer/ComposePage.tsx
+msgid "Comments here can be up to {characterLimit} characters"
+msgstr "Comments here can be up to {characterLimit} characters"
+
+#: src/features/composer/attachments.ts
+msgid "Comments in this community can only have pictures"
+msgstr "Comments in this community can only have pictures"
 
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedSources.tsx

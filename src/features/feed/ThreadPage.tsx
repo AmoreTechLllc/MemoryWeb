@@ -9,8 +9,8 @@ import PostAbove from "../../components/PostAbove";
 import { useAnswered } from "../../lib/useAnswered";
 import RepostButton from "../../components/ui/RepostButton";
 import Leaving from "../../components/Leaving";
+import { isInCommunity } from "../../lib/community";
 import PostMenu from "../../components/PostMenu";
-import ReplyElsewhere from "../../components/ReplyElsewhere";
 import { useEngagement } from "../../lib/engagement";
 import LinkAuthors, { AuthorTag, TalkRow } from "../../components/LinkAuthors";
 import { wrotePage } from "../../lib/api/pageAuthors";
@@ -325,14 +325,13 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
 
         {/* Actions */}
         <div className="-ml-1 mt-4 flex items-center justify-between border-t border-hair pr-2 pt-3">
-          {post.live?.elsewhere ? <ReplyElsewhere url={post.live.elsewhere} size={20}/> : <>
           <ActionButton
             icon="chat-teardrop-text"
             label={t`Reply`}
             count={post.replies}
             onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)}
           />
-          <RepostButton count={post.live && reposts} reposted={reposted} onRepost={toggleRepost} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
+          {!isInCommunity(post.live?.uri) && <RepostButton count={post.live && reposts} reposted={reposted} onRepost={toggleRepost} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />}
           <ActionButton
             icon="hand-heart"
             label={t`React`}
@@ -341,7 +340,6 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
             activeTone="love"
             onClick={toggleLike}
           />
-          </>}
           <ActionButton
             icon="bookmark-simple"
             label={t`Save`}
@@ -417,7 +415,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
           <p className="px-5 pb-2 text-sm text-ink2"><Trans>No comments yet.</Trans></p>
         )}
 
-        {!onPage && !post.live?.elsewhere && <div className="px-5 pt-3"><CommentField onClick={answer} /></div>}
+        {!onPage && <div className="px-5 pt-3"><CommentField onClick={answer} /></div>}
 
         {moreReplies && (moreReplies.loading || moreReplies.error || moreReplies.hasMore) && (
           <div className="flex flex-col items-center gap-2 px-5 pt-4">
@@ -438,7 +436,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
           <Trans>Showing {post.thread.length} of {Math.max(post.replies, post.thread.length)} replies</Trans>
         </p>
       </section>
-      {onPage && !post.live?.elsewhere && (
+      {onPage && (
         <div className="sticky bottom-0 z-20 mt-auto border-t border-hair bg-bg">
           {joinedReply && (
             <div className="flex items-center gap-2 border-b border-hair py-1 pl-5 pr-2.5 text-[13px] text-ink2">
@@ -499,7 +497,7 @@ function ReplyActions({ post }: { post: Post }) {
     <div className="flex items-center gap-5">
       <button type="button" onClick={() => composeReply(post.id)} className={`${button} text-[13px] font-semibold text-ink2`}><Trans>Reply</Trans></button>
       <button type="button" aria-label={liked ? t`Unlike` : t`Like`} aria-pressed={liked} onClick={toggleLike} className={`${button} font-mono text-[11px] ${liked ? "text-[#e2503f]" : "text-ink2"}`}><Icon name="hand-heart" size={16} filled={liked} />{likes > 0 && likes}</button>
-      <PostMenu post={post} size={18} repost={{ reposted, onRepost: toggleRepost, onQuote: () => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`) }} className={`${button} -mr-2 ml-auto px-2 text-ink2`} />
+      <PostMenu post={post} size={18} repost={isInCommunity(post.live?.uri) ? undefined : { reposted, onRepost: toggleRepost, onQuote: () => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`) }} className={`${button} -mr-2 ml-auto px-2 text-ink2`} />
     </div>
   );
 }

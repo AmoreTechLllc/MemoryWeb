@@ -5,6 +5,7 @@ import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
 import Contained from "./Contained";
 import Leaving from "./Leaving";
+import { isInCommunity } from "../lib/community";
 import PostMenu from "./PostMenu";
 import SharedFeed from "./SharedFeed";
 import { useEngagement } from "../lib/engagement";
@@ -13,7 +14,6 @@ import Icon from "./ui/Icon";
 import LinkAuthors, { TalkRow } from "./LinkAuthors";
 import { openPackLink } from "../lib/postLinks";
 import LinkReaderSheet from "./LinkReaderSheet";
-import ReplyElsewhere from "./ReplyElsewhere";
 import RepostButton from "./ui/RepostButton";
 import type { Post } from "../lib/api/types";
 import { useSavedPost } from "../lib/savedPosts";
@@ -488,7 +488,6 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
 
       <div className="flex flex-col gap-2.5 px-5 pb-[13px] pt-3">
         <div className="-ml-[9px] flex items-center gap-[9px] text-ink2">
-          {post.live?.elsewhere ? <ReplyElsewhere url={post.live.elsewhere} size={17} className="px-[9px]"/> : <>
           <button
             type="button"
             aria-label={t`Reply`}
@@ -501,7 +500,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             <span className={COUNT}>{post.replies}</span>
           </button>
 
-          <RepostButton
+          {!isInCommunity(post.live?.uri) && <RepostButton
             size={17}
             count={post.live ? engagement.reposts : undefined}
             reposted={engagement.reposted}
@@ -511,7 +510,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
               go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)
             }
             className={`${ACT} ${IDLE}`}
-          />
+          />}
 
           <button
             type="button"
@@ -544,8 +543,6 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             )}
             <span className={COUNT}>{reactTotal}</span>
           </button>
-
-          </>}
 
           <button
             type="button"

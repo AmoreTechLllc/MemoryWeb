@@ -926,6 +926,14 @@ msgstr "Un grupo de Bluesky no está cifrado de extremo a extremo. Cada persona 
 msgid "A Bluesky list link or a fediverse list address"
 msgstr "El enlace de una lista de Bluesky o la dirección de una del fediverso"
 
+#: src/features/composer/attachments.ts
+msgid "A comment here can have up to {pictures} pictures"
+msgstr "Un comentario aquí puede llevar hasta {pictures} fotos"
+
+#: src/features/composer/ComposePage.tsx
+msgid "A comment in a community is always public"
+msgstr "Un comentario en una comunidad siempre es público"
+
 #: src/lib/feedPeople.ts
 msgid "A community"
 msgstr "Una comunidad"
@@ -2680,9 +2688,13 @@ msgstr "Próximamente"
 msgid "Comment"
 msgstr "Comentar"
 
-#: src/components/ReplyElsewhere.tsx
-msgid "Comment on Coves"
-msgstr "Comentar en Coves"
+#: src/features/composer/ComposePage.tsx
+msgid "Comments here can be up to {characterLimit} characters"
+msgstr "Los comentarios aquí pueden tener hasta {characterLimit} caracteres"
+
+#: src/features/composer/attachments.ts
+msgid "Comments in this community can only have pictures"
+msgstr "Los comentarios en esta comunidad solo pueden llevar fotos"
 
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedSources.tsx

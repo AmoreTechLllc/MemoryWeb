@@ -19,15 +19,17 @@ const TYPES: Record<AttachmentKind, RegExp> = {
   audio: /^audio\/(mpeg|mp3|mp4|m4a|x-m4a|aac|x-aac|ogg|opus|webm|wav|wave|x-wav|vnd\.wave|flac|x-flac|aiff|x-aiff)$/,
 };
 
+const PICTURES = "image/jpeg,image/png,image/webp,image/avif";
 const PICKER_TYPES = [
-  "image/jpeg,image/png,image/webp,image/gif,image/avif",
+  `${PICTURES},image/gif`,
   "video/mp4,video/quicktime,video/webm,.mp4,.m4v,.mov,.webm",
   "audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/flac,audio/aiff,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.aif,.aiff",
 ].join(",");
 
 /** An iPhone hands over a HEIC photo as JPEG when HEIC isn't asked for: smaller work for the server, and it shows here. */
-export function pickerTypes(userAgent = navigator.userAgent): string {
-  return /iPhone|iPad|iPod/.test(userAgent) ? PICKER_TYPES : `${PICKER_TYPES},image/heic,image/heif,.heic,.heif`;
+export function pickerTypes(userAgent = navigator.userAgent, picturesOnly = false): string {
+  const types = picturesOnly ? PICTURES : PICKER_TYPES;
+  return /iPhone|iPad|iPod/.test(userAgent) ? types : `${types},image/heic,image/heif,.heic,.heif`;
 }
 
 export function attachmentKind(file: { name: string; type: string }): AttachmentKind | null {
@@ -47,14 +49,15 @@ export function attachmentProblem(file: { name: string; type: string; size: numb
   return null;
 }
 
-/** Which of the chosen files a post that has `present` can still take, and why not the others. */
-export function takeFiles<T extends { name: string; type: string; size: number }>(files: T[], present: AttachmentKind[]): { taken: Array<{ file: T; kind: AttachmentKind }>; problem: string | null } {
+/** Which of the chosen files a post that has `present` can still take, and why not the others. `pictures`: it takes only still ones, and so many. */
+export function takeFiles<T extends { name: string; type: string; size: number }>(files: T[], present: AttachmentKind[], pictures?: number): { taken: Array<{ file: T; kind: AttachmentKind }>; problem: string | null } {
   const kinds = [...present];
   const taken: Array<{ file: T; kind: AttachmentKind }> = [];
   let problem: string | null = null;
   for (const file of files) {
     const kind = attachmentKind(file);
     const refusal = attachmentProblem(file)
+      ?? (pictures === undefined ? null : kind !== "picture" || isGif(file) ? t`Comments in this community can only have pictures` : kinds.length >= pictures ? t`A comment here can have up to ${pictures} pictures` : null)
       ?? (kinds.length >= ATTACHMENT_LIMIT ? t`A post can carry up to ${ATTACHMENT_LIMIT} files` : null);
     if (refusal || !kind) {
       problem ??= refusal;

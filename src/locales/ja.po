@@ -926,6 +926,14 @@ msgstr "Blueskyのグループはエンドツーエンドで暗号化されて�
 msgid "A Bluesky list link or a fediverse list address"
 msgstr "Blueskyのリストのリンク、またはFediverseのリストのアドレス"
 
+#: src/features/composer/attachments.ts
+msgid "A comment here can have up to {pictures} pictures"
+msgstr "ここでのコメントに付けられる写真は{pictures}枚までです"
+
+#: src/features/composer/ComposePage.tsx
+msgid "A comment in a community is always public"
+msgstr "コミュニティへのコメントは常に公開されます"
+
 #: src/lib/feedPeople.ts
 msgid "A community"
 msgstr "コミュニティ"
@@ -2680,9 +2688,13 @@ msgstr "近日公開"
 msgid "Comment"
 msgstr "コメント"
 
-#: src/components/ReplyElsewhere.tsx
-msgid "Comment on Coves"
-msgstr "Covesでコメント"
+#: src/features/composer/ComposePage.tsx
+msgid "Comments here can be up to {characterLimit} characters"
+msgstr "ここでのコメントは{characterLimit}文字までです"
+
+#: src/features/composer/attachments.ts
+msgid "Comments in this community can only have pictures"
+msgstr "このコミュニティへのコメントに付けられるのは写真だけです"
 
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedSources.tsx
