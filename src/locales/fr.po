@@ -3766,6 +3766,10 @@ msgstr "Aller à votre fil"
 msgid "Gone"
 msgstr "Disparu"
 
+#: src/features/more/MorePages.tsx
+msgid "Google Privacy Policy"
+msgstr "Règles de confidentialité de Google"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Got it"
 msgstr "Compris"
@@ -10158,6 +10162,10 @@ msgstr "Qu’est-ce qui vous plaît ?"
 msgid "What does this spoil?"
 msgstr "Sur quoi porte le spoiler ?"
 
+#: src/features/more/MorePages.tsx
+msgid "What Google does with what it learns when you play a YouTube video"
+msgstr "Ce que Google fait des informations recueillies quand vous lisez une vidéo YouTube"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "What happens to a match?"
 msgstr "Que se passe-t-il en cas de correspondance ?"
@@ -11139,3 +11147,11 @@ msgstr "À vous."
 #: src/features/more/MorePages.tsx
 msgid "YouTube channels"
 msgstr "Chaînes YouTube"
+
+#: src/features/more/MorePages.tsx
+msgid "YouTube Terms of Service"
+msgstr "Conditions d’utilisation de YouTube"
+
+#: src/features/more/MorePages.tsx
+msgid "YouTube videos play in YouTube’s own player. By playing one in Paper, you agree to these terms."
+msgstr "Les vidéos YouTube sont lues dans le lecteur de YouTube. En lire une dans Paper vaut acceptation de ces conditions."

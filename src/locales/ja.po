@@ -3766,6 +3766,10 @@ msgstr "タイムラインへ"
 msgid "Gone"
 msgstr "消滅"
 
+#: src/features/more/MorePages.tsx
+msgid "Google Privacy Policy"
+msgstr "Googleプライバシーポリシー"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Got it"
 msgstr "OK"
@@ -10158,6 +10162,10 @@ msgstr "どこが気に入りましたか？"
 msgid "What does this spoil?"
 msgstr "何のネタバレですか？"
 
+#: src/features/more/MorePages.tsx
+msgid "What Google does with what it learns when you play a YouTube video"
+msgstr "YouTubeの動画を再生したときにGoogleが得る情報の扱いについて"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "What happens to a match?"
 msgstr "一致したらどうしますか？"
@@ -11139,3 +11147,11 @@ msgstr "あなたのフィードです。"
 #: src/features/more/MorePages.tsx
 msgid "YouTube channels"
 msgstr "YouTubeチャンネル"
+
+#: src/features/more/MorePages.tsx
+msgid "YouTube Terms of Service"
+msgstr "YouTube利用規約"
+
+#: src/features/more/MorePages.tsx
+msgid "YouTube videos play in YouTube’s own player. By playing one in Paper, you agree to these terms."
+msgstr "YouTubeの動画はYouTubeのプレーヤーで再生されます。Paperで再生すると、この規約に同意したことになります。"

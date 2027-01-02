@@ -3766,6 +3766,10 @@ msgstr "Go to your timeline"
 msgid "Gone"
 msgstr "Gone"
 
+#: src/features/more/MorePages.tsx
+msgid "Google Privacy Policy"
+msgstr "Google Privacy Policy"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Got it"
 msgstr "Got it"
@@ -10158,6 +10162,10 @@ msgstr "What do you like about it?"
 msgid "What does this spoil?"
 msgstr "What does this spoil?"
 
+#: src/features/more/MorePages.tsx
+msgid "What Google does with what it learns when you play a YouTube video"
+msgstr "What Google does with what it learns when you play a YouTube video"
+
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "What happens to a match?"
 msgstr "What happens to a match?"
@@ -11139,3 +11147,11 @@ msgstr "Yours."
 #: src/features/more/MorePages.tsx
 msgid "YouTube channels"
 msgstr "YouTube channels"
+
+#: src/features/more/MorePages.tsx
+msgid "YouTube Terms of Service"
+msgstr "YouTube Terms of Service"
+
+#: src/features/more/MorePages.tsx
+msgid "YouTube videos play in YouTube’s own player. By playing one in Paper, you agree to these terms."
+msgstr "YouTube videos play in YouTube’s own player. By playing one in Paper, you agree to these terms."
