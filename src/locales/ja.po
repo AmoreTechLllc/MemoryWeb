@@ -4058,8 +4058,8 @@ msgstr "OPMLを読み込む…"
 
 #. placeholder {0}: joinedReply.who
 #: src/features/feed/ThreadPage.tsx
-msgid "In <0>{0}</0>’s branch"
-msgstr "<0>{0}</0>さんの枝"
+#~ msgid "In <0>{0}</0>’s branch"
+#~ msgstr "<0>{0}</0>さんの枝"
 
 #: src/features/more/ModerationInbox.tsx
 msgid "In effect"
@@ -7418,8 +7418,8 @@ msgid "Reply to {name}: {text}"
 msgstr "{name}への返信: {text}"
 
 #: src/features/feed/ThreadPage.tsx
-msgid "Reply to {to}…"
-msgstr "{to}さんに返信…"
+#~ msgid "Reply to {to}…"
+#~ msgstr "{to}さんに返信…"
 
 #: src/components/ReplyTo.tsx
 msgid "Reply to <0>{name}</0>"
@@ -7434,8 +7434,8 @@ msgid "Reply to another post"
 msgstr "別の投稿への返信"
 
 #: src/features/feed/ThreadPage.tsx
-msgid "Reply to the whole thread instead"
-msgstr "スレッド全体に返信する"
+#~ msgid "Reply to the whole thread instead"
+#~ msgstr "スレッド全体に返信する"
 
 #: src/features/composer/ComposePage.tsx
 msgid "reply."

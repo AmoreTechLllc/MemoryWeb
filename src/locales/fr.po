@@ -4058,8 +4058,8 @@ msgstr "Importer un OPML…"
 
 #. placeholder {0}: joinedReply.who
 #: src/features/feed/ThreadPage.tsx
-msgid "In <0>{0}</0>’s branch"
-msgstr "Dans la branche de <0>{0}</0>"
+#~ msgid "In <0>{0}</0>’s branch"
+#~ msgstr "Dans la branche de <0>{0}</0>"
 
 #: src/features/more/ModerationInbox.tsx
 msgid "In effect"
@@ -7418,8 +7418,8 @@ msgid "Reply to {name}: {text}"
 msgstr "Réponse à {name} : {text}"
 
 #: src/features/feed/ThreadPage.tsx
-msgid "Reply to {to}…"
-msgstr "Répondre à {to}…"
+#~ msgid "Reply to {to}…"
+#~ msgstr "Répondre à {to}…"
 
 #: src/components/ReplyTo.tsx
 msgid "Reply to <0>{name}</0>"
@@ -7434,8 +7434,8 @@ msgid "Reply to another post"
 msgstr "Réponse à une autre publication"
 
 #: src/features/feed/ThreadPage.tsx
-msgid "Reply to the whole thread instead"
-msgstr "Répondre plutôt à tout le fil"
+#~ msgid "Reply to the whole thread instead"
+#~ msgstr "Répondre plutôt à tout le fil"
 
 #: src/features/composer/ComposePage.tsx
 msgid "reply."
