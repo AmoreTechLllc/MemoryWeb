@@ -2310,10 +2310,6 @@ msgstr "Elige qué etiquetadores se aplican a tu feed y qué hacen sus etiquetas
 msgid "Choose which model to use."
 msgstr "Elige qué modelo usar."
 
-#: src/features/composer/ComposePage.tsx
-msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
-msgstr "Aún no se puede elegir quién puede responder. Ponlo en Cualquiera para publicar"
-
 #: src/components/ProfileFeatured.tsx
 msgid "Clear"
 msgstr "Quitar"
@@ -2729,10 +2725,6 @@ msgstr "Feeds personalizados de Bluesky y Surf. Tú los reúnes. En Inicio no en
 msgid "Custom feeds made by people, on Bluesky’s network and with Paper. Nothing enters Home that you did not choose."
 msgstr "Feeds personalizados hechos por personas, en la red de Bluesky y con Paper. En Inicio no entra nada que no hayas elegido."
 
-#: src/features/composer/ComposePage.tsx
-msgid "Cycle through the reply permissions for this post"
-msgstr "Cambia quién puede responder a esta publicación"
-
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Dark"
@@ -2767,6 +2759,10 @@ msgstr "Rechazar la solicitud de seguimiento de {0}"
 #: src/features/more/MorePages.tsx
 msgid "Default"
 msgstr "Predeterminado"
+
+#: src/features/more/MorePages.tsx
+msgid "Default quotes"
+msgstr "Citas por defecto"
 
 #: src/features/more/MorePages.tsx
 msgid "Default replies"
@@ -5653,6 +5649,7 @@ msgstr "No hay solicitudes ahora mismo."
 msgid "No requests."
 msgstr "No hay solicitudes."
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "No restriction"
 msgstr "Sin restricciones"
@@ -5706,6 +5703,7 @@ msgstr "Nadie"
 msgid "Nobody by that name was found."
 msgstr "No se encontró a nadie con ese nombre."
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Nobody else can reply"
 msgstr "Nadie más puede responder"
@@ -5978,6 +5976,11 @@ msgstr "En Bluesky cualquiera puede añadirte sin preguntar. Puedes salir de un 
 #: src/lib/blockReach.ts
 msgid "On Bluesky, anyone can see the block."
 msgstr "En Bluesky, cualquiera puede ver el bloqueo."
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "On Bluesky, nobody can"
+msgstr "En Bluesky, nadie puede"
 
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
@@ -6568,6 +6571,11 @@ msgstr "Tus seguidores a quienes también sigues"
 msgid "People you follow, newest first"
 msgstr "Personas que sigues, primero lo más reciente"
 
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "People you mention still can"
+msgstr "Las personas que mencionas sí pueden"
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "People you put in it, and people with posts in it lately."
 msgstr "Las personas que añadiste y las que tienen publicaciones recientes en él."
@@ -6767,6 +6775,7 @@ msgstr "Se reproducen sin sonido al desplazarte. Si lo desactivas, aparece un bo
 msgid "Plex, Jellyfin and Trakt report live sessions. Letterboxd and YouTube report after the fact. Netflix, Prime and Disney+ have no public playback API — those can be logged through Trakt instead."
 msgstr "Plex, Jellyfin y Trakt informan de las sesiones en directo. Letterboxd y YouTube informan después. Netflix, Prime y Disney+ no tienen una API pública de reproducción: se pueden registrar con Trakt."
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Plus anyone you mention"
 msgstr "Y además a quien menciones"
@@ -7124,8 +7133,8 @@ msgid "Quotes and messages too"
 msgstr "También citas y mensajes"
 
 #: src/features/more/MorePages.tsx
-msgid "Quotes still allowed"
-msgstr "Se puede seguir citando"
+#~ msgid "Quotes still allowed"
+#~ msgstr "Se puede seguir citando"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Quoting"
@@ -7376,6 +7385,11 @@ msgstr "Respuestas y menciones"
 #: src/lib/i18n/named.ts
 msgid "Replies and threads"
 msgstr "Respuestas e hilos"
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "Replies still allowed"
+msgstr "Las respuestas siguen permitidas"
 
 #: src/components/PostCard.tsx
 #: src/features/clips/ClipsPage.tsx
@@ -9063,8 +9077,8 @@ msgid "The server that keeps your account, stores your posts and sets the rules 
 msgstr "El servidor que guarda tu cuenta y tus publicaciones y pone las normas que aceptas. Elijas el que elijas, puedes seguir y responder a gente de cualquier otro servidor."
 
 #: src/features/more/MorePages.tsx
-msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
-msgstr "El ajuste con el que empieza cada publicación nueva. Puedes cambiarlo en cada una desde el editor, también después de publicarla."
+msgid "The setting every new post starts with. You can still change it per post in the composer, until it is out."
+msgstr "El ajuste con el que empieza cada publicación nueva. Puedes cambiarlo en cada una desde el editor, hasta que la publiques."
 
 #: src/components/MediaCover.tsx
 msgid "The transcript couldn’t be opened. Try again."
@@ -10241,6 +10255,10 @@ msgstr "Quién puede"
 msgid "Who can join with it"
 msgstr "Quién puede unirse con él"
 
+#: src/features/composer/ComposePage.tsx
+msgid "Who can quote"
+msgstr "Quién puede citar"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Who can reach you"
 msgstr "Quién puede llegar a ti"
@@ -10711,6 +10729,7 @@ msgid "Your filters stay on this device for now. Unlock Chat encryption on this 
 msgstr "De momento tus filtros se quedan en este dispositivo. Desbloquea el Cifrado del chat en Ajustes para recibir los filtros de tus otros dispositivos."
 
 #: src/features/more/AlertsSettings.tsx
+#: src/lib/i18n/named.ts
 msgid "Your followers"
 msgstr "Tus seguidores"
 

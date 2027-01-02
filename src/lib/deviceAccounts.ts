@@ -44,6 +44,7 @@ export const ACCOUNT_KEYS = [
   "paper-push",
   "paper-push-account",
   "paper-reader-source-subs",
+  "paper-quote-default",
   "paper-reply-default",
   "paper-saved-posts",
   "paper-story-people",

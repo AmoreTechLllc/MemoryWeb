@@ -11,6 +11,7 @@ const OBSERVED_KEYS = [
   "paper-alert-audience",
   "paper-story-people",
   "paper-reply-default",
+  "paper-quote-default",
   "paper-video-captions",
   "paper-translation",
   "paper-known-to-feeds",

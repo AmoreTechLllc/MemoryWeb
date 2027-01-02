@@ -6,6 +6,7 @@ import { msg } from "@lingui/core/macro";
 const SHOWN: Record<string, MessageDescriptor> = {
   All: msg`All`,
   Anyone: msg`Anyone`,
+  "Your followers": msg`Your followers`,
   "People you follow": msg`People you follow`,
   "Mentioned only": msg`Mentioned only`,
   Nobody: msg`Nobody`,

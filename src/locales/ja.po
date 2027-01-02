@@ -2310,10 +2310,6 @@ msgstr "フィードに適用するラベラーと、ラベルの働きを選び
 msgid "Choose which model to use."
 msgstr "使うモデルを選んでください。"
 
-#: src/features/composer/ComposePage.tsx
-msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
-msgstr "返信できる人の選択はまだ利用できません。投稿するには「誰でも」にしてください"
-
 #: src/components/ProfileFeatured.tsx
 msgid "Clear"
 msgstr "クリア"
@@ -2729,10 +2725,6 @@ msgstr "BlueskyとSurfのカスタムフィードです。自分で組み立て�
 msgid "Custom feeds made by people, on Bluesky’s network and with Paper. Nothing enters Home that you did not choose."
 msgstr "BlueskyのネットワークやPaperで人が作ったカスタムフィードです。選んでいないものがホームに入ることはありません。"
 
-#: src/features/composer/ComposePage.tsx
-msgid "Cycle through the reply permissions for this post"
-msgstr "この投稿の返信権限を切り替える"
-
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Dark"
@@ -2767,6 +2759,10 @@ msgstr "{0}さんのフォローリクエストを拒否"
 #: src/features/more/MorePages.tsx
 msgid "Default"
 msgstr "デフォルト"
+
+#: src/features/more/MorePages.tsx
+msgid "Default quotes"
+msgstr "デフォルトの引用設定"
 
 #: src/features/more/MorePages.tsx
 msgid "Default replies"
@@ -5653,6 +5649,7 @@ msgstr "現在リクエストはありません。"
 msgid "No requests."
 msgstr "リクエストはありません。"
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "No restriction"
 msgstr "制限なし"
@@ -5706,6 +5703,7 @@ msgstr "なし"
 msgid "Nobody by that name was found."
 msgstr "その名前の人は見つかりませんでした。"
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Nobody else can reply"
 msgstr "ほかの人は返信できません"
@@ -5978,6 +5976,11 @@ msgstr "Blueskyでは誰でも確認なしにあなたを追加できます。Bl
 #: src/lib/blockReach.ts
 msgid "On Bluesky, anyone can see the block."
 msgstr "Blueskyでは、ブロックは誰にでも見えます。"
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "On Bluesky, nobody can"
+msgstr "Blueskyでは誰もできません"
 
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
@@ -6568,6 +6571,11 @@ msgstr "フォローバックした人"
 msgid "People you follow, newest first"
 msgstr "フォロー中の人、新しい順"
 
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "People you mention still can"
+msgstr "メンションした人は返信できます"
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "People you put in it, and people with posts in it lately."
 msgstr "追加した人と、最近このフィードに投稿がある人です。"
@@ -6767,6 +6775,7 @@ msgstr "スクロール中に消音で自動再生します。オフにすると
 msgid "Plex, Jellyfin and Trakt report live sessions. Letterboxd and YouTube report after the fact. Netflix, Prime and Disney+ have no public playback API — those can be logged through Trakt instead."
 msgstr "Plex、Jellyfin、Traktは視聴中の状況を送信します。LetterboxdとYouTubeは視聴後に送信します。Netflix、Prime、Disney+には公開の再生APIがないため、Traktで記録できます。"
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Plus anyone you mention"
 msgstr "メンションした相手も含む"
@@ -7124,8 +7133,8 @@ msgid "Quotes and messages too"
 msgstr "引用とメッセージも"
 
 #: src/features/more/MorePages.tsx
-msgid "Quotes still allowed"
-msgstr "引用は許可されています"
+#~ msgid "Quotes still allowed"
+#~ msgstr "引用は許可されています"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Quoting"
@@ -7376,6 +7385,11 @@ msgstr "返信とメンション"
 #: src/lib/i18n/named.ts
 msgid "Replies and threads"
 msgstr "返信とスレッド"
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "Replies still allowed"
+msgstr "返信は引き続き可能です"
 
 #: src/components/PostCard.tsx
 #: src/features/clips/ClipsPage.tsx
@@ -9063,8 +9077,8 @@ msgid "The server that keeps your account, stores your posts and sets the rules 
 msgstr "アカウントと投稿を保管し、利用規約を定めるサーバーです。どれを選んでも、ほかのサーバーの人をフォローしたり返信したりできます。"
 
 #: src/features/more/MorePages.tsx
-msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
-msgstr "新しい投稿の初期設定です。投稿ごとに作成画面でも、投稿後でも変更できます。"
+msgid "The setting every new post starts with. You can still change it per post in the composer, until it is out."
+msgstr "新しい投稿の初期設定です。公開するまでは、投稿ごとに作成画面で変更できます。"
 
 #: src/components/MediaCover.tsx
 msgid "The transcript couldn’t be opened. Try again."
@@ -10241,6 +10255,10 @@ msgstr "許可する相手"
 msgid "Who can join with it"
 msgstr "参加できる人"
 
+#: src/features/composer/ComposePage.tsx
+msgid "Who can quote"
+msgstr "引用できる人"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Who can reach you"
 msgstr "連絡できる人"
@@ -10711,6 +10729,7 @@ msgid "Your filters stay on this device for now. Unlock Chat encryption on this 
 msgstr "フィルターは今のところこのデバイスにあります。「設定」でこのデバイスの「チャットの暗号化」のロックを解除すると、ほかのデバイスのフィルターを取得できます。"
 
 #: src/features/more/AlertsSettings.tsx
+#: src/lib/i18n/named.ts
 msgid "Your followers"
 msgstr "フォロワー"
 
