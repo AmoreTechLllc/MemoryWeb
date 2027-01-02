@@ -63,7 +63,7 @@ async function openSealed(key, sealed, aad) {
   return JSON.parse(new TextDecoder().decode(plain));
 }
 
-/** Every signed-in account's push rules on this device (one account, nearly always). */
+/** The push rules of the account this device gets pushes for; of every account here when that isn't known. */
 async function pushRules() {
   const db = await openFilterDb();
   try {
@@ -72,9 +72,11 @@ async function pushRules() {
       request.onsuccess = () => resolve(request.result || []);
       request.onerror = () => reject(request.error);
     });
+    // Written by src/lib/push.ts.
+    const receiver = records.find((record) => record && record.actor === "push-account")?.webId;
     const rules = [];
     for (const record of records) {
-      if (!record || !record.sealed || !record.key) continue;
+      if (!record || !record.sealed || !record.key || (receiver && record.actor !== receiver)) continue;
       try {
         const value = await openSealed(record.key, record.sealed, `keyword-filters\n${record.actor}`);
         if (Array.isArray(value && value.rules)) rules.push(...value.rules);

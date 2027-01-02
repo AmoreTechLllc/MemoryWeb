@@ -1,5 +1,6 @@
 import type { Post } from "../../lib/api/types";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
+import { asChecked } from "../../lib/mediaChecks";
 import { blursAuthor, moderationView, spoilerRuns } from "../../lib/moderationView";
 
 const DAY_MS = 86_400_000;
@@ -9,8 +10,10 @@ const LIMIT = 5;
  * True when the post carries a warning, inline spoiler, veil or filter of any kind. Today's small cards and the carousel have no room for the
  * covers PostCard draws, so such a post is left to the feed below, which shows it behind its warning.
  */
-export function needsCover(post: Post) {
-  if (post.cw || post.sensitive || spoilerRuns(post.text) || blursAuthor(post)) return true;
+export function needsCover(given: Post) {
+  const post = asChecked(given);
+  // Nobody has looked into its pictures yet.
+  if (post.mediaCheck !== undefined || post.cw || post.sensitive || spoilerRuns(post.text) || blursAuthor(post)) return true;
   const view = moderationView(post);
   if (view.cover || view.media || view.keyword || view.locked) return true;
   const filter = matchedKeywordFilter(post, "Home feed");

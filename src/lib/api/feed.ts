@@ -1,12 +1,14 @@
 import { shownName } from "../shownName";
 import { t } from "@lingui/core/macro";
 import { isFeedUri } from "../feedUri";
-import { apiRequest } from "./client";
+import type { PostTaste } from "../forYouOrder";
+import { API_BASE_URL, apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
 import type { AnsweredPostRef, HiddenReason, Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
+import { findingName, mediaFinding } from "../mediaChecks";
 import { knownFrom, replyToOf, shownWords, type RawReplyTo } from "../replyContext";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
 import { formatLocale } from "../i18n/format";
@@ -137,6 +139,13 @@ function reposterOf(actor: Raw): Author {
   return { ...author, name: author.name || t`Someone` };
 }
 
+/** What For You is ordered by, of a post: see lib/forYouOrder. */
+export function tasteOf(value: unknown): PostTaste | null {
+  const taste = record(value);
+  if (!taste) return null;
+  return { numbers: str(taste.numbers) || null, about: Array.isArray(taste.about) ? taste.about.filter((name): name is string => typeof name === "string") : [] };
+}
+
 /** Only paths of Memory's own: a link to the server that a post came from is never followed. */
 function captionsOf(value: unknown): MediaCaptions[] | undefined {
   const captions = (Array.isArray(value) ? value : []).flatMap((entry) => {
@@ -146,35 +155,41 @@ function captionsOf(value: unknown): MediaCaptions[] | undefined {
   return captions.length > 0 ? captions : undefined;
 }
 
-function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; moreAudio?: PostAudio[]; video?: PostVideo; slides?: MediaSlide[] } {
+/** A file's address. Memory gives those of a post that isn't public as a path of its own, since their server wouldn't show them to a browser. */
+const fileOf = (url: unknown) => (isHttpUrl(url) ? url : typeof url === "string" && /^\/media\/private\/[\w.-]+$/.test(url) ? `${API_BASE_URL}/v1${url}` : undefined);
+
+function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; video?: PostVideo; slides?: MediaSlide[] } {
   const list = Array.isArray(item.media) ? item.media : [];
   const pictures: PostImage[] = [];
   let kind: PostKind = "text";
   let ratio: string | undefined;
-  const sounds: PostAudio[] = [];
+  let audio: PostAudio | undefined;
   const slides: MediaSlide[] = [];
   let video: PostVideo | undefined;
   for (const entry of list) {
     const media = record(entry);
-    if (!media || !isHttpUrl(media.url)) continue;
+    const src = fileOf(media?.url);
+    if (!media || !src) continue;
     const type = str(media.type) || "image";
     const alt = str(media.alt) || undefined;
     const width = count(media.width) || undefined;
     const height = count(media.height) || undefined;
     const captions = captionsOf(media.captions);
     if (type === "audio") {
-      sounds.push({ src: media.url, alt, ...(captions ? { captions } : {}) });
+      const sound: PostAudio = { src, alt, ...(captions ? { captions } : {}) };
+      audio ??= sound;
+      slides.push({ audio: sound });
       continue;
     }
     const poster = isHttpUrl(media.poster) ? media.poster : undefined;
     // A GIF is a picture as it was uploaded, and a short silent video once the pipeline has made one of it. Other
     // servers send theirs as such a video, which Memory marks.
-    if (type === "video" || (type === "gif" && isVideoFile(media.url))) {
-      const clip: PostVideo = { src: media.url, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height, ...(captions ? { captions } : {}) };
+    if (type === "video" || (type === "gif" && isVideoFile(src))) {
+      const clip: PostVideo = { src, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height, ...(captions ? { captions } : {}) };
       video ??= clip;
       slides.push({ video: clip });
     } else if (type === "image" || type === "gif") {
-      const picture: PostImage = { src: media.url, alt, ...(type === "gif" ? { gif: true, ...(poster ? { still: poster } : {}) } : {}) };
+      const picture: PostImage = { src, alt, ...(type === "gif" ? { gif: true, ...(poster ? { still: poster } : {}) } : {}) };
       pictures.push(picture);
       slides.push({ image: picture });
       if (pictures.length === 1) kind = type === "gif" ? "gif" : "photo";
@@ -190,8 +205,7 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     kind = video.loop ? "gif" : "video";
     if (video.poster) pictures.push({ src: video.poster, alt: video.alt });
   }
-  const [audio, ...moreAudio] = sounds;
-  return { images: pictures, kind, ratio, audio, video, ...(moreAudio.length > 0 ? { moreAudio } : {}), ...(video && slides.length > 1 ? { slides } : {}) };
+  return { images: pictures, kind, ratio, audio, video, ...(slides.length > 1 && (video || audio) ? { slides } : {}) };
 }
 
 function linkCardOf(item: Raw, uri: string): LinkCard | undefined {
@@ -311,6 +325,8 @@ function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { 
     const warning = safety ? str(safety.contentWarning) : "";
     const selfLabels = safety && Array.isArray(safety.selfLabels) ? safety.selfLabels.map(str) : [];
     const sensitive = hasMedia && safety?.sensitive === true && !selfLabels.some((label) => SELF_MEDIA_LABELS.has(label));
+    // Found by Memory's media pipeline, not said by the author.
+    const found = mediaFinding(safety?.found);
     const cwReason = moderation.reasons.find((reason) => reason.kind === "content-warning");
     const cw = (warning ? plainText(warning) : "") || summaryWarning;
     return {
@@ -318,7 +334,7 @@ function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { 
       moderation,
       cw,
       ...(cw && cwReason ? { cwExpanded: cwReason.action === "inform" } : {}),
-      ...(sensitive ? { sensitive: true, sensitiveVeiled: moderation.reasons.some((reason) => reason.kind === "sensitive") } : {}),
+      ...(sensitive ? { sensitive: true, sensitiveVeiled: moderation.reasons.some((reason) => reason.kind === "sensitive"), ...(found ? { sensitiveReason: findingName(found) } : {}) } : {}),
     };
   }
   let cw = summaryWarning;
@@ -383,9 +399,11 @@ export function toPost(input: unknown): Post | null {
     textLinks = plain?.links.length ? plain.links : undefined;
   }
 
-  const { images, kind, ratio, audio, moreAudio, video, slides } = mediaOf(item);
+  const { images, kind, ratio, audio, video, slides } = mediaOf(item);
   const linkCard = linkCardOf(item, uri);
   const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
+  // Bluesky's own pictures come with Bluesky's labels.
+  const unchecked = source === "activitypub" && Array.isArray(item.media) && item.media.some((file) => record(file)?.unchecked === true);
   const safety = contentSafetyOf(item, hasMedia || record(item.linkCard) !== null);
   if (!html) textLinks = textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
@@ -423,11 +441,11 @@ export function toPost(input: unknown): Post | null {
     when: formatWhen(item.createdAt),
     text,
     ...safety,
+    ...(unchecked && !safety.sensitive ? { mediaCheck: uri } : {}),
     images: images.length > 0 ? images : undefined,
     ratio,
     alt: images[0]?.alt ?? video?.alt,
     audio,
-    ...(moreAudio ? { moreAudio } : {}),
     ...(slides ? { slides } : {}),
     video,
     linkCard,
@@ -454,6 +472,7 @@ export function toPost(input: unknown): Post | null {
       likedByYou: item.viewerHasLiked === true,
       repostedByYou,
       feedToken: str(item.feedToken) || undefined,
+      ...(item.taste ? { taste: tasteOf(item.taste) ?? undefined } : {}),
       byFollowed: item.viewerFollowsAuthor === true || undefined,
       article: str(item.postType) === "article" || undefined,
       remote: source === "activitypub" && item.authorId == null,
@@ -554,7 +573,7 @@ export type ClipSource = LiveFeedTab & { tag?: string; words?: string };
 
 /** One page of the videos of a feed or hashtag. */
 export async function fetchClipsPage({ mode, source, tag, words }: ClipSource, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
-  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), clips: "true", mode: mode ?? "chronological" });
+  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), clips: "true", taste: "true", mode: mode ?? "chronological" });
   if (source) query.set("source", source);
   if (tag) {
     query.set("hashtag", tag);
@@ -647,7 +666,6 @@ export function toReply(post: Post): Reply {
     language: post.live?.language,
     mediaKind: post.images?.length || post.video ? post.kind : undefined,
     audio: post.audio,
-    moreAudio: post.moreAudio,
     video: post.video,
     slides: post.slides,
     linkCard: post.linkCard,
@@ -656,6 +674,7 @@ export function toReply(post: Post): Reply {
     previewUrl: post.previewUrl,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
+    mediaCheck: post.mediaCheck,
     sensitiveVeiled: post.sensitiveVeiled,
     cwExpanded: post.cwExpanded,
     moderation: post.moderation,
@@ -675,6 +694,8 @@ export type ThreadPage = {
   /** The replies in which the post's author goes on, in order; null on later pages and when Memory can't say. */
   continuation: string[] | null;
   replyCount: number;
+  /** That the count holds all the replies the author's limits leave, so a larger one is wrong. */
+  replyCountExact: boolean;
   nextCursor: string | null;
 };
 
@@ -690,7 +711,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   // The thread's copy has the latest text, content warning and descriptions; the feed's copy fills in what the
   // thread route may leave out (counts, or media that couldn't be read just now).
   const media = fetchedRoot && (fetchedRoot.images || fetchedRoot.video || fetchedRoot.audio)
-    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, moreAudio: fetchedRoot.moreAudio, slides: fetchedRoot.slides, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
+    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, slides: fetchedRoot.slides, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
     : {};
   const root = cached && fetchedRoot
     ? {
@@ -708,6 +729,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         sensitive: fetchedRoot.sensitive ?? cached.sensitive,
         sensitiveReason: fetchedRoot.sensitiveReason ?? cached.sensitiveReason,
         sensitiveVeiled: fetchedRoot.sensitiveVeiled ?? cached.sensitiveVeiled,
+        mediaCheck: fetchedRoot.mediaCheck ?? cached.mediaCheck,
         cwExpanded: fetchedRoot.cwExpanded,
         // The thread's decision is for the post opened directly: what hides it in a list covers it here.
         moderation: fetchedRoot.moderation ?? cached.moderation,
@@ -721,7 +743,9 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   const replies = postsIn(result?.items);
   const parents = postsIn(result?.parents);
   if (askedIn === rememberedGeneration) remember([...(root && !cached ? [root] : []), ...parents, ...replies]);
-  const replyCount = Math.max(count(result?.replyCount), root?.replies ?? 0);
+  // The author's reply limits leave some out: a count from a feed, which still holds those, is too large.
+  const replyCountExact = result?.replyCountExact === true;
+  const replyCount = Math.max(count(result?.replyCount), replyCountExact ? 0 : root?.replies ?? 0);
   return {
     root: root ? { ...root, replies: replyCount } : null,
     // Of the threads it knows, only one on a post made here that nobody answered has no other place to ask.
@@ -730,6 +754,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
     parents: parents.map(toReply),
     continuation: Array.isArray(result?.continuation) ? result.continuation.filter((uri): uri is string => typeof uri === "string") : null,
     replyCount,
+    replyCountExact,
     nextCursor: result?.hasMore === true && typeof result.nextCursor === "string" && result.nextCursor ? result.nextCursor : null,
   };
 }

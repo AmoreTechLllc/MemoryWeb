@@ -8,8 +8,11 @@ import { openPost } from "../lib/nav";
 import { lookData, postLook } from "../lib/quickLook";
 import { wordsOf } from "../lib/replyContext";
 import { isReportCover } from "../lib/keywordFilters";
+import { enoughToTranslate } from "../lib/translation/languages";
+import { useCheckNow } from "../lib/mediaChecks";
 import { useKeywordFilter } from "../lib/useKeywordFilter";
 import { usePostWarnings } from "../lib/usePostWarnings";
+import InYourLanguage from "./InYourLanguage";
 import Picture from "./Picture";
 import Avatar from "./ui/Avatar";
 import Icon from "./ui/Icon";
@@ -60,6 +63,7 @@ function Above({ post, context, place, onOpen = openPost }: Omit<Props, "answere
   const filter = useKeywordFilter(post, context);
   const warnings = usePostWarnings(post, filter?.action === "blur");
   const { view, covered, cwHidden } = warnings;
+  useCheckNow(post.mediaCheck);
   const [filterOpened, setFilterOpened] = useState(false);
   if (filter?.action === "drop") return <Missing hidden={{ reason: "filter", title: filter.word }} place={place} />;
 
@@ -106,7 +110,8 @@ function Above({ post, context, place, onOpen = openPost }: Omit<Props, "answere
             {!locked && <button type="button" onClick={show} className="-my-1.5 min-h-9 shrink-0 px-1 text-[12.5px] font-semibold underline underline-offset-2"><Trans>Show</Trans></button>}
           </span>
         ) : (
-          <span className={`whitespace-pre-line text-[14px] leading-[1.4] [overflow-wrap:anywhere] ${look.lines} ${look.soft}`}>{words || <Trans>Open the post this answers</Trans>}</span>
+          <span className={`whitespace-pre-line text-[14px] leading-[1.4] [overflow-wrap:anywhere] ${look.lines} ${look.soft}`}>{!words ? <Trans>Open the post this answers</Trans>
+            : post.live && !post.cw && enoughToTranslate(words) ? <InYourLanguage text={words} lang={post.live.language} /> : words}</span>
         )}
       </span>
       {picture && <span className={`shrink-0 overflow-hidden rounded-lg bg-chip ${place === "small" ? "h-11 w-11" : "h-14 w-14"}`}><Picture src={picture} alt={post.images?.[0]?.alt ?? post.alt ?? ""} loading="lazy" className="h-full w-full object-cover" /></span>}
