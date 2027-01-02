@@ -95,6 +95,7 @@ export const ICON_MAP: Record<string, [string, string | null, string]> = {
   hash: ["number", null, "tag"],
   microphone: ["mic", "mic_fill", "mic"],
   image: ["photo", "photo_fill", "image"],
+  images: ["photo_on_rectangle", "photo_fill_on_rectangle_fill", "photo_library"],
   gif: ["film", null, "gif"],
   "dots-three": ["ellipsis", null, "more_horiz"],
   "eye-slash": ["eye_slash", null, "visibility_off"],

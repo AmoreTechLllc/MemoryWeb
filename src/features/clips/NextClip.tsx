@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { Post } from "../../lib/api/types";
 import { retryDelay } from "../../lib/mediaRetry";
 import { coversPost, useKeywordFilter } from "../../lib/useKeywordFilter";
+import { useCheckNow } from "../../lib/mediaChecks";
 import { usePostWarnings } from "../../lib/usePostWarnings";
 import { attachVideo } from "../../lib/videoSource";
 
@@ -13,6 +14,7 @@ import { attachVideo } from "../../lib/videoSource";
 export default function NextClip({ post, context, onLength }: { post: Post; context: string; onLength: (src: string, seconds: number) => void }) {
   const filter = useKeywordFilter(post, context);
   const { covered, coverOn } = usePostWarnings(post, filter?.action === "blur");
+  useCheckNow(post.mediaCheck);
   const src = covered || coverOn || coversPost(filter) ? undefined : post.video?.src;
   const told = useRef(onLength);
   useEffect(() => { told.current = onLength; });

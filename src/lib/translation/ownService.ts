@@ -203,9 +203,9 @@ function offeredBy(own: OwnTranslation): Promise<Language[]> {
 }
 
 /** On signing out: the key is in there too. */
-export async function forgetOwnTranslation(): Promise<void> {
+export async function forgetOwnTranslation(actor?: string): Promise<void> {
   offered = null;
-  await translationKeys.forget();
+  await translationKeys.forget(actor);
 }
 
 export const ownTranslationLanguages = async (own: OwnTranslation): Promise<{ tag: string; target: boolean }[]> =>

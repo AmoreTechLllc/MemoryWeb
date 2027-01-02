@@ -8,6 +8,7 @@ import LinkPlayButton from '../../components/LinkPlayButton'
 import LinkPreviewImage from '../../components/LinkPreviewImage'
 import { AudioAttachment } from '../../components/MediaCover'
 import Picture from '../../components/Picture'
+import InYourLanguage from '../../components/InYourLanguage'
 import PostText from '../../components/PostText'
 import type { Post } from '../../lib/api/types'
 import { useLinkPreview } from '../../lib/api/linkPreview'
@@ -16,10 +17,14 @@ import { postPage } from '../../lib/nav'
 import { useEngagement } from '../../lib/engagement'
 import { lookData, postLook } from '../../lib/quickLook'
 import { wordsOf } from '../../lib/replyContext'
+import type { TextLink } from '../../lib/textLinks'
+import { enoughToTranslate } from '../../lib/translation/languages'
 import PostAbove from '../../components/PostAbove'
 import ReplyTo from '../../components/ReplyTo'
 import { useSavedPost } from '../../lib/savedPosts'
 import { compact } from "../../lib/i18n/format";
+
+const NO_LINKS: TextLink[] = []
 
 /** Posts up to this long, without a picture, are set in larger text. */
 const SHORT = 110
@@ -96,7 +101,7 @@ function TodayCard({ post: given, onOpen }: { post: Post; onOpen: () => void }) 
               : `text-[16.5px] leading-[1.42] tracking-[-0.005em] ${picture || video || page || audio ? (answered ? "line-clamp-2" : "line-clamp-3") : answered ? "line-clamp-8" : "line-clamp-11"}`
           }`}
         >
-          <PostText text={words.text} links={words.textLinks}/>
+          {post.live && !post.cw && enoughToTranslate(words.text) ? <InYourLanguage text={words.text} links={words.textLinks ?? NO_LINKS} lang={post.live.language}/> : <PostText text={words.text} links={words.textLinks}/>}
         </p>
       </div>
       {(picture || video) && (

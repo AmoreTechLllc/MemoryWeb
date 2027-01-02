@@ -41,6 +41,7 @@ import { useLinkPreview } from "../lib/api/linkPreview";
 import { AltBadge, AltList, AltOverlay } from "./AltText";
 import { mediaLanguage } from "../lib/translation/mediaLanguage";
 import QuotedPost from "./QuotedPost";
+import { soundsOnly } from "../lib/shownMedia";
 import MediaSlides from "./MediaSlides";
 import PostBody from "./PostBody";
 import MediaCover, { AudioAttachment, CoverAgain, CoveredText } from "./MediaCover";
@@ -128,7 +129,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
   const reactTotal = post.live
     ? engagement.likes
     : post.reactions.reduce((n, [, c]) => n + c, 0) + (mine ? 1 : 0);
-  // Several files with a video among them are shown by MediaSlides.
+  // Several files that aren't all pictures are shown by MediaSlides.
   const words = wordsOf(post);
   const images = post.slides ? [] : post.images ?? [];
   const first = images[0];
@@ -325,7 +326,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             {!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-3.5" />}
           </div>}
 
-          {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className="mx-5 mt-[11px]" />)}
+          {!coverOn && post.audio && !post.slides && <AudioAttachment audio={post.audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className="mx-5 mt-[11px]" />}
 
           {post.audioEmbed && !coverOn && <div className={`mx-5 mt-[11px] overflow-hidden rounded-[14px] ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}>
             <div className="flex items-center gap-3 p-3.5"><div className={`grid h-[62px] w-[62px] shrink-0 place-items-center overflow-hidden rounded-[10px] ${post.audioEmbed.source === "apple" ? "bg-[linear-gradient(145deg,#b57153,#483d55)] text-white" : post.audioEmbed.source === "spotify" ? "bg-[linear-gradient(145deg,#527568,#273d36)] text-white" : "bg-chip text-ink2"}`}><Icon name="music-note" size={25}/></div><div className="min-w-0 flex-1"><span className="font-mono text-[9px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? t`Spotify · Preview` : t`Audio`}</span><h3 className="mt-0.5 truncate font-serif text-[18px] font-semibold leading-tight">{post.audioEmbed.title}</h3><p className="truncate text-[12px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</p><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></div><button type="button" aria-label={audioPlaying ? t`Pause audio preview` : t`Play audio preview`} aria-pressed={audioPlaying} onClick={() => setAudioPlaying((playing) => !playing)} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${post.audioEmbed.source === "apple" ? "bg-[#fa2d48] text-white" : post.audioEmbed.source === "spotify" ? "bg-[#1ed760] text-[#10251b]" : "bg-ink text-bg"}`}><Icon name={audioPlaying ? "pause" : "play"} size={19} filled/></button></div>
@@ -333,7 +334,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
           </div>}
 
           {!coverOn && post.slides && (
-            <MediaSlides slides={post.slides} lang={mediaLanguage(post)} from={{ title: t`Video by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} className={`${mediaFrame} bg-chip`} showAlt={!altAlways} corner={warnings.canCover}>{coverAgain}</MediaSlides>
+            <MediaSlides slides={post.slides} lang={mediaLanguage(post)} from={{ name: post.author.name, handle: post.author.handle, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className={`${soundsOnly(post.slides) ? mediaFrame.replace("aspect-square", "") : mediaFrame} bg-chip`} showAlt={!altAlways} corner={warnings.canCover}>{coverAgain}</MediaSlides>
           )}
           {!coverOn && post.slides && altAlways && <AltList lang={mediaLanguage(post)} slides={post.slides} className="px-5 pt-[9px]" />}
 

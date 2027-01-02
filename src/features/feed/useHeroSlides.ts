@@ -4,16 +4,17 @@ import { FEEDS_STALE_EVENT } from "../../lib/api/feed";
 import { fetchHighlights } from "../../lib/api/highlights";
 import type { HeroSlide } from "../../lib/api/types";
 import { matchedKeywordFilter } from "../../lib/keywordFilters";
+import { leaves, useLeavingVersion } from "../../lib/leaving";
 import { useNews } from "../../lib/useNews";
 import { needsCover } from "./todayPosts";
 
 /** The server chooses anew every five minutes, by reactions as well as new posts. */
 const APART_MS = 5 * 60_000;
 
-/** A slide has no room for a warning, so one whose post or page would need one isn't shown. */
+/** A slide has no room for a warning, so one whose post or page would need one isn't shown, nor one the reader wanted less of. */
 export function showableSlides(slides: HeroSlide[]): HeroSlide[] {
   return slides.filter(({ post, link, who, handle }) => {
-    if (post ? needsCover(post) : !link) return false;
+    if (post ? needsCover(post) || leaves(post, "list") : !link) return false;
     // An episode without a post has its show for an author.
     const filter = link && matchedKeywordFilter({ text: post ? "" : [who, handle].join("\n"), linkCard: link }, "Home feed");
     return !filter || filter.action === "tag";
@@ -26,6 +27,7 @@ export function showableSlides(slides: HeroSlide[]): HeroSlide[] {
  * the times the slides were replaced.
  */
 export function useHeroSlides(accountId: number | null, page: RefObject<HTMLElement | null>, open: boolean, onScreen: boolean, playing: boolean) {
+  useLeavingVersion();
   const [shown, setShown] = useState<{ account: number; slides: HeroSlide[]; revision: number } | null>(null);
   const waiting = useRef<{ account: number; slides: HeroSlide[] } | null>(null);
   // Only the newest request's answer counts, and none asked for before what the account hides changed.

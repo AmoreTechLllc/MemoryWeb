@@ -1,5 +1,6 @@
 import type { Author, Post, PostImage, PostVideo } from "./api/types";
 import { matchedKeywordFilter } from "./keywordFilters";
+import { leaves } from "./leaving";
 import { blursAuthor } from "./moderationView";
 
 const TOP_POSTS = 4;
@@ -23,7 +24,7 @@ export function topPosts(posts: Post[]) {
 export type Tile = { post: Post; src: string; alt: string; video: boolean };
 
 /** Nothing hides any of the post or its author: a tile has no room for a warning, so a post with one stays out. */
-export const isOpen = (post: Post, context = FILTERED_AS) => !post.cw && !blursAuthor(post) && !post.sensitive && ["none", "inform", undefined].includes(post.moderation?.action) && !matchedKeywordFilter(post, context);
+export const isOpen = (post: Post, context = FILTERED_AS) => post.mediaCheck === undefined && !post.cw && !leaves(post, "list") && !blursAuthor(post) && !post.sensitive && ["none", "inform", undefined].includes(post.moderation?.action) && !matchedKeywordFilter(post, context);
 
 /** The pictures of the posts, and the still images of their videos. */
 export function mediaTiles(posts: Post[]): Tile[] {
