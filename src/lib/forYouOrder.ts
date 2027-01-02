@@ -30,7 +30,7 @@ const PARTS = { meaning: 0.6, about: 0.4, person: 0.5, maybePerson: 0.2, interes
 
 const vectors = new Map<string, Float32Array | null>();
 /** The numbers at length 1; null for none, or something else. */
-function vectorOf(numbers: string | null): Float32Array | null {
+export function vectorOf(numbers: string | null): Float32Array | null {
   if (!numbers) return null;
   let vector = vectors.get(numbers);
   if (vector !== undefined) return vector;
@@ -56,7 +56,7 @@ function closeness(a: Float32Array, b: Float32Array) {
   return sum;
 }
 
-type Marked = { vector: Float32Array; weight: number };
+export type Marked = { vector: Float32Array; weight: number };
 export type Taste = {
   more: Marked[];
   less: Marked[];

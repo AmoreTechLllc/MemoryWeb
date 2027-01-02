@@ -1,10 +1,13 @@
-// src/scoring/bandit.ts of github.com/outlaw-dame/open-interest-clusters at e4787b0737ca75fd89c959fa5e8d69889a264406 (MIT, see LICENSE). Do not edit: change it there and copy it again.
+// src/scoring/bandit.ts of github.com/outlaw-dame/open-interest-clusters at b9c6e9c92876be85af82d2772ecb76e4c29adc86 (MIT, see LICENSE). Do not edit: change it there and copy it again.
 export type FeedbackEventType =
   | "impression"
   | "click"
   | "open"
+  | "like"
   | "save"
   | "follow"
+  | "watch"
+  | "skip"
   | "dismiss"
   | "hide";
 
@@ -26,8 +29,13 @@ const EVENT_WEIGHTS: Record<FeedbackEventType, { impressions: number; positive: 
   impression: { impressions: 1, positive: 0, negative: 0 },
   click: { impressions: 0, positive: 1, negative: 0 },
   open: { impressions: 0, positive: 1, negative: 0 },
+  like: { impressions: 0, positive: 1.5, negative: 0 },
   save: { impressions: 0, positive: 2, negative: 0 },
   follow: { impressions: 0, positive: 3, negative: 0 },
+  // What someone does without meaning to say anything says less than a tap: most of a video watched, or left soon after
+  // it began. The caller decides what counts as either, and leaves out a video that never played.
+  watch: { impressions: 0, positive: 0.5, negative: 0 },
+  skip: { impressions: 0, positive: 0, negative: 0.25 },
   dismiss: { impressions: 0, positive: 0, negative: 1 },
   hide: { impressions: 0, positive: 0, negative: 2 }
 };

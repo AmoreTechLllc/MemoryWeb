@@ -221,8 +221,6 @@ msgid "{0} can't receive encrypted messages yet: their server doesn't publish en
 msgstr "{0} ne peut pas encore recevoir de messages chiffrés : son serveur ne publie pas de clés de chiffrement."
 
 #. placeholder {0}: post.slides?.length ?? 0
-#. placeholder {0}: slides.length
-#: src/components/MediaSlides.tsx
 #: src/lib/warningCover.ts
 msgid "{0} files"
 msgstr "{0} fichiers"
@@ -294,9 +292,7 @@ msgstr "{0} min"
 #. placeholder {0}: index + 1
 #. placeholder {0}: number(top.length)
 #. placeholder {1}: number(MAX_TOP_FRIENDS)
-#. placeholder {1}: slides.length
 #: src/components/FriendsSheet.tsx
-#: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
@@ -306,6 +302,11 @@ msgstr "{0} sur {1}"
 msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
+
+#. placeholder {0}: index + 1
+#: src/components/SlideTrack.tsx
+msgid "{0} of {count}"
+msgstr "{0} sur {count}"
 
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
@@ -452,9 +453,17 @@ msgstr "{0} h"
 msgid "{0}m"
 msgstr "{0} min"
 
+#: src/components/Drawer.tsx
+msgid "{accountName}, {accountHandle}. Change account"
+msgstr "{accountName}, {accountHandle}. Changer de compte"
+
 #: src/components/Picture.tsx
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt} (impossible de charger cette image)"
+
+#: src/components/SlideTrack.tsx
+msgid "{count} files"
+msgstr "{count} fichiers"
 
 #: src/features/more/MorePages.tsx
 msgid "{count} linked"
@@ -1005,6 +1014,7 @@ msgstr "Étiquette du compte"
 msgid "Account: {handle}"
 msgstr "Compte : {handle}"
 
+#: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
 msgid "Accounts"
 msgstr "Comptes"
@@ -1136,6 +1146,10 @@ msgstr "Ajouter un texte alternatif à {name}"
 #: src/features/profile/ProfilePage.tsx
 msgid "Add an address to each link, or remove it."
 msgstr "Ajoutez une adresse à chaque lien, ou retirez-le."
+
+#: src/components/Drawer.tsx
+msgid "Add another account"
+msgstr "Ajouter un autre compte"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Add another passkey"
@@ -1443,6 +1457,10 @@ msgstr "Une organisation"
 msgid "And when a follow request you sent is accepted"
 msgstr "Et quand une demande d’abonnement envoyée est acceptée"
 
+#: src/lib/api/client.ts
+msgid "Another account is open in Paper now. Go back to this one to carry on."
+msgstr "Un autre compte est maintenant ouvert dans Paper. Revenez à celui-ci pour continuer."
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Another device already turned on encrypted Chat for this account. Unlock this one instead."
 msgstr "Un autre appareil a déjà activé le Chat chiffré pour ce compte. Déverrouillez plutôt celui-ci."
@@ -1675,6 +1693,10 @@ msgstr "Retour"
 #: src/components/MiniPlayer.tsx
 msgid "Back {0} seconds"
 msgstr "Reculer de {0} secondes"
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Back to {shownName}"
+msgstr "Revenir à {shownName}"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Back to camera"
@@ -2042,6 +2064,7 @@ msgstr "Impossible de charger votre fil"
 msgid "Can't open this pack"
 msgstr "Impossible d’ouvrir ce kit"
 
+#: src/components/Drawer.tsx
 #: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
@@ -2094,13 +2117,17 @@ msgstr "Des cartes en haut d’Explorer pendant un match ou un événement. Elle
 msgid "Cards put each post on its own rounded card. Flat runs posts edge to edge with dividers."
 msgstr "Cartes place chaque publication sur sa propre carte arrondie. À plat les affiche bord à bord avec des séparateurs."
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "carousel"
 msgstr "carrousel"
 
 #: src/features/more/MorePages.tsx
 msgid "Carousel"
 msgstr "Carrousel"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Carousel · {fileCount} files"
+msgstr "Carrousel · {fileCount} fichiers"
 
 #: src/lib/i18n/interests.ts
 msgid "Cars & EVs"
@@ -2109,6 +2136,14 @@ msgstr "Voitures et électriques"
 #: src/features/search/LiveExplore.tsx
 msgid "Category"
 msgstr "Catégorie"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts"
+msgstr "Changer de compte"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts?"
+msgstr "Changer de compte ?"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Change alerts"
@@ -2284,10 +2319,6 @@ msgstr "Choisissez quels étiqueteurs s’appliquent à votre fil et ce que font
 msgid "Choose which model to use."
 msgstr "Choisissez le modèle à utiliser."
 
-#: src/features/composer/ComposePage.tsx
-msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
-msgstr "Le choix de qui peut répondre n’est pas encore connecté. Mettez « Tout le monde » pour publier"
-
 #: src/components/ProfileFeatured.tsx
 msgid "Clear"
 msgstr "Effacer"
@@ -2335,6 +2366,10 @@ msgstr "Clips"
 #: src/features/clips/ClipsPage.tsx
 msgid "Clips feed"
 msgstr "Fil de clips"
+
+#: src/features/more/MorePages.tsx
+msgid "Clips follows your likes, saves and swipes there. They stay on this device, and turning this off erases them."
+msgstr "Clips suit vos j’aime, vos enregistrements et vos balayages. Ils restent sur cet appareil, et désactiver ceci les efface."
 
 #: src/components/FriendsSheet.tsx
 #: src/components/LinkEmbed.tsx
@@ -2485,6 +2520,10 @@ msgstr "Avertissements de contenu"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue"
 msgstr "Continuer"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Continue as {name}"
+msgstr "Continuer en tant que {name}"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue to your Pod"
@@ -2699,10 +2738,6 @@ msgstr "Des fils personnalisés de Bluesky et Surf. C’est vous qui les assembl
 msgid "Custom feeds made by people, on Bluesky’s network and with Paper. Nothing enters Home that you did not choose."
 msgstr "Des fils personnalisés créés par des personnes, sur le réseau de Bluesky et avec Paper. Rien n’entre dans l’accueil sans que vous l’ayez choisi."
 
-#: src/features/composer/ComposePage.tsx
-msgid "Cycle through the reply permissions for this post"
-msgstr "Fait défiler les personnes autorisées à répondre à cette publication"
-
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Dark"
@@ -2737,6 +2772,10 @@ msgstr "Refuser la demande d’abonnement de {0}"
 #: src/features/more/MorePages.tsx
 msgid "Default"
 msgstr "Par défaut"
+
+#: src/features/more/MorePages.tsx
+msgid "Default quotes"
+msgstr "Citations par défaut"
 
 #: src/features/more/MorePages.tsx
 msgid "Default replies"
@@ -3586,6 +3625,10 @@ msgstr "Pour regarder en différé. Couvre les bandeaux, les publications avec s
 msgid "For You"
 msgstr "Pour vous"
 
+#: src/features/clips/LiveClips.tsx
+msgid "For You and Everything follow your likes, saves and swipes here. They stay on this device, and turning this off erases them."
+msgstr "Pour vous et Tout suivent vos j’aime, vos enregistrements et vos balayages ici. Ils restent sur cet appareil, et désactiver ceci les efface."
+
 #: src/features/more/TasteChoices.tsx
 msgid "For You is ordered by them, on this device."
 msgstr "Pour vous est classé selon ces choix, sur cet appareil."
@@ -3732,6 +3775,10 @@ msgstr "Donnez un nom au groupe."
 msgid "Glow"
 msgstr "Halo"
 
+#: src/components/AccountChangedNotice.tsx
+msgid "Go back to the account before"
+msgstr "Revenir au compte précédent"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Go to your timeline"
 msgstr "Aller à votre fil"
@@ -3750,6 +3797,7 @@ msgstr "Grain & Fixer · 9 min de lecture"
 
 #: src/lib/api/contentLabels.ts
 #: src/lib/api/stories.ts
+#: src/lib/mediaChecks.ts
 msgid "Graphic media"
 msgstr "Images choquantes"
 
@@ -4402,6 +4450,14 @@ msgstr "Amérique latine"
 #: src/components/VerifiedBadge.tsx
 msgid "Learn more about verification"
 msgstr "En savoir plus sur la vérification"
+
+#: src/features/clips/LiveClips.tsx
+msgid "Learn what I like"
+msgstr "Apprendre ce que j’aime"
+
+#: src/features/more/MorePages.tsx
+msgid "Learn what I like in Clips"
+msgstr "Apprendre ce que j’aime dans Clips"
 
 #: src/features/packs/PackEditor.tsx
 #: src/features/packs/PacksPage.tsx
@@ -5627,6 +5683,7 @@ msgstr "Aucune demande pour l’instant."
 msgid "No requests."
 msgstr "Aucune demande."
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "No restriction"
 msgstr "Aucune restriction"
@@ -5680,6 +5737,7 @@ msgstr "Personne"
 msgid "Nobody by that name was found."
 msgstr "Personne de ce nom n’a été trouvé."
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Nobody else can reply"
 msgstr "Personne d’autre ne peut répondre"
@@ -5907,6 +5965,7 @@ msgid "Now"
 msgstr "Maintenant"
 
 #: src/lib/api/stories.ts
+#: src/lib/mediaChecks.ts
 msgid "Nudity"
 msgstr "Nudité"
 
@@ -5952,6 +6011,11 @@ msgstr "Sur Bluesky, tout le monde peut vous ajouter sans demander. Vous pouvez 
 #: src/lib/blockReach.ts
 msgid "On Bluesky, anyone can see the block."
 msgstr "Sur Bluesky, tout le monde peut voir le blocage."
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "On Bluesky, nobody can"
+msgstr "Sur Bluesky, personne ne peut"
 
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
@@ -6354,6 +6418,12 @@ msgstr "Phrase de récupération du Chat de Paper"
 msgid "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
 msgstr "Paper vérifie un lien retour depuis le domaine lui-même. Les sources de confiance peuvent répondre des comptes qu’elles hébergent."
 
+#: src/components/AccountChangedNotice.tsx
+#: src/components/Drawer.tsx
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Paper couldn’t change accounts. This device may be out of space."
+msgstr "Paper n’a pas pu changer de compte. Cet appareil manque peut-être d’espace."
+
 #: src/components/LinkReaderSheet.tsx
 msgid "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
 msgstr "Paper n’a pas pu vérifier cette adresse. Elle est peut-être dangereuse ou n’existe pas : ne l’ouvrez que si vous lui faites confiance."
@@ -6361,6 +6431,10 @@ msgstr "Paper n’a pas pu vérifier cette adresse. Elle est peut-être dangereu
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper couldn't reach your Pod, so these are the filters on this device."
 msgstr "Paper n’a pas pu joindre votre Pod, voici donc les filtres de cet appareil."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Paper is open as {name} in another tab. Anything unfinished here belongs to the account before it."
+msgstr "Paper est ouvert en tant que {name} dans un autre onglet. Ce qui n’est pas terminé ici appartient au compte précédent."
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper keeps your filters encrypted on your Pod and also shares a readable copy with your other apps, which your host can read."
@@ -6531,6 +6605,11 @@ msgstr "Les abonnés que vous suivez aussi"
 #: src/lib/api/feed.ts
 msgid "People you follow, newest first"
 msgstr "Personnes que vous suivez, les plus récentes d’abord"
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "People you mention still can"
+msgstr "Les personnes que vous mentionnez le peuvent encore"
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "People you put in it, and people with posts in it lately."
@@ -6731,6 +6810,7 @@ msgstr "Lecture sans le son au défilement. Si désactivé, un bouton s’affich
 msgid "Plex, Jellyfin and Trakt report live sessions. Letterboxd and YouTube report after the fact. Netflix, Prime and Disney+ have no public playback API — those can be logged through Trakt instead."
 msgstr "Plex, Jellyfin et Trakt signalent les séances en direct. Letterboxd et YouTube les signalent après coup. Netflix, Prime et Disney+ n’ont pas d’API publique de lecture : on peut passer par Trakt."
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Plus anyone you mention"
 msgstr "Et toute personne que vous mentionnez"
@@ -7087,10 +7167,6 @@ msgstr "citation."
 msgid "Quotes and messages too"
 msgstr "Citations et messages aussi"
 
-#: src/features/more/MorePages.tsx
-msgid "Quotes still allowed"
-msgstr "Les citations restent possibles"
-
 #: src/features/composer/ComposePage.tsx
 msgid "Quoting"
 msgstr "Citation de"
@@ -7340,6 +7416,11 @@ msgstr "Réponses et mentions"
 #: src/lib/i18n/named.ts
 msgid "Replies and threads"
 msgstr "Réponses et discussions"
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "Replies still allowed"
+msgstr "Les réponses restent autorisées"
 
 #: src/components/PostCard.tsx
 #: src/features/clips/ClipsPage.tsx
@@ -7970,6 +8051,10 @@ msgstr "Afficher les choix plus anciens"
 msgid "Show older reports"
 msgstr "Afficher les signalements plus anciens"
 
+#: src/components/PostBody.tsx
+msgid "Show original"
+msgstr "Voir l’original"
+
 #: src/lib/warningCover.ts
 msgid "Show photo"
 msgstr "Afficher la photo"
@@ -8098,9 +8183,25 @@ msgstr "Connectez-vous pour utiliser le Chat chiffré"
 msgid "Sign out"
 msgstr "Se déconnecter"
 
+#: src/components/Drawer.tsx
+msgid "Sign out of {accountName}"
+msgstr "Se déconnecter de {accountName}"
+
+#: src/components/Drawer.tsx
+msgid "Sign out of all accounts"
+msgstr "Se déconnecter de tous les comptes"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signed in as {handle}. Your timeline is ready."
 msgstr "Connecté en tant que {handle}. Votre fil est prêt."
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Signed in on this device"
+msgstr "Connectés sur cet appareil"
+
+#: src/components/AccountRow.tsx
+msgid "Signed out. Tap to sign in again."
+msgstr "Déconnecté. Touchez pour vous reconnecter."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signing in…"
@@ -8145,7 +8246,7 @@ msgstr "Avance et vitesse"
 msgid "Skips the veil on other people’s photos, GIFs and video."
 msgstr "Enlève le voile des photos, GIF et vidéos des autres."
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "slide"
 msgstr "diapositive"
 
@@ -8646,6 +8747,10 @@ msgstr "Impossible de masquer ce compte. Réessayez."
 msgid "That account couldn’t be found."
 msgstr "Ce compte est introuvable."
 
+#: src/components/AccountChangedNotice.tsx
+msgid "That account is signed out here."
+msgstr "Ce compte est déconnecté ici."
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "That code didn’t work. Check it, or send a new one."
 msgstr "Ce code n’a pas fonctionné. Vérifiez-le ou demandez-en un nouveau."
@@ -9003,8 +9108,8 @@ msgid "The server that keeps your account, stores your posts and sets the rules 
 msgstr "Le serveur qui garde votre compte et vos publications et fixe les règles que vous acceptez. Quel que soit votre choix, vous pouvez suivre des personnes de tout autre serveur et leur répondre."
 
 #: src/features/more/MorePages.tsx
-msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
-msgstr "Le réglage de départ de chaque nouvelle publication. Vous pouvez toujours le changer dans l’éditeur, et après la publication."
+msgid "The setting every new post starts with. You can still change it per post in the composer, until it is out."
+msgstr "Le réglage de départ de chaque nouvelle publication. Vous pouvez toujours le changer dans l’éditeur, jusqu’à la publication."
 
 #: src/components/MediaCover.tsx
 msgid "The transcript couldn’t be opened. Try again."
@@ -9531,13 +9636,17 @@ msgstr "Traduire en"
 msgid "Translate posts"
 msgstr "Traduire les publications"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts by themselves"
+msgstr "Traduire les publications automatiquement"
+
 #: src/features/more/MorePages.tsx
 msgid "Translate posts, the languages you read, and your own translation key"
 msgstr "Traduire les publications, les langues que vous lisez et votre propre clé de traduction"
 
-#: src/features/more/TranslationSettings.tsx
-msgid "Translate short posts by themselves"
-msgstr "Traduire automatiquement les publications courtes"
+#: src/components/InYourLanguage.tsx
+msgid "Translated from {from}"
+msgstr "Traduit de : {from}"
 
 #: src/components/PostBody.tsx
 msgid "Translating…"
@@ -9816,8 +9925,8 @@ msgid "Unwanted ads, repeated posts, fake engagement"
 msgstr "Publicités non désirées, publications répétées, faux engagement"
 
 #: src/features/more/TranslationSettings.tsx
-msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
-msgstr "Jusqu’à 140 caractères, sans avertissement. Les plus longues attendent un appui."
+msgid "Up to 500 characters, without a warning. Longer ones wait for a tap."
+msgstr "Jusqu’à 500 caractères, sans avertissement. Les plus longues attendent un appui."
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
@@ -10120,6 +10229,10 @@ msgstr "Ce que cela fait pour vous"
 msgid "What this list is for"
 msgstr "À quoi sert cette liste"
 
+#: src/components/Drawer.tsx
+msgid "What you’re writing here isn’t saved and will be lost."
+msgstr "Ce que vous écrivez ici n’est pas enregistré et sera perdu."
+
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
 msgstr "Ce que montre votre bannière, pour les personnes qui ne la voient pas"
@@ -10172,6 +10285,10 @@ msgstr "Qui peut"
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Who can join with it"
 msgstr "Qui peut rejoindre avec"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Who can quote"
+msgstr "Qui peut citer"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Who can reach you"
@@ -10263,10 +10380,6 @@ msgstr "Avec {who} de {0}"
 #: src/features/stories/NewStoryPage.tsx
 msgid "With a warning, it also goes to Spark only."
 msgstr "Avec un avertissement, elle ne va en plus que dans Spark."
-
-#: src/features/more/TranslationSettings.tsx
-msgid "With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
-msgstr "Avec votre propre clé, les publications que vous traduisez vont de cet appareil à ce service, sur votre compte chez lui. Ni la personne qui gère votre Pod ni le serveur de Paper ne peuvent ouvrir la clé."
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -10395,6 +10508,10 @@ msgstr "Vous pouvez vous abonner à {MAX_LABELERS} étiqueteurs au maximum."
 #: src/lib/api/blueskyChat.ts
 msgid "You can't add someone you've blocked or who has blocked you."
 msgstr "Vous ne pouvez pas ajouter une personne que vous avez bloquée ou qui vous a bloqué."
+
+#: src/components/AccountChangedNotice.tsx
+msgid "You changed accounts"
+msgstr "Vous avez changé de compte"
 
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
@@ -10643,6 +10760,7 @@ msgid "Your filters stay on this device for now. Unlock Chat encryption on this 
 msgstr "Vos filtres restent sur cet appareil pour l’instant. Déverrouillez le Chiffrement du chat dans les Paramètres pour récupérer les filtres de vos autres appareils."
 
 #: src/features/more/AlertsSettings.tsx
+#: src/lib/i18n/named.ts
 msgid "Your followers"
 msgstr "Vos abonnés"
 
@@ -10714,6 +10832,10 @@ msgstr "Vos propres filtres"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "Votre propre serveur écoute et écrit ce qui est dit. Vous le vérifiez avant la publication."
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your own service comes first. Posts go to it from this device and count on your account there, also those that are translated by themselves, unless you turn that off above. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "Votre propre service passe en premier. Les publications y vont depuis cet appareil et comptent sur votre compte chez lui, y compris celles traduites automatiquement, sauf si vous désactivez cette option ci-dessus. Ni la personne qui gère votre Pod ni le serveur de Paper ne peuvent ouvrir la clé."
 
 #: src/features/more/MorePages.tsx
 msgid "Your own stories after their 24 hours. Only you can see them."

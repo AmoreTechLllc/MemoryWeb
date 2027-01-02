@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { App as F7App, f7ready, Views, View } from "framework7-react";
 import ThemeProvider from "./theme/ThemeProvider";
 import TabBar, { type TabId } from "./components/TabBar";
+import AccountChangedNotice from "./components/AccountChangedNotice";
 import Drawer from "./components/Drawer";
 import MiniPlayer from "./components/MiniPlayer";
 import QuickLook from "./components/QuickLook";
@@ -11,12 +12,14 @@ import TasteNotice from "./components/TasteNotice";
 import ShellProvider from "./components/ShellProvider";
 import { getPlatform } from "./lib/platform";
 import OnboardingPage from "./features/onboarding/OnboardingPage";
-import { isPodLaunch, isPodSignInCallback, leavePodSignInCallback, POD_LAUNCH_PATH, POD_SIGN_IN_CALLBACK_PATH, refreshSignedInUser, signOut } from "./lib/api/auth";
+import { isPodLaunch, isPodSignInCallback, leavePodSignInCallback, POD_LAUNCH_PATH, POD_SIGN_IN_CALLBACK_PATH, refreshSignedInUser } from "./lib/api/auth";
 import { followAccountChanges } from "./lib/api/accountSync";
 import { markReturnedFromApproval, useMemoryAppApproval } from "./lib/api/memoryApp";
 import MemoryAppApprovalBanner from "./components/MemoryAppApprovalBanner";
-import { clearApiSession, readApiSession, useSignedInUserId } from "./lib/api/session";
-import { dropHere, startPush } from "./lib/push";
+import { readApiSession, useSignedInUserId } from "./lib/api/session";
+import { claimDevice } from "./lib/deviceAccounts";
+import { startPush } from "./lib/push";
+import { signOutHere } from "./lib/switchAccount";
 import { closeMiniPlayer } from "./lib/miniPlayer";
 import { go } from "./lib/nav";
 import { keepForReopening, keepOpenedLink, takeOpenedLink } from "./lib/openLink";
@@ -56,13 +59,9 @@ export default function App() {
     () => ({ openDrawer: () => setDrawer(true), platform }),
     [],
   );
-  const handleSignOut = () => {
+  const handleSignOut = (all: boolean) => {
     setDrawer(false);
-    void dropHere();
-    void signOut().catch(() => {});
-    clearApiSession();
-    localStorage.removeItem("paper-onboarding-complete");
-    setOnboarded(false);
+    void signOutHere({ all }).then((another) => { if (!another) setOnboarded(false); }, () => setOnboarded(false));
   };
 
   // Leave the launch address, so a reload or the Back button doesn't start another sign-in.
@@ -80,6 +79,8 @@ export default function App() {
   }, []);
   const memoryApproval = useMemoryAppApproval();
 
+  // What is kept on this device is the signed-in account's, before another one is added.
+  useEffect(() => claimDevice(), []);
   // Pushes: a tapped one opens its screen, and this device's subscription follows the account's choices.
   useEffect(() => startPush(), []);
   // A link to a pack opens that pack, after signing in when that comes first.
@@ -225,6 +226,7 @@ export default function App() {
           {onboarded && <ReportSheet />}
           {onboarded && <TasteNotice />}
           {!onboarded && <OnboardingPage launch={launching} onComplete={() => setOnboarded(true)} />}
+          <AccountChangedNotice />
         </F7App>
       </ShellProvider>
     </ThemeProvider>

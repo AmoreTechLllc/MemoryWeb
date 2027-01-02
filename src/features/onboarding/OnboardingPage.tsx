@@ -7,7 +7,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../../components/ui/Icon";
 import { getPlatform } from "../../lib/platform";
 import { beginPodSignIn, finishPodSignIn, isPodSignInCallback, leavePodSignInCallback } from "../../lib/api/auth";
-import { readApiSession, saveApiSession } from "../../lib/api/session";
+import { readApiSession } from "../../lib/api/session";
+import AccountRow from "../../components/AccountRow";
+import { enterAccount, switchAccount, useOtherAccounts } from "../../lib/switchAccount";
 import { enablePush, pushState, refreshPush } from "../../lib/push";
 import { invalidateCurrentProfile, updateCurrentProfile } from "../../lib/api/profile";
 import { markFeedsStale } from "../../lib/api/feed";
@@ -25,6 +27,7 @@ import {
   type OnboardingPreferences, fetchInterests, type Interest } from "../../lib/api/onboarding";
 import { setSignUpKeywordFilters } from "../../lib/api/keywordFilterSync";
 import { followAccount } from "../../lib/api/accounts";
+import { otherAccounts } from "../../lib/deviceAccounts";
 import { useTheme } from "../../theme/themeContext";
 import { named } from "../../lib/i18n/named";
 
@@ -104,7 +107,9 @@ export default function OnboardingPage({ onComplete, launch = false }: {
 }) {
   const ios = getPlatform() === "ios";
   const { pick: themePick, setPick: setThemePick } = useTheme();
-  const [step, setStep] = useState<Step>(launch ? "signin" : "cover");
+  const [step, setStep] = useState<Step>(() => (launch || otherAccounts().length ? "signin" : "cover"));
+  // Signed in on this device already: one tap shows them, also when adding another one didn't work out.
+  const waiting = useOtherAccounts();
   const [coverIndex, setCoverIndex] = useState(0);
   const [authBusy, setAuthBusy] = useState(launch);
   // Coming back from the Pod's page with the browser's Back button restores this page as it was left,
@@ -212,8 +217,9 @@ export default function OnboardingPage({ onComplete, launch = false }: {
     setStep(draft ? "home" : "signin");
     setAuthBusy(true);
     finishPodSignIn(search)
-      .then(({ session, signup, launch: launched }) => {
-        saveApiSession(session);
+      .then(async ({ session, signup, launch: launched, add }) => {
+        // Another account was shown here: Paper opens afresh as this one.
+        if (await enterAccount(session, { signup })) return;
         const label = session.user.atprotoHandle || session.user.name;
         setHandle(label);
         if (signup) {
@@ -225,8 +231,8 @@ export default function OnboardingPage({ onComplete, launch = false }: {
           setTagConsent(draft?.tagConsent ?? null);
           setName("");
           setStep("verify");
-        } else if (launched) {
-          // Opened from the Pod's Apps page: nothing left to ask, so straight to the timeline.
+        } else if (launched || add) {
+          // Opened from the Pod's Apps page, or the account that was shown already was picked again: nothing left to ask, so straight to the timeline.
           enterPaper();
         } else {
           setMode("in");
@@ -570,6 +576,9 @@ export default function OnboardingPage({ onComplete, launch = false }: {
   const chapterProgress: Partial<Record<Step, number>> = { interests: 1 / 2, home: 1, verify: 1 / 2, profile: 1, feed: 1 / 2, safety: 1, notify: 1 / 3, touches: 2 / 3, done: 1 };
   const effectiveTheme: "light" | "dim" | "dark" = themePick === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dim" : "light") : themePick;
 
+  const shown = readApiSession()?.user;
+  const shownName = shown?.name ?? "";
+
   return (
     <main className="fixed inset-0 z-[10000] flex flex-col bg-bg text-ink" style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)", fontFamily: systemFont }}>
       {step !== "cover" && step !== "welcome" && step !== "done" && <header className={`flex shrink-0 items-center ${ios ? "h-[44px] px-2" : "h-[56px] px-1"}`}>
@@ -699,6 +708,18 @@ export default function OnboardingPage({ onComplete, launch = false }: {
                 <span className="min-w-0 text-left"><span className="block text-[13px] font-semibold"><Trans>Memory account on {host}</Trans></span><span className="block truncate font-mono text-[11px] tracking-[0.02em] text-ink2">{authBusy ? t`Opening your Pod’s sign-in page…` : t`Your Pod’s page opens next`}</span></span>
               </div>
               {authError && <p role="alert" className="px-1 text-left text-[13px] text-red-600">{authError}</p>}
+              {!authBusy && (shown || waiting.some((account) => !account.ended)) && <div className="mt-6">
+                <p className="mb-2 px-4 text-left text-[13px] font-medium text-ink2"><Trans>Signed in on this device</Trans></p>
+                <div className="overflow-hidden rounded-[14px] bg-surface">
+                  {shown && <button type="button" onClick={enterPaper} className="min-h-[52px] w-full truncate border-b border-rule px-4 text-left text-[14px] font-medium last:border-0"><Trans>Back to {shownName}</Trans></button>}
+                  {waiting.filter((account) => !account.ended).map((account) => <AccountRow key={account.id} account={account} className="border-b border-rule px-4 last:border-0" onPick={() => {
+                    setAuthBusy(true);
+                    switchAccount(account.id)
+                      .catch(() => setAuthError(t`Paper couldn’t change accounts. This device may be out of space.`))
+                      .finally(() => setAuthBusy(false));
+                  }} />)}
+                </div>
+              </div>}
             </>}
             {step === "profile" && <>
               <div className="flex w-full flex-col gap-3">

@@ -48,7 +48,7 @@ export function AltBadge({ alt, lang, badge }: { alt: string | undefined; lang?:
 
 /** Every description of a post's media, written out under it; numbered when there are several files. */
 export function AltList({ lang, images, video, slides, className = "mt-2" }: { lang?: string | null; images?: PostImage[]; video?: PostVideo; slides?: MediaSlide[]; className?: string }) {
-  const files = slides ? slides.map((slide) => slide.video ?? slide.image) : [...(images ?? []), ...(video ? [video] : [])];
+  const files = slides ? slides.map((slide) => slide.video ?? slide.image ?? slide.audio) : [...(images ?? []), ...(video ? [video] : [])];
   const described = files.flatMap((file, index) => (file.alt ? [{ alt: file.alt, index }] : []));
   if (described.length === 0) return null;
   return <div className={`flex flex-col gap-1.5 ${className}`}>

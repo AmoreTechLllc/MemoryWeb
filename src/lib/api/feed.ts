@@ -8,6 +8,7 @@ import { subscribeToSession } from "./session";
 import type { AnsweredPostRef, HiddenReason, Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
+import { findingName, mediaFinding } from "../mediaChecks";
 import { knownFrom, replyToOf, shownWords, type RawReplyTo } from "../replyContext";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
 import { formatLocale } from "../i18n/format";
@@ -154,12 +155,12 @@ function captionsOf(value: unknown): MediaCaptions[] | undefined {
   return captions.length > 0 ? captions : undefined;
 }
 
-function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; moreAudio?: PostAudio[]; video?: PostVideo; slides?: MediaSlide[] } {
+function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; video?: PostVideo; slides?: MediaSlide[] } {
   const list = Array.isArray(item.media) ? item.media : [];
   const pictures: PostImage[] = [];
   let kind: PostKind = "text";
   let ratio: string | undefined;
-  const sounds: PostAudio[] = [];
+  let audio: PostAudio | undefined;
   const slides: MediaSlide[] = [];
   let video: PostVideo | undefined;
   for (const entry of list) {
@@ -171,7 +172,9 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     const height = count(media.height) || undefined;
     const captions = captionsOf(media.captions);
     if (type === "audio") {
-      sounds.push({ src: media.url, alt, ...(captions ? { captions } : {}) });
+      const sound: PostAudio = { src: media.url, alt, ...(captions ? { captions } : {}) };
+      audio ??= sound;
+      slides.push({ audio: sound });
       continue;
     }
     const poster = isHttpUrl(media.poster) ? media.poster : undefined;
@@ -198,8 +201,7 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     kind = video.loop ? "gif" : "video";
     if (video.poster) pictures.push({ src: video.poster, alt: video.alt });
   }
-  const [audio, ...moreAudio] = sounds;
-  return { images: pictures, kind, ratio, audio, video, ...(moreAudio.length > 0 ? { moreAudio } : {}), ...(video && slides.length > 1 ? { slides } : {}) };
+  return { images: pictures, kind, ratio, audio, video, ...(slides.length > 1 && (video || audio) ? { slides } : {}) };
 }
 
 function linkCardOf(item: Raw, uri: string): LinkCard | undefined {
@@ -319,6 +321,8 @@ function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { 
     const warning = safety ? str(safety.contentWarning) : "";
     const selfLabels = safety && Array.isArray(safety.selfLabels) ? safety.selfLabels.map(str) : [];
     const sensitive = hasMedia && safety?.sensitive === true && !selfLabels.some((label) => SELF_MEDIA_LABELS.has(label));
+    // Found by Memory's media pipeline, not said by the author.
+    const found = mediaFinding(safety?.found);
     const cwReason = moderation.reasons.find((reason) => reason.kind === "content-warning");
     const cw = (warning ? plainText(warning) : "") || summaryWarning;
     return {
@@ -326,7 +330,7 @@ function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { 
       moderation,
       cw,
       ...(cw && cwReason ? { cwExpanded: cwReason.action === "inform" } : {}),
-      ...(sensitive ? { sensitive: true, sensitiveVeiled: moderation.reasons.some((reason) => reason.kind === "sensitive") } : {}),
+      ...(sensitive ? { sensitive: true, sensitiveVeiled: moderation.reasons.some((reason) => reason.kind === "sensitive"), ...(found ? { sensitiveReason: findingName(found) } : {}) } : {}),
     };
   }
   let cw = summaryWarning;
@@ -391,9 +395,11 @@ export function toPost(input: unknown): Post | null {
     textLinks = plain?.links.length ? plain.links : undefined;
   }
 
-  const { images, kind, ratio, audio, moreAudio, video, slides } = mediaOf(item);
+  const { images, kind, ratio, audio, video, slides } = mediaOf(item);
   const linkCard = linkCardOf(item, uri);
   const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
+  // Bluesky's own pictures come with Bluesky's labels.
+  const unchecked = source === "activitypub" && Array.isArray(item.media) && item.media.some((file) => record(file)?.unchecked === true);
   const safety = contentSafetyOf(item, hasMedia || record(item.linkCard) !== null);
   if (!html) textLinks = textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
@@ -431,11 +437,11 @@ export function toPost(input: unknown): Post | null {
     when: formatWhen(item.createdAt),
     text,
     ...safety,
+    ...(unchecked && !safety.sensitive ? { mediaCheck: uri } : {}),
     images: images.length > 0 ? images : undefined,
     ratio,
     alt: images[0]?.alt ?? video?.alt,
     audio,
-    ...(moreAudio ? { moreAudio } : {}),
     ...(slides ? { slides } : {}),
     video,
     linkCard,
@@ -564,7 +570,7 @@ export type ClipSource = LiveFeedTab & { tag?: string; words?: string };
 
 /** One page of the videos of a feed or hashtag. */
 export async function fetchClipsPage({ mode, source, tag, words }: ClipSource, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
-  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), clips: "true", mode: mode ?? "chronological" });
+  const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE), clips: "true", taste: "true", mode: mode ?? "chronological" });
   if (source) query.set("source", source);
   if (tag) {
     query.set("hashtag", tag);
@@ -657,7 +663,6 @@ export function toReply(post: Post): Reply {
     language: post.live?.language,
     mediaKind: post.images?.length || post.video ? post.kind : undefined,
     audio: post.audio,
-    moreAudio: post.moreAudio,
     video: post.video,
     slides: post.slides,
     linkCard: post.linkCard,
@@ -666,6 +671,7 @@ export function toReply(post: Post): Reply {
     previewUrl: post.previewUrl,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
+    mediaCheck: post.mediaCheck,
     sensitiveVeiled: post.sensitiveVeiled,
     cwExpanded: post.cwExpanded,
     moderation: post.moderation,
@@ -702,7 +708,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   // The thread's copy has the latest text, content warning and descriptions; the feed's copy fills in what the
   // thread route may leave out (counts, or media that couldn't be read just now).
   const media = fetchedRoot && (fetchedRoot.images || fetchedRoot.video || fetchedRoot.audio)
-    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, moreAudio: fetchedRoot.moreAudio, slides: fetchedRoot.slides, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
+    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, slides: fetchedRoot.slides, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
     : {};
   const root = cached && fetchedRoot
     ? {
@@ -720,6 +726,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         sensitive: fetchedRoot.sensitive ?? cached.sensitive,
         sensitiveReason: fetchedRoot.sensitiveReason ?? cached.sensitiveReason,
         sensitiveVeiled: fetchedRoot.sensitiveVeiled ?? cached.sensitiveVeiled,
+        mediaCheck: fetchedRoot.mediaCheck ?? cached.mediaCheck,
         cwExpanded: fetchedRoot.cwExpanded,
         // The thread's decision is for the post opened directly: what hides it in a list covers it here.
         moderation: fetchedRoot.moderation ?? cached.moderation,

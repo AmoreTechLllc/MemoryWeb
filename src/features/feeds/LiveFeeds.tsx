@@ -6,6 +6,8 @@ import Screen from "../../components/Screen";
 import { EXPLORE_CATEGORIES, type ExploreCategory } from "../../lib/api/explore";
 import { feedLoads, isFeedUri, searchFeeds, type CustomFeed } from "../../lib/api/feeds";
 import { prefetchKept } from "../../lib/api/kept";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { allowedExplore } from "../../lib/recommended";
 import { featuredFeeds, feedRise } from "../../lib/feedText";
 import { useKept, useLoaded } from "../../lib/useKept";
 import { useFeedsNamed } from "../../lib/useFeedsNamed";
@@ -92,7 +94,8 @@ function CategoryChips({ offered, picked, onPick }: { offered: ExploreCategory[]
 function Browse({ following, loaded, onReload }: { following: Following; loaded: boolean; onReload?: () => void }) {
   const [picked, setPicked] = useState<ExploreCategory | null>(null);
   const found = useKept(feedLoads.explore());
-  const feeds = found.value;
+  useKeywordFiltersVersion();
+  const feeds = found.value && allowedExplore(found.value);
   // The first visit after a deploy can come before any feed was gathered: asked again for a while, as part of loading.
   const [asks, setAsks] = useState(0);
   const { error, retry } = found;

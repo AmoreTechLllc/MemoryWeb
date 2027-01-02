@@ -49,6 +49,10 @@ import { useOwnFeeds } from "../../lib/api/ownFeeds";
 import { OwnFeedPosts } from "../feeds/OwnFeedPage";
 import { FeedTakingFeedback } from "../../lib/feedFeedback";
 import { isFeedUri, type CustomFeed } from "../../lib/api/feeds";
+import { useAllChecked } from "../../lib/mediaChecks";
+
+/** Posts whose pictures are looked into for the Today row; the feed asks about the others as they come near the screen. */
+const TODAY_ASKED = 8;
 
 const TODAY_FEED = LIVE_FEED_TABS.find((tab) => tab.id === "everything") ?? null;
 /** Whole networks always have something new: Today is read again this often at most. */
@@ -148,7 +152,7 @@ export default function HomePage() {
   }, [homeReady, accountId]);
   // Today draws on everything the account reads, whichever tab is open; signed out, on the samples.
   const { state: todayState, refresh: refreshToday, insert: insertToday } = useLiveFeed(liveAccount ? TODAY_FEED : null, accountId);
-  const today = todayPosts(liveAccount ? (todayState?.status === "ready" ? todayState.posts : []) : posts);
+  const today = todayPosts(useAllChecked(liveAccount ? (todayState?.status === "ready" ? todayState.posts : []) : posts, TODAY_ASKED));
   // New posts for Today are read as they come in while Home is open, and wait while the row is on screen: its cards
   // don't change under the reader.
   const top = useRef<HTMLDivElement>(null);

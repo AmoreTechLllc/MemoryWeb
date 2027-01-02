@@ -26,12 +26,37 @@ export function readApiSession(): MemoryApiSession | null {
   }
 }
 
+/**
+ * The account this tab is showing. Another tab can change to another account, and what is open here (a half-written
+ * post, a list being changed) is still this one's: lib/api/client.ts sends nothing as the other account from here.
+ */
+let shownHere: number | null = null;
+
+/** The account now signed in, when another tab changed it from the one this tab shows. */
+export function changedElsewhere(): MemoryApiSession | null {
+  const session = readApiSession();
+  if (!session) return null;
+  shownHere ??= session.user.id;
+  return session.user.id === shownHere ? null : session;
+}
+
+let leaving = false;
+/** Set while this page is about to open afresh as another account: its screens are still the one before's. */
+export function setLeaving(now: boolean) {
+  leaving = now;
+}
+export const isLeaving = () => leaving;
+
+export const accountShownHere = () => shownHere;
+
 export function saveApiSession(session: MemoryApiSession) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  shownHere = session.user.id;
   announceSessionChange();
 }
 
 export function clearApiSession() {
+  shownHere = null;
   localStorage.removeItem(SESSION_KEY);
   announceSessionChange();
 }

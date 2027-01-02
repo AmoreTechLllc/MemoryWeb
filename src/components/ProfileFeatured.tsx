@@ -5,6 +5,7 @@ import type { FeaturedTag } from "../lib/api/featured";
 import type { Post } from "../lib/api/types";
 import { cssImage } from "../lib/cssImage";
 import { matchedKeywordFilter } from "../lib/keywordFilters";
+import { useAllChecked } from "../lib/mediaChecks";
 import { moderationView, withoutSpoilers } from "../lib/moderationView";
 import { openPost, openTag } from "../lib/nav";
 import { lookData, postLook } from "../lib/quickLook";
@@ -62,7 +63,7 @@ function viewOf(post: Post, revealSpoilers: boolean): PinnedView {
   const view = moderationView(post);
   const filter = matchedKeywordFilter(post, "Profiles");
   const covered = Boolean(post.cw) || view.cover !== null || view.keyword !== null || coversPost(filter);
-  const veiled = covered || post.sensitive === true || view.media !== null || filter?.action === "blur";
+  const veiled = covered || post.sensitive === true || post.mediaCheck !== undefined || view.media !== null || filter?.action === "blur";
   const tag = covered ? null : /(?:^|\s)#([\p{L}\p{M}\p{N}_]+)/u.exec(text)?.[1];
   const media = post.video ? t`Video` : post.audio ? t`Audio` : post.images?.length ? t`Photo` : t`Post`;
   const title = covered ? post.cw || t`Hidden by your content settings` : post.linkCard && post.live?.article ? post.linkCard.title : text.replace(/\s+/g, " ").trim() || media;
@@ -79,8 +80,9 @@ function viewOf(post: Post, revealSpoilers: boolean): PinnedView {
 /** An account's pinned posts: up to three as rows, more side by side (design: Paper v3). */
 export function PinnedPosts({ posts }: { posts: Post[] }) {
   const revealSpoilers = useSettingEnabled("reveal-spoilers");
+  const checked = useAllChecked(posts);
   if (!posts.length) return null;
-  const pins = posts.map((post) => viewOf(post, revealSpoilers));
+  const pins = checked.map((post) => viewOf(post, revealSpoilers));
   const Label = ({ text }: { text: string }) => <span className="block max-w-full truncate font-mono text-[11px] uppercase tracking-[0.045em] text-accent-ico">{text}</span>;
   return (
     <section aria-label={t`Pinned posts`}>

@@ -43,7 +43,7 @@ import { mediaLanguage } from "../../lib/translation/mediaLanguage";
 import CompactMedia from "../../components/CompactMedia";
 import { wordsOf } from "../../lib/replyContext";
 import ReplyTo from "../../components/ReplyTo";
-import { hasPictures } from "../../lib/shownMedia";
+import { hasPictures, soundsOnly } from "../../lib/shownMedia";
 import QuotedPost from "../../components/QuotedPost";
 import SharedFeed from "../../components/SharedFeed";
 import MediaSlides from "../../components/MediaSlides";
@@ -237,7 +237,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
             {coverOn && <MediaCover item={post} labels={post.labels} warnings={warnings} keyword={filter?.word} ratio={post.ratio ?? "4 / 3"} className="mt-4 rounded-2xl" onWhy={() => setWhyOpen(true)} />}
 
             {!coverOn && post.slides && (
-              <MediaSlides slides={post.slides} from={{ title: t`Video by ${post.author.name}`, by: post.author.handle, page: postPage(post), author: post.author.id }} className="relative mt-4 aspect-[4/5] max-h-[70vh] w-full overflow-hidden rounded-2xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>
+              <MediaSlides slides={post.slides} from={{ name: post.author.name, handle: post.author.handle, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className={`relative mt-4 ${soundsOnly(post.slides) ? "" : "aspect-[4/5] max-h-[70vh]"} w-full overflow-hidden rounded-2xl bg-chip`} contain showAlt={!altAlways} corner={warnings.canCover}>
                 {warnings.canCover && <CoverAgain onClick={warnings.cover} />}
               </MediaSlides>
             )}
@@ -282,7 +282,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
 
             {post.linkCard && !(coverOn && (cwHidden || warnings.kind === "link")) && <div className="relative mt-4 overflow-hidden rounded-2xl border border-rule bg-chip/50"><LinkPlayButton link={post.linkCard} by={post.author.name} page={postPage(post)} author={post.author.id} className="aspect-[1.91/1] w-full"/><LinkEmbed link={post.linkCard} className="aspect-[1.91/1] w-full"/><a href={post.linkCard.url} target="_blank" rel="noopener noreferrer" onClick={(event) => { if (readerLinks) { event.preventDefault(); setReaderOpen(true); } }} className="block peer-data-[open]:[&_[data-preview]]:hidden">{post.linkCard.image && <LinkPreviewImage wide src={post.linkCard.image} className="aspect-[1.91/1] w-full"/>}<span className="block px-4 pt-3"><span className="font-mono text-[10px] uppercase tracking-wider text-ink2">{post.linkCard.domain}</span><h2 className="mt-1 font-serif text-[20px] font-semibold leading-[1.25]">{post.linkCard.title}</h2>{!post.linkCard.authors && !post.linkCard.authorName && post.linkCard.description && <p className="mt-2 text-[13px] leading-[1.45] text-ink2">{post.linkCard.description}</p>}</span></a><LinkAuthors link={post.linkCard} inset="px-4" />{!post.linkCard.own && <TalkRow url={post.linkCard.url} inset="px-4" />}</div>}
 
-            {!coverOn && [...(post.audio ? [post.audio] : []), ...(post.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className="mt-4" />)}
+            {!coverOn && post.audio && !post.slides && <AudioAttachment audio={post.audio} from={{ name: post.author.name, avatar: blursAuthor(post) ? undefined : post.author.avatar, page: postPage(post), author: post.author.id }} className="mt-4" />}
 
             {post.audioEmbed && !coverOn && <div className={`mt-4 overflow-hidden rounded-2xl ${post.audioEmbed.source === "spotify" ? "bg-[#153b2a] text-white" : post.audioEmbed.source === "apple" ? "border border-rule bg-chip text-ink" : "border border-rule bg-surface text-ink"}`}><div className="flex items-center gap-3 p-3.5"><span className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-accent/20"><Icon name="music-note" size={25}/></span><span className="min-w-0 flex-1"><span className="font-mono text-[10px] uppercase tracking-wider opacity-65">{post.audioEmbed.source === "apple" ? "Apple Music" : post.audioEmbed.source === "spotify" ? t`Spotify · Preview` : t`Audio`}</span><span className="mt-1 block truncate font-serif text-[19px] font-semibold">{post.audioEmbed.title}</span><span className="block truncate text-[13px] opacity-75">{post.audioEmbed.artist} · {post.audioEmbed.album}</span><span className="mt-1 block font-mono text-[10px] opacity-60">{post.audioEmbed.duration}</span></span><button type="button" aria-label={audioPlaying ? t`Pause audio preview` : t`Play audio preview`} onClick={() => setAudioPlaying((value) => !value)} className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink text-bg"><Icon name={audioPlaying ? "pause" : "play"} size={20} filled/></button></div><div className="mx-4 mb-3 h-1 rounded-full bg-rule"><span className={`block h-full rounded-full bg-accent ${audioPlaying ? "w-1/3" : "w-0"}`}/></div></div>}
 

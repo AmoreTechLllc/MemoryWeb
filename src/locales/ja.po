@@ -221,8 +221,6 @@ msgid "{0} can't receive encrypted messages yet: their server doesn't publish en
 msgstr "{0}さんはまだ暗号化メッセージを受信できません。サーバーが暗号化キーを公開していません。"
 
 #. placeholder {0}: post.slides?.length ?? 0
-#. placeholder {0}: slides.length
-#: src/components/MediaSlides.tsx
 #: src/lib/warningCover.ts
 msgid "{0} files"
 msgstr "ファイル{0}件"
@@ -294,9 +292,7 @@ msgstr "{0}分"
 #. placeholder {0}: index + 1
 #. placeholder {0}: number(top.length)
 #. placeholder {1}: number(MAX_TOP_FRIENDS)
-#. placeholder {1}: slides.length
 #: src/components/FriendsSheet.tsx
-#: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{1}件中{0}件目"
 
@@ -306,6 +302,11 @@ msgstr "{1}件中{0}件目"
 msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{1}中{0}"
+
+#. placeholder {0}: index + 1
+#: src/components/SlideTrack.tsx
+msgid "{0} of {count}"
+msgstr "{count}件中{0}件目"
 
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
@@ -452,9 +453,17 @@ msgstr "{0}時間"
 msgid "{0}m"
 msgstr "{0}分"
 
+#: src/components/Drawer.tsx
+msgid "{accountName}, {accountHandle}. Change account"
+msgstr "{accountName}、{accountHandle}。アカウントを切り替える"
+
 #: src/components/Picture.tsx
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt}（この画像を読み込めませんでした）"
+
+#: src/components/SlideTrack.tsx
+msgid "{count} files"
+msgstr "ファイル{count}件"
 
 #: src/features/more/MorePages.tsx
 msgid "{count} linked"
@@ -1005,6 +1014,7 @@ msgstr "アカウントのラベル"
 msgid "Account: {handle}"
 msgstr "アカウント: {handle}"
 
+#: src/components/Drawer.tsx
 #: src/features/more/MorePages.tsx
 msgid "Accounts"
 msgstr "アカウント"
@@ -1136,6 +1146,10 @@ msgstr "{name}に代替テキストを追加"
 #: src/features/profile/ProfilePage.tsx
 msgid "Add an address to each link, or remove it."
 msgstr "各リンクにアドレスを入力するか、リンクを削除してください。"
+
+#: src/components/Drawer.tsx
+msgid "Add another account"
+msgstr "別のアカウントを追加"
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Add another passkey"
@@ -1443,6 +1457,10 @@ msgstr "組織"
 msgid "And when a follow request you sent is accepted"
 msgstr "送ったフォローリクエストが承認されたときも"
 
+#: src/lib/api/client.ts
+msgid "Another account is open in Paper now. Go back to this one to carry on."
+msgstr "Paperでは今、別のアカウントが開いています。続けるには、このアカウントに戻ってください。"
+
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Another device already turned on encrypted Chat for this account. Unlock this one instead."
 msgstr "このアカウントの暗号化チャットは別のデバイスですでにオンになっています。このデバイスのロックを解除してください。"
@@ -1675,6 +1693,10 @@ msgstr "戻る"
 #: src/components/MiniPlayer.tsx
 msgid "Back {0} seconds"
 msgstr "{0}秒戻る"
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Back to {shownName}"
+msgstr "{shownName}に戻る"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Back to camera"
@@ -2042,6 +2064,7 @@ msgstr "フィードを読み込めません"
 msgid "Can't open this pack"
 msgstr "このパックを開けません"
 
+#: src/components/Drawer.tsx
 #: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
@@ -2094,13 +2117,17 @@ msgstr "試合やイベントの開催中に「見つける」の上部に表示
 msgid "Cards put each post on its own rounded card. Flat runs posts edge to edge with dividers."
 msgstr "「カード」は投稿を角丸のカードに分けて表示します。「フラット」は区切り線で画面幅いっぱいに表示します。"
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "carousel"
 msgstr "カルーセル"
 
 #: src/features/more/MorePages.tsx
 msgid "Carousel"
 msgstr "カルーセル"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Carousel · {fileCount} files"
+msgstr "カルーセル · ファイル{fileCount}件"
 
 #: src/lib/i18n/interests.ts
 msgid "Cars & EVs"
@@ -2109,6 +2136,14 @@ msgstr "車・EV"
 #: src/features/search/LiveExplore.tsx
 msgid "Category"
 msgstr "カテゴリ"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts"
+msgstr "アカウントを切り替える"
+
+#: src/components/Drawer.tsx
+msgid "Change accounts?"
+msgstr "アカウントを切り替えますか？"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Change alerts"
@@ -2284,10 +2319,6 @@ msgstr "フィードに適用するラベラーと、ラベルの働きを選び
 msgid "Choose which model to use."
 msgstr "使うモデルを選んでください。"
 
-#: src/features/composer/ComposePage.tsx
-msgid "Choosing who can reply isn’t connected yet. Set it to Anyone to post"
-msgstr "返信できる人の選択はまだ利用できません。投稿するには「誰でも」にしてください"
-
 #: src/components/ProfileFeatured.tsx
 msgid "Clear"
 msgstr "クリア"
@@ -2335,6 +2366,10 @@ msgstr "クリップ"
 #: src/features/clips/ClipsPage.tsx
 msgid "Clips feed"
 msgstr "クリップのフィード"
+
+#: src/features/more/MorePages.tsx
+msgid "Clips follows your likes, saves and swipes there. They stay on this device, and turning this off erases them."
+msgstr "Clipsは、そこでのいいね、保存、スワイプに合わせて並びます。記録はこのデバイスだけに残り、オフにすると消去されます。"
 
 #: src/components/FriendsSheet.tsx
 #: src/components/LinkEmbed.tsx
@@ -2485,6 +2520,10 @@ msgstr "コンテンツ警告"
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue"
 msgstr "続ける"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Continue as {name}"
+msgstr "{name}として続ける"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Continue to your Pod"
@@ -2699,10 +2738,6 @@ msgstr "BlueskyとSurfのカスタムフィードです。自分で組み立て�
 msgid "Custom feeds made by people, on Bluesky’s network and with Paper. Nothing enters Home that you did not choose."
 msgstr "BlueskyのネットワークやPaperで人が作ったカスタムフィードです。選んでいないものがホームに入ることはありません。"
 
-#: src/features/composer/ComposePage.tsx
-msgid "Cycle through the reply permissions for this post"
-msgstr "この投稿の返信権限を切り替える"
-
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Dark"
@@ -2737,6 +2772,10 @@ msgstr "{0}さんのフォローリクエストを拒否"
 #: src/features/more/MorePages.tsx
 msgid "Default"
 msgstr "デフォルト"
+
+#: src/features/more/MorePages.tsx
+msgid "Default quotes"
+msgstr "デフォルトの引用設定"
 
 #: src/features/more/MorePages.tsx
 msgid "Default replies"
@@ -3586,6 +3625,10 @@ msgstr "後から視聴する人向けです。バナー、スコアの投稿、
 msgid "For You"
 msgstr "おすすめ"
 
+#: src/features/clips/LiveClips.tsx
+msgid "For You and Everything follow your likes, saves and swipes here. They stay on this device, and turning this off erases them."
+msgstr "「おすすめ」と「すべて」は、ここでのいいね、保存、スワイプに合わせて並びます。記録はこのデバイスだけに残り、オフにすると消去されます。"
+
 #: src/features/more/TasteChoices.tsx
 msgid "For You is ordered by them, on this device."
 msgstr "おすすめは、この端末で、これらに合わせて並べ替えられます。"
@@ -3732,6 +3775,10 @@ msgstr "グループに名前を付けてください。"
 msgid "Glow"
 msgstr "グロー"
 
+#: src/components/AccountChangedNotice.tsx
+msgid "Go back to the account before"
+msgstr "前のアカウントに戻る"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Go to your timeline"
 msgstr "タイムラインへ"
@@ -3750,6 +3797,7 @@ msgstr "Grain & Fixer · 9分で読めます"
 
 #: src/lib/api/contentLabels.ts
 #: src/lib/api/stories.ts
+#: src/lib/mediaChecks.ts
 msgid "Graphic media"
 msgstr "刺激の強いメディア"
 
@@ -4402,6 +4450,14 @@ msgstr "ラテンアメリカ"
 #: src/components/VerifiedBadge.tsx
 msgid "Learn more about verification"
 msgstr "認証について詳しく見る"
+
+#: src/features/clips/LiveClips.tsx
+msgid "Learn what I like"
+msgstr "好みを学習する"
+
+#: src/features/more/MorePages.tsx
+msgid "Learn what I like in Clips"
+msgstr "Clipsで好みを学習する"
 
 #: src/features/packs/PackEditor.tsx
 #: src/features/packs/PacksPage.tsx
@@ -5627,6 +5683,7 @@ msgstr "現在リクエストはありません。"
 msgid "No requests."
 msgstr "リクエストはありません。"
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "No restriction"
 msgstr "制限なし"
@@ -5680,6 +5737,7 @@ msgstr "なし"
 msgid "Nobody by that name was found."
 msgstr "その名前の人は見つかりませんでした。"
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Nobody else can reply"
 msgstr "ほかの人は返信できません"
@@ -5907,6 +5965,7 @@ msgid "Now"
 msgstr "今"
 
 #: src/lib/api/stories.ts
+#: src/lib/mediaChecks.ts
 msgid "Nudity"
 msgstr "ヌード"
 
@@ -5952,6 +6011,11 @@ msgstr "Blueskyでは誰でも確認なしにあなたを追加できます。Bl
 #: src/lib/blockReach.ts
 msgid "On Bluesky, anyone can see the block."
 msgstr "Blueskyでは、ブロックは誰にでも見えます。"
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "On Bluesky, nobody can"
+msgstr "Blueskyでは誰もできません"
 
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
@@ -6354,6 +6418,12 @@ msgstr "Paperチャットのリカバリーフレーズ"
 msgid "Paper checks a link back from the domain itself. Trusted sources can vouch for accounts they host."
 msgstr "Paperはドメイン側からの相互リンクを確認します。信頼済みのソースは、ホストしているアカウントを保証できます。"
 
+#: src/components/AccountChangedNotice.tsx
+#: src/components/Drawer.tsx
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Paper couldn’t change accounts. This device may be out of space."
+msgstr "アカウントを切り替えられませんでした。この端末の空き容量が足りない可能性があります。"
+
 #: src/components/LinkReaderSheet.tsx
 msgid "Paper couldn’t check this address. It may be unsafe or not exist, so open it only if you trust it."
 msgstr "Paperはこのアドレスを確認できませんでした。安全でないか、存在しない可能性があります。信頼できる場合だけ開いてください。"
@@ -6361,6 +6431,10 @@ msgstr "Paperはこのアドレスを確認できませんでした。安全で�
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper couldn't reach your Pod, so these are the filters on this device."
 msgstr "Podに接続できなかったため、このデバイスのフィルターを表示しています。"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "Paper is open as {name} in another tab. Anything unfinished here belongs to the account before it."
+msgstr "別のタブでPaperを{name}として開いています。ここで途中のものは、前のアカウントのものです。"
 
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Paper keeps your filters encrypted on your Pod and also shares a readable copy with your other apps, which your host can read."
@@ -6531,6 +6605,11 @@ msgstr "フォローバックした人"
 #: src/lib/api/feed.ts
 msgid "People you follow, newest first"
 msgstr "フォロー中の人、新しい順"
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "People you mention still can"
+msgstr "メンションした人は返信できます"
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "People you put in it, and people with posts in it lately."
@@ -6731,6 +6810,7 @@ msgstr "スクロール中に消音で自動再生します。オフにすると
 msgid "Plex, Jellyfin and Trakt report live sessions. Letterboxd and YouTube report after the fact. Netflix, Prime and Disney+ have no public playback API — those can be logged through Trakt instead."
 msgstr "Plex、Jellyfin、Traktは視聴中の状況を送信します。LetterboxdとYouTubeは視聴後に送信します。Netflix、Prime、Disney+には公開の再生APIがないため、Traktで記録できます。"
 
+#: src/features/composer/ComposePage.tsx
 #: src/features/more/MorePages.tsx
 msgid "Plus anyone you mention"
 msgstr "メンションした相手も含む"
@@ -7087,10 +7167,6 @@ msgstr "引用"
 msgid "Quotes and messages too"
 msgstr "引用とメッセージも"
 
-#: src/features/more/MorePages.tsx
-msgid "Quotes still allowed"
-msgstr "引用は許可されています"
-
 #: src/features/composer/ComposePage.tsx
 msgid "Quoting"
 msgstr "引用元"
@@ -7340,6 +7416,11 @@ msgstr "返信とメンション"
 #: src/lib/i18n/named.ts
 msgid "Replies and threads"
 msgstr "返信とスレッド"
+
+#: src/features/composer/ComposePage.tsx
+#: src/features/more/MorePages.tsx
+msgid "Replies still allowed"
+msgstr "返信は引き続き可能です"
 
 #: src/components/PostCard.tsx
 #: src/features/clips/ClipsPage.tsx
@@ -7970,6 +8051,10 @@ msgstr "以前の選択を表示"
 msgid "Show older reports"
 msgstr "以前の報告を表示"
 
+#: src/components/PostBody.tsx
+msgid "Show original"
+msgstr "原文を表示"
+
 #: src/lib/warningCover.ts
 msgid "Show photo"
 msgstr "写真を表示"
@@ -8098,9 +8183,25 @@ msgstr "暗号化チャットを使うにはサインインしてください"
 msgid "Sign out"
 msgstr "サインアウト"
 
+#: src/components/Drawer.tsx
+msgid "Sign out of {accountName}"
+msgstr "{accountName}からサインアウト"
+
+#: src/components/Drawer.tsx
+msgid "Sign out of all accounts"
+msgstr "すべてのアカウントからサインアウト"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signed in as {handle}. Your timeline is ready."
 msgstr "{handle}としてサインインしました。タイムラインの準備ができました。"
+
+#: src/features/onboarding/OnboardingPage.tsx
+msgid "Signed in on this device"
+msgstr "この端末でサインイン中"
+
+#: src/components/AccountRow.tsx
+msgid "Signed out. Tap to sign in again."
+msgstr "サインアウト済み。タップしてもう一度サインインしてください。"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Signing in…"
@@ -8145,7 +8246,7 @@ msgstr "スキップと速度"
 msgid "Skips the veil on other people’s photos, GIFs and video."
 msgstr "ほかの人の写真、GIF、動画を隠さずに表示します。"
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "slide"
 msgstr "スライド"
 
@@ -8646,6 +8747,10 @@ msgstr "アカウントをミュートできませんでした。もう一度お
 msgid "That account couldn’t be found."
 msgstr "アカウントが見つかりませんでした。"
 
+#: src/components/AccountChangedNotice.tsx
+msgid "That account is signed out here."
+msgstr "そのアカウントはここではサインアウトされています。"
+
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "That code didn’t work. Check it, or send a new one."
 msgstr "コードが正しくありません。確認するか、新しいコードを送ってください。"
@@ -9003,8 +9108,8 @@ msgid "The server that keeps your account, stores your posts and sets the rules 
 msgstr "アカウントと投稿を保管し、利用規約を定めるサーバーです。どれを選んでも、ほかのサーバーの人をフォローしたり返信したりできます。"
 
 #: src/features/more/MorePages.tsx
-msgid "The setting every new post starts with. You can still change it per post in the composer, and after it is out."
-msgstr "新しい投稿の初期設定です。投稿ごとに作成画面でも、投稿後でも変更できます。"
+msgid "The setting every new post starts with. You can still change it per post in the composer, until it is out."
+msgstr "新しい投稿の初期設定です。公開するまでは、投稿ごとに作成画面で変更できます。"
 
 #: src/components/MediaCover.tsx
 msgid "The transcript couldn’t be opened. Try again."
@@ -9531,13 +9636,17 @@ msgstr "翻訳先の言語"
 msgid "Translate posts"
 msgstr "投稿を翻訳"
 
+#: src/features/more/TranslationSettings.tsx
+msgid "Translate posts by themselves"
+msgstr "投稿を自動で翻訳"
+
 #: src/features/more/MorePages.tsx
 msgid "Translate posts, the languages you read, and your own translation key"
 msgstr "投稿の翻訳、読める言語、ご自身の翻訳キー"
 
-#: src/features/more/TranslationSettings.tsx
-msgid "Translate short posts by themselves"
-msgstr "短い投稿を自動で翻訳"
+#: src/components/InYourLanguage.tsx
+msgid "Translated from {from}"
+msgstr "{from}から翻訳"
 
 #: src/components/PostBody.tsx
 msgid "Translating…"
@@ -9816,8 +9925,8 @@ msgid "Unwanted ads, repeated posts, fake engagement"
 msgstr "迷惑な広告、繰り返しの投稿、偽の反応"
 
 #: src/features/more/TranslationSettings.tsx
-msgid "Up to 140 characters, without a warning. Longer ones wait for a tap."
-msgstr "警告のない140文字までの投稿が対象です。長い投稿はタップすると翻訳されます。"
+msgid "Up to 500 characters, without a warning. Longer ones wait for a tap."
+msgstr "警告のない500文字までの投稿が対象です。長い投稿はタップすると翻訳されます。"
 
 #: src/features/clips/ClipsPage.tsx
 msgid "Upload"
@@ -10120,6 +10229,10 @@ msgstr "この設定の働き"
 msgid "What this list is for"
 msgstr "このリストの目的"
 
+#: src/components/Drawer.tsx
+msgid "What you’re writing here isn’t saved and will be lost."
+msgstr "ここで書いている内容は保存されておらず、失われます。"
+
 #: src/features/profile/ProfilePage.tsx
 msgid "What your banner shows, for people who can’t see it"
 msgstr "バナーの内容（見ることができない人のための説明）"
@@ -10172,6 +10285,10 @@ msgstr "許可する相手"
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Who can join with it"
 msgstr "参加できる人"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Who can quote"
+msgstr "引用できる人"
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Who can reach you"
@@ -10263,10 +10380,6 @@ msgstr "{0}の{who}"
 #: src/features/stories/NewStoryPage.tsx
 msgid "With a warning, it also goes to Spark only."
 msgstr "警告を付けると、ほかに届くのはSparkだけです。"
-
-#: src/features/more/TranslationSettings.tsx
-msgid "With your own key, the posts you translate go from this device to that service, on your account there. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
-msgstr "自分のキーを使うと、翻訳する投稿はこの端末からそのサービスへ、あなたのアカウントで送られます。Podの運営者もPaperのサーバーも、キーを開くことはできません。"
 
 #: src/features/more/MorePages.tsx
 msgid "Wolf grey"
@@ -10395,6 +10508,10 @@ msgstr "登録できるラベラーは{MAX_LABELERS}件までです。"
 #: src/lib/api/blueskyChat.ts
 msgid "You can't add someone you've blocked or who has blocked you."
 msgstr "ブロックした人や、あなたをブロックしている人は追加できません。"
+
+#: src/components/AccountChangedNotice.tsx
+msgid "You changed accounts"
+msgstr "アカウントを切り替えました"
 
 #: src/features/feeds/FeedParts.tsx
 #: src/features/feeds/FeedPreviewViewer.tsx
@@ -10643,6 +10760,7 @@ msgid "Your filters stay on this device for now. Unlock Chat encryption on this 
 msgstr "フィルターは今のところこのデバイスにあります。「設定」でこのデバイスの「チャットの暗号化」のロックを解除すると、ほかのデバイスのフィルターを取得できます。"
 
 #: src/features/more/AlertsSettings.tsx
+#: src/lib/i18n/named.ts
 msgid "Your followers"
 msgstr "フォロワー"
 
@@ -10714,6 +10832,10 @@ msgstr "自分のフィルター"
 #: src/features/composer/CaptionsSheet.tsx
 msgid "Your own server listens and writes down what is said. You check it before it goes out."
 msgstr "あなたのサーバーが音声を聞き取って書き起こします。公開前に自分で確認できます。"
+
+#: src/features/more/TranslationSettings.tsx
+msgid "Your own service comes first. Posts go to it from this device and count on your account there, also those that are translated by themselves, unless you turn that off above. Whoever runs your Pod can’t open the key, and neither can Paper’s server."
+msgstr "自分のサービスが最初に使われます。投稿はこの端末からそのサービスへ送られ、そこのあなたのアカウントの利用分になります。上の設定をオフにしない限り、自動で翻訳される投稿も含みます。Podの運営者もPaperのサーバーも、キーを開くことはできません。"
 
 #: src/features/more/MorePages.tsx
 msgid "Your own stories after their 24 hours. Only you can see them."
