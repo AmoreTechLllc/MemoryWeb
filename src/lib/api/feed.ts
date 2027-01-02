@@ -389,7 +389,8 @@ export function toPost(input: unknown): Post | null {
   const { images, kind, ratio, audio, moreAudio, video, slides } = mediaOf(item);
   const linkCard = linkCardOf(item, uri);
   const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
-  const unchecked = Array.isArray(item.media) && item.media.some((file) => record(file)?.unchecked === true);
+  // Bluesky's own pictures come with Bluesky's labels.
+  const unchecked = source === "activitypub" && Array.isArray(item.media) && item.media.some((file) => record(file)?.unchecked === true);
   const safety = contentSafetyOf(item, hasMedia || record(item.linkCard) !== null);
   if (!html) textLinks = textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
