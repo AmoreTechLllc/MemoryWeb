@@ -80,8 +80,9 @@ function byLetters(words: string): string | null {
   const others = (words.match(/\p{L}/gu)?.length ?? 0) - latin;
   for (const [language, letters] of LETTERS_OF) {
     const count = words.match(letters)?.length ?? 0;
-    // Japanese mixes its own letters with Chinese characters; a stray one in a Chinese text says nothing.
+    // Japanese mixes its own letters with Chinese characters. With only a few of them it can be either.
     if (count >= others * (language === "ja" ? 0.2 : 0.8)) return language;
+    if (language === "ja" && count) return null;
   }
   return null;
 }
