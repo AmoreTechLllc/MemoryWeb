@@ -108,3 +108,9 @@ it("does without numbers that aren't numbers", () => {
   expect(taste.more).toHaveLength(1);
   expect(scores([post("a", 1, 0, { taste: { numbers: btoa("short"), about: [] } })], taste, NOW)).toEqual([0]);
 });
+
+it("brings posts with a hashtag the reader follows or shows on their profile a little sooner", () => {
+  const taste = tasteFrom([], [], 90, undefined, ["Q1215884", "#gardening"])!;
+  const rows = Array.from({ length: 6 }, (_, i) => ({ id: `${i}`, at: -i, author: `by${i}`, taste: { numbers: null, about: i === 4 ? ["#gardening"] : [] } }));
+  expect(inOrder(rows, taste).map(({ id }) => id).indexOf("4")).toBeLessThan(4);
+});
