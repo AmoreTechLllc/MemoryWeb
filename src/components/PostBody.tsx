@@ -7,7 +7,7 @@ import { languageName, postLanguages } from "../lib/i18n/postLanguage";
 import { enoughToTranslate, guessedBefore, guessLanguage, saidLanguage, sameLanguage } from "../lib/translation/languages";
 import { whenNear } from "../lib/translation/near";
 import { byItself as startsByItself, useTranslationChoice } from "../lib/translation/settings";
-import { DeviceCannotError, PassedError, saysMore, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
+import { DeviceCannotError, NotNowError, PassedError, saysMore, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
 import { spoilerRuns } from "../lib/moderationView";
 import { htmlToLinkedText } from "../lib/textLinks";
 import { SpoilerBody } from "./ContentLabels";
@@ -22,6 +22,9 @@ const TAP = "min-h-6 cursor-pointer border-0 bg-transparent p-0 font-mono text-[
 const LONGEST = 500;
 /** How long a post on screen may still change its words: after that someone is reading it, and the translation goes under it. */
 const UNREAD_MS = 2000;
+/** A service that was too busy is asked again after this, while the post is on screen, and so many times. */
+const LATER_MS = 60_000;
+const MOST_LATER = 2;
 /** Translations put away with Hide, which don't come back by themselves. */
 const putAway = new Set<string>();
 
@@ -71,6 +74,13 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
   const [away, setAway] = useState(() => putAway.has(text));
   /** What was asked for when it failed or came back unchanged: asked for otherwise (another language, another service), it is tried again. */
   const [quiet, setQuiet] = useState<string | null>(null);
+  /** How often the service was too busy for it, and whether it is waiting to be asked again. */
+  const [later, setLater] = useState({ times: 0, waiting: false });
+  useEffect(() => {
+    if (!later.waiting) return;
+    const timer = setTimeout(() => setLater(({ times }) => ({ times, waiting: false })), LATER_MS);
+    return () => clearTimeout(timer);
+  }, [later]);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [failure, setFailure] = useState<{ message: string; offerService: boolean } | null>(null);
@@ -116,7 +126,7 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
   const line = useRef<HTMLDivElement>(null);
   const wayList = ways.join();
   const asking = [source, into, wayList].join(" ");
-  const byItself = auto && !result && quiet !== asking && !busy;
+  const byItself = auto && !result && quiet !== asking && !later.waiting && !busy;
   useEffect(() => {
     const element = line.current;
     if (!byItself || !element) return;
@@ -138,19 +148,23 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
       },
       (error) => {
         if (error instanceof PassedError) return false;
+        if (here && error instanceof NotNowError && later.times < MOST_LATER) {
+          setLater({ times: later.times + 1, waiting: true });
+          return true;
+        }
         // Nobody asked, so a failure stays quiet: Translate is there to tap.
         if (here) setQuiet(asking);
         return true;
       },
     ));
     return () => { here = false; stop(); };
-  }, [byItself, text, links, source, into, wayList, asking, whole, since]);
+  }, [byItself, text, links, source, into, wayList, asking, whole, since, later.times]);
 
   const original = whole ? <SpoilerBody {...body}/> : null;
   if (!result && !(able && foreign)) return original;
 
-  // On its way by itself: nothing shows until it is there.
-  if (byItself) return <>{original}<div ref={line}/></>;
+  // On its way by itself: nothing shows until it is there, or until it takes longer and someone may want to ask.
+  if (byItself && !later.times) return <>{original}<div ref={line}/></>;
 
   const name = source ? languageName(source) : "";
   if (!result) {
@@ -164,6 +178,7 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
         {failure.message}
         {failure.offerService && status?.service && <> <button type="button" onClick={(event) => { event.stopPropagation(); void run(source ?? null, ["service"]); }} className="font-semibold text-accent-ico"><Trans>Use {status.service.name}</Trans></button></>}
       </p>}
+      {byItself && <div ref={line}/>}
     </div></>;
   }
 
