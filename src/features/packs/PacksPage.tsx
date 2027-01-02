@@ -1,9 +1,12 @@
 import { plural, t } from "@lingui/core/macro";
+import { useKeywordFiltersVersion } from "../../lib/api/keywordFilterSync";
+import { allowedPacks } from "../../lib/recommended";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import type { Router } from "framework7/types";
-import PostText from "../../components/PostText";
+import InYourLanguage from "../../components/InYourLanguage";
+import PostBody from "../../components/PostBody";
 import Avatar from "../../components/ui/Avatar";
 import { cssImage } from "../../lib/cssImage";
 import Icon from "../../components/ui/Icon";
@@ -232,13 +235,13 @@ function PackDetail({ uri, onBack, onEdit }: { uri: string; onBack: () => void; 
           {pack.avatar
             ? <div className="h-16 w-16 shrink-0 rounded-[15px] border border-rule bg-cover bg-center shadow-lg" style={{ backgroundImage: cssImage(pack.avatar) }} role="img" aria-label={t`Pack picture`} />
             : <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[15px] border border-rule bg-chip text-ink2"><Icon name="users-three" size={26} /></span>}
-          <h1 className="min-w-0 flex-1 pb-0.5 font-serif text-[26px] font-bold leading-[1.1] tracking-[-0.022em]">{pack.name}</h1>
+          <h1 className="min-w-0 flex-1 pb-0.5 font-serif text-[26px] font-bold leading-[1.1] tracking-[-0.022em]"><InYourLanguage text={pack.name} hint={pack.description}/></h1>
         </div>
         <div className="mt-3 flex items-center gap-2">
           <Avatar name={personName(curator, pack.curator)} src={curator?.avatarUrl ?? undefined} size={22} />
           <span className="min-w-0 truncate font-mono text-[11px] uppercase tracking-[0.041em] text-ink2"><Trans>Starter pack by {curatorHandle ?? personName(curator, pack.curator)}</Trans></span>
         </div>
-        {pack.description && <p className="mt-3 whitespace-pre-line text-[13.5px] leading-normal text-ink/90"><PostText text={pack.description} /></p>}
+        {pack.description && <PostBody text={pack.description} translatable brief inset="mx-0" className="mt-3 whitespace-pre-line text-[13.5px] leading-normal text-ink/90"/>}
         {(pack.viewer.isMember || leaving) && !pack.viewer.isCurator && (
           <div className="mt-3 rounded-xl border border-rule bg-surface px-3.5 py-3 text-[13px]">
             {leaving === "left"
@@ -279,7 +282,7 @@ function PackDetail({ uri, onBack, onEdit }: { uri: string; onBack: () => void; 
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14.5px] font-semibold">{personName(person, id)}</p>
                     {person?.handle && <p className="truncate text-[12.5px] text-ink2">{handleText(person.handle)}</p>}
-                    {person?.summary && <p className="mt-1.5 line-clamp-3 text-[13px] leading-snug text-ink/90">{person.summary}</p>}
+                    {person?.summary && <PostBody text={person.summary} translatable brief inset="mx-0" className="mt-1.5 line-clamp-3 text-[13px] leading-snug text-ink/90"/>}
                   </div>
                   {/* The single follow button goes away for everyone Follow all followed. */}
                   {canFollow && !(followAllDone && isFollowed) && (
@@ -346,11 +349,11 @@ function PackRow({ pack, onOpen }: { pack: ListedPack; onOpen: () => void }) {
           ? <span className="h-13 w-13 flex-none rounded-[13px] border border-rule bg-cover bg-center" style={{ backgroundImage: cssImage(pack.avatar) }} />
           : <span className="grid h-13 w-13 flex-none place-items-center rounded-[13px] border border-rule bg-chip text-ink2"><Icon name="users-three" size={22} /></span>}
         <span className="min-w-0 flex-1">
-          <span className="block font-serif text-[20px] font-semibold leading-[1.15] tracking-[-0.018em]">{pack.name}</span>
+          <span className="block font-serif text-[20px] font-semibold leading-[1.15] tracking-[-0.018em]"><InYourLanguage text={pack.name} hint={pack.description}/></span>
           {pack.by && <span className="mt-1 block truncate font-mono text-[11px] uppercase tracking-[0.041em] text-ink2"><Trans>Starter pack by {pack.by}</Trans></span>}
         </span>
       </span>
-      {pack.description && <span className="mt-2.5 line-clamp-3 block text-[13.5px] leading-normal text-ink/90">{pack.description}</span>}
+      {pack.description && <span className="mt-2.5 line-clamp-3 block text-[13.5px] leading-normal text-ink/90"><InYourLanguage text={pack.description}/></span>}
       <span className="mt-2.5 block text-[12px] text-ink2">
         {pack.members !== null ? accountCount(pack.members) : t`Starter pack`}{pack.tags.length ? ` · #${pack.tags.slice(0, 3).join(" #")}` : ""}
       </span>
@@ -394,6 +397,7 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
   }, [words]);
   const searching = words.length >= 2 && found?.words !== words;
 
+  const filters = useKeywordFiltersVersion();
   const lists = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const matches = (pack: ListedPack) => !needle || `${pack.name} ${pack.description ?? ""} ${pack.by ?? ""} ${pack.tags.join(" ")}`.toLowerCase().includes(needle);
@@ -404,14 +408,16 @@ export function PacksPage({ f7route }: { f7route?: Router.Route } = {}) {
     const listed = (packs: PackSuggestion[] | null): ListedPack[] => (packs ?? []).map((pack) => ({
       uri: pack.uri, name: pack.name, description: pack.description, avatar: pack.avatar ?? null, by: handleText(pack.curatorHandle), members: pack.members, tags: pack.tags,
     }));
-    const forYou = listed(suggested).filter(matches);
+    const forYou = listed(suggested && allowedPacks(suggested)).filter(matches);
     const known = new Set([...yours, ...forYou].map(({ uri }) => uri));
     const answered = needle && found?.words === words ? listed(found.packs) : [];
     const others = answered.filter((pack) => !known.has(pack.uri));
     // The search also finds packs by words apart or in tags, so one of yours it found stays under yours.
     const foundUris = new Set(answered.map(({ uri }) => uri));
     return { yours: yours.filter((pack) => matches(pack) || foundUris.has(pack.uri)), others: [...forYou, ...others] };
-  }, [own, suggested, found, words, query]);
+    // A word filter that changes, changes what is suggested.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [own, suggested, found, words, query, filters]);
 
   if (editing) {
     return (

@@ -28,6 +28,7 @@ import AccountRow from "./AccountRow";
 import { shownGroups } from "./found";
 import { ClearButton, RoundButton, SearchTop } from "./SearchField";
 import StoryCards, { type StoryCard } from "./StoryCards";
+import { useAllChecked } from "../../lib/mediaChecks";
 
 const TILES = "flex flex-col gap-2.5";
 /** The first ones by name: "Ana, Ben and 3 more". */
@@ -62,7 +63,7 @@ function OpenTrend({ name, tag, words, onAll }: { name: string; tag: string; wor
   const groups = shownGroups(useKept(exploreLoads.people(words ?? name.replace(/^[#＃]/, ""))).value?.people);
   const posts = found.value?.posts ?? [];
   const top = topPosts(posts);
-  const tiles = mediaTiles(posts);
+  const tiles = mediaTiles(useAllChecked(posts));
   const clips = tiles.filter(({ video }) => video).length;
   const makers = new Set(tiles.map(({ post }) => post.author.id ?? post.author.handle)).size;
   const people = posters(posts);

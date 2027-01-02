@@ -92,8 +92,11 @@ export type PostImage = {
   still?: string
 }
 
-/** One file of a post with several, at least one of them a video. */
-export type MediaSlide = { image: PostImage; video?: undefined } | { video: PostVideo; image?: undefined }
+/** One file of a post with several. Pictures alone need none of these: `images` has them. */
+export type MediaSlide =
+  | { image: PostImage; video?: undefined; audio?: undefined }
+  | { video: PostVideo; image?: undefined; audio?: undefined }
+  | { audio: PostAudio; image?: undefined; video?: undefined }
 
 /** The post another one quotes; `post` is null when it can't be shown to the reader. */
 export type QuotedPostRef = { uri: string; post: Post | null }
@@ -185,9 +188,7 @@ export type Reply = ContentSafetyFields & {
   /** Live replies only: what the pictures are, when they stand for a video or GIF. */
   mediaKind?: PostKind
   audio?: PostAudio
-  /** The sounds after the first. */
-  moreAudio?: PostAudio[]
-  /** Every picture and video in order, when there are several and one is a video; `images` and `video` hold the first of each. */
+  /** Every file in order, when there are several and not all are pictures; `images`, `video` and `audio` hold the first of each. */
   slides?: MediaSlide[]
   video?: PostVideo
   linkCard?: LinkCard
@@ -201,6 +202,7 @@ export type Reply = ContentSafetyFields & {
   duration?: undefined
   sensitive?: boolean
   sensitiveReason?: string
+  mediaCheck?: string
 }
 
 export type Post = ContentSafetyFields & {
@@ -221,6 +223,8 @@ export type Post = ContentSafetyFields & {
   cwSubject?: string
   sensitive?: boolean
   sensitiveReason?: string
+  /** Live posts only: nobody has looked into its media yet. The address to ask about before it is shown (mediaChecks.ts). */
+  mediaCheck?: string
   images?: PostImage[]
   ratio?: string
   alt?: string
@@ -232,9 +236,7 @@ export type Post = ContentSafetyFields & {
   audioEmbed?: AudioEmbed
   /** Live posts only: the first audio attachment. */
   audio?: PostAudio
-  /** The sounds after the first. */
-  moreAudio?: PostAudio[]
-  /** Every picture and video in order, when there are several and one is a video; `images` and `video` hold the first of each. */
+  /** Every file in order, when there are several and not all are pictures; `images`, `video` and `audio` hold the first of each. */
   slides?: MediaSlide[]
   /** Live posts only: the first video (or GIF kept as one). `images` holds its still image when nothing else is attached. */
   video?: PostVideo
@@ -261,6 +263,8 @@ export type Post = ContentSafetyFields & {
     shown?: ShownWords
     /** What the feed it was read in wants back with feedback on it. */
     feedToken?: string
+    /** In For You: what it is ordered by on this device. */
+    taste?: { numbers: string | null; about: string[] };
     /** When it was posted (ISO 8601), when the API gives it. */
     createdAt?: string
     /** The language its author gave it, as a tag such as es. */
