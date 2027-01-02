@@ -13,6 +13,9 @@ export const saysMore = (made: Translated, text: string): boolean => made.text.t
 /** The person asked for this device alone, and it doesn't have the language. */
 export class DeviceCannotError extends Error {}
 
+/** The service was too busy for it just now and sent it back as it was. */
+export class NotNowError extends Error {}
+
 export type Way = "device" | "service";
 
 /** Who can translate, in the order they are tried. */
@@ -126,6 +129,7 @@ async function run({ text, links, source, target, ways, tapped, wanted, onProgre
       const { service, translations } = await (wanted ? translateTogether(sent.map((index) => pieces[index]), target, source, wanted) : translateTexts(sent.map((index) => pieces[index]), target, source));
       const all = [...pieces];
       sent.forEach((index, at) => { all[index] = translations[at]?.text ?? all[index]; });
+      if (source && translations.every((each, at) => each.passing && each.text.trim() === pieces[sent[at]].trim())) throw new NotNowError();
       // Who made it: for a text in pieces, the one that stood in for a part is the one to know of.
       const by = translations.find((each) => each.service)?.service ?? service;
       return finish(all, source ?? translations.find((each) => each.source)?.source ?? null, by, translations.some((each) => each.passing));

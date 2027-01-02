@@ -105,3 +105,36 @@ test("a Chinese post that its author's app marked as English is translated", asy
   expect(pod.asked).toEqual([{ texts: [text], target: "en", source: "zh" }]);
   expect(box.textContent).toContain("Reading slows life down.");
 });
+
+test("one the service was too busy for is asked for again by itself, and can be tapped meanwhile", async () => {
+  const text = "Das wird heute ein langer Tag im Garten";
+  const real = setTimeout;
+  const waits: (() => void)[] = [];
+  vi.stubGlobal("setTimeout", (go: () => void, ms?: number) => (ms === 60_000 ? waits.push(go) : real(go, ms)));
+  const later = async () => { await act(async () => waits.shift()!()); await show(text); };
+  pod.translations = [{ text, source: "de", passing: true }];
+  await show(text);
+  expect(pod.asked).toHaveLength(1);
+  expect(box.querySelector("button")?.textContent).toContain("Translate from German");
+  await later();
+  expect(pod.asked).toHaveLength(2);
+  pod.translations = [{ text: "It will be a long day in the garden", source: "de" }];
+  await later();
+  expect(pod.asked).toHaveLength(3);
+  expect(box.textContent).toContain("It will be a long day in the garden");
+});
+
+test("it is not asked for forever, and who taps is told that it didn't arrive", async () => {
+  const text = "Morgen wird es noch ein langer Tag im Garten";
+  const real = setTimeout;
+  const waits: (() => void)[] = [];
+  vi.stubGlobal("setTimeout", (go: () => void, ms?: number) => (ms === 60_000 ? waits.push(go) : real(go, ms)));
+  pod.translations = [{ text, source: "de", passing: true }];
+  await show(text);
+  for (let go = waits.shift(); go; go = waits.shift()) { await act(async () => go!()); await show(text); }
+  expect(pod.asked).toHaveLength(3);
+  await act(async () => box.querySelector("button")!.click());
+  await show(text);
+  expect(pod.asked).toHaveLength(4);
+  expect(box.querySelector("[role=alert]")?.textContent).toContain("The translation didn’t arrive");
+});
