@@ -9,9 +9,9 @@ const DAY_MS = 86_400_000;
 let user: number | undefined = 1;
 /** A meaning that is all in one direction: clips of one direction are about the same. */
 const meaning = (direction: number) => btoa(String.fromCharCode(...Array.from({ length: 256 }, (_, i) => (i === direction ? 127 : 0))));
-const clip = (id: string, direction: number | null = null, { author = id, about = [] as string[] } = {}) => ({
+const clip = (id: string, direction: number | null = null, { author = id, about = [] as string[], near = undefined as [string, number][] | undefined } = {}) => ({
   id, author: { id: author, name: author, handle: author },
-  live: { uri: `https://a.example/${id}`, taste: { numbers: direction === null ? null : meaning(direction), about } },
+  live: { uri: `https://a.example/${id}`, taste: { numbers: direction === null ? null : meaning(direction), about, near } },
 }) as unknown as Post;
 const order = (posts: Post[], count = posts.length, listed: string[] = []) => nextClips(posts, listed, count, clipTaste(null), clipsSeen()).map(({ id }) => id);
 
@@ -141,4 +141,20 @@ it("asks what clips are about by address alone, and stops where there is nothing
   expect(clipTaste(null)!.more).toHaveLength(1);
   await learnMeanings(posts);
   expect(asked).toHaveBeenCalledTimes(1);
+});
+
+it("brings what people who like the same videos like sooner, and tells nobody what was liked", () => {
+  const sent = vi.spyOn(client, "apiRequest");
+  const near: [string, number][] = [["https://a.example/liked", 0.12]];
+  const posts = [...["a", "b", "c", "d", "e"].map((id) => clip(id)), clip("shared", null, { near }), clip("other", null, { near: [["https://a.example/unknown", 0.9]] })];
+  expect(order(posts)).toEqual(["a", "b", "c", "d", "e", "shared", "other"]);
+  noteWatching(clip("liked"), "skip");
+  expect(order(posts)[0]).toBe("a");
+  noteTap(clip("liked"), "like", true);
+  expect(order(posts)[0]).toBe("shared");
+  expect(order(posts).at(-1)).toBe("other");
+  // The other way round: the liked one knew it, and this one came without.
+  noteTap(clip("liked", null, { near: [["https://a.example/e", 0.12]] }), "like", true);
+  expect(order(posts).slice(0, 2).sort()).toEqual(["e", "shared"]);
+  expect(sent).not.toHaveBeenCalled();
 });

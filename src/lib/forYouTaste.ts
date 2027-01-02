@@ -8,8 +8,8 @@ import { tasteFrom, type KnownChoice, type Taste } from "./forYouOrder";
  * The signed-in account's choices with what For You is ordered by, kept in memory while Paper is open. A choice counts
  * from the tap on; what Memory has to add (a post's meaning) is read behind it.
  */
-type Held = { user: number | undefined; /** An answer came, or none will for now. */ settled: boolean; choices: KnownChoice[]; interests: string[]; days: number; taste: Taste | null };
-const nothing = (): Held => ({ user: readApiSession()?.user.id, settled: false, choices: [], interests: [], days: 90, taste: null });
+type Held = { user: number | undefined; /** An answer came, or none will for now. */ settled: boolean; choices: KnownChoice[]; interests: string[]; topics: string[]; days: number; taste: Taste | null };
+const nothing = (): Held => ({ user: readApiSession()?.user.id, settled: false, choices: [], interests: [], topics: [], days: 90, taste: null });
 /** Posts Memory was still reading: asked for again after this long, this often. */
 const AGAIN_MS = 20_000;
 const MOST_AGAIN = 3;
@@ -28,7 +28,7 @@ const listeners = new Set<() => void>();
 
 function hold(next: Partial<Held>) {
   const all = { ...held, settled: true, ...next };
-  held = { ...all, taste: tasteFrom(all.choices, all.interests, all.days) };
+  held = { ...all, taste: tasteFrom(all.choices, all.interests, all.days, undefined, all.topics) };
   listeners.forEach((listener) => listener());
 }
 
@@ -50,12 +50,12 @@ export function readTaste(fresh = false): Promise<void> {
   if (!fresh && readAt && Date.now() - readAt < OLD_MS) return Promise.resolve();
   const { user } = held;
   const before = said;
-  const mine = fetchForYouTaste().then(({ choices, interests, days, complete }) => {
+  const mine = fetchForYouTaste().then(({ choices, interests, topics, days, complete }) => {
     if (held.user !== user || reading !== mine) return;
     readAt = Date.now();
     // Something was being kept meanwhile: this may not have it yet.
     if (said !== before || saving.size) later(2000);
-    else hold({ choices, interests, days });
+    else hold({ choices, interests, topics, days });
     if (complete) again = 0;
     else if (again < MOST_AGAIN) {
       again += 1;
