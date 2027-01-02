@@ -3776,6 +3776,7 @@ msgstr "Grain & Fixer · 9 min de lecture"
 
 #: src/lib/api/contentLabels.ts
 #: src/lib/api/stories.ts
+#: src/lib/mediaChecks.ts
 msgid "Graphic media"
 msgstr "Images choquantes"
 
@@ -5931,6 +5932,7 @@ msgid "Now"
 msgstr "Maintenant"
 
 #: src/lib/api/stories.ts
+#: src/lib/mediaChecks.ts
 msgid "Nudity"
 msgstr "Nudité"
 

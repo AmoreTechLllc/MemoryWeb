@@ -9,6 +9,7 @@ import { lookData, postLook } from "../lib/quickLook";
 import { wordsOf } from "../lib/replyContext";
 import { isReportCover } from "../lib/keywordFilters";
 import { enoughToTranslate } from "../lib/translation/languages";
+import { useCheckNow } from "../lib/mediaChecks";
 import { useKeywordFilter } from "../lib/useKeywordFilter";
 import { usePostWarnings } from "../lib/usePostWarnings";
 import InYourLanguage from "./InYourLanguage";
@@ -62,6 +63,7 @@ function Above({ post, context, place, onOpen = openPost }: Omit<Props, "answere
   const filter = useKeywordFilter(post, context);
   const warnings = usePostWarnings(post, filter?.action === "blur");
   const { view, covered, cwHidden } = warnings;
+  useCheckNow(post.mediaCheck);
   const [filterOpened, setFilterOpened] = useState(false);
   if (filter?.action === "drop") return <Missing hidden={{ reason: "filter", title: filter.word }} place={place} />;
 

@@ -67,6 +67,7 @@ import { useQuietTimeline } from "../../lib/useQuietTimeline";
 import { feedCount, memberCount, peopleCount } from "../../lib/i18n/counts";
 import { number } from "../../lib/i18n/format";
 import ProfilePicture from "../stories/ProfilePicture";
+import { useAllChecked } from "../../lib/mediaChecks";
 
 // Paper's design: Posts, Media, Feeds, Starter Packs, Lists (Bookmarks is your own profile's only).
 // Articles, for people who write them, is Paper's own.
@@ -293,7 +294,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
     hides: hidden,
     onInsert: (rows) => setFeed((now) => (now?.key === postsKey ? { ...now, posts: takeOver(now.posts, rows) } : now)),
   });
-  const mediaPosts = posts.filter((post) => post.images?.length || post.video);
+  const mediaPosts = useAllChecked(posts.filter((post) => post.images?.length || post.video), tab === "Media" ? Infinity : 0);
   const loadingPosts = !!postsKey && (feed?.key !== postsKey || feed.loading);
   const unread = feed?.key === postsKey && feed.unread === true;
   const loadMore = () => {
@@ -588,7 +589,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
             const view = moderationView(post);
             // A post behind a warning, a label or the sensitive veil shows its veil here, never the picture.
             const filter = matchedKeywordFilter(post, "Profiles");
-            const gated = Boolean(post.cw) || post.sensitive === true || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
+            const gated = Boolean(post.cw) || post.sensitive === true || post.mediaCheck !== undefined || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
             const image = post.images?.[0];
             return (
               <button key={post.id} type="button" aria-label={gated ? t`Open hidden post by ${post.author.name}` : t`Open post by ${post.author.name}`} onClick={() => openPost(post)} className="relative aspect-square overflow-hidden bg-chip">
