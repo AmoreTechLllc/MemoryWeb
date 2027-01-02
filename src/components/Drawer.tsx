@@ -35,7 +35,7 @@ const primaryLinks = [
 const libraryLinks = [
   { icon: "chat-teardrop-dots", label: t`Messages`, badge: "9+", to: "/messages/" },
   { icon: "bookmark-simple", label: t`Saved`, to: "/saved/" },
-  { icon: "list-bullets", label: t`Lists`, to: "/feeds/" },
+  { icon: "list-bullets", label: t`Lists`, to: "/lists/" },
   { icon: "users-three", label: t`Starter packs`, to: "/starter-packs/" },
   { icon: "shield-check", label: t`Labelers`, to: "/labelers/" },
 ];

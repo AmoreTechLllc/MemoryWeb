@@ -25,6 +25,7 @@ import VerifiedBadge from "../../components/VerifiedBadge";
 import Screen from "../../components/Screen";
 import { closeMediaOf } from "../../lib/miniPlayer";
 import { openFeedSheet } from "../../lib/feedSheet";
+import { isListUri, listPath } from "../../lib/listUri";
 import { go, goBackToOpener, openPost } from "../../lib/nav";
 import { getPlatform } from "../../lib/platform";
 import { bioText } from "../../lib/textLinks";
@@ -630,7 +631,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
               <button key={row.uri} type="button" onClick={() => go(packPath(row.uri))} className="flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px]">{body}</button>
             ) : (
               <div key={row.uri} className="flex items-start gap-[13px] border-b border-rule px-[18px] py-[15px]">
-                {tab === "Feeds" && isFeedUri(row.uri) ? <button type="button" onClick={() => go(feedPath(row.uri))} className="flex min-w-0 flex-1 items-start gap-[13px]">{body}</button> : body}
+                {(tab === "Feeds" && isFeedUri(row.uri)) || (tab === "Lists" && row.purpose !== "moderation" && isListUri(row.uri)) ? <button type="button" onClick={() => go(tab === "Lists" ? listPath(row.uri) : feedPath(row.uri))} className="flex min-w-0 flex-1 items-start gap-[13px]">{body}</button> : body}
                 {canPin && (
                   <button type="button" aria-pressed={isPinned} disabled={pinPending.includes(row.uri)} onClick={() => void togglePin(row.uri, !isPinned)} className={`flex shrink-0 items-center gap-1.5 self-center rounded-full border px-3 py-1.5 text-[12px] font-semibold disabled:opacity-60 ${isPinned ? "border-rule text-ink2" : "border-accent bg-accent text-white"}`}>
                     <Icon name="push-pin" size={13} />{isPinned ? t`Unpin` : t`Pin`}
@@ -697,6 +698,7 @@ export default function PersonPage({ f7route }: { f7route: Router.Route }) {
                 { label: !note ? t`Add Note` : showNotes ? t`Edit Note` : t`View Note`, icon: "note-pencil", tap: () => { setMenuOpen(false); setNoteOpen(true); }, danger: false, off: false },
                 { label: t`Add to Starter Packs`, icon: "users-three", tap: openPacks, danger: false, off: blocked },
                 { label: t`Add to a feed`, icon: "rss", tap: () => { setMenuOpen(false); openFeedSheet({ kind: "add", person: { id: profile.id, name: profile.name, handle: profile.handle }, tags: [] }); }, danger: false, off: blocked },
+                { label: t`Add to a list`, icon: "list-bullets", tap: () => { setMenuOpen(false); openFeedSheet({ kind: "list", person: { id: profile.id, name: profile.name, handle: profile.handle } }); }, danger: false, off: blocked },
               ],
               [
                 ...(profile.repostsHidden === undefined || profile.isSelf ? [] : [{ label: profile.repostsHidden ? t`Show reposts` : t`Hide reposts`, icon: "repeat", tap: () => void toggleReposts(), danger: false, off: hidingReposts }]),

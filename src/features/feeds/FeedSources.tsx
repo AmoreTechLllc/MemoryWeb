@@ -16,9 +16,9 @@ const entryOf = ({ type, value, name }: FoundSource): SourceEntry => ({ type, va
 
 /** What each kind says. In a function, so that it follows the language. */
 const wordsFor = (type: SourceEntry["type"]) => ({
-  list: { many: t`Lists`, title: t`Add a list.`, detail: t`The feed takes in everyone in it, and keeps up when people join or leave.`, label: t`An @account or a link to a list`, hint: t`@account, or paste a link`, yours: t`Yours`, nothing: t`None of your lists has that name. For someone else’s, type their @account or paste the link.`, none: t`You have no public lists yet. Type an @account to see theirs, or paste a link.` },
+  list: { many: t`Lists`, title: t`Add a list.`, detail: t`The feed takes in everyone in it, and keeps up when people join or leave.`, label: t`A name, an @account or a link to a list`, hint: t`Search, @account or link`, yours: t`Yours`, nothing: t`No list found. Try other words, or paste a link.`, none: t`You have no lists yet. Search for one, or paste a link.` },
   pack: { many: t`Starter packs`, title: t`Add a starter pack.`, detail: t`The feed takes in everyone in it, and keeps up when people join or leave.`, label: t`A name, an @account or a link to a starter pack`, hint: t`Search, @account or link`, yours: t`Yours`, nothing: t`No starter pack found.`, none: t`You have no starter packs yet. Search for one, or paste a link.` },
-  community: { many: t`Communities`, title: t`Add a community.`, detail: t`The feed takes in what people post to it, on Lemmy, PieFed and other fediverse servers.`, label: t`A name, an address or a link to a community`, hint: t`Search, or paste a link`, yours: t`You follow`, nothing: t`No community found.`, none: t`You follow no communities yet. Search for one, or paste a link.` },
+  community: { many: t`Communities`, title: t`Add a community.`, detail: t`The feed takes in what people post to it, on fediverse servers such as Lemmy and PieFed, and on ATProto.`, label: t`A name, an address or a link to a community`, hint: t`Search, or paste a link`, yours: t`You follow`, nothing: t`No community found.`, none: t`You follow no communities yet. Search for one, or paste a link.` },
 })[type];
 
 /** Picks lists, starter packs or communities for the feed. What is picked is in it at once, and one tap takes it out. */

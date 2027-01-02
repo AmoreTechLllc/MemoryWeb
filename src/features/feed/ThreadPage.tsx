@@ -9,6 +9,7 @@ import PostAbove from "../../components/PostAbove";
 import { useAnswered } from "../../lib/useAnswered";
 import RepostButton from "../../components/ui/RepostButton";
 import Leaving from "../../components/Leaving";
+import { isInCommunity } from "../../lib/community";
 import PostMenu from "../../components/PostMenu";
 import { useEngagement } from "../../lib/engagement";
 import LinkAuthors, { AuthorTag, TalkRow } from "../../components/LinkAuthors";
@@ -330,7 +331,7 @@ function ThreadBody({ post: given, moreReplies, onDeleted = () => goBack("/"), o
             count={post.replies}
             onClick={() => go(`/compose/?replyTo=${encodeURIComponent(post.id)}`)}
           />
-          <RepostButton count={post.live && reposts} reposted={reposted} onRepost={toggleRepost} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />
+          {!isInCommunity(post.live?.uri) && <RepostButton count={post.live && reposts} reposted={reposted} onRepost={toggleRepost} onQuote={() => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)} className="flex items-center gap-1.5 rounded-full py-1 pr-2 text-ink2 transition-opacity active:opacity-60" />}
           <ActionButton
             icon="hand-heart"
             label={t`React`}
@@ -496,7 +497,7 @@ function ReplyActions({ post }: { post: Post }) {
     <div className="flex items-center gap-5">
       <button type="button" onClick={() => composeReply(post.id)} className={`${button} text-[13px] font-semibold text-ink2`}><Trans>Reply</Trans></button>
       <button type="button" aria-label={liked ? t`Unlike` : t`Like`} aria-pressed={liked} onClick={toggleLike} className={`${button} font-mono text-[11px] ${liked ? "text-[#e2503f]" : "text-ink2"}`}><Icon name="hand-heart" size={16} filled={liked} />{likes > 0 && likes}</button>
-      <PostMenu post={post} size={18} repost={{ reposted, onRepost: toggleRepost, onQuote: () => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`) }} className={`${button} -mr-2 ml-auto px-2 text-ink2`} />
+      <PostMenu post={post} size={18} repost={isInCommunity(post.live?.uri) ? undefined : { reposted, onRepost: toggleRepost, onQuote: () => go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`) }} className={`${button} -mr-2 ml-auto px-2 text-ink2`} />
     </div>
   );
 }

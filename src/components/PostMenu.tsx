@@ -45,10 +45,13 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
     setConfirming(false);
   };
 
+  const page = (uri: string) => live?.page ?? webAddress(uri);
+  /** A comment in a community shown without its post has no page to send anyone to. */
+  const onWeb = Boolean(live) && /^https?:/.test(page(live?.uri ?? ""));
   const share = async (uri: string) => {
     close();
     try {
-      await navigator.share({ url: webAddress(uri) });
+      await navigator.share({ url: page(uri) });
     } catch {
       // Closed without sharing.
     }
@@ -56,7 +59,7 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
   const copy = async (uri: string) => {
     close();
     try {
-      await navigator.clipboard.writeText(webAddress(uri));
+      await navigator.clipboard.writeText(page(uri));
       toast(t`Link copied`);
     } catch {
       toast(t`Could not copy the link`);
@@ -177,20 +180,26 @@ export default function PostMenu({ post, size, className, quickLook = false, onD
                     <Trans>Quick look</Trans>
                   </button>
                 )}
-                {typeof navigator.share === "function" && (
+                {onWeb && typeof navigator.share === "function" && (
                   <button type="button" role="menuitem" onClick={() => void share(live.uri)} className={ROW}>
                     <Icon name="export" size={17} />
                     <Trans>Share…</Trans>
                   </button>
                 )}
-                <button type="button" role="menuitem" onClick={() => void copy(live.uri)} className={ROW}>
+                {onWeb && <button type="button" role="menuitem" onClick={() => void copy(live.uri)} className={ROW}>
                   <Icon name="link" size={17} />
                   <Trans>Copy link</Trans>
-                </button>
+                </button>}
                 {author && readApiSession() && (
                   <button type="button" role="menuitem" onClick={() => { close(); openFeedSheet({ kind: "add", person: post.author, tags: tagsOf(post) }); }} className={ROW}>
                     <Icon name="rss" size={17} />
                     <Trans>Add to a feed</Trans>
+                  </button>
+                )}
+                {author && readApiSession() && (
+                  <button type="button" role="menuitem" onClick={() => { close(); openFeedSheet({ kind: "list", person: post.author }); }} className={ROW}>
+                    <Icon name="list-bullets" size={17} />
+                    <Trans>Add to a list</Trans>
                   </button>
                 )}
                 {ownFeed && post.hereFor && (

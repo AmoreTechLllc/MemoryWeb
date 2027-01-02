@@ -5,6 +5,7 @@ import Avatar from "./ui/Avatar";
 import Emoji from "./ui/Emoji";
 import Contained from "./Contained";
 import Leaving from "./Leaving";
+import { isInCommunity } from "../lib/community";
 import PostMenu from "./PostMenu";
 import SharedFeed from "./SharedFeed";
 import { useEngagement } from "../lib/engagement";
@@ -499,7 +500,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
             <span className={COUNT}>{post.replies}</span>
           </button>
 
-          <RepostButton
+          {!isInCommunity(post.live?.uri) && <RepostButton
             size={17}
             count={post.live ? engagement.reposts : undefined}
             reposted={engagement.reposted}
@@ -509,7 +510,7 @@ function Card({ post: given, onOpen, keywordFilter, filterContext = "Home feed" 
               go(`/compose/?quoteTo=${encodeURIComponent(post.id)}`)
             }
             className={`${ACT} ${IDLE}`}
-          />
+          />}
 
           <button
             type="button"

@@ -125,11 +125,11 @@ export async function fetchFeedInfo(uris: string[]): Promise<CustomFeed[]> {
   return asked.flatMap((uri) => found.get(uri) ?? []);
 }
 
-/** sign-in: the feed gives nothing useful without knowing who reads. unavailable: its server didn't answer. */
-export type FeedStatus = "ok" | "sign-in" | "gone" | "unavailable";
+/** sign-in: the feed gives nothing useful without knowing who reads. members: only members of its community can read it. unavailable: its server didn't answer. */
+export type FeedStatus = "ok" | "sign-in" | "gone" | "members" | "unavailable";
 export type FeedPosts = { status: FeedStatus; posts: Post[]; nextCursor: string | null; /** Posts still on their way to Memory. */ arriving: number };
 
-const STATUSES: ReadonlySet<unknown> = new Set<FeedStatus>(["ok", "sign-in", "gone", "unavailable"]);
+const STATUSES: ReadonlySet<unknown> = new Set<FeedStatus>(["ok", "sign-in", "gone", "members", "unavailable"]);
 
 /** Marks the place in a feed that was read without naming the reader although they may be named. */
 const UNNAMED = "unnamed:";

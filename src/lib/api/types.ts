@@ -256,6 +256,8 @@ export type Post = ContentSafetyFields & {
     /** The post's own address (at:// or the ActivityPub object id): what the thread screen opens. */
     uri: string
     source: 'activitypub' | 'atproto'
+    /** Its page on the web, where that can't be told from its address. */
+    page?: string
     /** On a reply: the address of the post it answers. */
     parentUri?: string
     /** On a reply: whom it answers, when Memory has that post and may show it. */

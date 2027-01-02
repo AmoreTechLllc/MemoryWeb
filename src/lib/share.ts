@@ -1,10 +1,10 @@
 import { t } from "@lingui/core/macro";
 import { toast } from "./toast";
 
-/** The page of a post or feed on the web, which opens for anyone: one on ATProto on Bluesky, a fediverse post at its address. */
+/** The page of a post, feed or list on the web, which opens for anyone: one on ATProto on Bluesky, a fediverse post at its address. */
 export function webAddress(uri: string): string {
-  const at = /^at:\/\/([^/]+)\/app\.bsky\.feed\.(post|generator)\/([^/]+)$/.exec(uri);
-  return at ? `https://bsky.app/profile/${at[1]}/${at[2] === "post" ? "post" : "feed"}/${at[3]}` : uri;
+  const at = /^at:\/\/([^/]+)\/app\.bsky\.(?:feed|graph)\.(post|generator|list)\/([^/]+)$/.exec(uri);
+  return at ? `https://bsky.app/profile/${at[1]}/${at[2] === "generator" ? "feed" : at[2] === "list" ? "lists" : "post"}/${at[3]}` : uri;
 }
 
 /** Opens the share sheet for an address; copies it where there is none. */

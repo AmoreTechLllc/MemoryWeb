@@ -232,7 +232,7 @@ it("takes in everyone on a list, asks for both at once, and puts back what was r
   await press("Add Composers");
   expect(place.textContent).toContain("1 in this feed");
   await type("input:not([type=file])", "nothing");
-  expect(place.textContent).toContain("None of your lists has that name");
+  expect(place.textContent).toContain("No list found");
   await press("Done");
   expect(chips()).toEqual(["Composers", "NieR"]);
   expect(cards()).toContain("A boss theme by ear (Composers)");

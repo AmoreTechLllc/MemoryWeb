@@ -278,10 +278,32 @@ msgstr "{0} is deleted"
 msgid "{0} is full. Take something out first."
 msgstr "{0} is full. Take something out first."
 
+#. placeholder {0}: list.name
+#. placeholder {1}: person.name
+#: src/features/lists/AddToList.tsx
+msgid "{0} is made, but {1} couldn’t be added. Try again from the menu."
+msgstr "{0} is made, but {1} couldn’t be added. Try again from the menu."
+
+#. placeholder {0}: removed.name
+#: src/features/lists/ListPage.tsx
+msgid "{0} is off the list."
+msgstr "{0} is off the list."
+
+#. placeholder {0}: person.name
+#. placeholder {1}: list.name
+#: src/features/lists/AddToList.tsx
+msgid "{0} is on {1}"
+msgstr "{0} is on {1}"
+
 #. placeholder {0}: saved.name
 #: src/features/feeds/MakeFeedPage.tsx
 msgid "{0} is on Home and in Feeds"
 msgstr "{0} is on Home and in Feeds"
+
+#. placeholder {0}: person.name
+#: src/features/lists/ListParts.tsx
+msgid "{0} is on the list"
+msgstr "{0} is on the list"
 
 #. placeholder {0}: saved.name
 #: src/features/feeds/MakeFeedPage.tsx
@@ -307,17 +329,6 @@ msgstr "{0} left"
 #: src/features/feeds/FeedEntries.tsx
 msgid "{0} means {called} here. Tap it to change that."
 msgstr "{0} means {called} here. Tap it to change that."
-
-#. placeholder {0}: list.members.length
-#: src/features/more/MorePages.tsx
-msgid "{0} members"
-msgstr "{0} members"
-
-#. placeholder {0}: selectedList.members.length
-#. placeholder {1}: listPosts.length
-#: src/features/more/MorePages.tsx
-msgid "{0} members · {1} posts"
-msgstr "{0} members · {1} posts"
 
 #. placeholder {0}: Math.max(1, minutes)
 #: src/features/activity/ActivityPage.tsx
@@ -726,6 +737,10 @@ msgstr "{name} can’t be read right now, so its posts are missing here."
 msgid "{name} details"
 msgstr "{name} details"
 
+#: src/features/lists/ListPage.tsx
+msgid "{name} is deleted"
+msgstr "{name} is deleted"
+
 #: src/features/stories/ProfilePicture.tsx
 msgid "{name}'s story"
 msgstr "{name}'s story"
@@ -795,10 +810,6 @@ msgstr "{who} joined"
 #: src/lib/api/blueskyChat.ts
 msgid "{who} left"
 msgstr "{who} left"
-
-#: src/features/feeds/FeedSources.tsx
-msgid "@account, or paste a link"
-msgstr "@account, or paste a link"
 
 #: src/features/more/MorePages.tsx
 msgid "@blog@example.com or a website"
@@ -915,6 +926,14 @@ msgstr "A Bluesky group isn't end-to-end encrypted. Everyone you add gets a requ
 msgid "A Bluesky list link or a fediverse list address"
 msgstr "A Bluesky list link or a fediverse list address"
 
+#: src/features/composer/attachments.ts
+msgid "A comment here can have up to {pictures} pictures"
+msgstr "A comment here can have up to {pictures} pictures"
+
+#: src/features/composer/ComposePage.tsx
+msgid "A comment in a community is always public"
+msgstr "A comment in a community is always public"
+
 #: src/lib/feedPeople.ts
 msgid "A community"
 msgstr "A community"
@@ -947,9 +966,9 @@ msgstr "a labeler"
 msgid "A list"
 msgstr "A list"
 
-#: src/features/more/MorePages.tsx
-msgid "A list you created."
-msgstr "A list you created."
+#: src/features/feeds/FeedSources.tsx
+msgid "A name, an @account or a link to a list"
+msgstr "A name, an @account or a link to a list"
 
 #: src/features/feeds/FeedSources.tsx
 msgid "A name, an @account or a link to a starter pack"
@@ -1149,15 +1168,20 @@ msgstr "ActivityPub posts, newest first"
 #: src/features/feed/StoryRings.tsx
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedSources.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
-#: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "Add"
 msgstr "Add"
+
+#. placeholder {0}: person.name
+#: src/features/lists/ListParts.tsx
+msgid "Add {0}"
+msgstr "Add {0}"
 
 #: src/features/profile/PersonPage.tsx
 msgid "Add {first} to a starter pack"
@@ -1306,13 +1330,12 @@ msgid "Add Note"
 msgstr "Add Note"
 
 #: src/features/messages/BlueskyGroup.tsx
-#: src/features/more/MorePages.tsx
 msgid "Add people"
 msgstr "Add people"
 
-#: src/features/more/MorePages.tsx
-msgid "Add people above and their posts will show up here."
-msgstr "Add people above and their posts will show up here."
+#: src/features/lists/ListParts.tsx
+msgid "Add people by name or @handle"
+msgstr "Add people by name or @handle"
 
 #: src/features/packs/PackEditor.tsx
 msgid "Add people by name or handle"
@@ -1336,12 +1359,19 @@ msgstr "Add text before saving the edit"
 msgid "Add to a feed"
 msgstr "Add to a feed"
 
+#: src/components/PostMenu.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/profile/PersonPage.tsx
+msgid "Add to a list"
+msgstr "Add to a list"
+
 #: src/features/messages/BlueskyGroup.tsx
 msgid "Add to group"
 msgstr "Add to group"
 
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Add to Home"
 msgstr "Add to Home"
 
@@ -1362,6 +1392,7 @@ msgid "Add your own AI below, and it can tell you when a public post may come ac
 msgstr "Add your own AI below, and it can tell you when a public post may come across as hateful, threatening or rude."
 
 #: src/features/feeds/FeedSources.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
@@ -1463,10 +1494,6 @@ msgstr "All #{tag} posts"
 msgid "All five expose a now-playing or recently-played endpoint. Apple Music needs a MusicKit token, which the app refreshes in the background."
 msgstr "All five expose a now-playing or recently-played endpoint. Apple Music needs a MusicKit token, which the app refreshes in the background."
 
-#: src/features/more/MorePages.tsx
-msgid "All lists"
-msgstr "All lists"
-
 #: src/features/composer/ComposePage.tsx
 msgid "All media described"
 msgstr "All media described"
@@ -1562,10 +1589,6 @@ msgstr "Always on"
 msgid "Always show alt text"
 msgstr "Always show alt text"
 
-#: src/features/feeds/FeedSources.tsx
-msgid "An @account or a link to a list"
-msgstr "An @account or a link to a list"
-
 #: src/features/more/SentReports.tsx
 msgid "An account"
 msgstr "An account"
@@ -1615,6 +1638,10 @@ msgstr "Anyone can find and follow it, on Paper and in other ATProto apps."
 #: src/features/packs/PackEditor.tsx
 msgid "Anyone can find it on the fediverse and on Bluesky. Off, it stays in Paper and is taken down from both."
 msgstr "Anyone can find it on the fediverse and on Bluesky. Off, it stays in Paper and is taken down from both."
+
+#: src/features/lists/ListParts.tsx
+msgid "Anyone can find it, follow it and see who is on it, in Paper and in other ATProto apps."
+msgstr "Anyone can find it, follow it and see who is on it, in Paper and in other ATProto apps."
 
 #: src/features/more/MorePages.tsx
 msgid "Anyone can publish a list. Subscribing applies it to your account only, and you can leave at any time."
@@ -2150,7 +2177,9 @@ msgstr "Business & Finance"
 msgid "Busy"
 msgstr "Busy"
 
+#. placeholder {0}: creator.name
 #. placeholder {0}: pack.curatorHandle
+#: src/features/lists/ListsPage.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "by {0}"
 msgstr "by {0}"
@@ -2167,6 +2196,10 @@ msgstr "By {0}"
 #: src/features/more/MorePages.tsx
 msgid "By {0} · {1}"
 msgstr "By {0} · {1}"
+
+#: src/features/lists/ListsPage.tsx
+msgid "by {by}"
+msgstr "by {by}"
 
 #. placeholder {0}: link.authors?.map((author) => author.name).join(", ") ?? link.authorName
 #: src/components/LinkReaderSheet.tsx
@@ -2225,9 +2258,9 @@ msgstr "Can't open this pack"
 #: src/components/FriendsSheet.tsx
 #: src/components/ProfileNote.tsx
 #: src/features/composer/ComposePage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/ModerationInbox.tsx
-#: src/features/more/MorePages.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/profile/PersonPage.tsx
 #: src/features/profile/ProfilePage.tsx
@@ -2500,6 +2533,7 @@ msgstr "Clear"
 
 #: src/features/feeds/FeedsPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/messages/MessagesPage.tsx
 #: src/features/search/SearchField.tsx
 msgid "Clear search"
@@ -2653,6 +2687,14 @@ msgstr "Coming soon"
 #: src/features/feed/TodayDeck.tsx
 msgid "Comment"
 msgstr "Comment"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Comments here can be up to {characterLimit} characters"
+msgstr "Comments here can be up to {characterLimit} characters"
+
+#: src/features/composer/attachments.ts
+msgid "Comments in this community can only have pictures"
+msgstr "Comments in this community can only have pictures"
 
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedSources.tsx
@@ -2871,10 +2913,6 @@ msgstr "Crafts & DIY"
 msgid "Create"
 msgstr "Create"
 
-#: src/features/more/MorePages.tsx
-msgid "Create a list to organize the accounts you follow."
-msgstr "Create a list to organize the accounts you follow."
-
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "Create account"
 msgstr "Create account"
@@ -2883,7 +2921,7 @@ msgstr "Create account"
 msgid "Create an account instead"
 msgstr "Create an account instead"
 
-#: src/features/more/MorePages.tsx
+#: src/features/lists/ListParts.tsx
 msgid "Create list"
 msgstr "Create list"
 
@@ -2891,14 +2929,17 @@ msgstr "Create list"
 msgid "Create this list"
 msgstr "Create this list"
 
+#. placeholder {0}: creator.name
 #. placeholder {0}: feedMaker(feed)
 #. placeholder {0}: selected.by
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/FeedsPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Created by <0>{0}</0>"
 msgstr "Created by <0>{0}</0>"
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Created by <0>you</0>"
 msgstr "Created by <0>you</0>"
 
@@ -2971,9 +3012,7 @@ msgid "Delete"
 msgstr "Delete"
 
 #. placeholder {0}: filter.word
-#. placeholder {0}: list.name
 #: src/features/more/KeywordFiltersPage.tsx
-#: src/features/more/MorePages.tsx
 msgid "Delete {0}"
 msgstr "Delete {0}"
 
@@ -2982,10 +3021,15 @@ msgstr "Delete {0}"
 msgid "Delete {0}?"
 msgstr "Delete {0}?"
 
+#: src/features/lists/ListPage.tsx
+msgid "Delete {name}?"
+msgstr "Delete {name}?"
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Delete feed"
 msgstr "Delete feed"
 
+#: src/features/lists/ListPage.tsx
 #: src/features/more/PodModerationLists.tsx
 msgid "Delete list"
 msgstr "Delete list"
@@ -3019,6 +3063,7 @@ msgid "Delete this story?"
 msgstr "Delete this story?"
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Deleting…"
 msgstr "Deleting…"
@@ -3056,7 +3101,7 @@ msgstr "Describe what it shows first, for people who can’t see it"
 msgid "Description"
 msgstr "Description"
 
-#: src/features/more/MorePages.tsx
+#: src/features/lists/ListParts.tsx
 msgid "Description <0>(optional)</0>"
 msgstr "Description <0>(optional)</0>"
 
@@ -3076,6 +3121,7 @@ msgstr "Dictate"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/packs/PackPosts.tsx
 msgid "Didn’t load. Try again"
 msgstr "Didn’t load. Try again"
@@ -3173,6 +3219,7 @@ msgstr "Don’t Allow"
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/feeds/MeaningSheet.tsx
 #: src/features/feeds/PostFeedSheets.tsx
+#: src/features/lists/AddToList.tsx
 #: src/features/more/ContentLabelSettings.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Done"
@@ -3206,10 +3253,6 @@ msgstr "Drag to reorder, or tap someone to move or remove them."
 msgid "Drugs, weapons and other things the law forbids"
 msgstr "Drugs, weapons and other things the law forbids"
 
-#: src/features/more/MorePages.tsx
-msgid "e.g. Local photographers"
-msgstr "e.g. Local photographers"
-
 #: src/features/more/AuthorCreditSettings.tsx
 msgid "Each site covers its subdomains too. Up to 10 sites. Mastodon and other fediverse apps that support author credit use this list as well. Pages published through Standard.site credit your Bluesky account on their own."
 msgstr "Each site covers its subdomains too. Up to 10 sites. Mastodon and other fediverse apps that support author credit use this list as well. Pages published through Standard.site credit your Bluesky account on their own."
@@ -3220,6 +3263,7 @@ msgstr "Earlier"
 
 #: src/components/ProfileFriends.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Edit"
 msgstr "Edit"
@@ -3250,6 +3294,8 @@ msgstr "Edit filter"
 msgid "Edit keyword filter"
 msgstr "Edit keyword filter"
 
+#: src/features/lists/ListPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/MorePages.tsx
 msgid "Edit list"
 msgstr "Edit list"
@@ -3380,6 +3426,9 @@ msgstr "Every post, as it lands"
 #: src/components/FriendsSheet.tsx
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListParts.tsx
+#: src/features/lists/ListsPage.tsx
 msgid "Everyone"
 msgstr "Everyone"
 
@@ -3701,6 +3750,10 @@ msgstr "Follow {0}"
 msgid "Follow {0} hashtags"
 msgstr "Follow {0} hashtags"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Follow {name}"
+msgstr "Follow {name}"
+
 #: src/components/FollowTagButton.tsx
 msgid "Follow #{tag}"
 msgstr "Follow #{tag}"
@@ -3727,6 +3780,10 @@ msgstr "Follow back when I approve"
 #: src/features/feeds/FeedsPage.tsx
 msgid "Follow feed"
 msgstr "Follow feed"
+
+#: src/features/lists/ListPage.tsx
+msgid "Follow list"
+msgstr "Follow list"
 
 #: src/features/feed/HomePage.tsx
 msgid "Follow people and hashtags from Search, and their posts show up here."
@@ -3789,6 +3846,7 @@ msgstr "following"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/FeedsPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/lib/api/feed.ts
@@ -3989,6 +4047,10 @@ msgstr "Give it a name first."
 msgid "Give the group a name."
 msgstr "Give the group a name."
 
+#: src/features/lists/ListParts.tsx
+msgid "Give the list a name first."
+msgstr "Give the list a name first."
+
 #: src/features/feeds/PostFeedSheets.tsx
 msgid "giveaway"
 msgstr "giveaway"
@@ -4026,10 +4088,6 @@ msgstr "Graphic media"
 #: src/features/more/KeywordFiltersPage.tsx
 msgid "Group"
 msgstr "Group"
-
-#: src/features/more/MorePages.tsx
-msgid "Group accounts and keep their posts close."
-msgstr "Group accounts and keep their posts close."
 
 #: src/lib/api/blueskyChat.ts
 msgid "Group chat"
@@ -4400,6 +4458,10 @@ msgstr "It also goes to Spark, and to followers on Pixelfed servers with Stories
 msgid "It comes down everywhere, and your own copy is deleted for good."
 msgstr "It comes down everywhere, and your own copy is deleted for good."
 
+#: src/features/lists/ListPage.tsx
+msgid "It comes up in searches once 5 people are on it. Until then, share it by its link."
+msgstr "It comes up in searches once 5 people are on it. Until then, share it by its link."
+
 #: src/features/more/IntelligenceSettings.tsx
 msgid "It didn’t answer as expected. Try again."
 msgstr "It didn’t answer as expected. Try again."
@@ -4408,6 +4470,10 @@ msgstr "It didn’t answer as expected. Try again."
 msgid "It goes away here, on the fediverse and on Bluesky. This can’t be undone."
 msgstr "It goes away here, on the fediverse and on Bluesky. This can’t be undone."
 
+#: src/features/lists/ListPage.tsx
+msgid "It goes from your Pod and from ATProto, and everyone who follows it loses it. Feeds with it in them lose its people."
+msgstr "It goes from your Pod and from ATProto, and everyone who follows it loses it. Feeds with it in them lose its people."
+
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "It goes from your Pod and from Home. The posts in it stay where they are."
 msgstr "It goes from your Pod and from Home. The posts in it stay where they are."
@@ -4415,6 +4481,10 @@ msgstr "It goes from your Pod and from Home. The posts in it stay where they are
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "It goes from your Pod, and everyone who follows it loses it. The posts in it stay where they are."
 msgstr "It goes from your Pod, and everyone who follows it loses it. The posts in it stay where they are."
+
+#: src/features/lists/ListPage.tsx
+msgid "It goes from your Pod. Feeds with it in them lose its people."
+msgstr "It goes from your Pod. Feeds with it in them lose its people."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "It keeps your account and sets the rules. You can follow anyone on any server, and move later."
@@ -4499,6 +4569,7 @@ msgstr "Keep editing"
 #: src/components/PostMenu.tsx
 #: src/features/feed/StoryViewer.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/packs/PackEditor.tsx
 msgid "Keep it"
 msgstr "Keep it"
@@ -4855,6 +4926,7 @@ msgstr "Links on this profile"
 msgid "Links with a check belong to the account"
 msgstr "Links with a check belong to the account"
 
+#: src/features/lists/ListPage.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/lib/i18n/named.ts
 msgid "List"
@@ -4864,6 +4936,7 @@ msgstr "List"
 msgid "List by {first}"
 msgstr "List by {first}"
 
+#: src/features/lists/ListsPage.tsx
 #: src/features/profile/ProfilePage.tsx
 msgid "List by you"
 msgstr "List by you"
@@ -4880,17 +4953,13 @@ msgstr "List by you · 14 members"
 msgid "List by you · 9 members"
 msgstr "List by you · 9 members"
 
-#: src/features/more/MorePages.tsx
-msgid "List feed"
-msgstr "List feed"
-
 #: src/features/more/PodModerationLists.tsx
 msgid "List link"
 msgstr "List link"
 
-#: src/features/more/MorePages.tsx
-msgid "List name"
-msgstr "List name"
+#: src/features/lists/ListParts.tsx
+msgid "List options"
+msgstr "List options"
 
 #: src/lib/api/linkPreview.ts
 msgid "Listen on {site}"
@@ -4911,7 +4980,7 @@ msgstr "Listening…"
 #: src/components/Drawer.tsx
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/FeedSources.tsx
-#: src/features/more/MorePages.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/lib/i18n/named.ts
 msgid "Lists"
 msgstr "Lists"
@@ -4923,6 +4992,14 @@ msgstr "Lists are kept by other people or by you. Subscribing applies the list�
 #: src/features/more/MorePages.tsx
 msgid "Lists other people keep, applied as mutes or blocks"
 msgstr "Lists other people keep, applied as mutes or blocks"
+
+#: src/features/lists/ListsPage.tsx
+msgid "Lists other people made show here once you follow them. Search above to find some."
+msgstr "Lists other people made show here once you follow them. Search above to find some."
+
+#: src/features/lists/ListsPage.tsx
+msgid "Lists you follow"
+msgstr "Lists you follow"
 
 #: src/features/more/PodModerationLists.tsx
 msgid "Lists you make are public records. Anyone can subscribe to apply the same mute or block."
@@ -5050,6 +5127,10 @@ msgstr "Loading trends…"
 msgid "Loading your feeds…"
 msgstr "Loading your feeds…"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Loading your lists…"
+msgstr "Loading your lists…"
+
 #: src/features/profile/PersonPage.tsx
 msgid "Loading your packs…"
 msgstr "Loading your packs…"
@@ -5062,6 +5143,9 @@ msgstr "Loading your packs…"
 #: src/features/feeds/LiveFeeds.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/feeds/PostFeedSheets.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListPage.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/more/AlertsSettings.tsx
 #: src/features/more/ModerationInbox.tsx
 #: src/features/more/SentReports.tsx
@@ -5081,6 +5165,10 @@ msgstr "Local design asset · {0}"
 #: src/features/composer/ComposePage.tsx
 msgid "Local only"
 msgstr "Local only"
+
+#: src/features/lists/ListParts.tsx
+msgid "Local photographers"
+msgstr "Local photographers"
 
 #: src/features/messages/BlueskyGroup.tsx
 msgid "locked"
@@ -5128,6 +5216,7 @@ msgid "Looking for posts…"
 msgstr "Looking for posts…"
 
 #: src/features/feeds/FeedEntries.tsx
+#: src/features/lists/ListParts.tsx
 msgid "Looking for them…"
 msgstr "Looking for them…"
 
@@ -5167,6 +5256,10 @@ msgstr "Made by people, newsrooms and communities on surf.social."
 msgid "Made by you"
 msgstr "Made by you"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Made in other apps"
+msgstr "Made in other apps"
+
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LiveFeeds.tsx
 msgid "Made with Paper"
@@ -5190,8 +5283,13 @@ msgid "Make a code that lets people join without being added one by one."
 msgstr "Make a code that lets people join without being added one by one."
 
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Make a feed"
 msgstr "Make a feed"
+
+#: src/features/lists/ListPage.tsx
+msgid "Make a feed with it"
+msgstr "Make a feed with it"
 
 #: src/features/feeds/FeedStart.tsx
 msgid "Make a feed."
@@ -5434,6 +5532,7 @@ msgid "Moderators on {host} handle spam, abuse and blocking whole servers. You c
 msgstr "Moderators on {host} handle spam, abuse and blocking whole servers. You can report any post or account from its ⋯ menu, and mute or block anyone from their profile."
 
 #: src/components/PostMenu.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/profile/PersonPage.tsx
 msgid "More"
 msgstr "More"
@@ -5587,6 +5686,7 @@ msgid "My feeds"
 msgstr "My feeds"
 
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/onboarding/OnboardingPage.tsx
@@ -5695,6 +5795,9 @@ msgstr "New here"
 msgid "New in this feed"
 msgstr "New in this feed"
 
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListParts.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 msgid "New list"
@@ -5845,9 +5948,9 @@ msgstr "No labeler matches “{search}”."
 msgid "No links are trending right now."
 msgstr "No links are trending right now."
 
-#: src/features/more/MorePages.tsx
-msgid "No lists yet"
-msgstr "No lists yet"
+#: src/features/feeds/FeedSources.tsx
+msgid "No list found. Try other words, or paste a link."
+msgstr "No list found. Try other words, or paste a link."
 
 #: src/features/profile/ProfilePage.tsx
 msgid "No lists yet."
@@ -5909,10 +6012,6 @@ msgstr "No posts found."
 msgid "No posts from {first} yet."
 msgstr "No posts from {first} yet."
 
-#: src/features/more/MorePages.tsx
-msgid "No posts in this list"
-msgstr "No posts in this list"
-
 #: src/features/profile/PersonPage.tsx
 msgid "No posts tagged #{pickedTag} have loaded yet."
 msgstr "No posts tagged #{pickedTag} have loaded yet."
@@ -5938,9 +6037,17 @@ msgstr "No posts yet"
 msgid "No posts yet."
 msgstr "No posts yet."
 
+#: src/features/lists/ListPage.tsx
+msgid "No posts yet. What the people on this list post shows here."
+msgstr "No posts yet. What the people on this list post shows here."
+
 #: src/features/more/MorePages.tsx
 msgid "No public API — log through Trakt"
 msgstr "No public API — log through Trakt"
+
+#: src/features/lists/ListsPage.tsx
+msgid "No public list has those words in its name or description."
+msgstr "No public list has those words in its name or description."
 
 #: src/features/link/LinkPage.tsx
 msgid "No public posts about this page were found."
@@ -6049,7 +6156,12 @@ msgstr "Nobody by that name was found."
 msgid "Nobody else can reply"
 msgstr "Nobody else can reply"
 
+#: src/features/lists/ListParts.tsx
+msgid "Nobody else can see the list, or that they are on it."
+msgstr "Nobody else can see the list, or that they are on it."
+
 #: src/features/feeds/FeedEntries.tsx
+#: src/features/lists/ListParts.tsx
 msgid "Nobody found by that name yet."
 msgstr "Nobody found by that name yet."
 
@@ -6062,8 +6174,13 @@ msgid "Nobody on Bluesky has the handle {handle}."
 msgstr "Nobody on Bluesky has the handle {handle}."
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Nobody yet."
 msgstr "Nobody yet."
+
+#: src/features/lists/ListPage.tsx
+msgid "Nobody yet. Search above to add the first person."
+msgstr "Nobody yet. Search above to add the first person."
 
 #: src/features/more/AlertsSettings.tsx
 msgid "Nobody yet. Turn on the bell for someone you follow to hear when they post."
@@ -6089,10 +6206,6 @@ msgstr "None in this feed yet"
 #: src/features/search/Results.tsx
 msgid "None of the links people share now are about this."
 msgstr "None of the links people share now are about this."
-
-#: src/features/feeds/FeedSources.tsx
-msgid "None of your lists has that name. For someone else’s, type their @account or paste the link."
-msgstr "None of your lists has that name. For someone else’s, type their @account or paste the link."
 
 #: src/features/more/ContentLabelSettings.tsx
 msgid "None yet. Explore below to find some."
@@ -6350,6 +6463,7 @@ msgstr "On Bluesky, nobody can"
 
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "On Home"
 msgstr "On Home"
 
@@ -6420,6 +6534,10 @@ msgstr "Only approved followers see their posts."
 msgid "Only me"
 msgstr "Only me"
 
+#: src/features/feeds/FeedPage.tsx
+msgid "Only members of this community can see its posts, in the community’s own app."
+msgstr "Only members of this community can see its posts, in the community’s own app."
+
 #: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/TranslationSettings.tsx
 msgid "Only on this device. Turn on Chat encryption to have it on your others too."
@@ -6449,6 +6567,9 @@ msgstr "Only the group's owner can do that."
 
 #: src/components/FriendsSheet.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListParts.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/messages/MessagesPage.tsx
 msgid "Only you"
 msgstr "Only you"
@@ -6571,10 +6692,6 @@ msgstr "Open its web page"
 msgid "Open links in the Reader"
 msgstr "Open links in the Reader"
 
-#: src/features/more/MorePages.tsx
-msgid "Open list <0>→</0>"
-msgstr "Open list <0>→</0>"
-
 #: src/features/activity/ActivityPage.tsx
 #: src/features/feeds/FeedsPage.tsx
 msgid "Open menu"
@@ -6688,6 +6805,10 @@ msgstr "Opened"
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Opening the feed…"
 msgstr "Opening the feed…"
+
+#: src/features/lists/ListPage.tsx
+msgid "Opening the list…"
+msgstr "Opening the list…"
 
 #: src/components/MediaCover.tsx
 msgid "Opening transcript…"
@@ -6895,6 +7016,7 @@ msgid "PC Gaming"
 msgstr "PC Gaming"
 
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/onboarding/OnboardingPage.tsx
 #: src/features/packs/PackEditor.tsx
 #: src/features/search/Results.tsx
@@ -7346,6 +7468,7 @@ msgstr "posts"
 #: src/features/entity/EntityPage.tsx
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/more/MorePages.tsx
 #: src/features/more/TranslationSettings.tsx
 #: src/features/search/SearchPage.tsx
@@ -7542,6 +7665,10 @@ msgstr "Publishing…"
 msgid "Push notifications"
 msgstr "Push notifications"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Put people together, from the fediverse and ATProto, and read just their posts."
+msgstr "Put people together, from the fediverse and ATProto, and read just their posts."
+
 #: src/components/PostMenu.tsx
 msgid "Quick look"
 msgstr "Quick look"
@@ -7703,9 +7830,9 @@ msgstr "Relationship highlight"
 
 #: src/components/FriendsSheet.tsx
 #: src/features/composer/CaptionsSheet.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/ContentLabelSettings.tsx
-#: src/features/more/MorePages.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Remove"
@@ -8038,6 +8165,7 @@ msgstr "Same story in {0}"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feed/TodayDeck.tsx
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/messages/BlueskyGroup.tsx
 #: src/features/more/IntelligenceSettings.tsx
 #: src/features/more/KeywordFiltersPage.tsx
@@ -8107,6 +8235,8 @@ msgstr "Saving feeds needs the Bluesky side of your account, which isn't set up 
 
 #: src/features/feeds/MakeFeedPage.tsx
 #: src/features/feeds/PostFeedSheets.tsx
+#: src/features/lists/AddToList.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/more/PodModerationLists.tsx
 #: src/features/packs/PackEditor.tsx
@@ -8200,6 +8330,10 @@ msgstr "Search people, tags, posts, groups"
 msgid "Search popular publications"
 msgstr "Search popular publications"
 
+#: src/features/lists/ListsPage.tsx
+msgid "Search public lists"
+msgstr "Search public lists"
+
 #: src/lib/i18n/named.ts
 msgid "Search results"
 msgstr "Search results"
@@ -8220,6 +8354,10 @@ msgstr "Search, or paste a link"
 #: src/features/search/Results.tsx
 msgid "Searching feeds…"
 msgstr "Searching feeds…"
+
+#: src/features/lists/ListsPage.tsx
+msgid "Searching lists…"
+msgstr "Searching lists…"
 
 #: src/features/search/Results.tsx
 msgid "Searching the fediverse and Bluesky…"
@@ -8336,6 +8474,7 @@ msgstr "SF on iOS, Roboto on Android"
 #: src/features/clips/ClipsPage.tsx
 #: src/features/clips/LiveClips.tsx
 #: src/features/feeds/OwnFeedPage.tsx
+#: src/features/lists/ListPage.tsx
 msgid "Share"
 msgstr "Share"
 
@@ -8455,6 +8594,7 @@ msgstr "Show link"
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/LeftOut.tsx
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/more/ExploreLabelers.tsx
 #: src/features/packs/PackPosts.tsx
 #: src/features/search/LiveExplore.tsx
@@ -8566,10 +8706,18 @@ msgstr "Sign in to get notifications on this device."
 msgid "Sign in to make feeds."
 msgstr "Sign in to make feeds."
 
+#: src/features/lists/ListsPage.tsx
+msgid "Sign in to make lists and follow them."
+msgstr "Sign in to make lists and follow them."
+
 #: src/features/feeds/FeedPage.tsx
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "Sign in to open feeds."
 msgstr "Sign in to open feeds."
+
+#: src/features/lists/ListPage.tsx
+msgid "Sign in to open lists."
+msgstr "Sign in to open lists."
 
 #: src/features/composer/ComposePage.tsx
 msgid "Sign in to post"
@@ -9072,6 +9220,11 @@ msgstr "Tags people use with this"
 msgid "Tags you follow"
 msgstr "Tags you follow"
 
+#. placeholder {0}: person.name
+#: src/features/lists/ListPage.tsx
+msgid "Take {0} off the list"
+msgstr "Take {0} off the list"
+
 #: src/features/more/TasteChoices.tsx
 msgid "Take all back"
 msgstr "Take all back"
@@ -9201,6 +9354,7 @@ msgstr "That couldn't be removed from your feeds. Try again in a moment."
 
 #: src/features/feeds/OwnFeedPage.tsx
 #: src/features/feeds/PostFeedSheets.tsx
+#: src/features/lists/listHelpers.ts
 #: src/lib/usePinnedFeeds.ts
 msgid "That couldn't be saved. Try again in a moment."
 msgstr "That couldn't be saved. Try again in a moment."
@@ -9373,8 +9527,8 @@ msgid "The feed takes in everyone in it, and keeps up when people join or leave.
 msgstr "The feed takes in everyone in it, and keeps up when people join or leave."
 
 #: src/features/feeds/FeedSources.tsx
-msgid "The feed takes in what people post to it, on Lemmy, PieFed and other fediverse servers."
-msgstr "The feed takes in what people post to it, on Lemmy, PieFed and other fediverse servers."
+msgid "The feed takes in what people post to it, on fediverse servers such as Lemmy and PieFed, and on ATProto."
+msgstr "The feed takes in what people post to it, on fediverse servers such as Lemmy and PieFed, and on ATProto."
 
 #: src/features/feeds/OwnFeedPage.tsx
 msgid "The feed wasn’t deleted. Try again in a moment."
@@ -9453,6 +9607,10 @@ msgstr "The link couldn’t be shared"
 #: src/features/more/PodModerationLists.tsx
 msgid "The list itself stays public either way."
 msgstr "The list itself stays public either way."
+
+#: src/features/lists/ListsPage.tsx
+msgid "The lists you follow couldn’t be loaded."
+msgstr "The lists you follow couldn’t be loaded."
 
 #: src/features/feed/useLiveFeed.ts
 msgid "The Memory API couldn't load posts just now."
@@ -9650,6 +9808,10 @@ msgstr "These couldn’t be loaded. Try again in a moment."
 #: src/lib/warningCover.ts
 msgid "These files may show"
 msgstr "These files may show"
+
+#: src/features/lists/ListsPage.tsx
+msgid "These lists can’t be read right now."
+msgstr "These lists can’t be read right now."
 
 #: src/components/ReportSheet.tsx
 msgid "These messages are encrypted, so moderators can’t read them. Say what was written, or paste it here."
@@ -9913,6 +10075,10 @@ msgstr "This isn’t a trend."
 msgid "This isn’t the address of a feed."
 msgstr "This isn’t the address of a feed."
 
+#: src/features/lists/ListPage.tsx
+msgid "This isn’t the address of a list."
+msgstr "This isn’t the address of a list."
+
 #: src/features/link/LinkPage.tsx
 msgid "This isn’t the address of a web page."
 msgstr "This isn’t the address of a web page."
@@ -9936,6 +10102,10 @@ msgstr "This labeler’s labels couldn’t be read just now."
 #: src/lib/warningCover.ts
 msgid "This link may contain"
 msgstr "This link may contain"
+
+#: src/features/lists/ListPage.tsx
+msgid "This list no longer exists, or only its maker can see it."
+msgstr "This list no longer exists, or only its maker can see it."
 
 #: src/features/more/IntelligenceSettings.tsx
 msgid "This model didn’t answer as asked. Try another one."
@@ -10222,6 +10392,7 @@ msgstr "Trusted verifier"
 #: src/features/feed/ThreadPage.tsx
 #: src/features/feeds/FeedParts.tsx
 #: src/features/link/LinkPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/more/AuthorCreditSettings.tsx
 #: src/features/more/ChatEncryptionSettings.tsx
 #: src/features/more/ContentLabelSettings.tsx
@@ -10295,6 +10466,7 @@ msgid "Type a website’s address to find its feeds, or a topic to search the di
 msgstr "Type a website’s address to find its feeds, or a topic to search the directory."
 
 #: src/features/feeds/LiveFeeds.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/search/LiveExplore.tsx
 msgid "Type at least two characters."
 msgstr "Type at least two characters."
@@ -10329,6 +10501,7 @@ msgstr "Unblocked {first}"
 #: src/features/composer/AltTextSheet.tsx
 #: src/features/feeds/FeedEntries.tsx
 #: src/features/feeds/LeftOut.tsx
+#: src/features/lists/ListPage.tsx
 #: src/features/more/KeywordFiltersPage.tsx
 #: src/features/packs/PacksPage.tsx
 msgid "Undo"
@@ -10353,6 +10526,10 @@ msgstr "Unfollow"
 #: src/features/feeds/FeedsPage.tsx
 msgid "Unfollow {0}"
 msgstr "Unfollow {0}"
+
+#: src/features/lists/ListsPage.tsx
+msgid "Unfollow {name}"
+msgstr "Unfollow {name}"
 
 #: src/lib/api/feed.ts
 msgid "Unknown account"
@@ -10717,10 +10894,6 @@ msgstr "What happens to a match?"
 msgid "What is it about this post?"
 msgstr "What is it about this post?"
 
-#: src/features/more/MorePages.tsx
-msgid "What is this list for?"
-msgstr "What is this list for?"
-
 #: src/components/ReportSheet.tsx
 msgid "What is wrong?"
 msgstr "What is wrong?"
@@ -10856,6 +11029,7 @@ msgid "Who can see a post stays as it was"
 msgstr "Who can see a post stays as it was"
 
 #: src/features/feeds/MakeFeedPage.tsx
+#: src/features/lists/ListParts.tsx
 #: src/features/stories/NewStoryPage.tsx
 msgid "Who can see it"
 msgstr "Who can see it"
@@ -11098,8 +11272,8 @@ msgid "You had reported this already"
 msgstr "You had reported this already"
 
 #: src/features/feeds/FeedSources.tsx
-msgid "You have no public lists yet. Type an @account to see theirs, or paste a link."
-msgstr "You have no public lists yet. Type an @account to see theirs, or paste a link."
+msgid "You have no lists yet. Search for one, or paste a link."
+msgstr "You have no lists yet. Search for one, or paste a link."
 
 #: src/features/feeds/FeedSources.tsx
 msgid "You have no starter packs yet. Search for one, or paste a link."
@@ -11112,6 +11286,10 @@ msgstr "You haven't allowed this on your Pod. To change that, open Memory's sett
 #: src/features/more/MorePages.tsx
 msgid "You haven't blocked anyone."
 msgstr "You haven't blocked anyone."
+
+#: src/features/lists/ListsPage.tsx
+msgid "You haven’t made a list yet. Start one with New list, or from the ⋯ menu of a post or profile."
+msgstr "You haven’t made a list yet. Start one with New list, or from the ⋯ menu of a post or profile."
 
 #: src/features/profile/PersonPage.tsx
 msgid "You haven’t made any starter packs yet."
@@ -11144,6 +11322,10 @@ msgstr "You keep this out. Tap to let it in."
 #: src/features/packs/PacksPage.tsx
 msgid "You left this pack."
 msgstr "You left this pack."
+
+#: src/features/lists/ListPage.tsx
+msgid "You made this list in another app, so it is changed there."
+msgstr "You made this list in another app, so it is changed there."
 
 #: src/features/onboarding/OnboardingPage.tsx
 msgid "You pick your username and password on your Pod’s own sign-up page next, so Paper never sees your password."
@@ -11408,10 +11590,14 @@ msgstr "Your like didn’t go through. Try again."
 msgid "Your like is still there. Try again."
 msgstr "Your like is still there. Try again."
 
-#: src/features/more/MorePages.tsx
+#: src/features/lists/ListsPage.tsx
 #: src/features/more/PodModerationLists.tsx
 msgid "Your lists"
 msgstr "Your lists"
+
+#: src/lib/api/lists.ts
+msgid "Your lists couldn’t be loaded."
+msgstr "Your lists couldn’t be loaded."
 
 #: src/features/more/ChatEncryptionSettings.tsx
 msgid "Your messages are encrypted on this device and only the people in each conversation can read them. Your Pod and its host store them but can't read them. After this you'll save a way to get back in, in case you lose this device."

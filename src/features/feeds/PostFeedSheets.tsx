@@ -14,6 +14,7 @@ import { toast } from "../../lib/toast";
 import { isOpen } from "../../lib/trendStory";
 import { useKept } from "../../lib/useKept";
 import { Note } from "./FeedParts";
+import AddToList from "../lists/AddToList";
 import MeaningSheet from "./MeaningSheet";
 import { OwnFeedPicture, WhoSees } from "./OwnFeedParts";
 import Sheet, { SHEET_BUTTON } from "./Sheet";
@@ -212,6 +213,7 @@ function KeepOut({ post, feed: opened, onClose }: { post: Post; feed: OwnFeed; o
 export default function PostFeedSheets() {
   const sheet = useFeedSheet();
   if (!sheet) return null;
+  if (sheet.kind === "list") return <AddToList person={sheet.person} onClose={closeFeedSheet}/>;
   if (sheet.kind === "add") return <AddToFeed person={sheet.person} tags={sheet.tags} onClose={closeFeedSheet}/>;
   if (sheet.kind === "why") return <WhyHere post={sheet.post} feed={sheet.feed} onWrong={() => openFeedSheet({ ...sheet, kind: "out" })} onClose={closeFeedSheet}/>;
   return <KeepOut post={sheet.post} feed={sheet.feed} onClose={closeFeedSheet}/>;

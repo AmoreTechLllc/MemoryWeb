@@ -13,6 +13,7 @@ import { bottomBar } from "../../lib/bottomBar";
 import { entryLabel, peopleIn } from "../../lib/feedPeople";
 import { addEntries, cutText, FEED_DESCRIPTION_MAX, entryKey, FEED_NAME_MAX, suggestedDescription, sourcesIn, suggestedName, textLength, typedParts, type FeedEntry, type FeedRules } from "../../lib/feedRules";
 import { number } from "../../lib/i18n/format";
+import { isListUri } from "../../lib/listUri";
 import { goBackToOpener, goInstead } from "../../lib/nav";
 import { useButtonInStrip, useSideRail } from "../../lib/sideRail";
 import { toast } from "../../lib/toast";
@@ -56,12 +57,13 @@ const FIELD = "w-full rounded-[14px] border border-rule bg-surface px-3.5 text-[
 export default function MakeFeedPage({ f7route }: { f7route?: Router.Route }) {
   const accountId = useSignedInUserId();
   const id = f7route?.path?.startsWith("/feeds/edit/") ? f7route.query?.id ?? "" : null;
-  const { from, person, name, handle } = f7route?.query ?? {};
+  const { from, person, list, name, handle } = f7route?.query ?? {};
   return (
     <Screen ownHeader stay contentClassName="app-own-insets feed-maker">
       {accountId === null ? <Alone><Note><Trans>Sign in to make feeds.</Trans></Note></Alone>
         : id !== null ? <Editing key={`${accountId} ${id}`} id={id} publish={f7route?.query?.publish === "1"}/>
         : from ? <BuildingOn key={`${accountId} ${from}`} uri={from}/>
+        : list && isListUri(list) ? <Maker key={`${accountId} ${list}`} feed={null} about="" from={{ uri: list, rules: { ...NOTHING, include: [{ type: "list", value: list, ...(name ? { name } : {}) }] } }}/>
         : person ? <Maker key={`${accountId} ${person}`} feed={null} about="" from={{ uri: person, rules: { ...NOTHING, include: [{ type: "account", value: person, ...(handle ? { handle } : {}) }] } }} known={new Map([[person, { name: name || handle || person, handle: handle || null, avatarUrl: null }]])}/>
         : <Maker key={accountId} feed={null} about={f7route?.query?.about ?? ""}/>}
     </Screen>

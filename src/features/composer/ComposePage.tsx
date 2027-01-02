@@ -20,6 +20,7 @@ import PostedMedia from "./PostedMedia";
 import { AltTextSheet } from "./AltTextSheet";
 import { AttachmentPreview } from "./AttachmentPreview";
 import PreviewSlides from "./PreviewSlides";
+import { COMMENT_LIMIT, COMMENT_PICTURES, isInCommunity } from "../../lib/community";
 import { ATTACHMENT_LIMIT, blueskyLeavesOut, isGif, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
 import { GifPanel } from "./GifPanel";
 import { CaptionsSheet } from "./CaptionsSheet";
@@ -359,7 +360,9 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const isQuote = !isReply && !!quoteToId && !!parent;
   const characterCount = Array.from(text).length;
   // A longer post, written in another app, can be changed without having to shorten it.
-  const characterLimit = parent?.live?.source === "atproto" || source?.network === "atproto" ? BLUESKY_LIMIT : Math.max(POST_LIMIT, Array.from(source?.content ?? "").length);
+  /** A comment on a post in a community, which has limits of its own. */
+  const isComment = (isReply && isInCommunity(parent?.live?.uri)) || isInCommunity(editUri || undefined);
+  const characterLimit = isComment ? COMMENT_LIMIT : parent?.live?.source === "atproto" || source?.network === "atproto" ? BLUESKY_LIMIT : Math.max(POST_LIMIT, Array.from(source?.content ?? "").length);
   const warningBadge = warningKind === "spoiler" ? t`Spoiler` : warningKind === "inline" ? t`Hidden words` : t`Content warning`;
   const previewBodyGated = warningOpen && warningKind !== "inline" && !previewOpened && !gateOpen;
   const previewBodyClipped = !previewOpened && characterCount > 210 && !gateOpen;
@@ -373,7 +376,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const blueskyNote = audience.value === "public" ? blueskyLeavesOut([...media.map((item) => ({ kind: item.kind, gif: item.klipy !== undefined || isGif(item.file) })), ...(voiceClip ? [{ kind: "audio" as const }] : [])]) : null;
   const cycleAudience = () => {
     if (editUri) showToast(t`Who can see a post stays as it was`);
-    else if (underBlueskyPost) showToast(isQuote ? t`A quote of a Bluesky post is always public` : t`A reply to a Bluesky post is always public`);
+    else if (underBlueskyPost) showToast(isComment ? t`A comment in a community is always public` : isQuote ? t`A quote of a Bluesky post is always public` : t`A reply to a Bluesky post is always public`);
     else setAudienceIndex((current) => (current + 1) % audiences.length);
   };
   const missingAltCount = media.filter((item) => !item.alt.trim()).length;
@@ -607,7 +610,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       showToast(t`Media can’t be added to a post that is already out`);
       return;
     }
-    const { taken, problem } = takeFiles(Array.from(files), [...media.map((item) => item.kind), ...(voiceClip || recordingVoice ? ["audio" as const] : [])]);
+    const { taken, problem } = takeFiles(Array.from(files), [...media.map((item) => item.kind), ...(voiceClip || recordingVoice ? ["audio" as const] : [])], isComment ? COMMENT_PICTURES : undefined);
     if (problem) showToast(problem);
     const additions = taken.map(({ file, kind }) => ({ url: URL.createObjectURL(file), name: file.name, alt: "", file, kind }));
     if (additions.length) setMedia((current) => [...current, ...additions]);
@@ -874,7 +877,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       return;
     }
     if (characterCount > characterLimit) {
-      showToast(characterLimit === BLUESKY_LIMIT ? t`Posts under a Bluesky post can be up to ${characterLimit} characters` : t`Posts can be up to ${characterLimit} characters`);
+      showToast(isComment ? t`Comments here can be up to ${characterLimit} characters` : characterLimit === BLUESKY_LIMIT ? t`Posts under a Bluesky post can be up to ${characterLimit} characters` : t`Posts can be up to ${characterLimit} characters`);
       return;
     }
     if (editUri) {
@@ -1023,7 +1026,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           { id: "voice", label: "Voice", icon: "microphone", filled: true, phosphor: true },
           { id: "warn", label: "Warn", icon: "eye-slash", phosphor: true },
           // An edit changes the words and the warning; what is attached stays.
-        ].filter((tool) => !editUri || tool.id === "format" || tool.id === "warn").map((tool) => {
+        ].filter((tool) => (!editUri || tool.id === "format" || tool.id === "warn") && (!isComment || ["media", "warn"].includes(tool.id))).map((tool) => {
           const active = (tool.label === "Format" && formatOpen)
             || (tool.label === "Media" && media.length > 0)
             || (tool.label === "GIF" && activePanel === "gif")
@@ -1042,7 +1045,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
               case "poll": setFormatOpen(false); setActivePanel(""); setPollOpen((value) => !value); break;
             }
           }} aria-label={tool.label} title={tool.label} className={`grid h-11 min-w-[46px] flex-1 place-items-center rounded-full border ${active ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink2"}`}><Icon name={tool.icon} size={17} filled={!!tool.filled} phosphor={tool.phosphor}/></button>;
-        })}<input id="compose-media-input" ref={fileInput} type="file" accept={pickerTypes()} multiple className="hidden" onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }}/><input ref={gifInput} type="file" accept="image/gif,.gif" className="hidden" aria-label={t`Choose an animated GIF`} onChange={(event) => { if (event.target.files?.length) { addFiles(event.target.files); returnToKeyboard(); } event.target.value = ""; }}/><input ref={voiceFileInput} type="file" accept="audio/*" capture className="hidden" aria-label={t`Record or choose a voice note`} onChange={(event) => { handleVoiceFile(event.target.files?.[0]); event.target.value = ""; }}/></div>
+        })}<input id="compose-media-input" ref={fileInput} type="file" accept={pickerTypes(undefined, isComment)} multiple className="hidden" onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }}/><input ref={gifInput} type="file" accept="image/gif,.gif" className="hidden" aria-label={t`Choose an animated GIF`} onChange={(event) => { if (event.target.files?.length) { addFiles(event.target.files); returnToKeyboard(); } event.target.value = ""; }}/><input ref={voiceFileInput} type="file" accept="audio/*" capture className="hidden" aria-label={t`Record or choose a voice note`} onChange={(event) => { handleVoiceFile(event.target.files?.[0]); event.target.value = ""; }}/></div>
         {activePanel === "emoji" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col bg-kbplate px-2 py-2"><div className="flex shrink-0 items-center gap-2 rounded-lg bg-chip px-2.5 py-2 text-xs text-ink2"><Icon name="magnifying-glass" size={14}/><input value={emojiSearch} onChange={(event) => setEmojiSearch(event.target.value)} placeholder={t`Search Emoji`} className="min-w-0 flex-1 bg-transparent outline-none"/></div>{isAndroid && <div className="flex shrink-0 justify-around border-b border-hair px-1 py-2">{emojiCategories.map((category) => <button key={category.id} type="button" onClick={() => setEmojiCategory(category.id)} aria-label={category.id} className={`grid h-8 w-9 place-items-center rounded-lg ${emojiCategory === category.id ? "bg-keyalt text-ink" : "text-ink2"}`}><Icon name={category.icon} size={17}/></button>)}</div>}<div className="min-h-0 flex-1 overflow-y-auto pt-2"><p className="mb-1 text-[12px] font-semibold text-ink2">{emojiCategory === "recent" ? t`Frequently used` : emojiCategory}</p><div className="grid grid-cols-8 gap-y-1">{Array.from(emojiCategories.find((category) => category.id === emojiCategory)?.items ?? emojiCategories[1].items).filter((emoji) => !emojiSearch || emoji.includes(emojiSearch)).map((emoji, index) => <button key={`${emoji}-${index}`} type="button" onClick={() => typeKeyboardText(emoji)} className="grid h-9 place-items-center text-[22px]">{emoji}</button>)}</div></div><button type="button" onClick={returnToKeyboard} className="h-[34px] shrink-0 rounded-lg bg-keyalt px-4 text-[12px] font-semibold">ABC</button></div>}
         {activePanel === "gif" && <GifPanel onPick={addGif} onChooseFile={() => gifInput.current?.click()} onClose={returnToKeyboard}/>}
         {activePanel === "music" && <div className="-mx-2 mb-2 flex h-[274px] shrink-0 flex-col overflow-y-auto bg-bg px-3 py-2.5"><div className="mb-2 flex items-center gap-2 rounded-full bg-chip px-3 py-2"><Icon name="magnifying-glass" size={14} className="text-ink2"/><input value={musicSearch} onChange={(event) => setMusicSearch(event.target.value)} placeholder={t`Search a song`} className="min-w-0 flex-1 bg-transparent text-xs outline-none"/><button type="button" onClick={returnToKeyboard} className="font-mono text-[9px] uppercase text-ink2"><Trans>Keyboard</Trans></button></div><div className="mb-2 flex gap-1.5 overflow-x-auto">{["All", "Spotify", "Apple Music", "SoundCloud", "YouTube Music"].map((service) => <button key={service} type="button" onClick={() => setMusicService(service)} className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-[11px] py-1.5 text-[11px] font-semibold ${musicService === service ? "border-transparent bg-accent text-white" : "border-rule bg-surface text-ink"}`}><MusicServiceIcon service={service} size={12} color={service === musicService ? "currentColor" : musicServiceColors[service]}/>{service}</button>)}</div><p className="mb-1 px-1 font-mono text-[9px] uppercase tracking-wide text-ink2">{musicService === "All" ? t`What people are listening to` : musicService}</p>{tracks.map((track) => <button key={track.title} type="button" onClick={() => { setSelectedTrack(track); returnToKeyboard(); }} className="flex w-full items-center gap-2.5 border-t border-hair py-2 text-left"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[track.title] ?? 208} 28% 46%), hsl(${((trackArtHues[track.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[track.service] }}><MusicServiceIcon service={track.service} size={11}/></span></span><span className="min-w-0 flex-1"><span className="block truncate text-[13.5px] font-semibold">{track.title}</span><span className="block truncate text-[11.5px] text-ink2">{track.sub}</span></span><Icon name="plus" size={14} className="text-ink2"/></button>)}</div>}

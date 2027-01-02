@@ -203,6 +203,7 @@ export function SourcePosts({ loads, next: nextPage, empty, timely = true, ref }
 /** Why a feed shows nothing. */
 function StatusNote({ status, personal, onRetry }: { status: FeedStatus; personal: boolean; onRetry: () => void }) {
   if (status === "gone") return <Note><Trans>This feed no longer exists.</Trans></Note>;
+  if (status === "members") return <Note><Trans>Only members of this community can see its posts, in the community’s own app.</Trans></Note>;
   if (status === "unavailable") return <Note onRetry={onRetry}><Trans>This feed’s server didn’t answer.</Trans></Note>;
   if (status === "sign-in") return personal
     ? <Note onRetry={onRetry}><Trans>This feed didn’t recognize your account. It needs the Bluesky side of your account to be set up.</Trans></Note>
@@ -223,8 +224,8 @@ export default function FeedPage({ f7route }: { f7route?: Router.Route }) {
   );
 }
 
-export function Header({ title }: { title: string }) {
-  return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label={t`Back`} onClick={() => goBackToOpener("/feeds/")} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span></header>;
+export function Header({ title, back = "/feeds/", action }: { title: string; /** Where Back goes when nothing was open before. */ back?: string; action?: ReactNode }) {
+  return <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-rule bg-surface px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+12px)]"><button type="button" aria-label={t`Back`} onClick={() => goBackToOpener(back)} className="grid h-8.5 w-8.5 place-items-center rounded-full bg-chip"><Icon name="arrow-left" size={18}/></button><span className="min-w-0 flex-1 truncate font-mono text-[11px] uppercase tracking-wider text-ink2">{title}</span>{action}</header>;
 }
 
 const NOT_OURS = { rules: null, people: new Map(), bannerUrl: null } as const;

@@ -97,6 +97,13 @@ it("doesn't show a preview that had nothing, or that the feed refused without a 
   }
 });
 
+it("says that a community is for its members only, not that it is gone", async () => {
+  await open();
+  await answer(page([], null, "members"));
+  expect(document.body.textContent).toContain("Only members of this community can see its posts");
+  expect(document.body.textContent).not.toContain("no longer exists");
+});
+
 it("asks as a tile is pressed only when that is what the page asks too", async () => {
   readAsPressed(URI);
   expect(api.asked).toHaveLength(0);
