@@ -2,7 +2,7 @@ import { shownName } from "../shownName";
 import { t } from "@lingui/core/macro";
 import { isFeedUri } from "../feedUri";
 import type { PostTaste } from "../forYouOrder";
-import { apiRequest } from "./client";
+import { API_BASE_URL, apiRequest } from "./client";
 import { keywordFiltersKnown } from "./keywordFilterSync";
 import { subscribeToSession } from "./session";
 import type { AnsweredPostRef, HiddenReason, Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
@@ -160,6 +160,9 @@ function captionsOf(value: unknown): MediaCaptions[] | undefined {
   return captions.length > 0 ? captions : undefined;
 }
 
+/** A file's address. Memory gives those of a post that isn't public as a path of its own, since their server wouldn't show them to a browser. */
+const fileOf = (url: unknown) => (isHttpUrl(url) ? url : typeof url === "string" && /^\/media\/private\/[\w.-]+$/.test(url) ? `${API_BASE_URL}/v1${url}` : undefined);
+
 function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; video?: PostVideo; slides?: MediaSlide[] } {
   const list = Array.isArray(item.media) ? item.media : [];
   const pictures: PostImage[] = [];
@@ -170,14 +173,15 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
   let video: PostVideo | undefined;
   for (const entry of list) {
     const media = record(entry);
-    if (!media || !isHttpUrl(media.url)) continue;
+    const src = fileOf(media?.url);
+    if (!media || !src) continue;
     const type = str(media.type) || "image";
     const alt = str(media.alt) || undefined;
     const width = count(media.width) || undefined;
     const height = count(media.height) || undefined;
     const captions = captionsOf(media.captions);
     if (type === "audio") {
-      const sound: PostAudio = { src: media.url, alt, ...(captions ? { captions } : {}) };
+      const sound: PostAudio = { src, alt, ...(captions ? { captions } : {}) };
       audio ??= sound;
       slides.push({ audio: sound });
       continue;
@@ -185,12 +189,12 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     const poster = isHttpUrl(media.poster) ? media.poster : undefined;
     // A GIF is a picture as it was uploaded, and a short silent video once the pipeline has made one of it. Other
     // servers send theirs as such a video, which Memory marks.
-    if (type === "video" || (type === "gif" && isVideoFile(media.url))) {
-      const clip: PostVideo = { src: media.url, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height, ...(captions ? { captions } : {}) };
+    if (type === "video" || (type === "gif" && isVideoFile(src))) {
+      const clip: PostVideo = { src, poster, alt, ...(type === "gif" || media.presentation === "gif" ? { loop: true } : {}), width, height, ...(captions ? { captions } : {}) };
       video ??= clip;
       slides.push({ video: clip });
     } else if (type === "image" || type === "gif") {
-      const picture: PostImage = { src: media.url, alt, ...(type === "gif" ? { gif: true, ...(poster ? { still: poster } : {}) } : {}) };
+      const picture: PostImage = { src, alt, ...(type === "gif" ? { gif: true, ...(poster ? { still: poster } : {}) } : {}) };
       pictures.push(picture);
       slides.push({ image: picture });
       if (pictures.length === 1) kind = type === "gif" ? "gif" : "photo";
