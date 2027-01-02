@@ -4,15 +4,18 @@ import { useEffect, useId, useRef, useState } from "react";
 import Avatar from "../../components/ui/Avatar";
 import Icon from "../../components/ui/Icon";
 import { searchPeople, type ExplorePerson } from "../../lib/api/explore";
-import type { FeedPerson } from "../../lib/api/ownFeeds";
-import { addEntries, canBeTogether, ENTRIES_MAX, hasCommunity, putBack, typedParts, withoutEntry, type FeedEntry, type FeedRules, type FeedSide, type SourceEntry } from "../../lib/feedRules";
+import { findMeanings, type FeedPerson } from "../../lib/api/ownFeeds";
+import { addEntries, besideWord, canBeTogether, ENTRIES_MAX, entryKey, hasCommunity, meaningLabel, putBack, typedParts, withMeaning, withoutEntry, type FeedEntry, type FeedRules, type FeedSide, type SourceEntry, type WordEntry } from "../../lib/feedRules";
 import { entryLabel, type People } from "../../lib/feedPeople";
 import { formatLocale } from "../../lib/i18n/format";
 import { useLoaded } from "../../lib/useKept";
+import MeaningSheet from "./MeaningSheet";
 import { EntryChip } from "./OwnFeedParts";
 
 const TYPING_PAUSE_MS = 300;
 const MOST_OFFERED = 4;
+/** Words whose meaning is looked up at once. */
+const MOST_SETTLED = 10;
 
 const bare = (handle: string | null) => handle?.replace(/^@/, "") ?? null;
 const personOf = (person: ExplorePerson): FeedPerson => ({ name: person.name ?? bare(person.handle) ?? person.id, handle: bare(person.handle), avatarUrl: person.avatarUrl });
@@ -43,7 +46,7 @@ function PeopleFound({ query, onPick }: { query: string; onPick: (person: Explor
   );
 }
 
-type Props = { rules: FeedRules; people: People; onChange: (change: (rules: FeedRules) => FeedRules, met?: [string, FeedPerson][]) => void; /** Opens the lists, starter packs or communities to add. */ onSources: (type: SourceEntry["type"]) => void };
+type Props = { rules: FeedRules; /** The words, by their key, whose meaning was chosen by hand, "any" included: Paper doesn't choose for them. */ decided: Set<string>; people: People; onChange: (change: (rules: FeedRules) => FeedRules, met?: [string, FeedPerson][]) => void; /** Opens the lists, starter packs or communities to add. */ onSources: (type: SourceEntry["type"]) => void };
 
 /** What goes into the feed and what stays out of it: one at a time, or under each other where the screen has the height (`both`). */
 export default function FeedEntries({ both, ...props }: Props & { both: boolean }) {
@@ -68,7 +71,7 @@ export default function FeedEntries({ both, ...props }: Props & { both: boolean 
   );
 }
 
-function Side({ side, wrap = false, rules, people, onChange, onSources }: Props & { side: FeedSide; wrap?: boolean }) {
+function Side({ side, wrap = false, rules, decided, people, onChange, onSources }: Props & { side: FeedSide; wrap?: boolean }) {
   const goesIn = side === "include";
   const field = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -87,12 +90,40 @@ function Side({ side, wrap = false, rules, people, onChange, onSources }: Props 
     return () => window.clearTimeout(timer);
   }, [typing]);
 
+  const [choosing, setChoosing] = useState<string | null>(null);
+  const chosen = rules.include.find((entry): entry is WordEntry => entry.type === "word" && entryKey(entry) === choosing);
+  /** Chooses what words mean where the rest of the feed says so: "Cloud" beside "Final Fantasy VII" is the character. */
+  const settle = async (next: FeedRules) => {
+    const open = (rules: FeedRules) => rules.include.filter((entry): entry is WordEntry => entry.type === "word" && !entry.about && !decided.has(entryKey(entry)));
+    const found = await Promise.all(open(next).slice(0, MOST_SETTLED).map(async (entry) => {
+      const beside = besideWord(next, entry);
+      const meanings = beside.length ? await findMeanings(entry.value, beside).catch(() => []) : [];
+      return meanings.length > 1 && meanings[0]!.linked ? [{ entry, beside, about: { id: meanings[0]!.id, name: meanings[0]!.name }, called: meaningLabel(entry.value, meanings[0]!) }] : [];
+    }));
+    // Not one that was chosen, or taken out, meanwhile.
+    const left = here.current ? found.flat().filter(({ entry }) => open(latest.current).some((other) => entryKey(other) === entryKey(entry))) : [];
+    // Nor one that followed from a word that is gone since: that is looked up again.
+    const clear = left.filter(({ entry, beside }) => {
+      const now = besideWord(latest.current, entry);
+      return beside.every((word) => now.includes(word));
+    });
+    if (clear.length < left.length) void settle(latest.current);
+    if (!clear.length) return;
+    onChange((now) => clear.reduce((rules, { entry, about }) => withMeaning(rules, entry, about), now));
+    setNote((before) => ({ ...before, text: [before?.text, ...clear.map(({ entry, called }) => t`${entry.value} means ${called} here. Tap it to change that.`)].filter(Boolean).join(" ") }));
+  };
+  const latest = useRef(rules);
+  useEffect(() => { latest.current = rules; });
+  // Those typed on the page before this one.
+  const first = useRef(() => { if (goesIn) void settle(rules); });
+  useEffect(() => { first.current(); }, []);
+
   const listed = (labels: string[]) => new Intl.ListFormat(formatLocale(), { type: "unit" }).format(labels);
   /** Puts them in and says what happened. `rest`: what is still in the field afterwards. */
   const put = (entries: FeedEntry[], met: [string, FeedPerson][] = [], missing: string[] = [], rest = "") => {
     const known = new Map([...people, ...met]);
     const names = (some: FeedEntry[]) => listed(some.map((entry) => entryLabel(entry, known)));
-    const { added, had, noRoom } = addEntries(rules, side, entries);
+    const { rules: next, added, had, noRoom } = addEntries(rules, side, entries);
     if (added.length) onChange((now) => addEntries(now, side, entries).rules, met);
     const said = [
       added.length && (goesIn ? t`Added ${names(added)}.` : t`Keeping out ${names(added)}.`),
@@ -102,6 +133,7 @@ function Side({ side, wrap = false, rules, people, onChange, onSources }: Props 
     ].filter(Boolean).join(" ");
     setNote({ text: said, wrong: noRoom.length > 0 || missing.length > 0 });
     setText(missing.length ? missing.map((handle) => `@${handle}`).join(", ") : rest);
+    if (goesIn && added.length) void settle(next);
   };
 
   const add = async (typed = text) => {
@@ -186,10 +218,15 @@ function Side({ side, wrap = false, rules, people, onChange, onSources }: Props 
         <div role="list" aria-label={goesIn ? t`In this feed` : t`Keep out`} className={`flex gap-2 ${wrap ? "flex-wrap" : "no-scrollbar -mx-[18px] overflow-x-auto px-[18px] py-px"}`}>
           {rules[side].map((entry) => {
             const label = entryLabel(entry, people);
-            return <EntryChip key={`${entry.type}:${entry.value}`} entry={entry} side={side} people={people} onRemove={() => remove(entry, label)}/>;
+            return <EntryChip key={`${entry.type}:${entry.value}`} entry={entry} side={side} people={people} onRemove={() => remove(entry, label)} onMeaning={goesIn && entry.type === "word" ? () => setChoosing(entryKey(entry)) : undefined}/>;
           })}
         </div>
       )}
+      {chosen && <MeaningSheet entry={chosen} rules={rules} onClose={() => setChoosing(null)} onChoose={(about) => {
+        decided.add(entryKey(chosen));
+        setNote(null);
+        onChange((now) => withMeaning(now, chosen, about));
+      }}/>}
       {goesIn && canBeTogether(rules) && <Together on={rules.together} places={hasCommunity(rules)} onChange={(together) => onChange((now) => ({ ...now, together }))}/>}
     </>
   );

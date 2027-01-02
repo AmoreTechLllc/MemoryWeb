@@ -7,7 +7,7 @@ import Icon from "../../components/ui/Icon";
 import { ownFeedPosts, type FeedPerson, type OwnFeed } from "../../lib/api/ownFeeds";
 import { cssImage } from "../../lib/cssImage";
 import { entryLabel, peopleIn, SOURCE_ICON, type People } from "../../lib/feedPeople";
-import { canBeTogether, hasCommunity, isSource, type FeedEntry, type FeedOrder, type FeedRules, type FeedSide } from "../../lib/feedRules";
+import { canBeTogether, hasCommunity, isSource, sameName, type FeedEntry, type FeedOrder, type FeedRules, type FeedSide } from "../../lib/feedRules";
 import { initialsOf } from "../../lib/initials";
 import { smallPicture } from "../../lib/smallPicture";
 import { useKept } from "../../lib/useKept";
@@ -41,13 +41,15 @@ function LivePicture({ feed, people, ...look }: { feed: OwnFeed; people: People;
 }
 
 /** One thing in a feed or kept out of it. A word stands for its hashtag too, a phrase for its words in that order. */
-export function EntryChip({ entry, side, people, onRemove }: { entry: FeedEntry; side: FeedSide; people: People; onRemove?: () => void }) {
+export function EntryChip({ entry, side, people, onRemove, onMeaning }: { entry: FeedEntry; side: FeedSide; people: People; onRemove?: () => void; /** Opens the choice of what a word means. */ onMeaning?: () => void }) {
   const label = entryLabel(entry, people);
   const phrase = entry.type === "word" && side === "exclude" && /\s/.test(entry.value);
+  const about = entry.type === "word" ? entry.about?.name : undefined;
+  const words = <span className="min-w-0 truncate">{label}{about && !sameName(about, label) && <span className="ml-1.5 text-[13px] font-normal text-ink2">{about}</span>}</span>;
   return (
     <span role="listitem" className={`flex min-h-11 max-w-full flex-none items-center gap-[7px] rounded-full pl-3 text-[15px] font-semibold ${onRemove ? "" : "pr-3.5"} ${side === "include" ? "border border-rule bg-surface text-ink" : "bg-danger/13 text-[color-mix(in_oklab,var(--color-danger)_72%,var(--ink))]"}`}>
       {entry.type === "account" ? <span aria-hidden="true" className="flex"><Avatar name={label} src={people.get(entry.value)?.avatarUrl ?? undefined} size={24}/></span> : <Icon name={isSource(entry) ? SOURCE_ICON[entry.type] : phrase ? "chat-teardrop-text" : "hash"} size={15} className="shrink-0"/>}
-      <span className="min-w-0 truncate">{label}</span>
+      {onMeaning ? <button type="button" aria-haspopup="dialog" aria-label={about ? t`${label} means ${about}. Change it` : t`Choose what ${label} means`} onClick={onMeaning} className="flex min-h-11 min-w-0 items-center">{words}</button> : words}
       {onRemove && <button type="button" aria-label={t`Remove ${label}`} onClick={onRemove} className="grid h-11 w-10 shrink-0 place-items-center opacity-80"><Icon name="x" size={14}/></button>}
     </span>
   );
