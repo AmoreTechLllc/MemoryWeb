@@ -7,6 +7,7 @@ import { subscribeToSession } from "./session";
 import type { AnsweredPostRef, HiddenReason, Author, ContentSafetyFields, LinkCard, MediaCaptions, MediaSlide, ModerationAction, ModerationReason, Post, PostAudio, PostImage, PostKind, PostLabel, PostModeration, PostVideo, QuotedPostRef, Reply } from "./types";
 import { htmlToText, isHttpUrl, looksLikeHtml, sanitizePostHtml } from "../sanitizeHtml";
 import { isVideoFile } from "../videoSource";
+import { findingName, mediaFinding } from "../mediaChecks";
 import { knownFrom, replyToOf, shownWords, type RawReplyTo } from "../replyContext";
 import { firstLink, htmlToLinkedText, type TextLink } from "../textLinks";
 import { formatLocale } from "../i18n/format";
@@ -311,6 +312,8 @@ function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { 
     const warning = safety ? str(safety.contentWarning) : "";
     const selfLabels = safety && Array.isArray(safety.selfLabels) ? safety.selfLabels.map(str) : [];
     const sensitive = hasMedia && safety?.sensitive === true && !selfLabels.some((label) => SELF_MEDIA_LABELS.has(label));
+    // Found by Memory's media pipeline, not said by the author.
+    const found = mediaFinding(safety?.found);
     const cwReason = moderation.reasons.find((reason) => reason.kind === "content-warning");
     const cw = (warning ? plainText(warning) : "") || summaryWarning;
     return {
@@ -318,7 +321,7 @@ function contentSafetyOf(item: Raw, hasMedia: boolean): ContentSafetyFields & { 
       moderation,
       cw,
       ...(cw && cwReason ? { cwExpanded: cwReason.action === "inform" } : {}),
-      ...(sensitive ? { sensitive: true, sensitiveVeiled: moderation.reasons.some((reason) => reason.kind === "sensitive") } : {}),
+      ...(sensitive ? { sensitive: true, sensitiveVeiled: moderation.reasons.some((reason) => reason.kind === "sensitive"), ...(found ? { sensitiveReason: findingName(found) } : {}) } : {}),
     };
   }
   let cw = summaryWarning;
@@ -386,6 +389,7 @@ export function toPost(input: unknown): Post | null {
   const { images, kind, ratio, audio, moreAudio, video, slides } = mediaOf(item);
   const linkCard = linkCardOf(item, uri);
   const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
+  const unchecked = Array.isArray(item.media) && item.media.some((file) => record(file)?.unchecked === true);
   const safety = contentSafetyOf(item, hasMedia || record(item.linkCard) !== null);
   if (!html) textLinks = textLinksOf(item.textLinks, content.length - content.trimStart().length, text.length);
   // The preview's own picture is unknown here, so a post marked or warned about in any way gets none.
@@ -423,6 +427,7 @@ export function toPost(input: unknown): Post | null {
     when: formatWhen(item.createdAt),
     text,
     ...safety,
+    ...(unchecked && !safety.sensitive ? { mediaCheck: uri } : {}),
     images: images.length > 0 ? images : undefined,
     ratio,
     alt: images[0]?.alt ?? video?.alt,
@@ -656,6 +661,7 @@ export function toReply(post: Post): Reply {
     previewUrl: post.previewUrl,
     sensitive: post.sensitive,
     sensitiveReason: post.sensitiveReason,
+    mediaCheck: post.mediaCheck,
     sensitiveVeiled: post.sensitiveVeiled,
     cwExpanded: post.cwExpanded,
     moderation: post.moderation,
@@ -710,6 +716,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
         sensitive: fetchedRoot.sensitive ?? cached.sensitive,
         sensitiveReason: fetchedRoot.sensitiveReason ?? cached.sensitiveReason,
         sensitiveVeiled: fetchedRoot.sensitiveVeiled ?? cached.sensitiveVeiled,
+        mediaCheck: fetchedRoot.mediaCheck ?? cached.mediaCheck,
         cwExpanded: fetchedRoot.cwExpanded,
         // The thread's decision is for the post opened directly: what hides it in a list covers it here.
         moderation: fetchedRoot.moderation ?? cached.moderation,

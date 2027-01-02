@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "./ui/Icon";
 import MediaScrubber from "./MediaScrubber";
 import { AdultContentWebNote } from "./ContentLabels";
@@ -42,17 +42,38 @@ type Props = {
 export default function MediaCover(props: Props) {
   const { warnings, item } = props;
   if (!warnings.coverOn || !warnings.kind) return null;
+  if (warnings.checking) return <Checking check={warnings.check} ratio={props.ratio} className={props.className}/>;
   const causes: CoverCauses = {
     cw: warnings.cwHidden ? item.cw : undefined,
     cwKind: item.cwKind,
     cwSubject: "cwSubject" in item ? item.cwSubject : undefined,
     sensitive: warnings.sensitiveHidden,
-    sensitiveReason: item.sensitiveReason,
+    sensitiveReason: warnings.sensitiveReason,
     keyword: warnings.keywordHidden ? props.keyword || t`Keyword filter` : null,
   };
   return warnings.labelMedia
     ? <LabeledCover {...props} view={warnings.labelMedia} causes={causes} kind={warnings.kind}/>
     : <Cover {...props} causes={causes} kind={warnings.kind}/>;
+}
+
+/** The media's place while it is looked into: as empty as a picture that is still loading. Asks when it comes near the screen. */
+function Checking({ check, ratio, className }: { check: () => void; ratio?: string; className: string }) {
+  const place = useRef<HTMLDivElement>(null);
+  const latest = useRef(check);
+  useEffect(() => { latest.current = check; });
+  useEffect(() => {
+    const target = place.current;
+    if (!target) return;
+    if (typeof IntersectionObserver === "undefined") return latest.current();
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      latest.current();
+    }, { root: target.closest(".page-content"), rootMargin: "900px 0px" });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={place} aria-busy="true" className={`bg-chip ${className}`} style={{ aspectRatio: ratio ?? "1 / 1" }}/>;
 }
 
 function LabeledCover({ view, causes, ...props }: Props & { view: NonNullable<PostWarnings["labelMedia"]>; causes: CoverCauses; kind: CoveredKind }) {

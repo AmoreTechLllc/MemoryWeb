@@ -49,6 +49,7 @@ import { actorCount, actorImageAlt, actorImageUrl, actorText, currentProfileName
 import { memberCount, peopleCount, postCount } from "../../lib/i18n/counts";
 import { number } from "../../lib/i18n/format";
 import ProfilePicture from "../stories/ProfilePicture";
+import { useAllChecked } from "../../lib/mediaChecks";
 
 type ProfilePicture = "icon" | "image";
 const PICTURE_TYPES = "image/avif,image/gif,image/jpeg,image/png,image/webp";
@@ -230,7 +231,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
   useKeywordFiltersVersion();
   const sampleSaved = useMemo(() => savedIds.map((id) => posts.find((post) => post.id === id)).filter((post) => post !== undefined), [savedIds]);
   // Signed in, Bookmarks shows the account's saved posts from the Memory API; signed out, the sample ones.
-  const savedPosts = liveAccount ? liveSaved.posts : sampleSaved;
+  const savedPosts = useAllChecked(liveAccount ? liveSaved.posts : sampleSaved, activeTab === "Bookmarks" ? Infinity : 0);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const featuredTags = useMemo(() => {
     const counts = new Map<string, number>();
@@ -388,7 +389,7 @@ export default function ProfilePage({ f7route }: { f7route: Router.Route }) {
             // A post behind a label, a warning or a sensitive veil shows no picture or text here, only its warning.
             const view = moderationView(post);
             const filter = matchedKeywordFilter(post, "Subscribed feeds");
-            const gated = Boolean(post.cw) || post.sensitive === true || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
+            const gated = Boolean(post.cw) || post.sensitive === true || post.mediaCheck !== undefined || view.cover !== null || view.media !== null || view.keyword !== null || coversPost(filter) || filter?.action === "blur";
             const image = gated ? undefined : post.images?.[0];
             const preview = gated ? post.cw ?? (filter ? t`Hidden by your keyword filter` : t`Hidden by your content settings`) : lineOf(post);
             return <article key={post.id} className="flex min-h-[70px] items-stretch overflow-hidden rounded-[14px] bg-chip">
