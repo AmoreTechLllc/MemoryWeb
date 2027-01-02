@@ -221,8 +221,6 @@ msgid "{0} can't receive encrypted messages yet: their server doesn't publish en
 msgstr "{0} aún no puede recibir mensajes cifrados: su servidor no publica claves de cifrado."
 
 #. placeholder {0}: post.slides?.length ?? 0
-#. placeholder {0}: slides.length
-#: src/components/MediaSlides.tsx
 #: src/lib/warningCover.ts
 msgid "{0} files"
 msgstr "{0} archivos"
@@ -294,9 +292,7 @@ msgstr "{0} min"
 #. placeholder {0}: index + 1
 #. placeholder {0}: number(top.length)
 #. placeholder {1}: number(MAX_TOP_FRIENDS)
-#. placeholder {1}: slides.length
 #: src/components/FriendsSheet.tsx
-#: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{0} de {1}"
 
@@ -306,6 +302,11 @@ msgstr "{0} de {1}"
 msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{0} de {1}"
+
+#. placeholder {0}: index + 1
+#: src/components/SlideTrack.tsx
+msgid "{0} of {count}"
+msgstr "{0} de {count}"
 
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
@@ -459,6 +460,10 @@ msgstr "{accountName}, {accountHandle}. Cambiar de cuenta"
 #: src/components/Picture.tsx
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt} (no se pudo cargar esta imagen)"
+
+#: src/components/SlideTrack.tsx
+msgid "{count} files"
+msgstr "{count} archivos"
 
 #: src/features/more/MorePages.tsx
 msgid "{count} linked"
@@ -2112,13 +2117,17 @@ msgstr "Tarjetas en la parte superior de Explorar mientras hay un partido o even
 msgid "Cards put each post on its own rounded card. Flat runs posts edge to edge with dividers."
 msgstr "Tarjetas pone cada publicación en su propia tarjeta redondeada. Plano las muestra de borde a borde con separadores."
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "carousel"
 msgstr "carrusel"
 
 #: src/features/more/MorePages.tsx
 msgid "Carousel"
 msgstr "Carrusel"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Carousel · {fileCount} files"
+msgstr "Carrusel · {fileCount} archivos"
 
 #: src/lib/i18n/interests.ts
 msgid "Cars & EVs"
@@ -8229,7 +8238,7 @@ msgstr "Saltar y velocidad"
 msgid "Skips the veil on other people’s photos, GIFs and video."
 msgstr "Quita la cubierta de las fotos, los GIF y los vídeos de otras personas."
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "slide"
 msgstr "diapositiva"
 

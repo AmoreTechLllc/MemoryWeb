@@ -155,12 +155,12 @@ function captionsOf(value: unknown): MediaCaptions[] | undefined {
   return captions.length > 0 ? captions : undefined;
 }
 
-function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; moreAudio?: PostAudio[]; video?: PostVideo; slides?: MediaSlide[] } {
+function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: string; audio?: PostAudio; video?: PostVideo; slides?: MediaSlide[] } {
   const list = Array.isArray(item.media) ? item.media : [];
   const pictures: PostImage[] = [];
   let kind: PostKind = "text";
   let ratio: string | undefined;
-  const sounds: PostAudio[] = [];
+  let audio: PostAudio | undefined;
   const slides: MediaSlide[] = [];
   let video: PostVideo | undefined;
   for (const entry of list) {
@@ -172,7 +172,9 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     const height = count(media.height) || undefined;
     const captions = captionsOf(media.captions);
     if (type === "audio") {
-      sounds.push({ src: media.url, alt, ...(captions ? { captions } : {}) });
+      const sound: PostAudio = { src: media.url, alt, ...(captions ? { captions } : {}) };
+      audio ??= sound;
+      slides.push({ audio: sound });
       continue;
     }
     const poster = isHttpUrl(media.poster) ? media.poster : undefined;
@@ -199,8 +201,7 @@ function mediaOf(item: Raw): { images: PostImage[]; kind: PostKind; ratio?: stri
     kind = video.loop ? "gif" : "video";
     if (video.poster) pictures.push({ src: video.poster, alt: video.alt });
   }
-  const [audio, ...moreAudio] = sounds;
-  return { images: pictures, kind, ratio, audio, video, ...(moreAudio.length > 0 ? { moreAudio } : {}), ...(video && slides.length > 1 ? { slides } : {}) };
+  return { images: pictures, kind, ratio, audio, video, ...(slides.length > 1 && (video || audio) ? { slides } : {}) };
 }
 
 function linkCardOf(item: Raw, uri: string): LinkCard | undefined {
@@ -394,7 +395,7 @@ export function toPost(input: unknown): Post | null {
     textLinks = plain?.links.length ? plain.links : undefined;
   }
 
-  const { images, kind, ratio, audio, moreAudio, video, slides } = mediaOf(item);
+  const { images, kind, ratio, audio, video, slides } = mediaOf(item);
   const linkCard = linkCardOf(item, uri);
   const hasMedia = images.length > 0 || video !== undefined || audio !== undefined;
   // Bluesky's own pictures come with Bluesky's labels.
@@ -441,7 +442,6 @@ export function toPost(input: unknown): Post | null {
     ratio,
     alt: images[0]?.alt ?? video?.alt,
     audio,
-    ...(moreAudio ? { moreAudio } : {}),
     ...(slides ? { slides } : {}),
     video,
     linkCard,
@@ -662,7 +662,6 @@ export function toReply(post: Post): Reply {
     language: post.live?.language,
     mediaKind: post.images?.length || post.video ? post.kind : undefined,
     audio: post.audio,
-    moreAudio: post.moreAudio,
     video: post.video,
     slides: post.slides,
     linkCard: post.linkCard,
@@ -708,7 +707,7 @@ export async function fetchThreadPage(rootUri: string, cursor?: string, signal?:
   // The thread's copy has the latest text, content warning and descriptions; the feed's copy fills in what the
   // thread route may leave out (counts, or media that couldn't be read just now).
   const media = fetchedRoot && (fetchedRoot.images || fetchedRoot.video || fetchedRoot.audio)
-    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, moreAudio: fetchedRoot.moreAudio, slides: fetchedRoot.slides, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
+    ? { images: fetchedRoot.images, video: fetchedRoot.video, audio: fetchedRoot.audio, slides: fetchedRoot.slides, kind: fetchedRoot.kind, ratio: fetchedRoot.ratio, alt: fetchedRoot.alt }
     : {};
   const root = cached && fetchedRoot
     ? {

@@ -221,8 +221,6 @@ msgid "{0} can't receive encrypted messages yet: their server doesn't publish en
 msgstr "{0}さんはまだ暗号化メッセージを受信できません。サーバーが暗号化キーを公開していません。"
 
 #. placeholder {0}: post.slides?.length ?? 0
-#. placeholder {0}: slides.length
-#: src/components/MediaSlides.tsx
 #: src/lib/warningCover.ts
 msgid "{0} files"
 msgstr "ファイル{0}件"
@@ -294,9 +292,7 @@ msgstr "{0}分"
 #. placeholder {0}: index + 1
 #. placeholder {0}: number(top.length)
 #. placeholder {1}: number(MAX_TOP_FRIENDS)
-#. placeholder {1}: slides.length
 #: src/components/FriendsSheet.tsx
-#: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{1}件中{0}件目"
 
@@ -306,6 +302,11 @@ msgstr "{1}件中{0}件目"
 msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{1}中{0}"
+
+#. placeholder {0}: index + 1
+#: src/components/SlideTrack.tsx
+msgid "{0} of {count}"
+msgstr "{count}件中{0}件目"
 
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
@@ -459,6 +460,10 @@ msgstr "{accountName}、{accountHandle}。アカウントを切り替える"
 #: src/components/Picture.tsx
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt}（この画像を読み込めませんでした）"
+
+#: src/components/SlideTrack.tsx
+msgid "{count} files"
+msgstr "ファイル{count}件"
 
 #: src/features/more/MorePages.tsx
 msgid "{count} linked"
@@ -2112,13 +2117,17 @@ msgstr "試合やイベントの開催中に「見つける」の上部に表示
 msgid "Cards put each post on its own rounded card. Flat runs posts edge to edge with dividers."
 msgstr "「カード」は投稿を角丸のカードに分けて表示します。「フラット」は区切り線で画面幅いっぱいに表示します。"
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "carousel"
 msgstr "カルーセル"
 
 #: src/features/more/MorePages.tsx
 msgid "Carousel"
 msgstr "カルーセル"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Carousel · {fileCount} files"
+msgstr "カルーセル · ファイル{fileCount}件"
 
 #: src/lib/i18n/interests.ts
 msgid "Cars & EVs"
@@ -8229,7 +8238,7 @@ msgstr "スキップと速度"
 msgid "Skips the veil on other people’s photos, GIFs and video."
 msgstr "ほかの人の写真、GIF、動画を隠さずに表示します。"
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "slide"
 msgstr "スライド"
 
