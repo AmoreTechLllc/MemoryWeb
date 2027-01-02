@@ -61,3 +61,11 @@ it("carries captions of a video or a sound, only by Memory's own path", () => {
   expect(item([{ type: "audio", url: "https://a.example/1.mp3", captions }]).audio?.captions).toEqual(kept);
   expect(item([{ type: "video", url: "https://a.example/1.mp4", captions: "x" }]).video).not.toHaveProperty("captions");
 });
+
+it("opens the files of a post that isn't public where Memory gives them, and no other path", () => {
+  const path = "/media/private/7f9c2ba4-e88f-4d3c-9a41-0c5f6b1d2e3f.20001.abcDEF_-";
+  const { slides } = item([{ type: "image", url: path }, { type: "video", url: path }, { type: "audio", url: path }]);
+  expect(slides?.map((slide) => (slide.video ?? slide.image ?? slide.audio).src.endsWith(`/v1${path}`))).toEqual([true, true, true]);
+  expect(item([{ type: "image", url: "/media/private/../../logout" }]).images).toBeUndefined();
+  expect(item([{ type: "image", url: "/v1/posts" }]).images).toBeUndefined();
+});

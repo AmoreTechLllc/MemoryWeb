@@ -4,7 +4,7 @@ import { postPage } from "../lib/nav";
 import { useSettingEnabled } from "../lib/settings";
 import type { PostWarnings } from "../lib/usePostWarnings";
 import type { Post, Reply } from "../lib/api/types";
-import { picturesOf } from "../lib/shownMedia";
+import { picturesOf, soundsOnly } from "../lib/shownMedia";
 import { playsHere } from "../lib/videoLinks";
 import { AltBadge, AltList } from "./AltText";
 import LinkEmbed from "./LinkEmbed";
@@ -49,8 +49,8 @@ export default function CompactMedia({ item, warnings, keyword, onWhy }: { item:
         </a>
       </div>
     )}
-    {[...(item.audio ? [item.audio] : []), ...(item.moreAudio ?? [])].map((audio) => <AudioAttachment key={audio.src} audio={audio} from={from} className="mt-2.5" />)}
-    {item.slides && <MediaSlides slides={item.slides} lang={lang} from={{ title: t`Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} className="relative mt-2.5 aspect-[4/3] overflow-hidden rounded-xl bg-chip" contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
+    {item.audio && !item.slides && <AudioAttachment audio={item.audio} from={from} className="mt-2.5" />}
+    {item.slides && <MediaSlides slides={item.slides} lang={lang} from={from} className={`relative mt-2.5 ${soundsOnly(item.slides) ? "" : "aspect-[4/3]"} overflow-hidden rounded-xl bg-chip`} contain showAlt={!altAlways} corner={warnings.canCover}>{again}</MediaSlides>}
     {item.video && !item.slides && (
       <div className="relative mt-2.5 aspect-[16/10] overflow-hidden rounded-xl">
         <VideoPlayer key={item.video.src} video={item.video} contain from={{ title: t`Video by ${from.name}`, by: from.handle, page: from.page, author: from.author }} />

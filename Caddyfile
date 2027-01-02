@@ -18,46 +18,66 @@
 		format json
 	}
 
-	root * dist
-
-	header {
-		# What a page of Paper may load. Its use is in script-src: code that got into the page through a post, a profile or a
-		# link doesn't run, because only Paper's own files do.
-		# - Pictures, video, sound and answers come from any server, as people's posts do, so those take every https address.
-		# - wss: is the tunnel to services that people bring a key for (src/lib/tunnel.ts).
-		# - 'wasm-unsafe-eval' lets Chat's encryption and that tunnel (WebAssembly) start; it doesn't allow eval.
-		# - blob: workers are hls.js's; data: fonts are Framework7's icons; React and Framework7 set inline styles.
-		# - Players of other sites are frames, never scripts here. frame-src is open because PeerTube, Pixelfed and Loops
-		#   servers can be anywhere.
-		# - Pictures some servers still give as http: are asked for over https:.
-		# A new need goes in its own line here. script-src gets no other site, no 'unsafe-inline' and no 'unsafe-eval'.
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-attr 'none'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
-		# Other sites learn that someone came from Paper, not from which page. YouTube's player needs that much.
-		Referrer-Policy "strict-origin-when-cross-origin"
-		X-Content-Type-Options "nosniff"
-		-Server
-		# Keep a copy, but ask whether it is still current before using it (a 304 when it is).
-		# The ? leaves alone what the rule below sets.
-		?Cache-Control "no-cache"
+	# Memory, on Paper's own address when VITE_API_BASE_URL is "/". Streams of news pass through as they come.
+	handle /v1/* {
+		# A file of someone's that is opened by itself must not run as a page of Paper.
+		header {
+			>Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; sandbox"
+			>X-Content-Type-Options "nosniff"
+			-Server
+		}
+		reverse_proxy {$MEMORY_API_UPSTREAM:http://localhost:8794} {
+			# While a deploy puts a new Memory in place of the old one.
+			lb_try_duration 5s
+			# Kept a little shorter than Memory keeps them (30 s), so that none is used just as it closes.
+			transport http {
+				keepalive 20s
+			}
+		}
 	}
 
-	# Vite puts a hash of the content in these names, so a file never changes under its name.
-	@hashed {
-		path_regexp ^/assets/[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$
-		file
-	}
-	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	handle {
+		root * dist
 
-	file_server {
-		hide .git
-		hide .env*
-	}
+		header {
+			# What a page of Paper may load. Its use is in script-src: code that got into the page through a post, a profile or a
+			# link doesn't run, because only Paper's own files do.
+			# - Pictures, video, sound and answers come from any server, as people's posts do, so those take every https address.
+			# - wss: is the tunnel to services that people bring a key for (src/lib/tunnel.ts).
+			# - 'wasm-unsafe-eval' lets Chat's encryption and that tunnel (WebAssembly) start; it doesn't allow eval.
+			# - blob: workers are hls.js's; data: fonts are Framework7's icons; React and Framework7 set inline styles.
+			# - Players of other sites are frames, never scripts here. frame-src is open because PeerTube, Pixelfed and Loops
+			#   servers can be anywhere.
+			# - Pictures some servers still give as http: are asked for over https:.
+			# A new need goes in its own line here. script-src gets no other site, no 'unsafe-inline' and no 'unsafe-eval'.
+			Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; script-src-attr 'none'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data: blob:; media-src 'self' https: data: blob:; connect-src 'self' https: wss:; frame-src https:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+			# Other sites learn that someone came from Paper, not from which page. YouTube's player needs that much.
+			Referrer-Policy "strict-origin-when-cross-origin"
+			X-Content-Type-Options "nosniff"
+			-Server
+			# Keep a copy, but ask whether it is still current before using it (a 304 when it is).
+			# The ? leaves alone what the rule below sets.
+			?Cache-Control "no-cache"
+		}
 
-	encode {
-		gzip
-		zstd
-	}
+		# Vite puts a hash of the content in these names, so a file never changes under its name.
+		@hashed {
+			path_regexp ^/assets/[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$
+			file
+		}
+		header @hashed Cache-Control "public, max-age=31536000, immutable"
 
-	# Paths the app routes itself get the app.
-	try_files {path} {path}.html {path}/index.html /index.html
+		file_server {
+			hide .git
+			hide .env*
+		}
+
+		encode {
+			gzip
+			zstd
+		}
+
+		# Paths the app routes itself get the app.
+		try_files {path} {path}.html {path}/index.html /index.html
+	}
 }

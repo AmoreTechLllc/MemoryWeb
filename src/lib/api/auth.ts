@@ -1,7 +1,8 @@
 import { t } from "@lingui/core/macro";
-import { apiRequest } from "./client";
+import { API_BASE_URL, apiRequest } from "./client";
 import { forgetOwnAi } from "../ai/ownAi";
 import { forgetOwnTranslation } from "../translation/ownService";
+import { dropWaiting, nextAccount } from "../deviceAccounts";
 import { clearApiSession, readApiSession, saveApiSession } from "./session";
 import type { MemoryApiSession, MemoryApiUser } from "./types";
 
@@ -23,6 +24,8 @@ type PodSignInTransaction = {
   signup: boolean;
   /** True when Paper was opened from the Pod's Apps page, so it goes straight in afterwards. */
   launch?: boolean;
+  /** True when an account was being added beside the one that is signed in. */
+  add?: boolean;
 };
 
 function randomString() {
@@ -51,7 +54,7 @@ function isLocalHost(hostname: string) {
  * With signup, the provider shows its own sign-up form instead, and the new account is signed in.
  * This leaves the page; finishPodSignIn completes it when the provider sends the browser back.
  */
-export async function beginPodSignIn(options: { signup?: boolean; launch?: boolean } = {}): Promise<void> {
+export async function beginPodSignIn(options: { signup?: boolean; launch?: boolean; add?: boolean } = {}): Promise<void> {
   const redirectUri = new URL(POD_SIGN_IN_CALLBACK_PATH, window.location.origin).toString();
   const state = randomString();
   const codeVerifier = randomString();
@@ -59,7 +62,7 @@ export async function beginPodSignIn(options: { signup?: boolean; launch?: boole
   const prepared = await apiRequest<{ authorizationUrl: string; clientId: string }>("oidc-auth/callback", {
     method: "POST",
     body: JSON.stringify({ providerEndpoint: PROVIDER_ENDPOINT, redirectUri, state, codeChallenge, signup: options.signup === true }),
-  });
+  }, { signedOut: true });
   const target = new URL(prepared.authorizationUrl);
   if (target.protocol !== "https:" && !(target.protocol === "http:" && isLocalHost(target.hostname))) {
     throw new Error(t`The Pod provider's sign-in page isn't on a secure address.`);
@@ -72,6 +75,7 @@ export async function beginPodSignIn(options: { signup?: boolean; launch?: boole
     clientId: prepared.clientId,
     signup: options.signup === true,
     launch: options.launch === true,
+    add: options.add === true,
   };
   sessionStorage.setItem(TRANSACTION_KEY, JSON.stringify(transaction));
   window.location.assign(target.toString());
@@ -115,7 +119,7 @@ function expiresAtOf(token: string): string {
 }
 
 /** Completes a Pod sign-in from the provider's answer in the address bar and returns the Memory session. */
-export async function finishPodSignIn(search: string = window.location.search): Promise<{ session: MemoryApiSession; signup: boolean; launch: boolean }> {
+export async function finishPodSignIn(search: string = window.location.search): Promise<{ session: MemoryApiSession; signup: boolean; launch: boolean; add: boolean }> {
   const params = new URLSearchParams(search);
   const raw = sessionStorage.getItem(TRANSACTION_KEY);
   sessionStorage.removeItem(TRANSACTION_KEY);
@@ -143,30 +147,43 @@ export async function finishPodSignIn(search: string = window.location.search): 
       code,
       codeVerifier: transaction.codeVerifier,
     }),
-  });
+  // Without the account that is signed in: Memory isn't told that the same person has both.
+  }, { signedOut: true });
   if (!result?.token || !result.user) throw new Error(t`Memory couldn't start your session. Please sign in again.`);
   return {
     session: { token: result.token, expiresAt: result.expiresAt ?? expiresAtOf(result.token), user: result.user },
     signup: transaction.signup === true,
     launch: transaction.launch === true,
+    add: transaction.add === true,
   };
 }
 
-const forgetKeys = () => {
-  void forgetOwnAi();
-  void forgetOwnTranslation();
+const forgetKeys = (webId?: string) => {
+  void forgetOwnAi(webId);
+  void forgetOwnTranslation(webId);
 };
 
-export async function signOut() {
+/** Ends a sign-in at Memory. Goes out even if the page is left right after. */
+async function endSession({ token }: MemoryApiSession) {
+  await fetch(`${API_BASE_URL}/v1/logout`, { method: "POST", headers: { Accept: "application/json", Authorization: `Bearer ${token}` }, keepalive: true });
+}
+
+/**
+ * Signs out the account that is shown; with `all`, every account on this device. Resolves once Memory has answered: the
+ * sign-in is gone from this device at once.
+ */
+export async function signOut({ all = false }: { all?: boolean } = {}) {
+  const session = readApiSession();
+  const waiting = all ? dropWaiting() : [];
+  // A waiting account keeps its own key for a service; with nobody left, a shared computer keeps nobody's.
+  const whose = !all && nextAccount() ? session?.user.webId : undefined;
+  clearApiSession();
   // At once, as Memory may take long to answer; and again below, after what was under way.
-  forgetKeys();
+  forgetKeys(whose);
   try {
-    if (readApiSession()) {
-      await apiRequest<{ ok: true }>("logout", { method: "POST" });
-    }
+    await Promise.all([...(session ? [session] : []), ...waiting].map(endSession));
   } finally {
-    clearApiSession();
-    forgetKeys();
+    forgetKeys(whose);
   }
 }
 

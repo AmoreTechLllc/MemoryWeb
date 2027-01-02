@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { showableSlides } from "../../features/feed/useHeroSlides";
+import { leaveLess, returnLess } from "../leaving";
 import { toPost } from "./feed";
 import { wrotePage } from "./pageAuthors";
 import { lengthOf, titleOf, toHeroSlide } from "./highlights";
@@ -43,6 +44,10 @@ test("slides that would need a warning, or whose page a filter matches, are left
   const plain = toHeroSlide(entry(), post())!;
   const warned = toHeroSlide(entry(), post({ summary: "Spoilers" }))!;
   expect(showableSlides([plain, warned])).toEqual([plain]);
+  // Less like this: gone from the carousel as from the feeds.
+  leaveLess(plain.post!.live!.uri);
+  expect(showableSlides([plain])).toEqual([]);
+  returnLess(plain.post!.live!.uri);
   filters.list = [{ word: "episode", action: "warn", contexts: ["Home feed"], group: "", paused: false }];
   expect(showableSlides([plain])).toEqual([]);
   filters.list = [];

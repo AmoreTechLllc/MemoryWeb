@@ -1,4 +1,5 @@
 import { currentLanguage } from "../../lib/i18n/language";
+import { changeEntry, savingFor } from "../../lib/deviceAccounts";
 import { languageName, postLanguages, rememberPostLanguage, startingPostLanguage } from "../../lib/i18n/postLanguage";
 import { plural, t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -16,7 +17,9 @@ import { rememberedPost } from "../../lib/api/feed";
 import { actorImageUrl, currentProfileHandle, currentProfileName, useCurrentProfile } from "../../lib/api/profile";
 import { editPost, fetchPostSource, publishPost, attachGif, describeUpload, uploadMedia, type Audience, type PostSource } from "../../lib/api/publish";
 import PostedMedia from "./PostedMedia";
+import { AltTextSheet } from "./AltTextSheet";
 import { AttachmentPreview } from "./AttachmentPreview";
+import PreviewSlides from "./PreviewSlides";
 import { ATTACHMENT_LIMIT, blueskyLeavesOut, isGif, pickerTypes, takeFiles, type AttachmentKind } from "./attachments";
 import { GifPanel } from "./GifPanel";
 import { CaptionsSheet } from "./CaptionsSheet";
@@ -33,6 +36,7 @@ import { toast as shellToast } from "../../lib/toast";
 import { claimPlayback, hushPlayback } from "../../lib/videoSource";
 import { bottomBar } from "../../lib/bottomBar";
 import { named } from "../../lib/i18n/named";
+import { knownLimit, nextLimit, outgoingLimits, QUOTE_LIMITS, REPLY_LIMITS } from "../../lib/postLimits";
 
 const audiences: Array<{ label: string; icon: string; value: Audience }> = [
   { label: t`Public`, icon: "globe", value: "public" },
@@ -237,7 +241,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [secondLook, setSecondLook] = useState<SecondLook | null>(null);
   /** The post as it stands, to tell whether it changed while it was read; null once the page is left. */
   const standing = useRef<(() => string) | null>(null);
-  const [altEditingIndex, setAltEditingIndex] = useState<number | null>(null);
+  /** The address of the file whose alt text is being written. */
+  const [describing, setDescribing] = useState("");
   /** Editing a post: new descriptions of its files, by file. */
   const [postedAlts, setPostedAlts] = useState<Record<string, string>>({});
   const [toast, setToast] = useState("");
@@ -259,7 +264,6 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const useNativeKeyboard = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
     || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const [keyboardInset, setKeyboardInset] = useState(0);
-  const firstAltInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!useNativeKeyboard || !window.visualViewport) return;
 
@@ -310,15 +314,20 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [audienceIndex, setAudienceIndex] = useState(0);
   const [previewOpened, setPreviewOpened] = useState(false);
   const [dismissedLink, setDismissedLink] = useState("");
-  // Not a real post's default until posts can limit who replies: one chosen earlier would hold back every post.
-  const storedReplyDefault = useStoredSetting("paper-reply-default", "Anyone");
+  const replyDefault = knownLimit(REPLY_LIMITS, useStoredSetting("paper-reply-default", "Anyone"));
+  const quoteDefault = knownLimit(QUOTE_LIMITS, useStoredSetting("paper-quote-default", "Anyone"));
   const { session, profile } = useCurrentProfile();
-  const replyDefault = session ? "Anyone" : storedReplyDefault;
   const [canReply, setCanReply] = useState(replyDefault);
   const [lastReplyDefault, setLastReplyDefault] = useState(replyDefault);
   if (replyDefault !== lastReplyDefault) {
     setLastReplyDefault(replyDefault);
     setCanReply(replyDefault);
+  }
+  const [canQuote, setCanQuote] = useState(quoteDefault);
+  const [lastQuoteDefault, setLastQuoteDefault] = useState(quoteDefault);
+  if (quoteDefault !== lastQuoteDefault) {
+    setLastQuoteDefault(quoteDefault);
+    setCanQuote(quoteDefault);
   }
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [livePreview, setLivePreview] = useState(true);
@@ -367,8 +376,6 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     else if (underBlueskyPost) showToast(isQuote ? t`A quote of a Bluesky post is always public` : t`A reply to a Bluesky post is always public`);
     else setAudienceIndex((current) => (current + 1) % audiences.length);
   };
-  const replyOptions = ["Anyone", "People you follow", "Mentioned only", "Nobody"];
-  const cycleReplyScope = () => setCanReply((current) => replyOptions[(replyOptions.indexOf(current) + 1) % replyOptions.length]);
   const missingAltCount = media.filter((item) => !item.alt.trim()).length;
   const hashtagDraft = hashtagInsights ? text.match(/#[\w]*$/)?.[0] : undefined;
   const hashtagOptions = hashtagDraft ? ["#filmphotography", "#dungeness", "#35mm"].filter((tag) => tag.toLowerCase().startsWith(hashtagDraft.toLowerCase()) && tag.toLowerCase() !== hashtagDraft.toLowerCase()) : [];
@@ -400,7 +407,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     };
   };
   useEffect(() => {
-    standing.current = () => JSON.stringify([text, formatRanges, audienceIndex, postLanguage, warningOpen, warningText, warningKind, sensitive, media.map(({ url, alt }) => [url, alt]), voiceClip?.url, leavePrompt]);
+    standing.current = () => JSON.stringify([text, formatRanges, audienceIndex, canReply, canQuote, postLanguage, warningOpen, warningText, warningKind, sensitive, media.map(({ url, alt }) => [url, alt]), voiceClip?.url, leavePrompt]);
   });
   useEffect(() => () => { standing.current = null; }, []);
   // The first post shouldn't wait for the tunnel to arrive.
@@ -419,12 +426,13 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
     goBackToOpener();
   };
   const saveDraft = async () => {
+    const account = savingFor();
     try {
       // Only pictures: a video or a song is far larger than a browser keeps here.
       const pictures = await Promise.all(media.filter((item) => item.kind === "picture").map(async ({ file, klipy, name, alt }) => klipy ? { klipy, name, alt } : { dataUrl: await readDataUrl(file), name, alt }));
-      const drafts = JSON.parse(localStorage.getItem("paper:composer-drafts") || "[]") as Array<Record<string, unknown>>;
-      drafts.unshift({ text, media: pictures, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, language: postLanguage, audienceIndex, canReply, activeFormat, formatRanges, savedAt: new Date().toISOString() });
-      localStorage.setItem("paper:composer-drafts", JSON.stringify(drafts.slice(0, 20)));
+      const draft = { text, media: pictures, pollQuestion, pollOptions, multipleChoices, pollDuration, selectedTrack, voiceNote: voiceClip ? { duration: voiceClip.duration, mimeType: voiceClip.mimeType } : null, warningText, warningKind, sensitive, language: postLanguage, audienceIndex, canReply, canQuote, activeFormat, formatRanges, savedAt: new Date().toISOString() };
+      // Reading the pictures takes a moment, in which another tab can have changed accounts.
+      changeEntry(account, "paper:composer-drafts", (before) => JSON.stringify([draft, ...(JSON.parse(before || "[]") as Array<Record<string, unknown>>)].slice(0, 20)));
       setLeavePrompt(false);
       if (pictures.length < media.length || voiceClip) shellToast(t`Draft saved without its video or audio`);
       goBackToOpener();
@@ -754,6 +762,10 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
   const [captionsFor, setCaptionsFor] = useState("");
   const [spokenLanguage, setSpokenLanguage] = useState("");
   const voiceFiles: ChosenMedia[] = voiceClip ? [{ url: voiceClip.url, name: t`Voice note`, alt: "", kind: "audio", file: voiceClip.file }] : [];
+  /** Two or more files of any kind are one carousel, in the order they are in; a voice note comes last. */
+  const fileCount = media.length + voiceFiles.length;
+  const isCarousel = fileCount > 1;
+  const describedItem = media.find((item) => item.url === describing);
   const captionedClip = [...media, ...voiceFiles].find((item) => item.url === captionsFor);
   /** The id of a file on the server. It goes there once, whatever is written about it since. */
   const uploadOf = async ({ url, file, klipy, alt }: ChosenMedia): Promise<string> => {
@@ -804,6 +816,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
         replyTo: isReply ? parent?.live?.uri : undefined,
         quoteOf: isQuote ? parent?.live?.uri : undefined,
+        ...outgoingLimits(canReply, canQuote, isReply),
       };
       const content = JSON.stringify(post);
       if (attempt.current?.content !== content) attempt.current = { content, key: crypto.randomUUID() };
@@ -851,7 +864,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
       return;
     }
     // Not connected yet: said here, rather than posting without them.
-    const missing = editUri ? "" : pollOpen ? t`Polls aren’t connected yet. Remove it to post` : selectedTrack ? t`Songs aren’t connected yet. Remove it to post` : canReply !== "Anyone" ? t`Choosing who can reply isn’t connected yet. Set it to Anyone to post` : "";
+    const missing = editUri ? "" : pollOpen ? t`Polls aren’t connected yet. Remove it to post` : selectedTrack ? t`Songs aren’t connected yet. Remove it to post` : "";
     if (missing) {
       showToast(missing);
       return;
@@ -983,7 +996,8 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           </div>}
           {pollOpen && <div className="mt-3 rounded-[14px] border border-rule bg-tint p-3"><div className="mb-2 flex items-center justify-between"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2"><Trans>Poll</Trans></span><button type="button" onClick={() => setPollOpen(false)} aria-label={t`Remove poll`}><Icon name="x" size={15}/></button></div><input value={pollQuestion} onChange={(event) => setPollQuestion(event.target.value)} placeholder={t`Add poll question…`} className="w-full border-0 bg-transparent text-sm outline-none placeholder:text-ink2"/><div className="mt-2 space-y-2">{pollOptions.map((option, index) => <div key={index} className="flex items-center gap-2 rounded-lg border border-rule bg-surface px-3 py-2"><input value={option} onChange={(event) => setPollOptions((items) => items.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} placeholder={t`Option ${index + 1}`} className="min-w-0 flex-1 bg-transparent text-xs outline-none"/>{pollOptions.length > 2 && <button type="button" onClick={() => setPollOptions((items) => items.filter((_, itemIndex) => itemIndex !== index))} aria-label={t`Remove option ${index + 1}`}><Icon name="x" size={13}/></button>}</div>)}</div>{pollOptions.length < 4 && <button type="button" onClick={() => setPollOptions((items) => [...items, ""])} className="mt-2 text-xs font-semibold text-accent"><Trans>+ Add option</Trans></button>}<div className="mt-3 flex items-center justify-between border-t border-hair pt-2 text-[11px] text-ink2"><button type="button" role="switch" aria-checked={multipleChoices} onClick={() => setMultipleChoices((value) => !value)} className="flex items-center gap-1.5"><span className={`grid h-4 w-4 place-items-center rounded-full border ${multipleChoices ? "border-accent bg-accent text-white" : "border-ink2"}`}>{multipleChoices && <Icon name="check" size={10}/>}</span><Trans>Allow multiple choices</Trans></button><select aria-label={t`Poll duration`} value={pollDuration} onChange={(event) => setPollDuration(event.target.value)} className="bg-transparent text-[11px] text-ink2 outline-none"><option><Trans>1 day</Trans></option><option><Trans>1 hour</Trans></option><option><Trans>6 hours</Trans></option><option><Trans>3 days</Trans></option><option><Trans>7 days</Trans></option></select></div></div>}
           {editUri && <PostedMedia files={postedFiles} alts={postedAlts} onChange={(id, alt) => setPostedAlts((current) => ({ ...current, [id]: alt }))}/>}
-          {media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-2">{media.map((item, index) => <div key={item.url} className="relative overflow-hidden rounded-xl border border-rule bg-tint"><div className="relative aspect-square"><AttachmentPreview item={item} controls className="h-full w-full"/><div className={`absolute ${item.kind === "video" ? "top-1.5" : "bottom-1.5"} left-1.5 flex gap-1`}><button type="button" onClick={() => { setAltEditingIndex(index); requestAnimationFrame(() => firstAltInput.current?.focus()); }} aria-label={item.alt ? t`Edit alt text for ${item.name}` : t`Add alt text for ${item.name}`} className={`rounded-[5px] border border-white/30 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white ${item.alt ? "bg-accent" : "bg-black/65"}`}>{item.alt ? "ALT" : "+ ALT"}</button>{item.kind !== "picture" && session && captionsButton(item)}</div><button type="button" onClick={() => { URL.revokeObjectURL(item.url); clipCaptions.forget(item.url); setMedia((items) => items.filter((_, itemIndex) => itemIndex !== index)); setAltEditingIndex(null); }} aria-label={t`Remove ${item.name}`} className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white"><Icon name="x" size={13}/></button></div>{altEditingIndex === index && <input autoFocus ref={firstAltInput} aria-label={t`Alt text for ${item.name}`} value={item.alt} onChange={(event) => setMedia((items) => items.map((entry, itemIndex) => itemIndex === index ? { ...entry, alt: event.target.value } : entry))} onBlur={() => setAltEditingIndex(null)} placeholder={item.kind === "picture" ? t`Describe this picture…` : item.kind === "video" ? t`Describe this video…` : t`Describe this audio…`} className="w-full bg-surface px-2.5 py-2 text-xs outline-none"/>}</div>)}</div>}
+          {isCarousel && <p role="status" className="mt-3 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-ink2"><Icon name="images" size={14}/><Trans>Carousel · {fileCount} files</Trans></p>}
+          {media.length > 0 && <div className={`${isCarousel ? "mt-2" : "mt-3"} grid grid-cols-2 gap-2`}>{media.map((item, index) => <div key={item.url} className="relative overflow-hidden rounded-xl border border-rule bg-tint"><div className="relative aspect-square"><AttachmentPreview item={item} controls className="h-full w-full"/><div className={`absolute ${item.kind !== "video" ? "bottom-1.5" : isCarousel ? "top-9" : "top-1.5"} left-1.5 flex gap-1`}><button type="button" onClick={() => setDescribing(item.url)} aria-label={item.alt ? t`Edit alt text for ${item.name}` : t`Add alt text for ${item.name}`} className={`rounded-[5px] border border-white/30 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white ${item.alt ? "bg-accent" : "bg-black/65"}`}>{item.alt ? "ALT" : "+ ALT"}</button>{item.kind !== "picture" && session && captionsButton(item)}</div>{isCarousel && <span aria-hidden="true" className="pointer-events-none absolute left-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-full bg-black/65 px-1.5 font-mono text-[11px] tabular-nums text-white">{index + 1}</span>}<button type="button" onClick={() => { URL.revokeObjectURL(item.url); clipCaptions.forget(item.url); setMedia((items) => items.filter((_, itemIndex) => itemIndex !== index)); }} aria-label={t`Remove ${item.name}`} className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-white"><Icon name="x" size={13}/></button></div></div>)}</div>}
           {selectedTrack && <div className="mt-3 flex items-center gap-2.5 rounded-[14px] border border-rule bg-tint p-2.5"><span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg" style={{ background: `linear-gradient(145deg, hsl(${trackArtHues[selectedTrack.title] ?? 208} 28% 46%), hsl(${((trackArtHues[selectedTrack.title] ?? 208) + 40) % 360} 24% 30%))` }}><span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-surface" style={{ color: musicServiceColors[selectedTrack.service] }}><MusicServiceIcon service={selectedTrack.service} size={11}/></span></span><span className="min-w-0 flex-1"><b className="block truncate text-xs">{selectedTrack.title}</b><span className="block truncate text-[10px] text-ink2">{selectedTrack.sub}</span></span><button type="button" onClick={() => setSelectedTrack(null)} aria-label={t`Remove song`}><Icon name="x" size={14}/></button></div>}
           {voiceClip && <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-rule bg-tint px-3 py-2 text-xs"><Icon name="microphone" size={16} className="text-accent"/><span className="font-semibold"><Trans>Voice note - {formatDuration(voiceClip.duration)}</Trans></span><audio controls onPlay={(event) => claimPlayback(event.currentTarget)} src={voiceClip.url} aria-label={t`Play attached voice note`} className="h-8 min-w-0 flex-1"/>{session && captionsButton({ url: voiceClip.url, name: t`voice note` })}<button type="button" onClick={() => { URL.revokeObjectURL(voiceClip.url); clipCaptions.forget(voiceClip.url); voiceUrlRef.current = null; setVoiceClip(null); setVoiceDuration(0); }} aria-label={t`Remove voice note`}><Icon name="x" size={14}/></button></div>}
           <div className="mt-3 flex items-center justify-between border-t border-hair pt-2">
@@ -993,7 +1007,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
             </span>
           </div>
         </section>
-        {livePreview && (text.trim() || media.length > 0 || selectedTrack || voiceClip) && <section className="mt-3"><div className="mb-2 flex items-center gap-2"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2"><Trans>Live preview</Trans></span><span className="h-px flex-1 bg-rule"/><div className="flex rounded-full bg-chip p-0.5 font-mono text-[8px] uppercase tracking-[0.04em]"><button type="button" onClick={() => setPreviewOpened(false)} className={`rounded-full px-2 py-1 ${!previewOpened ? "bg-surface text-ink" : "text-ink2"}`}><Trans>In timeline</Trans></button><button type="button" onClick={() => setPreviewOpened(true)} className={`rounded-full px-2 py-1 ${previewOpened ? "bg-surface text-ink" : "text-ink2"}`}><Trans>Opened</Trans></button></div></div><article className={`border border-rule bg-surface ${previewOpened ? "rounded-[20px] p-4" : "rounded-[16px] p-3.5"}`}><div className="mb-2 flex items-center gap-2"><Avatar name={myName} src={myAvatar} size={30}/><div className="min-w-0 flex-1"><div className="flex items-center gap-1 text-[13px] font-bold">{myName}</div><p className="font-mono text-[10px] text-ink2">{myHandle ? t`${myHandle} · now` : t`now`}</p></div><Icon name="dots-three" size={15} className="text-ink2"/></div>{warningOpen && <span className="mb-2 inline-flex rounded-full border border-[#c88a4a]/40 bg-[#c88a4a]/15 px-2.5 py-1 font-mono text-[10px] uppercase text-[#b0712e]">{warningBadge}{warningText.trim() ? ` · ${warningText.trim()}` : ""}</span>}{text.trim() && !previewBodyGated && <p className={`whitespace-pre-wrap font-serif leading-[1.42] ${previewOpened ? "text-[17.5px]" : "text-[16px]"} ${previewBodyClipped ? "line-clamp-6" : ""}`}>{renderFormattedText(text, formatRanges)}</p>}{!previewOpened && text.trim() && (warningOpen && warningKind !== "inline" || characterCount > 210) && <button type="button" onClick={() => setGateOpen((value) => !value)} className="mt-2 self-start rounded-[7px] border border-rule bg-transparent px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.05em]">{gateOpen ? t`Show less` : t`Show more`}</button>}{visibleLink && <div className="mt-3 overflow-hidden rounded-xl border border-rule bg-tint px-3 py-2"><p className="font-mono text-[8px] uppercase tracking-wide text-ink2">{linkHost}</p><p className="text-xs font-semibold">{linkHost}</p></div>}{media.length > 0 && <div className="mt-3 grid grid-cols-2 gap-1 overflow-hidden rounded-xl">{media.map((item) => <div key={item.url} className="relative"><AttachmentPreview item={item} className={`w-full ${previewOpened ? "aspect-square" : "aspect-[4/3]"} ${sensitive && !mediaPreviewRevealed ? "blur-[22px] saturate-[.7]" : ""}`} />{item.alt.trim() && !sensitive && <span className="absolute bottom-[7px] left-[7px] rounded-[5px] border border-white/30 bg-black/65 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white">ALT</span>}{sensitive && <button type="button" onClick={() => setMediaPreviewRevealed((value) => !value)} aria-label={mediaPreviewRevealed ? t`Hide sensitive media preview` : t`Reveal sensitive media preview`} className="absolute inset-0 grid place-items-center bg-black/45 font-mono text-[9px] uppercase tracking-wide text-white">{mediaPreviewRevealed ? t`Tap to hide` : t`Tap to reveal`}</button>}</div>)}</div>}{selectedTrack && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="music-note" size={15} className="text-accent"/><span className="font-semibold">{selectedTrack.title}</span><span className="text-ink2">· {selectedTrack.sub}</span></div>}{voiceClip && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="microphone" size={15} className="text-accent"/><span><Trans>Voice note - {formatDuration(voiceClip.duration)}</Trans></span><audio controls onPlay={(event) => claimPlayback(event.currentTarget)} src={voiceClip.url} aria-label={t`Play voice note preview`} className="h-8 min-w-0 flex-1"/></div>}{pollOpen && <div className="mt-3 rounded-xl border border-rule bg-tint p-3"><p className="text-sm font-semibold">{pollQuestion || t`Poll question`}</p>{pollOptions.map((option, index) => <div key={index} className="mt-2 rounded-lg border border-rule bg-surface px-3 py-2 text-xs">{option || t`Option ${index + 1}`}</div>)}</div>}</article></section>}
+        {livePreview && (text.trim() || media.length > 0 || selectedTrack || voiceClip) && <section className="mt-3"><div className="mb-2 flex items-center gap-2"><span className="font-mono text-[10px] uppercase tracking-[0.06em] text-ink2"><Trans>Live preview</Trans></span><span className="h-px flex-1 bg-rule"/><div className="flex rounded-full bg-chip p-0.5 font-mono text-[8px] uppercase tracking-[0.04em]"><button type="button" onClick={() => setPreviewOpened(false)} className={`rounded-full px-2 py-1 ${!previewOpened ? "bg-surface text-ink" : "text-ink2"}`}><Trans>In timeline</Trans></button><button type="button" onClick={() => setPreviewOpened(true)} className={`rounded-full px-2 py-1 ${previewOpened ? "bg-surface text-ink" : "text-ink2"}`}><Trans>Opened</Trans></button></div></div><article className={`border border-rule bg-surface ${previewOpened ? "rounded-[20px] p-4" : "rounded-[16px] p-3.5"}`}><div className="mb-2 flex items-center gap-2"><Avatar name={myName} src={myAvatar} size={30}/><div className="min-w-0 flex-1"><div className="flex items-center gap-1 text-[13px] font-bold">{myName}</div><p className="font-mono text-[10px] text-ink2">{myHandle ? t`${myHandle} · now` : t`now`}</p></div><Icon name="dots-three" size={15} className="text-ink2"/></div>{warningOpen && <span className="mb-2 inline-flex rounded-full border border-[#c88a4a]/40 bg-[#c88a4a]/15 px-2.5 py-1 font-mono text-[10px] uppercase text-[#b0712e]">{warningBadge}{warningText.trim() ? ` · ${warningText.trim()}` : ""}</span>}{text.trim() && !previewBodyGated && <p className={`whitespace-pre-wrap font-serif leading-[1.42] ${previewOpened ? "text-[17.5px]" : "text-[16px]"} ${previewBodyClipped ? "line-clamp-6" : ""}`}>{renderFormattedText(text, formatRanges)}</p>}{!previewOpened && text.trim() && (warningOpen && warningKind !== "inline" || characterCount > 210) && <button type="button" onClick={() => setGateOpen((value) => !value)} className="mt-2 self-start rounded-[7px] border border-rule bg-transparent px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.05em]">{gateOpen ? t`Show less` : t`Show more`}</button>}{visibleLink && <div className="mt-3 overflow-hidden rounded-xl border border-rule bg-tint px-3 py-2"><p className="font-mono text-[8px] uppercase tracking-wide text-ink2">{linkHost}</p><p className="text-xs font-semibold">{linkHost}</p></div>}{isCarousel && <div className="relative mt-3"><PreviewSlides items={[...media, ...voiceFiles]} className={`relative overflow-hidden rounded-xl bg-tint ${previewOpened ? "aspect-[4/5]" : "aspect-square"} ${sensitive && !mediaPreviewRevealed ? "blur-[22px] saturate-[.7]" : ""}`}/>{sensitive && <button type="button" onClick={() => setMediaPreviewRevealed((value) => !value)} aria-label={mediaPreviewRevealed ? t`Hide sensitive media preview` : t`Reveal sensitive media preview`} className={mediaPreviewRevealed ? "absolute bottom-2 right-2 z-[3] rounded-full bg-black/65 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-wide text-white" : "absolute inset-0 grid place-items-center rounded-xl bg-black/45 font-mono text-[9px] uppercase tracking-wide text-white"}>{mediaPreviewRevealed ? t`Tap to hide` : t`Tap to reveal`}</button>}</div>}{media.length > 0 && !isCarousel && <div className="mt-3 overflow-hidden rounded-xl">{media.map((item) => <div key={item.url} className="relative"><AttachmentPreview item={item} className={`w-full ${previewOpened ? "aspect-square" : "aspect-[4/3]"} ${sensitive && !mediaPreviewRevealed ? "blur-[22px] saturate-[.7]" : ""}`} />{item.alt.trim() && !sensitive && <span className="absolute bottom-[7px] left-[7px] rounded-[5px] border border-white/30 bg-black/65 px-1.5 py-[3px] font-mono text-[9px] tracking-[0.05em] text-white">ALT</span>}{sensitive && <button type="button" onClick={() => setMediaPreviewRevealed((value) => !value)} aria-label={mediaPreviewRevealed ? t`Hide sensitive media preview` : t`Reveal sensitive media preview`} className="absolute inset-0 grid place-items-center bg-black/45 font-mono text-[9px] uppercase tracking-wide text-white">{mediaPreviewRevealed ? t`Tap to hide` : t`Tap to reveal`}</button>}</div>)}</div>}{selectedTrack && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="music-note" size={15} className="text-accent"/><span className="font-semibold">{selectedTrack.title}</span><span className="text-ink2">· {selectedTrack.sub}</span></div>}{voiceClip && !isCarousel && <div className="mt-3 flex items-center gap-2 rounded-xl bg-tint p-2 text-xs"><Icon name="microphone" size={15} className="text-accent"/><span><Trans>Voice note - {formatDuration(voiceClip.duration)}</Trans></span><audio controls onPlay={(event) => claimPlayback(event.currentTarget)} src={voiceClip.url} aria-label={t`Play voice note preview`} className="h-8 min-w-0 flex-1"/></div>}{pollOpen && <div className="mt-3 rounded-xl border border-rule bg-tint p-3"><p className="text-sm font-semibold">{pollQuestion || t`Poll question`}</p>{pollOptions.map((option, index) => <div key={index} className="mt-2 rounded-lg border border-rule bg-surface px-3 py-2 text-xs">{option || t`Option ${index + 1}`}</div>)}</div>}</article></section>}
       </div>
 
       {/* The tools sit right on the keyboard, or on the home indicator's room while it is away. */}
@@ -1059,6 +1073,15 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
         </div>}
       </div>
 
+      {describedItem && <AltTextSheet
+        key={describedItem.url}
+        item={describedItem}
+        isGif={describedItem.file !== undefined && isGif(describedItem.file)}
+        canWrite={session !== null && describedItem.file !== undefined && describedItem.kind !== "audio"}
+        language={postLanguage ?? currentLanguage()}
+        onChange={(alt) => setMedia((items) => items.map((item) => (item.url === describedItem.url ? { ...item, alt } : item)))}
+        onClose={() => setDescribing("")}
+      />}
       {captionedClip && <CaptionsSheet
         clip={captionedClip}
         captions={clipCaptions.clips[captionedClip.url] ?? {}}
@@ -1082,11 +1105,17 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Audience</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Who this post reaches</Trans></span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{audience.label}</span>
             </button>
-            <button type="button" onClick={cycleReplyScope} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
+            {/* On a reply, whoever started the conversation decides who may answer. An edit can't change either limit. */}
+            {!isReply && !editUri && <button type="button" onClick={() => setCanReply((current) => nextLimit(REPLY_LIMITS, current))} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
               <Icon name="chat-teardrop-text" phosphor size={17} className="text-ink2" />
-              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can reply</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Cycle through the reply permissions for this post</Trans></span></span>
+              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can reply</Trans></span><span className="text-[11.5px] text-ink2">{canReply === "Anyone" ? <Trans>No restriction</Trans> : canReply === "Nobody" ? <Trans>People you mention still can</Trans> : canReply === "Mentioned only" ? <Trans>Nobody else can reply</Trans> : <Trans>Plus anyone you mention</Trans>}</span></span>
               <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{named(canReply)}</span>
-            </button>
+            </button>}
+            {!editUri && <button type="button" onClick={() => setCanQuote((current) => nextLimit(QUOTE_LIMITS, current))} className="flex w-full items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
+              <Icon name="quotes" phosphor size={17} className="text-ink2" />
+              <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Who can quote</Trans></span><span className="text-[11.5px] text-ink2">{canQuote === "Anyone" ? <Trans>No restriction</Trans> : canQuote === "Nobody" ? <Trans>Replies still allowed</Trans> : <Trans>On Bluesky, nobody can</Trans>}</span></span>
+              <span className="font-mono text-[10px] uppercase tracking-wide text-accent">{named(canQuote)}</span>
+            </button>}
             <label className="relative flex items-center gap-3 border-t border-hair px-[18px] py-3 text-left">
               <Icon name="translate" phosphor size={17} className="text-ink2" />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold"><Trans>Language</Trans></span><span className="text-[11.5px] text-ink2"><Trans>Helps filters and translation</Trans></span></span>
@@ -1127,7 +1156,7 @@ export default function ComposePage({ f7route }: { f7route: Router.Route }) {
           </section>
         </div>
       )}
-      {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? (editUri ? t`Leave without saving?` : t`Save this as a draft?`) : t`Missing alt text`}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? editUri ? t`Your post stays as it was before this edit.` : keepUnsent ? t`Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it.` : t`Auto-save is off in Composer settings, so leaving without saving loses this post.` : plural(missingAltCount, { one: "# attachment has no description. Screen readers will skip it.", other: "# attachments have no description. Screen readers will skip them." })}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2">{!(leavePrompt && editUri) && <button type="button" onClick={leavePrompt ? saveDraft : () => { const missingIndex = media.findIndex((item) => !item.alt.trim()); setAltPrompt(false); if (missingIndex >= 0) { setAltEditingIndex(missingIndex); requestAnimationFrame(() => { firstAltInput.current?.scrollIntoView({ block: "center", behavior: "smooth" }); firstAltInput.current?.focus(); }); } }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? t`Save draft` : t`Add alt text`}</button>}<button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); void lookAndSend(); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? (editUri ? t`Keep editing` : t`Keep writing`) : t`Post anyway`}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBackToOpener(); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">{editUri ? t`Discard changes` : t`Discard post`}</button>}</div></section></div>}
+      {(leavePrompt || altPrompt) && <div className="fixed inset-0 z-[11000] flex items-center justify-center bg-black/45 px-[34px]" role="presentation" onClick={() => { setLeavePrompt(false); setAltPrompt(false); }}><section role="dialog" aria-modal="true" aria-labelledby="composer-dialog-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-[300px] rounded-[24px] border border-rule bg-surface p-3 shadow-2xl"><div className="px-2 py-2 text-center"><h2 id="composer-dialog-title" className="font-serif text-[19px] font-semibold">{leavePrompt ? (editUri ? t`Leave without saving?` : t`Save this as a draft?`) : t`Missing alt text`}</h2><p className="mt-1 text-[11.5px] leading-relaxed text-ink2">{leavePrompt ? editUri ? t`Your post stays as it was before this edit.` : keepUnsent ? t`Unsent posts are kept for 30 days. Attachments, warnings and formatting come back with it.` : t`Auto-save is off in Composer settings, so leaving without saving loses this post.` : plural(missingAltCount, { one: "# attachment has no description. Screen readers will skip it.", other: "# attachments have no description. Screen readers will skip them." })}</p></div><div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-tint p-2">{!(leavePrompt && editUri) && <button type="button" onClick={leavePrompt ? saveDraft : () => { setAltPrompt(false); setDescribing(media.find((item) => !item.alt.trim())?.url ?? ""); }} className="h-[38px] w-full max-w-[190px] rounded-full bg-accent text-[13px] font-bold text-white">{leavePrompt ? t`Save draft` : t`Add alt text`}</button>}<button type="button" onClick={() => { if (leavePrompt) setLeavePrompt(false); else { setAltPrompt(false); void lookAndSend(); } }} className="h-[38px] w-full max-w-[190px] rounded-full border border-rule bg-surface text-[13px] font-semibold">{leavePrompt ? (editUri ? t`Keep editing` : t`Keep writing`) : t`Post anyway`}</button>{leavePrompt && <button type="button" onClick={() => { setLeavePrompt(false); goBackToOpener(); }} className="h-[34px] w-full max-w-[190px] rounded-full text-[13px] font-semibold text-[#c8412a]">{editUri ? t`Discard changes` : t`Discard post`}</button>}</div></section></div>}
       {secondLook && <SecondLookDialog look={secondLook} onChange={() => setSecondLook(null)} onPost={() => { setSecondLook(null); void send(); }}/>}
       {toast && <div role="status" className="fixed bottom-[calc(env(safe-area-inset-bottom)+72px)] left-1/2 z-[12000] -translate-x-1/2 rounded-full bg-ink px-4 py-2.5 text-center text-xs text-bg shadow-xl">{toast}</div>}
       </div>
