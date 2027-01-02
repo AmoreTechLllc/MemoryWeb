@@ -63,6 +63,18 @@ describe("languages", () => {
     expect(saidLanguage(undefined, "Hello")).toBeNull();
   });
 
+  test("letters tell the language where names in Latin letters make the words unsure", async () => {
+    const korean = "NVIDIA가 실제 녹음 열화를 복원하는 9.6M 파라미터 음성 개선 모델 NemotronLabs RE-USE를 공개했다. URGENT 2025 평가에서 경쟁력 있는 결과를 제시했다. Docker/Mamba 기반 추론 스크립트와 선택적 bandwidth extension을 제공하며 OpenMDW-1.1로 배포된다.";
+    expect(saidLanguage("en", korean)).toBeNull();
+    expect(await guessLanguage(korean)).toBe("ko");
+    expect(saidLanguage("en", "新しい iPhone 17 Pro Max を Apple Store で買った")).toBeNull();
+    expect(await guessLanguage("新しい iPhone 17 Pro Max を Apple Store で買った")).toBe("ja");
+    // Mostly English: its author is believed.
+    expect(saidLanguage("en", "My favourite Korean dish is 김치찌개, closely followed by 된장찌개")).toBe("en");
+    // Letters that several languages share tell nothing.
+    expect(await guessLanguage("Привет from Moscow, what a day")).toBeNull();
+  });
+
   test("a word or two isn't translated without a tap", () => {
     expect(enoughToTranslate("Tja🤷 #montag @ana@m.example")).toBe(false);
     expect(enoughToTranslate("Das ist ja schön")).toBe(true);
