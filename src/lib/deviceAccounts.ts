@@ -28,6 +28,7 @@ export const ACCOUNT_KEYS = [
   "paper-alert-accounts",
   "paper-alert-audience",
   "paper-blocked-accounts",
+  "paper-clip-learning",
   "paper-follow-request-states",
   "paper-followed-feeds",
   "paper-keyword-filters",

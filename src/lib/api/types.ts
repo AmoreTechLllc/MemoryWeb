@@ -263,6 +263,8 @@ export type Post = ContentSafetyFields & {
     shown?: ShownWords
     /** What the feed it was read in wants back with feedback on it. */
     feedToken?: string
+    /** In For You: what it is ordered by on this device. */
+    taste?: { numbers: string | null; about: string[] };
     /** When it was posted (ISO 8601), when the API gives it. */
     createdAt?: string
     /** The language its author gave it, as a tag such as es. */
