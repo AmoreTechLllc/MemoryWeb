@@ -221,8 +221,6 @@ msgid "{0} can't receive encrypted messages yet: their server doesn't publish en
 msgstr "{0} ne peut pas encore recevoir de messages chiffrés : son serveur ne publie pas de clés de chiffrement."
 
 #. placeholder {0}: post.slides?.length ?? 0
-#. placeholder {0}: slides.length
-#: src/components/MediaSlides.tsx
 #: src/lib/warningCover.ts
 msgid "{0} files"
 msgstr "{0} fichiers"
@@ -294,9 +292,7 @@ msgstr "{0} min"
 #. placeholder {0}: index + 1
 #. placeholder {0}: number(top.length)
 #. placeholder {1}: number(MAX_TOP_FRIENDS)
-#. placeholder {1}: slides.length
 #: src/components/FriendsSheet.tsx
-#: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
 
@@ -306,6 +302,11 @@ msgstr "{0} sur {1}"
 msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{0} sur {1}"
+
+#. placeholder {0}: index + 1
+#: src/components/SlideTrack.tsx
+msgid "{0} of {count}"
+msgstr "{0} sur {count}"
 
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
@@ -459,6 +460,10 @@ msgstr "{accountName}, {accountHandle}. Changer de compte"
 #: src/components/Picture.tsx
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt} (impossible de charger cette image)"
+
+#: src/components/SlideTrack.tsx
+msgid "{count} files"
+msgstr "{count} fichiers"
 
 #: src/features/more/MorePages.tsx
 msgid "{count} linked"
@@ -2112,13 +2117,17 @@ msgstr "Des cartes en haut d’Explorer pendant un match ou un événement. Elle
 msgid "Cards put each post on its own rounded card. Flat runs posts edge to edge with dividers."
 msgstr "Cartes place chaque publication sur sa propre carte arrondie. À plat les affiche bord à bord avec des séparateurs."
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "carousel"
 msgstr "carrousel"
 
 #: src/features/more/MorePages.tsx
 msgid "Carousel"
 msgstr "Carrousel"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Carousel · {fileCount} files"
+msgstr "Carrousel · {fileCount} fichiers"
 
 #: src/lib/i18n/interests.ts
 msgid "Cars & EVs"
@@ -8217,7 +8226,7 @@ msgstr "Avance et vitesse"
 msgid "Skips the veil on other people’s photos, GIFs and video."
 msgstr "Enlève le voile des photos, GIF et vidéos des autres."
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "slide"
 msgstr "diapositive"
 
