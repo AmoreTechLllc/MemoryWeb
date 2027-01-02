@@ -21,12 +21,14 @@ export const findingName = (found: MediaFinding) => (found === "nudity" ? t`Nudi
 
 const BATCH = 20;
 const GATHER_MS = 30;
-/** A file that takes long to come is asked about again this often before it is shown as it is. */
+/** Asked about again after this many answers in which no post of its batch was ready, a file is shown as it is. */
 const TRIES = 3;
+/** And after this long in any case. */
+const PATIENCE_MS = 21_000;
 const KEPT = 2_000;
 
 const known = new Map<string, Checked>();
-const tries = new Map<string, number>();
+const tries = new Map<string, { count: number; since: number }>();
 const waiting = new Set<string>();
 /** How many parts of the page wait for each of them, being on screen or about to be. */
 const shown = new Map<string, number>();
@@ -43,17 +45,20 @@ function settle(uri: string, found: MediaFinding | null) {
 
 async function ask(uris: string[]) {
   const askedIn = generation;
-  const answer = await apiRequest<{ checks?: { uri?: unknown; state?: unknown; found?: unknown }[] }>("at/media-checks", { method: "POST", body: JSON.stringify({ uris }) }).catch(() => null);
+  const answer = await apiRequest<{ checks?: { uri?: unknown; state?: unknown; found?: unknown }[] }>("at/media-checks", { method: "POST", body: JSON.stringify({ uris, partial: true }) }).catch(() => null);
   if (askedIn !== generation) return;
   const checks = new Map((Array.isArray(answer?.checks) ? answer.checks : []).map((check) => [check.uri, check]));
+  // Memory answers as soon as one of them is known: an answer that brought something costs the others no try.
+  const cost = [...checks.values()].some(({ state }) => state === "ready") ? 0 : 1;
   for (const uri of uris) {
     const check = checks.get(uri);
+    const asked = tries.get(uri);
     const found = mediaFinding(check?.found);
-    if (found || check?.state !== "waiting" || (tries.get(uri) ?? 0) >= TRIES) settle(uri, found);
+    if (found || check?.state !== "waiting" || !asked || asked.count + cost > TRIES || Date.now() - asked.since >= PATIENCE_MS) settle(uri, found);
     // Swiped or scrolled past: no longer asked about, so that nothing is prepared for nobody, and anew when it comes back.
     else if (!shown.has(uri)) tries.delete(uri);
     else {
-      tries.set(uri, (tries.get(uri) ?? 0) + 1);
+      tries.set(uri, { ...asked, count: asked.count + cost });
       waiting.add(uri);
     }
   }
@@ -81,7 +86,7 @@ function gather() {
 export function checkMedia(uri: string): () => void {
   shown.set(uri, (shown.get(uri) ?? 0) + 1);
   if (!known.has(uri) && !tries.has(uri)) {
-    tries.set(uri, 1);
+    tries.set(uri, { count: 1, since: Date.now() });
     waiting.add(uri);
     gather();
   }
