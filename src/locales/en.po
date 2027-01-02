@@ -2358,6 +2358,10 @@ msgstr "Clips"
 msgid "Clips feed"
 msgstr "Clips feed"
 
+#: src/features/more/MorePages.tsx
+msgid "Clips follows your likes, saves and swipes there. They stay on this device, and turning this off erases them."
+msgstr "Clips follows your likes, saves and swipes there. They stay on this device, and turning this off erases them."
+
 #: src/components/FriendsSheet.tsx
 #: src/components/LinkEmbed.tsx
 #: src/components/ProfileLinks.tsx
@@ -3612,6 +3616,10 @@ msgstr "For watching on delay. Covers banners, score posts and live event pages.
 msgid "For You"
 msgstr "For You"
 
+#: src/features/clips/LiveClips.tsx
+msgid "For You and Everything follow your likes, saves and swipes here. They stay on this device, and turning this off erases them."
+msgstr "For You and Everything follow your likes, saves and swipes here. They stay on this device, and turning this off erases them."
+
 #: src/features/more/TasteChoices.tsx
 msgid "For You isn’t ordered by them yet."
 msgstr "For You isn’t ordered by them yet."
@@ -4429,6 +4437,14 @@ msgstr "Latin America"
 #: src/components/VerifiedBadge.tsx
 msgid "Learn more about verification"
 msgstr "Learn more about verification"
+
+#: src/features/clips/LiveClips.tsx
+msgid "Learn what I like"
+msgstr "Learn what I like"
+
+#: src/features/more/MorePages.tsx
+msgid "Learn what I like in Clips"
+msgstr "Learn what I like in Clips"
 
 #: src/features/packs/PackEditor.tsx
 #: src/features/packs/PacksPage.tsx
@@ -7133,10 +7149,6 @@ msgstr "quote."
 #: src/features/more/NotificationSettings.tsx
 msgid "Quotes and messages too"
 msgstr "Quotes and messages too"
-
-#: src/features/more/MorePages.tsx
-#~ msgid "Quotes still allowed"
-#~ msgstr "Quotes still allowed"
 
 #: src/features/composer/ComposePage.tsx
 msgid "Quoting"

@@ -4,6 +4,7 @@ import { changesSent } from "./api/client";
 import { accountShownHere, changedElsewhere, readApiSession, setLeaving, subscribeToSession } from "./api/session";
 import type { MemoryApiSession } from "./api/types";
 import { nextAccount, otherAccounts, showAccount, subscribeToAccounts, waitingSession, type DeviceAccount } from "./deviceAccounts";
+import { eraseClipTaste } from "./clipTaste";
 import { dropHere, leavePush } from "./push";
 import { ONBOARDED_KEY, reopen } from "./reopen";
 
@@ -62,6 +63,8 @@ export async function enterAccount(session: MemoryApiSession, { signup = false }
 /** Signs the account shown out, or all of them. True when another account is shown next, and Paper opens afresh. */
 export async function signOutHere({ all = false }: { all?: boolean } = {}): Promise<boolean> {
   const next = all ? null : nextAccount();
+  // What this device learnt of how someone watches doesn't outlast their sign-in.
+  eraseClipTaste({ all });
   if (next) setLeaving(true);
   const ended = Promise.allSettled([dropHere(), signOut({ all })]);
   if (next) return openAs(() => next, () => Promise.race([ended, after(ENDING_MS)]));

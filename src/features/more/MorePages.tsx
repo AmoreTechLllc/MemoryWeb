@@ -37,7 +37,8 @@ import { designAvatar, designFavicon } from "../../lib/designAssets";
 import { getPlatform } from "../../lib/platform";
 import { useTheme } from "../../theme/themeContext";
 import { getLivePulseHiddenSources, getLivePulseSources, subscribeLivePulse, toggleLivePulseSource, toggleLivePulseSourceVisibility } from "../../lib/livePulse";
-import { notifySettingsChanged, storeSetting } from "../../lib/settings";
+import { notifySettingsChanged, storeSetting, useStoredOn } from "../../lib/settings";
+import { LEARNING, setClipLearning } from "../../lib/clipTaste";
 import { accountCount } from "../../lib/i18n/counts";
 import { knownLimit, QUOTE_LIMITS, REPLY_LIMITS } from "../../lib/postLimits";
 import { named } from "../../lib/i18n/named";
@@ -554,6 +555,7 @@ export function SettingsPage() {
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* Keep this session usable. */ }
     notifySettingsChanged();
   };
+  const clipLearning = useStoredOn(LEARNING);
   const switchRow = (id: string, title: string, hint: string, on = enabled.includes(id), change = () => toggle(id)) => {
     return <div key={id} className="flex items-center gap-4 border-t border-hair px-5 py-3.5"><div className="min-w-0 flex-1"><div className="text-[14.5px] font-medium">{title}</div><div className="mt-0.75 text-[11.5px] leading-[1.45] text-ink2">{hint}</div></div><button type="button" role="switch" aria-checked={on} aria-label={title} onClick={change} className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${on ? "justify-end bg-accent" : "justify-start bg-rule"}`}><span className="h-5 w-5 rounded-full bg-white shadow-sm"/></button></div>;
   };
@@ -603,7 +605,7 @@ export function SettingsPage() {
       {settingsSignedIn && section(t`Chat`, [openRow(t`Chat encryption`, t`Encrypted messages on this device, your recovery passkey and recovery phrase`, () => setPage("chat"))])}
       {section(t`Stories`, [switchRow("story-home", t`Story previews on Home`, t`The row at the top of Home. Off, new posts from people whose bell is on come as notifications. A story can still be seen on its author’s profile.`), ...(settingsSignedIn ? [segmentedRow(t`Who is on Home`, storyPeople === "close" ? t`People whose bell is on, and those you interact with most. They aren’t told.` : t`Everyone you follow who has a story up, and new posts from people whose bell is on.`, [{ id: "close", label: t`Closest` }, { id: "following", label: t`Following` }], storyPeople, (value) => storeSetting(STORY_PEOPLE_SETTING, value), !enabled.includes("story-home")), openRow(t`Past stories`, t`Your own stories after their 24 hours. Only you can see them.`, () => go("/stories/past/"))] : []), switchRow("story-feeds", t`Feed previews`, t`Feed tiles cycle through trending tags and recent posts. Tap a tile to preview the feed.`)])}
       {section(t`Posts`, [switchRow("autoplay-video", t`Autoplay video`, t`Plays muted inline as you scroll. Off shows a play button and waits for you.`), switchRow("clip-pip", t`Keep videos playing`, t`Leaving Clips, or a video you are listening to, moves it into the floating player instead of stopping it. Drag it anywhere.`)])}
-      {settingsSignedIn && section(t`Feeds`, [switchRow("known-to-feeds", t`Let feeds know it’s you`, t`Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty.`, knownToFeeds, () => setKnownToFeeds(!knownToFeeds)), openRow(t`More and less like this`, t`The posts you asked for more or less like, and taking that back`, () => setPage("taste"))])}
+      {settingsSignedIn && section(t`Feeds`, [switchRow("known-to-feeds", t`Let feeds know it’s you`, t`Feeds you open can pick posts for you, and whoever runs a feed can see when your account opens it. Off, feeds that pick posts for each reader stay empty.`, knownToFeeds, () => setKnownToFeeds(!knownToFeeds)), switchRow("clip-learning", t`Learn what I like in Clips`, t`Clips follows your likes, saves and swipes there. They stay on this device, and turning this off erases them.`, clipLearning, () => setClipLearning(!clipLearning)), openRow(t`More and less like this`, t`The posts you asked for more or less like, and taking that back`, () => setPage("taste"))])}
       {section(t`Requests`, [switchRow("approve-followers", t`Approve new followers`, t`Mastodon and other fediverse servers send a request first, and a lock shows next to your name. Bluesky has no approval, so follows there stay open.`)])}
       {section(t`Notifications`, [<NotificationRows key="notification-rows" />])}
       {settingsSignedIn ? <AlertsSettings key="alerts-settings" /> : <>
