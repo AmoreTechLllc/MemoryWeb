@@ -221,8 +221,6 @@ msgid "{0} can't receive encrypted messages yet: their server doesn't publish en
 msgstr "{0} can't receive encrypted messages yet: their server doesn't publish encryption keys."
 
 #. placeholder {0}: post.slides?.length ?? 0
-#. placeholder {0}: slides.length
-#: src/components/MediaSlides.tsx
 #: src/lib/warningCover.ts
 msgid "{0} files"
 msgstr "{0} files"
@@ -294,9 +292,7 @@ msgstr "{0} min"
 #. placeholder {0}: index + 1
 #. placeholder {0}: number(top.length)
 #. placeholder {1}: number(MAX_TOP_FRIENDS)
-#. placeholder {1}: slides.length
 #: src/components/FriendsSheet.tsx
-#: src/components/MediaSlides.tsx
 msgid "{0} of {1}"
 msgstr "{0} of {1}"
 
@@ -306,6 +302,11 @@ msgstr "{0} of {1}"
 msgctxt "time played"
 msgid "{0} of {1}"
 msgstr "{0} of {1}"
+
+#. placeholder {0}: index + 1
+#: src/components/SlideTrack.tsx
+msgid "{0} of {count}"
+msgstr "{0} of {count}"
 
 #. placeholder {0}: group.memberCount || members.length
 #. placeholder {0}: preview.memberCount
@@ -459,6 +460,10 @@ msgstr "{accountName}, {accountHandle}. Change account"
 #: src/components/Picture.tsx
 msgid "{alt} (this picture couldn’t be loaded)"
 msgstr "{alt} (this picture couldn’t be loaded)"
+
+#: src/components/SlideTrack.tsx
+msgid "{count} files"
+msgstr "{count} files"
 
 #: src/features/more/MorePages.tsx
 msgid "{count} linked"
@@ -2112,13 +2117,17 @@ msgstr "Cards at the top of Explore while a game or event is on. They leave Expl
 msgid "Cards put each post on its own rounded card. Flat runs posts edge to edge with dividers."
 msgstr "Cards put each post on its own rounded card. Flat runs posts edge to edge with dividers."
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "carousel"
 msgstr "carousel"
 
 #: src/features/more/MorePages.tsx
 msgid "Carousel"
 msgstr "Carousel"
+
+#: src/features/composer/ComposePage.tsx
+msgid "Carousel · {fileCount} files"
+msgstr "Carousel · {fileCount} files"
 
 #: src/lib/i18n/interests.ts
 msgid "Cars & EVs"
@@ -8217,7 +8226,7 @@ msgstr "Skip and speed"
 msgid "Skips the veil on other people’s photos, GIFs and video."
 msgstr "Skips the veil on other people’s photos, GIFs and video."
 
-#: src/components/MediaSlides.tsx
+#: src/components/SlideTrack.tsx
 msgid "slide"
 msgstr "slide"
 

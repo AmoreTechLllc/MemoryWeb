@@ -6,7 +6,7 @@ import { closeMedia } from "./miniPlayer";
 import { moderationView, revealState } from "./moderationView";
 import { coveredKind } from "./warningCover";
 
-type Warned = ContentSafetyFields & Pick<Post, "cw" | "cwKind" | "sensitive" | "sensitiveReason" | "mediaCheck"> & Partial<Pick<Post, "images" | "audio" | "moreAudio" | "video" | "slides" | "audioEmbed" | "linkCard" | "kind">> & Partial<Pick<Reply, "mediaKind">>;
+type Warned = ContentSafetyFields & Pick<Post, "cw" | "cwKind" | "sensitive" | "sensitiveReason" | "mediaCheck"> & Partial<Pick<Post, "images" | "audio" | "video" | "slides" | "audioEmbed" | "linkCard" | "kind">> & Partial<Pick<Reply, "mediaKind">>;
 
 /**
  * What of a post or reply is hidden right now, and the taps that open and close it. With media, everything hiding
@@ -50,7 +50,7 @@ export function usePostWarnings(given: Warned, keywordBlur = false) {
   const coverLocked = view.locked || (!cwHidden && view.mediaLocked);
 
   // What was popped out of the post is hidden with it.
-  const hideMedia = () => closeMedia(post.video?.src, post.audio?.src, post.linkCard?.url, ...(post.slides ?? []).map((slide) => slide.video?.src), ...(post.moreAudio ?? []).map((audio) => audio.src));
+  const hideMedia = () => closeMedia(post.video?.src, post.audio?.src, post.linkCard?.url, ...(post.slides ?? []).map((slide) => (slide.video ?? slide.audio)?.src));
 
   return {
     view,
