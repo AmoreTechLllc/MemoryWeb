@@ -12,10 +12,10 @@ import type { TasteEvent, TasteReason } from "./api/taste";
  * One choice is a nudge: closeness counts more as there are more of them, and each fades until it is gone.
  */
 
-/** What is known of a post: see Memory's services/postMeanings. */
-export type PostTaste = { numbers: string | null; about: string[] };
+/** What is known of a post: see Memory's services/postMeanings. `near`: videos the same people like, for Clips. */
+export type PostTaste = { numbers: string | null; about: string[]; near?: [uri: string, closeness: number][] };
 export type KnownChoice = PostTaste & { post: string; event: TasteEvent; reason: TasteReason | null; at: string; author: string };
-export type Orderable = { id: string; /** ms */ at: number; author: string; taste: PostTaste | null; /** Its place in the whole feed, from 0 for the newest, when these are only some of it. */ place?: number };
+export type Orderable = { id: string; /** ms */ at: number; author: string; taste: PostTaste | null; /** Its place in the whole feed, from 0 for the newest, when these are only some of it. */ place?: number; /** From 0 to 1, how much those who like what the reader likes like it (Clips). */ shared?: number };
 
 /** How many places taste can move a post. */
 const REACH = 20;
@@ -26,7 +26,7 @@ const LEAST_SPREAD = 0.03;
 const MOST_IN_A_ROW = 2;
 const NUMBERS = 256;
 const DAY_MS = 86_400_000;
-const PARTS = { meaning: 0.6, about: 0.4, person: 0.5, maybePerson: 0.2, interest: 0.25 };
+const PARTS = { meaning: 0.6, about: 0.4, person: 0.5, maybePerson: 0.2, interest: 0.25, shared: 0.5 };
 
 const vectors = new Map<string, Float32Array | null>();
 /** The numbers at length 1; null for none, or something else. */
@@ -61,14 +61,15 @@ export type Taste = {
   more: Marked[];
   less: Marked[];
   about: Map<string, BanditArmState>;
+  /** The interests they chose, and the hashtags they follow or show on their profile, as posts' `about` names them. */
   interests: ReadonlySet<string>;
   people: Map<string, number>;
   days: number;
 };
 
 /** What the choices say together. Null when there is nothing to order by. */
-export function tasteFrom(choices: readonly KnownChoice[], interests: readonly string[], days: number, now = Date.now()): Taste | null {
-  const taste: Taste = { more: [], less: [], about: new Map(), interests: new Set(interests.map((id) => `interest:${id}`)), people: new Map(), days };
+export function tasteFrom(choices: readonly KnownChoice[], interests: readonly string[], days: number, now = Date.now(), topics: readonly string[] = []): Taste | null {
+  const taste: Taste = { more: [], less: [], about: new Map(), interests: new Set([...interests.map((id) => `interest:${id}`), ...topics]), people: new Map(), days };
   const inOrder = choices.map((choice) => ({ ...choice, when: Date.parse(choice.at) })).filter(({ when }) => Number.isFinite(when)).sort((a, b) => a.when - b.when);
   for (const { event, reason, author, numbers, about, when } of inOrder) {
     const weight = Math.min(1, 1 - (now - when) / (days * DAY_MS));
@@ -111,11 +112,11 @@ export function scores(posts: readonly Orderable[], taste: Taste, now = Date.now
     const state = taste.about.get(name);
     return (state ? 2 * scoreBanditState(state, 1, 0, { now, halfLifeMs: (taste.days / 2) * DAY_MS }) - 1 : 0) + (taste.interests.has(name) ? PARTS.interest : 0);
   };
-  return posts.map(({ author, taste: known }, index) => {
+  return posts.map(({ author, taste: known, shared = 0 }, index) => {
     const value = close[index];
     const meaning = value === null ? 0 : clamp((value - middle) / (2 * spread)) * sure;
     const about = (known?.about ?? []).map(learned);
-    return clamp(PARTS.meaning * meaning + PARTS.about * clamp(Math.max(0, ...about) + Math.min(0, ...about)) + (taste.people.get(author) ?? 0));
+    return clamp(PARTS.meaning * meaning + PARTS.about * clamp(Math.max(0, ...about) + Math.min(0, ...about)) + (taste.people.get(author) ?? 0) + PARTS.shared * shared);
   });
 }
 

@@ -143,7 +143,12 @@ function reposterOf(actor: Raw): Author {
 export function tasteOf(value: unknown): PostTaste | null {
   const taste = record(value);
   if (!taste) return null;
-  return { numbers: str(taste.numbers) || null, about: Array.isArray(taste.about) ? taste.about.filter((name): name is string => typeof name === "string") : [] };
+  const near = (Array.isArray(taste.near) ? taste.near : []).filter((one): one is [string, number] => Array.isArray(one) && typeof one[0] === "string" && typeof one[1] === "number");
+  return {
+    numbers: str(taste.numbers) || null,
+    about: Array.isArray(taste.about) ? taste.about.filter((name): name is string => typeof name === "string") : [],
+    ...(near.length ? { near } : {}),
+  };
 }
 
 /** Only paths of Memory's own: a link to the server that a post came from is never followed. */
