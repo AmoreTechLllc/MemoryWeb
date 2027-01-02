@@ -11,6 +11,9 @@ import { isStoredOn, storeSetting } from "./settings";
  *
  * A tap says most. Watching most of a clip, or going back to one, says something for it; leaving one soon after it
  * began, a little against it. One that never played, or was flicked past, says nothing: nobody saw it.
+ *
+ * A clip also comes with the videos that the same people like on Bluesky. Whether what this reader liked is among them is
+ * looked up here, so Memory never learns what that was.
  */
 export type Tap = "like" | "repost" | "save";
 type Watching = "watch" | "skip";
@@ -114,7 +117,7 @@ function change(post: Post, by: (kept: Kept, now: number) => void) {
   const before = clips.get(uri);
   const kept: Kept = before ?? { uri, author, numbers: null, about: [], seen: now, taps: {} };
   const taste = tasteOfClip(post);
-  if (taste && (taste.numbers || !kept.numbers)) Object.assign(kept, { numbers: taste.numbers, about: taste.about });
+  if (taste && (taste.numbers || !kept.numbers)) Object.assign(kept, { numbers: taste.numbers, about: taste.about, near: taste.near ?? kept.near });
   kept.seen = now;
   by(kept, now);
   clips.set(uri, kept);
@@ -192,16 +195,21 @@ export async function learnMeanings(posts: readonly Post[]): Promise<void> {
 
 const clamp = (value: number) => Math.max(-1, Math.min(1, value));
 
+/** What a clip says of others now, and how much; null when nothing. */
+function saidOf(one: Kept, now: number): { said: Tap | Watching; at: number; weight: number } | null {
+  const tap = (["save", "like", "repost"] as const).find((name) => one.taps[name] !== undefined);
+  const said = tap ?? one.watched?.said;
+  const at = tap ? one.taps[tap]! : one.watched?.at;
+  if (!said || at === undefined) return null;
+  const weight = Math.min(1, 1 - (now - at) / ((tap ? TAP_DAYS : WATCH_DAYS) * DAY_MS)) * SAYS[said];
+  return weight > 0 ? { said, at, weight } : null;
+}
+
 /** The reader's taste in Clips: what they asked for more and less of anywhere, with what they did here. Null when there is nothing. */
 export function clipTaste(chosen: Taste | null, now = Date.now()): Taste | null {
   const kept = [...clipsKept().values()].flatMap((one) => {
-    const tap = (["save", "like", "repost"] as const).find((name) => one.taps[name] !== undefined);
-    const said = tap ?? one.watched?.said;
-    const at = tap ? one.taps[tap]! : one.watched?.at;
-    if (!said || at === undefined) return [];
-    const days = tap ? TAP_DAYS : WATCH_DAYS;
-    const weight = Math.min(1, 1 - (now - at) / (days * DAY_MS)) * SAYS[said];
-    return weight > 0 ? [{ ...one, said, at, weight }] : [];
+    const said = saidOf(one, now);
+    return said ? [{ ...one, ...said }] : [];
   }).sort((a, b) => a.at - b.at);
   if (!kept.length) return chosen;
   const taste: Taste = chosen
@@ -217,13 +225,27 @@ export function clipTaste(chosen: Taste | null, now = Date.now()): Taste | null 
   return taste;
 }
 
-const orderable = (post: Post, index: number, seen: ReadonlySet<string>): Orderable & { post: Post } => ({
-  id: post.id, at: -index, place: PLACE * (index + (seen.has(post.live?.uri ?? "") ? SEEN_PLACES : 0)), author: post.author.id ?? post.author.handle, taste: tasteOfClip(post), post,
+/** So close to what the reader likes that it couldn't count for more. Much liked videos share a few in a hundred people. */
+const CLOSE = 0.15;
+/** For each clip, from 0 to 1, how much the people who like what the reader likes here like it too. */
+function sharedWith(posts: readonly Post[], now = Date.now()): number[] {
+  const liked = [...clipsKept().values()].flatMap((one) => { const said = saidOf(one, now); return said && said.said !== "skip" ? [{ ...one, weight: said.weight }] : []; });
+  return posts.map((post) => {
+    const uri = post.live?.uri;
+    const near = new Map(tasteOfClip(post)?.near);
+    const close = liked.reduce((sum, one) => sum + (one.uri === uri ? 0 : one.weight * Math.max(near.get(one.uri) ?? 0, one.near?.find(([other]) => other === uri)?.[1] ?? 0)), 0);
+    return Math.min(1, close / CLOSE);
+  });
+}
+
+const orderable = (post: Post, index: number, seen: ReadonlySet<string>, shared = 0): Orderable & { post: Post } => ({
+  id: post.id, at: -index, place: PLACE * (index + (seen.has(post.live?.uri ?? "") ? SEEN_PLACES : 0)), author: post.author.id ?? post.author.handle, taste: tasteOfClip(post), shared, post,
 });
 
 /** The next clips to show, of all there are (newest first), after those `listed`. */
 export function nextClips(posts: readonly Post[], listed: readonly string[], count: number, taste: Taste | null, seen: ReadonlySet<string>): Post[] {
-  const rows = new Map(posts.map((post, index) => [post.id, orderable(post, index, seen)]));
+  const shared = sharedWith(posts);
+  const rows = new Map(posts.map((post, index) => [post.id, orderable(post, index, seen, shared[index])]));
   const taken = new Set(listed);
   const open = [...rows.values()].filter(({ id }) => !taken.has(id));
   const nothing: Taste = { more: [], less: [], about: new Map(), interests: new Set(), people: new Map(), days: TAP_DAYS };
