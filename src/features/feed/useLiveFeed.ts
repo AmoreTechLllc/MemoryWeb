@@ -11,12 +11,15 @@ export type LiveFeedState = {
   posts: Post[];
   cursor: string | null;
   loadingMore: boolean;
+  /** Another one for every first page read. */
+  turn?: number;
   error?: string;
   moreError?: string;
   /** Which request moreError came from, so Try again repeats that one: a pull to refresh, or the next page. */
   moreErrorFrom?: "refresh" | "more";
 };
 
+let turns = 0;
 const LOADING: LiveFeedState = { status: "loading", posts: [], cursor: null, loadingMore: false };
 
 export function feedErrorText(error: unknown) {
@@ -76,7 +79,7 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
     void staleGeneration;
     fetchFeedPage(tab)
       .then((page) => {
-        if (!cancelled) setFeeds((all) => ({ ...all, [key]: { status: "ready", posts: appendUnique([], page.posts), cursor: page.nextCursor, loadingMore: false } }));
+        if (!cancelled) setFeeds((all) => ({ ...all, [key]: { status: "ready", turn: (turns += 1), posts: appendUnique([], page.posts), cursor: page.nextCursor, loadingMore: false } }));
       })
       .catch((error: unknown) => {
         if (!cancelled) setFeeds((all) => ({ ...all, [key]: { ...LOADING, status: isSignedOut(error) ? "signed-out" : "error", error: feedErrorText(error) } }));
@@ -130,7 +133,7 @@ export function useLiveFeed(tab: LiveFeedTab | null, accountId: number | null) {
       .then((page) => {
         // The feeds were marked stale meanwhile: their own first-page load answers instead.
         if (staleRef.current !== askedAt) return;
-        setFeeds((all) => ({ ...all, [key]: { status: "ready", posts: appendUnique([], page.posts), cursor: page.nextCursor, loadingMore: false } }));
+        setFeeds((all) => ({ ...all, [key]: { status: "ready", turn: (turns += 1), posts: appendUnique([], page.posts), cursor: page.nextCursor, loadingMore: false } }));
       })
       .catch((error: unknown) => {
         if (staleRef.current !== askedAt) return;

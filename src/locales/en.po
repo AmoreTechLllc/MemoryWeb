@@ -3630,8 +3630,12 @@ msgid "For You and Everything follow your likes, saves and swipes here. They sta
 msgstr "For You and Everything follow your likes, saves and swipes here. They stay on this device, and turning this off erases them."
 
 #: src/features/more/TasteChoices.tsx
-msgid "For You isn’t ordered by them yet."
-msgstr "For You isn’t ordered by them yet."
+msgid "For You is ordered by them, on this device."
+msgstr "For You is ordered by them, on this device."
+
+#: src/features/more/TasteChoices.tsx
+#~ msgid "For You isn’t ordered by them yet."
+#~ msgstr "For You isn’t ordered by them yet."
 
 #: src/features/packs/PacksPage.tsx
 msgid "For your interests"
@@ -5441,6 +5445,10 @@ msgstr "new story."
 #: src/features/feeds/FeedPage.tsx
 msgid "Newer posts didn’t load."
 msgstr "Newer posts didn’t load."
+
+#: src/features/feed/HomePage.tsx
+msgid "Newest first"
+msgstr "Newest first"
 
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx

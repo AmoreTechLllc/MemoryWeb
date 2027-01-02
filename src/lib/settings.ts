@@ -15,6 +15,7 @@ const OBSERVED_KEYS = [
   "paper-video-captions",
   "paper-translation",
   "paper-known-to-feeds",
+  "paper-for-you-order",
   "paper-clip-learning",
 ];
 

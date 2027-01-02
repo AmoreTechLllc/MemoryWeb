@@ -550,6 +550,7 @@ export type FeedPage = {
 export async function fetchFeedPage(tab: LiveFeedTab, cursor = "start", signal?: AbortSignal): Promise<FeedPage> {
   const query = new URLSearchParams({ cursor, limit: String(FEED_PAGE_SIZE) });
   if (tab.mode) query.set("mode", tab.mode);
+  if (tab.mode === "foryou") query.set("taste", "true");
   if (tab.source) query.set("source", tab.source);
   return readPage(query, signal);
 }

@@ -3630,8 +3630,12 @@ msgid "For You and Everything follow your likes, saves and swipes here. They sta
 msgstr "Para ti y Todo siguen lo que te gusta, lo que guardas y cómo deslizas aquí. Se queda en este dispositivo, y al desactivarlo se borra."
 
 #: src/features/more/TasteChoices.tsx
-msgid "For You isn’t ordered by them yet."
-msgstr "Para ti todavía no se ordena según ellas."
+msgid "For You is ordered by them, on this device."
+msgstr "Para ti se ordena según ellas, en este dispositivo."
+
+#: src/features/more/TasteChoices.tsx
+#~ msgid "For You isn’t ordered by them yet."
+#~ msgstr "Para ti todavía no se ordena según ellas."
 
 #: src/features/packs/PacksPage.tsx
 msgid "For your interests"
@@ -5441,6 +5445,10 @@ msgstr "nueva historia."
 #: src/features/feeds/FeedPage.tsx
 msgid "Newer posts didn’t load."
 msgstr "Las publicaciones más nuevas no se cargaron."
+
+#: src/features/feed/HomePage.tsx
+msgid "Newest first"
+msgstr "Más recientes primero"
 
 #: src/features/search/Results.tsx
 #: src/features/search/SearchPage.tsx
