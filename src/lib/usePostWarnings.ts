@@ -66,8 +66,8 @@ export function usePostWarnings(given: Warned, keywordBlur = false) {
     /** What it may show, when that is why it is sensitive. */
     sensitiveReason: post.sensitiveReason,
     checking,
-    /** Has the media looked into, when it comes near the screen. */
-    check: () => { if (unchecked !== undefined) checkMedia(unchecked); },
+    /** Has the media looked into, when it comes near the screen, until the returned function says that it left. */
+    check: () => (unchecked === undefined ? undefined : checkMedia(unchecked)),
     keywordHidden,
     coverOn,
     coverLocked,

@@ -56,8 +56,8 @@ export default function MediaCover(props: Props) {
     : <Cover {...props} causes={causes} kind={warnings.kind}/>;
 }
 
-/** The media's place while it is looked into: as empty as a picture that is still loading. Asks when it comes near the screen. */
-function Checking({ check, ratio, className }: { check: () => void; ratio?: string; className: string }) {
+/** The media's place while it is looked into: as empty as a picture that is still loading. Asks while it is near the screen. */
+function Checking({ check, ratio, className }: { check: () => (() => void) | undefined; ratio?: string; className: string }) {
   const place = useRef<HTMLDivElement>(null);
   const latest = useRef(check);
   useEffect(() => { latest.current = check; });
@@ -65,13 +65,16 @@ function Checking({ check, ratio, className }: { check: () => void; ratio?: stri
     const target = place.current;
     if (!target) return;
     if (typeof IntersectionObserver === "undefined") return latest.current();
+    let leave: (() => void) | undefined;
     const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      latest.current();
+      leave?.();
+      leave = entries.at(-1)?.isIntersecting ? latest.current() : undefined;
     }, { root: target.closest(".page-content"), rootMargin: "900px 0px" });
     observer.observe(target);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      leave?.();
+    };
   }, []);
   return <div ref={place} aria-busy="true" className={`bg-chip ${className}`} style={{ aspectRatio: ratio ?? "1 / 1" }}/>;
 }
