@@ -43,12 +43,15 @@ export function parseChoice(stored: string): TranslationChoice {
   };
 }
 
+/** The services a Pod runs itself, by the names it gives them: nothing leaves it. */
+const ON_THE_POD = new Set(["libretranslate", "hymt"]);
+
 /**
  * Whether posts are translated without a tap. Until someone says so: on this device, by the Pod's own server, or by the
  * service whose key they entered themselves. An outside company that only the Pod's host chose sees no text unasked.
  */
 export const byItself = (auto: boolean | null, status: Pick<TranslationStatus, "service" | "own"> | null): boolean =>
-  auto ?? (Boolean(status?.own) || !status?.service || status.service.id === "libretranslate");
+  auto ?? (Boolean(status?.own) || !status?.service || ON_THE_POD.has(status.service.id));
 
 /** The languages someone reads, before they say so. */
 export function presumedReads(own: string, browser: readonly string[]): string[] {

@@ -27,14 +27,16 @@ export type TranslationStatus = {
 };
 
 const FRESH_MS = 10 * 60_000;
-let kept: { account: number; status: PodStatus | null; at: number } | null = null;
+/** After it couldn't be read: posts stay untranslated until it is. */
+const AGAIN_MS = 30_000;
+let kept: { account: number; status: PodStatus | null; until: number } | null = null;
 let asking: Promise<unknown> | null = null;
 const listeners = new Set<() => void>();
 
 const account = () => readApiSession()?.user.id ?? null;
 
-function keep(status: PodStatus | null, whose: number) {
-  kept = { account: whose, status, at: Date.now() };
+function keep(status: PodStatus | null, whose: number, forMs = FRESH_MS) {
+  kept = { account: whose, status, until: Date.now() + forMs };
   for (const listener of listeners) listener();
 }
 
@@ -73,9 +75,9 @@ export function useTranslationStatus(wanted = true): TranslationStatus | null {
     () => kept,
   );
   useEffect(() => {
-    if (!wanted || !whose || asking || (kept?.account === whose && Date.now() - kept.at < FRESH_MS)) return;
+    if (!wanted || !whose || asking || (kept?.account === whose && Date.now() < kept.until)) return;
     asking = readTranslationStatus()
-      .catch(() => { if (account() === whose) keep(kept?.account === whose ? kept.status : null, whose); })
+      .catch(() => { if (account() === whose) keep(kept?.account === whose ? kept.status : null, whose, AGAIN_MS); })
       .finally(() => { asking = null; });
   }, [wanted, whose]);
   const mine = translationKeys.use(wanted);
@@ -114,10 +116,13 @@ export async function fetchTranslationLanguages(): Promise<{ tag: string; target
   return data.languages;
 }
 
-export async function translateTexts(texts: string[], target: string, source: string | null): Promise<{ service: TranslationService; translations: { text: string; source: string | null }[] }> {
+/** `service` beside a text: another than the named one made it. `passing`: a better one may be had soon. */
+export type SentText = { text: string; source: string | null; service?: TranslationService; passing?: boolean };
+
+export async function translateTexts(texts: string[], target: string, source: string | null): Promise<{ service: TranslationService; translations: SentText[] }> {
   const own = await mine();
   if (own) return { service: TRANSLATION_SERVICES[own.service], translations: await translateByOwn(own, texts, target, source) };
-  const { data } = await apiRequest<{ data: { service: TranslationService; translations: { text: string; source: string | null }[] } }>("translation", {
+  const { data } = await apiRequest<{ data: { service: TranslationService; translations: SentText[] } }>("translation", {
     method: "POST",
     body: JSON.stringify({ texts, target, ...(source ? { source } : {}) }),
     signal: AbortSignal.timeout(40_000),
