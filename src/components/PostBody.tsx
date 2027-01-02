@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react
 import { MemoryApiRequestError } from "../lib/api/client";
 import { useTranslationStatus } from "../lib/api/translation";
 import { languageName, postLanguages } from "../lib/i18n/postLanguage";
-import { enoughToTranslate, guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
+import { enoughToTranslate, guessedBefore, guessLanguage, saidLanguage, sameLanguage } from "../lib/translation/languages";
 import { whenNear } from "../lib/translation/near";
 import { byItself as startsByItself, useTranslationChoice } from "../lib/translation/settings";
 import { DeviceCannotError, PassedError, saysMore, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
@@ -55,14 +55,15 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
 
   const [guessed, setGuessed] = useState<string | null>(() => guessedBefore(text));
   const [asked, setAsked] = useState(guessed !== null);
-  const guess = able && (unsure || !body.lang);
+  const said = useMemo(() => saidLanguage(body.lang, text), [body.lang, text]);
+  const guess = able && (unsure || !said);
   useEffect(() => {
     if (!guess) return;
     let here = true;
     void guessLanguage(text).then((language) => { if (here) { setGuessed(language); setAsked(true); } });
     return () => { here = false; };
   }, [guess, text]);
-  const lang = unsure ? guessed ?? (asked ? body.lang : null) : body.lang ?? guessed;
+  const lang = unsure ? guessed ?? (asked ? said : null) : said ?? guessed;
 
   /** The language the reader says it is, when the author or the guess was wrong. */
   const [corrected, setCorrected] = useState<string | null>(null);

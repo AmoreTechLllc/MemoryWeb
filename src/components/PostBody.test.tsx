@@ -91,3 +91,11 @@ test("nothing goes to an outside company that only the Pod's host chose, nor whe
   expect(pod.asked).toEqual([]);
   expect(box.querySelector("button")?.textContent).toContain("Translate from German");
 });
+
+test("a Chinese post that its author's app marked as English is translated", async () => {
+  const text = "阅读是让节奏慢下来。";
+  pod.translations = [{ text: "Reading slows life down.", source: "zh" }];
+  await show(text, "en");
+  expect(pod.asked).toEqual([{ texts: [text], target: "en", source: "zh" }]);
+  expect(box.textContent).toContain("Reading slows life down.");
+});

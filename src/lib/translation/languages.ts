@@ -39,6 +39,18 @@ const lettersIn = (words: string): number => {
 /** A word or two, such as "Tja", comes back as nonsense: that waits for a tap. */
 export const enoughToTranslate = (text: string): boolean => lettersIn(wordsOf(text)) >= 12;
 
+/**
+ * What its author says a text is written in, unless its letters rule that out: many apps mark every post with the
+ * language they are set to, so a Chinese post can come marked as English.
+ */
+export function saidLanguage(said: string | null | undefined, text: string): string | null {
+  const locale = said ? parsed(said) : null;
+  if (!locale) return null;
+  const letters = wordsOf(text).match(/\p{L}/gu) ?? [];
+  const latin = letters.filter((letter) => /\p{Script=Latin}/u.test(letter)).length;
+  return locale.maximize().script === "Latn" && latin * 2 < letters.length ? null : said!;
+}
+
 const guesses = new Map<string, string | null>();
 
 /** What was guessed before for this text, at once. */

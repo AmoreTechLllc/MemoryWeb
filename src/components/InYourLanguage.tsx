@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useEffect, useRef, useState } from "react";
 import { useTranslationStatus } from "../lib/api/translation";
 import { languageName } from "../lib/i18n/postLanguage";
-import { guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
+import { guessedBefore, guessLanguage, saidLanguage, sameLanguage } from "../lib/translation/languages";
 import { whenNear } from "../lib/translation/near";
 import { byItself, useTranslationChoice } from "../lib/translation/settings";
 import { PassedError, saysMore, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
@@ -28,7 +28,7 @@ function Line({ text, hint, lang, links }: { text: string; hint: string | null; 
   const status = useTranslationStatus(choice.on);
   const ways = waysOf(choice.using, status);
   const able = choice.on && byItself(choice.auto, status) && ways.length > 0 && text.length <= LONGEST && /\p{L}/u.test(text) && !spoilerRuns(text);
-  const [source, setSource] = useState<string | null>(() => lang ?? guessedBefore(text) ?? (hint ? guessedBefore(hint) : null));
+  const [source, setSource] = useState<string | null>(() => saidLanguage(lang, text) ?? guessedBefore(text) ?? (hint ? guessedBefore(hint) : null));
   const [shown, setShown] = useState<Translated | null>(null);
   const line = useRef<HTMLSpanElement>(null);
 
