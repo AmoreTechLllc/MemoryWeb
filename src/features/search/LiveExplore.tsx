@@ -34,6 +34,7 @@ import { PartHeading } from "./SearchField";
 import TrendingLinkRow from "./TrendingLinks";
 import { peopleCount, postCount } from "../../lib/i18n/counts";
 import { compact } from "../../lib/i18n/format";
+import { useAllChecked } from "../../lib/mediaChecks";
 
 const TYPING_PAUSE_MS = 350;
 const INSET_LIST = `mx-4 ${LIST}`;
@@ -94,7 +95,7 @@ function YourTag({ tag, told }: { tag: string; told: boolean }) {
 }
 
 function ToldTag({ tag }: { tag: string }) {
-  const [picture] = mediaTiles(useKept(exploreLoads.tag(tag)).value?.posts ?? []);
+  const [picture] = mediaTiles(useAllChecked(useKept(exploreLoads.tag(tag)).value?.posts ?? [], 1));
   const today = useKept(exploreLoads.tagActivity(tag)).value?.today ?? 0;
   return <>
     <span className={PICTURE}><Icon name="hash" size={17}/>{picture && <LinkPreviewImage src={picture.src} className="absolute inset-0 h-full w-full object-cover"/>}</span>
@@ -152,7 +153,7 @@ function TrendCard({ trend, onQuery }: { trend: ExploreTrend; onQuery: (query: s
   const { name, tag, posts, people, networks, pace } = trend;
   const news = shownNews(useKept(entityLoads.trend(name)).value);
   const found = useKept(tag ? exploreLoads.tag(tag) : NO_POSTS);
-  const [first] = mediaTiles(found.value?.posts ?? []);
+  const [first] = mediaTiles(useAllChecked(found.value?.posts ?? [], 1));
   const picture = first?.src ?? news?.stories.find(({ image }) => image)?.image ?? news?.about?.photo?.url ?? null;
   const line = news?.stories[0]?.title ?? news?.about?.description ?? (trend.category && EXPLORE_CATEGORIES[trend.category]);
   // Bluesky's own list doesn't say how many people that is.

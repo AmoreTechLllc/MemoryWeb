@@ -201,6 +201,7 @@ export type Reply = ContentSafetyFields & {
   duration?: undefined
   sensitive?: boolean
   sensitiveReason?: string
+  mediaCheck?: string
 }
 
 export type Post = ContentSafetyFields & {
@@ -221,6 +222,8 @@ export type Post = ContentSafetyFields & {
   cwSubject?: string
   sensitive?: boolean
   sensitiveReason?: string
+  /** Live posts only: nobody has looked into its media yet. The address to ask about before it is shown (mediaChecks.ts). */
+  mediaCheck?: string
   images?: PostImage[]
   ratio?: string
   alt?: string
