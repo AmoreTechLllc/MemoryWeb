@@ -28,7 +28,7 @@ const KEPT = 2_000;
 const known = new Map<string, Checked>();
 const tries = new Map<string, number>();
 const waiting = new Set<string>();
-/** How many parts of the page show each of them, or are about to. */
+/** How many parts of the page wait for each of them, being on screen or about to be. */
 const shown = new Map<string, number>();
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -74,13 +74,25 @@ function gather() {
   }, GATHER_MS);
 }
 
-/** Has the media of this post looked into, once however often it is asked for. */
-export function checkMedia(uri: string) {
-  const asked = tries.get(uri) ?? 0;
-  if (known.has(uri) || asked > 0) return;
-  tries.set(uri, 1);
-  waiting.add(uri);
-  gather();
+/**
+ * Has the media of this post looked into, once however often it is asked for, until the returned function says that
+ * the post is no longer on screen.
+ */
+export function checkMedia(uri: string): () => void {
+  shown.set(uri, (shown.get(uri) ?? 0) + 1);
+  if (!known.has(uri) && !tries.has(uri)) {
+    tries.set(uri, 1);
+    waiting.add(uri);
+    gather();
+  }
+  let gone = false;
+  return () => {
+    if (gone) return;
+    gone = true;
+    const left = (shown.get(uri) ?? 1) - 1;
+    if (left > 0) shown.set(uri, left);
+    else shown.delete(uri);
+  };
 }
 
 /** The post as it is known now: marked for what was found in it, and no longer to be checked once it was. */
@@ -95,29 +107,15 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener);
 };
 
-/** Counts these as shown until the returned function is called. */
-function show(uris: string[]) {
-  for (const uri of uris) shown.set(uri, (shown.get(uri) ?? 0) + 1);
-  return () => {
-    for (const uri of uris) {
-      const left = (shown.get(uri) ?? 1) - 1;
-      if (left > 0) shown.set(uri, left);
-      else shown.delete(uri);
-    }
-  };
-}
-
 /** The post as it is known now, read again when that changes. */
 export function useChecked<T extends Checkable>(post: T): T {
-  const { mediaCheck } = post;
-  useEffect(() => (mediaCheck === undefined ? undefined : show([mediaCheck])), [mediaCheck]);
   useSyncExternalStore(subscribe, () => (post.mediaCheck === undefined ? undefined : known.get(post.mediaCheck)));
   return asChecked(post);
 }
 
 /** Asks at once about a post that is on screen, or about to be, where nothing else tells when it comes near. */
 export function useCheckNow(mediaCheck: string | undefined) {
-  useEffect(() => { if (mediaCheck !== undefined) checkMedia(mediaCheck); }, [mediaCheck]);
+  useEffect(() => (mediaCheck === undefined ? undefined : checkMedia(mediaCheck)), [mediaCheck]);
 }
 
 /** Posts on a page that shows their pictures small, without covers: the first `limit` are asked about at once. */
@@ -127,10 +125,8 @@ export function useAllChecked(posts: Post[], limit = Infinity): Post[] {
   useSyncExternalStore(subscribe, () => unchecked.filter((uri) => known.has(uri)).length);
   useEffect(() => {
     if (!asked) return;
-    const uris = asked.split("\n");
-    const hide = show(uris);
-    uris.forEach(checkMedia);
-    return hide;
+    const gone = asked.split("\n").map(checkMedia);
+    return () => gone.forEach((leave) => leave());
   }, [asked]);
   return unchecked.length > 0 ? posts.map(asChecked) : posts;
 }
