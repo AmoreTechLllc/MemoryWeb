@@ -7,7 +7,7 @@ import { languageName, postLanguages } from "../lib/i18n/postLanguage";
 import { enoughToTranslate, guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
 import { whenNear } from "../lib/translation/near";
 import { byItself as startsByItself, useTranslationChoice } from "../lib/translation/settings";
-import { DeviceCannotError, PassedError, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
+import { DeviceCannotError, PassedError, saysMore, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
 import { spoilerRuns } from "../lib/moderationView";
 import { htmlToLinkedText } from "../lib/textLinks";
 import { SpoilerBody } from "./ContentLabels";
@@ -78,7 +78,8 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
   const into = choice.into;
   const foreign = source !== null && !sameLanguage(source, into) && !choice.reading.some((each) => sameLanguage(each, source));
   const auto = able && foreign && startsByItself(choice.auto, status) && brief && !away && text.length <= LONGEST && enoughToTranslate(text) && !spoilerRuns(text);
-  const before = auto && !shown ? translatedBefore({ text, links, source, target: into, ways }) : null;
+  const known = auto && !shown ? translatedBefore({ text, links, source, target: into, ways }) : null;
+  const before = known && saysMore(known, text) ? known : null;
   const result = shown && sameLanguage(shown.target, into) ? shown : before;
   /** There from the first moment, so nothing has to make room for it. */
   const [ready] = useState(result !== null);
@@ -120,6 +121,11 @@ function TextTranslation({ brief = false, unsure = false, whole = false, ...body
     const stop = whenNear(element, (near) => translate({ text, links, source, target: into, ways: wayList.split(",") as typeof ways, tapped: false, wanted: near }).then(
       (made) => {
         if (!here) return true;
+        // It was in their language all along, or nobody could tell which it is in: Translate stays there to tap.
+        if (!saysMore(made, text)) {
+          setQuiet(true);
+          return true;
+        }
         const { top } = (element.previousElementSibling ?? element).getBoundingClientRect();
         const view = element.closest(".page-content")?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
         // Not above the screen either, where another height would move what is being read.

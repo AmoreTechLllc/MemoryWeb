@@ -5,7 +5,7 @@ import { languageName } from "../lib/i18n/postLanguage";
 import { guessedBefore, guessLanguage, sameLanguage } from "../lib/translation/languages";
 import { whenNear } from "../lib/translation/near";
 import { byItself, useTranslationChoice } from "../lib/translation/settings";
-import { PassedError, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
+import { PassedError, saysMore, translate, translatedBefore, waysOf, type Translated } from "../lib/translation/translate";
 import { spoilerRuns } from "../lib/moderationView";
 import type { TextLink } from "../lib/textLinks";
 import PostText from "./PostText";
@@ -55,7 +55,7 @@ function Line({ text, hint, lang, links }: { text: string; hint: string | null; 
     ));
   }, [wanted, text, links, source, into, wayList]);
 
-  if (!result) return <span ref={line} lang={source ?? undefined}>{links ? <PostText text={text} links={links}/> : text}</span>;
+  if (!result || !saysMore(result, text)) return <span ref={line} lang={source ?? undefined}>{links ? <PostText text={text} links={links}/> : text}</span>;
   const from = languageName(result.source ?? source!);
   return <span lang={into}>{links ? <PostText text={result.text} links={result.links}/> : result.text}{"\u00a0"}<span role="img" aria-label={t`Translated from ${from}`} title={t`Translated from ${from}`} className="inline-block align-[-0.05em] text-ink2"><Icon name="globe-simple" size={12}/></span></span>;
 }
