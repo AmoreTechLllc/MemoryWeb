@@ -21,6 +21,7 @@ import { getPlatform } from "../../lib/platform";
 import { useOnScreen } from "../../lib/useOnScreen";
 import { useSavedPost } from "../../lib/savedPosts";
 import { coversPost, useKeywordFilter } from "../../lib/useKeywordFilter";
+import { useCheckNow } from "../../lib/mediaChecks";
 import { usePostWarnings } from "../../lib/usePostWarnings";
 import PostAbove from "../../components/PostAbove";
 import PostMenu from "../../components/PostMenu";
@@ -187,6 +188,8 @@ function Clip({ post, context, onLength, muted, onMuted, ios, onNotice }: { post
   const filter = useKeywordFilter(post, context);
   const warnings = usePostWarnings(post, filter?.action === "blur");
   const { view, covered, cwHidden, coverOn } = warnings;
+  // The cover can't tell that it is on screen: this lies over the page that it would be looked for in.
+  useCheckNow(post.mediaCheck);
   const [filterOpened, setFilterOpened] = useState(false);
   const [whyOpen, setWhyOpen] = useState(false);
   const filterCovers = coversPost(filter) && (!filterOpened || view.locked);
