@@ -1,6 +1,7 @@
 import type { ExploreTrend } from "./api/explore";
 import type { LinkCard, Post, PostModeration } from "./api/types";
 import { matchedKeywordFilter } from "./keywordFilters";
+import { leaves } from "./leaving";
 import { allLinks } from "./textLinks";
 import { wordsOf } from "./replyContext";
 
@@ -30,7 +31,7 @@ export const plain = (moderation?: PostModeration) => !moderation || moderation.
  * spoiler or any of the reader's keyword filters leaves the post to the feed's own page, where it has its cover.
  */
 function showable(post: Post, context: string) {
-  return wordsOf(post).text.trim().length >= SHORTEST && !post.cw && !post.sensitive && !post.text.includes("||")
+  return !leaves(post, "list") && wordsOf(post).text.trim().length >= SHORTEST && !post.cw && !post.sensitive && !post.text.includes("||")
     && plain(post.moderation) && plain(post.authorModeration) && !matchedKeywordFilter(post, context);
 }
 
