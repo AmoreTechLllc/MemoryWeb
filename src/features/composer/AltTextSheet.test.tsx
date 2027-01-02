@@ -3,6 +3,8 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { I18nProvider } from "@lingui/react";
+import { i18n } from "@lingui/core";
 import { AltTextSheet } from "./AltTextSheet";
 
 const api = vi.hoisted(() => ({ altTextModel: vi.fn(), writeAltText: vi.fn() }));
@@ -26,7 +28,7 @@ function Sheet({ start = "", canWrite = true }) {
 }
 const button = (text: string) => [...box.querySelectorAll("button")].find((each) => each.textContent?.includes(text));
 const words = () => box.querySelector("textarea")!.value;
-const show = (sheet: React.ReactElement) => act(async () => { root.render(sheet); });
+const show = (sheet: React.ReactElement) => act(async () => { root.render(<I18nProvider i18n={i18n}>{sheet}</I18nProvider>); });
 
 it("writes only when it is tapped, and gives back what it replaced", async () => {
   api.writeAltText.mockResolvedValue("A grey cat on a chair.");

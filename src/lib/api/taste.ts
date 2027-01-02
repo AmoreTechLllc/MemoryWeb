@@ -21,9 +21,9 @@ export async function removeTaste(which: { post: string } | { all: true }): Prom
 }
 
 /** All the choices with what For You is ordered by, which this device does (lib/forYouOrder). */
-export async function fetchForYouTaste(): Promise<{ choices: KnownChoice[]; interests: string[]; days: number; complete: boolean }> {
-  const { data } = await apiRequest<{ data: { choices: (Omit<KnownChoice, "numbers" | "about"> & { numbers?: unknown; about?: unknown })[]; interests: string[]; days: number; complete: boolean } }>("feeds/choices/taste");
-  return { ...data, choices: data.choices.map((choice) => ({ ...choice, ...(tasteOf(choice) ?? { numbers: null, about: [] }) })) };
+export async function fetchForYouTaste(): Promise<{ choices: KnownChoice[]; interests: string[]; topics: string[]; days: number; complete: boolean }> {
+  const { data } = await apiRequest<{ data: { choices: (Omit<KnownChoice, "numbers" | "about"> & { numbers?: unknown; about?: unknown })[]; interests: string[]; topics?: string[]; days: number; complete: boolean } }>("feeds/choices/taste");
+  return { ...data, topics: data.topics ?? [], choices: data.choices.map((choice) => ({ ...choice, ...(tasteOf(choice) ?? { numbers: null, about: [] }) })) };
 }
 
 /** What posts on screen are about, by address, for those whose meaning wasn't known yet when they came. Says nothing of what was done with them. */
