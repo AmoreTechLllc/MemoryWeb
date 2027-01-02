@@ -6,7 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as client from "../lib/api/client";
 import { toPost } from "../lib/api/feed";
-import { forgetMediaChecks } from "../lib/mediaChecks";
+import { checkMedia, forgetMediaChecks } from "../lib/mediaChecks";
 import type { Post } from "../lib/api/types";
 import Contained from "./Contained";
 import PostCard from "./PostCard";
@@ -131,6 +131,26 @@ describe("pictures nobody has looked into yet", () => {
     await comeNear();
     expect(asked).toHaveLength(2);
     expect(place.textContent).toContain("Graphic media");
+  });
+
+  it("wait on while answers bring others of the page, and no longer than 21 seconds", async () => {
+    const start = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+    const slow = "https://a.example/1";
+    let round = 0;
+    // Each answer brings one of the others, so the slow one keeps its tries.
+    answers = [(uri) => (uri === slow || uri !== `https://a.example/other-${round}` ? { state: "waiting", found: null } : { state: "ready", found: null })];
+    const others = Array.from({ length: 8 }, (_, n) => `https://a.example/other-${n}`);
+    const place = await card();
+    const leave = others.map(checkMedia);
+    near.splice(0).forEach((come) => come());
+    for (; round < 6; round += 1) await act(async () => { await vi.advanceTimersByTimeAsync(30); });
+    expect(asked.length).toBeGreaterThanOrEqual(5);
+    expect(shown(place)).toBe(false);
+    clock.mockReturnValue(start + 21_000);
+    await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+    expect(shown(place)).toBe(true);
+    leave.forEach((gone) => gone());
   });
 
   it("aren't asked about any more once nothing shows them, and anew when they come back", async () => {
