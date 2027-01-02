@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { enoughToTranslate, guessLanguage, sameLanguage, wordsOf } from "./languages";
+import { enoughToTranslate, guessLanguage, saidLanguage, sameLanguage, wordsOf } from "./languages";
 import { byItself, parseChoice, presumedReads } from "./settings";
 import { joinPieces, piecesOf, relink } from "./text";
 import { DeviceCannotError, forgetTranslations, PassedError, saysMore, translate, translatedBefore, waysOf } from "./translate";
@@ -50,6 +50,17 @@ describe("languages", () => {
     expect(await guessLanguage("今日はとても寒いですね")).toBe("ja");
     expect(await guessLanguage("omg yes")).toBeNull();
     expect(await guessLanguage("https://example.com/une/page/en/francais")).toBeNull();
+  });
+
+  test("a language the letters rule out isn't believed", () => {
+    expect(saidLanguage("en", "阅读是让节奏慢下来。")).toBeNull();
+    expect(saidLanguage("de", "Сегодня хорошая погода #Wetter")).toBeNull();
+    expect(saidLanguage("en-GB", "The word 猫 means cat")).toBe("en-GB");
+    expect(saidLanguage("ja", "OK, thank you")).toBe("ja");
+    expect(saidLanguage("sr", "Danas je lep dan")).toBe("sr");
+    expect(saidLanguage("en", "😀 2027")).toBe("en");
+    expect(saidLanguage("??", "Hello")).toBeNull();
+    expect(saidLanguage(undefined, "Hello")).toBeNull();
   });
 
   test("a word or two isn't translated without a tap", () => {

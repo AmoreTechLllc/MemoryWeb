@@ -80,6 +80,12 @@ test("one that comes back as it was keeps Translate to tap", async () => {
   expect(pod.asked).toHaveLength(1);
   expect(box.querySelector("[role=group]")).toBeNull();
   expect(box.querySelector("button")?.textContent).toContain("Translate from German");
+  // Another language to translate into is another question.
+  pod.translations = [{ text: "C'est encore un autre billet", source: "de" }];
+  storeSetting(TRANSLATION_KEY, JSON.stringify({ target: "fr" }));
+  await show(text);
+  expect(pod.asked).toHaveLength(2);
+  expect(box.textContent).toContain("C'est encore un autre billet");
 });
 
 test("nothing goes to an outside company that only the Pod's host chose, nor when it is turned off", async () => {
@@ -90,4 +96,12 @@ test("nothing goes to an outside company that only the Pod's host chose, nor whe
   await show("Und noch ein Beitrag auf Deutsch");
   expect(pod.asked).toEqual([]);
   expect(box.querySelector("button")?.textContent).toContain("Translate from German");
+});
+
+test("a Chinese post that its author's app marked as English is translated", async () => {
+  const text = "阅读是让节奏慢下来。";
+  pod.translations = [{ text: "Reading slows life down.", source: "zh" }];
+  await show(text, "en");
+  expect(pod.asked).toEqual([{ texts: [text], target: "en", source: "zh" }]);
+  expect(box.textContent).toContain("Reading slows life down.");
 });
